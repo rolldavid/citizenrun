@@ -155,12 +155,28 @@ export const WindowTermStartRuleSchema = z.strictObject({
   not_after: TermStartWindowBoundSchema,
 });
 
+const BaseSingleTermStartRuleSchema = z.union([
+  FixedOrNthTermStartRuleSchema,
+  OnOrAfterTermStartRuleSchema,
+  RollTermStartRuleSchema,
+  DaysAfterElectionTermStartRuleSchema,
+  WindowTermStartRuleSchema,
+]);
+
+/** Explicit statutory or resolution start dates keyed by election year, with an optional fallback rule. */
+export const DatesTermStartRuleSchema = z.strictObject({
+  kind: z.literal('dates'),
+  dates: z.record(z.string().regex(/^\d{4}$/), IsoDateSchema),
+  fallback: BaseSingleTermStartRuleSchema.nullable().default(null),
+});
+
 export const SingleTermStartRuleSchema = z.union([
   FixedOrNthTermStartRuleSchema,
   OnOrAfterTermStartRuleSchema,
   RollTermStartRuleSchema,
   DaysAfterElectionTermStartRuleSchema,
   WindowTermStartRuleSchema,
+  DatesTermStartRuleSchema,
 ]);
 
 /** Per-seat statutory term starts for multi-seat bodies or courts whose seats begin on distinct dates. */
@@ -184,6 +200,7 @@ export const TermStartRuleSchema = z.union([
   RollTermStartRuleSchema,
   DaysAfterElectionTermStartRuleSchema,
   WindowTermStartRuleSchema,
+  DatesTermStartRuleSchema,
   PerSeatTermStartRuleSchema,
 ]);
 

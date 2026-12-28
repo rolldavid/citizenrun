@@ -107,7 +107,10 @@ export function txElected<R extends ElectedRole>(html: string, role: R, page: nu
   const badge = stateLabels[role];
   if (
     words($('h1').text()) !== 'Election Officials, Voter Registrars, and Office Holders' ||
-    words($('select option[value="' + badge + '"]').text()) !== badge + ' (254)' ||
+    // The site changes the letter case of its role labels: compare without case.
+    !$('select option')
+      .toArray()
+      .some((o) => words($(o).text()).toLowerCase() === badge.toLowerCase() + ' (254)') ||
     nodes.length !== (page === 5 ? 4 : 50)
   )
     return null;
@@ -116,7 +119,8 @@ export function txElected<R extends ElectedRole>(html: string, role: R, page: nu
     const card = $(el),
       county = words(card.children('h3.official-county').text());
     const label = words(card.find('.ctop .badge').text());
-    if (!/^[A-Za-z .'-]+ County$/u.test(county) || label !== badge) return null;
+    if (!/^[A-Za-z .'-]+ County$/u.test(county) || label.toLowerCase() !== badge.toLowerCase())
+      return null;
     const title = words(card.children('.official-title').text()),
       field = card.children('.official-name');
     result.push({
@@ -141,8 +145,7 @@ export function txPersonnel(pages: readonly Page[], includeCourt?: (title: strin
     // A second page of a county repeats its name above the section heading.
     // Only accept this continuation if the printed header agrees explicitly.
     const top = p.filter((t) => t.y === 732 && t.x > 190 && t.x < 350);
-    const continued: string | null =
-      includeCourt && top.length === 1 && top[0]?.str === previous ? previous : null;
+    const continued: string | null = top.length === 1 && top[0]?.str === previous ? previous : null;
     for (const i of [...p].sort((a, b) => b.y - a.y)) {
       if (i.str.startsWith('County Seat:')) {
         const names = p.filter((n) => n.x > 190 && n.x < 350 && Math.abs(n.y - i.y - 22) <= 6);
@@ -155,9 +158,10 @@ export function txPersonnel(pages: readonly Page[], includeCourt?: (title: strin
       }
       if (i.x !== 35) continue;
       const court = includeCourt?.(i.str);
+      const currentCounty = county ?? (continued !== null ? continued + ' County' : null);
       if (
         !court &&
-        (!county || !['County Court', 'County Clerk', 'District Clerk'].includes(i.str))
+        (!currentCounty || !['County Court', 'County Clerk', 'District Clerk'].includes(i.str))
       )
         continue;
       const values = p.filter(
@@ -176,7 +180,7 @@ export function txPersonnel(pages: readonly Page[], includeCourt?: (title: strin
         if (location) courts.push({ county: location, seat: i.str, holder });
         continue;
       }
-      if (!county) continue;
+      if (!currentCounty) continue;
       const role =
         i.str === 'County Court'
           ? 'County Judge'
@@ -184,7 +188,7 @@ export function txPersonnel(pages: readonly Page[], includeCourt?: (title: strin
             ? 'District Clerk'
             : 'County Clerk';
       result.push({
-        county,
+        county: currentCounty,
         role,
         holder,
         url: txPersonnelUrl + '#page=' + String(index + 1),

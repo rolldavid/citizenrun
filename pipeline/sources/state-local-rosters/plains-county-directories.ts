@@ -228,7 +228,13 @@ export function isHeldByDakotaMeetingTurnover(input: {
   if (
     ed !== null &&
     ed < meeting2026 &&
-    (lowerOffice === 'clerk' || lowerOffice === 'treasurer' || lowerOffice === 'clerk-treasurer')
+    (lowerOffice === 'clerk' ||
+      lowerOffice === 'treasurer' ||
+      lowerOffice === 'clerk-treasurer' ||
+      lowerOffice === 'supervisor' ||
+      lowerOffice === 'township supervisor' ||
+      lowerOffice === 'chairman' ||
+      lowerOffice === 'chair')
   ) {
     if (termIso !== null && termIso > meeting2026) return false;
     return true;

@@ -74,6 +74,13 @@ import {
 } from './expand/nc-municipal-terms.ts';
 import type { NcMunicipalTermEntry } from './expand/nc-municipal-terms.ts';
 import {
+  applyMnCityTerms,
+  indexMnCityTerms,
+  mnCityMayorDerivedCycles,
+} from './expand/mn-city-terms.ts';
+import type { MnCityTermsIndex } from './expand/mn-city-terms.ts';
+import { loadMnCityTerms } from '../sources/state-results/mn-city-terms.ts';
+import {
   CHARTER_EXPAND_COUNTS,
   applyBodyPagePlaceholders,
   applyCharterOffices,
@@ -707,6 +714,7 @@ async function applyDerivedCycles(
     readonly newestRetrievedOn: string | null;
     readonly results?: readonly BResult[] | null;
     readonly ncMunicipalTerms?: ReadonlyMap<string, NcMunicipalTermEntry> | null;
+    readonly mnCityTerms?: MnCityTermsIndex | null;
     readonly rebuildElections?: boolean;
   },
 ): Promise<{
@@ -767,6 +775,20 @@ async function applyDerivedCycles(
   ) {
     const registerCycles = ncMunicipalDerivedCycles({
       data: frame.ncMunicipalTerms,
+      refs: allRefs,
+      resultCycles,
+      checkedAt: ctx.now.toISOString(),
+    });
+    if (registerCycles.size > 0) {
+      const combined = new Map(registerCycles);
+      for (const [slug, cycle] of pages.cycles) {
+        combined.set(slug, cycle);
+      }
+      pageOrRegisterCycles = combined;
+    }
+  } else if (state === 'MN' && frame.mnCityTerms !== null && frame.mnCityTerms !== undefined) {
+    const registerCycles = mnCityMayorDerivedCycles({
+      data: frame.mnCityTerms,
       refs: allRefs,
       resultCycles,
       checkedAt: ctx.now.toISOString(),
@@ -1217,18 +1239,39 @@ export function makeS04Expand(deps: S04Deps): StageModule {
                     officeRefs: applied.officeRefs,
                   };
             })();
+      const mnCityTerms = state === 'MN' ? indexMnCityTerms(loadMnCityTerms()) : null;
+      let mnTermsApplied = 0;
+      const afterMnTerms: ExpandOutput =
+        mnCityTerms === null
+          ? afterNcTerms
+          : (() => {
+              const applied = applyMnCityTerms({
+                data: mnCityTerms,
+                offices: afterNcTerms.offices,
+                officeRefs: afterNcTerms.officeRefs,
+                checkedAt: ctx.now.toISOString(),
+              });
+              mnTermsApplied = applied.termsApplied;
+              return applied.termsApplied === 0 && applied.officeRefs === afterNcTerms.officeRefs
+                ? afterNcTerms
+                : {
+                    ...afterNcTerms,
+                    offices: applied.offices,
+                    officeRefs: applied.officeRefs,
+                  };
+            })();
       const graduatedPowers = attachGraduatedPowers({
         state,
         template,
-        offices: afterNcTerms.offices,
-        officeRefs: afterNcTerms.officeRefs,
-        officePowers: afterNcTerms.officePowers,
+        offices: afterMnTerms.offices,
+        officeRefs: afterMnTerms.officeRefs,
+        officePowers: afterMnTerms.officePowers,
         relevanceDefaults,
       });
       const withGraduatedPowers: ExpandOutput =
         graduatedPowers.fromTemplate === 0 && graduatedPowers.fromDefaults === 0
-          ? afterNcTerms
-          : { ...afterNcTerms, officePowers: graduatedPowers.officePowers };
+          ? afterMnTerms
+          : { ...afterMnTerms, officePowers: graduatedPowers.officePowers };
       // Before step 8: the result-derived cycles (D-942 O-A).
       const derived = await applyDerivedCycles(ctx, state, withGraduatedPowers, {
         knownRefs,
@@ -1236,7 +1279,8 @@ export function makeS04Expand(deps: S04Deps): StageModule {
         newestRetrievedOn: fixtures.newestRetrievedOn,
         results: stateResults,
         ncMunicipalTerms,
-        rebuildElections: termLengths.termed > 0 || termLengths.scheduled > 0,
+        mnCityTerms,
+        rebuildElections: termLengths.termed > 0 || termLengths.scheduled > 0 || mnTermsApplied > 0,
       });
       const specialEntries = mergeLaSpecialEntries(await loadSpecialElections(), state);
       const specials = buildSpecialElections({

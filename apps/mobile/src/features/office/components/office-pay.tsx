@@ -1,9 +1,10 @@
 import { sentOrNull } from '@citizenrun/shared';
-import { Suspense, lazy } from 'react';
+import { useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 
+import { onDemand } from '@/lib/on-demand';
 import { Disclosure } from '@/ui/components/disclosure';
 import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
@@ -12,6 +13,7 @@ import { SourceLink } from '@/ui/components/source-link';
 import { Text } from '@/ui/components/text';
 import { space } from '@/ui/tokens';
 
+import { LatePart } from './late-part';
 import {
   FactGrid,
   SOURCES,
@@ -28,9 +30,7 @@ import { OFFICE_TEST_IDS } from './office-test-ids';
 import { presentPay } from './present-office';
 
 /** The table of earlier years, which is loaded when it is opened. */
-const PayYears = lazy(() =>
-  import('./office-pay-years').then((parts) => ({ default: parts.OfficePayYears })),
-);
+const payYears = onDemand(() => import('./office-pay-years'));
 
 // The law's words start where the tile's words do.
 const LAW: ViewStyle = {
@@ -50,6 +50,7 @@ const LAW: ViewStyle = {
  */
 export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
+  const yearsOpener = useRef<ViewInstance>(null);
   const pay = presentPay(data.office, t, ctx, page, data.depth, data.sections.lead);
   const { figure } = pay;
   const years = sentOrNull(data.office.payYears) ?? [];
@@ -141,11 +142,12 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           <Disclosure
             icon="clock"
             labels={{ open: t('office:pay.years.open'), close: t('office:pay.years.close') }}
+            controlRef={yearsOpener}
             testID={OFFICE_TEST_IDS.payYears}
           >
-            <Suspense fallback={null}>
-              <PayYears years={years} t={t} ctx={ctx} />
-            </Suspense>
+            <LatePart source={payYears} opener={yearsOpener} testID={OFFICE_TEST_IDS.payYears}>
+              {({ OfficePayYears }) => <OfficePayYears years={years} t={t} ctx={ctx} />}
+            </LatePart>
           </Disclosure>
         </View>
       )}

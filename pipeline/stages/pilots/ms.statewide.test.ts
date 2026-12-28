@@ -450,7 +450,9 @@ describe('Mississippi statute pass, statewide', () => {
     // no nth weekday of January states either, so no chamber or statewide entry carries a term
     // start.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start, chamber.office_type).toBeNull();
+      expect(chamber.term_start?.citation, chamber.office_type).toBe(
+        'Miss. Const. art. 4, sec. 36',
+      );
     }
     for (const key of [
       'governor',

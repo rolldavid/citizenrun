@@ -6,6 +6,7 @@
 import type { AllowedFilingRow } from '@citizenrun/shared';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import { CONSOLIDATED_STATE_ALIASES } from '../../../lib/consolidated-aliases.ts';
 import { senateSeatOfYear } from './senate.ts';
 
 const STATE_KEY = 'state:GA';
@@ -146,6 +147,24 @@ function gaCounty(
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+const GA_CONSOLIDATED_CITY_KEYS: Readonly<Record<string, readonly string[]>> = {
+  ...(CONSOLIDATED_STATE_ALIASES['GA'] ?? {}),
+  athens: ['athensclarke'],
+  augusta: ['augustarichmond'],
+  macon: ['maconbibb'],
+  cusseta: ['cussetachattahoochee'],
+  georgetown: ['georgetownquitman'],
+};
+
+function compactGaPlaceKey(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/\s*\(balance\)$/u, '')
+    .replace(/\s+(?:unified|consolidated)\s+government$/u, '')
+    .replace(/^(?:city|town) of /u, '')
+    .replace(/\s+(?:county|city|town)$/u, '')
+    .replace(/[^a-z0-9]/gu, '');
+}
+
 function gaCity(
   named: string,
   row: AllowedFilingRow,
@@ -158,10 +177,20 @@ function gaCity(
     .trim();
   if (norm === '') return null;
   const names = new Set([norm, `${norm} city`, `${norm} town`]);
-  const found = parse.jurisdictions.filter(
+  const direct = parse.jurisdictions.filter(
     (unit) => unit.kind === 'city' && names.has(normaliseOfficeText(unit.name)),
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (direct.length === 1) return direct[0] ?? null;
+  if (direct.length > 1) return null;
+
+  const compact = compactGaPlaceKey(raw);
+  const aliasTargets = GA_CONSOLIDATED_CITY_KEYS[compact];
+  if (aliasTargets === undefined) return null;
+  const aliasSet = new Set(aliasTargets);
+  const aliased = parse.jurisdictions.filter(
+    (unit) => unit.kind === 'city' && aliasSet.has(compactGaPlaceKey(unit.name)),
+  );
+  return aliased.length === 1 ? (aliased[0] ?? null) : null;
 }
 
 function gaSchoolDistrict(
@@ -440,26 +469,46 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
       String.raw`(?:(?<county>[a-z .'-]+?) )?(?:board of (?:county )?commissioners|county commission(?:er)?|commissioner)(?: (?:district|dist|post) (?<n>\d{1,2})(?: post \d{1,2})?| (?<bare>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
-      const county = gaCounty(m.groups?.['county'] ?? '', row, parse);
-      if (county === null) return null;
-      const seats = parse.offices.filter(
-        (office) =>
-          !office.placeholder &&
-          office.jurisdictionKey === county.key &&
-          office.officeTypeId === 'county-commission',
-      );
       const merged = Object.assign([], m, {
         groups: { n: m.groups?.['n'] || m.groups?.['bare'] || '' },
       }) as RegExpExecArray;
       const n = readNumber(merged, row);
+      const county = gaCounty(m.groups?.['county'] ?? '', row, parse);
+      if (county !== null) {
+        const seats = parse.offices.filter(
+          (office) =>
+            !office.placeholder &&
+            office.jurisdictionKey === county.key &&
+            office.officeTypeId === 'county-commission',
+        );
+        const matched =
+          n !== null
+            ? pickOne(
+                seats.filter((office) => seatMatches(office, county.key, 'district', n)),
+                row,
+                parse,
+              )
+            : pickOne(seats, row, parse);
+        if (matched !== null) return matched;
+      }
+      // Consolidated city-county governments (such as Athens-Clarke and Augusta-Richmond) model
+      // their governing commission as `city-council` on the consolidated municipal unit.
+      const city = gaCity(m.groups?.['county'] ?? '', row, parse);
+      if (city === null) return null;
+      const councilSeats = parse.offices.filter(
+        (office) =>
+          !office.placeholder &&
+          office.jurisdictionKey === city.key &&
+          office.officeTypeId === 'city-council',
+      );
       if (n !== null) {
         return pickOne(
-          seats.filter((office) => seatMatches(office, county.key, 'district', n)),
+          councilSeats.filter((office) => seatMatches(office, city.key, 'district', n)),
           row,
           parse,
         );
       }
-      return pickOne(seats, row, parse);
+      return pickOne(councilSeats, row, parse);
     },
   },
   {
@@ -554,7 +603,7 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
   {
     id: 'city-council',
     test: rx(
-      String.raw`(?:(?<city>[a-z .'-]+?) )?(?:city )?(?:council|commission)(?: (?<pres>president)|(?: member|er)?(?: post (?<post>[1-3]) at[- ]large| (?:district|dist) (?<n>\d{1,2}))?)`,
+      String.raw`(?:(?<city>[a-z .'-]+?) )?(?:city )?(?:council|commission)(?: (?<pres>president)|(?: member|er)?(?: (?:post|district|dist) (?<post>\d{1,2}) at[- ]large| (?:district|dist) (?<n>\d{1,2}))?)`,
     ),
     resolve: (m, row, parse) => {
       const city = gaCity(m.groups?.['city'] ?? '', row, parse);
@@ -575,9 +624,12 @@ export const GA_RESULTS_CONTEST_RULES: readonly GaResultsContestRule[] = [
       if (m.groups?.['post']) {
         const post = m.groups['post'];
         return pickOne(
-          seats.filter((office) =>
-            normaliseOfficeText(office.title).endsWith(`post ${post} at large`),
-          ),
+          seats.filter((office) => {
+            const norm = normaliseOfficeText(office.title);
+            return (
+              norm.endsWith(`post ${post} at large`) || norm.endsWith(`district ${post} at large`)
+            );
+          }),
           row,
           parse,
         );

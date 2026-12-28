@@ -41,6 +41,7 @@ const daily = 'Information on elected officials is updated on a daily basis.';
 const additionalDuties = new Map<string, MtaRole>([
   ['Supervisor / Assessor', 'Supervisor'],
   ['Supervisor / Zoning Admin.', 'Supervisor'],
+  ['Supervisor / Sexton / Cemetery Mgr.', 'Supervisor'],
   ['Clerk / Office Manager', 'Clerk'],
   ['Clerk / Assessor', 'Clerk'],
   ['Treasurer, Planning Commission', 'Treasurer'],
@@ -50,6 +51,10 @@ const additionalDuties = new Map<string, MtaRole>([
   ['Trustee / Pl. Comm. Mbr.', 'Trustee'],
   ['Trustee / Pl. Comm. Bd. Rep.', 'Trustee'],
   ['Trustee / Pl. Comm. Mbr. (Board Rep.)', 'Trustee'],
+  ['Trustee / Pl. Comm. Bd. Liaison', 'Trustee'],
+  ['Trustee / ZBA', 'Trustee'],
+  ['Trustee / ZBA Mbr.', 'Trustee'],
+  ['Trustee / Zoning Ex-Offico', 'Trustee'],
   ['Trustee & Planning Commission', 'Trustee'],
   ['Trustee / Planning Commission', 'Trustee'],
   ['Trustee / Zoning Admin.', 'Trustee'],
@@ -64,6 +69,11 @@ export function mtaPrimary(label: string) {
   return mtaRoles.find((r) => r === label) ?? additionalDuties.get(label);
 }
 
+// The association often leaves the word "charter" out of the heading. The page
+// is addressed by the township's own Census code and names the county.
+const headingKey = (heading: string) =>
+  heading.toLowerCase().replace(' charter township,', ' township,');
+
 export function mtaFact(target: MtaTarget, heading: string, name: string, title: string) {
   const holder = holderName(name);
   if (
@@ -74,8 +84,8 @@ export function mtaFact(target: MtaTarget, heading: string, name: string, title:
     !mtaPrimary(title)
   )
     return null;
-  const expected = (target.town + ', ' + target.county + ', Michigan').toLowerCase();
-  if (heading.toLowerCase() !== expected) return null;
+  const expected = target.town + ', ' + target.county + ', Michigan';
+  if (headingKey(heading) !== headingKey(expected)) return null;
   return { holder, quote: [heading, name, title].join(' … ') };
 }
 
@@ -97,8 +107,8 @@ export function mtaRows(html: string, target: MtaTarget, day: string): Directory
     return null;
   const heading = words(header.text());
   const cards = grid.children('.official-div');
-  if ((cards.length !== 5 && cards.length !== 7) || grid.children().length !== cards.length)
-    return null;
+  // A board has five or seven members. One card fewer is an empty seat.
+  if (cards.length < 4 || cards.length > 7 || grid.children().length !== cards.length) return null;
   const seen = new Set<string>();
   const rows: DirectoryRow[] = [];
   let trustees = true;
@@ -121,6 +131,8 @@ export function mtaRows(html: string, target: MtaTarget, day: string): Directory
       return null;
     const name = words(a.data),
       role = words(b.data);
+    // A card without a name and without an office is an empty seat.
+    if (name === '' && role === '') continue;
     if (mtaPrimary(role) !== title) {
       // An unreviewed trustee suffix withholds the entire trustee group.
       if (i >= 3 && role.startsWith('Trustee ')) {
@@ -145,7 +157,8 @@ export function mtaRows(html: string, target: MtaTarget, day: string): Directory
     if (rowCarriesContact(row)) return null;
     rows.push(row);
   }
-  return trustees ? rows : rows.slice(0, 3);
+  const read = trustees ? rows : rows.filter((r) => mtaPrimary(r.officeTitle ?? '') !== 'Trustee');
+  return read.length > 0 ? read : null;
 }
 
 export async function readMta(

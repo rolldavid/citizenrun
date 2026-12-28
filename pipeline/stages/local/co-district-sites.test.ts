@@ -10,6 +10,7 @@ import {
   parseCoDistrictSitePage,
   parseCoTermEnd,
   parseDistrictNumbersInText,
+  parseSiteDirectorName,
   scrubContactText,
   siteBoardQuote,
 } from '../../sources/state-local-rosters/co-district-sites.ts';
@@ -558,5 +559,13 @@ describe('coloradoDistrictSites stage runner', () => {
     expect(held).toHaveLength(2);
     expect(held[0]?.termEndedOn).toBe('2027-05-04');
     expect(held[1]?.termEndedOn).toBeUndefined();
+  });
+
+  it('excludes Gunnison Rising meeting-notice entries and rejects Call-In Number as a director name', () => {
+    expect(CO_DISTRICT_SITES.filter((entry) => /gunnison\s+rising/iu.test(entry.district))).toEqual(
+      [],
+    );
+    expect(parseSiteDirectorName('Call-In Number')).toBeNull();
+    expect(parseSiteDirectorName('Meeting Passcode')).toBeNull();
   });
 });

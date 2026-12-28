@@ -35,6 +35,22 @@ export const common = {
     joiner: '{{head}}, {{next}}',
     series: '{{head}}, and {{last}}',
   },
+  // What a person did over time: the roles in a body, the facts, who held a seat before.
+  overTime: {
+    joined: '{{head}} · {{next}}',
+    // The spaces after the dot do not break: it stays with the number, and the number with its word.
+    andMore_one: '{{head}} ·\u00a0{{count}}\u00a0more',
+    andMore_other: '{{head}} ·\u00a0{{count}}\u00a0more',
+    role_one: 'Role',
+    role_other: 'Roles',
+    // A role in the body of another office than the one the line above names.
+    roleIn: '{{role}}, {{office}}',
+    since: 'Since {{date}}',
+    chosenBy: 'Chosen by {{who}}',
+    rolePay: 'Pay as {{role}}: {{amount}} a year',
+    noLink: 'No link to the source',
+    checkedNotKnown: 'The day this was checked is not known yet',
+  },
   source: {
     line: '{{domain}}. Checked {{date}}.',
     // The day in words that end without a full stop, and below them a range that ends with one.

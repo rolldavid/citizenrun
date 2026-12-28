@@ -5949,4 +5949,70 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       }),
     ).toEqual({ slug: cityRevenue.slug, seat: null });
   });
+
+  it('keeps governing-body seats when a town name contains park, water, light, or harbor while still rejecting real side boards', () => {
+    // Winter Park, Oak Park, Menlo Park, and Watertown city councils keep their seats.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'City Commissioner',
+          body_name: 'Winter Park City Commission',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Village Trustee',
+          body_name: 'Oak Park Village Board',
+          role: null,
+          unit_name: 'Oak Park village',
+        },
+        'city',
+        'IL',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Menlo Park City Council Member',
+          body_name: 'Menlo Park City Council',
+          role: null,
+          unit_name: 'Menlo Park city',
+        },
+        'city',
+        'CA',
+      ),
+    ).toBe('member');
+
+    // Real park/water/harbor side boards in Winter Park still get no council seat.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Commissioner',
+          body_name: 'Winter Park Parks and Recreation Board',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBeNull();
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Commissioner',
+          body_name: 'Park Board',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBeNull();
+  });
 });

@@ -218,13 +218,24 @@ export function dealDepthOf(depth: OfficeDepth): Required<Pick<DealInput, 'payMa
   };
 }
 
+/** The roles of each holder who has one, by the person. */
+export function rolesByHolder(office: OfficeDetail): OfficeReadyData['roles'] {
+  return Object.fromEntries(
+    office.officeholders.flatMap((holder) => {
+      const lines = roleLinesOf(holder.roles);
+      return lines.length === 0 ? [] : [[holder.person.id, lines]];
+    }),
+  );
+}
+
 /** The past holders the office brings, with none to read on. */
-function firstPastHolders(office: OfficeDetail): PastHolders {
+export function firstPastHolders(office: OfficeDetail): PastHolders {
   const sent = sentOrNull(office.pastHolders);
   return {
     entries: (sent?.items ?? []).map(pastHolderEntry),
     total: sent?.count ?? 0,
     onShowMore: null,
+    more: 'idle',
   };
 }
 
@@ -292,12 +303,7 @@ export function buildOffice(input: OfficeBuildInput): Omit<OfficeReadyData, Offi
       holder,
       entry: personEntry(holder.person, signedIn, callbacks.onToggleFollowPerson),
     })),
-    roles: Object.fromEntries(
-      office.officeholders.flatMap((holder) => {
-        const lines = roleLinesOf(holder.roles);
-        return lines.length === 0 ? [] : [[holder.person.id, lines]];
-      }),
-    ),
+    roles: rolesByHolder(office),
     pastHolders: input.pastHolders ?? firstPastHolders(office),
     where: districtMapModel(office, input.meta ?? null, callbacks.onOpenMap),
     // A report about an ended government is refused, so none is offered (D-1111).

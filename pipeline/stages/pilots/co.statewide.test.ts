@@ -608,10 +608,12 @@ describe('Colorado statute pass, statewide', () => {
       expect(rule?.citation, key).toBe('Colo. Const. art. IV, sec. 1(1)');
       expect(rule === null ? null : termStartDate(rule.value, 2026), key).toBe('2027-01-12');
     }
-    // Const. art. V, sec. 7 starts a legislator's term "on the convening of the first regular
-    // session" after the election, a day the assembly sets "no later than the second Wednesday of
-    // January", so no chamber has a rule; no section read fixes a PERA trustee's term start.
-    expect(merged.template.template.legislature.map((c) => c.term_start)).toEqual([null, null]);
+    // Const. art. V, sec. 7 + HJR26-1031: legislators take office on convening day (11 Jan 2027).
+    expect(
+      merged.template.template.legislature.map((c) =>
+        c.term_start === null ? null : termStartDate(c.term_start.value, 2026),
+      ),
+    ).toEqual(['2027-01-11', '2027-01-11']);
     expect(
       merged.template.template.statewide
         .filter((e) => e.office_type === 'pension-board')

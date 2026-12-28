@@ -220,6 +220,73 @@ export function adjustMembers(
   });
 }
 
+export type OmittedUnknownPeople = {
+  readonly memberVotes: MemberVoteRow[];
+  readonly members: MemberRow[];
+  readonly votesOmitted: number;
+  readonly membersOmitted: number;
+  readonly byBody: Record<string, number>;
+  readonly membersByBody: Record<string, number>;
+  readonly votesByBody: Record<string, number>;
+};
+
+/**
+ * Filters `member_votes` and `record_body_members` against `knownPeople` (the people of the full
+ * edition), omitting any row whose `person_key` is absent and recording per-body omission counts
+ * so missing people in one body never block publication of the records edition.
+ */
+export function omitUnknownPeopleRows(
+  input: {
+    readonly rollCalls: readonly BRollCall[];
+    readonly memberVotes: readonly MemberVoteRow[];
+    readonly members: readonly MemberRow[];
+  },
+  knownPeople: ReadonlySet<string>,
+): OmittedUnknownPeople {
+  const bodyOfRollCall = new Map(input.rollCalls.map((rc) => [rc.source_key, rc.body_key]));
+  const byBody: Record<string, number> = {};
+  const membersByBody: Record<string, number> = {};
+  const votesByBody: Record<string, number> = {};
+  const bump = (counts: Record<string, number>, key: string) => {
+    counts[key] = (counts[key] ?? 0) + 1;
+  };
+
+  const members: MemberRow[] = [];
+  let membersOmitted = 0;
+  for (const member of input.members) {
+    if (knownPeople.has(member.person_key)) {
+      members.push(member);
+    } else {
+      membersOmitted += 1;
+      bump(membersByBody, member.body_key);
+      bump(byBody, member.body_key);
+    }
+  }
+
+  const memberVotes: MemberVoteRow[] = [];
+  let votesOmitted = 0;
+  for (const vote of input.memberVotes) {
+    if (knownPeople.has(vote.person_key)) {
+      memberVotes.push(vote);
+    } else {
+      votesOmitted += 1;
+      const bodyKey = bodyOfRollCall.get(vote.roll_call_key) ?? 'unknown';
+      bump(votesByBody, bodyKey);
+      bump(byBody, bodyKey);
+    }
+  }
+
+  return {
+    memberVotes,
+    members,
+    votesOmitted,
+    membersOmitted,
+    byBody,
+    membersByBody,
+    votesByBody,
+  };
+}
+
 /**
  * The claims of each touched body replaced by the claim builders' output over the corrected rows;
  * every other body's claims are kept as they are, so their parts keep their bytes.

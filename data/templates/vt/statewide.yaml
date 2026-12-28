@@ -581,6 +581,16 @@ legislature:
       quote: 'The term of office of Senators and Representatives shall be two years, commencing on the first Wednesday next after the first Monday of January following their election.'
       citation: 'Vt. Const. ch. II, § 46'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The term of office of Senators and Representatives shall be two years, commencing on the first Wednesday next after the first Monday of January following their election.'
+      citation: 'Vt. Const. ch. II, § 46'
     partisan:
       value: true
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'
@@ -686,6 +696,16 @@ legislature:
       quote: 'The term of office of Senators and Representatives shall be two years, commencing on the first Wednesday next after the first Monday of January following their election.'
       citation: 'Vt. Const. ch. II, § 46'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://legislature.vermont.gov/statutes/constitution-of-the-state-of-vermont/'
+      quote: 'The term of office of Senators and Representatives shall be two years, commencing on the first Wednesday next after the first Monday of January following their election.'
+      citation: 'Vt. Const. ch. II, § 46'
     partisan:
       value: true
       source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/049'

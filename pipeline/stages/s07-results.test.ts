@@ -23,12 +23,17 @@ import {
   adultsByOffice,
   archivedCertificationOf,
   checkResultsShrink,
+  combineDistinctDistrictContests,
   electorPopularShrinkCheck,
   makeS07Results,
   overAdults,
+  readNewestExport,
   resultsShrinkCheck,
   scanPrecincts,
 } from './s07-results.ts';
+import { ExportSidecarSchema, exportKey } from '../sources/state-results/store.ts';
+import { wiCountyCanvassResults } from '../sources/state-results/wi-county-canvass.ts';
+import { captureLogger } from '../testing/capture-log.ts';
 import { ELECTOR_RESULTS_FILE, PRESIDENT_SLUG } from './s07-results-president.ts';
 import type { PrecinctVerdict } from './s07-results.ts';
 import { hasHistoryMode } from './s03-contests.ts';
@@ -967,5 +972,122 @@ describe('results shrink guard and failed-year retention', () => {
     expect(blocked.exitCode).toBe(1);
     expect(blocked.summaries[0]?.failedChecks).toEqual([RESULTS_SHRINK_CHECK]);
     expect(await readStageMeta(run.bucket, 's07-results', 'US')).toEqual(beforeMeta);
+  });
+
+  it('holds unreadable Wisconsin county canvass files with county FIPS logged and lets other WI counties pass', async () => {
+    const run = scriptedRun(() => undefined, new Date('2026-12-28T12:00:00.000Z'));
+    const captured = captureLogger();
+    const ctx = { ...run.ctx, log: captured.log };
+    const date = '2026-11-03';
+    const goodBody = Buffer.from(
+      [
+        'Summary Statement of the Board of Canvassers',
+        'Official Results - November 3, 2026 General Election',
+        'Portage County, Wisconsin',
+        'Sheriff',
+        'Vote for 1',
+        'Jordan Ellis (DEM) 12,400',
+        'Morgan Shaw (REP) 10,100',
+        'Total Votes Cast 22,500',
+      ].join('\n'),
+      'utf8',
+    );
+    const badBody = Buffer.from(
+      'Marquette County UNOFFICIAL Election Night Summary\nSheriff\nTaylor Reed 900\n',
+      'utf8',
+    );
+    for (const [fileName, bytes] of [
+      ['55077-canvass.txt', badBody],
+      ['55097-canvass.txt', goodBody],
+    ] as const) {
+      const key = exportKey(wiCountyCanvassResults, date, '2026-11-15', fileName);
+      const written = await run.bucket.putBytes(key, bytes, 'text/plain');
+      await run.bucket.putJson(
+        `${key}.json`,
+        {
+          url: `https://example.test/${fileName}`,
+          fetched_at: '2026-11-15T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    }
+
+    await expect(readNewestExport(ctx, 'WI')).resolves.toBeUndefined();
+    expect(
+      captured.lines.some(
+        (line) =>
+          line.parsed['level'] === 'warn' &&
+          line.parsed['event'] === 'results_export.county_held' &&
+          line.parsed['state'] === 'WI' &&
+          line.parsed['source'] === 'wi-county-canvass' &&
+          line.parsed['county_fips'] === '55077',
+      ),
+    ).toBe(true);
+  });
+
+  it('delivers both winners when an Indiana county holds two commissioner district contests on one day', () => {
+    const slug = 'in-fixture-county-board-of-commissioners';
+    const sourceKey = `${slug}|2020-11-03|general|`;
+    const makeRow = (
+      district: string,
+      winnerName: string,
+      winnerVotes: number,
+      loserName: string,
+      loserVotes: number,
+    ) => ({
+      row: BResultSchema.parse({
+        source_key: sourceKey,
+        office_key: slug,
+        election_key: null,
+        election_date: '2020-11-03',
+        kind: 'general',
+        party: null,
+        turnout_class: 'presidential_general',
+        total_votes: winnerVotes + loserVotes,
+        winner_votes: winnerVotes,
+        margin_votes: winnerVotes - loserVotes,
+        contested: true,
+        candidates: [
+          { name: winnerName, party: 'republican', votes: winnerVotes, winner: true },
+          { name: loserName, party: 'democratic', votes: loserVotes, winner: false },
+        ],
+        certified: true,
+        source_url: 'https://medsl.example.test/in-2020.csv',
+        checked_at: '2026-12-28T12:00:00.000Z',
+      }),
+      origin: {
+        year: 2020,
+        dataverse: 'LOCAL',
+        office: 'COUNTY COMMISSIONER',
+        district,
+        rows: 2,
+      },
+    });
+
+    const combined = combineDistinctDistrictContests(
+      [
+        makeRow('01', 'Alice Mercer', 5000, 'Charles Owen', 4800),
+        makeRow('03', 'Robert Vance', 4500, 'Diane Shaw', 3000),
+      ],
+      'IN',
+      [{ slug, office_type_id: 'county-executive' }],
+    );
+    expect(combined).toHaveLength(1);
+    const merged = combined[0]?.row;
+    expect(merged?.total_votes).toBe(17300);
+    expect(merged?.winner_votes).toBe(4500);
+    expect(merged?.margin_votes).toBeNull();
+    expect(merged?.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Alice Mercer',
+      'Robert Vance',
+    ]);
+    expect(merged?.candidates?.filter((c) => !c.winner).map((c) => c.name)).toEqual([
+      'Charles Owen',
+      'Diane Shaw',
+    ]);
   });
 });
