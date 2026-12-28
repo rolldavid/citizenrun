@@ -11,7 +11,8 @@ import type { PostStudioViewModel, StudioSlide } from '@/features/post/view-mode
 import { useHeldBack } from '@/features/post/view-models/use-held-back';
 import { FormScroll } from '@/ui/components/form-scroll';
 import { Notice } from '@/ui/components/notice';
-import { useCoveredHeight } from '@/ui/keyboard';
+import { Pressable } from '@/ui/components/pressable';
+import { useCoveredHeight, useKeyboardPutAway } from '@/ui/keyboard';
 import { useFade } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
@@ -65,6 +66,15 @@ const GROWS: ViewStyle = { flexGrow: 1 };
 const WIDE: ViewStyle = { flex: 1, minWidth: 0 };
 // The picture is over what stands round it while it moves.
 const OVER: ViewStyle = { zIndex: z.sticky };
+// Laid as a row, so the press target inside it is as tall as the ground.
+const GROUND: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  right: 0,
+  bottom: 0,
+  left: 0,
+  flexDirection: 'row',
+};
 
 type StageProps = {
   vm: PostStudioViewModel;
@@ -211,6 +221,8 @@ function EditStage({
   const beside = mode === 'expanded';
   const tools = useKeepsFocus(typing);
   const covered = useCoveredHeight(phone && typing);
+  // Words with no keyboard are put down: the question that asks to leave takes it for a moment only.
+  useKeyboardPutAway(typing && !vm.confirmDiscard, studio.onEndTyping);
   // The room above the tools while a phone's keyboard is up, which the words are typed in.
   const [room, setRoom] = useState<number | null>(null);
   const place = slide.kind === 'photo' ? slide.id : null;
@@ -376,6 +388,22 @@ function EditStage({
           setRoom(Math.round(event.nativeEvent.layout.height));
         }}
       >
+        {riding ? (
+          // The ground round the slide puts the words down, as a press beside them on it does.
+          <View style={GROUND}>
+            <Pressable
+              role="button"
+              label={t('post:studio.done')}
+              feedback="none"
+              // For a hand alone: the keyboard has "Done" and Escape.
+              focusable={false}
+              onPress={studio.onEndTyping}
+              testID="post.ground"
+            >
+              <View style={{ width: stage.width }} />
+            </Pressable>
+          </View>
+        ) : null}
         <Travel from={from} to={layout.place}>
           {picture}
         </Travel>

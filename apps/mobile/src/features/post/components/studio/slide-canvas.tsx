@@ -378,6 +378,8 @@ export function SlideCanvas({
   }, []);
   /** The last focus that the canvas gave: it is not the person's own doing. */
   const given = useRef(0);
+  /** The last turn a box has taken the focus for: one that is drawn anew takes it no second time. */
+  const taken = useRef(0);
   // Where a press on the words of a box puts the caret, until they are changed.
   const [caret, setCaret] = useState<number | null>(null);
   const [typed, setTyped] = useState(typingBoxId);
@@ -604,6 +606,7 @@ export function SlideCanvas({
           onBoxChange(typing.id, { text });
         }}
         onEscape={hearsEscape ? onEndTyping : null}
+        onLeave={onEndTyping}
         waits={waits}
         testID={`${testID}-typing`}
       />
@@ -733,6 +736,7 @@ export function SlideCanvas({
                   selected={box.id === selectedBoxId && !fingers}
                   fingers={fingers}
                   focusTurn={focus?.id === box.id ? focus.turn : 0}
+                  takenRef={taken}
                   label={words(box)}
                   roleLabel={
                     isSlideSticker(box) ? t('post:studio.stickerRole') : t('post:studio.boxRole')

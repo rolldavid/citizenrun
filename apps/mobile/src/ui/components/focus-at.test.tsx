@@ -1,7 +1,7 @@
 import { act, screen } from '@testing-library/react';
 import { useState } from 'react';
 import type { JSX } from 'react';
-import { expect, it } from 'vitest';
+import { afterEach, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 
@@ -10,13 +10,22 @@ import { WritingField } from './writing-field';
 
 const WORDS = 'Town hall';
 
-function Bare({ caret, waits = false }: { caret?: number; waits?: boolean }): JSX.Element {
+function Bare({
+  caret,
+  waits = false,
+  onLeave,
+}: {
+  caret?: number;
+  waits?: boolean;
+  onLeave?: () => void;
+}): JSX.Element {
   const [value, setValue] = useState(WORDS);
   return (
     <BareField
       value={value}
       onChange={setValue}
       {...(caret === undefined ? {} : { caret })}
+      {...(onLeave === undefined ? {} : { onLeave })}
       placeholder=""
       label="Words"
       onEscape={null}
@@ -27,6 +36,10 @@ function Bare({ caret, waits = false }: { caret?: number; waits?: boolean }): JS
     />
   );
 }
+afterEach(() => {
+  vi.restoreAllMocks();
+});
+
 const frames = async (): Promise<void> => {
   await act(async () => {
     await new Promise((done) => setTimeout(done, 50));
@@ -39,11 +52,53 @@ const caretOf = ({ selectionStart, selectionEnd }: HTMLTextAreaElement): number[
 ];
 
 it('words that are opened again are typed on at their end', async () => {
+  const placed = vi.spyOn(HTMLTextAreaElement.prototype, 'setSelectionRange');
   renderWithProviders(<Bare />);
-  field().setSelectionRange(0, 0);
+  expect(placed).toHaveBeenCalledExactlyOnceWith(WORDS.length, WORDS.length);
   await frames();
   expect(document.activeElement).toBe(field());
   expect(caretOf(field())).toEqual([WORDS.length, WORDS.length]);
+});
+
+it('the field has the focus as soon as it is there: a phone gives its keyboard to no later one', () => {
+  renderWithProviders(<Bare />);
+  expect(document.activeElement).toBe(field());
+});
+
+it('says that the focus left the words for nothing', async () => {
+  const onLeave = vi.fn();
+  renderWithProviders(<Bare onLeave={onLeave} />);
+  await frames();
+  act(() => {
+    field().blur();
+  });
+  await frames();
+  expect(onLeave).toHaveBeenCalledTimes(1);
+});
+
+it('and not where something else has it, a question stands over it or it is drawn anew', async () => {
+  const onLeave = vi.fn();
+  const page = (waits: boolean, key: string): JSX.Element => (
+    <>
+      <Bare key={key} waits={waits} onLeave={onLeave} />
+      <button type="button">Other</button>
+    </>
+  );
+  const { rerender } = renderWithProviders(page(false, 'one'));
+  await frames();
+  act(() => {
+    screen.getByRole('button').focus();
+  });
+  await frames();
+  rerender(page(false, 'two'));
+  await frames();
+  expect(document.activeElement).toBe(field());
+  rerender(page(true, 'two'));
+  act(() => {
+    field().blur();
+  });
+  await frames();
+  expect(onLeave).not.toHaveBeenCalled();
 });
 
 it('or where they were pressed', async () => {

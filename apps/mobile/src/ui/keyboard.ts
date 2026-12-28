@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Keyboard, LayoutAnimation } from 'react-native';
 import type { KeyboardEvent, KeyboardMetrics, LayoutChangeEvent } from 'react-native';
 
@@ -14,6 +14,7 @@ function moveWithKeyboard({ duration, easing }: KeyboardEvent): void {
 
 /** What a browser says of the part of the page that is in view; a phone's app has no such thing. */
 type PageView = {
+  width: number;
   height: number;
   offsetTop: number;
   scale: number;
@@ -57,6 +58,71 @@ export function useCoveredHeight(on: boolean): number {
     };
   }, [on]);
   return on ? covered : 0;
+}
+
+/** A keyboard takes more of a window than this, and the bars a browser hides and shows take less. */
+const LEAST_KEYBOARD = 120;
+
+/** Says when the keyboard that came up in a browser has gone. Gives back what stops listening. */
+function onPageKeyboardGone(gone: () => void): (() => void) | undefined {
+  const view = pageView()?.view;
+  if (view === undefined) return undefined;
+  const now = (): { width: number; height: number } => ({
+    width: Math.round(view.width * view.scale),
+    height: Math.round(view.height * view.scale),
+  });
+  let free = now();
+  let up = false;
+  const measure = (): void => {
+    const { width, height } = now();
+    if (width !== free.width) {
+      // The phone was turned.
+      free = { width, height };
+      up = false;
+    } else if (height < free.height - LEAST_KEYBOARD) {
+      up = true;
+    } else {
+      free = { width, height: Math.max(free.height, height) };
+      if (up) gone();
+      up = false;
+    }
+  };
+  view.addEventListener('resize', measure);
+  return () => {
+    view.removeEventListener('resize', measure);
+  };
+}
+
+/**
+ * Calls `onAway` when the keyboard that came up while `on` is put away by the phone's own key. The
+ * field may keep the focus then: Android's back key takes the keyboard and nothing else.
+ */
+export function useKeyboardPutAway(on: boolean, onAway: () => void): void {
+  const away = useRef(onAway);
+  useEffect(() => {
+    away.current = onAway;
+  }, [onAway]);
+  useEffect(() => {
+    if (!on) return undefined;
+    // One that is on its way out as this begins belongs to what was typed in before.
+    let up = false;
+    const subscriptions = [
+      Keyboard.addListener('keyboardDidShow', () => {
+        up = true;
+      }),
+      Keyboard.addListener('keyboardDidHide', () => {
+        if (up) away.current();
+        up = false;
+      }),
+    ];
+    const stop = onPageKeyboardGone(() => {
+      away.current();
+    });
+    return () => {
+      for (const subscription of subscriptions) subscription.remove();
+      stop?.();
+    };
+  }, [on]);
 }
 
 /**

@@ -18,6 +18,7 @@ import { useTheme } from '@/ui/theme';
 import { fixed, opacity, radius, size, space } from '@/ui/tokens';
 
 import { sizeAt, sizePlace } from './amounts';
+import { useKeepsFocus } from './use-keeps-focus';
 
 const MOST = 100;
 const STEP = 5;
@@ -56,6 +57,8 @@ export function SizeRail({
 }): JSX.Element {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
+  // The words keep the keyboard while their size changes.
+  const rail = useKeepsFocus(true);
   const tall = Math.max(Math.min(TALL, room - CLEAR), size.target);
   const travel = tall - size.slider.thumb;
   const at = Math.min(Math.max(sizePlace(scale), 0), MOST);
@@ -86,6 +89,7 @@ export function SizeRail({
     >
       <GestureDetector gesture={gesture} touchAction="none">
         <View
+          ref={rail}
           collapsable={false}
           style={[TARGET, { height: tall }]}
           focusable={true}

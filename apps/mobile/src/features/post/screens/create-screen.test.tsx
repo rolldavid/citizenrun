@@ -804,7 +804,7 @@ describe('CreateScreenView', () => {
       expect(onStartTyping).toHaveBeenCalledTimes(1);
       redraw({ ...vm, studio: { ...vm.studio, typingBoxId: boxId } });
       const field = screen.getByTestId<HTMLTextAreaElement>('post.canvas-typing');
-      field.setSelectionRange(0, 0);
+      expect(document.activeElement).toBe(field);
       fireEvent.keyUp(field, { key });
       await act(async () => {
         await new Promise((done) => setTimeout(done, 50));
@@ -835,6 +835,49 @@ describe('CreateScreenView', () => {
     const inField = { ...finger, target: field };
     fireEvent.touchStart(field, { touches: [inField], changedTouches: [inField] });
     expect(fireEvent.touchEnd(field, { changedTouches: [inField] })).toBe(true);
+  });
+
+  it('a press on the ground round the slide puts the words down on a phone', async () => {
+    const onEndTyping = vi.fn();
+    const vm = withStudio('createTextSelected', { onEndTyping });
+    const { redraw } = await draw(vm, {}, COMPACT);
+    expect(screen.queryByTestId('post.ground')).toBeNull();
+    redraw({ ...vm, studio: { ...vm.studio, typingBoxId: vm.studio.boxId } });
+    fireEvent.click(screen.getByTestId('post.ground'));
+    expect(onEndTyping).toHaveBeenCalledTimes(1);
+    // A hand on the size leaves the focus, and with it the keyboard, where it is.
+    expect(fireEvent.mouseDown(screen.getByTestId('post.size'))).toBe(false);
+  });
+
+  it('a text that had the focus after typing takes it no second time by itself', async () => {
+    const vm = withStudio('createTextSelected', {});
+    const { boxId } = vm.studio;
+    const typing = { ...vm, studio: { ...vm.studio, typingBoxId: boxId } };
+    const { redraw } = await draw(typing, {}, COMPACT);
+    redraw(vm);
+    const stopOf = (): HTMLElement => {
+      const { slides, slideId } = vm.studio;
+      const boxes = slides.find((slide) => slide.id === slideId)?.boxes ?? [];
+      const at = boxes.findIndex((box) => box.id === boxId);
+      return screen.getByTestId(`post.canvas-box-${String(at)}`);
+    };
+    expect(document.activeElement).toBe(stopOf());
+    redraw(typing);
+    // A finger beside the words leaves nothing selected.
+    redraw({ ...vm, studio: { ...vm.studio, boxId: null } });
+    expect(document.activeElement).not.toBe(stopOf());
+  });
+
+  it('words that lost the focus to nothing are put down', async () => {
+    const onEndTyping = vi.fn();
+    const vm = withStudio('createTextSelected', { onEndTyping });
+    await draw({ ...vm, studio: { ...vm.studio, typingBoxId: vm.studio.boxId } }, {}, COMPACT);
+    act(() => {
+      screen.getByTestId('post.canvas-typing').blur();
+    });
+    await waitFor(() => {
+      expect(onEndTyping).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('a sticker is a stop too: the keys move and remove it, and nothing opens it for typing', async () => {
