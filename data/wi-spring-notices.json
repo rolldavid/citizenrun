@@ -1,0 +1,1792 @@
+[
+  {
+    "censusKey": "census:115059",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "city",
+    "unitName": "Mayville",
+    "format": "html",
+    "noticeUrl": "https://www.mayvillecity.com/m/newsflash/home/detail/53",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115062",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "village",
+    "unitName": "Wheeler",
+    "format": "pdf",
+    "noticeUrl": "https://villageofwheelerwi.com/wp-content/uploads/2026/11/spring-election-27-nomination20261120_15170297.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115087",
+    "state": "WI",
+    "county": "Milwaukee",
+    "unitKind": "city",
+    "unitName": "Oak Creek",
+    "format": "pdf",
+    "noticeUrl": "https://www.oakcreekwi.gov/DocumentCenter/View/3514/x-sent---TYPE-A-NOTICE-2027-ELECTIONS?bidId=",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115101",
+    "state": "WI",
+    "county": "Rock",
+    "unitKind": "city",
+    "unitName": "Evansville",
+    "format": "html",
+    "noticeUrl": "https://evansvillewi.gov/services_by_department/city_clerk/voting_and_election_information/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:115165",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "town",
+    "unitName": "Bristol",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/316/2026/11/2027%20Spring%20Type%20A.Nom%20Papers.Town.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115172",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "town",
+    "unitName": "Springfield",
+    "format": "pdf",
+    "noticeUrl": "https://www.town.springfield.wi.us/wp-content/uploads/Type-A-Notice-Spring-TOWN-2.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115175",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Elba",
+    "format": "html",
+    "noticeUrl": "https://www.townofelba.com/news-and-notices/notice-of-spring-election-town-of-elba/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115181",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "town",
+    "unitName": "Sherman",
+    "format": "html",
+    "noticeUrl": "https://www.townofshermandunn.com/government/notices/311/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115222",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Eau Pleine",
+    "format": "pdf",
+    "noticeUrl": "https://img1.wsimg.com/blobby/go/4c3dce97-9a9b-43c8-a6d6-758c65c5df71/downloads/2ecbfcb6-eaf2-4ef0-91c3-f5fcf82e54c2/April%20Election%20Type%20A%20Notice%202027.pdf?ver=1797451552721",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115223",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Guenther",
+    "format": "pdf",
+    "noticeUrl": "https://www.townofguenther.com/tools-data/documents/2027-spring-election.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115257",
+    "state": "WI",
+    "county": "Rock",
+    "unitKind": "town",
+    "unitName": "Bradford",
+    "format": "pdf",
+    "noticeUrl": "https://www.townofbradfordwi.com/uploads/7/0/4/7/70476665/____media_release_____non_candidacy.pdf",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:115260",
+    "state": "WI",
+    "county": "Rock",
+    "unitKind": "town",
+    "unitName": "Magnolia",
+    "format": "html",
+    "noticeUrl": "https://magnoliawi.gov/news-and-notices/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115269",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "Forest",
+    "format": "html",
+    "noticeUrl": "https://www.townofforest.org/news-and-notices/spring-election-notice/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:115270",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "Richmond",
+    "format": "html",
+    "noticeUrl": "https://townofrichmondwi.gov/news-and-notices/town-of-richmond-notice-of-caucus-3/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115307",
+    "state": "WI",
+    "county": "Winnebago",
+    "unitKind": "town",
+    "unitName": "Neenah",
+    "format": "html",
+    "noticeUrl": "https://www.townofneenah.com/news-and-notices/notice-of-non-candidacy/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:115421",
+    "state": "WI",
+    "county": "Bayfield",
+    "unitKind": "school",
+    "unitName": "Bayfield",
+    "format": "html",
+    "noticeUrl": "https://www.bayfield.k12.wi.us/district/schoolboard-elections.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:115433",
+    "state": "WI",
+    "county": "Door",
+    "unitKind": "school",
+    "unitName": "Sevastopol",
+    "format": "pdf",
+    "noticeUrl": "https://cdnsm5-ss7.sharpschool.com/UserFiles/Servers/Server_324535/File/2026-2027/1.%20Spring%202027%20Election%20Notice.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115434",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "school",
+    "unitName": "Oakfield",
+    "format": "pdf",
+    "noticeUrl": "https://www.oakfield.k12.wi.us/cms_files/resources/Type%20A%20Notice%202027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115436",
+    "state": "WI",
+    "county": "Green",
+    "unitKind": "school",
+    "unitName": "New Glarus",
+    "format": "html",
+    "noticeUrl": "https://www.ngsd.k12.wi.us/116308?articleID=86790",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115443",
+    "state": "WI",
+    "county": "Lafayette",
+    "unitKind": "school",
+    "unitName": "Darlington Community",
+    "format": "html",
+    "noticeUrl": "https://www.darlington.k12.wi.us/district/school-board-elections.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:115463",
+    "state": "WI",
+    "county": "Washington",
+    "unitKind": "school",
+    "unitName": "Slinger",
+    "format": "html",
+    "noticeUrl": "https://www.slinger.k12.wi.us/district/school-board-election.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:115464",
+    "state": "WI",
+    "county": "Waukesha",
+    "unitKind": "school",
+    "unitName": "Arrowhead Union High",
+    "format": "html",
+    "noticeUrl": "https://www.arrowheadschools.org/about/SchoolBoardElection.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:115465",
+    "state": "WI",
+    "county": "Waukesha",
+    "unitKind": "school",
+    "unitName": "Stone Bank",
+    "format": "html",
+    "noticeUrl": "https://www.stonebank.k12.wi.us/district/school-board-elections.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:115467",
+    "state": "WI",
+    "county": "Waukesha",
+    "unitKind": "school",
+    "unitName": "New Berlin",
+    "format": "html",
+    "noticeUrl": "https://www.nbexcellence.org/district/board-election.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:119084",
+    "state": "WI",
+    "county": "Clark",
+    "unitKind": "school",
+    "unitName": "Colby",
+    "format": "html",
+    "noticeUrl": "https://www.colby.k12.wi.us/district/election-information.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:119097",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "school",
+    "unitName": "Ripon Area",
+    "format": "html",
+    "noticeUrl": "https://www.ripon.k12.wi.us/board/school-board-election.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:119106",
+    "state": "WI",
+    "county": "Green Lake",
+    "unitKind": "school",
+    "unitName": "Green Lake",
+    "format": "html",
+    "noticeUrl": "https://www.greenlakeschool.com/district/schoolboardelection.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:119107",
+    "state": "WI",
+    "county": "Green Lake",
+    "unitKind": "school",
+    "unitName": "Markesan",
+    "format": "html",
+    "noticeUrl": "https://www.markesan.k12.wi.us/district_information/board_of_education/election_information",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:119118",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "school",
+    "unitName": "Mosinee",
+    "format": "pdf",
+    "noticeUrl": "https://www.mosineeschools.org/cms_files/resources/Notice%20of%20Election%202027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:119131",
+    "state": "WI",
+    "county": "Ozaukee",
+    "unitKind": "school",
+    "unitName": "Cedarburg",
+    "format": "html",
+    "noticeUrl": "https://www.cedarburg.k12.wi.us/school-board/school-board-election.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:119144",
+    "state": "WI",
+    "county": "Sauk",
+    "unitKind": "school",
+    "unitName": "Reedsburg",
+    "format": "html",
+    "noticeUrl": "https://www.rsd.k12.wi.us/district/election-information.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:119145",
+    "state": "WI",
+    "county": "Sawyer",
+    "unitKind": "school",
+    "unitName": "Hayward Community",
+    "format": "pdf",
+    "noticeUrl": "https://cdnsm5-ss16.sharpschool.com/UserFiles/Servers/Server_429595/File/About%20US/2027%20SCHOOL%20BOARD%20ELECTION%20Noncandidacy%20Public%20Notice.pdf",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:119158",
+    "state": "WI",
+    "county": "Washburn",
+    "unitKind": "school",
+    "unitName": "Shell Lake",
+    "format": "html",
+    "noticeUrl": "https://www.shelllake.k12.wi.us/board/election-information.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:136546",
+    "state": "WI",
+    "county": "Green Lake",
+    "unitKind": "city",
+    "unitName": "Berlin",
+    "format": "html",
+    "noticeUrl": "https://cityofberlin.net/city-clerk-treasurers-office/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:136565",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "village",
+    "unitName": "Black Creek",
+    "format": "html",
+    "noticeUrl": "https://www.villageofblackcreek.com/election-information/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:136566",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "city",
+    "unitName": "Kaukauna",
+    "format": "html",
+    "noticeUrl": "https://kaukauna.gov/2027-spring-election-notice/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:136650",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Herman",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/502/2026/12/Type%20A.Caucus.%20.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136653",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Theresa",
+    "format": "html",
+    "noticeUrl": "https://www.townoftheresawi.gov/news-and-notices/notice-of-2027-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136661",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "town",
+    "unitName": "Spring Brook",
+    "format": "pdf",
+    "noticeUrl": "https://www.spring-brook.org/springbrook/wp-content/uploads/2026/11/Legal2026.11Nov12PostingSprElection.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136667",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Alto",
+    "format": "html",
+    "noticeUrl": "https://www.townofalto.com/news-notices/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136668",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Calumet",
+    "format": "html",
+    "noticeUrl": "https://townofcalumet.com/2026/11/22/notice-of-2027-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136670",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Rosendale",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/332/2026/11/Type%20A%20Notice-1.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136682",
+    "state": "WI",
+    "county": "Green",
+    "unitKind": "town",
+    "unitName": "Jordan",
+    "format": "html",
+    "noticeUrl": "https://townofjordan.com/2026/11/23/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136683",
+    "state": "WI",
+    "county": "Green Lake",
+    "unitKind": "town",
+    "unitName": "Brooklyn",
+    "format": "html",
+    "noticeUrl": "https://tn.brooklyn.wi.gov/news-and-notices/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136717",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Cassel",
+    "format": "pdf",
+    "noticeUrl": "https://townofcasselwi.gov/documents/NOTICEOFSPRINGELECTION04062027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136723",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Ringle",
+    "format": "html",
+    "noticeUrl": "https://townofringlewi.com/2026/11/24/notice-of-spring-elections-town-of-ringle-april-6-2027/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136727",
+    "state": "WI",
+    "county": "Monroe",
+    "unitKind": "town",
+    "unitName": "Little Falls",
+    "format": "html",
+    "noticeUrl": "https://www.townoflittlefalls.wi.gov/news-and-notices/spring-2027-election-notice/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136762",
+    "state": "WI",
+    "county": "Rock",
+    "unitKind": "town",
+    "unitName": "Avon",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/208/2026/11/Type%20A%20Caucus%20Notice.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136766",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "Springfield",
+    "format": "html",
+    "noticeUrl": "https://townofspringfield.com/all-informational-notices/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136767",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "Star Prairie",
+    "format": "html",
+    "noticeUrl": "https://townofstarprairiewi.gov/news-and-notices/type-a-notice-of-spring-election-tuesday-april-6-2027/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:136776",
+    "state": "WI",
+    "county": "Sawyer",
+    "unitKind": "town",
+    "unitName": "Winter",
+    "format": "html",
+    "noticeUrl": "https://www.townofwinter.com/news-and-notices/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:140791",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "town",
+    "unitName": "Albion",
+    "format": "html",
+    "noticeUrl": "https://townofalbionwi.com/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:140794",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "town",
+    "unitName": "Rutland",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/97/2026/11/Type%20A-Rutland%202027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:140798",
+    "state": "WI",
+    "county": "Florence",
+    "unitKind": "town",
+    "unitName": "Florence",
+    "format": "html",
+    "noticeUrl": "https://townofflorencewisconsin.com/elections-voting/electionnotices/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:140799",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Ashford",
+    "format": "html",
+    "noticeUrl": "https://townofashford.com/news-and-notices/notice-of-town-election-3/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:140806",
+    "state": "WI",
+    "county": "Monroe",
+    "unitKind": "town",
+    "unitName": "Glendale",
+    "format": "pdf",
+    "noticeUrl": "https://c90fae0e-d2bf-471e-9b9d-564d8dee666c.filesusr.com/ugd/fefced_e73ca25fdbca4de1be8000b3e7db3823.pdf",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177118",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "village",
+    "unitName": "Cottage Grove",
+    "format": "html",
+    "noticeUrl": "https://www.vi.cottagegrove.wi.gov/m/newsflash/home/detail/659",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177121",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "village",
+    "unitName": "Marshall",
+    "format": "pdf",
+    "noticeUrl": "https://www.marshall-wi.com/vertical/sites/%7B498F1B85-D11A-471F-B2FD-985DC8706117%7D/uploads/Type_A.Nom_Papers.Village_spring.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177150",
+    "state": "WI",
+    "county": "Green",
+    "unitKind": "village",
+    "unitName": "Brooklyn",
+    "format": "html",
+    "noticeUrl": "https://www.brooklynwi.gov/elections/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177173",
+    "state": "WI",
+    "county": "Lafayette",
+    "unitKind": "city",
+    "unitName": "Darlington",
+    "format": "html",
+    "noticeUrl": "https://www.darlingtonwi.org/news-and-notices/notification-of-noncandidacy/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177187",
+    "state": "WI",
+    "county": "Milwaukee",
+    "unitKind": "city",
+    "unitName": "Glendale",
+    "format": "pdf",
+    "noticeUrl": "https://www.glendalewi.gov/DocumentCenter/View/6289/Type-A-Notice-for-Spring-Primary--Spring-Elections-2027?bidId=",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177189",
+    "state": "WI",
+    "county": "Milwaukee",
+    "unitKind": "village",
+    "unitName": "Hales Corners",
+    "format": "html",
+    "noticeUrl": "https://halescornerswi.gov/news-and-notices/declaration-of-non-candidacy/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177190",
+    "state": "WI",
+    "county": "Milwaukee",
+    "unitKind": "village",
+    "unitName": "Shorewood",
+    "format": "pdf",
+    "noticeUrl": "https://villageofshorewood.org/DocumentCenter/View/13431/NOTICE-OF-SPRING-ELECTION---April-6-2027-Spring-Election",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177201",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "village",
+    "unitName": "Combined Locks",
+    "format": "pdf",
+    "noticeUrl": "https://www.combinedlocks.wi.gov/wp-content/uploads/2026/11/Type-A-Notice-11-2026.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177203",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "village",
+    "unitName": "Little Chute",
+    "format": "html",
+    "noticeUrl": "https://www.littlechutewi.org/65/Municipal-Elections",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177218",
+    "state": "WI",
+    "county": "Racine",
+    "unitKind": "village",
+    "unitName": "Elmwood Park",
+    "format": "html",
+    "noticeUrl": "https://www.elmwoodparkwi.gov/m/newsflash/home/detail/17",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177225",
+    "state": "WI",
+    "county": "Rock",
+    "unitKind": "village",
+    "unitName": "Orfordville",
+    "format": "html",
+    "noticeUrl": "https://orfordvillewi.gov/election-info-1",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177231",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "village",
+    "unitName": "Woodville",
+    "format": "pdf",
+    "noticeUrl": "https://files.heygov.com/villageofwoodville.org/file_01maq42mt00r885jqw6ma0wcss/type-a-notcie-of-spring-election-2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177248",
+    "state": "WI",
+    "county": "Sheboygan",
+    "unitKind": "village",
+    "unitName": "Random Lake",
+    "format": "html",
+    "noticeUrl": "https://www.randomlakewi.com/m/newsflash/home/detail/26",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177251",
+    "state": "WI",
+    "county": "Taylor",
+    "unitKind": "village",
+    "unitName": "Stetsonville",
+    "format": "pdf",
+    "noticeUrl": "https://villageofstetsonvillewi.gov/documents/826/Notice_of_Spring_Election_2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177288",
+    "state": "WI",
+    "county": "Winnebago",
+    "unitKind": "city",
+    "unitName": "Oshkosh",
+    "format": "pdf",
+    "noticeUrl": "https://www.oshkoshwi.gov/CityClerk/Elections/Type-A-Spring-Election-2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177387",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "town",
+    "unitName": "Blooming Grove",
+    "format": "html",
+    "noticeUrl": "https://www.blmgrove.com/news-and-notices/incumbent-supervisor-on-town-board-files-a-notification-of-noncandidacy/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177390",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "town",
+    "unitName": "Cottage Grove",
+    "format": "html",
+    "noticeUrl": "https://www.tn.cottagegrove.wi.gov/news-and-notices/notice-of-april-6-2027-spring-election/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177393",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "town",
+    "unitName": "Mazomanie",
+    "format": "pdf",
+    "noticeUrl": "https://www.townofmazomaniewi.gov/_files/ugd/dd3323_15f77ea9a89940bd95e5b13c69309495.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177398",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "town",
+    "unitName": "Vienna",
+    "format": "html",
+    "noticeUrl": "https://viennawi.gov/news-and-notices/declaration-of-non-candidacy-3/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177402",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Emmet",
+    "format": "pdf",
+    "noticeUrl": "https://img1.wsimg.com/blobby/go/a7890b97-4428-4e4e-ab30-3d4a5e1b288d/downloads/41d1ae24-a16a-4690-baf4-e6370612eafa/11.24.26%20Type%20A%20Notice%20for%20April%202027%20Election.pdf?ver=1798305726032",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177403",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Hustisford",
+    "format": "html",
+    "noticeUrl": "https://townofhustisford.gov/news-and-notices/type-a-notice-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177405",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Lomira",
+    "format": "html",
+    "noticeUrl": "https://www.townoflomira.gov/2771/pubsarts/?&public=1&pubid=61107&keywords=&orderby=",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177407",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Rubicon",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/398/2026/11/Caucus%202027%20postiing%20and%20election%201.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177408",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Westford",
+    "format": "html",
+    "noticeUrl": "https://www.townofwestfordwi.gov/news-and-notices/notice-of-spring-election-2027/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177423",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "town",
+    "unitName": "New Haven",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/485/2026/11/2027-04-06%20Type%20A%20Notice%20of%20Spring%20Election%20&%20Caucus.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177425",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "town",
+    "unitName": "Rock Creek",
+    "format": "pdf",
+    "noticeUrl": "https://www.townofrockcreek.org/_files/ugd/5eae19_61b7f631a9a248eb80d472e96a99e09d.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177436",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Byron",
+    "format": "pdf",
+    "noticeUrl": "https://townofbyronwi.gov/wp-content/uploads/2026/11/Type-A-notice-Spring-Byron.docx.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177441",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Marshfield",
+    "format": "pdf",
+    "noticeUrl": "https://townmarshfield.com/CMS/files/2026/NoticeOfSpringElection2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177445",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Waupun",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/626/2026/11/Type%20A_%20NOTICE%20OF%20SPRING%20ELECTION-Caucus.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177467",
+    "state": "WI",
+    "county": "Green",
+    "unitKind": "town",
+    "unitName": "Exeter",
+    "format": "html",
+    "noticeUrl": "https://townofexeter-wi.gov/news-and-notices/spring-2027-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177468",
+    "state": "WI",
+    "county": "Green",
+    "unitKind": "town",
+    "unitName": "Jefferson",
+    "format": "pdf",
+    "noticeUrl": "https://jeffersontown-greenwi.gov/wp-content/uploads/2026/11/Type-A-Notice-2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177471",
+    "state": "WI",
+    "county": "Green",
+    "unitKind": "town",
+    "unitName": "York",
+    "format": "html",
+    "noticeUrl": "https://townofyork.org/finance/notices/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177473",
+    "state": "WI",
+    "county": "Green Lake",
+    "unitKind": "town",
+    "unitName": "Kingston",
+    "format": "html",
+    "noticeUrl": "https://www.townofkingstongreenlakecountywi.gov/notice-of-spring-election-caucus/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177487",
+    "state": "WI",
+    "county": "Iron",
+    "unitKind": "town",
+    "unitName": "Sherman",
+    "format": "html",
+    "noticeUrl": "https://shermanironcowi.gov/news-and-notices/declaration-of-non-candidacy-town-of-sherman/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177510",
+    "state": "WI",
+    "county": "Kenosha",
+    "unitKind": "town",
+    "unitName": "Randall",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/161/2026/12/Type%20A%20NOTICE%20OF%20SPRING%20ELECTION%2004062027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177512",
+    "state": "WI",
+    "county": "Kenosha",
+    "unitKind": "town",
+    "unitName": "Wheatland",
+    "format": "pdf",
+    "noticeUrl": "https://wheatlandkenoshaco.gov/documents/763/2027-Notice-of-Spring-Election.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177523",
+    "state": "WI",
+    "county": "La Crosse",
+    "unitKind": "town",
+    "unitName": "Shelby",
+    "format": "pdf",
+    "noticeUrl": "https://townofshelbywi.gov/uploads/content_files/files/Type%20A%20Notice%202027%20Post%20On%2011-12-2026.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177550",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Bergen",
+    "format": "html",
+    "noticeUrl": "https://townofbergenwi.gov/notice-of-spring-election-april-6-2027-type-a-notice/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177554",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Day",
+    "format": "pdf",
+    "noticeUrl": "https://townofdaywi.gov/assets/files/2026/12/notice-of-noncandidacy-posting_april-2027.pdf",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177555",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Easton",
+    "format": "pdf",
+    "noticeUrl": "https://www.eastonmcwi.gov/tools-data/documents/easton_2027_notice_of_spring_election_updated.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177567",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Rietbrock",
+    "format": "pdf",
+    "noticeUrl": "https://www.townofrietbrock.com/_files/ugd/824bc8_4ee2e97aef9c4501b69f0e9a52393c9f.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177569",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Weston",
+    "format": "html",
+    "noticeUrl": "https://www.townofwestonwi.com/news-and-notices/notice-of-spring-election-113/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177570",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Wien",
+    "format": "html",
+    "noticeUrl": "https://townofwien.com/news-and-notices/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177586",
+    "state": "WI",
+    "county": "Monroe",
+    "unitKind": "town",
+    "unitName": "Greenfield",
+    "format": "pdf",
+    "noticeUrl": "https://img1.wsimg.com/blobby/go/ca77a704-57e3-4819-8e73-2f7efed73b25/Type%20A%20Caucus%20462027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177615",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "town",
+    "unitName": "Cicero",
+    "format": "html",
+    "noticeUrl": "https://www.townofcicerowi.com/election-information/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177676",
+    "state": "WI",
+    "county": "Rock",
+    "unitKind": "town",
+    "unitName": "Johnstown",
+    "format": "html",
+    "noticeUrl": "https://johnstownrockcowi.gov/election-info",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177679",
+    "state": "WI",
+    "county": "Rock",
+    "unitKind": "town",
+    "unitName": "Porter",
+    "format": "html",
+    "noticeUrl": "https://www.porterwi.com/news-and-notices/type-a-notice-for-the-april-2027-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177698",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "Hudson",
+    "format": "html",
+    "noticeUrl": "https://townofhudsonwi.com/2026/11/23/notice-of-spring-election-2027/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177699",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "Kinnickinnic",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/137/2026/12/Notice%20of%20NOTIFICATION%20OF%20NONCANDIDACY%2020270406.pdf",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177701",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "St. Joseph",
+    "format": "pdf",
+    "noticeUrl": "https://cdn.townweb.com/townofstjoseph.com/wp-content/uploads/2026/11/2027-Spring-Election-Notice-Type-A.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177704",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "Warren",
+    "format": "html",
+    "noticeUrl": "https://townofwarrensccwi.gov/news-and-notices/notice-of-spring-election-97/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177716",
+    "state": "WI",
+    "county": "Sawyer",
+    "unitKind": "town",
+    "unitName": "Meteor",
+    "format": "html",
+    "noticeUrl": "https://www.townofmeteor.com/about",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177733",
+    "state": "WI",
+    "county": "Sheboygan",
+    "unitKind": "town",
+    "unitName": "Greenbush",
+    "format": "pdf",
+    "noticeUrl": "https://www.townofgreenbushwi.com/assets/files/2026/12/notice-of-spring-2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177740",
+    "state": "WI",
+    "county": "Sheboygan",
+    "unitKind": "town",
+    "unitName": "Sherman",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/433/2026/11/20270406_Elections_TypeANotice-1.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177815",
+    "state": "WI",
+    "county": "Waushara",
+    "unitKind": "town",
+    "unitName": "Poy Sippi",
+    "format": "pdf",
+    "noticeUrl": "https://tn.poysippi.wi.gov/CMS/files/NOTICE%20OF%20TOWN%20CAUCUS.pdf",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:177818",
+    "state": "WI",
+    "county": "Winnebago",
+    "unitKind": "town",
+    "unitName": "Black Wolf",
+    "format": "pdf",
+    "noticeUrl": "https://townofblackwolf.com/wp-content/uploads/2026/11/Type-A-Notice-of-2027-Spring-Primary-and-Spring-Election.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:177821",
+    "state": "WI",
+    "county": "Winnebago",
+    "unitKind": "town",
+    "unitName": "Nepeuskun",
+    "format": "html",
+    "noticeUrl": "https://townofnepeuskun.gov/news-and-notices/type-a-notice-2027-spring-election/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:183517",
+    "state": "WI",
+    "county": "Grant",
+    "unitKind": "school",
+    "unitName": "River Ridge",
+    "format": "html",
+    "noticeUrl": "https://www.rrsd.k12.wi.us/district/school-board-election.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:183534",
+    "state": "WI",
+    "county": "Lafayette",
+    "unitKind": "school",
+    "unitName": "Argyle",
+    "format": "html",
+    "noticeUrl": "https://www.argyle.k12.wi.us/district/announcements.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:183547",
+    "state": "WI",
+    "county": "Milwaukee",
+    "unitKind": "school",
+    "unitName": "Whitefish Bay",
+    "format": "html",
+    "noticeUrl": "https://www.wfbschools.com/district/election.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:183563",
+    "state": "WI",
+    "county": "Ozaukee",
+    "unitKind": "school",
+    "unitName": "Mequon-Thiensville",
+    "format": "html",
+    "noticeUrl": "https://www.mtsd.k12.wi.us/spring-2027-election",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:183572",
+    "state": "WI",
+    "county": "Rock",
+    "unitKind": "school",
+    "unitName": "Parkview",
+    "format": "html",
+    "noticeUrl": "https://www.parkview.k12.wi.us/district/schoolboardmem.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:183575",
+    "state": "WI",
+    "county": "Rusk",
+    "unitKind": "school",
+    "unitName": "Ladysmith",
+    "format": "html",
+    "noticeUrl": "https://www.ladysmith.k12.wi.us/district/board-elections.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:183618",
+    "state": "WI",
+    "county": "Wood",
+    "unitKind": "school",
+    "unitName": "Port Edwards",
+    "format": "pdf",
+    "noticeUrl": "https://www.pesd.org/district/Notice%20of%20School%20Board%20Election.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:184069",
+    "state": "WI",
+    "county": "Green",
+    "unitKind": "village",
+    "unitName": "Albany",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/163/2026/11/Type%20A%20Village%20Caucus%20April%202027%2018pt.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:184070",
+    "state": "WI",
+    "county": "Winnebago",
+    "unitKind": "town",
+    "unitName": "Algoma",
+    "format": "html",
+    "noticeUrl": "https://townofalgomawi.gov/nn/public-notice-of-noncandidacy/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:188044",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "town",
+    "unitName": "Center",
+    "format": "html",
+    "noticeUrl": "https://centerwi.gov/news-and-notices/notice-of-spring-election-april-6-2027/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:188054",
+    "state": "WI",
+    "county": "Taylor",
+    "unitKind": "town",
+    "unitName": "Chelsea",
+    "format": "html",
+    "noticeUrl": "https://www.townofchelsea.wi.gov/elections",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:188078",
+    "state": "WI",
+    "county": "Brown",
+    "unitKind": "school",
+    "unitName": "Pulaski Community",
+    "format": "html",
+    "noticeUrl": "https://www.pulaskischools.org/boe/elections",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:188081",
+    "state": "WI",
+    "county": "Iowa",
+    "unitKind": "school",
+    "unitName": "Dodgeville",
+    "format": "html",
+    "noticeUrl": "https://www.dodgevilleschools.org/district/election-information.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:188623",
+    "state": "WI",
+    "county": "Door",
+    "unitKind": "school",
+    "unitName": "Southern Door County",
+    "format": "html",
+    "noticeUrl": "https://www.southerndoor.k12.wi.us/district/board_of_education/school_board_2027_election_information",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:188634",
+    "state": "WI",
+    "county": "Waupaca",
+    "unitKind": "school",
+    "unitName": "New London",
+    "format": "html",
+    "noticeUrl": "https://www.newlondon.k12.wi.us/district/school-board-election.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:191859",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Fond du Lac",
+    "format": "html",
+    "noticeUrl": "https://www.townoffdl.com/news-and-notices/notice-of-spring-election-2027/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:191864",
+    "state": "WI",
+    "county": "La Crosse",
+    "unitKind": "town",
+    "unitName": "Farmington",
+    "format": "pdf",
+    "noticeUrl": "https://www.townoffarmingtonlax.org/assets/files/2026/11/type-a-notice-april-2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:191867",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Wausau",
+    "format": "html",
+    "noticeUrl": "https://www.townofwausau.com/news-and-notices/spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:191876",
+    "state": "WI",
+    "county": "St. Croix",
+    "unitKind": "town",
+    "unitName": "Baldwin",
+    "format": "pdf",
+    "noticeUrl": "https://www.townofbaldwinstcroix.com/assets/files/2026/10/type-a-notice-2027-election.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:194215",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "village",
+    "unitName": "Oregon",
+    "format": "pdf",
+    "noticeUrl": "https://www.oregonwi.gov/DocumentCenter/View/867/Type-A----Spring-Election",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:194225",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "village",
+    "unitName": "Spencer",
+    "format": "html",
+    "noticeUrl": "https://villageofspencerwi.gov/news-and-notices/spencer-notice-of-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:194239",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Fox Lake",
+    "format": "html",
+    "noticeUrl": "https://www.townoffoxlake.org/news-and-notices/type-a-spring-election-notice/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:194240",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Trenton",
+    "format": "html",
+    "noticeUrl": "https://tn.trenton.wi.gov/2804/pubsarts/?&public=1&pubid=56553&keywords=&orderby=",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:194243",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "town",
+    "unitName": "Lucas",
+    "format": "html",
+    "noticeUrl": "https://www.townoflucas.org/news-notices/type-a-notice-of-spring-election",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:194257",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "town",
+    "unitName": "Hortonia",
+    "format": "html",
+    "noticeUrl": "https://www.townofhortonia.org/blog",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:194267",
+    "state": "WI",
+    "county": "Winnebago",
+    "unitKind": "town",
+    "unitName": "Winchester",
+    "format": "pdf",
+    "noticeUrl": "https://townofwinchesterwi.gov/wp-content/uploads/2026/11/Type-A-2027-Spring-Election-Notice-Winchester.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:202820",
+    "state": "WI",
+    "county": "Sheboygan",
+    "unitKind": "village",
+    "unitName": "Oostburg",
+    "format": "html",
+    "noticeUrl": "https://www.oostburgwi.gov/general-election-information.html",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:202833",
+    "state": "WI",
+    "county": "Fond du Lac",
+    "unitKind": "town",
+    "unitName": "Oakfield",
+    "format": "html",
+    "noticeUrl": "https://www.townofoakfield.org/news-and-notices/notice-of-spring-election-04-06-2027/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:202840",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "town",
+    "unitName": "Holton",
+    "format": "html",
+    "noticeUrl": "https://www.townofholton.wi.gov/news-and-notices/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:202843",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "town",
+    "unitName": "Seymour",
+    "format": "html",
+    "noticeUrl": "https://www.townofseymour-outagamie.com/news-and-notices/notification-of-noncandidacy/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:202850",
+    "state": "WI",
+    "county": "Taylor",
+    "unitKind": "town",
+    "unitName": "Taft",
+    "format": "html",
+    "noticeUrl": "https://townoftaftwi.com/news-and-notices/notice-of-spring-election/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:202872",
+    "state": "WI",
+    "county": "Lafayette",
+    "unitKind": "school",
+    "unitName": "Black Hawk",
+    "format": "pdf",
+    "noticeUrl": "https://www.blackhawk.k12.wi.us/downloads/district/2027_notice_of_school_board_election_1.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:202875",
+    "state": "WI",
+    "county": "Milwaukee",
+    "unitKind": "school",
+    "unitName": "Greenfield",
+    "format": "html",
+    "noticeUrl": "https://www.greenfield.k12.wi.us/district/school-board-election-information.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:202880",
+    "state": "WI",
+    "county": "Waukesha",
+    "unitKind": "school",
+    "unitName": "Hartland-Lakeside Joint No. 3",
+    "format": "html",
+    "noticeUrl": "https://www.hartlake.org/board/elections.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:203867",
+    "state": "WI",
+    "county": "Chippewa",
+    "unitKind": "school",
+    "unitName": "Chippewa Falls Area",
+    "format": "html",
+    "noticeUrl": "https://cfsd.chipfalls.k12.wi.us/spring-election-board-candidate-inf",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:203881",
+    "state": "WI",
+    "county": "Manitowoc",
+    "unitKind": "school",
+    "unitName": "Manitowoc",
+    "format": "html",
+    "noticeUrl": "https://www.manitowocpublicschools.org/district/election.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:203884",
+    "state": "WI",
+    "county": "Milwaukee",
+    "unitKind": "school",
+    "unitName": "Brown Deer",
+    "format": "html",
+    "noticeUrl": "https://www.browndeerschools.com/district/notice-of-board-elections.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:203895",
+    "state": "WI",
+    "county": "Taylor",
+    "unitKind": "school",
+    "unitName": "Rib Lake",
+    "format": "pdf",
+    "noticeUrl": "https://www.riblake.k12.wi.us/cms_files/resources/Board%20Election%202027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:205667",
+    "state": "WI",
+    "county": "Racine",
+    "unitKind": "village",
+    "unitName": "Rochester",
+    "format": "html",
+    "noticeUrl": "https://rochesterwi.gov/news-notices/type-a-notice-of-spring-election-2027-publication/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:205725",
+    "state": "WI",
+    "county": "Winnebago",
+    "unitKind": "school",
+    "unitName": "Winneconne Community",
+    "format": "html",
+    "noticeUrl": "https://www.winneconne.k12.wi.us/district/school_board/2027_board_election",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:209778",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "city",
+    "unitName": "Monona",
+    "format": "html",
+    "noticeUrl": "https://mymonona.com/297/Run-for-Office",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:209783",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "village",
+    "unitName": "Theresa",
+    "format": "html",
+    "noticeUrl": "https://villageoftheresa.com/news-and-notices/public-notice-of-noncandidacy/",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:209868",
+    "state": "WI",
+    "county": "Dodge",
+    "unitKind": "town",
+    "unitName": "Calamus",
+    "format": "html",
+    "noticeUrl": "https://www.townofcalamus.com/news-and-notices/notice-of-spring-election-152/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:209872",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "town",
+    "unitName": "Sheridan",
+    "format": "html",
+    "noticeUrl": "https://www.sheridantownship.org/news-and-notices/spring-election-notice/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:209873",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "town",
+    "unitName": "Tainter",
+    "format": "pdf",
+    "noticeUrl": "https://www.townoftainter.org/wp-content/uploads/2026/11/Type-A-NOTICE-OF-TOWN-BOARD-SUPERVISORS-2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:209881",
+    "state": "WI",
+    "county": "Green",
+    "unitKind": "town",
+    "unitName": "New Glarus",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/296/2026/11/Type%20A.Nom%20Papers.Town%20Spring%202027%20FINAL.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:209905",
+    "state": "WI",
+    "county": "Outagamie",
+    "unitKind": "town",
+    "unitName": "Bovina",
+    "format": "pdf",
+    "noticeUrl": "https://storage.googleapis.com/juniper-media-library/366/2026/11/Notice%20of%20SPRING%20Election%202027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:209919",
+    "state": "WI",
+    "county": "Sawyer",
+    "unitKind": "town",
+    "unitName": "Spider Lake",
+    "format": "html",
+    "noticeUrl": "https://townofspiderlakewi.gov/news-and-notices/notice-of/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:211146",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "school",
+    "unitName": "Marshall",
+    "format": "pdf",
+    "noticeUrl": "https://www.marshallschools.org/cms_files/resources/typeanoticeofspring2027election.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:211148",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "school",
+    "unitName": "Deerfield Community",
+    "format": "pdf",
+    "noticeUrl": "https://www.deerfield.k12.wi.us/cms_files/resources/Type%20A%20Notice%20for%20paper.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:211155",
+    "state": "WI",
+    "county": "Green Lake",
+    "unitKind": "school",
+    "unitName": "Princeton",
+    "format": "html",
+    "noticeUrl": "https://www.princetonschooldistrict.org/district/board-election-information.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:211159",
+    "state": "WI",
+    "county": "Juneau",
+    "unitKind": "school",
+    "unitName": "Wonewoc-Union Center",
+    "format": "pdf",
+    "noticeUrl": "https://www.wc.k12.wi.us/cms_files/resources/NOTICE%20OF%20SCHOOL%20BOARD%20ELECTION%202027%20-%20Updated.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:211165",
+    "state": "WI",
+    "county": "Milwaukee",
+    "unitKind": "school",
+    "unitName": "Fox Point Joint No. 2",
+    "format": "html",
+    "noticeUrl": "https://www.foxbay.k12.wi.us/school-board/school-board-election.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:211178",
+    "state": "WI",
+    "county": "Richland",
+    "unitKind": "school",
+    "unitName": "Richland",
+    "format": "html",
+    "noticeUrl": "https://www.richland.k12.wi.us/about/school-board-election-information.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:211189",
+    "state": "WI",
+    "county": "Washington",
+    "unitKind": "school",
+    "unitName": "Hartford Union High",
+    "format": "html",
+    "noticeUrl": "https://www.huhs.org/about/board-elections.cfm",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:211191",
+    "state": "WI",
+    "county": "Waukesha",
+    "unitKind": "school",
+    "unitName": "Richmond",
+    "format": "html",
+    "noticeUrl": "https://www.richmond.k12.wi.us/district/board-election.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:211194",
+    "state": "WI",
+    "county": "Wood",
+    "unitKind": "school",
+    "unitName": "Wisconsin Rapids",
+    "format": "pdf",
+    "noticeUrl": "https://www.wrps.org/cms_files/yx8hw8HSidiGki4qQTXWaHd4RSrnsi.pdf",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:211494",
+    "state": "WI",
+    "county": "Waukesha",
+    "unitKind": "school",
+    "unitName": "Mukwonago",
+    "format": "html",
+    "noticeUrl": "https://www.masd.k12.wi.us/District/School-Board/Election-Information/index.html",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:211621",
+    "state": "WI",
+    "county": "Polk",
+    "unitKind": "school",
+    "unitName": "Luck",
+    "format": "html",
+    "noticeUrl": "https://www.lucksd.k12.wi.us/district/election-information.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:211897",
+    "state": "WI",
+    "county": "Dunn",
+    "unitKind": "town",
+    "unitName": "Colfax",
+    "format": "html",
+    "noticeUrl": "https://www.townofcolfax.com/events/ZYQ27GTE09/notice-of-caucus",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:212787",
+    "state": "WI",
+    "county": "Burnett",
+    "unitKind": "school",
+    "unitName": "Webster",
+    "format": "html",
+    "noticeUrl": "https://www.webster.k12.wi.us/district/districtsbelection.cfm",
+    "mentionsNoncandidacy": true
+  },
+  {
+    "censusKey": "census:212988",
+    "state": "WI",
+    "county": "Taylor",
+    "unitKind": "village",
+    "unitName": "Gilman",
+    "format": "pdf",
+    "noticeUrl": "https://gilmanwi.gov/documents/786/Type_A_Notice_2027_18_font.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:213843",
+    "state": "WI",
+    "county": "Marathon",
+    "unitKind": "village",
+    "unitName": "Kronenwetter",
+    "format": "html",
+    "noticeUrl": "https://www.kronenwetter.gov/news_detail_T6_R503.php",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:244848",
+    "state": "WI",
+    "county": "Kenosha",
+    "unitKind": "village",
+    "unitName": "Somers",
+    "format": "html",
+    "noticeUrl": "https://www.somerswi.gov/news/2026/12/02/notice-of-spring-elections-4/",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:244879",
+    "state": "WI",
+    "county": "Dane",
+    "unitKind": "village",
+    "unitName": "Windsor",
+    "format": "pdf",
+    "noticeUrl": "https://windsorwi.govoffice2.com/vertical/Sites/%7BC1679B38-6BAE-4E0D-942E-C7A84C964C87%7D/uploads/Notice_-_TYPE_A_Village_April_2027.pdf",
+    "mentionsNoncandidacy": false
+  },
+  {
+    "censusKey": "census:247491",
+    "state": "WI",
+    "county": "Kenosha",
+    "unitKind": "village",
+    "unitName": "Salem Lakes",
+    "format": "pdf",
+    "noticeUrl": "https://voslwi.gov/vertical/sites/%7BFD43A93D-1DA7-4F52-8644-C09DA66C3401%7D/uploads/Type_A_Notice_04.06.26.pdf",
+    "mentionsNoncandidacy": false
+  }
+]

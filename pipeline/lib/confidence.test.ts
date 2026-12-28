@@ -5,7 +5,6 @@ import {
   ACT_ON_FIELDS,
   EVIDENCE_RANK,
   FRESHNESS_DAYS,
-  ProofMissingError,
   canonicalJson,
   normaliseSourceUrl,
   resolve,
@@ -650,13 +649,86 @@ describe('resolve', () => {
     });
   });
 
-  it('a medium result without a quote throws ProofMissingError', () => {
-    expect(() => resolve('seats', [ev('dataset', 7, { source_url: CENSUS })], NOW)).toThrow(
-      ProofMissingError,
+  it('a missing or empty quote drops to low confidence without throwing', () => {
+    const nullQuote = resolve('seats', [ev('dataset', 7, { source_url: CENSUS })], NOW);
+    expect(nullQuote.value).toBe(7);
+    expectMeta(nullQuote.meta, {
+      source_url: null,
+      quote: null,
+      confidence: 'low',
+      checked_at: CHECKED,
+    });
+
+    const emptyQuote = resolve('seats', [ev('dataset', 7, { source_url: CENSUS, quote: '' })], NOW);
+    expect(emptyQuote.value).toBe(7);
+    expectMeta(emptyQuote.meta, {
+      source_url: null,
+      quote: null,
+      confidence: 'low',
+      checked_at: CHECKED,
+    });
+
+    const whitespaceQuote = resolve(
+      'pay_annual_cents',
+      [ev('dataset', 1_200_000, { source_url: CENSUS, quote: ' \t\r\n ' })],
+      NOW,
     );
-    expect(() =>
-      resolve('pay_annual_cents', [ev('dataset', 1_200_000, { source_url: CENSUS })], NOW),
-    ).toThrow(ProofMissingError);
+    expect(whitespaceQuote.value).toBe(1_200_000);
+    expectMeta(whitespaceQuote.meta, {
+      source_url: CENSUS,
+      quote: null,
+      confidence: 'low',
+      checked_at: CHECKED,
+    });
+
+    const nonHttps = resolve(
+      'seats',
+      [ev('page', 5, { source_url: 'http://town.example.gov/council', quote: 'five members' })],
+      NOW,
+    );
+    expect(nonHttps.value).toBe(5);
+    expectMeta(nonHttps.meta, {
+      source_url: null,
+      quote: null,
+      confidence: 'low',
+      checked_at: CHECKED,
+    });
+  });
+
+  it('cleans control characters and truncates quotes over 2,000 characters without throwing', () => {
+    const withControls = resolve(
+      'seats',
+      [ev('page', 5, { source_url: PAGE, quote: 'The\tcouncil\r\nhas\x00five members.' })],
+      NOW,
+    );
+    expectMeta(withControls.meta, {
+      source_url: PAGE,
+      quote: 'The council has five members.',
+      confidence: 'medium',
+      checked_at: CHECKED,
+    });
+
+    const longQuote = `${'a'.repeat(1995)} bbbbbbbbbb`;
+    const truncated = resolve(
+      'seats',
+      [ev('dataset', 7, { source_url: CENSUS, quote: longQuote })],
+      NOW,
+    );
+    expect(truncated.meta?.confidence).toBe('medium');
+    expect(truncated.meta?.quote?.length).toBe(2000);
+    expect(FieldMetaRowSchema.parse(truncated.meta)).toEqual(truncated.meta);
+
+    const withBadConflictQuote = resolve(
+      'seats',
+      [
+        ev('dataset', 7, { source_url: CENSUS, quote: 'seven members' }),
+        ev('page', 9, { source_url: PAGE, quote: `\t${'x'.repeat(2500)}\n` }),
+      ],
+      NOW,
+      { keepSources: true },
+    );
+    expect(withBadConflictQuote.meta?.conflict?.[0]?.quote?.length).toBe(2000);
+    expect(FieldMetaRowSchema.parse(withBadConflictQuote.meta)).toEqual(withBadConflictQuote.meta);
   });
 });
 

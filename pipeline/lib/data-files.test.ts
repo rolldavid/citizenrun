@@ -376,6 +376,7 @@ describe('the register files', () => {
         .map((entry) => entry.id)
         .sort(),
     ).toEqual([
+      'ak-county-results',
       'ak-doe-results',
       'al-sos-results',
       'ar-results',
@@ -465,6 +466,7 @@ describe('the register files', () => {
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
+      'wy-county-results',
       'wy-sos-results',
     ]);
   });
@@ -866,6 +868,7 @@ describe('sourceHostRules', () => {
       'data.capitol.texas.gov',
       'data.delaware.gov',
       'detroitmi.gov',
+      'drive.google.com',
       'elect.ky.gov',
       'electionarchive.mqtco.org',
       'electionarchive.vermont.gov',
@@ -902,6 +905,7 @@ describe('sourceHostRules', () => {
       'jaspercountyillinois.gov',
       'liveresults.boe.ohio.gov',
       'livevoterturnout.com',
+      'matsugov.us',
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
       'montgomerycountyil.gov',
@@ -953,17 +957,23 @@ describe('sourceHostRules', () => {
       'vt2.elstats3.civera.com',
       'waynecountyil.gov',
       'wexfordcounty.org',
+      'www.albanycountywy.gov',
       'www.alpenacounty.org',
       'www.antrimcountymi.gov',
       'www.boe.ohio.gov',
       'www.cheboygancounty.net',
+      'www.cityofcordova.net',
       'www.co.marion.or.us',
       'www.co.portage.wi.gov',
       'www.elections.alaska.gov',
       'www.elections.il.gov',
       'www.enr-scvotes.org',
+      'www.fnsb.gov',
+      'www.fremontcountywy.gov',
       'www.gogebic.gov',
       'www.ike-lab.com',
+      'www.johnsoncowy.gov',
+      'www.kodiakak.us',
       'www.livevoterturnout.com',
       'www.mackinaccounty.net',
       'www.maine.gov',
@@ -987,7 +997,9 @@ describe('sourceHostRules', () => {
       'www.tuscolacounty.org',
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
+      'www.washakiecountywy.gov',
       'www.wkyt.com',
+      'www.wrangell.com',
     ]);
   });
 
@@ -4012,7 +4024,7 @@ describe('data/unopposed-rules.csv', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 278 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 300 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -4026,7 +4038,9 @@ describe('data/county-local-directories.yaml', () => {
     const nd = byState('ND');
     const sd = byState('SD');
     const ks = byState('KS');
-    expect(entries).toHaveLength(278);
+    const pa = byState('PA');
+    const nj = byState('NJ');
+    expect(entries).toHaveLength(300);
     expect(ca).toHaveLength(10);
     expect(wi).toHaveLength(39);
     expect(ny).toHaveLength(33);
@@ -4036,6 +4050,8 @@ describe('data/county-local-directories.yaml', () => {
     expect(nd).toHaveLength(19);
     expect(sd).toHaveLength(8);
     expect(ks).toHaveLength(25);
+    expect(pa).toHaveLength(14);
+    expect(nj).toHaveLength(8);
     expect(wa).toHaveLength(6);
     expect(tx).toHaveLength(6);
     expect(byState('OR')).toHaveLength(2);
@@ -4046,7 +4062,10 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('WY')).toHaveLength(2);
     expect(byState('AZ')).toHaveLength(1);
     expect(byState('ID')).toHaveLength(1);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(278);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(300);
+    expect(entries.map((entry) => entry.directory)).toContain('pa-lycoming-constables');
+    expect(entries.map((entry) => entry.directory)).toContain('pa-erie-local-directory');
+    expect(entries.map((entry) => entry.directory)).toContain('nj-ocean-school-directory');
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(52);
     expect(entries.map((entry) => entry.directory)).toContain('nd-williams-townships-directory');
     expect(entries.map((entry) => entry.directory)).toContain('nd-divide-townships-directory');

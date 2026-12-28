@@ -111,7 +111,7 @@ function makeHolding(
 }
 
 describe('county-local-directories register and reader wiring', () => {
-  it('loads all 278 county lists across 19 states with unique keys and 1-line reader export', () => {
+  it('loads all 300 county lists across 21 states with unique keys and 1-line reader export', () => {
     const allEntries = countyLocalDirectories();
     const caEntries = countyLocalDirectories('CA');
     const wiEntries = countyLocalDirectories('WI');
@@ -125,8 +125,10 @@ describe('county-local-directories register and reader wiring', () => {
     const ndEntries = countyLocalDirectories('ND');
     const sdEntries = countyLocalDirectories('SD');
     const ksEntries = countyLocalDirectories('KS');
+    const paEntries = countyLocalDirectories('PA');
+    const njEntries = countyLocalDirectories('NJ');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(278);
+    expect(allEntries).toHaveLength(300);
     expect(caEntries).toHaveLength(10);
     expect(wiEntries).toHaveLength(39);
     expect(nyEntries).toHaveLength(33);
@@ -136,6 +138,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ndEntries).toHaveLength(19);
     expect(sdEntries).toHaveLength(8);
     expect(ksEntries).toHaveLength(25);
+    expect(paEntries).toHaveLength(14);
+    expect(njEntries).toHaveLength(8);
     expect(waEntries).toHaveLength(6);
     expect(txEntries).toHaveLength(6);
     expect(orEntries).toHaveLength(2);
@@ -165,14 +169,20 @@ describe('county-local-directories register and reader wiring', () => {
     expect(mnEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('mn-')),
     );
+    expect(paEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('pa-')),
+    );
+    expect(njEntries.map((e) => e.directory)).toEqual(
+      SOURCE_IDS.filter((id) => id.startsWith('nj-')),
+    );
     expect(waEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('wa-')),
     );
     expect(txEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('tx-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(278);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(278);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(300);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(300);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -184,6 +194,14 @@ describe('county-local-directories register and reader wiring', () => {
     const wiReaders = countyLocalDirectoryReaders('WI');
     expect(wiReaders).toHaveLength(39);
     expect(wiReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('wi-')));
+
+    const paReaders = countyLocalDirectoryReaders('PA');
+    expect(paReaders).toHaveLength(14);
+    expect(paReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('pa-')));
+
+    const njReaders = countyLocalDirectoryReaders('NJ');
+    expect(njReaders).toHaveLength(8);
+    expect(njReaders.map(([key]) => key)).toEqual(SOURCE_IDS.filter((id) => id.startsWith('nj-')));
     expect(wiEntries.every((e) => e.turnover_hold_on === '2027-04-20')).toBe(true);
     expect(wiEntries.every((e) => e.expected_refresh_by === '2027-07-31')).toBe(true);
     expect(wiEntries.filter((e) => e.county_board !== null)).toHaveLength(27);

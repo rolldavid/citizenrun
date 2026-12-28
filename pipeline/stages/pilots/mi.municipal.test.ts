@@ -200,8 +200,12 @@ describe('Michigan municipal family', () => {
       ].sort(byTitle);
     expect(rows(RAY)).toEqual(board('Ray township', 2));
     expect(rows(CLINTON)).toEqual(board('Clinton charter township', 4));
-    // 5,000 or more: 2 or 4 trustees as its voters chose (168.358(4)); no count is written.
-    expect(rows(MACOMB)).toEqual(board('Macomb township', null));
+    // 5,000 or more: 2 or 4 trustees as its voters chose (168.358(4)); office exists with
+    // seat_count_known: false (seats: 1 sentinel until graduated by verified board-size rules).
+    expect(rows(MACOMB)).toEqual(board('Macomb township', 1));
+    const macombTrustee = officeTitled(MACOMB, 'Macomb township Trustee');
+    expect(macombTrustee?.seat_count_known).toBe(false);
+    expect(macombTrustee?.placeholder).toBe(false);
   });
 
   it('a charter township the listing names but whose name lacks the word takes four trustees', () => {
@@ -469,6 +473,7 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'mi-muni-township-clerk': [...TOWNSHIP_BOARD, ['election-administration', 3]],
   'mi-muni-township-treasurer': TOWNSHIP_BOARD,
   'mi-muni-township-trustees': TOWNSHIP_BOARD,
+  'mi-muni-large-township-trustees': TOWNSHIP_BOARD,
   'mi-muni-charter-township-trustees': TOWNSHIP_BOARD,
   // Detroit City Charter: the veto (sec. 4-117), the proposed budget the council may amend (sec.
   // 8-205), collective bargaining under the Mayor's direction (sec. 6-408).
@@ -705,6 +710,7 @@ describe('Michigan statute pass, municipal', () => {
       ['mi-muni-township-supervisor', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
       ['mi-muni-township-clerk', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
       ['mi-muni-township-treasurer', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
+      ['mi-muni-large-township-trustees', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
       ['mi-muni-charter-township-trustees', DECEMBER_FIRST, `${MCL}168-362`, 'MCL 168.362(1)'],
       ['mi-muni-village-president', DECEMBER_FIRST, `${MCL}62-4`, 'MCL 62.4'],
       ['mi-muni-village-trustees', DECEMBER_FIRST, `${MCL}62-5`, 'MCL 62.5'],

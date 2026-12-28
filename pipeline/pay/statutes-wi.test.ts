@@ -48,7 +48,9 @@ describe('Wisconsin judicial rates', () => {
     );
     let seats = 0;
     const courts = template.statewide.filter(
-      (o) => o.office_type === 'trial-judge' || o.office_type === 'state-appellate-judge',
+      (o) =>
+        (o.office_type === 'trial-judge' && !o.key.startsWith('municipal-judge')) ||
+        o.office_type === 'state-appellate-judge',
     );
     expect(courts).toHaveLength(74);
     for (const office of courts) {

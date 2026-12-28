@@ -475,6 +475,46 @@ describe('normalizeWaPdcName & person key joining', () => {
       newNameKey: 'kitty example',
     });
 
+    // Legacy ALL-CAPS reversed sort key in parens must NEVER flip a First-Last name backwards.
+    expect(extractBallotName('Erik Example (EXAMPLE ERIK)')).toBeNull();
+    expect(
+      normalizeWaPdcName('Erik Example', ['Erik Example (EXAMPLE ERIK)', 'Erik Example']),
+    ).toEqual({
+      name: 'Erik Example',
+      turned: false,
+      oldNameKey: 'erik example',
+      newNameKey: 'erik example',
+    });
+    expect(
+      normalizeWaPdcName('Lydia Hyphen-Example', [
+        'Lydia Hyphen-Example (HYPHEN-EXAMPLE LYDIA)',
+        'Lydia Hyphen-Example',
+      ]),
+    ).toEqual({
+      name: 'Lydia Hyphen-Example',
+      turned: false,
+      oldNameKey: 'lydia hyphen example',
+      newNameKey: 'lydia hyphen example',
+    });
+
+    // Stray typo comma inside an already First-Last name proven by ballot name is stripped, not inverted.
+    expect(normalizeWaPdcName('Paul F, Sample', ['Paul F, Sample (Paul Sample)'])).toEqual({
+      name: 'Paul F Sample',
+      turned: false,
+      oldNameKey: 'paul sample',
+      newNameKey: 'paul sample',
+    });
+
+    // Mixed-ALL-CAPS reversed name normalizes individual ALL-CAPS tokens to title case.
+    expect(
+      normalizeWaPdcName('SAMPLE SUSAN Marie', ['SAMPLE SUSAN Marie (Susan M. Sample)']),
+    ).toEqual({
+      name: 'Susan Marie Sample',
+      turned: true,
+      oldNameKey: 'sample marie',
+      newNameKey: 'susan sample',
+    });
+
     // Comma-less name without register proof is never guessed by shape alone.
     expect(normalizeWaPdcName('WILSON MELANIE D')).toEqual({
       name: 'WILSON MELANIE D',
@@ -997,6 +1037,7 @@ describe('readWaPdcOfficials', () => {
     expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF BELLINGHAM')).toBe(4);
     expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF VANCOUVER')).toBeNull();
     expect(waPdcTermYears('PORT COMMISSIONER', 'PORT OF CEDAR BAY')).toBeNull();
+    expect(waPdcTermYears('PORT COMMISSIONER', 'KING CO AIRPORT DIST 01')).toBeNull();
 
     expect(waPdcTermYears('PARK & RECREATION COMMISSIONER', 'SAMPLE PARK & REC DIST 1')).toBe(4);
     expect(
@@ -1009,10 +1050,13 @@ describe('readWaPdcOfficials', () => {
       ),
     ).toBe(6);
     expect(waPdcTermYears('PARK & RECREATION COMMISSIONER', 'METRO PARKS TACOMA')).toBe(6);
-    expect(waPdcTermYears('PARK & RECREATION COMMISSIONER', 'SAMPLE PARK DIST 1')).toBeNull();
+    expect(waPdcTermYears('PARK & RECREATION COMMISSIONER', 'SAMPLE PARK DISTRICT 1')).toBeNull();
+    expect(
+      waPdcTermYears('PARK & RECREATION COMMISSIONER', 'COLUMBIA COUNTY POOL DISTRICT'),
+    ).toBeNull();
 
     const summaryRows = [
-      // Port of Seattle 2023 winner -> 4-year term ending 2027-12-31 (not 2029-12-31).
+      // Port of Seattle 2023 winner -> 4-year term ending 2027-12-31 (never 2029-12-31).
       {
         id: 'ca-2023-seattle-port',
         person_id: 'P-801',
@@ -1151,6 +1195,148 @@ describe('readWaPdcOfficials', () => {
         holder: 'Casey Metro',
         termEnd: '2027-12-31',
         termYears: 6,
+      },
+    ]);
+  });
+  it('deduplicates District N vs Position N spellings, multi-election unseated F-1 incumbents, and board seat switches', () => {
+    const f1Rows = [
+      // F-1 reports District 2 while 3h9x-7bvm reports bare "2" (Position 2).
+      {
+        id: '700001',
+        person_id: 'P-901',
+        name: 'Avery District',
+        receipt_date: '2026-04-10T00:00:00.000',
+        period_start: '2025-01-01T00:00:00.000',
+        period_end: '2025-12-31T00:00:00.000',
+        offices: JSON.stringify([
+          {
+            office: 'CITY COUNCIL MEMBER',
+            jurisdiction: 'CITY OF FIXTUREVILLE',
+            position: 'District 2',
+            start_date: '2022-01-01',
+            end_date: '',
+          },
+        ]),
+      },
+      // F-1 leaves position blank for an incumbent re-elected to Position 3 in 2021 and 2025.
+      {
+        id: '700002',
+        person_id: 'P-902',
+        name: 'Robin Reelect',
+        receipt_date: '2026-04-11T00:00:00.000',
+        period_start: '2025-01-01T00:00:00.000',
+        period_end: '2025-12-31T00:00:00.000',
+        offices: JSON.stringify([
+          {
+            office: 'PORT COMMISSIONER',
+            jurisdiction: 'PORT OF SEATTLE',
+            position: '',
+            start_date: '2022-01-01',
+            end_date: '',
+          },
+        ]),
+      },
+    ];
+    const summaryRows = [
+      {
+        id: 'ca-2025-901',
+        person_id: 'P-901',
+        filer_name: 'Avery District',
+        office: 'CITY COUNCIL MEMBER',
+        jurisdiction: 'CITY OF FIXTUREVILLE',
+        jurisdiction_type: 'Local',
+        position: '2',
+        election_year: '2025',
+        election_date: '2025-11-04T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      {
+        id: 'ca-2023-902',
+        person_id: 'P-902',
+        filer_name: 'Robin Reelect',
+        office: 'PORT COMMISSIONER',
+        jurisdiction: 'PORT OF SEATTLE',
+        jurisdiction_type: 'Local',
+        position: '3',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      {
+        id: 'ca-2025-902',
+        person_id: 'P-902',
+        filer_name: 'Robin Reelect',
+        office: 'PORT COMMISSIONER',
+        jurisdiction: 'PORT OF SEATTLE',
+        jurisdiction_type: 'Local',
+        position: '3',
+        election_year: '2025',
+        election_date: '2025-11-04T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      // Same person won Position 5 in 2023 then switched to Position 4 in 2025 -> emit ONLY Position 4.
+      {
+        id: 'ca-2023-903',
+        person_id: 'P-903',
+        filer_name: 'Jamie Switcher',
+        office: 'CITY COUNCIL MEMBER',
+        jurisdiction: 'CITY OF FIXTUREVILLE',
+        jurisdiction_type: 'Local',
+        position: '5',
+        election_year: '2023',
+        election_date: '2023-11-07T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+      {
+        id: 'ca-2025-903',
+        person_id: 'P-903',
+        filer_name: 'Jamie Switcher',
+        office: 'CITY COUNCIL MEMBER',
+        jurisdiction: 'CITY OF FIXTUREVILLE',
+        jurisdiction_type: 'Local',
+        position: '4',
+        election_year: '2025',
+        election_date: '2025-11-04T00:00:00.000',
+        general_election_status: 'Won General',
+        candidate_committee_status: 'Candidate declared',
+      },
+    ];
+
+    const parsed = parseWaPdcOfficials(f1Rows, { readOn: TODAY, summaryRows });
+    expect(parsed).not.toBeNull();
+    expect(
+      parsed?.rows.map((r) => ({
+        unit: r.unit.name,
+        seat: r.seat,
+        holder: r.holder?.full,
+        electionYears: r.electionYears,
+        termEnd: r.termEnd,
+      })),
+    ).toEqual([
+      {
+        unit: 'Fixtureville',
+        seat: 'District 2',
+        holder: 'Avery District',
+        electionYears: [2025],
+        termEnd: '2029-12-31',
+      },
+      {
+        unit: 'Fixtureville',
+        seat: 'Position 4',
+        holder: 'Jamie Switcher',
+        electionYears: [2025],
+        termEnd: '2029-12-31',
+      },
+      {
+        unit: 'Port of Seattle',
+        seat: 'Position 3',
+        holder: 'Robin Reelect',
+        electionYears: [2025],
+        termEnd: '2029-12-31',
       },
     ]);
   });

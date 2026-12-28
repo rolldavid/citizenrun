@@ -521,6 +521,10 @@ describe('year counts', () => {
 
 describe('the registered sources', () => {
   it('statewide sources first, then county adapters, county Clarity and Enhanced Voting sites', () => {
+    expect(STATE_RESULTS_SOURCES.AK?.map((s) => s.id)).toEqual([
+      'ak-doe-results',
+      'ak-county-results',
+    ]);
     expect(STATE_RESULTS_SOURCES.CA?.map((s) => s.id)).toEqual([
       'ca-sos-results',
       'ca-ceda-city-results',
@@ -549,6 +553,15 @@ describe('the registered sources', () => {
       'md-sbe-results-dem',
       'md-sbe-results-rep',
       'md-sbe-results-np',
+    ]);
+    expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
+      'ne-sos-results',
+      'ne-county-results',
+      'county-archive-official',
+    ]);
+    expect(STATE_RESULTS_SOURCES.WY?.map((s) => s.id)).toEqual([
+      'wy-sos-results',
+      'wy-county-results',
     ]);
     expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual(['pa-dos-results', 'clarity-enr']);
     for (const state of COUNTY_TABLE_STATES) {

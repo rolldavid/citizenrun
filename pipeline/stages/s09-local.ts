@@ -198,6 +198,7 @@ import { arCircuitSeats } from './local/ar-courts.ts';
 import { arCounties, arPeriod, AR_COUNTY_TERM_END } from '../sources/state-local-rosters/ar.ts';
 import { KY_COUNTY_TERM_END, kyPeriod, kySources } from '../sources/state-local-rosters/ky.ts';
 import {
+  KY_COUNTY_NEW_TERM_START,
   KY_PVA_NEW_TERM_START,
   kentuckySeats,
   kyCertifiedNov2026WinnersByOffice,
@@ -220,7 +221,16 @@ import { weeklyRotation } from '../sources/state-local-rosters/weekly.ts';
 import { SC_DNR, scDnrPeriod } from '../sources/state-local-rosters/sc-conservation.ts';
 import { scDnrSeats } from './local/sc-conservation.ts';
 import { conservationSeats } from './local/ky-conservation.ts';
-import { arkansasSeats } from './local/arkansas.ts';
+import {
+  AR_NEW_TERM_START,
+  arCertified2026CountyBallot,
+  arCountyRowTurnoverDecision,
+  arMunicipalNov2026BallotOutcomes,
+  arkansasSeats,
+  evaluateArCountyPageRollover,
+  evaluateArkansasMunicipalHolding,
+  type ArCertified2026CountyBallot,
+} from './local/arkansas.ts';
 import { okCounties, okCurrent } from '../sources/state-local-rosters/ok.ts';
 import { COUNTY_LOCAL_DIRECTORY_KEYS } from '../sources/state-local-rosters/county-local-directories.ts';
 import { GA_GMA_CITIES } from '../sources/state-local-rosters/ga-gma-cities.ts';
@@ -283,6 +293,8 @@ import { coDenverSeats } from './local/co-denver-courts.ts';
 import { laSources, laPeriod } from '../sources/state-local-rosters/la-parishes.ts';
 import { ksSeats } from './local/kansas.ts';
 import { ksTownships, ksPeriod } from '../sources/state-local-rosters/ks-townships.ts';
+import { KS_BALLOT_NOTICES } from '../sources/state-local-rosters/ks-ballot-notices.ts';
+import { KS_CLEARWATER_CEMETERY } from '../sources/state-local-rosters/ks-clearwater-cemetery.ts';
 import { ndSeats } from './local/north-dakota.ts';
 import { ndTownships, ndPeriod } from '../sources/state-local-rosters/nd-townships.ts';
 import { texasCourtSeats } from './local/texas-courts.ts';
@@ -1253,6 +1265,11 @@ import {
   isAzMaricopaJusticesTermRefreshDue,
 } from '../sources/state-local-rosters/az-maricopa-justices.ts';
 import {
+  WI_MUNICIPAL_JUDGES,
+  isWiMunicipalJudgesDailyRefreshDue,
+} from '../sources/state-local-rosters/wi-municipal-judges.ts';
+import { WI_TYPE_A_SPRING_NOTICES } from '../sources/state-local-rosters/wi-spring-notices.ts';
+import {
   TN_CTAS_COUNTY_OFFICERS,
   tnCtasCountyOfficerTitle,
 } from '../sources/state-local-rosters/tn-ctas-county-officers.ts';
@@ -1485,6 +1502,7 @@ import {
   metropolitanDistrict,
   namedSeatLabel,
   officeSeatLabel,
+  pageChangedAfterTermStart,
   placeMember,
   readBodyPages,
 } from './local/bodies.ts';
@@ -2966,6 +2984,7 @@ const termYearRuns = (row: Pick<DirectoryHolder, 'term_end'>, today: string): bo
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
+  readonly arCertified2026CountyBallot?: ArCertified2026CountyBallot;
   readonly combinedOffices?: CountyCombinedOfficeIndex;
   readonly dcAncTurnover?: AncTurnoverContext;
   readonly meCertifiedNov2026Winners?: MeCertifiedNov2026Winners;
@@ -3194,7 +3213,11 @@ export function placeDirectoryRows(input: {
       : null;
   const texasTax = input.rows.some((row) => isTxTax(row.directory)) ? txTaxSeats(input) : null;
   const laLegacyKeys = new Set<string>(laSources.map((s) => s.key));
-  const ksTownshipKeys = new Set<string>(ksTownships.map((s) => s.key));
+  const ksTownshipKeys = new Set<string>([
+    ...ksTownships.map((s) => s.key),
+    KS_BALLOT_NOTICES.key,
+    KS_CLEARWATER_CEMETERY.key,
+  ]);
   const ndTownshipKeys = new Set<string>(ndTownships.map((s) => s.key));
   const kyLegacyKeys = new Set<string>(kySources.map((s) => s.key));
   const arLegacyKeys = new Set<string>(arCounties.map((s) => s.key));
@@ -3254,6 +3277,73 @@ export function placeDirectoryRows(input: {
   const arkansas = input.rows.some((row) => arLegacyKeys.has(row.directory))
     ? arkansasSeats(input)
     : null;
+  const arConfirmedNewCounties: ReadonlySet<string> =
+    input.today > AR_COUNTY_TERM_END &&
+    input.arCertified2026CountyBallot !== undefined &&
+    input.rows.some(
+      (row) => row.directory === AR_AAC_COUNTY_OFFICERS.key || arLegacyKeys.has(row.directory),
+    )
+      ? evaluateArCountyPageRollover({
+          today: input.today,
+          ballot2026: input.arCertified2026CountyBallot,
+          rows: input.rows.flatMap((row) => {
+            if (row.name === null) return [];
+            const arSeat = arkansas?.get(row);
+            if (arSeat !== undefined) {
+              return [
+                {
+                  countyUnitKey: arSeat.unit,
+                  officeSlug: arSeat.slug,
+                  officeFamily: 'county_officer' as const,
+                  holder: {
+                    first: row.first,
+                    middle: row.middle,
+                    last: row.last,
+                    suffix: row.suffix,
+                  },
+                  firstSeenOn: row.first_seen_on ?? null,
+                  asOf: row.as_of ?? null,
+                  readOn: row.read_on,
+                },
+              ];
+            }
+            if (row.directory !== AR_AAC_COUNTY_OFFICERS.key || row.office_title === null) {
+              return [];
+            }
+            const matchedUnitKey = matchDirectoryUnit(row, directoryUnits);
+            if (matchedUnitKey === null) return [];
+            const unit = unitByKey.get(matchedUnitKey);
+            if (unit?.state !== 'AR' || unit.kind !== 'county') return [];
+            const title = arAacOfficerTitle(unit.name, row.office_title, row.seat);
+            if (title === null) return [];
+            const placement = exactDirectorySeat(
+              title,
+              officesByUnit.get(matchedUnitKey) ?? [],
+              input.records,
+            );
+            if ('listed' in placement) return [];
+            return [
+              {
+                countyUnitKey: matchedUnitKey,
+                officeSlug: placement.slug,
+                officeFamily:
+                  row.office_title === 'Justice of the Peace'
+                    ? ('quorum_court' as const)
+                    : ('county_officer' as const),
+                holder: {
+                  first: row.first,
+                  middle: row.middle,
+                  last: row.last,
+                  suffix: row.suffix,
+                },
+                firstSeenOn: row.first_seen_on ?? null,
+                asOf: row.as_of ?? null,
+                readOn: row.read_on,
+              },
+            ];
+          }),
+        })
+      : new Set<string>();
   const oklahoma = input.rows.some((row) => okLegacyKeys.has(row.directory))
     ? oklahomaSeats(input)
     : null;
@@ -3870,16 +3960,46 @@ export function placeDirectoryRows(input: {
         }
       }
     }
-    if (arkansas?.has(row) === true) {
-      const arHold = heldForTermEnd(AR_COUNTY_TERM_END);
-      if (arHold.status === 'held') {
-        periodHeldEndedOn = arHold.termEndedOn;
+    if (arkansas?.has(row) === true || row.directory === AR_AAC_COUNTY_OFFICERS.key) {
+      const arDecision = arCountyRowTurnoverDecision({
+        today: input.today,
+        observedOn: row.first_seen_on ?? row.as_of ?? row.read_on,
+        countyConfirmedNew: arConfirmedNewCounties.has(unitKey),
+        requireKnownWinner:
+          row.directory === AR_AAC_COUNTY_OFFICERS.key ||
+          input.arCertified2026CountyBallot !== undefined,
+      });
+      if (arDecision.status === 'expired') {
+        noteDrop(row, 'not_current');
+        continue;
+      }
+      if (arDecision.status === 'held') {
+        periodHeldEndedOn = arDecision.termEndedOn;
       }
     }
     if (kentucky?.has(row) === true) {
-      const kyHold = heldForTermEnd(KY_COUNTY_TERM_END);
-      if (kyHold.status === 'held') {
-        periodHeldEndedOn = kyHold.termEndedOn;
+      const placedSlug = kentucky.get(row)?.slug;
+      const confirmedByWinner =
+        placedSlug !== undefined &&
+        input.today >= KY_COUNTY_NEW_TERM_START &&
+        (input.kyCertifiedNov2026Winners?.get(placedSlug)?.length ?? 0) > 0 &&
+        kyKacoRowAcceptedAfterTurnover({
+          today: input.today,
+          officeSlug: placedSlug,
+          officeTitle: row.office_title,
+          holder: {
+            first: row.first,
+            middle: row.middle,
+            last: row.last,
+            suffix: row.suffix,
+          },
+          certifiedNov2026Winners: input.kyCertifiedNov2026Winners,
+        });
+      if (!confirmedByWinner) {
+        const kyHold = heldForTermEnd(KY_COUNTY_TERM_END);
+        if (kyHold.status === 'held') {
+          periodHeldEndedOn = kyHold.termEndedOn;
+        }
       }
     }
     const singleCountyTermEnd = singleCounty?.get(row)?.termEnd;
@@ -4512,9 +4632,10 @@ export function placeDirectoryRows(input: {
       dropTermOver();
       continue;
     }
-    if (row.directory === KY_KACO_OFFICIALS.key) {
+    if (row.directory === KY_KACO_OFFICIALS.key || row.directory === KY_DOR_PVA.key) {
       const placedOffice = unitOffices.find((o) => o.slug === placement.slug);
       const isCountyCommissionPlaceholder =
+        row.directory === KY_KACO_OFFICIALS.key &&
         placedOffice?.officeTypeId === 'county-commission' &&
         isUnsizedBody(input.records?.get(placement.slug));
       const fallbackOfficeSlugs = isCountyCommissionPlaceholder
@@ -5676,23 +5797,25 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   const previousPeopleByKey = new Map(
     (input.previousPeople ?? []).map((person) => [person.source_key, person]),
   );
-  const joinsByOffice = new Map<
-    string,
-    ReadonlyMap<string, ReturnType<typeof joinWaPdcPersonKeys>[number]>
-  >();
-  const keyJoinFor = (officeKey: string, normalizedKey: string) => {
+  type KeyJoin = ReturnType<typeof joinWaPdcPersonKeys>[number];
+  const joinsByOffice = new Map<string, ReadonlyMap<string, readonly KeyJoin[]>>();
+  const keyJoinsFor = (officeKey: string, normalizedKey: string): readonly KeyJoin[] => {
     const changes = input.personKeyChanges;
-    if (changes === undefined || changes.length === 0) return undefined;
+    if (changes === undefined || changes.length === 0) return [];
     let byNewKey = joinsByOffice.get(officeKey);
     if (byNewKey === undefined) {
-      const map = new Map<string, ReturnType<typeof joinWaPdcPersonKeys>[number]>();
+      const map = new Map<string, KeyJoin[]>();
       for (const joined of joinWaPdcPersonKeys(officeKey, changes)) {
-        if (!map.has(joined.newNameKey)) map.set(joined.newNameKey, joined);
+        const list = map.get(joined.newNameKey) ?? [];
+        if (!list.some((existing) => existing.oldPersonKey === joined.oldPersonKey)) {
+          list.push(joined);
+        }
+        map.set(joined.newNameKey, list);
       }
       joinsByOffice.set(officeKey, map);
       byNewKey = map;
     }
-    return byNewKey.get(normalizedKey);
+    return byNewKey.get(normalizedKey) ?? [];
   };
   const rows = new Map(input.officeholders.map((row) => [row.source_key, row]));
   const keyOf = (personKey: string): string | null => {
@@ -5700,6 +5823,25 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     return person === undefined
       ? null
       : holderNameKey(person.first_name ?? null, person.last_name ?? null, person.name);
+  };
+  const normalizeJoinedPerson = (
+    personKey: string,
+    joined: KeyJoin,
+    holding: RosterHolding,
+  ): void => {
+    const existing = people.get(personKey);
+    if (existing === undefined || keyOf(personKey) !== joined.oldNameKey) return;
+    people.set(
+      personKey,
+      BPersonSchema.parse({
+        ...existing,
+        name: holding.name,
+        first_name: holding.first,
+        middle_name: holding.middle,
+        last_name: holding.last,
+        suffix: holding.suffix,
+      }),
+    );
   };
   // A statewide register can contain thousands of positions. Index only current
   // keys, and resolve the row on use so later confirmations see updated evidence.
@@ -6070,6 +6212,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     TX_MONTGOMERY_TAX_DISTRICTS.key,
     'va-election-winners',
     AR_COUNTY_UNOPPOSED_NOTICES.key,
+    WI_TYPE_A_SPRING_NOTICES.key,
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
@@ -6212,14 +6355,22 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       bySource.set(sourceBucket, set);
       pageSourcesByOffice.set(holding.officeKey, bySource);
     }
-    const keyJoin = keyJoinFor(holding.officeKey, key);
+    const keyJoins = keyJoinsFor(holding.officeKey, key);
     const same = currentOn(holding.officeKey).filter(
       (row) =>
         keyOf(row.person_key) === key ||
-        (keyJoin !== undefined && row.person_key === keyJoin.oldPersonKey),
+        keyJoins.some((joined) => row.person_key === joined.oldPersonKey),
     );
     if (same.length > 0) {
       for (const row of same) {
+        const matchedJoin =
+          keyOf(row.person_key) === key
+            ? undefined
+            : keyJoins.find((joined) => row.person_key === joined.oldPersonKey);
+        if (matchedJoin !== undefined) {
+          normalizeJoinedPerson(row.person_key, matchedJoin, holding);
+          bump('roster_person_key_joined');
+        }
         confirm(row.source_key, holding.proof.source_url ?? '', holding);
         notePresidingKind(row.source_key, holding);
         if (!isFallbackHolding(holding)) {
@@ -6268,25 +6419,33 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         }
       }
     }
+    const targetOfficeKey = holding.sharedPersonOfficeKey ?? holding.officeKey;
+    const targetKeyJoins =
+      targetOfficeKey === holding.officeKey ? keyJoins : keyJoinsFor(targetOfficeKey, key);
     const primaryMatches =
       holding.sharedPersonOfficeKey !== undefined &&
       holding.sharedPersonOfficeKey !== holding.officeKey
-        ? currentOn(holding.sharedPersonOfficeKey).filter((row) => keyOf(row.person_key) === key)
+        ? currentOn(holding.sharedPersonOfficeKey).filter(
+            (row) =>
+              keyOf(row.person_key) === key ||
+              targetKeyJoins.some((joined) => row.person_key === joined.oldPersonKey),
+          )
         : [];
-    const defaultPersonKey =
-      primaryMatches[0]?.person_key ??
-      rosterPersonKey(holding.sharedPersonOfficeKey ?? holding.officeKey, key);
-    const useJoinedOldKey =
-      primaryMatches.length === 0 &&
-      keyJoin !== undefined &&
-      !people.has(defaultPersonKey) &&
-      (people.has(keyJoin.oldPersonKey) ||
-        previousPeopleByKey.has(keyJoin.oldPersonKey) ||
-        input.registeredPersonKeys?.has(keyJoin.oldPersonKey) === true);
-    const personKey = useJoinedOldKey ? keyJoin.oldPersonKey : defaultPersonKey;
-    if (useJoinedOldKey) bump('roster_person_key_joined');
+    const defaultPersonKey = primaryMatches[0]?.person_key ?? rosterPersonKey(targetOfficeKey, key);
+    const joinedOld =
+      primaryMatches.length === 0 && !people.has(defaultPersonKey)
+        ? targetKeyJoins.find(
+            (joined) =>
+              people.has(joined.oldPersonKey) ||
+              previousPeopleByKey.has(joined.oldPersonKey) ||
+              input.registeredPersonKeys?.has(joined.oldPersonKey) === true,
+          )
+        : undefined;
+    const personKey = joinedOld !== undefined ? joinedOld.oldPersonKey : defaultPersonKey;
+    if (joinedOld !== undefined) bump('roster_person_key_joined');
     if (!people.has(personKey)) {
-      const preservedSlug = useJoinedOldKey ? previousPeopleByKey.get(personKey)?.slug : undefined;
+      const preservedSlug =
+        joinedOld !== undefined ? previousPeopleByKey.get(personKey)?.slug : undefined;
       people.set(
         personKey,
         BPersonSchema.parse({
@@ -6305,6 +6464,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           origin: { created_by: 'bundle', key: personKey, datasets: ['crawl'] },
         }),
       );
+    } else if (joinedOld !== undefined) {
+      normalizeJoinedPerson(personKey, joinedOld, holding);
     }
     const safeSince = fullDate(holding.since);
     const safeTermEnd = fullDate(holding.termEnd);
@@ -8164,6 +8325,13 @@ async function runRosters(
     const checked = stored?.payload.attempted_at?.[AZ_MARICOPA_JUSTICES.key] ?? stored?.read_at;
     return isAzMaricopaJusticesTermRefreshDue(checked, ctx.today);
   };
+  const wiMunicipalJudgesDue = (stored: RosterRead<StoredDirectories> | null): boolean => {
+    if (state !== 'WI') return false;
+    const status = stored?.payload.outcomes[WI_MUNICIPAL_JUDGES.key];
+    if (status === undefined || status === 'refused' || status === 'terms_refused') return false;
+    const checked = stored?.payload.attempted_at?.[WI_MUNICIPAL_JUDGES.key] ?? stored?.read_at;
+    return isWiMunicipalJudgesDailyRefreshDue(checked, ctx.today);
+  };
   const directories = await refreshed(
     ctx,
     state,
@@ -8580,6 +8748,7 @@ async function runRosters(
           )) ||
         txWaterDailyDue(stored) ||
         azMaricopaJusticesDue(stored) ||
+        wiMunicipalJudgesDue(stored) ||
         (() => {
           const registered = DIRECTORY_READERS[state] ?? [];
           const tracksRegistered =
@@ -8602,6 +8771,7 @@ async function runRosters(
       if (manualAvailable) skip.delete(MO_MANUAL.key);
       if (txWaterDailyDue(stored)) skip.delete(TX_TCEQ_WATER_REPORTS.key);
       if (azMaricopaJusticesDue(stored)) skip.delete(AZ_MARICOPA_JUSTICES.key);
+      if (wiMunicipalJudgesDue(stored)) skip.delete(WI_MUNICIPAL_JUDGES.key);
       if (state === 'DC' && ancDailyDue(ctx.today, stored)) skip.delete(DC_ANC.key);
       for (const key of [...idleWa, ...idleTx]) {
         skip.add(key);
@@ -8973,6 +9143,9 @@ async function runRosters(
                 ...(Object.keys(txWaterCheckedOn).length
                   ? { tx_water_checked_on: txWaterCheckedOn }
                   : {}),
+                ...(Object.keys(personKeyChanges).length
+                  ? { person_key_changes: personKeyChanges }
+                  : {}),
               },
             },
             StoredDirectoriesSchema,
@@ -9025,13 +9198,70 @@ async function runRosters(
     officeSlugRegistry.size > 0 ? buildSlugIdentityIndex(officeSlugRegistry) : undefined;
   const winnerSeats = buildWinnerSeatIndex(stateResults, refBySlug, slugIdentityIndex);
   const officeTitleBySlug = new Map([...titles].map(([slug, rec]) => [slug, rec.title]));
+  const arStateResults =
+    state === 'AR' && ctx.today > AR_COUNTY_TERM_END ? stateResults : undefined;
+  const arMunicipalBallot =
+    arStateResults !== undefined
+      ? arMunicipalNov2026BallotOutcomes(arStateResults, refBySlug)
+      : undefined;
+  const filterArkansasMunicipalHoldings = (
+    items: readonly RosterHolding[],
+    updatedUrls?: ReadonlySet<string>,
+  ): RosterHolding[] => {
+    if (state !== 'AR') return [...items];
+    const out: RosterHolding[] = [];
+    for (const item of items) {
+      const ref = refBySlug.get(item.officeKey);
+      if (
+        ref === undefined ||
+        (ref.office_type_id !== 'city-council' && ref.office_type_id !== 'mayor')
+      ) {
+        out.push(item);
+        continue;
+      }
+      const decision = evaluateArkansasMunicipalHolding({
+        today: ctx.today,
+        officeSlug: item.officeKey,
+        unitKey: ref.jurisdiction_key,
+        officeSeats: ref.seats,
+        holder: {
+          first: item.first,
+          middle: item.middle,
+          last: item.last,
+          suffix: item.suffix,
+        },
+        since: item.since,
+        termEnd: item.termEnd,
+        pageUpdatedAfterTurnover:
+          item.proof.source_url !== null && updatedUrls?.has(item.proof.source_url) === true,
+        ballot: arMunicipalBallot,
+      });
+      if (decision.status === 'drop') {
+        counts[`ar_municipal_dropped_${decision.reason}`] =
+          (counts[`ar_municipal_dropped_${decision.reason}`] ?? 0) + 1;
+        continue;
+      }
+      if (decision.status === 'held') {
+        counts['ar_municipal_held'] = (counts['ar_municipal_held'] ?? 0) + 1;
+        out.push({ ...item, termEndedOn: decision.termEndedOn });
+        continue;
+      }
+      out.push(item);
+    }
+    return out;
+  };
   if (directories.read !== null) {
     // Only roster placement gets the extra party units. Civic discovery keeps the base units.
     const directoryUnits = [...units, ...parties];
+    const kyCountyDirectoryKeys = new Set<string>([
+      KY_KACO_OFFICIALS.key,
+      KY_DOR_PVA.key,
+      ...kySources.map((s) => s.key),
+    ]);
     const kyCertifiedNov2026Winners =
       state === 'KY' &&
       ctx.today >= KY_PVA_NEW_TERM_START &&
-      directories.read.payload.rows.some((r) => r.directory === KY_KACO_OFFICIALS.key)
+      directories.read.payload.rows.some((r) => kyCountyDirectoryKeys.has(r.directory))
         ? kyCertifiedNov2026WinnersByOffice(stateResults)
         : undefined;
     const meCertifiedNov2026Winners =
@@ -9042,9 +9272,16 @@ async function runRosters(
           r.directory === ME_MCCA_COUNTY_OFFICIALS.key ||
           r.directory === ME_MPA_DISTRICT_ATTORNEYS.key,
       )
-        ? meCertifiedNov2026WinnersByOffice(
-            await rowsOf(ctx, 's07-results', state, 'results', BResultSchema),
-          )
+        ? meCertifiedNov2026WinnersByOffice(stateResults)
+        : undefined;
+    const arCertified2026Ballot =
+      arStateResults !== undefined &&
+      directories.read.payload.rows.some(
+        (r) =>
+          r.directory === AR_AAC_COUNTY_OFFICERS.key ||
+          arCounties.some((county) => county.key === r.directory),
+      )
+        ? arCertified2026CountyBallot(arStateResults)
         : undefined;
     const dcAncTurnover =
       state === 'DC' &&
@@ -9064,6 +9301,9 @@ async function runRosters(
           }
         : {}),
       ...(kyCertifiedNov2026Winners !== undefined ? { kyCertifiedNov2026Winners } : {}),
+      ...(arCertified2026Ballot !== undefined
+        ? { arCertified2026CountyBallot: arCertified2026Ballot }
+        : {}),
       ...(dcAncTurnover !== undefined ? { dcAncTurnover } : {}),
       ...(winnerSeats.size > 0 ? { winnerSeats } : {}),
       ...(meCertifiedNov2026Winners !== undefined ? { meCertifiedNov2026Winners } : {}),
@@ -9258,6 +9498,14 @@ async function runRosters(
     }
   }
   const bodies = await deps.bodies(ctx, state);
+  const arUpdatedBodyUrls =
+    state === 'AR'
+      ? new Set(
+          [...bodies.pages.entries()]
+            .filter(([, page]) => pageChangedAfterTermStart(page, AR_NEW_TERM_START))
+            .map(([url]) => url),
+        )
+      : undefined;
   if (bodies.bodies.length > 0) {
     const winnerBuckets = new Map<
       string,
@@ -9345,7 +9593,10 @@ async function runRosters(
     );
     appendAll(
       holdings,
-      bodyMemberHoldings(read.members.filter((m) => m.family !== 'school_board')),
+      filterArkansasMunicipalHoldings(
+        bodyMemberHoldings(read.members.filter((m) => m.family !== 'school_board')),
+        arUpdatedBodyUrls,
+      ),
     );
     for (const member of read.listed) {
       listed.push({
@@ -9386,10 +9637,13 @@ async function runRosters(
   }
   appendAll(
     holdings,
-    pages.holdings.filter((h) => {
-      const unitKey = refBySlug.get(h.officeKey)?.jurisdiction_key;
-      return unitKey === undefined || !txStateManagedUnits.has(unitKey);
-    }),
+    filterArkansasMunicipalHoldings(
+      pages.holdings.filter((h) => {
+        const unitKey = refBySlug.get(h.officeKey)?.jurisdiction_key;
+        return unitKey === undefined || !txStateManagedUnits.has(unitKey);
+      }),
+      arUpdatedBodyUrls,
+    ),
   );
   appendAll(rosterZeroYields, pages.zeroYields);
 
@@ -9976,6 +10230,7 @@ async function runRosters(
   const leagueAndCountyFallbackKeys = new Set<string>([
     ...COUNTY_LOCAL_DIRECTORY_KEYS,
     GA_GMA_CITIES.key,
+    WI_TYPE_A_SPRING_NOTICES.key,
   ]);
   const baseHoldings =
     state === 'WA'
@@ -10047,17 +10302,19 @@ async function runRosters(
     }
   }
 
-  const waPdcKeyChanges: WaPdcPersonKeyChange[] = (
-    directories.read?.payload.person_key_changes?.[WA_PDC_OFFICIALS.key] ?? []
-  ).map((change) => ({
-    personId: change.person_id,
-    oldName: change.old_name,
-    newName: change.new_name,
-    oldNameKey: change.old_name_key,
-    newNameKey: change.new_name_key,
-  }));
+  const directoryKeyChanges: WaPdcPersonKeyChange[] = Object.values(
+    directories.read?.payload.person_key_changes ?? {},
+  )
+    .flat()
+    .map((change) => ({
+      personId: change.person_id,
+      oldName: change.old_name,
+      newName: change.new_name,
+      oldNameKey: change.old_name_key,
+      newNameKey: change.new_name_key,
+    }));
   const registeredPersonKeys =
-    waPdcKeyChanges.length > 0
+    directoryKeyChanges.length > 0
       ? new Set((await loadSlugRegistry(ctx.bucket, 'people').catch(() => new Map())).keys())
       : undefined;
 
@@ -10135,7 +10392,7 @@ async function runRosters(
     placeholderMaxSeats,
     derived,
     vacancies: input.vacancies,
-    ...(waPdcKeyChanges.length > 0 ? { personKeyChanges: waPdcKeyChanges } : {}),
+    ...(directoryKeyChanges.length > 0 ? { personKeyChanges: directoryKeyChanges } : {}),
     ...(input.previousPeople !== undefined ? { previousPeople: input.previousPeople } : {}),
     ...(registeredPersonKeys !== undefined && registeredPersonKeys.size > 0
       ? { registeredPersonKeys }

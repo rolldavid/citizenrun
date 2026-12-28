@@ -122,6 +122,7 @@ import {
   placeDirectoryRows,
   refreshLocalCharters,
   rosterPageHoldings,
+  rosterPersonKey,
   runHostPool,
   mergeRosterHolders,
   withRequestBudget,
@@ -5590,6 +5591,56 @@ describe('live cloud drop and matching leak fixes', () => {
       ['ky-cw-2', 'Jamie Carter'],
     ]);
 
+    // Kentucky DOR PVA directory rows also reject defeated incumbents once PVA terms begin
+    // (December 7, 2026) and through January 2027.
+    const kyPvaOffice = rowOffice('ky-mccracken-pva', {
+      jurisdiction_key: kyCounty.source_key,
+      office_type_id: 'county-assessor',
+      title: 'McCracken County Property Valuation Administrator',
+      placeholder: false,
+      seats: 1,
+    });
+    const kyDorPvaRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'ky-dor-pva',
+        unit: {
+          state: 'KY',
+          kind: 'county',
+          name: 'McCracken County',
+          county: null,
+        },
+        officeTitle: 'Property Valuation Administrator',
+        holder: holder('Outgoing Assessor', 'Outgoing', 'Assessor'),
+        sourceUrl: 'https://revenue.ky.gov/Property/Documents/PVA-Directory.pdf',
+        quote: 'McCracken County | Outgoing Assessor, PVA',
+        readOn: '2026-12-23',
+      }),
+    );
+    if (!kyDorPvaRow) throw new Error('expected ky-dor-pva row');
+    const kyPvaWinners = kyCertifiedNov2026WinnersByOffice([
+      {
+        office_key: 'ky-mccracken-pva',
+        election_date: '2026-11-03',
+        kind: 'general',
+        certified: true,
+        candidates: [
+          { name: 'Incoming Assessor', party: 'republican', votes: 15000, winner: true },
+          { name: 'Outgoing Assessor', party: 'democratic', votes: 9000, winner: false },
+        ],
+      },
+    ]);
+    expect(
+      placeDirectoryRows({
+        rows: [kyDorPvaRow],
+        units: [kyCounty],
+        offices: [bodyOfficeOf(kyPvaOffice)],
+        records: new Map([[kyPvaOffice.slug, kyPvaOffice]]),
+        kyCertifiedNov2026Winners: kyPvaWinners,
+        checkedAt: '2027-01-05T12:00:00.000Z',
+        today: '2027-01-05',
+      }).holdings,
+    ).toEqual([]);
+
     // 4. Missouri MCTA places Collector-Treasurer in township-organization counties via canonical
     // fallback while keeping standard County Treasurer exact placement.
     const moTwpCounty = rowJurisdiction('census:290001', {
@@ -10593,5 +10644,271 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       derived: [],
     });
     expect(merged.officeholders).toHaveLength(6);
+  });
+
+  it('treats wi-type-a-spring-notices as fallback-only so partial spring notices never cut a full board', () => {
+    const officeKey = 'wi-fixture-school-board';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory === undefined ? {} : { directory }),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url:
+          kind === 'body_page'
+            ? 'https://example.gov/wi/board'
+            : 'https://example.gov/wi/type-a-notice',
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+    const fullBoard = [
+      ['Alex', 'One'],
+      ['Blake', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Rob', 'Seven'],
+    ].map(([first, last]) =>
+      makeHolding('body_page', first ?? '', last ?? '', '2026-12-20T05:00:00.000Z'),
+    );
+    const springNotice = [
+      ['Alex', 'One'],
+      ['Blake', 'Two'],
+      ['Robert', 'Seven'],
+    ].map(([first, last]) =>
+      makeHolding(
+        'directory',
+        first ?? '',
+        last ?? '',
+        '2026-12-28T05:00:00.000Z',
+        'wi-type-a-spring-notices',
+      ),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...fullBoard, ...springNotice],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(7);
+  });
+});
+
+describe('mergeRosterHolders person key joining for normalized WA PDC names', () => {
+  const waOffice = 'wa-fixtureville-city-council-position-2';
+  const oldKey = rosterPersonKey(waOffice, 'alderman e');
+  const newKey = rosterPersonKey(waOffice, 'dorothy alderman');
+  const keyChange = {
+    personId: 'P-501',
+    oldName: 'ALDERMAN DOROTHY E',
+    newName: 'Dorothy E Alderman',
+    oldNameKey: 'alderman e',
+    newNameKey: 'dorothy alderman',
+  };
+  const waProof = {
+    source_url: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#500001',
+    quote: 'F-1 #500001 | City Council Member | Fixtureville | Position 2 | Dorothy E Alderman',
+    confidence: 'medium' as const,
+    checked_at: '2026-12-27T03:00:00.000Z',
+  };
+  const normalizedHolding = {
+    kind: 'directory' as const,
+    directory: WA_PDC_OFFICIALS.key,
+    officeKey: waOffice,
+    name: 'Dorothy E Alderman',
+    first: 'Dorothy',
+    middle: 'E',
+    last: 'Alderman',
+    suffix: null,
+    seatLabel: 'Position 2',
+    since: '2024-01-01',
+    termEnd: '2027-12-31',
+    proof: waProof,
+    sinceProof: waProof,
+    termEndProof: waProof,
+    website: null,
+  };
+
+  it('reuses the existing person key and slug from previousPeople so renamed officials keep their page', () => {
+    const priorPerson = BPersonSchema.parse({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'ALDERMAN DOROTHY E',
+      first_name: 'ALDERMAN',
+      middle_name: 'DOROTHY',
+      last_name: 'E',
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: oldKey, datasets: ['crawl'] },
+    });
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [normalizedHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+      previousPeople: [priorPerson],
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]).toMatchObject({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'Dorothy E Alderman',
+      first_name: 'Dorothy',
+      middle_name: 'E',
+      last_name: 'Alderman',
+    });
+    expect(merged.officeholders).toHaveLength(1);
+    expect(merged.officeholders[0]?.person_key).toBe(oldKey);
+    expect(merged.people.some((p) => p.source_key === newKey)).toBe(false);
+  });
+
+  it('confirms an existing current officeholder by oldPersonKey, updates their display name to First-Last, and corroborates with a second source', () => {
+    const existingPerson = BPersonSchema.parse({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'ALDERMAN DOROTHY E',
+      first_name: 'ALDERMAN',
+      middle_name: 'DOROTHY',
+      last_name: 'E',
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: oldKey, datasets: ['crawl'] },
+    });
+    const existingHolder = BOfficeholderSchema.parse({
+      source_key: `${waOffice}|${oldKey}|2024-01-01`,
+      office_key: waOffice,
+      person_key: oldKey,
+      seat_label: 'Position 2',
+      since: '2024-01-01',
+      until: null,
+      term_end: null,
+      seat_up_next: null,
+      term_limited: null,
+      not_running: null,
+      cash_on_hand_cents: null,
+      cash_as_of: null,
+      cash_source_url: null,
+      field_meta: {
+        person: {
+          source_url: 'https://data.wa.gov/d/ehbc-shxw',
+          quote: 'ALDERMAN DOROTHY E',
+          confidence: 'medium',
+          checked_at: '2026-12-20T03:00:00.000Z',
+        },
+      },
+    });
+    const cityPageHolding = {
+      kind: 'body_page' as const,
+      officeKey: waOffice,
+      name: 'Dorothy E Alderman',
+      first: 'Dorothy',
+      middle: 'E',
+      last: 'Alderman',
+      suffix: null,
+      seatLabel: 'Position 2',
+      since: null,
+      termEnd: null,
+      proof: {
+        source_url: 'https://fixtureville.wa.gov/council',
+        quote: 'Position 2 — Dorothy E Alderman',
+        confidence: 'medium' as const,
+        checked_at: '2026-12-27T04:00:00.000Z',
+      },
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+
+    const merged = mergeRosterHolders({
+      people: [existingPerson],
+      officeholders: [existingHolder],
+      holdings: [normalizedHolding, cityPageHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.counts['roster_confirmed']).toBe(2);
+    expect(merged.counts['roster_over_seats']).toBe(0);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]).toMatchObject({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'Dorothy E Alderman',
+      first_name: 'Dorothy',
+      last_name: 'Alderman',
+    });
+    expect(merged.officeholders).toHaveLength(1);
+    expect(merged.officeholders[0]?.person_key).toBe(oldKey);
+    expect(merged.officeholders[0]?.field_meta['person']?.confidence).toBe('high');
+  });
+
+  it('reuses oldPersonKey when present in the frozen people slug registry even without previousPeople', () => {
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [normalizedHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+      registeredPersonKeys: new Set([oldKey]),
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]?.source_key).toBe(oldKey);
+    expect(merged.people[0]?.name).toBe('Dorothy E Alderman');
+  });
+
+  it('persists person_key_changes in StoredDirectoriesSchema', () => {
+    const parsed = StoredDirectoriesSchema.parse({
+      rows: [],
+      outcomes: { [WA_PDC_OFFICIALS.key]: 'ok' },
+      person_key_changes: {
+        [WA_PDC_OFFICIALS.key]: [
+          {
+            person_id: keyChange.personId,
+            old_name: keyChange.oldName,
+            new_name: keyChange.newName,
+            old_name_key: keyChange.oldNameKey,
+            new_name_key: keyChange.newNameKey,
+          },
+        ],
+      },
+    });
+    expect(parsed.person_key_changes?.[WA_PDC_OFFICIALS.key]).toHaveLength(1);
   });
 });

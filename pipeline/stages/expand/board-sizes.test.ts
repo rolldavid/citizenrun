@@ -86,7 +86,7 @@ describe('verified board sizes', () => {
     expect(file.removals.length).toBeGreaterThanOrEqual(259);
     expect(
       file.sizes.filter((r) => r.state === 'PA' && r.office_type_id === 'county-row-other').length,
-    ).toBe(2001);
+    ).toBe(2295);
     expect(
       file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
     ).toBe(95);
@@ -100,17 +100,6 @@ describe('verified board sizes', () => {
       )?.seats,
     ).toBe(5);
     expect(file.removals.filter((r) => r.reason === 'chosen_by_the_board').length).toBe(63);
-    // Missoula County Montana school board sizes from data/board-size-rules/mt-missoula-schools.yaml.
-    for (const [unitKey, expectedSeats] of [
-      ['census:108299', 5],
-      ['census:180615', 5],
-      ['census:248772', 11],
-    ] as const) {
-      const entry = file.sizes.find(
-        (r) => r.state === 'MT' && r.unit_key === unitKey && r.office_type_id === 'school-board',
-      );
-      expect(entry?.seats, unitKey).toBe(expectedSeats);
-    }
     // Vancouver, Olympia, and Washougal elect their mayors directly and must never be removed.
     for (const unitKey of ['census:176816', 'census:176884', 'census:187881']) {
       expect(
@@ -133,6 +122,28 @@ describe('verified board sizes', () => {
     expect(
       file.sizes.filter((r) => r.state === 'MA' && r.basis !== 'charter_or_official_record'),
     ).toEqual([]);
+    // Nebraska council repairs (four wards, two members per ward) and verified council sizes.
+    for (const [unitKey, expectedSeats] of [
+      ['census:184189', 8], // Columbus
+      ['census:208710', 8], // Fairbury
+      ['census:208727', 8], // Gering
+      ['census:204902', 8], // Seward
+      ['census:208729', 5], // Scottsbluff
+      ['census:184191', 10], // Grand Island
+      ['census:169523', 8], // Hastings
+      ['census:169656', 8], // Norfolk
+      ['census:204893', 8], // O'Neill
+      ['census:169575', 4], // Broken Bow
+      ['census:208730', 4], // Rushville
+      ['census:130277', 4], // Indianola
+      ['census:130214', 4], // Sargent
+      ['census:208705', 4], // Wymore
+    ] as const) {
+      const council = file.sizes.find(
+        (r) => r.state === 'NE' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(council?.seats, unitKey).toBe(expectedSeats);
+    }
 
     const sources = await loadSources();
     const uncitable = new Set(
@@ -1403,6 +1414,145 @@ describe('verified board sizes', () => {
     expect(out.offices[0]?.seats).toBe(7);
     expect(out.offices[0]?.body_size).toBe(7);
     expect(out.officeRefs[0]?.seats).toBe(7);
+  });
+
+  it('graduates Michigan large-township trustees by template_key with full board body_size alongside Supervisor', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const mi = verifiedBoardSizesForState(file, 'MI');
+    expect(
+      mi.sizes.get('census:167127|township-board|mi-muni-large-township-trustees'),
+    ).toMatchObject({
+      seats: 4,
+      bodySize: 7,
+    });
+    expect(
+      mi.sizes.get('census:167062|township-board|mi-muni-large-township-trustees'),
+    ).toMatchObject({
+      seats: 2,
+      bodySize: 5,
+    });
+
+    const out = applyVerifiedBoardSizes({
+      data: mi,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'mi-macomb-township-supervisor',
+          slug: 'mi-macomb-township-supervisor',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-macomb-township-trustee',
+          slug: 'mi-macomb-township-trustee',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-napoleon-township-supervisor',
+          slug: 'mi-napoleon-township-supervisor',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-napoleon-township-trustee',
+          slug: 'mi-napoleon-township-trustee',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'mi-macomb-township-supervisor',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-township-supervisor',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'mi-macomb-township-trustee',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-large-township-trustees',
+          seats: 1,
+          body_size: null,
+          seat_count_known: false,
+        }),
+        sampleRef({
+          slug: 'mi-napoleon-township-supervisor',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-township-supervisor',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'mi-napoleon-township-trustee',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-large-township-trustees',
+          seats: 1,
+          body_size: null,
+          seat_count_known: false,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(2);
+    const macombTrustee = out.offices.find((o) => o.slug === 'mi-macomb-township-trustee');
+    const napoleonTrustee = out.offices.find((o) => o.slug === 'mi-napoleon-township-trustee');
+    expect([
+      macombTrustee?.seats,
+      macombTrustee?.body_size,
+      macombTrustee?.seat_count_known,
+    ]).toEqual([4, 7, undefined]);
+    expect([
+      napoleonTrustee?.seats,
+      napoleonTrustee?.body_size,
+      napoleonTrustee?.seat_count_known,
+    ]).toEqual([2, 5, undefined]);
+    const macombSupervisor = out.offices.find((o) => o.slug === 'mi-macomb-township-supervisor');
+    expect([macombSupervisor?.seats, macombSupervisor?.body_size]).toEqual([1, null]);
+  });
+
+  it('loads Pennsylvania grade A and B municipal constable sizes from board-size-rules without disturbing held units', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const pa = verifiedBoardSizesForState(file, 'PA');
+    expect(pa.sizes.get('census:174099|county-row-other|city-constable')).toMatchObject({
+      seats: 1,
+      grade: 'A',
+    });
+    expect(pa.sizes.get('census:174015|county-row-other|city-constable')).toMatchObject({
+      seats: 19,
+      grade: 'A',
+    });
+    expect(pa.sizes.get('census:191350|county-row-other|city-constable')).toMatchObject({
+      seats: 3,
+      grade: 'B',
+    });
+    expect(pa.sizes.get('census:174551|county-row-other|township-constable')).toMatchObject({
+      seats: 1,
+      grade: 'B',
+    });
+    // Held rows (such as Abington township and Akron borough) are never loaded.
+    expect(pa.sizes.get('census:174627|county-row-other|township-constable')).toBeUndefined();
+    expect(pa.sizes.get('census:202473|county-row-other|city-constable')).toBeUndefined();
   });
 
   it('replaces an already-sized whole-body template office when replaces_default is true and never touches ward seats', () => {

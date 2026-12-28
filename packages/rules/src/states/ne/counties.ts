@@ -32,6 +32,8 @@ import type {
 } from '../../types.ts';
 
 export const NE_COUNTY_PARTISAN = 'ne_county_partisan';
+/** Nonpartisan county boards filed for the general election only (32-531, 32-606(2)). */
+export const NE_COUNTY_NONPARTISAN = 'ne_county_nonpartisan';
 
 const STATE = 'NE';
 const STATUTES = 'https://nebraskalegislature.gov/laws/statutes.php?statute=';
@@ -87,6 +89,35 @@ const OTHERS_PERIOD = cite(
   null,
   'Neb. Rev. Stat. 32-606(1)',
   `${STATUTES}32-606`,
+);
+const GENERAL_INCUMBENT_PERIOD = cite(
+  '32-606(2)',
+  'if a candidate for an elective office is an incumbent of any elective office, the filing period for filing the candidate filing form shall be between January 5 and July 15 prior to the date of the general election.',
+  LB285_OPERATIVE,
+  null,
+  'Neb. Rev. Stat. 32-606(2)',
+  `${STATUTES}32-606`,
+);
+const GENERAL_OTHERS_PERIOD = cite(
+  '32-606(2)',
+  'All other candidates shall file for office between January 5 and August 1 prior to the date of the general election.',
+  LB285_OPERATIVE,
+  null,
+  'Neb. Rev. Stat. 32-606(2)',
+  `${STATUTES}32-606`,
+);
+const WEED_BOARD_ELECTION = cite(
+  '32-531',
+  'After the initial appointments to the county weed district board in counties in which the members are elected, the two members from cities, villages, or townships shall thereafter be elected at the statewide general election in 1994 and each four years thereafter, and the three members from rural areas shall be elected at the statewide general election in 1996 and each four years thereafter.',
+  '1994-01-01',
+);
+const NO_FEE_PER_DIEM = cite(
+  '32-608(4)',
+  'No filing fee shall be required for any candidate filing for an office in which a per diem is paid rather than a salary or for which there is a salary of less than five hundred dollars per year.',
+  '2022-01-01',
+  null,
+  'Neb. Rev. Stat. 32-608(4)',
+  `${STATUTES}32-608`,
 );
 
 /** 32-206(3): a filing due on a day is due by 5 p.m., and a weekend or legal holiday moves it on. */
@@ -237,7 +268,7 @@ function assertServed(year: number): void {
 }
 
 function assertSchedule(id: string, kind: 'schedule' | 'track set'): void {
-  if (id !== NE_COUNTY_PARTISAN) {
+  if (id !== NE_COUNTY_PARTISAN && id !== NE_COUNTY_NONPARTISAN) {
     throw new RangeError(`ne counties: unknown ${kind} ${id}`);
   }
 }
@@ -252,6 +283,17 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office.schedule, 'schedule');
   if (year % 2 !== 0) {
     return [];
+  }
+  if (office.schedule === NE_COUNTY_NONPARTISAN) {
+    return [
+      {
+        date: novemberElectionDay(year),
+        kind: 'general',
+        party: null,
+        dateCitation: WEED_BOARD_ELECTION,
+        electsOutright: false,
+      },
+    ];
   }
   const first = keyedFirstYear(office.templateKey);
   if (first !== null && (year - first) % 4 !== 0) {
@@ -331,6 +373,39 @@ function filingTracks(
   assertSchedule(office.trackSet, 'track set');
   const year = Number(contest.date.slice(0, 4));
   assertServed(year);
+  if (office.trackSet === NE_COUNTY_NONPARTISAN) {
+    if (contest.kind !== 'general') {
+      return [];
+    }
+    const opens = (citation: Citation) => computed(`${String(year)}-01-05`, citation);
+    const noFee = computed({ kind: 'none' } as const, NO_FEE_PER_DIEM);
+    return [
+      track({
+        track: 'incumbent',
+        opensOn: opens(GENERAL_INCUMBENT_PERIOD),
+        closesOn: computed(rolledDay(year, 7, 15, holidays), GENERAL_INCUMBENT_PERIOD),
+        petitionDue: null,
+        fee: noFee,
+        signatures: computed({ kind: 'none' } as const, GENERAL_INCUMBENT_PERIOD),
+      }),
+      track({
+        track: 'nonpartisan',
+        opensOn: opens(GENERAL_OTHERS_PERIOD),
+        closesOn: computed(rolledDay(year, 8, 1, holidays), GENERAL_OTHERS_PERIOD),
+        petitionDue: null,
+        fee: noFee,
+        signatures: computed({ kind: 'none' } as const, GENERAL_OTHERS_PERIOD),
+      }),
+      track({
+        track: 'write_in',
+        opensOn: opens(WRITE_IN_DUE),
+        closesOn: computed(writeInDue(contest.date, holidays), WRITE_IN_DUE),
+        petitionDue: null,
+        fee: noFee,
+        signatures: computed({ kind: 'none' } as const, WRITE_IN_DUE),
+      }),
+    ];
+  }
   if (contest.kind === 'primary') {
     const opens = (citation: Citation) => computed(`${String(year)}-01-05`, citation);
     const decline = computed(rolledDay(year, 3, 1, holidays), DECLINE_BY_MARCH_1);
@@ -521,8 +596,8 @@ function runPlan(
 
 export const neCountiesPart: StateRulesPart = {
   family: 'counties',
-  schedules: [NE_COUNTY_PARTISAN],
-  trackSets: [NE_COUNTY_PARTISAN],
+  schedules: [NE_COUNTY_PARTISAN, NE_COUNTY_NONPARTISAN],
+  trackSets: [NE_COUNTY_PARTISAN, NE_COUNTY_NONPARTISAN],
   runPlanOfficeTypes: NE_COUNTY_RUN_PLAN_TYPES,
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),
