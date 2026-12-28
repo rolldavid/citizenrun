@@ -396,7 +396,7 @@ function HomeStates({ vm }: { vm: HomeViewModel }): JSX.Element {
       scroll={false}
       appBar={breakpoint === 'compact' ? homeBar(0, MESSAGES_HREF) : null}
       // The skeletons stand where the feed will: beside the right column wherever it is drawn.
-      aside={vm.status === 'loading' && showsFeedAside ? <HomeAsideLoading t={t} /> : null}
+      aside={vm.status === 'loading' && showsFeedAside ? <HomeAsideLoading /> : null}
       testID="feed.screen"
     >
       {vm.status === 'loading' ? (
