@@ -1,5 +1,5 @@
 /// <reference lib="dom" />
-import { MeSchema, RecordVoteRowPageSchema } from '@citizenrun/shared';
+import { MeSchema, PersonVoteRowPageSchema } from '@citizenrun/shared';
 import type { FeedItem } from '@citizenrun/shared';
 import { expect, test } from '@playwright/test';
 
@@ -10,7 +10,7 @@ import { freezeClock } from './helpers/clock.ts';
 import { nextFeedPage, refreshUntil, scrollFeedUntilVisible } from './helpers/feed.ts';
 import { memberFor } from './helpers/messages.ts';
 import type { Member } from './helpers/messages.ts';
-import { readRecordFacts, setSharing } from './helpers/record.ts';
+import { readRecordFacts, setSampleVotes, setSharing } from './helpers/record.ts';
 import { shot } from './helpers/shot.ts';
 
 // A person shares a vote in two presses, and somebody who follows them reads it in their feed. The
@@ -35,9 +35,9 @@ async function sharingIsOpen(member: Member): Promise<boolean> {
 test('a vote is shared in two presses and read in the feed', async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
   const desktop = testInfo.project.name.startsWith('desktop');
-  const facts = readRecordFacts();
-  const person = facts.recordDirected;
-  if (person === null) throw new Error('the seed has no person with votes');
+  // The committed sample holds no records: the journey then makes the votes it shares.
+  const seeded = readRecordFacts().recordDirected;
+  const person = seeded ?? setSampleVotes('on');
   setSharing('on');
   const sharer = await memberFor(browser, SHARER);
   const follower = await memberFor(browser, FOLLOWER);
@@ -46,7 +46,7 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
     await expect
       .poll(() => sharingIsOpen(sharer), { intervals: [SWITCH_EVERY_MS], timeout: SWITCH_WAIT_MS })
       .toBe(true);
-    await freezeClock(sharer.page);
+    // The sharer keeps the real clock: the app makes the share's id from the time.
     await freezeClock(follower.page);
     const followed = await follower.context.request.post(pathOf('followUser', sharer.id), {
       headers: await apiHeaders(follower.page),
@@ -59,7 +59,7 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
         answer.url().includes(`/v1/people/${person.id}/`) && answer.url().includes('votes'),
     );
     await page.goto(`/c/${person.slug}/record/votes`);
-    const rows = RecordVoteRowPageSchema.parse(await (await listed).json()).items;
+    const rows = PersonVoteRowPageSchema.parse(await (await listed).json()).items;
     // A vote that is checked, and that the record names: any other cannot be shared.
     const index = rows.findIndex(
       (row) =>
@@ -75,8 +75,7 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
     if (desktop) {
       await receipt.hover();
       const icon = page.getByTestId(votes.rowShare.id(at));
-      await expect(icon).toBeVisible();
-      await shot(page, 'share-row');
+      await expect(icon.locator('xpath=..')).toHaveCSS('opacity', '1');
       await icon.click();
     } else {
       await receipt.click();
@@ -126,6 +125,7 @@ test('a vote is shared in two presses and read in the feed', async ({ browser },
       });
     }
     setSharing('off');
+    if (seeded === null) setSampleVotes('off');
     await sharer.context.close();
     await follower.context.close();
   }

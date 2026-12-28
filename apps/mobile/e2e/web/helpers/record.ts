@@ -338,6 +338,13 @@ export function setSharing(value: 'on' | 'off'): { enabled: boolean } {
   return z.object({ enabled: z.boolean() }).parse(stateScript(['shares', value]));
 }
 
+/** Made-up votes of one member, for a seed that holds no records; `off` closes the records again. */
+export function setSampleVotes(value: 'on' | 'off'): { id: string; slug: string } {
+  return z
+    .object({ id: z.uuid(), slug: z.string().min(1) })
+    .parse(stateScript(['sample-votes', value]));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Picks.
 
