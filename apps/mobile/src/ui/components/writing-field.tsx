@@ -19,6 +19,8 @@ export type WritingFieldProps = {
   maxLength: number;
   /** The least lines it is tall. It is as tall as its words from there on, and its page scrolls. */
   lines: number;
+  /** `off` where the field stands on a ground of its own: a browser draws what it fills in its own colors. */
+  autoComplete?: 'off';
   testID: string;
 };
 
@@ -49,6 +51,7 @@ export function WritingField({
   placeholder,
   maxLength,
   lines,
+  autoComplete,
   testID,
 }: WritingFieldProps): JSX.Element {
   const theme = useTheme();
@@ -94,6 +97,7 @@ export function WritingField({
         maxLength={maxLength}
         aria-label={label}
         autoCapitalize="sentences"
+        {...(autoComplete === undefined ? {} : { autoComplete })}
         style={[text, FIELD, NO_HANDLE]}
         testID={testID}
       />
