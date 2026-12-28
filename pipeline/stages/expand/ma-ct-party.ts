@@ -248,6 +248,9 @@ function chairDraft(input: {
     checked_at: input.checkedAt,
     rule_citation: citation,
   };
+  // Massachusetts has the committee choose its chair when it meets; Connecticut leaves the way to
+  // the rules of the party (§ 9-393).
+  const selection = input.state === 'MA' ? ('party_meeting' as const) : null;
   const draft: DraftOffice = {
     identity,
     jurisdictionName: input.jurisdictionName,
@@ -263,7 +266,7 @@ function chairDraft(input: {
       term_years: null,
       term_limit_terms: null,
       partisan: true,
-      party_selection: 'party_meeting',
+      party_selection: selection,
       electorate: null,
       pay_annual_cents: null,
       pay_kind: null,
@@ -284,7 +287,7 @@ function chairDraft(input: {
       eligibility: null,
       field_meta: {
         partisan: meta,
-        party_selection: meta,
+        ...(selection === null ? {} : { party_selection: meta }),
       },
     },
     powers: [],
@@ -298,7 +301,7 @@ function chairDraft(input: {
       district_key: input.districtKey,
       county_geoid: input.countyGeoid,
       party: input.party,
-      party_selection: 'party_meeting',
+      party_selection: selection,
       partisan: true,
       schedule: null,
       track_set: null,

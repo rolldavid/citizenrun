@@ -36,6 +36,9 @@ party_committee:
     # pipeline does not hold, so the entry is a placeholder entry with no count.
     - key: 'precinct-committeeman'
       office_type: 'party-precinct-committee'
+      # § 16.1-03-01(2) requires a caucus and § 16.1-03-03 an election of committeemen; neither
+      # says that the caucus elects them.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Precinct Committeeman'
       seats:

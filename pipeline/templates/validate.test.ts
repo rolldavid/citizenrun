@@ -340,14 +340,30 @@ describe('validateTemplateText', () => {
     ]);
   });
 
-  it('selection sits only on a party entry of a block no public ballot fills', () => {
+  it('selection sits only on a party entry, on the primary ballot only where its block is', () => {
     const message =
-      "selection belongs to an entry of a party committee chosen at the party's caucus or meeting";
-    const ballot = brokenZz((t) => {
-      at(t, 'party_committee', 'offices', 0).selection = null;
+      'selection belongs to an entry of a party committee whose seats the party fills';
+    const own = (value: string) => ({
+      value,
+      source_url: 'https://example.test/zz/code',
+      quote: 'The committee shall meet and elect a chair.',
+      citation: 'ZZ Fixture Code 25',
     });
-    expect(errorsOf(ballot, zzContext())).toEqual([
-      { path: 'party_committee.offices.0.selection', message },
+    for (const selection of [null, own('party_meeting'), own('caucus'), own('primary_ballot')]) {
+      const ballot = brokenZz((t) => {
+        at(t, 'party_committee', 'offices', 0).selection = selection;
+      });
+      expect(errorsOf(ballot, zzContext())).toEqual([]);
+    }
+    const meeting = brokenZz((t) => {
+      at(t, 'party_committee', 'selection').value = 'party_meeting';
+      at(t, 'party_committee', 'offices', 0).selection = own('primary_ballot');
+    });
+    expect(errorsOf(meeting, zzContext())).toEqual([
+      {
+        path: 'party_committee.offices.0.selection',
+        message: 'an entry is on the primary ballot only where its party committee is',
+      },
     ]);
     const caucus = brokenZz((t) => {
       at(t, 'party_committee', 'selection').value = 'caucus';

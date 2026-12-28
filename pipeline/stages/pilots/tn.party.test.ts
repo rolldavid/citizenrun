@@ -187,7 +187,7 @@ describe('Tennessee party family', () => {
           'party-committee',
           1,
           null,
-          'primary_ballot',
+          null,
           `county_approx:${key ?? ''}`,
         ],
         [

@@ -233,7 +233,7 @@ describe('Ohio party family', () => {
           1,
           'primary_ballot',
         ],
-        [`${name ?? ''} County Chair`, 'party-committee', 1, 'primary_ballot'],
+        [`${name ?? ''} County Chair`, 'party-committee', 1, 'party_meeting'],
       ]);
     }
     const district = run.expand.districts.find(

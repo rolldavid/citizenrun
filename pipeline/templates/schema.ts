@@ -362,9 +362,10 @@ export const OfficeEntrySchema = z.strictObject({
     .union([z.literal(true), z.strictObject({ name_pattern: z.string().max(200) })])
     .optional(),
   // How the entry's seats are filled where the party block's `selection` is not true of them: its
-  // own cited way, or null where no source says that a caucus or a meeting fills them. Only on a
-  // party committee's entry that no public ballot fills. Absent: the block's.
-  selection: cited(z.enum(['caucus', 'party_meeting']))
+  // own cited way or its own proof, or null where no source says how they are filled. Only on an
+  // entry of a party committee with offices; `primary_ballot` only where the block's is. Absent:
+  // the block's.
+  selection: cited(z.enum(['primary_ballot', 'caucus', 'party_meeting']))
     .nullable()
     .optional(),
 });

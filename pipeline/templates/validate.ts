@@ -212,13 +212,19 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
     }
     if (
       entry.selection !== undefined &&
-      (scope !== 'party_committee' ||
-        !['caucus', 'party_meeting'].includes(template.party_committee.selection.value))
+      (scope !== 'party_committee' || template.party_committee.selection.value === 'none')
     ) {
       errors.push({
         path: `${path}.selection`,
-        message:
-          "selection belongs to an entry of a party committee chosen at the party's caucus or meeting",
+        message: 'selection belongs to an entry of a party committee whose seats the party fills',
+      });
+    } else if (
+      entry.selection?.value === 'primary_ballot' &&
+      template.party_committee.selection.value !== 'primary_ballot'
+    ) {
+      errors.push({
+        path: `${path}.selection`,
+        message: 'an entry is on the primary ballot only where its party committee is',
       });
     }
     if (entry.elected_in_part !== undefined && entry.stagger.length > 0) {
