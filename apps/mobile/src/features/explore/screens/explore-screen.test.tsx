@@ -1186,6 +1186,8 @@ describe('ExploreScreenView', () => {
       vi.useFakeTimers({ toFake: ['setTimeout', 'clearTimeout'] });
       try {
         for (const [waited, opens] of [
+          // The search answers after 3.8 s, and the places stay out for the 2 s they are given.
+          [5800, 1],
           [ENTER_KEPT_MS - 1, 1],
           [ENTER_KEPT_MS, 0],
         ] as const) {
