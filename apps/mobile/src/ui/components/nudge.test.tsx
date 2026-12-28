@@ -72,14 +72,14 @@ describe('Nudge', () => {
           const props = ALL[state];
           const row = draw(props, { theme, textScale: scale });
           const name = `${state} ${theme} ${String(scale)}`;
-          // A raised surface row with a row's corners, 8 by 16 inside, and no rule round it.
+          // A raised surface row with a row's corners, 8 by 12 inside as a list row has it, and no rule round it.
           expect(row.style.backgroundColor, name).toBe(written(color[theme].surface));
           expect(row.style.borderRadius, name).toBe(`${String(radius.row)}px`);
           expect(row.style.boxShadow, name).toBe(drawnShadow(theme, 'raised'));
           expect(row.style.paddingTop, name).toBe(`${String(space.x2)}px`);
           expect(row.style.paddingBottom, name).toBe(`${String(space.x2)}px`);
-          expect(row.style.paddingLeft, name).toBe(`${String(space.x4)}px`);
-          expect(row.style.paddingRight, name).toBe(`${String(space.x4)}px`);
+          expect(row.style.paddingLeft, name).toBe(`${String(space.rowPadding)}px`);
+          expect(row.style.paddingRight, name).toBe(`${String(space.rowPadding)}px`);
           expect(row.style.borderWidth, name).toBe('');
           expect(row.style.borderTopWidth, name).toBe('');
           expect(row.style.flexDirection, name).toBe('row');
