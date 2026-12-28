@@ -1377,6 +1377,7 @@ export async function everyKindCandidates(build: EveryKindBuild): Promise<void> 
       officeholder_ids: [],
       aliases: [],
       follower_ids: [user.id, otherFollowerId],
+      both_follower_ids: [user.id],
       tag_post_ids: [],
       claim_id: null,
     },

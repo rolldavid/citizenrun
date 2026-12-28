@@ -1,5 +1,6 @@
 import type { DistrictMapModel } from '@/lib/view-models/district-map';
 import type { PersonDepth } from '@/lib/view-models/depth.types';
+import type { FactLine, RoleLine } from '@/lib/view-models/over-time.types';
 import type { PositionView, SupportLinks } from '@/lib/view-models/win.types';
 import type { ErrorCode, PersonDetail } from '@citizenrun/shared';
 
@@ -102,6 +103,8 @@ export type PersonReadyData = {
     volunteer: (() => void) | null;
   }; // links.openExternal; null when the URL is null
   seats: readonly { seat: PersonDetail['seats'][number]; officeHref: Href }[];
+  roles: readonly RoleLine[]; // inside the bodies the person sits in, today; the first is the line under the name
+  facts: readonly FactLine[]; // job, education, service, under the portrait; [] draws nothing
   soliciting: boolean; // showsSolicitingControl
   record: { href: Href; section: PersonRecordSection | null } | null; // null when person.record is null, or the person is retired, merged or roster-only; section is null when soliciting
   funding: { href: Href; section: PersonFundingSection | null } | null; // null when person.funding is null or the person is retired; section is null when soliciting

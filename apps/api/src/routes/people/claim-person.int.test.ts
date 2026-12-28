@@ -3,7 +3,7 @@ import { idAt, insertClaim, insertPerson, insertRateCounter } from '@citizenrun/
 import { ERROR_CODES, ErrorEnvelopeSchema, LIMITS, parseSafeUrl } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import {
   candidateIn,
@@ -93,6 +93,83 @@ describe('POST /v1/people/:id/claims', () => {
     const body: unknown = await response.json();
     expect(body).toMatchObject({ status: 'pending', sendTo: CLAIMS_EMAIL });
     expect(await claimsOf(user.id)).toHaveLength(1);
+  });
+
+  it('answers unavailable while a load holds the page, and so does a follow; nothing else waits', async () => {
+    const { db } = testApp.deps;
+    const [person, other] = [await candidateIn(testApp), await candidateIn(testApp)];
+    const members = [await memberOf(testApp), await memberOf(testApp)];
+    const [first, second] = members;
+    const answers = await db.transaction(async (tx) => {
+      await tx.execute(sql`select id from people where id = ${person.id}::uuid for update`);
+      // The load has sent a follow on to this page, and has not committed yet.
+      await tx.execute(
+        sql`insert into follows (follower_id, target_type, target_id)
+            values (${second?.user.id ?? null}::uuid, 'person', ${person.id}::uuid)`,
+      );
+      return Promise.all([
+        claim(person.id, first === undefined ? {} : { auth: first.auth }),
+        testApp.request.post(
+          `/v1/people/${person.id}/follow`,
+          second === undefined ? {} : { auth: second.auth },
+        ),
+        testApp.request.get(`/v1/people/${other.slug}`),
+      ]);
+    });
+    const [claimed, followed, read] = answers;
+    await expectEnvelope(claimed, 'unavailable');
+    await expectEnvelope(followed, 'unavailable');
+    expect(read.status).toBe(200);
+    expect(await claimsOf(first?.user.id ?? '')).toEqual([]);
+  });
+
+  it('a try that ends in unavailable does not use up the limit of an hour', async () => {
+    const { db } = testApp.deps;
+    const person = await candidateIn(testApp);
+    const { user, auth } = await memberOf(testApp);
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`select id from people where id = ${person.id}::uuid for update`);
+      const tries = Array.from({ length: CLAIMS_PER_HOUR }, () => claim(person.id, { auth }));
+      for (const answer of await Promise.all(tries)) {
+        await expectEnvelope(answer, 'unavailable');
+      }
+    });
+    expect((await claim(person.id, { auth })).status).toBe(201);
+    // The try that worked is counted, and so is one that is refused.
+    await expectEnvelope(await claim(person.id, { auth, body: {} }), 'invalid_request');
+    const counted = await db.execute<{ count: number }>(
+      sql`select count from rate_limits where key = ${`u:${user.id}:claim:1h`}`,
+      'objects',
+    );
+    expect(counted.map((row) => row.count)).toEqual([2]);
+  });
+
+  it('goes to the page that stands when a load joins the two meanwhile', async () => {
+    const { db } = testApp.deps;
+    const [person, stands] = [await candidateIn(testApp), await candidateIn(testApp)];
+    const { user, auth } = await memberOf(testApp);
+    let answer: Promise<TestResponse> | null = null;
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`select id from people where id = ${person.id}::uuid for update`);
+      answer = claim(person.id, { auth });
+      // The claim waits for this transaction once it reads the person.
+      await expect
+        .poll(async () => {
+          const [row] = await db.execute<{ n: number }>(
+            sql`select count(*)::int as n from pg_stat_activity
+                where datname = current_database() and wait_event_type = 'Lock'`,
+            'objects',
+          );
+          return row?.n;
+        })
+        .toBe(1);
+      await tx.execute(
+        sql`update people set merged_into = ${stands.id}::uuid, retired_at = now()
+            where id = ${person.id}::uuid`,
+      );
+    });
+    expect((await (answer as Promise<TestResponse> | null))?.status).toBe(201);
+    expect(await claimsOf(user.id)).toMatchObject([{ personId: stands.id, status: 'pending' }]);
   });
 
   it('rejects invalid input', async () => {
