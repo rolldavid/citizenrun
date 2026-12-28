@@ -521,9 +521,10 @@ const SAID = [
 const LATER_TERMS = 'later_past_term_ids';
 
 /**
- * Joins the people of a plan: candidacies, seats, facts, links, past terms, other names, follows and tags move to the page that
- * stands, a follower or a post of both keeps one, and the page that goes forwards to it. The offices
- * whose holder or candidate it touches are scored again. Each join gets its record in `person_merges`.
+ * Joins the people of a plan: candidacies, seats, facts, campaign links, past terms, other names, follows
+ * and tags move to the page that stands, a follower or a post of both keeps one, and the page that goes
+ * forwards to it. The offices whose holder or candidate it touches are scored again. Each join gets its
+ * record in `person_merges`, with what it moved.
  */
 export async function joinPeople(
   tx: Tx,
@@ -822,15 +823,17 @@ async function returnSaid(
 export async function noteLaterTerms(tx: Tx, bundleId: string): Promise<void> {
   // index: bundle_rows pkey (bundle_id, file prefix); people_source_key_key; person_merges_from
   await tx.execute(
-    sql`with linked as (
+    sql`with terms as materialized (
+          select s.id, s.data ->> 'person_key' as person_key from staging.bundle_rows s
+          where s.bundle_id = ${bundleId}::uuid and s.file = 'office_past_terms'
+            and s.data ->> 'person_key' is not null),
+        linked as (
           select m.id as merge_id, s.id::text as term_id
-          from staging.bundle_rows s
-          join people p on p.source_key = s.data ->> 'person_key' and p.merged_into is not null
+          from terms s join people p on p.source_key = s.person_key and p.merged_into is not null
           join lateral (select x.id, x.moved, x.bundle_id from person_merges x
                         where x.from_person_id = p.id and x.kind = 'merge'
                         order by x.created_at desc, x.id desc limit 1) m on m.bundle_id is not null
-          where s.bundle_id = ${bundleId}::uuid and s.file = 'office_past_terms'
-            and not coalesce(m.moved -> ${LATER_TERMS}::text ? s.id::text, false)),
+          where not coalesce(m.moved -> ${LATER_TERMS}::text ? s.id::text, false)),
         noted as (select merge_id, jsonb_agg(term_id order by term_id) as list from linked group by 1)
         update person_merges m
         set moved = m.moved || jsonb_build_object(${LATER_TERMS}::text,
