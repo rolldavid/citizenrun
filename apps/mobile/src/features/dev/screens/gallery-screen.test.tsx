@@ -111,7 +111,6 @@ import * as mediaGridFixtures from '@/ui/components/media-grid.fixtures';
 import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures';
-import * as miniMapStillFixtures from '@/ui/components/mini-map-still.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
 import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures';
@@ -516,7 +515,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   { id: 'C-TagPicker', slug: 'tag-picker', states: Object.keys(tagPickerFixtures.STATES) },
   { id: 'C-MapSheet', slug: 'map-sheet', states: Object.keys(mapSheetFixtures.STATES) },
   { id: 'C-FilterSheet', slug: 'filter-sheet', states: Object.keys(filterSheetFixtures.STATES) },
-  { id: 'MiniMapStill', slug: 'mini-map-still', states: Object.keys(miniMapStillFixtures.STATES) },
   {
     id: 'C-ChecklistStep',
     slug: 'checklist-step',
@@ -722,7 +720,6 @@ const CIVIC_SLUGS = [
   'action-row',
   'follow-button',
   'office-card',
-  'mini-map-still',
 ] as const;
 
 /** The component fixtures files on disk, read as text for their names. */
@@ -971,7 +968,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-TagPicker',
       'C-MapSheet',
       'C-FilterSheet',
-      'MiniMapStill',
       'C-ChecklistStep',
       'C-ElectionOfficeRow',
       'C-EligibilityRow',
@@ -1071,7 +1067,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('every civic component has its section', () => {
-    expect(CIVIC_SLUGS).toHaveLength(24);
+    expect(CIVIC_SLUGS).toHaveLength(23);
     // Each has exactly one section, and the 24 stand in this order among the others.
     const slugs = COMPONENTS.map((component) => component.slug);
     for (const slug of CIVIC_SLUGS) {

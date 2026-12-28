@@ -1,12 +1,14 @@
+import type { TFunction } from '@citizenrun/shared';
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { getI18n } from '@/lib/i18n';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { color, size, space } from '@/ui/tokens';
 
 import { drawnShadow } from './__fixtures__/drawn-shadow';
-import { MapCard } from './map-card';
+import { MapCard, mapCardText } from './map-card';
 import type { MapCardProps } from './map-card';
 import { GROUND, PREVIEW, STATES } from './map-card.fixtures';
 
@@ -201,6 +203,34 @@ describe('MapCard', () => {
       for (const part of [card, ...card.querySelectorAll<HTMLElement>('*')]) {
         expect(['', 'scale(1)'], state).toContain(part.style.transform);
       }
+    }
+  });
+
+  it('the words of a district: its level, what a press does, and a warning where its shape is not its own', () => {
+    const t = getI18n().getFixedT('en') as unknown as TFunction;
+    const words = (district: Partial<Parameters<typeof mapCardText>[0]>) =>
+      mapCardText(
+        { name: 'Fixture Alder', level: 'local', geometryQuality: 'exact', ...district },
+        t,
+      );
+    expect(words({})).toEqual({
+      mapAlt: 'Map with Fixture Alder highlighted',
+      levelLabel: 'Local',
+      approximateText: null,
+      openLabel: 'Show Fixture Alder on the map',
+    });
+    for (const [level, label] of [
+      ['county', 'County'],
+      ['state', 'State'],
+      ['federal', 'Federal'],
+      ['special', 'Special district'],
+    ] as const) {
+      expect(words({ level }).levelLabel, level).toBe(label);
+    }
+    for (const geometryQuality of ['parent_fallback', 'county_approx'] as const) {
+      expect(words({ geometryQuality }).approximateText, geometryQuality).toBe(
+        'Check which district you live in.',
+      );
     }
   });
 });

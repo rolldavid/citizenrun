@@ -1,3 +1,5 @@
+import { assertNever } from '@citizenrun/shared';
+import type { DistrictRef, TFunction } from '@citizenrun/shared';
 import type { JSX, ReactNode } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -39,6 +41,38 @@ export type MapCardProps = {
   credit?: ReactNode;
   testID: string;
 };
+
+/** The name of a district's level. */
+function levelLabelOf(level: DistrictRef['level'], t: TFunction): string {
+  switch (level) {
+    case 'local':
+      return t('explore:map.levelLocal');
+    case 'county':
+      return t('explore:map.levelCounty');
+    case 'state':
+      return t('explore:map.levelState');
+    case 'federal':
+      return t('explore:map.levelFederal');
+    case 'special':
+      return t('explore:map.levelSpecial');
+    default:
+      return assertNever(level);
+  }
+}
+
+/** The words of a district's card, and what a screen reader says of its map (MAP-strings). */
+export function mapCardText(
+  district: Pick<DistrictRef, 'name' | 'level' | 'geometryQuality'>,
+  t: TFunction,
+): Pick<MapCardProps, 'levelLabel' | 'approximateText' | 'openLabel'> & { mapAlt: string } {
+  return {
+    mapAlt: t('explore:map.districtMapAlt', { place: district.name }),
+    levelLabel: levelLabelOf(district.level, t),
+    // A shape that is not the district's own says so (D-210).
+    approximateText: district.geometryQuality === 'exact' ? null : t('explore:map.miniApproximate'),
+    openLabel: t('explore:map.miniOpen', { place: district.name }),
+  };
+}
 
 const CARD: ViewStyle = { borderRadius: radius.card };
 const FRAME: ViewStyle = {
