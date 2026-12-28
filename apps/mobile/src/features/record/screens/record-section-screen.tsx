@@ -1,6 +1,6 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { useEffect, useLayoutEffect, useState } from 'react';
+import { useLayoutEffect } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -34,6 +34,7 @@ import type {
   RecordSectionPerson,
 } from '../view-models/record-section.types';
 import { useRecordSection } from '../view-models/use-record-section';
+import { useStalled } from '../view-models/use-stalled';
 
 /** The ids of the section's own states and of the pseudo-screen that draws it alone. */
 const SECTION_RETRY_TEST_ID = 'record.section-retry';
@@ -41,27 +42,13 @@ const SECTION_SCREEN_TEST_ID = 'record.section-screen';
 /** The report sheet has one id on every screen that draws it. */
 const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
-/** How long what stands under the newest votes waits for them: past it they may push it down. */
-const VOTES_WAIT_MS = 5_000;
-
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
 
 /** Whether the newest votes still hold back what stands under them. A request that never ends holds nothing back for good. */
 function useVotesHoldBack(votes: RecordSectionData['votes']): boolean {
   const loading = votes?.status === 'loading';
-  const [waited, setWaited] = useState(false);
-  // Votes asked for once more are waited for once more.
-  if (!loading && waited) setWaited(false);
-  useEffect(() => {
-    if (!loading) return undefined;
-    const timer = setTimeout(() => {
-      setWaited(true);
-    }, VOTES_WAIT_MS);
-    return () => {
-      clearTimeout(timer);
-    };
-  }, [loading]);
-  return loading && !waited;
+  const { stalled } = useStalled(loading ? 'votes' : null);
+  return loading && !stalled;
 }
 
 /** The section when its answer failed: its heading, the code's sentence and another try. */

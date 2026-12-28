@@ -291,7 +291,11 @@ describe('officeFigures', () => {
       dateLine: null,
     });
     // No next election is looked for of an office no longer listed, nor of a seat filled at a caucus.
-    const seat = { filingDeadline: null, filingStatus: 'no_election' } as const;
+    const seat = {
+      filingDeadline: null,
+      filingStatus: 'no_election',
+      nextElection: null,
+    } as const;
     const retiredAt = '2026-10-01T00:00:00.000Z';
     expect(days({ ...seat, retiredAt })).toEqual({
       kind: 'phrase',
@@ -305,7 +309,9 @@ describe('officeFigures', () => {
     ] as const) {
       const filled = { kind: 'phrase', phrase, label: 'Filled at', dateLine: null };
       expect(days({ ...seat, partySelection })).toEqual(filled);
-      expect(days({ ...NO_DEADLINE, partySelection })).toEqual(filled);
+      expect(days({ ...NO_DEADLINE, nextElection: null, partySelection })).toEqual(filled);
+      // With an election on file only the closing date is not known.
+      expect(days({ ...NO_DEADLINE, partySelection })).toEqual(days(NO_DEADLINE));
       expect(days({ ...seat, partySelection, retiredAt }).label).toBe('Office');
     }
     expect(days({ ...seat, partySelection: 'primary_ballot' }).label).toBe('Next election');

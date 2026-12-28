@@ -117,6 +117,11 @@ describe('the office facts', () => {
     expect(who({ officeholders: [holderFixture(personSummaryFixture)] })).toBe(
       'Fixture Person. How many people hold this office is not known yet.',
     );
+    // Of a placeholder nothing is known, and the page says so once: beside a holder only.
+    expect(who({ placeholder: true })).toBe('None listed');
+    expect(who({ placeholder: true, officeholders: [holderFixture(personSummaryFixture)] })).toBe(
+      'Fixture Person. How many people hold this office is not known yet.',
+    );
     const junior = { ...personSummaryFixture, name: 'Fixture Person Jr.' };
     expect(who({ officeholders: [holderFixture(junior)] })).toBe(
       'Fixture Person Jr. How many people hold this office is not known yet.',
@@ -356,6 +361,49 @@ describe('the office facts', () => {
       expect(said.has('Next vote')).toBe(false);
     }
     expect(facts({ upcomingElections: [] }).get('Next vote')).toBe('not known yet');
+  });
+
+  it('looks for a filing deadline where the next election of a party seat is known', () => {
+    const seat = {
+      partySelection: 'party_meeting',
+      filingStatus: 'dates_not_known',
+      filingDeadline: null,
+      nextElection: {
+        id: electionFixture.id,
+        electionDate: electionFixture.electionDate,
+        kind: 'general',
+        party: null,
+      },
+    } as const;
+    expect(fact('Filing deadline', seat)).toBe('Filing deadline not known yet');
+    expect(fact('Filing deadline', { ...seat, nextElection: null })).toBe(
+      'Filled at a party meeting, not by filing.',
+    );
+  });
+
+  it('asks nothing about filing for a seat filled at a party meeting', () => {
+    const FILING = ['Filing fee', 'Signatures required', 'Where to file'];
+    const seat: Partial<OfficeDetail> = {
+      partySelection: 'party_meeting',
+      filingStatus: 'no_election',
+      filingDeadline: null,
+      filingFeeCents: null,
+      signaturesRequired: null,
+      whereToFile: null,
+      nextElection: null,
+      upcomingElections: [],
+    };
+    const said = facts(seat);
+    expect(FILING.filter((term) => said.has(term))).toEqual([]);
+    expect(said.has('Who holds it now')).toBe(true);
+    // What is on file is kept, and every other office says what is not known.
+    expect(facts({ ...seat, filingFeeCents: 5_000 }).get('Filing fee')).toBe('$50');
+    const other = facts({ ...seat, partySelection: null });
+    expect(FILING.map((term) => other.get(term))).toEqual([
+      'not known yet',
+      'not known yet',
+      'not known yet',
+    ]);
   });
 
   it('states the fee and the signatures', () => {

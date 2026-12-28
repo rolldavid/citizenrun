@@ -73,6 +73,13 @@ function payFactOf(office: Partial<OfficeSummary>): unknown {
 }
 
 describe('buildSleeperModel', () => {
+  it('tells the number of a body from the number of its district', () => {
+    const district = { ...FIXTURE_OFFICE.district, name: 'Fire District 1 District 1' };
+    expect(buildSleeperModel(data({ office: { district } }), t, FIXTURE_CTX).districtName).toBe(
+      'Fire District 1, District 1',
+    );
+  });
+
   it('nobody ran', () => {
     expect(buildSleeperModel(data(), t, FIXTURE_CTX)).toEqual({
       kicker: { issueId: 'property-taxes', label: 'Property taxes' },

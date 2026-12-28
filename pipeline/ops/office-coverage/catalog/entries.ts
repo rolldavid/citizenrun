@@ -328,7 +328,7 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     upstream: ['offices.term_years', 'offices.term_limit_terms'],
     dimensions: ['run', 'holder'],
   }),
-  entry('office.partisan', 'collected', onOffice('partisan', 'partySelection'), {
+  entry('office.partisan', 'collected', [...onOffice('partisan'), ...onOffice('partySelection')], {
     ...OFFICES,
     upstream: ['offices.partisan', 'offices.party_selection'],
     dimensions: ['run'],

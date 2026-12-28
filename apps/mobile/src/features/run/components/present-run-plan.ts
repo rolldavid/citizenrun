@@ -1,6 +1,7 @@
 import type { CardContext } from '@citizenrun/cards';
 import {
   daysUntil,
+  districtTitle,
   filingStanding,
   filingWindowState,
   formatDate,
@@ -468,7 +469,7 @@ export function formInitialValues(
     name: input.remembered?.name ?? '',
     address: input.remembered?.address ?? '',
     office: declaration.office.title,
-    district: declaration.office.district.name,
+    district: districtTitle(declaration.office.district.name),
     election_date: electionDate === null ? '' : formatDate(electionDate, ctx.locale, 'long'),
     // Only a party line has a party.
     party:

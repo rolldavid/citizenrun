@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { districtTitle } from './district-title';
+import { districtTitle } from './district-title.ts';
 
 describe('districtTitle', () => {
   it('tells the number of a body from the number of its district', () => {

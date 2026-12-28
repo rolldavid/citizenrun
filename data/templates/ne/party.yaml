@@ -1,7 +1,8 @@
 # Nebraska: party offices and precinct seats, one fragment of the state template (PIPE-template-schema, D-950).
 # The Election Act puts no party office on a public ballot: the parties choose their county convention
 # delegates themselves (Neb. Rev. Stat. 32-707), and the statewide primary's purposes no longer include
-# electing them (32-401), so the selection is a party meeting and the office has no election (D-318).
+# electing them (32-401), so the block names a party meeting, the entry states no way of its own, and
+# the office has no election (D-318).
 schema_version: 1
 state: NE
 party_committee:
@@ -29,6 +30,9 @@ party_committee:
     # The quota of delegates is each party's to set (32-707(2)): no count is written.
     - key: county-convention-delegate
       office_type: party-precinct-committee
+      # 32-707 lets the convention select delegates only to fill a quota that is not full: it does not
+      # say how the delegates to it are chosen.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Delegate to the County Convention'
       seats:

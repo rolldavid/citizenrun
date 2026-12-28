@@ -174,6 +174,19 @@ describe('the run plan presenters', () => {
     expect(party.office).toBe(data.declaration.office.title);
     // A source the form does not ask for stays empty.
     expect(party.district).toBe('');
+    const { office } = data.declaration;
+    const district = { ...office.district, name: 'Fire District 1 District 1' };
+    const numbered = {
+      ...data,
+      declaration: { ...data.declaration, office: { ...office, district } },
+    };
+    expect(
+      formInitialValues(
+        { fields: [{ source: 'district' }], data: numbered, remembered: null },
+        t,
+        ctx(),
+      ).district,
+    ).toBe('Fire District 1, District 1');
     const independent = formInitialValues(
       {
         fields,

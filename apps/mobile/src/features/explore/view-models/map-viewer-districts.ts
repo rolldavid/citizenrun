@@ -1,7 +1,6 @@
 // MAP-your-districts: the viewer's districts as the map takes them.
+import { districtTitle } from '@citizenrun/shared';
 import type { ViewerDistrict } from '@citizenrun/shared';
-
-import { districtTitle } from '@/lib/view-models/district-title';
 
 import type { MapViewerDistrict } from '../map/office-map.types';
 

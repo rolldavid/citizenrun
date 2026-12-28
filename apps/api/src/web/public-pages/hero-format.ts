@@ -20,7 +20,7 @@ import {
   payMinimum,
   payMinimumSentence,
   holdersNotKnownText,
-  seatsNotKnown,
+  saysSeatsNotKnown,
   unnamedSeatLines,
   termRunOut,
   outcomeOnFile,
@@ -345,8 +345,8 @@ export function endedNotice(detail: OfficeDetail, t: TFunction): string {
 
 /**
  * The holders as one line: the names, why seats have no name, then how many seats have a holder
- * nobody can name. Where the number of seats is not known, the sentence of the app's page that says
- * so follows. Of an office whose government has ended nothing is said to be still looked for (D-1111).
+ * nobody can name. Where the app's page says that the number of seats is not known, its sentence
+ * follows. Of an office whose government has ended nothing is said to be still looked for (D-1111).
  */
 function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
   const ended = detail.ended !== null;
@@ -359,7 +359,7 @@ function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunctio
     parts.push(t('office:publicPage.noneListed'));
   }
   const holders = parts.join(', ');
-  if (!seatsNotKnown(detail)) {
+  if (!saysSeatsNotKnown(detail)) {
     return holders;
   }
   // A name may end with the period of "Jr.".
@@ -412,6 +412,37 @@ function lastBallotFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
 }
 
 /**
+ * What filing for the office asks. Of a seat filled at a caucus or a meeting of the party, for which
+ * no one files, only what is on file: nothing of a filing is said to be still looked for.
+ */
+function filingFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+  const { filingFeeCents, signaturesRequired, whereToFile } = detail;
+  const files = filledAt(detail) === null || detail.filingDeadline !== null;
+  const facts: (OfficeFact & { known: boolean })[] = [
+    {
+      term: t('office:publicPage.factFee'),
+      definition: feeFact(detail, t),
+      known: filingFeeCents !== null,
+    },
+    {
+      term: t('office:publicPage.factSignatures'),
+      definition: signaturesFact(detail, t),
+      known: signaturesRequired !== null,
+    },
+    {
+      term: t('office:publicPage.factWhereToFile'),
+      definition: escapeHtml(
+        whereToFile === null ? t('common:notKnownYet') : capitalized(whereToFile),
+      ),
+      known: whereToFile !== null,
+    },
+  ];
+  return facts
+    .filter(({ known }) => files || known)
+    .map(({ term, definition }) => ({ term, definition }));
+}
+
+/**
  * The eight facts of the office hero, in 03e section 10.3's order, then the last ballot while its
  * result is not known. Officeholders and filed
  * candidates are people from public records; no user is ever named here (INV-56). An office whose
@@ -441,14 +472,7 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
     { term: t('office:publicPage.factPay'), definition: payFact(detail, t) },
     ...nextVoteFacts(detail, t, now),
     { term: t('office:publicPage.factDeadline'), definition: deadlineFact(detail, t, now) },
-    { term: t('office:publicPage.factFee'), definition: feeFact(detail, t) },
-    { term: t('office:publicPage.factSignatures'), definition: signaturesFact(detail, t) },
-    {
-      term: t('office:publicPage.factWhereToFile'),
-      definition: escapeHtml(
-        detail.whereToFile === null ? t('common:notKnownYet') : capitalized(detail.whereToFile),
-      ),
-    },
+    ...filingFacts(detail, t),
     {
       term: t('office:publicPage.factHolders'),
       definition: escapeHtml(holdersText(holders, detail, t)),

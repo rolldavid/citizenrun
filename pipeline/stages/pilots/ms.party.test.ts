@@ -190,7 +190,7 @@ describe('Mississippi party family', () => {
           'party-committee',
           1,
           null,
-          'party_meeting',
+          null,
           `county_approx:${key ?? ''}`,
         ],
       ]);
@@ -207,14 +207,12 @@ describe('Mississippi party family', () => {
     ]);
   });
 
-  it('party-meeting committees get no election', () => {
+  it('committees get no election and no way of selection, which the code leaves to the party', () => {
     for (const [geoid] of COUNTIES) {
       for (const party of PARTIES) {
         for (const office of officesOf(run, `party:MS:${geoid}:${party}`)) {
-          expect(office.party_selection).toBe('party_meeting');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe(
-            'Miss. Code Ann. § 23-15-1053',
-          );
+          expect(office.party_selection).toBeNull();
+          expect(office.field_meta).not.toHaveProperty('party_selection');
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
@@ -335,7 +333,7 @@ describe('Mississippi statute pass, party', () => {
           });
         }
         expect(got.some((row) => row.source_url === URL_CONSTITUTION)).toBe(false);
-        expect(office?.party_selection).toBe('party_meeting');
+        expect(office?.party_selection).toBeNull();
         expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);
       }
     }

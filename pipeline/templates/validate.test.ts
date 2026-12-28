@@ -340,6 +340,29 @@ describe('validateTemplateText', () => {
     ]);
   });
 
+  it('selection sits only on a party entry of a block no public ballot fills', () => {
+    const message =
+      "selection belongs to an entry of a party committee chosen at the party's caucus or meeting";
+    const ballot = brokenZz((t) => {
+      at(t, 'party_committee', 'offices', 0).selection = null;
+    });
+    expect(errorsOf(ballot, zzContext())).toEqual([
+      { path: 'party_committee.offices.0.selection', message },
+    ]);
+    const caucus = brokenZz((t) => {
+      at(t, 'party_committee', 'selection').value = 'caucus';
+      at(t, 'party_committee', 'offices', 0).selection = null;
+    });
+    expect(errorsOf(caucus, zzContext())).toEqual([]);
+    const council = brokenZz((t) => {
+      at(t, 'party_committee', 'selection').value = 'caucus';
+      at(t, 'government_types', 1, 'offices', 0).selection = null;
+    });
+    expect(errorsOf(council, zzContext())).toEqual([
+      { path: 'government_types.1.offices.0.selection', message },
+    ]);
+  });
+
   it('rule 9: a state-house entry for NE fails at its path', () => {
     expect(STATES_WITHOUT_SLDL.has('NE')).toBe(true);
     const text = brokenZz((t) => {
