@@ -1,5 +1,6 @@
 import type {
   ErrorCode,
+  OfficeRef,
   OfficeSummary,
   PersonSummary,
   PostView,
@@ -38,6 +39,9 @@ export type PersonEntry = {
   href: Href | null; // '/c/<slug>'; null when person.rosterOnly
   onToggleFollow: (() => void) | null; // null while person follows are not offered and when logged out
 };
+
+/** The office a person holds or runs for today. */
+export type PersonOffice = { office: OfficeRef; status: 'holds' | 'runs' };
 
 export type UserEntry = {
   user: UserSummary;

@@ -22,6 +22,7 @@ import { OverTarget, TouchTold, UNTOUCHED } from './list-row';
 import { Notice } from './notice';
 import { OfficeTile } from './office-tile';
 import { Pressable } from './pressable';
+import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
 
 export type NotificationRowProps = {
@@ -381,7 +382,7 @@ export function NotificationRow({
                 label={name}
                 hover="fill"
                 feedback="fill"
-                radius={radius.small}
+                outset={ROW_OUTSET}
                 testID={testID}
               >
                 {({ hovered, pressed }) => (

@@ -46,7 +46,9 @@ export type PostStudioInput = {
   nextId: (kind: 'media' | 'box') => string;
   onAddPhotos: () => void;
   author: PostStudio['author'];
-  /** The tag of a search result, for a sticker; null when the post can carry no more. */
+  followed: PostStudio['followed'];
+  onMention: () => void;
+  /** The tag of a search result or of one the author follows, for a sticker; null when the post can carry no more. */
   tagFor: (resultId: string) => ChosenTag | null;
   /** Whether the post can carry the tag a sticker comes back with. */
   hasRoomFor: (box: StudioBox) => boolean;
@@ -68,7 +70,7 @@ export function usePostStudio(input: PostStudioInput): {
   readyForNext: () => boolean;
 } {
   const { state, live, ui, liveUi, showUi, send, busy, mayChoose, nextId, onAddPhotos } = input;
-  const { author, tagFor, hasRoomFor } = input;
+  const { author, followed, onMention, tagFor, hasRoomFor } = input;
 
   const edit = useCallback(
     (event: StudioEvent) => {
@@ -202,6 +204,7 @@ export function usePostStudio(input: PostStudioInput): {
           stick(sticker, tagWords(tag), tag);
           return true;
         },
+        onMention,
         onRaiseBox: (id: string) => {
           edit({ type: 'raiseBox', id });
         },
@@ -225,7 +228,7 @@ export function usePostStudio(input: PostStudioInput): {
         },
         CaptureHost: slideImage.Host,
       }) satisfies Partial<PostStudio>,
-    [busy, edit, keepEmoji, live, nextId, onAddPhotos, onStartText, send, stick, tagFor],
+    [busy, edit, keepEmoji, live, nextId, onAddPhotos, onMention, onStartText, send, stick, tagFor],
   );
   const onUndo = useCallback(() => {
     const removed = liveUi.current.undo?.box;
@@ -259,6 +262,7 @@ export function usePostStudio(input: PostStudioInput): {
       canAddBox: viewed !== null && roomFor('text', boxes) > 0,
       canAddSticker: viewed !== null && roomFor('sticker', boxes) > 0,
       recentEmojis,
+      followed,
       arrivedId: ui.arrivedId,
       canAddSlide: stage !== 'details' && video === null && media.length < LIMITS.photosPerPost,
       textCount: count < COUNT_FROM ? null : { count, max: LIMITS.slideBoxChars },
@@ -272,7 +276,7 @@ export function usePostStudio(input: PostStudioInput): {
             },
       notice: ui.notice ?? (failure === 'too_many_photos' ? 'slideLimit' : null),
     };
-  }, [actions, author, failure, media, onUndo, recentEmojis, stage, ui]);
+  }, [actions, author, failure, followed, media, onUndo, recentEmojis, stage, ui]);
 
   return { studio, edit, readyForNext };
 }

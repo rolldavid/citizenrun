@@ -211,7 +211,9 @@ function NameSearch({
   };
   const wanted = (result: TagResult): boolean =>
     (result.kind === 'office') === (naming === 'place');
-  const results = tagPicker.results.filter(wanted);
+  // Before a name is typed the people the author follows are there to pick from.
+  const isAsked = tagPicker.status !== 'idle';
+  const results = (isAsked ? tagPicker.results : studio.followed).filter(wanted);
   const title = naming === 'place' ? t('post:studio.placeTitle') : t('post:studio.mentionTitle');
   const asks = naming === 'place' ? t('post:studio.placeSearch') : t('post:studio.mentionSearch');
   const empty =
@@ -241,6 +243,7 @@ function NameSearch({
         value={query}
         onChangeText={search}
         busy={tagPicker.status === 'loading'}
+        autoComplete="off"
         testID="post.sticker-name"
       />
       {vm.tags.length >= LIMITS.tagsPerPost ? (
@@ -260,7 +263,7 @@ function NameSearch({
           {t('post:tags.empty')}
         </Text>
       ) : null}
-      {tagPicker.status === 'ready' && results.length > 0 ? (
+      {(tagPicker.status === 'ready' || !isAsked) && results.length > 0 ? (
         <View>
           {results.map((result) => {
             const row = presentTagResult(result, t, ctx);
@@ -345,6 +348,7 @@ function StickerTray({
         placeholder={t('post:studio.stickerSearch')}
         value={query}
         onChangeText={setQuery}
+        autoComplete="off"
         testID="post.sticker-search"
       />
       {asked !== '' ? null : (
@@ -357,6 +361,7 @@ function StickerTray({
                 radius={radius.control}
                 onPress={() => {
                   setNaming(one.naming);
+                  if (one.naming === 'mention') studio.onMention();
                 }}
                 testID={`post.sticker-${one.naming}`}
               >

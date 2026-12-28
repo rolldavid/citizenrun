@@ -6,6 +6,7 @@ import { writeMeToCache } from '@/features/system';
 import { markNavigationReady, resetNavigationState, trackCurrentPath } from '@/lib/navigation';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
+import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 import { upload } from '@/platform/upload';
@@ -591,7 +592,7 @@ describe('useCreateViewModel', () => {
         reply: (request) =>
           json(
             200,
-            request.query.type === 'office'
+            request.query.type === 'all'
               ? officeResult
               : { searchId: null, intent: 'name', powers: [], items: [] },
           ),
@@ -648,7 +649,7 @@ describe('useCreateViewModel', () => {
         reply: (request) =>
           json(
             200,
-            request.query.type === 'person'
+            request.query.type === 'all'
               ? { ...empty, items: [{ kind: 'person', person: lee, office: null }] }
               : empty,
           ),
@@ -755,6 +756,12 @@ describe('the post studio', () => {
       studioOf(hook).onEndTyping();
     });
   }
+  /** The layout of the slides, which the first editor of the file loads, has come. */
+  async function layoutThere(): Promise<void> {
+    await vi.waitFor(() => {
+      expect(slideKit()).not.toBeNull();
+    });
+  }
   async function next(hook: Hook): Promise<void> {
     act(() => {
       hook.result.current.onNext();
@@ -804,7 +811,7 @@ describe('the post studio', () => {
       intent: 'name',
       powers: [],
       items:
-        request.query['type'] === 'office'
+        request.query['type'] === 'all'
           ? offices.map((office) => ({ kind: 'office', office, via: 'name', powerId: null }))
           : [],
     });
@@ -819,10 +826,50 @@ describe('the post studio', () => {
   }
   const labels = (hook: Hook) => hook.result.current.tags.map((tag) => tag.label);
 
+  it('a mention names someone the author follows before anything is searched for', async () => {
+    const user = fixtureUser({ handle: 'test_bell' });
+    const read: string[] = [];
+    stub.use([
+      {
+        method: 'GET',
+        path: `/v1/users/${fixtureMe(ESTABLISHED).handle ?? ''}/following`,
+        reply: (request) => {
+          read.push(request.path);
+          return json(200, {
+            items: [{ targetType: 'user', followedAt: '2026-05-01T12:00:00.000Z', user }],
+            nextCursor: null,
+          });
+        },
+      },
+    ]);
+    const hook = mount();
+    writeSlide(hook, 'With a friend');
+    await advance(0);
+    expect(read).toEqual([]);
+    expect(studioOf(hook).followed).toEqual([]);
+    act(() => {
+      studioOf(hook).onMention();
+    });
+    await advance(0);
+    expect(read).toHaveLength(1);
+    expect(studioOf(hook).followed).toEqual([{ kind: 'user', user }]);
+    expect(hook.result.current.tagPicker.status).toBe('idle');
+    act(() => {
+      expect(studioOf(hook).onAddTagSticker(user.id)).toBe(true);
+    });
+    expect(studioOf(hook).slides[0]?.boxes.at(-1)).toMatchObject({
+      sticker: 'mention',
+      text: '@test_bell',
+    });
+    expect(labels(hook)).toEqual(['@test_bell']);
+  });
+
   it('a sticker of an office tags the post while it is on a slide', async () => {
     const start = vi.spyOn(postUpload, 'start');
     const hook = mount();
     writeSlide(hook, 'Come and see');
+    // It finds the free spot beside the words.
+    await layoutThere();
     const [first, second, ...others] = await findOffices(hook);
     if (first === undefined || second === undefined) throw new Error('six offices');
     act(() => {
@@ -1103,9 +1150,7 @@ describe('the post studio', () => {
   it('a tall box is made to fit, again when the post turns square', async () => {
     const hook = mount();
     writeSlide(hook, 'one\ntwo\nthree\nfour');
-    await vi.waitFor(() => {
-      expect(slideKit()).not.toBeNull();
-    });
+    await layoutThere();
     const id = studioOf(hook).boxId ?? '';
     const scaleOf = () => studioOf(hook).slides[0]?.boxes[0]?.scale ?? 0;
     act(() => {

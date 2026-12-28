@@ -627,6 +627,7 @@ export * from './personReply.ts';
 export * from './personSearchItem.ts';
 export * from './personSearchItemKind.ts';
 export * from './personSearchItemOffice.ts';
+export * from './personSearchItemOfficeStatus.ts';
 export * from './personService.ts';
 export * from './personSummary.ts';
 export * from './personSummaryViewer.ts';

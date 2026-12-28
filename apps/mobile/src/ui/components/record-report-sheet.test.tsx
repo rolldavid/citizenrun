@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, size } from '@/ui/tokens';
+import { color, size, space } from '@/ui/tokens';
 
 import type { RecordReportSheetProps } from './record-report-sheet';
 import { RecordReportSheet } from './record-report-sheet';
@@ -297,6 +297,11 @@ describe('RecordReportSheet', () => {
       (part) => part.style.flexShrink === '1' && part.style.flexGrow === '0' && part.contains(send),
     );
     expect(scroller).toBeDefined();
+    // It reaches through the room at the sheet's foot, so the button's shadow is drawn whole.
+    expect(scroller?.style.marginBottom).toBe(`${String(-space.x6)}px`);
+    expect((scroller?.firstElementChild as HTMLElement).style.paddingBottom).toBe(
+      `${String(space.x6)}px`,
+    );
     // The heading stays over the area that scrolls.
     expect(scroller?.contains(within(frame).getByRole('heading', { level: 2 }))).toBe(false);
     // In the dialog form the area stops short of the window's height.

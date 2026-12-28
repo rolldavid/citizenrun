@@ -3,6 +3,7 @@ import { CANVAS, round1 } from './canvas.ts';
 import {
   baselineFromCapTop,
   clipText,
+  clipWords,
   fitNumber,
   fitOneLine,
   fitTitle,
@@ -194,6 +195,29 @@ describe('layout text', () => {
       expect(wellFormed(result), `${String(width)}: ${result}`).toBe(true);
       expect(result === text || result.endsWith('…'), String(width)).toBe(true);
     }
+  });
+
+  it('a line cut after a word ends in no part of one, at every width', () => {
+    const style = { face: 'medium', size: 40 } as const;
+    const text = 'Howards Grove, Sheboygan County, WI';
+    const whole = measureText(text, style);
+    const starts = [
+      text,
+      'Howards Grove, Sheboygan County…',
+      'Howards Grove, Sheboygan…',
+      'Howards Grove…',
+      'Howards…',
+    ];
+    const seen = new Set<string>();
+    for (let width = Math.ceil(whole); width >= measureText('Howards…', style); width -= 1) {
+      const line = clipWords(text, style, width);
+      expect(measureText(line, style)).toBeLessThanOrEqual(width);
+      seen.add(line);
+    }
+    expect([...seen]).toEqual(starts);
+    // One word that is too long is cut as any line is.
+    expect(clipWords('Chargoggagogg', style, 100)).toBe(clipText('Chargoggagogg', style, 100));
+    expect(clipWords('', style, 100)).toBe('');
   });
 
   it('a fit is the same with tracking -0.03 and 0', () => {

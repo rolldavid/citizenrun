@@ -118,6 +118,8 @@ export type UseExploreViewModelInput = {
 
 const SEARCH_DEBOUNCE_MS = 300;
 const PLACE_DEBOUNCE_MS = 250;
+/** How long what was found waits for the places, which stand above it. */
+const PLACE_WAIT_MS = 2000;
 const PLACE_MIN_CHARS = 3;
 const PLACE_MAX = 5;
 const COUNT_DEBOUNCE_MS = 300;
@@ -132,10 +134,11 @@ type Timer = ReturnType<typeof setTimeout>;
 
 const IDLE_NEAR_ME: NearMeState = { status: 'idle', failure: null };
 const NO_PLACES: readonly PlaceRow[] = [];
-const NO_SECTIONS: Pick<ExploreSearch, 'offices' | 'people' | 'users'> = {
+const NO_SECTIONS: Pick<ExploreSearch, 'offices' | 'people' | 'users' | 'order'> = {
   offices: [],
   people: [],
   users: [],
+  order: [],
 };
 
 /** The visit's state: memory only, never device storage. */
@@ -245,6 +248,7 @@ type Live = {
   placeTimer: Timer | null;
   countTimer: Timer | null;
   placeSeq: number;
+  standing: string | null; // the text whose offices, people or accounts are shown as its answer
   marked: string; // the ids of the marked tiles, to tell a change
   placePoints: Map<string, { point: LngLat; choose: PlaceAsked | null }>;
   cameraSeq: number;
@@ -260,6 +264,7 @@ function newLive(): Live {
     placeTimer: null,
     countTimer: null,
     placeSeq: 0,
+    standing: null,
     marked: '',
     placePoints: new Map(),
     cameraSeq: 0,
@@ -789,9 +794,17 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
       live.placeTimer = null;
       live.placeSeq += 1;
       const seq = live.placeSeq;
+      const wait = setTimeout(() => {
+        if (seq !== live.placeSeq || !live.mounted) return;
+        live.placePoints.clear();
+        update({ places: NO_PLACES, placesFor: trimmed });
+      }, PLACE_WAIT_MS);
       void suggestPlaces(trimmed).then((outcome) => {
+        clearTimeout(wait);
         // An older answer, or one that arrives after Explore is gone, is dropped.
         if (seq !== live.placeSeq || !live.mounted) return;
+        // Rows that stand are not pushed down by places that come this late.
+        if (live.standing === trimmed) return;
         live.placePoints.clear();
         if (!outcome.ok) {
           update({ places: NO_PLACES, placesFor: trimmed });
@@ -845,15 +858,22 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     });
   };
 
+  const answeredText = searched.answersQ && state.placesFor === searchQ ? searchQ : null;
+  const isFound = searchOffices.length + searchPeople.length + searchUsers.length > 0;
+  useEffect(() => {
+    liveRef.current.standing = isFound ? answeredText : null;
+  }, [answeredText, isFound]);
+
   const search: ExploreSearch = {
     active: state.searchFocused || state.searchHasText,
     focusSeq: state.focusSeq,
     status: searched.status,
-    answeredText: searched.answersQ && state.placesFor === searchQ ? searchQ : null,
+    answeredText,
     places: state.places,
     offices: searchOffices,
     people: searchPeople,
     users: searchUsers,
+    order: sections.order,
     onQueryChange,
     onFocusChange: (focused) => {
       update({ searchFocused: focused });

@@ -187,7 +187,7 @@ function searchResult(searchId: string | null): SearchResult {
     powers: [],
     items: [
       { kind: 'office', office: WARD_3, via: 'name', powerId: null },
-      { kind: 'person', person: LEE, office: null },
+      { kind: 'person', person: LEE, office: null, officeStatus: null },
       { kind: 'future', office: SCHOOL } as unknown as SearchResult['items'][number],
     ],
   };
@@ -828,6 +828,54 @@ describe('useExploreViewModel', () => {
     await until(() => search().answeredText === 'wards');
     expect(search().places).toEqual([]);
     expect(search().offices).toHaveLength(1);
+  });
+
+  it('waits two seconds for the places, then shows what is there and lets no late place push it', async () => {
+    const stubbed = globalThis.fetch;
+    const gates: (() => void)[] = [];
+    vi.stubGlobal('fetch', async (input: string, init?: RequestInit) => {
+      if (input.endsWith('/v1/geo/autocomplete')) {
+        await new Promise<void>((resolve) => {
+          gates.push(resolve);
+        });
+      }
+      return stubbed(input, init);
+    });
+    let found = 1;
+    useRoutes({
+      'GET /v1/search': () =>
+        json(200, found === 0 ? { ...searchResult(null), items: [] } : searchResult(null)),
+      'POST /v1/geo/autocomplete': () =>
+        json(200, { items: [RALEIGH], nextCursor: null, attribution: null }),
+    });
+    const hook = await loaded();
+    const search = (): ExploreSearch => dataOf(hook).search;
+    act(() => {
+      search().onQueryChange('ward');
+    });
+    await tick(300);
+    await tick(1800);
+    expect(search().offices).toHaveLength(1);
+    expect(search().answeredText).toBeNull();
+    await tick(200);
+    expect(search().answeredText).toBe('ward');
+    expect(search().places).toEqual([]);
+    gates.shift()?.();
+    await tick(50);
+    expect(search().places).toEqual([]);
+    expect(search().offices).toHaveLength(1);
+
+    // Where nothing was found there is nothing to push, and a late place is the whole answer.
+    found = 0;
+    act(() => {
+      search().onQueryChange('raleigh');
+    });
+    await tick(300);
+    await tick(2000);
+    expect(search().answeredText).toBe('raleigh');
+    expect(search().offices).toEqual([]);
+    gates.shift()?.();
+    await until(() => search().places.length === 1);
   });
 
   it('asks for places from three characters after 250 ms', async () => {

@@ -59,6 +59,10 @@ const ROW: ViewStyle = {
   paddingVertical: space.x2,
 };
 const ROW_PANEL: ViewStyle = { ...ROW, paddingHorizontal: space.x3 };
+// In a popover the rows stand off its edge, and the words keep their place in it.
+const ROW_LIST: ViewStyle = { ...ROW, paddingHorizontal: space.x4 - space.x2 };
+// Beside rows with an icon, one without keeps its room, so the words of a menu share one edge.
+const NO_ICON: ViewStyle = { width: size.icon.medium };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 // Beside a value the action keeps its own width and the value wraps: a word is never broken.
 const WORDS_BESIDE: ViewStyle = { flexGrow: 1, flexShrink: 0 };
@@ -140,6 +144,7 @@ export function Menu({
   const compact = useKeptForm(open);
   const panel = form === 'panel' && !compact;
   const enabled = items.flatMap((item, index) => (item.disabled ? [] : [index]));
+  const hasIcons = items.some((item) => item.icon !== undefined);
   const position = Math.max(0, enabled.indexOf(active));
   const onKeyDown = (event: KeyGroupKey): void => {
     const index = menuRowAfterKey(event.key, position, enabled.length);
@@ -172,7 +177,7 @@ export function Menu({
             disabled={item.disabled ?? false}
             hover="fill"
             feedback="fill"
-            radius={panel ? radius.tile : radius.small}
+            radius={radius.tile}
             focusable={at === enabled[position]}
             onFocusChange={(focused) => {
               if (focused) setActive(at);
@@ -186,11 +191,15 @@ export function Menu({
           >
             <View
               style={[
-                panel ? ROW_PANEL : ROW,
+                panel ? ROW_PANEL : compact ? ROW : ROW_LIST,
                 { minHeight: compact ? size.listRowMin : size.listRowCompact },
               ]}
             >
-              {item.icon === undefined ? null : <Icon name={item.icon} size="medium" tone={tone} />}
+              {item.icon !== undefined ? (
+                <Icon name={item.icon} size="medium" tone={tone} />
+              ) : hasIcons ? (
+                <View style={NO_ICON} />
+              ) : null}
               <View style={item.value === undefined ? WORDS : WORDS_BESIDE}>
                 <Text role={panel ? 'label' : 'body'} tone={tone}>
                   {item.label}
@@ -224,7 +233,7 @@ export function Menu({
       anchor={anchor}
       placement={placement}
       {...(width === undefined ? {} : { width })}
-      padded={panel ? 'rows' : false}
+      padded="rows"
       label={label}
       testID={testID}
     >

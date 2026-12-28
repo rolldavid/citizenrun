@@ -5,13 +5,14 @@ import { View } from 'react-native';
 import type { FocusEvent, TextInputInstance, ViewStyle } from 'react-native';
 
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { rule, size, space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { FormScroll } from './form-scroll';
 import { Link } from './link';
 import { Notice } from './notice';
 import { RadioGroup } from './radio-group';
+import { ROW_ROOM } from './row-room';
 import { Sheet } from './sheet';
 import { Text } from './text';
 import { TextField } from './text-field';
@@ -53,12 +54,9 @@ const DETENTS = ['half', 'full'] as const;
 /** The least height the form's scroll area keeps in a short window: three rows. */
 const LEAST_HEIGHT = size.listRowMin * 3;
 
-// The room a focus ring takes outside its control. A scroll area cuts what leaves it, so the area
-// reaches that far past the form on every side and the form keeps its place.
-const RING_ROOM = rule.focus + rule.focusGap;
 // The form scrolls inside its sheet, and a short one takes its own height.
-const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1, margin: -RING_ROOM };
-const FORM: ViewStyle = { gap: space.x4, padding: RING_ROOM };
+const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
+const FORM: ViewStyle = { gap: space.x4, ...ROW_ROOM.content };
 const LINKS: ViewStyle = { gap: space.x1 };
 const ERROR: ViewStyle = { marginTop: space.x4 };
 const SENT: ViewStyle = { alignItems: 'flex-start', gap: space.x3 };

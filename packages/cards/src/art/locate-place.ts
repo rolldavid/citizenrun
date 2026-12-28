@@ -1,6 +1,6 @@
 import { outlineViewBox, parseOutline } from '@citizenrun/shared';
 import type { OfficeSummary, Outline, OutlineInput } from '@citizenrun/shared';
-import { validOutline } from './district-shape.tsx';
+import { validOutline } from './valid-outline.ts';
 import { STATE_BOXES } from './state-boxes.ts';
 
 // CARD-place-locator: where a district lies in its state. A district's outline and a state's are in

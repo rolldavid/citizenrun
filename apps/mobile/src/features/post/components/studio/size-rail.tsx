@@ -18,6 +18,7 @@ import { useTheme } from '@/ui/theme';
 import { fixed, opacity, radius, size, space } from '@/ui/tokens';
 
 import { sizeAt, sizePlace } from './amounts';
+import { useKeepsFocus } from './use-keeps-focus';
 
 const MOST = 100;
 const STEP = 5;
@@ -28,7 +29,13 @@ const WIDE = size.slider.track * 2;
 const ACTIONS = [{ name: 'increment' }, { name: 'decrement' }];
 
 const EDGE: ViewStyle = { position: 'absolute', left: 0 };
-const TARGET: ViewStyle = { width: size.target, alignItems: 'center' };
+// The thumb draws the focus ring, so the browser draws none of its own round the whole target.
+const TARGET: ViewStyle = {
+  width: size.target,
+  alignItems: 'center',
+  outlineStyle: 'solid',
+  outlineWidth: 0,
+};
 const THUMB: ViewStyle = {
   position: 'absolute',
   width: size.slider.thumb,
@@ -56,6 +63,8 @@ export function SizeRail({
 }): JSX.Element {
   const theme = useTheme();
   const [focused, setFocused] = useState(false);
+  // The words keep the keyboard while their size changes.
+  const rail = useKeepsFocus(true);
   const tall = Math.max(Math.min(TALL, room - CLEAR), size.target);
   const travel = tall - size.slider.thumb;
   const at = Math.min(Math.max(sizePlace(scale), 0), MOST);
@@ -86,6 +95,7 @@ export function SizeRail({
     >
       <GestureDetector gesture={gesture} touchAction="none">
         <View
+          ref={rail}
           collapsable={false}
           style={[TARGET, { height: tall }]}
           focusable={true}

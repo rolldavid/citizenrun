@@ -4,7 +4,10 @@ import type { JSX } from 'react';
 
 import type { HeadModule, ModalLayerProps, ThemeColorProps, TitleProps } from './types';
 
-function ThemeColor({ color }: ThemeColorProps): JSX.Element {
+function ThemeColor({ color, text }: ThemeColorProps): JSX.Element {
+  useLayoutEffect(() => {
+    document.documentElement.style.setProperty('--field-text', text);
+  }, [text]);
   return (
     <Head>
       <meta name="theme-color" content={color} />

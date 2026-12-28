@@ -1456,6 +1456,13 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     missing: 'empty_list_known',
     dimensions: ['holder'],
   }),
+  entry('person.office-status', 'derived', ['PersonSearchItem#officeStatus'], {
+    owner: 'api/search',
+    grain: 'person',
+    upstream: ['officeholders.term_end', 'officeholders.term_ended_on', 'filings:candidacies'],
+    missing: 'null_not_known',
+    note: 'Whether the person holds the office shown with them now or runs for it; null where neither is known.',
+  }),
   entry('person.record-summary', 'derived', ['PersonDetail#record.**'], {
     owner: 'api/records',
     grain: 'person',

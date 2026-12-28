@@ -6,6 +6,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { Pressable } from './pressable';
+import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
 
 export type RadioProps = {
@@ -65,6 +66,7 @@ export function Radio({
       haptic="selection"
       feedback="moveAndFill"
       hover="fill"
+      outset={ROW_OUTSET}
       focusable={focusable}
       testID={testID}
       onPress={onSelect}

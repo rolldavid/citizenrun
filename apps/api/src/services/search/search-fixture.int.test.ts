@@ -480,25 +480,30 @@ describe('TEST-search people', () => {
     }
   });
 
-  it('people come after name offices and before users in all', async () => {
+  it('in all, people who hold every word come before offices of one word, and users come last', async () => {
     const { db } = testApp.deps;
     await insertFixturePeople();
     await insertUser(db, { handle: 'fixture_person_fan', name: 'Fixture Person Fan' });
+    // Shares one word with the text.
+    const near = await insertPerson(db, { name: 'Fixture Persimmon' });
     const result = await search('fixture person', { type: 'all' });
     const kinds = result.items.map((item) => item.kind);
     expect(kinds).toContain('person');
     expect(kinds).toContain('user');
     expect(result.intent).toBe('name');
-    // Name intent: name offices, people, power offices, users.
-    const firstPerson = kinds.indexOf('person');
-    const lastPerson = kinds.lastIndexOf('person');
-    expect(kinds.slice(firstPerson, lastPerson + 1).every((kind) => kind === 'person')).toBe(true);
-    expect(kinds.indexOf('user')).toBeGreaterThan(lastPerson);
-    expect(
-      result.items
-        .slice(0, firstPerson)
-        .every((item) => item.kind === 'office' && item.via === 'name'),
-    ).toBe(true);
+    const names = result.items.flatMap((item) => {
+      if (item.kind === 'office') return [item.office.title];
+      return item.kind === 'person' ? [item.person.name] : [];
+    });
+    // The one office of both words, the person, the offices of one word, the other people, users.
+    expect(names.slice(0, 2)).toEqual([
+      'Fixture County Precinct committee person',
+      'Fixture Person Smith',
+    ]);
+    const lastOffice = kinds.lastIndexOf('office');
+    expect(kinds.slice(2, lastOffice + 1).every((kind) => kind === 'office')).toBe(true);
+    expect(names.slice(lastOffice + 1)).toContain(near.name);
+    expect(kinds.indexOf('user')).toBeGreaterThan(kinds.lastIndexOf('person'));
   });
 });
 

@@ -633,14 +633,14 @@ describe('Select', () => {
     for (const each of SORTS) {
       const box = row(each.value).querySelector<HTMLElement>('[style*="min-height"]');
       expect(box?.style.minHeight, each.value).toBe(`${String(size.listRowCompact)}px`);
-      // The label stands 16 from the popover's edge: the room of the focus ring, then the row's own.
-      expect(box?.style.paddingLeft, each.value).toBe('11px');
-      expect(box?.style.paddingRight, each.value).toBe('11px');
+      // The label stands 16 from the popover's edge: the room round its fill, then the row's own.
+      expect(box?.style.paddingLeft, each.value).toBe('8px');
+      expect(box?.style.paddingRight, each.value).toBe('8px');
       expect(within(row(each.value)).getByText(each.label).style.fontSize).toBe('16px');
     }
     expect(
       list.firstElementChild instanceof HTMLElement && list.firstElementChild.style.padding,
-    ).toBe('5px');
+    ).toBe('8px');
     const rules = [...list.querySelectorAll<HTMLElement>('[aria-hidden="true"]')].filter(
       (part) => part.style.height === '1px',
     );

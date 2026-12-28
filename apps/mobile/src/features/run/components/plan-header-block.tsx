@@ -8,6 +8,7 @@ import { ElectionOfficeRow } from '@/ui/components/election-office-row';
 import { Icon } from '@/ui/components/icon';
 import { Link } from '@/ui/components/link';
 import { Notice } from '@/ui/components/notice';
+import { ROW_ROOM } from '@/ui/components/row-room';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
 import { WordSpace } from '@/ui/components/word-space';
@@ -27,6 +28,8 @@ type PlanHeaderBlockProps = BlockProps & {
   nextStep?: ReactNode;
 };
 
+// The page cuts what is over its first line: the name's focus ring takes its room there.
+const UNDER_EDGE: ViewStyle = { paddingTop: ROW_ROOM.content.paddingVertical };
 const NOTICES: ViewStyle = { gap: space.x3, marginBottom: space.x6 };
 // The office's name and its place are one target: never lower than the smallest one.
 const TITLE: ViewStyle = { minHeight: size.target, gap: space.x1 };
@@ -121,7 +124,7 @@ export function PlanHeaderBlock({
   }
 
   return (
-    <View>
+    <View style={notices.length === 0 ? UNDER_EDGE : null}>
       {notices.length === 0 ? null : (
         <View style={NOTICES}>
           {notices.map((notice) => (

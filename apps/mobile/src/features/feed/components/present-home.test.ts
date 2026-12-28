@@ -70,6 +70,15 @@ it('checks the reminder election independently of the next election and keeps ot
     presentItemReason({ ...item, reason, election: { ...election, filingDeadline: null } }, t, ctx),
   ).toBe('Filing deadline not known yet. Confirm with your election office.');
 });
+it('the two location cards share a reason, and the card of a person who has a location says to confirm it', () => {
+  const base = setLocationItem(0);
+  const item = { ...base, reason: { ...base.reason, labelKey: 'feed:why.setLocation' } };
+  const ctx = { now: new Date('2026-11-20T23:00:00Z'), locale: 'en' };
+  expect(presentItemReason(item, t, ctx)).toBe('Add your location to see your own offices');
+  expect(presentItemReason({ ...item, type: 'confirm_districts' }, t, ctx)).toBe(
+    'Confirm your location',
+  );
+});
 it('uses translated suggestion reasons and a stable toast target', () => {
   for (const reason of [
     'co_follow',

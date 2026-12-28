@@ -53,6 +53,7 @@ export function TypingField({
   caret,
   onChange,
   onEscape,
+  onLeave,
   waits,
   testID,
 }: {
@@ -71,6 +72,8 @@ export function TypingField({
   onChange: (text: string) => void;
   /** Null where something above the field hears the key. */
   onEscape: (() => void) | null;
+  /** The words have lost the focus to nothing. */
+  onLeave: () => void;
   /** True while a question stands over the studio. */
   waits: boolean;
   testID: string;
@@ -139,6 +142,7 @@ export function TypingField({
           placeholder=""
           label={label}
           onEscape={onEscape}
+          onLeave={onLeave}
           waits={waits}
           color={color}
           style={{

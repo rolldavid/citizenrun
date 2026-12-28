@@ -230,8 +230,15 @@ export function kyCommonwealthAttorneyTitle(countyName: string): string | null {
   return circuit !== undefined ? `Commonwealth's Attorney, ${circuit}` : null;
 }
 
+/** Counties merged with their city: the unit's offices keep the county's own titles. */
+const KY_MERGED_UNIT_COUNTY: Readonly<Record<string, string>> = Object.freeze({
+  'Lexington-Fayette urban county': 'Fayette County',
+  'Louisville/Jefferson County metro government': 'Jefferson County',
+});
+
 /** Maps a KACo Kentucky county official row to its canonical template office title. */
-export function kyKacoOfficialTitle(unitName: string, role: string): string | null {
+export function kyKacoOfficialTitle(unit: string, role: string): string | null {
+  const unitName = KY_MERGED_UNIT_COUNTY[unit] ?? unit;
   if (!/^[A-Za-z][A-Za-z .'-]{1,35} County$/u.test(unitName)) return null;
   switch (role) {
     case 'Sheriff':

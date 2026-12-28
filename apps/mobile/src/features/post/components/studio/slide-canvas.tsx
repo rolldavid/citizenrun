@@ -111,7 +111,8 @@ const BIN_FROM_EDGE = space.x4 + size.studioBin / 2;
 const NONE: ReadonlySet<string> = new Set();
 /** Ends a touch with the finger: no press of a mouse comes after it. */
 const endTouch = (event: Event): void => {
-  event.preventDefault();
+  // A browser that has moved something with the finger lets nobody end its touch, and sends no press.
+  if (event.cancelable) event.preventDefault();
 };
 
 /** What two presses on a photo enlarge it to; two more bring it back to filling the frame. */
@@ -378,6 +379,8 @@ export function SlideCanvas({
   }, []);
   /** The last focus that the canvas gave: it is not the person's own doing. */
   const given = useRef(0);
+  /** The last turn a box has taken the focus for: one that is drawn anew takes it no second time. */
+  const taken = useRef(0);
   // Where a press on the words of a box puts the caret, until they are changed.
   const [caret, setCaret] = useState<number | null>(null);
   const [typed, setTyped] = useState(typingBoxId);
@@ -604,6 +607,7 @@ export function SlideCanvas({
           onBoxChange(typing.id, { text });
         }}
         onEscape={hearsEscape ? onEndTyping : null}
+        onLeave={onEndTyping}
         waits={waits}
         testID={`${testID}-typing`}
       />
@@ -733,6 +737,7 @@ export function SlideCanvas({
                   selected={box.id === selectedBoxId && !fingers}
                   fingers={fingers}
                   focusTurn={focus?.id === box.id ? focus.turn : 0}
+                  takenRef={taken}
                   label={words(box)}
                   roleLabel={
                     isSlideSticker(box) ? t('post:studio.stickerRole') : t('post:studio.boxRole')
@@ -815,6 +820,8 @@ export function SlideCanvas({
 }
 
 const PRESS: ViewStyle = { cursor: 'pointer' };
+// The slide cuts what leaves it, so its ring stands inside it.
+const RING_INSIDE: ViewStyle = { outlineOffset: -rule.focus };
 
 /** What a text slide with no words says, in the color its words would have. */
 function EmptySlide({
@@ -832,7 +839,12 @@ function EmptySlide({
   const [focused, setFocused] = useState(false);
   return (
     <View
-      style={[COVER, CENTRED, PRESS, focused ? focusRingStyle(theme, radius.none) : null]}
+      style={[
+        COVER,
+        CENTRED,
+        PRESS,
+        focused ? { ...focusRingStyle(theme, radius.tile), ...RING_INSIDE } : null,
+      ]}
       focusable={true}
       tabIndex={0}
       accessible={true}
@@ -860,6 +872,10 @@ function EmptySlide({
     </View>
   );
 }
+
+// The corners of the slide's own picture, as far inside it as the line stands.
+const KEY_LINE: ViewStyle = { borderRadius: radius.tile - rule.focusGap };
+const KEY_LINE_IN: ViewStyle = { borderRadius: radius.tile - rule.focusGap - rule.focus };
 
 /** The photo as one stop: the arrow keys place it, and plus and minus zoom it. */
 function PhotoStop({
@@ -915,12 +931,17 @@ function PhotoStop({
         <View
           style={[
             COVER,
+            KEY_LINE,
             { borderWidth: rule.focus, borderColor: fixed.studioLineKey, margin: rule.focusGap },
           ]}
           pointerEvents="none"
         >
           <View
-            style={[COVER, { borderWidth: rule.hairline, borderColor: fixed.studioLine }]}
+            style={[
+              COVER,
+              KEY_LINE_IN,
+              { borderWidth: rule.hairline, borderColor: fixed.studioLine },
+            ]}
             pointerEvents="none"
           />
         </View>

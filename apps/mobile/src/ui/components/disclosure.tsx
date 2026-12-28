@@ -16,7 +16,7 @@ const CONTROL: ViewStyle = {
   alignItems: 'center',
   gap: space.x2,
   minHeight: size.target,
-  borderRadius: radius.small,
+  borderRadius: radius.card,
   paddingHorizontal: space.x3,
   paddingVertical: space.x2,
 };
@@ -47,7 +47,7 @@ export function Disclosure({
         onPress={() => {
           setExpanded((value) => !value);
         }}
-        radius={radius.small}
+        radius={radius.card}
         testID={testID}
       >
         <View style={[CONTROL, { backgroundColor: theme.color.tintBlue }]}>

@@ -352,6 +352,11 @@ describe('TextField', () => {
     expect(input.getAttribute('type')).toBe('email');
   });
 
+  it('a field that asks for it is filled in by nobody but the person', () => {
+    expect(draw(probe()).getAttribute('autocomplete')).toBe('on');
+    expect(draw(probe({ autoComplete: 'off' })).getAttribute('autocomplete')).toBe('off');
+  });
+
   it('each kind sets its keyboard and what the system may fill in', () => {
     const text = draw(probe());
     expect(text.getAttribute('inputmode')).toBe('text');

@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { motion } from '@/ui/motion';
-import { color, size } from '@/ui/tokens';
+import { color, rule, size, space } from '@/ui/tokens';
 
 import { VoteRowDetail } from './vote-row-detail';
 import type { VoteRowDetailProps } from './vote-row-detail';
@@ -388,6 +388,11 @@ describe('VoteRowDetail', () => {
       ],
       share: { label: 'Copy link', onPress: onShare },
     });
+    // Its words stand on the edge of the words above them, not a button's side room further in.
+    const row = screen
+      .getByTestId(`${STATES.tagged.testID}-report-vote`)
+      .closest<HTMLElement>('[style*="margin"]');
+    expect(row?.style.marginLeft).toBe(`${String(-(space.x2 + rule.hairline))}px`);
     fireEvent.click(screen.getByTestId(`${STATES.tagged.testID}-report-vote`));
     expect(onVote).toHaveBeenCalledTimes(1);
     expect(onLabel).not.toHaveBeenCalled();

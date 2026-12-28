@@ -129,7 +129,7 @@ function PressablePart({ part, onPress, testID }: PressablePartProps): JSX.Eleme
       ref={sayButton}
       accessibilityHint={t('ui.deal.opensInputs')}
       testID={testID}
-      style={focused ? focusRingStyle(theme, radius.none) : undefined}
+      style={focused ? focusRingStyle(theme, radius.small) : undefined}
       onPress={onPress}
       {...keyboardAndPointer}
     >

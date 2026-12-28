@@ -1,11 +1,12 @@
 // MAP-selection: what a press selects, the ring of neighbouring places, and the selection that opens
 // the map on an office's district. Pure: hits and features in, plain values out.
 import { lngLatToMercator } from '@citizenrun/shared';
+import type { MapThemeTokens } from '@citizenrun/shared';
 
 import type { LngLat, MapFeature, MapHit } from '@/platform/map';
 
-import { boundsCentre, unionBounds } from './camera';
-import { pinLevelOf, pinSizeFor, pinTypeOf } from './expressions';
+import { boundsCentre, pointsBetween, unionBounds } from './camera';
+import { isBesideDisc, pinLevelOf, pinSizeFor, pinTypeOf } from './expressions';
 import type { PinLevel, PinOfficeTypes } from './expressions';
 import { LEVEL_ORDER, NUMBER_LAYER, fillLayersOf, fillLevelOf, isLabelLayer } from './layer-ids';
 import type { MapLevel } from './layers';
@@ -170,6 +171,21 @@ export function fillUnder(
     if (found !== undefined) return found;
   }
   return null;
+}
+
+/** A hit without the numbers whose disc the press only passed by, in a corner of their square. */
+export function reachedBy(
+  hit: MapHit,
+  zoom: number,
+  dims: MapThemeTokens['dims'],
+  matchOf: PinContext['matchOf'],
+): MapHit {
+  const features = hit.features.filter(({ layerId, point, properties }) => {
+    if (layerId !== NUMBER_LAYER || point === null) return true;
+    const count = matchOf(properties) ?? numberAt(properties, 'count') ?? 0;
+    return !isBesideDisc(count, properties, pointsBetween(point, hit.lngLat, zoom), dims, zoom);
+  });
+  return features.length === hit.features.length ? hit : { ...hit, features };
 }
 
 /** MAP-selection, in its order: the nearest pin or number, then a name, then the district of the fills, else clear. */

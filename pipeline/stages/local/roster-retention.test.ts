@@ -42,9 +42,13 @@ import {
 } from './roster-retention.ts';
 import { leagueFallback } from './municipal-mayors.ts';
 import { districtHoldings, mergeRosterHolders, placeDirectoryRows } from '../s09-local.ts';
-import type { RosterHolding } from '../s09-local.ts';
+import type { ListedHolderRow, RosterHolding } from '../s09-local.ts';
 import type { DirectoryHolder, StoredDirectories } from './state.ts';
 import { jurisdiction as rowJurisdiction, office as rowOffice } from '../../bundle/testing/rows.ts';
+
+/** The names held back because their term is over, with the office each was listed for. */
+const termOver = (listed: readonly ListedHolderRow[]) =>
+  listed.flatMap((row) => (row.reason === 'term_over' ? [[row.office_key, row.name]] : []));
 
 function makeHolding(
   officeKey: string,
@@ -924,6 +928,11 @@ describe('roster retention helpers', () => {
       'Frank Willow',
       'Grace Aspen',
     ]);
+    expect(termOver(dec5.listed)).toEqual([
+      [fireOffice.slug, 'Alex Pine'],
+      [fireOffice.slug, 'Blair Oak'],
+      [fireOffice.slug, 'Casey Cedar'],
+    ]);
 
     // Dec 12, 2026: school board Dec 11 term and July 2026 undated row are also dropped;
     // only 2028 seats on both boards remain seated.
@@ -934,6 +943,7 @@ describe('roster retention helpers', () => {
       today: '2026-12-12',
     });
     expect(dec12.holdings.map((h) => h.name).sort()).toEqual(['Devon Birch', 'Grace Aspen']);
+    expect(termOver(dec12.listed).map(([slug]) => slug)).toContain(schoolOffice.slug);
 
     // Special-district links also filter ended Dec 4 terms in districtHoldings.
     const sdLinks = [
@@ -1404,5 +1414,7 @@ describe('roster retention helpers', () => {
       today: '2027-01-04',
     });
     expect(jan4.holdings.map((h) => h.name).sort()).toEqual(['Dana Running', 'Linda Bodie']);
+    expect(termOver(jan3.listed)).toEqual([]);
+    expect(termOver(jan4.listed).map(([, name]) => name)).toEqual(['Becki Ceperley']);
   });
 });

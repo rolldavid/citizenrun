@@ -2097,6 +2097,17 @@ function cityBundle(): FixtureRows {
   return files;
 }
 
+/** `files` with a pay year of office 2 as well, so that the file's pay years are never empty. */
+function withOtherPay(files: FixtureRows): FixtureRows {
+  const slug = officeSlug(2);
+  const paid = only(rowsOf(files, 'office_pay_years'));
+  files.office_pay_years = [
+    paid,
+    { ...paid, source_key: `${slug}|2026|year`, office_key: slug, amount_cents: 900_000 },
+  ];
+  return files;
+}
+
 /** `files` with the city ended on `day`. */
 function cityEnded(files: FixtureRows, day = LAST_CITY_DAY): FixtureRows {
   const city = placeRow(files, 'Fixture Cedar City');
@@ -2175,10 +2186,10 @@ describe('loadBundle with an ended government', () => {
 
   it('an office that leaves the edition with its government keeps its holder, closed, its powers and its pay years', async () => {
     const db = getTestDb();
-    await loadFixture(db, input(0, cityBundle()), { now: NOW });
+    await loadFixture(db, input(0, withOtherPay(cityBundle())), { now: NOW });
     const live = { retired: false, holders: 1, until: null, powers: 1, pay_years: 1 };
     expect(await cityOffice()).toEqual(live);
-    const ended = withoutCityOffice(cityEnded(cityBundle()));
+    const ended = withoutCityOffice(cityEnded(withOtherPay(cityBundle())));
     const second = await loadFixture(db, input(1, ended), { now: LATER });
     expect(second.result.status).toBe('loaded');
     const closed = { retired: true, holders: 1, until: LAST_CITY_DAY, powers: 1, pay_years: 1 };

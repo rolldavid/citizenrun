@@ -89,6 +89,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'handle',
     'stackHandle',
     'line',
+    'cutLine',
     'tags',
     'note',
     'tag',

@@ -235,9 +235,9 @@ describe('the component fakes', () => {
   });
 
   it('the head fake records the theme color', () => {
-    const { rerender, unmount } = render(<head.ThemeColor color="#F1EFE7" />);
+    const { rerender, unmount } = render(<head.ThemeColor color="#F1EFE7" text="#111433" />);
     expect(headFake.themeColor()).toBe('#F1EFE7');
-    rerender(<head.ThemeColor color="#121210" />);
+    rerender(<head.ThemeColor color="#121210" text="#111433" />);
     expect(headFake.themeColor()).toBe('#121210');
     unmount();
     expect(headFake.themeColor()).toBeNull();
@@ -356,7 +356,7 @@ describe('the component fakes', () => {
             },
           })}
         />
-        <head.ThemeColor color="#F1EFE7" />
+        <head.ThemeColor color="#F1EFE7" text="#111433" />
         <head.Title>Status · Fixture</head.Title>
       </>,
     );

@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import type { Response } from '@playwright/test';
+import type { Page, Response } from '@playwright/test';
 import { z } from 'zod';
 
 import { SELECTORS } from '../selectors.ts';
@@ -37,6 +37,39 @@ function createsPost(response: Response): boolean {
   return (
     request.method() === 'POST' && new URL(request.url()).pathname === operationPath('createPost')
   );
+}
+
+/**
+ * What has the focus as soon as the task of the next press is over. A phone's browser brings its
+ * keyboard for a focus given within the press, and may not for a later one.
+ */
+async function focusAfterPress(
+  page: Page,
+  by: 'pointerup' | 'click',
+  press: () => Promise<void>,
+): Promise<string | null> {
+  const armed = await page.evaluateHandle((type) => {
+    const heard = new Promise<string | null>((resolve) => {
+      window.addEventListener(
+        type,
+        () => {
+          const read = (): void => {
+            resolve(document.activeElement?.getAttribute('data-testid') ?? null);
+          };
+          // What comes first after the task the press is heard in: another task or a frame. A focus
+          // the app puts off to a frame is given after this one is read.
+          const next = new MessageChannel();
+          next.port1.onmessage = read;
+          next.port2.postMessage(null);
+          requestAnimationFrame(read);
+        },
+        { capture: true, once: true },
+      );
+    });
+    return { heard };
+  }, by);
+  await press();
+  return armed.evaluate(({ heard }) => heard);
 }
 
 test.use({
@@ -160,7 +193,9 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
     await page.waitForTimeout(300);
     await expect(field).toHaveCount(0);
   }
-  await pressWords(0.98);
+  expect(await focusAfterPress(page, 'pointerup', () => pressWords(0.98))).toBe(
+    post.canvasTyping.id('typing'),
+  );
   await page.keyboard.type('?');
   await expect(field).toHaveValue(`${WORDS}!?`);
   await page.keyboard.press('Escape');
@@ -171,12 +206,40 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   await page.keyboard.press('Escape');
   await expect(field).toHaveCount(0);
 
+  if (!desktop) {
+    // A press on the ground under the slide puts the words down, as "Done" does.
+    await pressWords(0.5);
+    const slide = await canvas.boundingBox();
+    if (slide === null) throw new Error('the slide is drawn');
+    await page.touchscreen.tap(slide.x + slide.width / 2, slide.y + slide.height + 24);
+    await expect(field).toHaveCount(0);
+    await expect(box).toHaveAccessibleName(new RegExp(WORDS, 'u'));
+  }
+
   await picture(page, '3-moved');
 
   // A sticker is one press in the tray, and says its word with the text. On a phone the tools of
   // the text the pointer left selected stand where the stickers do.
-  if (!desktop) await pressBeside();
+  if (!desktop) {
+    await pressBeside();
+    // Another text is ready for typing within its press too, and is gone again with no word in it.
+    expect(await focusAfterPress(page, 'click', () => page.getByTestId(post.addText).tap())).toBe(
+      post.canvasTyping.id('typing'),
+    );
+    await page.keyboard.press('Escape');
+    await expect(field).toHaveCount(0);
+  }
   await page.getByTestId(post.addSticker).click();
+  // So is the search for the person to mention.
+  expect(
+    await focusAfterPress(page, 'click', () =>
+      page
+        .getByTestId(post.stickers)
+        .getByRole('button', { name: t('post:studio.mention'), exact: true })
+        .click(),
+    ),
+  ).toBe(post.stickerName);
+  await page.getByTestId(post.stickerBack).click();
   await page
     .getByTestId(post.stickers)
     .getByRole('button', { name: t('post:studio.sticker.vote'), exact: true })

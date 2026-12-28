@@ -6,7 +6,7 @@ import { compatibleGivenName } from '../../sources/state-local-rosters/party-tab
 import { namedAmong, nameParts } from '../derive/moved-seats.ts';
 
 const TITLES =
-  /^(?:(?:the\s+)?(?:hon(?:orable)?|dr|rev|prof|mr|mrs|ms|miss|(?:deputy\s+|vice\s+)?mayor|(?:deputy\s+|vice\s+)?reeve|(?:vice[\s-]+)?president|(?:vice[\s-]+)?chair(?:man|woman|person)?|council\s*(?:member|man|woman|person)|(?:county\s+)?commissioner|trustee|supervisor|alder(?:man|woman|person)|select(?:man|woman|person)|judge|justice|sheriff|clerk|treasurer|secretary|director|board\s+member|member)\b[.:,]?\s+)+/iu;
+  /^(?:(?:the\s+)?(?:hon(?:orable)?|col(?:onel)?|dr|rev|prof|mr|mrs|ms|miss|(?:deputy\s+|vice\s+)?mayor|(?:deputy\s+|vice\s+)?reeve|(?:vice[\s-]+)?president|(?:vice[\s-]+)?chair(?:man|woman|person)?|council\s*(?:member|man|woman|person)|(?:county\s+)?commissioner|trustee|supervisor|alder(?:man|woman|person)|select(?:man|woman|person)|judge|justice|sheriff|clerk|treasurer|secretary|director|board\s+member|member)\b[.:,]?\s+)+/iu;
 
 /** A name as a list writes it, without the title before it. */
 export function listedNameParts(written: string): NameParts {

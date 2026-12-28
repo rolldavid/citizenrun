@@ -9,6 +9,7 @@ import { Button } from './button';
 import { FormScroll } from './form-scroll';
 import { Notice } from './notice';
 import { RadioGroup } from './radio-group';
+import { FOOT_ROOM, ROW_ROOM } from './row-room';
 import { Sheet } from './sheet';
 import { Text } from './text';
 import { TextField } from './text-field';
@@ -57,7 +58,13 @@ const NOTE_MAX = 1000;
 const LEAST_HEIGHT = size.listRowMin * 3;
 
 // A long form scrolls inside its sheet and a short one takes its own height.
-const SHRINKS: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SHRINKS: ViewStyle = {
+  flexGrow: 0,
+  flexShrink: 1,
+  ...ROW_ROOM.area,
+  ...FOOT_ROOM.area,
+};
+const SHRUNK: ViewStyle = { ...ROW_ROOM.content, ...FOOT_ROOM.content };
 const HEAD: ViewStyle = { marginBottom: space.x3 };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const FORM: ViewStyle = { gap: space.x4 };
@@ -138,6 +145,7 @@ export function RecordReportSheet({
           </View>
           <FormScroll
             style={scroller}
+            contentContainerStyle={SHRUNK}
             keyboardShouldPersistTaps="handled"
             onFocus={passFocusOn}
             showsVerticalScrollIndicator={false}

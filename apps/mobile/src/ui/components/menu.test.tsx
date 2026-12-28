@@ -259,15 +259,35 @@ describe('Menu', () => {
     }
   });
 
+  it('a row with no icon keeps the room of one beside rows that have one', () => {
+    const { otherPost, noIcons } = STATES;
+    const mixed = {
+      ...otherPost,
+      items: [...otherPost.items.slice(0, 1), { id: 'why', label: 'Why', onSelect: vi.fn() }],
+    };
+    for (const at of [COMPACT, EXPANDED]) {
+      draw(mixed, at);
+      const [first, second] = rows();
+      if (first === undefined || second === undefined) throw new Error('the menu has two rows');
+      const room = boxOf(second).firstElementChild;
+      expect(first.querySelector('svg')?.getAttribute('width')).toBe(String(size.icon.medium));
+      expect(room instanceof HTMLElement && room.style.width).toBe(`${String(size.icon.medium)}px`);
+      expect(room?.textContent).toBe('');
+      // A menu with no icons at all keeps no room for one.
+      draw(noIcons, at);
+      for (const row of rows()) expect(boxOf(row).firstElementChild?.textContent).not.toBe('');
+    }
+  });
+
   it('a popover on wider screens', () => {
     const menu = draw(STATES.otherPost, EXPANDED);
-    // The popover's surface holds the menu and is named as it is; a list of rows takes the
-    // control radius, with no padding round it.
+    // The popover's surface holds the menu and is named as it is; a list of rows keeps
+    // a small margin round them.
     const surface = screen.getByTestId('gallery.menu-other-post');
     expect(surface.getAttribute('role')).toBe('dialog');
     expect(surface.getAttribute('aria-label')).toBe('Post actions');
     expect(surface.contains(menu)).toBe(true);
-    expect(surface.style.borderRadius).toBe(`${String(radius.control)}px`);
+    expect(surface.style.borderRadius).toBe(`${String(radius.row)}px`);
     expect(screen.queryByTestId('gallery.menu-other-post-grabber')).toBeNull();
     expect(screen.getByTestId('gallery.menu-other-post-backdrop')).toBeTruthy();
     // The same rows, at the compact height.
@@ -278,7 +298,8 @@ describe('Menu', () => {
     ]);
     for (const row of rows()) {
       expect(boxOf(row).style.minHeight).toBe(`${String(size.listRowCompact)}px`);
-      expect(boxOf(row).style.paddingLeft).toBe(`${String(space.x4)}px`);
+      // The words stand 16 from the popover's edge, 8 of it round the row's own fill.
+      expect(boxOf(row).style.paddingLeft).toBe(`${String(space.x2)}px`);
     }
   });
 

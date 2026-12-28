@@ -327,6 +327,47 @@ export function numberRadiusOf(count: number, dims: MapThemeTokens['dims'], zoom
   return radius + dims.bubbleKeyline;
 }
 
+/** TypeScript mirror of `icon-offset`: how far the disc of a number stands from the number's own point. */
+function numberMoveOf(
+  properties: Readonly<Record<string, unknown>>,
+  dims: MapThemeTokens['dims'],
+  zoom: number,
+): { move: readonly [number, number]; named: boolean } {
+  const { st, kind } = properties;
+  const rest = { move: [0, 0], named: false } as const;
+  if (typeof st !== 'string' || kind !== 'state' || zoom >= NAMES_ALONE_FROM) return rest;
+  const far = zoom < FAR_BELOW;
+  const { usual, moved } = NAMED_NUMBERS[far ? 3 : 4];
+  if (usual.includes(st)) return { move: [0, -dims.numberRise], named: true };
+  const beside = moved[st];
+  if (beside !== undefined) return { move: beside, named: true };
+  const alone = far ? FAR_MOVES[st] : undefined;
+  return alone === undefined ? rest : { move: alone, named: false };
+}
+
+/**
+ * MAP-clusters: whether a press `from` a number's own point lies in a corner of the square the
+ * library takes presses for the number in, which its disc does not reach: it means what lies there.
+ */
+export function isBesideDisc(
+  count: number,
+  properties: Readonly<Record<string, unknown>>,
+  from: { x: number; y: number },
+  dims: MapThemeTokens['dims'],
+  zoom: number,
+): boolean {
+  const { move, named } = numberMoveOf(properties, dims, zoom);
+  const x = Math.abs(from.x - move[0]);
+  const y = from.y - move[1];
+  const reach =
+    zoom < NAMES_ALONE_FROM
+      ? numberRadiusOf(count, dims, zoom) + dims.numberGap
+      : ((numberRadiusOf(count, dims, zoom) - dims.bubbleKeyline) * DOT_IMAGE_HALF) / DOT_RADIUS;
+  // The name of a state is pressed with its number, and reaches further than the disc.
+  if (x > reach + 1 || Math.abs(y) > reach + 1 || (named && y > 0)) return false;
+  return Math.hypot(x, y) > reach;
+}
+
 /** MAP-clusters: the number in a bubble, in thousands with the suffix from BUBBLE_FOUR_DIGITS. */
 export function bubbleTextExpression(n: StyleExpression, thousandSuffix: string): StyleExpression {
   return [

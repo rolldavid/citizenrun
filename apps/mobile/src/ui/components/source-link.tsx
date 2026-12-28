@@ -6,11 +6,12 @@ import { Text as NativeText, View } from 'react-native';
 import type { TextStyle, ViewStyle } from 'react-native';
 
 import { useTheme } from '@/ui/theme';
-import { radius, rule, size, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { ConfidencePips, useConfidenceWords } from './confidence-badge';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
+import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
 
 export type SourceLinkProps = {
@@ -77,20 +78,21 @@ function useWords(confidence: SourceLinkProps['confidence'], text: string): stri
 }
 
 /**
- * C-SourceLink: the source of a figure, one tap from it. One row that is one target: the
- * confidence mark, the source line in grey meta, and a chevron. The mark and the words are one line
- * of text, so the line wraps where a word ends and never cuts the date; the words are underlined
- * under a pointer and on keyboard focus. A row that stands for several facts states the days they
- * were checked over, and opens by saying so when one of them is out of date (D-945): its caller
- * words both, and they are drawn as the rest of the line is, in the same role and color. It only
- * calls `onPress`; it opens no address itself.
+ * C-SourceLink: the source of a figure, one tap from it. One row that is one target: the confidence
+ * mark, the source line in grey meta, and a chevron. The mark and the words are one line of text,
+ * so the line wraps where a word ends and never cuts the date. It is a quiet link and no box: under
+ * a pointer, under a finger and on keyboard focus the words are underlined and the line takes the
+ * color of the text, and nothing is filled behind it. A row that stands for several facts states
+ * the days they were checked over, and opens by saying so when one of them is out of date (D-945):
+ * its caller words both, and they are drawn as the rest of the line is, in the same role and color.
+ * It only calls `onPress`; it opens no address itself.
  */
 export function SourceLink({ confidence, text, onPress, testID }: SourceLinkProps): JSX.Element {
   const theme = useTheme();
   const words = useWords(confidence, text);
   const underline: TextStyle & WebRunStyle = {
     textDecorationLine: 'underline',
-    textDecorationColor: theme.color.textSecondary,
+    textDecorationColor: theme.color.text,
     textDecorationThickness: rule.underline,
     textUnderlineOffset: UNDERLINE_OFFSET,
   };
@@ -98,28 +100,35 @@ export function SourceLink({ confidence, text, onPress, testID }: SourceLinkProp
     <Pressable
       role="button"
       label={words}
-      feedback="fill"
-      hover="fill"
-      radius={radius.none}
+      feedback="none"
+      hover="none"
+      // The focus ring alone shows it: it stands off the pips and the chevron.
+      outset={ROW_OUTSET}
       testID={testID}
       onPress={onPress}
     >
-      {({ hovered, focused }) => (
+      {({ hovered, pressed, focused }) => (
         <View style={ROW}>
           <View style={LINE}>
             <View style={WORDS}>
               {/* No line limit: a source line never loses the date at its end. It is not marked as
                   selectable: Android would stop at the words again, after the row they are in. */}
-              <Text role="meta" tone="secondary">
+              <Text role="meta" tone={hovered || pressed || focused ? 'primary' : 'secondary'}>
                 {confidence === null ? null : (
                   <View style={MARK}>
                     <ConfidencePips level={confidence} />
                   </View>
                 )}
-                <NativeText style={hovered || focused ? underline : null}>{words}</NativeText>
+                <NativeText style={hovered || pressed || focused ? underline : null}>
+                  {words}
+                </NativeText>
               </Text>
             </View>
-            <Icon name="chevronRight" size="small" tone="secondary" />
+            <Icon
+              name="chevronRight"
+              size="small"
+              tone={hovered || pressed || focused ? 'primary' : 'secondary'}
+            />
           </View>
         </View>
       )}

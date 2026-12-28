@@ -101,7 +101,7 @@ export function LandingCard({ entry, width }: { entry: OfficeEntry; width: numbe
             href={href}
             label={alt}
             feedback="none"
-            radius={radius.none}
+            radius={radius.small}
             testID="landing.card-box"
           >
             <View style={box} />

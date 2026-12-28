@@ -1,7 +1,7 @@
 import { SLIDE_BOX_BLEED, SlideBoxDrawing } from '@citizenrun/cards/slide';
 import type { SlideItemLayout } from '@citizenrun/cards/slide';
 import { useEffect, useRef, useState } from 'react';
-import type { JSX } from 'react';
+import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
 import type { AccessibilityActionEvent, ViewInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
@@ -123,6 +123,7 @@ export function SlideBoxStop({
   selected,
   fingers,
   focusTurn,
+  takenRef,
   label,
   roleLabel,
   hint,
@@ -140,6 +141,8 @@ export function SlideBoxStop({
   fingers: boolean;
   /** Takes the focus each time this changes: after typing and after a drag it comes back to the box. */
   focusTurn: number;
+  /** The last of these turns that a box of the slide has taken. */
+  takenRef: RefObject<number>;
   label: string;
   roleLabel: string;
   hint: string;
@@ -159,8 +162,10 @@ export function SlideBoxStop({
   useEffect(() => {
     // On the web alone: a phone's view has no attributes, and no focus of the keyboard's to give.
     const view = host.current;
-    if (focusTurn > 0 && view !== null && 'setAttribute' in view) view.focus();
-  }, [focusTurn]);
+    if (focusTurn <= takenRef.current) return;
+    takenRef.current = focusTurn;
+    if (view !== null && 'setAttribute' in view) view.focus();
+  }, [focusTurn, takenRef]);
   // The web says what kind of button it is; React Native's types leave the attribute out.
   const described = { 'aria-roledescription': roleLabel };
   return (

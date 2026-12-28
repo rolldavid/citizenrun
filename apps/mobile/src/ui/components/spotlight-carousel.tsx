@@ -143,7 +143,7 @@ function PagerPage({
     label: page.altText,
     feedback: 'none',
     hover: 'none',
-    radius: radius.none,
+    radius: radius.small,
     focusable: exposed,
     onPressEvent: press,
     onFocusChange,

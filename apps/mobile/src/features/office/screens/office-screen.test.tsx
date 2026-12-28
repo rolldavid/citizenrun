@@ -4763,8 +4763,8 @@ describe('the office page at medium and expanded widths', () => {
     expect(screen.getByRole('dialog', { name: english('office:filing.stepsTitle') })).toBeTruthy();
   });
 
-  it("keeps a focus ring's room round the rows that scroll inside a sheet", () => {
-    const room = `${String(rule.focus + rule.focusGap)}px`;
+  it("keeps the room of a row's fill and its focus ring round the rows that scroll inside a sheet", () => {
+    const room = `${String(space.x2 + rule.focus + rule.focusGap)}px`;
     /** The area that scrolls round a control, and the box of what it scrolls. */
     const scrollAreaOf = (control: HTMLElement): { area: HTMLElement; content: Element } => {
       let area: HTMLElement | null = control;
@@ -4793,7 +4793,7 @@ describe('the office page at medium and expanded widths', () => {
         fireEvent.click(screen.getByTestId(open));
         const { area, content } = scrollAreaOf(screen.getByTestId(row));
         expect(screen.getByTestId(sheet).contains(area), where).toBe(true);
-        // The area reaches a ring's room past its rows at each side, and the rows keep their place.
+        // The area reaches that room past its rows at each side, and the rows keep their place.
         const reach = window.getComputedStyle(area);
         const inside = window.getComputedStyle(content);
         expect([reach.marginLeft, reach.marginRight], where).toEqual([`-${room}`, `-${room}`]);

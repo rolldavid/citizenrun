@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, size } from '@/ui/tokens';
+import { color, radius, size } from '@/ui/tokens';
 
 import { Link } from './link';
 import type { LinkProps } from './link';
@@ -140,6 +140,16 @@ function expectRefused(element: HTMLElement, what: string): void {
   expect(screen.queryByRole('link'), what).toBeNull();
   expect(document.querySelectorAll('[tabindex]'), what).toHaveLength(0);
   expect(element.textContent, what).toBe('Filing rules');
+}
+
+function movePointer(
+  element: HTMLElement,
+  type: 'pointerenter' | 'pointerleave',
+  pointerType: 'mouse' | 'touch',
+): void {
+  act(() => {
+    element.dispatchEvent(new window.PointerEvent(type, { pointerType }));
+  });
 }
 
 describe('Link', () => {
@@ -424,10 +434,10 @@ describe('Link', () => {
     expect(hovered.querySelectorAll('[style*="border-bottom"]')).toHaveLength(0);
   });
 
-  it('takes no fill and a square focus ring', () => {
+  it('takes no fill, and a focus ring with round corners', () => {
     const anchor = drawState('inline', {}, { hovered: true, pressed: true, focused: true });
     expect(anchor.style.backgroundColor).toBe('');
-    expect(anchor.style.borderRadius).toBe('0px');
+    expect(anchor.style.borderRadius).toBe(`${String(radius.small)}px`);
     expect(anchor.style.outlineStyle).toBe('solid');
     expect(anchor.style.outlineWidth).toBe('3px');
   });
@@ -463,12 +473,22 @@ describe('Link', () => {
     );
 
     const hovered = drawInSentence().link;
-    fireEvent.mouseEnter(hovered);
+    movePointer(hovered, 'pointerenter', 'mouse');
     expect(hovered.style.textDecorationThickness).toBe('2px');
-    fireEvent.mouseLeave(hovered);
+    movePointer(hovered, 'pointerleave', 'mouse');
     expect(hovered.style.textDecorationThickness).toBe('1px');
 
-    // Focus thickens it and draws the square ring; both go when focus leaves.
+    // A touch is told as a mouse that enters and never leaves: it marks nothing. A trackpad on the
+    // same tablet does.
+    const touched = drawInSentence().link;
+    movePointer(touched, 'pointerenter', 'touch');
+    fireEvent.mouseEnter(touched);
+    expect(touched.style.textDecorationThickness).toBe('1px');
+    movePointer(touched, 'pointerleave', 'touch');
+    movePointer(touched, 'pointerenter', 'mouse');
+    expect(touched.style.textDecorationThickness).toBe('2px');
+
+    // Focus thickens it and draws the ring; both go when focus leaves.
     const focused = drawInSentence().link;
     act(() => {
       focused.focus();
@@ -476,7 +496,7 @@ describe('Link', () => {
     expect(focused.style.textDecorationThickness).toBe('2px');
     expect(focused.style.outlineStyle).toBe('solid');
     expect(focused.style.outlineWidth).toBe('3px');
-    expect(focused.style.borderRadius).toBe('0px');
+    expect(focused.style.borderRadius).toBe(`${String(radius.small)}px`);
     act(() => {
       focused.blur();
     });

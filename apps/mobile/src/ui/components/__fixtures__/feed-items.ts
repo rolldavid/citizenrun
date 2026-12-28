@@ -244,6 +244,7 @@ type Variant<T extends FeedItem['type']> = Extract<FeedItem, { type: T }>;
 
 /** The first line of a card's header: why the item is shown, in English. */
 export function fixtureReasonLine(item: FeedItem): string {
+  if (item.type === 'confirm_districts') return fixtureT()('feed:why.confirmLocation');
   const values: Record<string, string> = {};
   for (const [name, value] of Object.entries(item.reason.params)) {
     if (value !== null) {

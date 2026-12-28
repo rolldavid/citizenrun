@@ -197,6 +197,12 @@ const PEOPLE_RESULTS: readonly TagResult[] = [
   { kind: 'user', user: BELL },
 ];
 
+const FOLLOWED: readonly TagResult[] = [
+  { kind: 'user', user: BELL },
+  { kind: 'person', person: LEE },
+  { kind: 'user', user: DIAZ },
+];
+
 const TWO_TAGS: readonly ChosenTag[] = [
   { id: COUNCIL.id, kind: 'office', label: COUNCIL.title },
   { id: LEE.id, kind: 'person', label: LEE.name },
@@ -275,6 +281,7 @@ function studio(
     canAddBox: viewed !== null && roomFor('text', viewed.boxes) > 0,
     canAddSticker: viewed !== null && roomFor('sticker', viewed.boxes) > 0,
     recentEmojis: [],
+    followed: FOLLOWED,
     arrivedId: null,
     canAddSlide: stage !== 'details' && video === null && slides.length < LIMITS.photosPerPost,
     textCount: count < 320 ? null : { count, max: LIMITS.slideBoxChars },
@@ -292,6 +299,7 @@ function studio(
     onAddBox: noop,
     onAddSticker: noop,
     onAddTagSticker: () => true,
+    onMention: noop,
     onRaiseBox: noop,
     onSelectBox: noop,
     onBoxChange: noop,

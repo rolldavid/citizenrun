@@ -112,8 +112,9 @@ export const NO_SCROLLBAR_CSS = '*{scrollbar-width:none}\n*::-webkit-scrollbar{d
 
 /**
  * The whole text of the web shell's style element: the font faces, the ground, the one rule that
- * hides the focus ring from a pointer and leaves it for the keyboard, then the rules that leave no
- * scroller in the app a scrollbar.
+ * hides the focus ring from a pointer and leaves it for the keyboard, the rule that keeps a field
+ * the browser filled in as it is drawn, then the rules that leave no scroller in the app a
+ * scrollbar.
  */
 export const SHELL_CSS =
   FONT_FACE_CSS +
@@ -124,6 +125,13 @@ export const SHELL_CSS =
   '\n' +
   // What the app marks the page with while a pointer moved the focus last (head.FocusSource).
   'html[data-focus=pointer] :focus{outline:none!important}' +
+  '\n' +
+  // A browser paints the text it filled in on a square ground of its own, inside the field's round
+  // frame, and lets no style change that ground. One that takes a day to arrive is never seen. The
+  // text's own color waits with it, so the words and the caret take the color the app names on the
+  // page (head.ThemeColor). A field that sets either itself keeps it: the rule weighs nothing.
+  ':where(:autofill){transition:background-color 86400s,color 86400s;' +
+  '-webkit-text-fill-color:var(--field-text);caret-color:var(--field-text)}' +
   '\n' +
   NO_SCROLLBAR_CSS;
 

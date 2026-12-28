@@ -518,7 +518,6 @@ export const cards = {
   location: {
     statement: 'See the offices on your own ballot.',
     paragraph: 'Your address finds your districts. It is never shown to anyone.',
-    you: 'You',
   },
   confirm: {
     statement: 'Your districts may have changed.',

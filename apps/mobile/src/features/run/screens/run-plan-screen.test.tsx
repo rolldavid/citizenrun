@@ -32,7 +32,8 @@ import { setScreenFocused as setTestScreenFocused } from '@/test/router';
 import { ToastHost } from '@/ui/components/toast';
 import type * as ToastModule from '@/ui/components/toast';
 import { motion } from '@/ui/motion';
-import { size } from '@/ui/tokens';
+import { deadlineDate } from '@/ui/present/present-deadline-block';
+import { size, space } from '@/ui/tokens';
 
 import { RunPlanScreenView } from './run-plan-screen';
 import { loadRunPlanReady } from '../components/run-plan-ready-loader';
@@ -251,6 +252,22 @@ describe('RunPlanScreenView', () => {
     setViewport(820, 1180);
     open();
     expect(toastIsInTheRoute()).toBe(false);
+  });
+
+  it('in the sheet the web draws, the toast stands clear of the edge of the window', () => {
+    linksFake.setRouteSheet('transparentModal');
+    const app = (vm: RunPlanViewModel): JSX.Element => (
+      <ToastHost>
+        <NowOverrideContext.Provider value={NOW}>
+          <RunPlanScreenView vm={vm} />
+        </NowOverrideContext.Provider>
+      </ToastHost>
+    );
+    const view = renderWithProviders(app(fixtures.runPlanOpen));
+    view.rerender(app(fixtures.runPlanCalendarAdded));
+    const toast = screen.getByTestId('run.calendar-added');
+    expect(screen.getByRole('dialog', { name: 'Your run plan' }).contains(toast)).toBe(true);
+    expect(toast.parentElement?.style.bottom).toBe(`${String(space.x4)}px`);
   });
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
@@ -514,7 +531,10 @@ describe('RunPlanScreenView', () => {
   it('the next step is the first thing on the plan, with its date, and opens it', () => {
     draw(fixtures.runPlanOpen);
     const next = screen.getByTestId('run.next-step');
-    expect(nameOf(next)).toBe('Next step. Collect petition signatures. due Jan 8, 2027');
+    const { petitionDue } = planOf(fixtures.runPlanOpen).plan.track ?? {};
+    if (petitionDue == null) throw new Error('the fixture has no petition day');
+    const day = deadlineDate(petitionDue, 'America/New_York', { locale: 'en', now: NOW });
+    expect(nameOf(next)).toBe(`Next step. Collect petition signatures. due ${day}`);
     const [first] = within(screen.getByTestId('run.sheet-scroll')).getAllByRole('button');
     expect(first).toBe(next);
     expect(precedes(next, screen.getByTestId('run.deadline-live'))).toBe(true);

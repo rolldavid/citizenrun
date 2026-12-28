@@ -373,8 +373,10 @@ describe('ListRow', () => {
     const resting = drawState('chevron');
     expect(resting.style.backgroundColor).toBe('');
     expect(resting.style.outlineStyle).toBe('');
-    // The fill is square: a row reaches both edges of its list.
-    expect(resting.style.borderRadius).toBe('0px');
+    // The fill is round and reaches a little past the words, which stay on the card's edge.
+    expect(resting.style.borderRadius).toBe(`${String(radius.control)}px`);
+    expect(resting.style.marginLeft).toBe(`${String(-space.x2)}px`);
+    expect(resting.style.paddingLeft).toBe(`${String(space.x2)}px`);
   });
 
   it('the trailing element', () => {

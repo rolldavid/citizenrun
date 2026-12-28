@@ -28,7 +28,7 @@ describe('CARD-set-location', () => {
       middle: {
         kind: 'location',
         paragraph: 'Your address finds your districts. It is never shown to anyone.',
-        youLabel: 'You',
+        mark: 'open',
       },
       bottom: { kind: 'none' },
     });
@@ -45,7 +45,7 @@ describe('CARD-set-location', () => {
 });
 
 describe('CARD-confirm-districts', () => {
-  it('the same canvas with its own words', () => {
+  it('the same canvas with its own words, and a pin that asks', () => {
     expect(buildConfirmDistrictsModel(t)).toEqual({
       kicker: { issueId: null, label: 'Your districts' },
       top: { kind: 'statement', text: 'Your districts may have changed.', steps: 'headline' },
@@ -53,7 +53,7 @@ describe('CARD-confirm-districts', () => {
         kind: 'location',
         paragraph:
           'District lines were redrawn near you. Confirm your location to keep your offices right. It is never stored.',
-        youLabel: 'You',
+        mark: 'question',
       },
       bottom: { kind: 'none' },
     });
@@ -70,7 +70,7 @@ describe('CARD-confirm-districts', () => {
 });
 
 describe('the prompts on the canvas', () => {
-  it('each statement and paragraph is drawn whole, and the label keeps to six characters', () => {
+  it('each statement and paragraph is drawn whole, over the scene', () => {
     for (const model of [buildSetLocationModel(t), buildConfirmDistrictsModel(t)]) {
       expect(headlineFitProblems(model)).toEqual([]);
       const layout = layoutHeadline(model);
@@ -83,8 +83,6 @@ describe('the prompts on the canvas', () => {
       expect(layout.location?.paragraph.map((line) => line.text).join(' ')).toBe(
         model.middle.paragraph,
       );
-      expect(Array.from(model.middle.youLabel).length).toBeLessThanOrEqual(6);
-      expect(layout.location?.you.text).toBe('YOU');
     }
   });
 });

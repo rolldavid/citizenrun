@@ -1,4 +1,12 @@
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -692,6 +700,29 @@ describe('CreateScreenView', () => {
     expect(onAddTagSticker).toHaveBeenCalledExactlyOnceWith(chosen?.office.id);
   });
 
+  it('a mention picks from the people the author follows before a name is typed', async () => {
+    const onAddTagSticker = vi.fn(() => true);
+    const onMention = vi.fn();
+    const vm = withStudio('createStickers', { onAddTagSticker, onMention });
+    const { redraw } = await draw(vm);
+    fireEvent.click(screen.getByTestId('post.add-sticker'));
+    fireEvent.click(await screen.findByTestId('post.sticker-mention'));
+    expect(onMention).toHaveBeenCalledOnce();
+    expect(vm.studio.followed.length).toBeGreaterThan(1);
+    const shown = (): number =>
+      screen.queryAllByTestId(/^post\.sticker-name-(user|person)$/).length;
+    expect(shown()).toBe(vm.studio.followed.length);
+    expect(screen.getByTestId('post.sticker-name').getAttribute('autocomplete')).toBe('off');
+    // The search's own answer stands in their place.
+    redraw({ ...vm, tagPicker: { ...vm.tagPicker, status: 'empty' } });
+    expect(shown()).toBe(0);
+    redraw(vm);
+    const [first] = vm.studio.followed;
+    if (first?.kind !== 'user') throw new Error('an account');
+    fireEvent.click(screen.getAllByTestId('post.sticker-name-user')[0] as HTMLElement);
+    expect(onAddTagSticker).toHaveBeenCalledExactlyOnceWith(first.user.id);
+  });
+
   it("on a phone the system's Back closes the stickers, and nothing else", async () => {
     const onBack = vi.fn();
     await draw({ ...fixture('createStickers'), onBack });
@@ -804,7 +835,7 @@ describe('CreateScreenView', () => {
       expect(onStartTyping).toHaveBeenCalledTimes(1);
       redraw({ ...vm, studio: { ...vm.studio, typingBoxId: boxId } });
       const field = screen.getByTestId<HTMLTextAreaElement>('post.canvas-typing');
-      field.setSelectionRange(0, 0);
+      expect(document.activeElement).toBe(field);
       fireEvent.keyUp(field, { key });
       await act(async () => {
         await new Promise((done) => setTimeout(done, 50));
@@ -835,6 +866,95 @@ describe('CreateScreenView', () => {
     const inField = { ...finger, target: field };
     fireEvent.touchStart(field, { touches: [inField], changedTouches: [inField] });
     expect(fireEvent.touchEnd(field, { changedTouches: [inField] })).toBe(true);
+  });
+
+  it('a touch that the browser lets nobody end is left alone', async () => {
+    await draw(withStudio('createTextSelected', {}), {}, COMPACT);
+    const canvas = screen.getByTestId('post.canvas');
+    const finger = { identifier: 1, target: canvas, clientX: 0, clientY: 0, force: 1 };
+    fireEvent.touchStart(canvas, { touches: [finger], changedTouches: [finger] });
+    const end = createEvent.touchEnd(canvas, { changedTouches: [finger], cancelable: false });
+    const cancel = vi.spyOn(end, 'preventDefault');
+    fireEvent(canvas, end);
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a phone', COMPACT, 1],
+    ['a tablet', MEDIUM, 0],
+    ['a wide window', EXPANDED, 0],
+  ] as const)(
+    'height that comes and goes ends typing where it is the keyboard: %s',
+    async (_name, viewport, times) => {
+      const [width, height] = viewport;
+      const page = { width, height: height as number, offsetTop: 0, scale: 1 };
+      const view = Object.assign(new EventTarget(), page);
+      vi.stubGlobal('visualViewport', view);
+      try {
+        const onEndTyping = vi.fn();
+        const vm = withStudio('createTextSelected', { onEndTyping });
+        const typing = { ...vm.studio, typingBoxId: vm.studio.boxId };
+        const presentation = viewport === COMPACT ? 'screen' : 'dialog';
+        await draw({ ...vm, presentation, studio: typing }, {}, viewport);
+        for (const now of [height - 200, height]) {
+          act(() => {
+            view.height = now;
+            view.dispatchEvent(new Event('resize'));
+          });
+        }
+        await act(async () => {
+          await new Promise((done) => setTimeout(done, 400));
+        });
+        expect(onEndTyping).toHaveBeenCalledTimes(times);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
+  it('a press on the ground round the slide puts the words down on a phone', async () => {
+    const onEndTyping = vi.fn();
+    const vm = withStudio('createTextSelected', { onEndTyping });
+    const { redraw } = await draw(vm, {}, COMPACT);
+    expect(screen.queryByTestId('post.ground')).toBeNull();
+    redraw({ ...vm, studio: { ...vm.studio, typingBoxId: vm.studio.boxId } });
+    // A screen reader has one "Done", the bar's.
+    expect(screen.getAllByRole('button', { name: 'Done' })).toHaveLength(1);
+    fireEvent.click(screen.getByTestId('post.ground'));
+    expect(onEndTyping).toHaveBeenCalledTimes(1);
+    // A hand on the size leaves the focus, and with it the keyboard, where it is.
+    expect(fireEvent.mouseDown(screen.getByTestId('post.size'))).toBe(false);
+  });
+
+  it('a text that had the focus after typing takes it no second time by itself', async () => {
+    const vm = withStudio('createTextSelected', {});
+    const { boxId } = vm.studio;
+    const typing = { ...vm, studio: { ...vm.studio, typingBoxId: boxId } };
+    const { redraw } = await draw(typing, {}, COMPACT);
+    redraw(vm);
+    const stopOf = (): HTMLElement => {
+      const { slides, slideId } = vm.studio;
+      const boxes = slides.find((slide) => slide.id === slideId)?.boxes ?? [];
+      const at = boxes.findIndex((box) => box.id === boxId);
+      return screen.getByTestId(`post.canvas-box-${String(at)}`);
+    };
+    expect(document.activeElement).toBe(stopOf());
+    redraw(typing);
+    // A finger beside the words leaves nothing selected.
+    redraw({ ...vm, studio: { ...vm.studio, boxId: null } });
+    expect(document.activeElement).not.toBe(stopOf());
+  });
+
+  it('words that lost the focus to nothing are put down', async () => {
+    const onEndTyping = vi.fn();
+    const vm = withStudio('createTextSelected', { onEndTyping });
+    await draw({ ...vm, studio: { ...vm.studio, typingBoxId: vm.studio.boxId } }, {}, COMPACT);
+    act(() => {
+      screen.getByTestId('post.canvas-typing').blur();
+    });
+    await waitFor(() => {
+      expect(onEndTyping).toHaveBeenCalledTimes(1);
+    });
   });
 
   it('a sticker is a stop too: the keys move and remove it, and nothing opens it for typing', async () => {

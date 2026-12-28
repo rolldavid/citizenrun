@@ -1,7 +1,8 @@
 import type * as FlashListModule from '@shopify/flash-list';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within, waitFor } from '@testing-library/react';
 import { createElement, useEffect, useImperativeHandle, useLayoutEffect } from 'react';
 import type { JSX, ReactElement, ReactNode, Ref } from 'react';
+import { StyleSheet } from 'react-native';
 import type * as ReactNative from 'react-native';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -18,7 +19,7 @@ import { STATES as SHELL_STATES } from '@/ui/shells/app-shell.fixtures';
 import { emitReselect } from '@/ui/shells/reselect';
 import { useActiveShortcuts } from '@/ui/shortcuts';
 import type { ActiveShortcut } from '@/ui/shortcuts';
-import { color, gutter, rule, size, space } from '@/ui/tokens';
+import { color, gutter, radius, rule, size, space, z } from '@/ui/tokens';
 
 import {
   List,
@@ -38,9 +39,10 @@ import { GROUND, PREVIEW, STATES } from './list.fixtures';
 import { ListCellLayer } from './list-cell-layer';
 import { ListEdgeRoom, useListSideRoom } from './list-side-room';
 import { ListUnderContext } from './list-under';
-import { InteractionPreview } from './pressable';
+import { InteractionPreview, Pressable } from './pressable';
 import { Screen } from './screen';
 import { Text } from './text';
+import { Tooltip } from './tooltip';
 
 type FlashListProps<T> = FlashListModule.FlashListProps<T>;
 type ScrollEvent = ReactNative.NativeSyntheticEvent<ReactNative.NativeScrollEvent>;
@@ -839,6 +841,70 @@ describe('List', () => {
     draw(<List<Row> {...asking} />);
     layOutWide(COMPACT[0]);
     expect(room()).toEqual({ margin: '', inset: undefined });
+  });
+
+  it('raises what stands above the items over them while a tooltip in it shows', () => {
+    flash.standIn = true;
+    for (const anchor of ['top', 'bottom'] as const) {
+      const header = (
+        <Tooltip text="Clear">
+          <Pressable role="button" label="Clear" testID="probe.clear">
+            {null}
+          </Pressable>
+        </Tooltip>
+      );
+      draw(<List {...STATES.ready} anchor={anchor} header={header} />);
+      const layer = (): number | undefined =>
+        (
+          StyleSheet.flatten(handed<Row>().ListHeaderComponentStyle) as
+            ReactNative.ViewStyle | undefined
+        )?.zIndex;
+      expect(layer(), anchor).toBeUndefined();
+      const control = screen.getByTestId('probe.clear');
+      act(() => {
+        control.focus();
+      });
+      expect(layer(), anchor).toBe(z.popover);
+      act(() => {
+        control.blur();
+      });
+      expect(layer(), anchor).toBeUndefined();
+    }
+  });
+
+  it('a tooltip in it hangs to the side the list has room on, wherever in the window the list stands', async () => {
+    flash.standIn = true;
+    setViewport(1440, 900);
+    const sideAt = async (left: number, listLeft: number): Promise<string> => {
+      const header = (
+        <Tooltip text="Clear">
+          <Pressable role="button" label="Clear" testID="probe.clear">
+            {null}
+          </Pressable>
+        </Tooltip>
+      );
+      draw(<List {...STATES.ready} header={header} />);
+      const control = screen.getByTestId('probe.clear');
+      const place = (element: HTMLElement | null, x: number, width: number): void => {
+        if (element === null) throw new Error('there is nothing to place');
+        element.getBoundingClientRect = () => new DOMRect(x, 0, width, 44);
+      };
+      place(control.parentElement, left, 44);
+      place(screen.getByTestId(STATES.ready.testID), listLeft, 460);
+      act(() => {
+        control.focus();
+      });
+      const bubble = screen.getByText('Clear').parentElement;
+      await waitFor(() => {
+        expect(bubble?.style.opacity).toBe('');
+      });
+      return bubble?.parentElement?.style.right === '0px' ? 'end' : 'start';
+    };
+    // Left of the window's middle, at the right edge of a list in its left half.
+    expect(await sideAt(650, 240)).toBe('end');
+    expect(await sideAt(250, 240)).toBe('start');
+    // Right of the window's middle, at the left edge of a list in its right half.
+    expect(await sideAt(800, 790)).toBe('start');
   });
 
   it('draws each cell in a view that what it holds can raise above the next cell', () => {
@@ -2474,10 +2540,10 @@ describe('C-List keyboard items', () => {
     expect(flash.scrollToIndex).toHaveBeenCalledTimes(2);
     expect(document.activeElement).toBe(screen.getAllByTestId('probe.list-cell')[1]);
 
-    // The person has scrolled since: the list stays where they are.
-    flash.offset = 400;
+    // The person has scrolled since, and be it by one press of an arrow key: the list stays where
+    // they are.
     await settle();
-    flash.offset = 0;
+    flash.offset = 140;
     list.rerender(page([A, B, C, D]));
     expect(flash.scrollToIndex).toHaveBeenCalledTimes(2);
   });
@@ -2490,13 +2556,13 @@ describe('C-List keyboard items', () => {
       act(() => {
         target.focus();
       });
-      // The ring of every control, with square corners: the cells' boxes have none.
+      // The ring of every control, with the corners of a card in a list.
       expect(target.style.outlineStyle, theme).toBe('solid');
       expect(target.style.outlineWidth, theme).toBe(`${String(rule.focus)}px`);
       expect(target.style.outlineColor, theme).toBe(written(color[theme].focusRing));
       expect(target.style.outlineOffset, theme).toBe(`${String(rule.focusGap)}px`);
-      expect(target.style.borderTopLeftRadius, theme).toBe('0px');
-      expect(target.style.borderBottomRightRadius, theme).toBe('0px');
+      expect(target.style.borderTopLeftRadius, theme).toBe(`${String(radius.row)}px`);
+      expect(target.style.borderBottomRightRadius, theme).toBe(`${String(radius.row)}px`);
       // Nothing else about the cell changes, and no other cell is ringed.
       expect(target.style.backgroundColor, theme).toBe('');
       expect(target.style.paddingTop, theme).toBe('');

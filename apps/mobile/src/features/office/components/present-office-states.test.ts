@@ -14,7 +14,6 @@ import type { StateResultsProps } from './present-office-states';
 vi.mock('@/ui/components/flag', () => ({ Flag: (): null => null }));
 vi.mock('@/ui/components/text', () => ({ Text: (): null => null }));
 vi.mock('@/ui/components/office-tile', () => ({ OfficeTile: (): null => null }));
-vi.mock('@/ui/components/mini-map-still', () => ({ miniMapText: (): null => null }));
 vi.mock('./office-result-year', () => ({ OfficeResultWords: (): null => null }));
 
 const t = createI18n().getFixedT('en') as unknown as TFunction;

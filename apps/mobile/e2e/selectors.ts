@@ -142,6 +142,8 @@ export const SELECTORS = {
     addText: 'post.add-text',
     addSticker: 'post.add-sticker',
     stickers: 'post.stickers',
+    stickerName: 'post.sticker-name',
+    stickerBack: 'post.sticker-back',
     cropConfirm: 'post.crop-confirm',
     strip: 'post.strip',
     stripRatio: derived<'ratio'>('post.strip', () => 'post.strip-ratio'),

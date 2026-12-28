@@ -1,4 +1,6 @@
-import type { OfficeSummary, PersonSummary, UserSummary } from '@citizenrun/shared';
+import type { FollowListItem, SearchResult } from '@citizenrun/shared';
+
+import { personOfficeOf } from '@/lib/view-models/person-office';
 
 import type { CreateViewModel, TagResult } from './create.types';
 
@@ -13,11 +15,9 @@ export function tagQueryOf(raw: string): string {
   return trimmed.startsWith('@') ? trimmed.slice(1).trim() : trimmed;
 }
 
-/** The tag picker's rows: offices, then people, then accounts, each in API order, de-duplicated by kind and id. */
+/** The tag picker's rows in the order of the API's items, de-duplicated by kind and id; an item of a kind this app does not know is dropped. */
 export function mergeTagResults(
-  offices: readonly OfficeSummary[],
-  people: readonly PersonSummary[],
-  users: readonly UserSummary[],
+  items: SearchResult['items'],
 ): CreateViewModel['tagPicker']['results'] {
   const seen = new Set<string>();
   const results: TagResult[] = [];
@@ -26,17 +26,42 @@ export function mergeTagResults(
     seen.add(key);
     results.push(result);
   };
-  for (const office of offices) add(`office:${office.id}`, { kind: 'office', office });
-  for (const person of people) {
-    // E-EXP-04 already leaves out roster-only and retired people; they are never tagged.
-    if (person.rosterOnly || person.retiredAt !== null) continue;
-    add(`person:${person.id}`, { kind: 'person', person });
+  for (const item of items) {
+    switch (item.kind) {
+      case 'office':
+        add(`office:${item.office.id}`, { kind: 'office', office: item.office });
+        break;
+      case 'person': {
+        const { person } = item;
+        // E-EXP-04 already leaves out roster-only and retired people; they are never tagged.
+        if (person.rosterOnly || person.retiredAt !== null) break;
+        const office = personOfficeOf(item);
+        add(`person:${person.id}`, {
+          kind: 'person',
+          person,
+          ...(office === null ? {} : { office }),
+        });
+        break;
+      }
+      case 'user':
+        add(`user:${item.user.id}`, { kind: 'user', user: item.user });
+        break;
+    }
   }
-  for (const user of users) add(`user:${user.id}`, { kind: 'user', user });
   return results;
 }
 
-/** The picker's status from the three queries. */
+/** The people and accounts among what the author follows: the offices tag no one. */
+export function followedTags(items: readonly FollowListItem[]): readonly TagResult[] {
+  return items.flatMap((item): TagResult[] => {
+    if (item.targetType === 'user') return [{ kind: 'user', user: item.user }];
+    if (item.targetType !== 'person') return [];
+    const { person } = item;
+    return person.rosterOnly || person.retiredAt !== null ? [] : [{ kind: 'person', person }];
+  });
+}
+
+/** The picker's status from its queries. */
 export function tagPickerStatus(
   queries: readonly { isPending: boolean; count: number | null }[],
   queryText: string,

@@ -160,7 +160,6 @@ export * from './report-sheet';
 export * from './tag-picker';
 export * from './map-sheet';
 export * from './filter-sheet';
-export * from './mini-map-still';
 export * from './checklist-step';
 export * from './eligibility-row';
 export * from './election-office-row';

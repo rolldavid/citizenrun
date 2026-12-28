@@ -4,11 +4,12 @@ import type { ViewStyle } from 'react-native';
 
 import { size, space } from '@/ui/tokens';
 
-import { Button } from './button';
+import { Button, QUIET_INSET } from './button';
 import { ConfidenceBadge } from './confidence-badge';
 import { useLineTarget } from './line-target';
 import { Link } from './link';
 import { ListRow } from './list-row';
+import { ROW_ROOM } from './row-room';
 import { Rule } from './rule';
 import { Sheet } from './sheet';
 import { Text } from './text';
@@ -62,7 +63,7 @@ type DrawnLink =
   | { id: string; label: string; href: string };
 
 // A sheet no taller than its window: what it holds gives way and scrolls.
-const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1 };
+const SCROLLER: ViewStyle = { flexGrow: 0, flexShrink: 1, ...ROW_ROOM.area };
 const UNDER: ViewStyle = { marginTop: space.x1 };
 const BLOCK: ViewStyle = { marginTop: space.x3 };
 // The confidence mark opens the label's source line; where the two do not fit, the line goes under.
@@ -82,7 +83,12 @@ const ITEM: ViewStyle = {
   paddingVertical: space.x3,
 };
 const LINK_LINE = { role: 'body' } as const;
-const FOOT: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.x2 };
+const FOOT: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  gap: space.x2,
+  marginHorizontal: -QUIET_INSET,
+};
 
 /** One report control as a quiet small button, in the form it arrives in. */
 function ReportButton({
@@ -185,7 +191,11 @@ export function VoteRowDetail({
       testID={testID}
       {...(foot === undefined ? {} : { footer: foot })}
     >
-      <ScrollView style={SCROLLER} showsVerticalScrollIndicator={false}>
+      <ScrollView
+        style={SCROLLER}
+        contentContainerStyle={ROW_ROOM.content}
+        showsVerticalScrollIndicator={false}
+      >
         {quote === null ? null : (
           <View testID={`${testID}-quote`}>
             <Text role="body" selectable={true}>
