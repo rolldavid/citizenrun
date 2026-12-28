@@ -661,6 +661,11 @@ export const exploreMapSheetTooLarge = ready(
   selectedData({ offices: NO_ROWS, errorCode: 'area_too_large' }),
 ) satisfies ExploreViewModel;
 
+/** The list's first page is read, and the next one did not come. */
+export const exploreMapSheetMoreFailed = ready(
+  selectedData({ offices: { ...SHEET.offices, status: 'moreFailed' }, listTotal: 41 }),
+) satisfies ExploreViewModel;
+
 export const exploreMapOffline = ready(
   mapPropsData({ isOffline: true }),
 ) satisfies ExploreViewModel;

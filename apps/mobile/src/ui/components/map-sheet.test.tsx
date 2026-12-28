@@ -77,6 +77,8 @@ const STATE_NAMES = [
   'loading',
   'placeLoading',
   'empty',
+  'more',
+  'moreFailed',
   'zoomIn',
   'longTitles',
   'wonBy',
