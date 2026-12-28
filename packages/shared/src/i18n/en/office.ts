@@ -421,6 +421,46 @@ export const office = {
     closed: 'Filing has closed for the next election.',
     partySeat: 'Only {{party}} voters in {{precinct}} elect this seat.',
   },
+  // Why the next election has no date, in place of "Next election not known yet": a line of the hero
+  // and the sentence of the notice. Never that none is planned.
+  noDate: {
+    town: {
+      line: 'The town sets election day each year',
+      sentence:
+        "The town holds this election every year and sets the day itself. We don't know the next date yet.",
+    },
+    district: {
+      line: 'The district sets election day each year',
+      sentence:
+        "The district holds this election every year and sets the day itself. We don't know the next date yet.",
+    },
+    local: {
+      line: 'Election day is set locally each year',
+      sentence:
+        "This election is held every year on a day that is set locally. We don't know the next date yet.",
+    },
+    window: {
+      line: 'Yearly election, usually {{when}}',
+      sentence:
+        "This election is held once a year, usually {{when}}. We don't know the next date yet.",
+    },
+    when: {
+      month: 'in {{month}}',
+      twoMonths: 'in {{from}} or {{to}}',
+      months: 'from {{from}} to {{to}}',
+      days: 'between {{from}} and {{to}}',
+    },
+    year: {
+      line: 'Year of the next election not known yet',
+      sentence:
+        "The law sets the day for this kind of election. We don't know yet in which year this office is next up.",
+    },
+    part: {
+      line: 'Election year of part of the board not known yet',
+      sentence:
+        "The last election on file filled only part of this board. We don't know yet when the other seats are up.",
+    },
+  },
   electorate: {
     members: 'Only members vote in this election.',
   },
@@ -531,6 +571,7 @@ export const office = {
     power: 'What it controls',
     endedOn: 'The day it ended',
     successor: 'Its successor',
+    noDate: 'When the election is held',
   },
   relevance: {
     decides: 'Decides this',

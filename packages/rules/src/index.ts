@@ -15,3 +15,5 @@ export { composeStateRules, RulesCompositionError } from './compose.ts';
 export type { StateHolidays, StateRulesPart } from './compose.ts';
 export { federalFinanceRules, financeReportsFor, financeRulesFor } from './finance/index.ts';
 export type * from './finance/types.ts';
+export { NO_DATE_RULES, noDateRuleFor } from './no-date.ts';
+export type { NoDateRule } from './no-date.ts';

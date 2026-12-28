@@ -7,7 +7,9 @@ export type DateStyle =
   | 'weekdayShort'
   | 'weekdayMedium'
   | 'monthYear'
-  | 'monthYearLong';
+  | 'monthYearLong'
+  | 'monthLong'
+  | 'monthDayLong';
 
 const DATE_PATTERN = /^(\d{4})-(\d{2})-(\d{2})$/;
 
@@ -20,6 +22,8 @@ const STYLE_OPTIONS: Readonly<Record<DateStyle, Intl.DateTimeFormatOptions>> = {
   weekdayMedium: { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric' },
   monthYear: { year: 'numeric', month: 'short' },
   monthYearLong: { year: 'numeric', month: 'long' },
+  monthLong: { month: 'long' },
+  monthDayLong: { month: 'long', day: 'numeric' },
 };
 
 /**

@@ -3,6 +3,7 @@ export { deadlineLabel } from './deadline-label.ts';
 export { dealLine } from './deal-line.ts';
 export { leanLabel } from './lean-label.ts';
 export { licenseInCredit } from './license-in-credit.ts';
+export { noDateText } from './no-date.ts';
 export { officeHoursLines } from './office-hours.ts';
 export { partyLabel } from './party-label.ts';
 export { payMinimum, payMinimumSentence } from './pay-minimum.ts';
@@ -14,6 +15,7 @@ export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './unnamed-seats
 export { formatUsPhone, normaliseUsPhone, usPhoneHref } from './us-phone.ts';
 export { winLineText, winPathSentences } from './win-path.ts';
 export type { DealInput } from './deal-line.ts';
+export type { NoDateText } from './no-date.ts';
 export type { PayMinimum, PayMinimumInput } from './pay-minimum.ts';
 export type { UnnamedSeatLine } from './unnamed-seats.ts';
 export type { WinPathText } from './win-path.ts';
