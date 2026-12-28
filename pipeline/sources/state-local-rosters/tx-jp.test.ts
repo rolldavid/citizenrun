@@ -135,6 +135,21 @@ describe('Texas Justices of the Peace OCA reader', () => {
     );
     expect(txJpPre2027TermEnd('Bexar County', 'Precinct 2', '2026-12-24')).toBeNull();
     expect(txJpPre2027TermEnd('Bexar County', 'Precinct 1', '2026-12-24')).toBe('2026-12-31');
+    // Single-place 2028 precincts listed with "Place 1" in OCA keep their 2028 term,
+    // while Place 2 still receives the 2026-12-31 end.
+    for (const [county, seat] of [
+      ['Bexar County', 'Precinct 2, Place 1'],
+      ['Fort Bend County', 'Precinct 4, Place 1'],
+      ['Hockley County', 'Precinct 1, Place 1'],
+      ['Hudspeth County', 'Precinct 3, Place 1'],
+      ['Rockwall County', 'Precinct 3, Place 1'],
+      ['Rockwall County', 'Precinct 4, Place 1'],
+    ] as const) {
+      expect(txJpPre2027TermEnd(county, seat, '2026-12-28')).toBeNull();
+    }
+    expect(txJpPre2027TermEnd('Bexar County', 'Precinct 2, Place 2', '2026-12-28')).toBe(
+      '2026-12-31',
+    );
     // Ambiguous seats seen on both cycles fail closed and keep the 2026-12-31 end on pre-2027 reads.
     expect(txJpPre2027TermEnd('Brown County', 'Precinct 1', '2026-12-24')).toBe('2026-12-31');
     // Reads on or after 2027-01-01 never force the 2026-12-31 end.

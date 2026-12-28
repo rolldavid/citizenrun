@@ -706,6 +706,16 @@ legislature:
       quote: 'The members of the general assembly shall hold their offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday after the first Monday of the third January next succeeding their election, and until their successors are duly qualified.'
       citation: 'Conn. Const. art. III, § 10'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+      quote: 'The members of the general assembly shall hold their offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday after the first Monday of the third January next succeeding their election, and until their successors are duly qualified.'
+      citation: 'Conn. Const. art. III, § 10'
     partisan:
       value: true
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'
@@ -779,6 +789,16 @@ legislature:
       quote: 'The members of the general assembly shall hold their offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday after the first Monday of the third January next succeeding their election, and until their successors are duly qualified.'
       citation: 'Conn. Const. art. III, § 10'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: 'on_or_after'
+        month: 1
+        from_day: 3
+        weekday: 'wed'
+        year_offset: 1
+      source_url: 'https://www.cga.ct.gov/asp/Content/constitutions/Constitution_State_CT.pdf'
+      quote: 'The members of the general assembly shall hold their offices from the Wednesday following the first Monday of the January next succeeding their election until the Wednesday after the first Monday of the third January next succeeding their election, and until their successors are duly qualified.'
+      citation: 'Conn. Const. art. III, § 10'
     partisan:
       value: true
       source_url: 'https://www.cga.ct.gov/current/pub/chap_153.htm'

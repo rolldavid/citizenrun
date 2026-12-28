@@ -12,6 +12,7 @@
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { TX_COURT_TERM_END } from './tx-courts.ts';
 import {
   cleanRows,
   countsOf,
@@ -51,6 +52,23 @@ export const TX_SOS_COUNTY_OFFICERS: DirectorySource = {
 };
 
 export type TxSosOfficerRole = 'Sheriff' | 'County Treasurer' | 'County Judge' | 'County Clerk';
+
+/**
+ * Texas County Judge, County Clerk, and County Treasurer sit on the 2022–2026 gubernatorial-year
+ * cycle whose terms end December 31, 2026 (Sheriff sits on the 2024–2028 cycle).
+ */
+const TX_SOS_2026_TERM_END_ROLES: ReadonlySet<string> = new Set([
+  'County Judge',
+  'County Clerk',
+  'County Treasurer',
+]);
+
+/** Returns the statutory term end date for a Texas SOS county officer role subject to the January 2027 rollover, or null. */
+export function txSosRoleTermEnd(role: string | null | undefined): string | null {
+  return role !== null && role !== undefined && TX_SOS_2026_TERM_END_ROLES.has(role)
+    ? TX_COURT_TERM_END
+    : null;
+}
 
 const ROLE_SPECS = [
   {
@@ -194,9 +212,18 @@ export function parseTxSosRolePage(
   const heading = words($('h1').text());
   if (heading !== 'Election Officials, Voter Registrars, and Office Holders') return null;
 
-  const optionText = words($(`select option[value="${spec.badge}"]`).text());
-  const totalMatch = /\((\d+)\)$/u.exec(optionText);
-  const totalFound = totalMatch?.[1] !== undefined ? Number.parseInt(totalMatch[1], 10) : null;
+  // The site changes the letter case of its role labels, and repeats an unknown spelling of the
+  // address as an extra option with the count 0. Compare without case and fail closed if more than
+  // one matching option reports a positive count.
+  const wanted = spec.badge.toLowerCase();
+  const totals = $('select option')
+    .toArray()
+    .filter((option) => words($(option).attr('value') ?? '').toLowerCase() === wanted)
+    .map((option) => /\((\d+)\)$/u.exec(words($(option).text()))?.[1])
+    .filter((count) => count !== undefined)
+    .map((count) => Number.parseInt(count, 10));
+  if (totals.filter((count) => count > 0).length > 1) return null;
+  const totalFound = totals.length > 0 ? Math.max(...totals) : null;
 
   const nodes = $('.election-official-page > .card').toArray();
   const cards: ParsedTxSosCard[] = [];
@@ -205,7 +232,7 @@ export function parseTxSosRolePage(
     const card = $(el);
     const badge = words(card.find('.ctop .badge').text());
     const county = words(card.children('h3.official-county').text());
-    if (badge !== spec.badge || !/^[A-Za-z][A-Za-z .'-]+ County$/u.test(county)) {
+    if (badge.toLowerCase() !== wanted || !/^[A-Za-z][A-Za-z .'-]+ County$/u.test(county)) {
       return null;
     }
     const nameRaw = words(card.children('.official-name').first().text());
@@ -265,7 +292,9 @@ export function buildTxSosOfficerRows(
     }
 
     const acceptedTitles = ACCEPTED_TITLES_BY_ROLE[card.role];
-    if (!acceptedTitles.includes(card.titleRaw.toLowerCase())) {
+    // The site writes the joint title both as `District & County Clerk` and `District and County Clerk`.
+    const title = card.titleRaw.toLowerCase().replace(/\s+and\s+/gu, ' & ');
+    if (!acceptedTitles.includes(title)) {
       if (card.titleRaw !== '') {
         unread.push(`${card.county} | ${card.role} | unexpected_title:${card.titleRaw}`);
       }

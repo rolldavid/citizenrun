@@ -9,8 +9,8 @@ import { parseSeatCountFromTitle } from './read.ts';
 import { isJointGovernorTicketContest, splitJointGovernorTally } from './ticket-split.ts';
 import type { ContestTally, ResultsState } from './types.ts';
 
-/** Arkansas local office types that require a strict majority (>50%) in a November general election or go to a December runoff (Ark. Code § 7-5-106). */
-const AR_LOCAL_MAJORITY_OFFICE_TYPES: ReadonlySet<string> = new Set([
+/** Arkansas county and township office types requiring a strict majority (>50%) in a November general election or a December runoff (Ark. Code § 7-5-106). */
+export const AR_COUNTY_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-executive',
   'sheriff',
   'county-clerk',
@@ -19,15 +19,71 @@ const AR_LOCAL_MAJORITY_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'county-commission',
   'county-row-other',
   'township-officer',
+]);
+
+/** Arkansas municipal office types subject to the majority (>50%) or 40%-with-20-point-lead runoff rule (Ark. Code § 7-5-106). */
+export const AR_MUNICIPAL_RUNOFF_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'mayor',
   'city-council',
   'city-officer',
 ]);
 
+/** Statutory runoff-avoidance threshold rule for a single-seat contest. */
+export type MajorityRule = 'strict_majority' | 'ar_municipal_40_20';
+
 /**
- * True when a contest requires a strict majority (>50% of votes cast) to name an outright winner
- * rather than advancing to a runoff. Currently covers Arkansas county, township, and municipal
- * November general elections (Ark. Code § 7-5-106).
+ * Returns the statutory winner threshold rule when a contest requires more than a bare plurality
+ * to avoid a runoff, or `null` when plurality wins:
+ * - Arkansas county and township November general elections: strict majority (`>50%`).
+ * - Arkansas municipal November general elections (mayor, city-council, city-officer): strict
+ *   majority (`>50%`) OR at least 40% of votes cast with at least a 20-percentage-point lead over
+ *   second place (Ark. Code § 7-5-106).
+ */
+export function runoffThresholdRule(
+  state: ResultsState,
+  electionDate: string,
+  kind: ElectionKind,
+  officeTypeId: string | undefined,
+): MajorityRule | null {
+  if (
+    state !== 'AR' ||
+    kind !== 'general' ||
+    electionDate.slice(5, 7) !== '11' ||
+    officeTypeId === undefined
+  ) {
+    return null;
+  }
+  if (AR_MUNICIPAL_RUNOFF_OFFICE_TYPES.has(officeTypeId)) {
+    return 'ar_municipal_40_20';
+  }
+  if (AR_COUNTY_RUNOFF_OFFICE_TYPES.has(officeTypeId)) {
+    return 'strict_majority';
+  }
+  return null;
+}
+
+/**
+ * True when the leading candidate meets the statutory threshold to win outright without a runoff.
+ */
+export function meetsRunoffThreshold(
+  rule: MajorityRule,
+  leaderVotes: number,
+  runnerUpVotes: number,
+  totalVotes: number,
+): boolean {
+  if (totalVotes <= 0) return false;
+  if (leaderVotes * 2 > totalVotes) return true;
+  if (rule === 'ar_municipal_40_20') {
+    const hasFortyPercent = leaderVotes * 5 >= totalVotes * 2;
+    const hasTwentyPointLead = (leaderVotes - runnerUpVotes) * 5 >= totalVotes;
+    return hasFortyPercent && hasTwentyPointLead;
+  }
+  return false;
+}
+
+/**
+ * True when a contest requires meeting a statutory majority or runoff-avoidance threshold to name
+ * an outright winner rather than advancing to a runoff (Ark. Code § 7-5-106).
  */
 export function requiresMajorityWinner(
   state: ResultsState,
@@ -35,13 +91,7 @@ export function requiresMajorityWinner(
   kind: ElectionKind,
   officeTypeId: string | undefined,
 ): boolean {
-  return (
-    state === 'AR' &&
-    kind === 'general' &&
-    electionDate.slice(5, 7) === '11' &&
-    officeTypeId !== undefined &&
-    AR_LOCAL_MAJORITY_OFFICE_TYPES.has(officeTypeId)
-  );
+  return runoffThresholdRule(state, electionDate, kind, officeTypeId) !== null;
 }
 
 /** Export-only non-vote lines matched as whole labels only, never substrings of candidate names. */
@@ -448,8 +498,13 @@ export function tallyToResult(input: {
   readonly certified: boolean;
   readonly sourceUrl: string;
   readonly checkedAt: string;
-  /** When true on a single-seat contest, a winner must exceed 50% of total votes cast; otherwise no winner is marked. */
-  readonly requireMajority?: boolean;
+  /**
+   * Statutory winner threshold on a single-seat contest: `'strict_majority'` (>50%),
+   * `'ar_municipal_40_20'` (>50% or >=40% with >=20-pt lead over second place), or `true`
+   * (resolves `'ar_municipal_40_20'` for Arkansas municipal offices when `officeTypeId` is
+   * provided, otherwise `'strict_majority'`).
+   */
+  readonly requireMajority?: boolean | MajorityRule | null;
 }):
   | BResult
   | {
@@ -861,10 +916,25 @@ export function tallyToResult(input: {
     return { skipped: 'tie' };
   }
 
-  const needsMajority = input.requireMajority === true && magnitude === 1;
+  const thresholdRule: MajorityRule | null =
+    magnitude !== 1
+      ? null
+      : input.requireMajority === 'ar_municipal_40_20' ||
+          input.requireMajority === 'strict_majority'
+        ? input.requireMajority
+        : input.requireMajority === true
+          ? input.officeSlug.slice(0, 2).toUpperCase() === 'AR' &&
+            input.officeTypeId !== null &&
+            input.officeTypeId !== undefined &&
+            AR_MUNICIPAL_RUNOFF_OFFICE_TYPES.has(input.officeTypeId)
+            ? 'ar_municipal_40_20'
+            : 'strict_majority'
+          : null;
   const topEntry = topSlice[0];
   const lacksMajority =
-    needsMajority && (topEntry === undefined || total <= 0 || topEntry.votes * 2 <= total);
+    thresholdRule !== null &&
+    (topEntry === undefined ||
+      !meetsRunoffThreshold(thresholdRule, topEntry.votes, next?.votes ?? 0, total));
   const winningIndices = new Set<number>();
   let writeInHeldSeat = false;
   if (!lacksMajority) {

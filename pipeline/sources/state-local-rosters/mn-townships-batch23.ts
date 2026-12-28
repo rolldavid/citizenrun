@@ -129,6 +129,29 @@ function extractMeekerEditionIso(
 }
 
 /**
+ * Turns an upright Meeker page (the edition of 10 December 2026) into the rotated coordinates the
+ * parser reads: rows run along `x`, columns along `y`. The unit column starts at 6 instead of 30.
+ * Returns null when no page carries the upright column heads on one line.
+ */
+export function meekerUprightPages(
+  pages: readonly (readonly PdfLine[])[],
+): readonly (readonly PdfLine[])[] | null {
+  const upright = pages.some((page) =>
+    page.some(
+      (line) =>
+        line.some((it) => /^(?:TOWNSHIP|CITY)$/u.test(words(it.str))) &&
+        line.some((it) => /^(?:SUPERVISORS|COUNCIL MEMBERS)$/u.test(words(it.str))),
+    ),
+  );
+  if (!upright) return null;
+  return pages.map((page) =>
+    page.map((line) =>
+      line.map((it) => ({ ...it, x: -it.y, y: it.x < 90 ? 30 + it.x / 2 : it.x })),
+    ),
+  );
+}
+
+/**
  * Parses the Meeker County Township & City Officers rotated landscape PDF (2 pages: page 1 lists
  * townships with Supervisors, Clerks, and Treasurers; page 2 lists cities with Council Members
  * and Mayors). Enforces the Minnesota 2027-01-04 city handover guard (no pre-2027-01-05 edition
@@ -289,10 +312,20 @@ export function parseMeekerLines(
     // City page: hold all city rows from pre-2027-01-05 editions once the 2027-01-04 handover begins.
     if (cityHoldActive) continue;
 
-    // City page: Council term [150..205], Council Members [205..515], Mayor term [650..700], Mayors [695..845]
+    // City page: Council term [150..205], Council Members [205..400], email [400..515], Mayor term
+    // [650..700], Mayors [695..845]. A city begins on the line that names its mayor; its own name can
+    // stand one line below (Darwin), so the mayor line looks ahead for it.
+    const isMayorLine = (line: PdfLine) => /^#?\s*Mayor\s*:/iu.test(rangeY(line, 695, 845));
     let currentUnit = '';
-    for (const line of page) {
-      const unitCell = rangeY(line, 25, 88);
+    for (const [lineIdx, line] of page.entries()) {
+      let unitCell = rangeY(line, 25, 88);
+      if (unitCell === '' && isMayorLine(line)) {
+        for (const below of page.slice(lineIdx + 1)) {
+          if (isMayorLine(below)) break;
+          unitCell = rangeY(below, 25, 88);
+          if (unitCell !== '') break;
+        }
+      }
       if (
         unitCell !== '' &&
         !/^(?:TOWNSHIP|CITY|MEEKER|Prepared|If you|Last Updated|\*|#|\d)/iu.test(unitCell) &&
@@ -301,7 +334,8 @@ export function parseMeekerLines(
         ) &&
         !/^\d{4}$/u.test(unitCell)
       ) {
-        const cleanedUnit = normalizeUnitName(unitCell.replace(/\*+|&/gu, ''));
+        // "GROVE CITY" is the city's whole name: the added word is the one that is taken off.
+        const cleanedUnit = normalizeUnitName(`${words(unitCell.replace(/\*+|&/gu, ''))} city`);
         if (cleanedUnit !== '' && /^[A-Z][A-Za-z .'-]+$/u.test(cleanedUnit)) {
           currentUnit = cleanedUnit;
         }
@@ -309,7 +343,7 @@ export function parseMeekerLines(
       if (currentUnit === '') continue;
 
       const councilTermRaw = rangeY(line, 150, 205);
-      const councilCell = rangeY(line, 205, 515);
+      const councilCell = rangeY(line, 205, 400);
       if (
         councilCell !== '' &&
         !/^(?:COUNCIL MEMBERS|TERM|CLERKS)$/iu.test(councilCell) &&
@@ -470,7 +504,9 @@ export async function readMnBatch23(
 
   let rows: DirectoryRow[];
   if (config.key === SOURCE_IDS[0]) {
-    const pages = await pdfRotatedPageLines(file.bytes, 3);
+    const pages =
+      meekerUprightPages(await pdfPageLines(file.bytes, 2)) ??
+      (await pdfRotatedPageLines(file.bytes, 3));
     rows = parseMeekerLines(pages, file.finalUrl, ctx.today);
   } else {
     const pages = await pdfPageLines(file.bytes, 2);
