@@ -223,14 +223,23 @@ async function expectPlainNotFound(response: Response): Promise<void> {
   expect(await response.text()).toBe('Not found');
 }
 
-async function expectShell(response: Response): Promise<void> {
+/** The plain shell; with `account` the one that says that a session came with the request. */
+async function expectShell(response: Response, viewer: 'account' | null = null): Promise<void> {
   expect(response.status).toBe(200);
   expect(response.headers.get('content-type')).toBe('text/html; charset=utf-8');
   expect(response.headers.get('cache-control')).toBe('no-cache');
   expect(varyValues(response)).toContain('Cookie');
   expect(response.headers.get('content-encoding')).toBeNull();
   const body = await response.text();
-  expect(body).toBe(expectedShell());
+  const plain = expectedShell();
+  expect(body).toBe(
+    viewer === null
+      ? plain
+      : plain.replace(
+          '</head>',
+          `<meta id="os-viewer" name="os-viewer" content="${viewer}"></head>`,
+        ),
+  );
   expect(body).toContain(`<title>${escapeHtml(displayName())}</title>`);
   expect(body).not.toContain(HEAD_MARKER);
   expect(body).not.toContain(BODY_MARKER);
@@ -250,7 +259,7 @@ describe('the web shell and static files', () => {
     // A logged-out `/` is the landing page; the signed-in home is the plain shell.
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
-    await expectShell(await send(testApp, 'GET', '/', cookieHeader(auth.token)));
+    await expectShell(await send(testApp, 'GET', '/', cookieHeader(auth.token)), 'account');
     await expectShell(await send(testApp, 'GET', '/welcome?x=1'));
   });
 
@@ -580,10 +589,38 @@ describe('logged-out redirects and route classes', () => {
       expect(response.headers.get('x-robots-tag'), path).toContain('noindex');
       bodies.push(await response.text());
     }
-    expect(new Set(bodies).size).toBe(1);
+    // One word tells two answers apart: whether the request came with a session (`withViewer`).
+    const said = bodies.map((body) => /<meta id="os-viewer"[^>]* content="(\w+)">/.exec(body)?.[1]);
+    expect(said).toEqual(['visitor', 'visitor', 'visitor', 'account', 'visitor']);
+    const alike = bodies.map((body) => body.replace(/<meta id="os-viewer"[^>]*>/, ''));
+    expect(new Set(alike).size).toBe(1);
     expect(bodies[0]).toContain('<meta name="robots" content="noindex');
     expect(bodies[0]).not.toContain('id="os-page-data"');
     await expectNotFoundShell(await send(testApp, 'GET', '/explore/offices'));
+  });
+
+  it('a shell says whether its request came with a session, and names nobody', async () => {
+    const testApp = await createTestApp();
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    const office = await closingOffice(testApp, 'TX', 40, {});
+    const viewerIn = async (path: string, headers: Record<string, string>): Promise<string[]> => {
+      const html = await (await send(testApp, 'GET', path, headers)).text();
+      const head = html.slice(0, html.indexOf('</head>'));
+      expect(html, path).not.toContain(user.id);
+      expect(head.includes('os-viewer'), path).toBe(html.includes('os-viewer'));
+      return [...head.matchAll(/<meta id="os-viewer" name="os-viewer" content="(\w+)">/g)].map(
+        (match) => match[1] ?? '',
+      );
+    };
+    for (const path of ['/', `/office/${office.slug}`, '/explore']) {
+      expect(await viewerIn(path, {}), path).toEqual(['visitor']);
+      expect(await viewerIn(path, cookieHeader('A'.repeat(43))), path).toEqual(['visitor']);
+      expect(await viewerIn(path, cookieHeader(auth.token)), path).toEqual(['account']);
+    }
+    expect(await viewerIn('/activity', cookieHeader(auth.token))).toEqual(['account']);
+    // Where the cookie is not read nothing is said, so no page claims what it does not know.
+    expect(await viewerIn('/how-we-count', cookieHeader(auth.token))).toEqual([]);
   });
 
   it('/activity logged out redirects to /?next=%2Factivity with no-store', async () => {
@@ -613,8 +650,9 @@ describe('logged-out redirects and route classes', () => {
     const testApp = await createTestApp();
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
-    await expectShell(await send(testApp, 'GET', '/activity', cookieHeader(auth.token)));
-    await expectShell(await send(testApp, 'GET', '/onboarding/handle', cookieHeader(auth.token)));
+    for (const path of ['/activity', '/onboarding/handle']) {
+      await expectShell(await send(testApp, 'GET', path, cookieHeader(auth.token)), 'account');
+    }
   });
 
   it('/activity with an expired session cookie redirects', async () => {
@@ -1084,7 +1122,7 @@ describe('the landing page and the public pages', () => {
     const user = await insertUser(testApp.deps.db);
     const auth = await signIn(testApp.deps.db, user, 'cookie');
     const response = await send(testApp, 'GET', '/', cookieHeader(auth.token));
-    await expectShell(response);
+    await expectShell(response, 'account');
   });
 
   it('public paths reach their pages', async () => {

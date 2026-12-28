@@ -10,6 +10,7 @@ import type {
   OpenOutcome,
   PageFontFace,
   PageKeyEvent,
+  PageViewer,
   ReloadReason,
   RouteSheetPresentation,
   ScreenRestart,
@@ -62,6 +63,7 @@ const state: {
   fontsReady: boolean;
   appTarget: ScriptedAppTarget;
   publicPageData: PublicPageData | null;
+  pageViewer: PageViewer | null;
   viewTransitionsSupported: boolean;
   newestLink: string | null;
   restart: ScreenRestart | null;
@@ -78,6 +80,7 @@ const state: {
   fontsReady: true,
   appTarget: null,
   publicPageData: null,
+  pageViewer: null,
   viewTransitionsSupported: false,
   newestLink: null,
   restart: null,
@@ -160,6 +163,7 @@ export const links: Links = {
     calls.push({ op: 'followAppTarget', href: target.href });
   },
   readPublicPageData: () => state.publicPageData,
+  pageViewer: () => state.pageViewer,
   removePublicHero: () => {
     calls.push({ op: 'removePublicHero' });
   },
@@ -293,6 +297,10 @@ export const linksFake = {
   scriptPublicPageData: (answer: PublicPageData | null): void => {
     state.publicPageData = answer;
   },
+  /** The answer of pageViewer (default null). */
+  scriptPageViewer: (answer: PageViewer | null): void => {
+    state.pageViewer = answer;
+  },
   /** The next answers of reloadOnce(reason), in order; the default rule applies once they are used. */
   scriptReloadOnce: (reason: ReloadReason, answers: readonly boolean[]): void => {
     scriptedReloads.set(reason, [...answers]);
@@ -340,6 +348,7 @@ export const linksFake = {
     state.fontsReady = true;
     state.appTarget = null;
     state.publicPageData = null;
+    state.pageViewer = null;
     state.viewTransitionsSupported = false;
     state.newestLink = null;
     state.restart = null;
