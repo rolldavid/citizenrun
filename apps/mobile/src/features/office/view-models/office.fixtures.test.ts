@@ -114,6 +114,8 @@ describe('the office fixtures', () => {
         'officeRaceOutside',
         'officeRaceOutsideMany',
         'officeRaceOutsideNotKnown',
+        'officeRaceMoney',
+        'officeRaceMoneyNotKnown',
         'officePosts',
         'officeReportSheet',
         'officeShareDialog',

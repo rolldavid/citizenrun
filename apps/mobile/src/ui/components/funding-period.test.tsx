@@ -115,10 +115,19 @@ function given(props: FundingPeriodProps): Set<string> {
       strings.add(text);
     }
   };
-  for (const figure of [props.figures?.total, ...(props.figures?.parts ?? [])]) {
-    add(figure?.label);
-    if (figure != null) add(figure.value ?? UNKNOWN);
-    figure?.lines.forEach(add);
+  const { glance = null } = props;
+  if (glance !== null) {
+    for (const figure of [glance.raised, ...glance.beside]) {
+      add(figure.label);
+      add(figure.value ?? UNKNOWN);
+    }
+    glance.lines.forEach(add);
+    add(glance.day);
+    add(glance.detail?.labels.open);
+  }
+  for (const part of props.parts ?? []) {
+    add(part.label);
+    add(part.value ?? UNKNOWN);
   }
   for (const total of props.totals) {
     add(total.text);
@@ -572,13 +581,17 @@ describe('FundingPeriod', () => {
 
   it('the summary leads the period', () => {
     const root = draw(STATES.stateScope);
-    // The label, the amount, then the whole summary under it.
+    // The label and the amount, and the whole summary behind them.
     expect(
       words(root)
-        .slice(0, 3)
+        .slice(0, 2)
         .map((node) => node.textContent),
-    ).toEqual(['Contributions reported', '$184,500', STATES.stateScope.figures.total.lines[0]]);
-    expect(words(root)[2]?.textContent).toContain('$184,500 in contributions');
+    ).toEqual(['Contributions reported', '$184,500']);
+    const [summary] = STATES.stateScope.glance.detail?.lines ?? [];
+    expect(summary).toContain('$184,500 in contributions');
+    expect(root.textContent).not.toContain(summary);
+    fireEvent.click(within(root).getByTestId(`${STATES.stateScope.glance.testID}-more`));
+    expect(within(root).getByText(String(summary))).toBeTruthy();
     expect(root.textContent).not.toMatch(/raised|raising/i);
   });
 
@@ -589,13 +602,16 @@ describe('FundingPeriod', () => {
     const root = draw(STATES[state]);
     const summary = state === 'stateAsFiled';
     const note = within(root).getByText('Totals for this state are shown as filed.');
-    expect(words(root)[summary ? 3 : 0]).toBe(note);
+    const order = words(root);
+    if (summary) {
+      const amounts = within(root).getByTestId(STATES.stateAsFiled.glance.testID);
+      expect(amounts.compareDocumentPosition(note)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
+      expect(amounts.textContent).toContain('$184,500');
+    } else {
+      expect(order[0]).toBe(note);
+    }
     expect(note.style.fontSize).toBe('13px');
     expect(note.style.color).toBe(written(color.light.textSecondary));
-    expect(root.textContent.includes('$184,500 in contributions')).toBe(summary);
-    if (summary) {
-      expect(words(root)[2]?.textContent).toBe(STATES.stateAsFiled.figures.total.lines[0]);
-    }
   });
 
   it('see all after the rows', () => {
@@ -679,43 +695,47 @@ describe('FundingPeriod', () => {
   it('leads with what was raised and where it came from, each as it was sent', () => {
     const root = draw(STATES.covered);
     const inside = within(root);
-    const { total } = STATES.covered.figures;
-    const raised = inside.getByTestId('gallery.funding-period-covered-raised');
+    const { glance } = STATES.covered;
+    const raised = inside.getByTestId(glance.testID);
     expect(words(raised).map((node) => node.textContent)).toEqual([
       'Raised, 2025-26',
       '$1,250,000',
-      ...total.lines,
+      'Spent',
+      '$905,300',
+      'Cash on hand',
+      '$344,700',
+      glance.day,
+      'What is behind these amounts',
     ]);
+    fireEvent.click(inside.getByTestId(`${glance.testID}-more`));
     expect(
       inside.getByTestId('gallery.funding-period-covered-from-committees').textContent,
-    ).toMatch(/From committees\s*\$180,000/);
+    ).toMatch(/Committees\s*\$180,000/);
+    expect(raised.textContent).toContain(glance.detail?.lines[0]);
     // The amount that is not known says so: no zero, and none worked out from the other two.
     const partly = draw(STATES.typeBreakdown);
+    fireEvent.click(within(partly).getByTestId(`${STATES.typeBreakdown.glance.testID}-more`));
     const people = within(partly).getByTestId(
       'gallery.funding-period-type-breakdown-from-individuals',
     );
     expect(people.textContent).toMatch(/Named gifts\s*not known yet/);
-    // Nothing sent: no figure and no empty tile.
-    const none = draw({ ...STATES.covered, figures: null });
+    // Nothing sent: no figure and no empty block.
+    const none = draw({ ...STATES.covered, glance: null });
     expect(within(none).queryByText('Raised, 2025-26')).toBeNull();
-    expect(within(none).queryByText('From committees')).toBeNull();
-  });
-
-  it('gives a long amount the whole row, so it never breaks', () => {
-    const { figures } = STATES.covered;
-    const long = draw({
+    expect(within(none).queryByText('Committees')).toBeNull();
+    // A total that is only said in a sentence leaves the amounts of its parts to tiles of their own.
+    const tiles = draw({
       ...STATES.covered,
-      figures: {
-        total: { ...figures.total, value: '$1,250,000,000' },
-        parts: figures.parts.map((part) => ({ ...part, value: '$1,050,000,000' })),
-      },
+      glance: null,
+      parts: [
+        { id: 'committees', label: 'From committees', value: '$1,050,000,000', testID: 'part-a' },
+        { id: 'individuals', label: 'Named gifts', value: null, testID: 'part-b' },
+      ],
     });
-    const usual = draw(STATES.covered);
-    const sizeOf = (root: HTMLElement, text: string): number =>
-      parseFloat(within(root).getByText(text).style.fontSize);
-    expect(sizeOf(usual, '$1,250,000')).toBe(40);
-    cleanup();
-    expect(sizeOf(long, '$1,250,000,000')).toBe(28);
+    expect(within(tiles).getByTestId('part-a').textContent).toMatch(
+      /From committees\s*\$1,050,000,000/,
+    );
+    expect(within(tiles).getByTestId('part-b').textContent).toMatch(/Named gifts\s*not known yet/);
   });
 
   it('what others spent stands last, its rows right under its totals', () => {
@@ -794,9 +814,11 @@ describe('FundingPeriod', () => {
         .getByTestId(group.partTestIDs.noneLine)
         .contains(held[1] ?? null),
     ).toBe(true);
-    // A held line cannot be reported, and nothing in the period can be pressed.
+    // A held line cannot be reported, and nothing in it or in its group can be pressed.
     expect(within(root).queryByTestId(group.partTestIDs.noneReport)).toBeNull();
-    expect(root.querySelectorAll(PRESSABLE)).toHaveLength(0);
+    for (const part of [...held, within(root).getByTestId(group.testID)]) {
+      expect(part.querySelectorAll(PRESSABLE)).toHaveLength(0);
+    }
     // A report control sent with a held line is not drawn either.
     const report = { label: 'Report a problem', onPress: (): void => undefined };
     const forced = draw({
@@ -809,7 +831,7 @@ describe('FundingPeriod', () => {
         noneLine: each.noneLine === null ? null : { ...each.noneLine, report },
       })),
     });
-    expect(within(forced).queryAllByRole('button')).toHaveLength(0);
+    expect(within(forced).queryByRole('button', { name: report.label })).toBeNull();
     expect(within(forced).getAllByTestId('funding.under-review')).toHaveLength(2);
   });
 
@@ -1021,11 +1043,11 @@ describe('FundingPeriod', () => {
           expect(marks, state).not.toContain(part.style.backgroundColor);
         }
         // Outside the headings, only an amount the period was given is in number type.
-        const { figures } = ALL[state];
+        const { glance } = ALL[state];
         const amounts = new Set(
           [
-            figures?.total?.value,
-            ...(figures?.parts ?? []).map((part) => part.value),
+            glance?.raised.value,
+            ...(glance?.beside ?? []).map((figure) => figure.value),
             ...[...ALL[state].groups, ...(ALL[state].scopeGroups ?? [])].flatMap((group) =>
               group.rows.map((row) => row.figure?.text),
             ),

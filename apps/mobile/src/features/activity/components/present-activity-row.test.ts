@@ -532,6 +532,7 @@ describe('presentActivityRow', () => {
       cycle: 2026,
       totalReceiptsCents: 4_321_049,
       asOf: '2026-09-30',
+      before: null,
       sourceUrl: 'https://www.filings.example.test/6',
       ...over,
     });
@@ -542,6 +543,11 @@ describe('presentActivityRow', () => {
     expect(props?.note).toBe('Fixture County Treasurer. Source: filings.example.test');
     expect(props?.leading.kind).toBe('office');
     expect(props?.href).toBe('/c/fixture-candidate-ortiz/funding');
+    // The total before the newest report stands with its own day.
+    const before = { totalReceiptsCents: 3_000_000, asOf: '2026-06-30' };
+    expect(said(raised({ before }))).toContain(
+      'as of Sep 30, 2026. It was $30,000 as of Jun 30, 2026. Fixture County Treasurer.',
+    );
     // The newest person is named, and the others of the office are counted.
     expect(said(raised({ count: 3 }))).toContain(
       '2 more people with new reports for this office. Source: filings.example.test',

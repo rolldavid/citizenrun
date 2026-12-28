@@ -130,7 +130,9 @@ export type OfficeBlockId =
   | 'sources'
   | 'lastBallot'
   | 'running'
+  | 'campaigns'
   | 'outside'
+  | 'seatMoney'
   | 'posts'
   | 'still';
 

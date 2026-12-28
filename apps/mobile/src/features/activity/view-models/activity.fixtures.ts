@@ -494,7 +494,7 @@ function newMoney(
   n: number,
   createdAt: string,
   read: boolean,
-  fields: { person: PersonSummary; cents: number; people?: number },
+  fields: { person: PersonSummary; cents: number; beforeCents?: number; people?: number },
 ): NotificationView {
   return {
     ...common(n, createdAt, read),
@@ -506,6 +506,10 @@ function newMoney(
     cycle: 2026,
     totalReceiptsCents: fields.cents,
     asOf: fixtureDate(-20),
+    before:
+      fields.beforeCents === undefined
+        ? null
+        : { totalReceiptsCents: fields.beforeCents, asOf: fixtureDate(-110) },
     sourceUrl: 'https://filings.example.test/fixture/6',
   };
 }
@@ -529,7 +533,11 @@ function registered(
 // who missed a vote, and each kind at its longest.
 const ALERT_ITEMS: NotificationView[] = [
   newVote(250, fixtureInstant(0, '11:00'), false, { person: LEE, option: 'no' }),
-  newMoney(251, fixtureInstant(0, '10:30'), false, { person: ORTIZ, cents: 15_200_000 }),
+  newMoney(251, fixtureInstant(0, '10:30'), false, {
+    person: ORTIZ,
+    cents: 15_200_000,
+    beforeCents: 11_840_000,
+  }),
   registered(252, fixtureInstant(0, '10:00'), false, ORTIZ),
   newVote(253, fixtureInstant(-1, '12:00'), true, { person: LEE, option: 'not_voting' }),
   ...[

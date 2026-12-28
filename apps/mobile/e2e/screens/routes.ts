@@ -1383,6 +1383,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-campaign-totals',
+    path: '/dev/gallery?only=campaign-totals',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-campaign-money',
     path: '/dev/gallery?only=campaign-money',
     auth: 'none',
@@ -1403,6 +1409,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-outside-totals',
     path: '/dev/gallery?only=outside-totals',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-race-money',
+    path: '/dev/gallery?only=race-money',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-seat-money',
+    path: '/dev/gallery?only=seat-money',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2501,6 +2519,12 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
+    id: 'dev-gallery-section-campaign-totals-x130',
+    path: '/dev/gallery?only=campaign-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
     id: 'dev-gallery-section-campaign-money-x130',
     path: '/dev/gallery?only=campaign-money&textScale=1.3',
     auth: 'none',
@@ -2521,6 +2545,18 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-outside-totals-x130',
     path: '/dev/gallery?only=outside-totals&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-race-money-x130',
+    path: '/dev/gallery?only=race-money&textScale=1.3',
+    auth: 'none',
+    prepare: waitForGallerySection,
+  },
+  {
+    id: 'dev-gallery-section-seat-money-x130',
+    path: '/dev/gallery?only=seat-money&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -7372,6 +7408,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'funding-section-funding-campaign-totals',
+    path: '/dev/screens/funding-section/fundingCampaignTotals',
+    auth: 'none',
+  },
+  {
     id: 'funding-section-funding-earlier-agrees',
     path: '/dev/screens/funding-section/fundingEarlierAgrees',
     auth: 'none',
@@ -8605,6 +8646,16 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-track-records',
     path: '/dev/screens/office-slug/officeTrackRecords',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-money',
+    path: '/dev/screens/office-slug/officeRaceMoney',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-race-money-not-known',
+    path: '/dev/screens/office-slug/officeRaceMoneyNotKnown',
     auth: 'none',
   },
   {

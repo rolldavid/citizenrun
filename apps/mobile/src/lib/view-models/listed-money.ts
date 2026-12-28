@@ -1,4 +1,10 @@
-import type { RaceOutsideMoney, TrackRecord, TrackRecordFunding } from '@citizenrun/shared';
+import type {
+  RaceCampaigns,
+  RaceOutsideMoney,
+  SeatCampaigns,
+  TrackRecord,
+  TrackRecordFunding,
+} from '@citizenrun/shared';
 
 // The track record of the people an office lists, and outside spending in their race (D-1117), as a
 // screen reads them. An API not yet redeployed, or an answer held from one, sends neither, so
@@ -16,6 +22,31 @@ export type MaybeTrackFunding = {
 export function raceOutsideOf(office: MaybeRaceOutside): RaceOutsideMoney | null {
   const race = office.raceOutside;
   return race === undefined || race.status === 'off' ? null : race;
+}
+
+/** An office answer that may be older than the campaign money of its race and of its last races. */
+export type MaybeCampaigns = {
+  readonly raceCampaigns?: RaceCampaigns;
+  readonly seatCampaigns?: SeatCampaigns;
+};
+
+/** The campaign money of everyone in the race; null while Funding is off or the answer has none. */
+export function raceCampaignsOf(office: MaybeCampaigns): RaceCampaigns | null {
+  const race = office.raceCampaigns;
+  return race === undefined || race.status === 'off' || race.campaigns.length === 0 ? null : race;
+}
+
+/** Whether an amount is known for anyone in the race. */
+export function saysCampaignMoney(race: RaceCampaigns): boolean {
+  return race.campaigns.some(
+    (each) => each.raisedCents !== null || each.spentCents !== null || each.cashCents !== null,
+  );
+}
+
+/** The campaign money of the seat's last races; null with none. */
+export function seatCampaignsOf(office: MaybeCampaigns): SeatCampaigns | null {
+  const seat = office.seatCampaigns;
+  return seat === undefined || seat.races.length === 0 ? null : seat;
 }
 
 /** A person's money half; null while Funding is off or the answer has none. */

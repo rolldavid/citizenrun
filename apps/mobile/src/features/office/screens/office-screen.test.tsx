@@ -4928,6 +4928,75 @@ describe('track records and outside spending on the office page', () => {
   });
 });
 
+describe('campaign money on the office page', () => {
+  beforeAll(async () => {
+    await loadTrackRecordParts();
+    await loadOfficeFundingPointer();
+  });
+  const MONEY = 'office.race-money';
+  const SEAT = 'office.seat-money';
+
+  it('puts everyone in the race side by side, over what others spent', () => {
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeRaceMoney);
+      const race = screen.getByTestId(MONEY);
+      const rows = within(race).getAllByRole('listitem');
+      expect(rows).toHaveLength(5);
+      expect(rows[0]?.textContent).toMatch(/Carol Wynn.*Holds the seat.*\$4\.3M/u);
+      expect(rows.map((row) => row.textContent.includes('Holds the seat'))).toEqual([
+        true,
+        false,
+        false,
+        false,
+        false,
+      ]);
+      expect(rows[4]?.textContent).toContain('No report on file');
+      expect(race.compareDocumentPosition(screen.getByTestId('office.race-outside'))).toBe(
+        Node.DOCUMENT_POSITION_FOLLOWING,
+      );
+    }
+    setViewport(...COMPACT);
+  });
+
+  it('says in one line what the last race cost, and opens the last races', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRaceMoney);
+    const seat = screen.getByTestId(SEAT);
+    expect(seat.textContent).toContain('The last winner spent $1.9M, the runner-up $850K');
+    expect(seat.textContent).not.toContain('for each vote');
+    fireEvent.click(screen.getByTestId(`${SEAT}-more`));
+    expect(screen.getByTestId(`${SEAT}-detail`).textContent).toContain(
+      '$10.42 spent for each vote',
+    );
+  });
+
+  it('says once that neither kind of money is known', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeRaceMoneyNotKnown);
+    expect(screen.getByTestId(MONEY).textContent).toContain(
+      'What the campaigns in this race raised, and what others spent on it, is not known yet.',
+    );
+    expect(screen.queryByTestId('office.race-outside')).toBeNull();
+    expect(screen.queryByTestId(SEAT)).toBeNull();
+  });
+
+  it('an answer from before the fields has neither block', () => {
+    setViewport(...COMPACT);
+    const data = dataOf(fixtures.officeRaceMoney);
+    const { raceCampaigns: _race, seatCampaigns: _seat, ...office } = data.office;
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...data, office: office as typeof data.office },
+    });
+    expect(screen.queryByTestId(MONEY)).toBeNull();
+    expect(screen.queryByTestId(SEAT)).toBeNull();
+    expect(screen.getByTestId('office.race-outside')).toBeTruthy();
+  });
+});
+
 describe('sharing from the office page', () => {
   const ICON = 'office.results-share';
   const OPENED = 'office.result-share';

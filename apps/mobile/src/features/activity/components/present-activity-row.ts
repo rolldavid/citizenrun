@@ -9,6 +9,7 @@ import {
   newVoteNote,
   newVoteSentence,
   relativeAge,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type { NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
 import { createElement } from 'react';
@@ -447,6 +448,8 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     }
     case 'new_money': {
       const { totalReceiptsCents, asOf, cycle } = n;
+      // An older answer does not send it.
+      const before = sentOrNull(n.before);
       if (totalReceiptsCents === null) {
         return null;
       }
@@ -455,7 +458,7 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
         ...noted(
           sentence((name) =>
             newMoneySentence(
-              { person: name(n.person.name), totalReceiptsCents, cycle, asOf },
+              { person: name(n.person.name), totalReceiptsCents, cycle, asOf, before },
               t,
               ctx.locale,
             ),

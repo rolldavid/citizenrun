@@ -1,4 +1,4 @@
-import type { RaceOutsideMoney } from '@citizenrun/shared';
+import type { RaceCampaigns, RaceOutsideMoney, SeatCampaigns } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -64,5 +64,42 @@ export function RaceOutsideBlock({
     <Skeleton shape="row" />
   ) : (
     <parts.RaceOutsideView race={race} listedAbove={listedAbove} ctx={ctx} testID={testID} />
+  );
+}
+
+/** Everyone in the race of an office side by side, once its words have loaded. */
+export function RaceMoneyBlock({
+  race,
+  ...bind
+}: {
+  race: RaceCampaigns;
+  /** The people who hold the office now, and whether it has more than one seat. */
+  holderIds: readonly string[];
+  severalSeats: boolean;
+  level: 'federal' | 'state' | 'local';
+  /** Nothing is known of what others spent in the race either. */
+  outsideUnknown: boolean;
+  ctx: PresentCtx;
+  testID: string;
+}): JSX.Element {
+  const parts = useTrackRecordParts(true);
+  return parts === null ? <Skeleton shape="row" /> : <parts.RaceMoneyView race={race} {...bind} />;
+}
+
+/** What the last races for a seat cost, once its words have loaded. */
+export function SeatMoneyBlock({
+  seat,
+  ctx,
+  testID,
+}: {
+  seat: SeatCampaigns;
+  ctx: PresentCtx;
+  testID: string;
+}): JSX.Element {
+  const parts = useTrackRecordParts(true);
+  return parts === null ? (
+    <Skeleton shape="row" />
+  ) : (
+    <parts.SeatMoneyView seat={seat} ctx={ctx} testID={testID} />
   );
 }
