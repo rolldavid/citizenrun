@@ -123,6 +123,27 @@ describe('POST /v1/people/:id/claims', () => {
     expect(await claimsOf(first?.user.id ?? '')).toEqual([]);
   });
 
+  it('a try that ends in unavailable does not use up the limit of an hour', async () => {
+    const { db } = testApp.deps;
+    const person = await candidateIn(testApp);
+    const { user, auth } = await memberOf(testApp);
+    await db.transaction(async (tx) => {
+      await tx.execute(sql`select id from people where id = ${person.id}::uuid for update`);
+      const tries = Array.from({ length: CLAIMS_PER_HOUR }, () => claim(person.id, { auth }));
+      for (const answer of await Promise.all(tries)) {
+        await expectEnvelope(answer, 'unavailable');
+      }
+    });
+    expect((await claim(person.id, { auth })).status).toBe(201);
+    // The try that worked is counted, and so is one that is refused.
+    await expectEnvelope(await claim(person.id, { auth, body: {} }), 'invalid_request');
+    const counted = await db.execute<{ count: number }>(
+      sql`select count from rate_limits where key = ${`u:${user.id}:claim:1h`}`,
+      'objects',
+    );
+    expect(counted.map((row) => Number(row.count))).toEqual([2]);
+  });
+
   it('goes to the page that stands when a load joins the two meanwhile', async () => {
     const { db } = testApp.deps;
     const [person, stands] = [await candidateIn(testApp), await candidateIn(testApp)];
