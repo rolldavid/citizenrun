@@ -5817,6 +5817,20 @@ function canonicalWaReconcileSeatKey(
   if (seatLabel === null) return null;
   const trimmed = seatLabel.trim().toLowerCase();
   if (trimmed === '') return null;
+  const wardPos =
+    /^ward\s*(?:no\.?|#)?\s*0*([0-9]+[a-z]?)\s*,?\s*(?:(?:position|pos\.?|seat)\s*(?:no\.?|#)?|no\.?|#)\s*0*([0-9]+[a-z]?)$/iu.exec(
+      trimmed,
+    );
+  if (wardPos?.[1] !== undefined && wardPos[2] !== undefined) {
+    return `${officeKey}|ward-${wardPos[1]}-position-${wardPos[2]}`;
+  }
+  const distPos =
+    /^(?:district|dist\.?)\s*(?:no\.?|#)?\s*0*([0-9]+[a-z]?)\s*,?\s*(?:(?:position|pos\.?|seat)\s*(?:no\.?|#)?|no\.?|#)\s*0*([0-9]+[a-z]?)$/iu.exec(
+      trimmed,
+    );
+  if (distPos?.[1] !== undefined && distPos[2] !== undefined) {
+    return `${officeKey}|district-${distPos[1]}-position-${distPos[2]}`;
+  }
   const pos = /^(?:position|pos\.?|seat|no\.?|#)?\s*0*([0-9]+[a-z]?)$/iu.exec(trimmed);
   if (pos?.[1] !== undefined) return `${officeKey}|position-${pos[1]}`;
   const dist = /^(?:district|dist\.?)\s*(?:no\.?|#)?\s*0*([0-9]+[a-z]?)$/iu.exec(trimmed);
@@ -5845,14 +5859,21 @@ function canonicalWaReconcileSeatKey(
  * - Disputed seats with equal or missing first days drop both conflicting holdings for that seat
  *   (`needs_site_check`) so neither list silently guesses on scrape time alone.
  */
+const WA_SHORT_OR_UNEXPIRED_QUOTE_RE = /\b(?:short\s*(?:&|and)\s*full|unexpired)\b/iu;
+
 export function reconcileWaRaceListAndDisclosureHoldings<
   T extends Pick<
     RosterHolding,
     'kind' | 'directory' | 'officeKey' | 'name' | 'seatLabel' | 'since'
-  >,
+  > & {
+    readonly first?: string | null | undefined;
+    readonly last?: string | null | undefined;
+    readonly proof?: Pick<FieldMetaRow, 'quote' | 'checked_at'> | undefined;
+  },
 >(
   holdings: readonly T[],
   seats: ReadonlyMap<string, number>,
+  today?: string,
 ): {
   readonly holdings: readonly T[];
   readonly agreed: number;
@@ -5891,12 +5912,18 @@ export function reconcileWaRaceListAndDisclosureHoldings<
     if (race === undefined || disclosure === undefined) continue;
     pairedRace.set(seatKey, race);
     pairedDisclosure.set(seatKey, disclosure);
+    const shortOrUnexpired = WA_SHORT_OR_UNEXPIRED_QUOTE_RE.test(race.proof?.quote ?? '');
+    const raceReadDay = today ?? race.proof?.checked_at.slice(0, 10);
     raceSeats.push({
       seatKey,
       seatLabel: race.seatLabel,
       holderName: race.name,
       firstDay: race.since,
       source: 'race_list',
+      ...(shortOrUnexpired ? { shortOrUnexpired: true } : {}),
+      ...(shortOrUnexpired && raceReadDay !== undefined
+        ? { lastVoteCutoff: `${raceReadDay.slice(0, 4)}-01-01` }
+        : {}),
     });
     disclosureSeats.push({
       seatKey,
@@ -5917,7 +5944,7 @@ export function reconcileWaRaceListAndDisclosureHoldings<
     };
   }
 
-  const outcomes = reconcileWaBoardSeats(raceSeats, disclosureSeats);
+  const outcomes = reconcileWaBoardSeats(raceSeats, disclosureSeats, { readOn: today });
   const dropped = new Set<T>();
   let agreed = 0;
   let raceListWins = 0;
@@ -5929,9 +5956,22 @@ export function reconcileWaRaceListAndDisclosureHoldings<
     const disclosure = pairedDisclosure.get(outcome.seatKey);
     if (race === undefined || disclosure === undefined) continue;
     switch (outcome.status) {
-      case 'agreed':
+      case 'agreed': {
         agreed += 1;
+        // When both lists name the same person under two different spelling keys (such as Mike vs
+        // Michael), keep one row so downstream seat-count checks never see two distinct people on
+        // the same seat.
+        const raceKey = holderNameKey(race.first ?? null, race.last ?? null, race.name);
+        const disclosureKey = holderNameKey(
+          disclosure.first ?? null,
+          disclosure.last ?? null,
+          disclosure.name,
+        );
+        if (raceKey !== null && disclosureKey !== null && raceKey !== disclosureKey) {
+          dropped.add(outcome.winner?.source === 'disclosure' ? race : disclosure);
+        }
         break;
+      }
       case 'race_list_wins':
         raceListWins += 1;
         dropped.add(disclosure);
@@ -6360,6 +6400,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     'ca-san-diego-elections',
     'ca-solano-disclosure-boards',
     'ca-humboldt-disclosure-boards',
+    'ca-san-joaquin-civera-central-committee',
+    'ca-marin-civera-central-committee',
     'mn-town-results',
     'sd-vacancy-notices',
     'az-maricopa-newly-elected-boards',
@@ -10437,7 +10479,7 @@ async function runRosters(
   }
 
   if (state === 'WA') {
-    const waReconciled = reconcileWaRaceListAndDisclosureHoldings(mergeHoldings, seats);
+    const waReconciled = reconcileWaRaceListAndDisclosureHoldings(mergeHoldings, seats, ctx.today);
     if (waReconciled.agreed > 0) counts['wa_seat_reconcile_agreed'] = waReconciled.agreed;
     if (waReconciled.raceListWins > 0) {
       counts['wa_seat_reconcile_race_list'] = waReconciled.raceListWins;

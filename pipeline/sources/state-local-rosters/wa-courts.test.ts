@@ -264,4 +264,30 @@ describe('wa-courts', () => {
       ['wa-superior-court-judge-king-county-position-56', 'Position 56', 'Robin Shaw'],
     ]);
   });
+
+  it('matches Superior Court bench positions across nickname and formal-name spellings without ambiguous collisions', () => {
+    const html = `
+      <table>
+        <tr class="bgheader"><td colspan="2">Superior Court</td></tr>
+        <tr><td>Mike Holloway, Judge</td></tr>
+        <tr><td>Bill Carver, Presiding Judge</td></tr>
+        <tr><td>Alex Rivera, Judge</td></tr>
+      </table>
+    `;
+    const rows = parseWaSuperiorBenchWithPositions(html, 'Benton', {
+      sourceUrl: 'https://www.courts.wa.gov/court_dir/orgs/123.html',
+      readOn: '2026-12-28',
+      positionByJudgeName: new Map([
+        ['michael holloway', 2],
+        ['william carver', 5],
+        // Ambiguous: two different positions match "Alex Rivera" via nickname/initial.
+        ['alexander rivera', 6],
+        ['alexandra rivera', 7],
+      ]),
+    });
+    expect(rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['Position 2', 'Mike Holloway'],
+      ['Position 5', 'Bill Carver'],
+    ]);
+  });
 });

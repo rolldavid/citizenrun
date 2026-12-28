@@ -269,6 +269,7 @@ describe('Vermont justice register', () => {
         VT_SCHOOL_BOARDS_ID,
         VT_TOWN_MEETINGS.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
+        'civicpatch-verified-vt',
       ]),
     );
     expect(reads).toEqual([{ kind: 'format', directory: VT_JP, url: VT_JP_URL }]);

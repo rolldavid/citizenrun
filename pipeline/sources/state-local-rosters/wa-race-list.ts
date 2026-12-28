@@ -25,7 +25,7 @@
 //    date.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { nameKey, parseName } from '@citizenrun/shared';
+import { middleConflict, parseName, suffixConflict } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import {
@@ -36,8 +36,10 @@ import {
 import { indexRawFilings, snapshotsOfDay } from '../../filings/raw-snapshot.ts';
 import { aspnetExport } from '../../lib/fetch/recipes/aspnet-export.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { samePersonName } from '../../stages/derive/moved-seats.ts';
 import { repoRoot } from '../../stages/shared/repo.ts';
 import { byteOrder } from './judicial-helpers-batch2.ts';
+import { compatibleGivenName } from './party-table.ts';
 import { cleanRows, countsOf, directoryRow, holderName, words } from './types.ts';
 import type {
   DirectoryRead,
@@ -174,6 +176,10 @@ export type WaSeatDisclosureCandidate = {
   readonly holderName: string;
   readonly firstDay: string | null;
   readonly source: 'race_list' | 'disclosure';
+  /** True when the scheduled race is a Short & Full or Unexpired term (appointee seat). */
+  readonly shortOrUnexpired?: boolean | undefined;
+  /** Optional ISO date cutoff for the prior seated vote when evaluating short/unexpired races. */
+  readonly lastVoteCutoff?: string | undefined;
 };
 
 export type WaSeatReconciliationOutcome = {
@@ -501,12 +507,28 @@ export function extractWaSeatLabel(office: string): string | null {
     return 'At-Large';
   }
 
-  // 2. Explicit Position / Pos. / Seat / Dept. / Department (handles "Pos (2)", "Postion 1").
+  // 2. Explicit Position / Pos. / Seat / Dept. / Department (handles "Pos (2)", "Postion 1"),
+  //    preserving a preceding Ward or Subdistrict qualifier so multi-ward/district positions
+  //    such as "Council Ward 1 Position 1" and "Council Ward 2 Position 1" stay distinct.
   const pos =
     /\b(?:pos(?:i?tion|\.)?|seat|dept\.?|department)\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
       stripped,
     );
   if (pos?.[1] !== undefined) {
+    const beforePos = stripped.slice(0, pos.index);
+    const wardPrefix = /\bward\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
+      beforePos,
+    );
+    if (wardPrefix?.[1] !== undefined) {
+      return `Ward ${wardPrefix[1]} Position ${pos[1]}`;
+    }
+    const distPrefix =
+      /\b(?:(?:residency|commissioner|director|council|sub-?)\s+)?dist(?:rict)?\.?\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
+        beforePos,
+      );
+    if (distPrefix?.[1] !== undefined) {
+      return `District ${distPrefix[1]} Position ${pos[1]}`;
+    }
     return `Position ${pos[1]}`;
   }
 
@@ -911,29 +933,37 @@ function normalizedNameKey(name: string): string {
     .trim();
 }
 
-function sameReconciledPerson(a: string, b: string): boolean {
+export function sameReconciledPerson(a: string, b: string): boolean {
   if (normalizedNameKey(a) === normalizedNameKey(b)) return true;
   const pa = parseName(a);
   const pb = parseName(b);
-  const ka = nameKey(pa.first, pa.last);
-  const kb = nameKey(pb.first, pb.last);
-  return ka !== '' && ka === kb;
+  if (samePersonName(pa, pb)) return true;
+  return (
+    compatibleGivenName(pa, pb) &&
+    !suffixConflict(pa.suffix, pb.suffix) &&
+    !middleConflict(pa.middle, pb.middle)
+  );
 }
 
 /**
  * Reconciles Washington state race list seats against Washington PDC disclosure seats
  * **seat by seat** (never whole-board newest scrape date):
- * - When both name the same person on a seat -> `agreed`.
+ * - When both name the same person on a seat (including standard nickname/formal-name pairs and
+ *   two-part surnames via `sameReconciledPerson`) -> `agreed`.
  * - When they name different people on the same seat -> the person with the strictly later first
  *   day (`firstDay` / `since` / `termStart`) wins THAT seat (`disclosure_wins` preserves an
  *   appointee whose start date is after the last election; `race_list_wins` seats a winner elected
  *   after the disclosure holder's start date).
+ * - When the race list row is for a short or unexpired term (which has no prior election first
+ *   day because the current occupant was appointed to fill a vacancy) and the disclosure holder
+ *   began at or before the last seated vote -> `race_list_wins`.
  * - When dates are equal or missing on a disputed seat -> `needs_site_check` (never silently
  *   overwriting a sitting appointee with a weekly scrape timestamp).
  */
 export function reconcileWaBoardSeats(
   raceSeats: readonly WaSeatDisclosureCandidate[],
   disclosureSeats: readonly WaSeatDisclosureCandidate[],
+  options?: { readonly readOn?: string | undefined },
 ): readonly WaSeatReconciliationOutcome[] {
   const bySeat = new Map<
     string,
@@ -1006,6 +1036,22 @@ export function reconcileWaBoardSeats(
         continue;
       }
       if (race.firstDay > disclosure.firstDay) {
+        outcomes.push({
+          seatKey,
+          seatLabel: race.seatLabel ?? disclosure.seatLabel,
+          status: 'race_list_wins',
+          winner: race,
+          runnerUp: disclosure,
+        });
+        continue;
+      }
+    }
+
+    if (race.shortOrUnexpired === true && race.firstDay === null && disclosure.firstDay !== null) {
+      const cutoff =
+        race.lastVoteCutoff ??
+        (options?.readOn !== undefined ? `${options.readOn.slice(0, 4)}-01-01` : null);
+      if (cutoff !== null && disclosure.firstDay <= cutoff) {
         outcomes.push({
           seatKey,
           seatLabel: race.seatLabel ?? disclosure.seatLabel,

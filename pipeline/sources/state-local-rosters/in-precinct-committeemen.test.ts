@@ -417,7 +417,7 @@ describe('Indiana Precinct Committeemen roster builder', () => {
   it('wires readInPrecinctCommitteemen into DIRECTORY_READERS.IN and runs end-to-end against real saved official excerpts', async () => {
     const inReaders = DIRECTORY_READERS['IN'] ?? [];
     expect(inReaders.some(([key]) => key === IN_PRECINCT_COMMITTEEMEN.key)).toBe(true);
-    expect(GATED_DIRECTORY_READERS.has(IN_PRECINCT_COMMITTEEMEN.key)).toBe(false);
+    expect(GATED_DIRECTORY_READERS.has(IN_PRECINCT_COMMITTEEMEN.key)).toBe(true);
 
     const [s24, s26, csv24, csv26, xlsx26, pdf24Json] = await Promise.all([
       readSavedSample(join(FIXTURES_DIR, '2024-settings.json')),
@@ -538,6 +538,20 @@ describe('Indiana Precinct Committeemen roster builder', () => {
     expect(
       read.rows.filter((r) => r.unit.name === 'Dubois County Republican Party').map((r) => r.seat),
     ).toEqual(['Jefferson 1', 'Madison - Jasper N']);
+
+    // Partial-file resilience: when one party's archive or candidate list fails to answer,
+    // rows from the files that did answer are still returned and the failed URL is recorded.
+    urlPayloads.delete(IN_2024_CANDIDATE_LIST_PDF_URL);
+    const partialPdfRead = await readInPrecinctCommitteemen(ctx, {
+      readPdf: () => Promise.resolve(pdf24Pages),
+    });
+    expect(partialPdfRead.kind).toBe('ok');
+    if (partialPdfRead.kind === 'ok') {
+      expect(partialPdfRead.rows.some((r) => r.party === 'Democratic')).toBe(true);
+      expect(partialPdfRead.rows.some((r) => r.party === 'Republican')).toBe(true);
+      expect(partialPdfRead.failed).toEqual([IN_2024_CANDIDATE_LIST_PDF_URL]);
+    }
+    urlPayloads.set(IN_2024_CANDIDATE_LIST_PDF_URL, Buffer.from('%PDF-1.4\n', 'utf8'));
 
     // Uncertified settings.json must fail closed with `format`.
     const uncertifiedSettings = Buffer.from(

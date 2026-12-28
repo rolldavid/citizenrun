@@ -66977,9 +66977,9 @@
   name: Indiana Election Division — Precinct Committeemen (Certified 2024/2026 Primaries & Lone Filers)
   publisher: Indiana Election Division
   url: https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv
-  terms_url: https://www.in.gov/sos/elections/
+  terms_url: https://www.in.gov/core/terms_of_use.html
   terms_read_on: 2026-12-27
-  basis: Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports (gated on settings.json Certified=T) and Secretary of State abbreviated primary candidate lists for unopposed lone filers; streamed transiently with zero PII stored.
+  basis: Official Indiana Election Division certified 2024 and 2026 primary AllOfficeResults.csv exports and Secretary of State abbreviated candidate lists; in.gov terms restrict automated collection, so only verified archived packages gated on Certified=T are parsed.
   licence_spdx: null
   attribution: Indiana Election Division
   robots_checked_on: 2026-12-27
@@ -67007,12 +67007,13 @@
       checked_on: 2026-12-27
   certified_label: Certified=T
   fetch_class: adapter
-  notes: 'Party committee posts (not public seats): transiently streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
-  cadence: weekly
+  notes: 'Party committee posts (not public seats): streams certified 2024Primary (Republican) and 2026Primary (Democratic) AllOfficeResults.csv exports deduplicating split-precinct rows, and seats unopposed lone filers from the 2024 abbreviated PDF and 2026 abbreviated XLSX only where the certified results file omits the contest and no withdrawal is recorded.'
+  cadence: on_publication
+  publication:
+    name: Official certified Indiana primary AllOfficeResults.csv and abbreviated primary candidate lists
+    every_days: 730
   schedule:
-    workflow: pipeline-local.yml
-    job: local-bodies
-    cron: 17 3 * * *
+    none: 'Not fetched automatically: in.gov terms restrict automated collection; parses verified archived certified primary CSV exports and Secretary of State abbreviated candidate lists.'
 - id: az-maricopa-precinct-committeemen
   kind: crawl_host
   name: Maricopa County Precinct Committeemen (2026-2028)
@@ -72322,12 +72323,7 @@
   state: CA
   hosts: [svgop.com]
   robots_decisions:
-    - {
-        url: 'https://svgop.com/the-team',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-27,
-      }
+    - { url: 'https://svgop.com/the-team', decision: allowed, rule: null, checked_on: 2026-12-27 }
   fetch_class: adapter
   notes: 'Verified 2026-12-27: svgop.com/robots.txt allows /the-team under User-agent *. Excludes ex-officio officials and any contact links.'
   cadence: weekly
@@ -72348,12 +72344,7 @@
   state: CA
   hosts: [sfgop.org]
   robots_decisions:
-    - {
-        url: 'https://sfgop.org/about',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-27,
-      }
+    - { url: 'https://sfgop.org/about', decision: allowed, rule: null, checked_on: 2026-12-27 }
   fetch_class: adapter
   notes: 'Verified 2026-12-27: sfgop.org/robots.txt disallows only /404 under User-agent *. Reads AD-17 and AD-19 delegate cards and stops before Ex Officio Delegates.'
   cadence: weekly
@@ -72634,12 +72625,7 @@
   state: CA
   hosts: [smgop.org]
   robots_decisions:
-    - {
-        url: 'https://smgop.org/about-us',
-        decision: allowed,
-        rule: null,
-        checked_on: 2026-12-27,
-      }
+    - { url: 'https://smgop.org/about-us', decision: allowed, rule: null, checked_on: 2026-12-27 }
   fetch_class: adapter
   notes: 'Verified 2026-12-27: smgop.org/robots.txt allows /about-us under User-agent *. Omits vacant seats and ex-officio members.'
   cadence: weekly

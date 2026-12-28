@@ -13,6 +13,22 @@
     {
       "finder": "line",
       "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/ca-party-county-committees.ts",
+      "state": "CA",
+      "status": "review",
+      "notes": "Static readOn metadata date on California county party committee source declarations."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
+      "target": "pipeline/sources/state-local-rosters/pa-county-committees.ts",
+      "state": "PA",
+      "status": "review",
+      "notes": "Static readOn metadata date on no_terms_found marker for Pennsylvania county party committees."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-27",
       "target": "pipeline/sources/state-local-rosters/ma-ward-committees.ts",
       "state": "MA",
       "status": "review",

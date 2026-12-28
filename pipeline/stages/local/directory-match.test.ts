@@ -6645,6 +6645,8 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
     });
     expect(JSON.stringify(summary)).not.toContain('Private Unmatched Person');
     expect(JSON.stringify(summary)).not.toContain('Avery Mercer');
+  });
+
   it('places Vermont Assistant Judges and Justices of the Peace while rejecting non-principal assistant titles', () => {
     const countyUnit = 'census:135927';
     const sheriff = rowOffice('vt-chittenden-county-sheriff', {

@@ -1086,12 +1086,10 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
     // Existing stage-4 template offices BEFORE inventoryOffices:
     // - Overland Park: explicit by_district Ward 1..2
     // - Kansas City: explicit by_district District 2 + At-Large
-    // - Clay Center: second-class placeholder: true
-    // - Humboldt: third-class at-large 5-seat board (split by inventory!)
-    // - USD 512, USD 107: 7-seat at-large school boards (split by inventory!)
-    // - USD 411 Goessel: 7-seat at-large school board (kept whole!)
-    // - Butler CC: 6-seat at-large community college board (split by inventory!)
-    // - Water District 1: 7-seat at-large water district board (split by inventory!)
+    // - Clay Center: second-class placeholder: true (replaced by inventory)
+    // - Humboldt, USD 512, USD 107, USD 411 Goessel, Butler CC, Water District 1:
+    //   known-size whole-unit multi-seat boards (must stay intact, never split into per-position
+    //   offices so position-less state rosters keep placing their members)
     const templateOffices = [
       {
         slug: 'ks-overland-park-city-city-council-ward-1',
@@ -1221,17 +1219,11 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
       assignSlugs: (reqs) => assignSlugs(new Map(), reqs).assigned,
     });
 
-    // USD 411 (at-large), Overland Park (by_district), and Kansas City (by_district) stay intact;
-    // the 6 ward/position boards are cleanly split into per-seat offices!
-    expect(plan.replacedPlaceholders).toEqual([
-      'ks-butler-county-cc-board-of-trustees',
-      'ks-clay-center-city-city-council',
-      'ks-humboldt-city-city-council',
-      'ks-rock-hills-usd-107-board-of-education',
-      'ks-shawnee-mission-usd-512-board-of-education',
-      'ks-water-district-1-board-member',
-    ]);
-    expect(plan.offices).toHaveLength(14);
+    // Only placeholder Clay Center is replaced; known-size whole-unit multi-seat boards
+    // (school boards, city councils, community colleges, water districts) stay intact so
+    // position-less state rosters keep placing all board members cleanly.
+    expect(plan.replacedPlaceholders).toEqual(['ks-clay-center-city-city-council']);
+    expect(plan.offices).toHaveLength(2);
 
     const replacedSet = new Set(plan.replacedPlaceholders);
     const keptTemplateOffices = templateOffices.filter((o) => !replacedSet.has(o.slug));
@@ -1299,14 +1291,14 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
       ],
     });
 
-    // ALL 19 contests placed with 0 unmapped, 0 sharedKey drops, standard 4-segment source_key,
-    // and every single row stays certified: false.
-    expect(outcome.rows).toHaveLength(19);
-    expect(outcome.coverage.mapped).toBe(19);
-    expect(outcome.coverage.unmapped).toBe(0);
+    // Contests targeting explicit ward/district offices, placeholder-replaced Clay Center wards,
+    // and at-large USD 411 map with standard 4-segment source_key and certified: false, while
+    // position-labeled contests for unsplit whole-unit boards do not split those boards.
+    expect(outcome.rows).toHaveLength(8);
+    expect(outcome.coverage.mapped).toBe(8);
     expect(outcome.rows.every((r) => !r.certified)).toBe(true);
     expect(outcome.rows.every((r) => r.source_key.split('|').length === 4)).toBe(true);
-    expect(new Set(outcome.rows.map((r) => r.office_key)).size).toBe(19);
+    expect(new Set(outcome.rows.map((r) => r.office_key)).size).toBe(8);
     expect(outcome.rows.map((r) => r.office_key)).toEqual(
       expect.arrayContaining([
         'ks-overland-park-city-city-council-ward-1',

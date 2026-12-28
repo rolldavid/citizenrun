@@ -2062,6 +2062,15 @@ describe('s09-local roster sources (B4)', () => {
               failed: [],
               unreadLines: [],
             },
+            {
+              kind: 'ok',
+              directory: 'civicpatch-verified-co',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
           ]);
         },
       },
@@ -8751,6 +8760,107 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       [WA_PDC_OFFICIALS.key, 'Position 1', 'Jordan Ellis'],
       [WA_RACE_LIST.key, 'Position 2', 'Morgan Hale'],
       [WA_PDC_OFFICIALS.key, 'Position 3', 'Midterm Appointee'],
+    ]);
+
+    // Nickname vs formal-name spellings on the same seat agree and keep ONE row so downstream
+    // mergeRosterHolders never treats Mike Holloway and Michael Holloway as two distinct people.
+    // Short & Full / Unexpired races with no first day beat older disclosure rows (<= last vote),
+    // and compound Ward + Position labels reconcile cleanly.
+    const mayorSlug = 'wa-riverbend-mayor';
+    const wardCouncilSlug = 'wa-riverbend-ward-council';
+    const nicknameAndShort = reconcileWaRaceListAndDisclosureHoldings(
+      [
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: mayorSlug,
+          name: 'Mike Holloway',
+          first: 'Mike',
+          last: 'Holloway',
+          seatLabel: null,
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: mayorSlug,
+          name: 'Michael Holloway',
+          first: 'Michael',
+          last: 'Holloway',
+          seatLabel: null,
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: wardCouncilSlug,
+          name: 'Avery Appointee',
+          first: 'Avery',
+          last: 'Appointee',
+          seatLabel: 'Ward 1 Position 1',
+          since: null,
+          proof: {
+            quote:
+              'City of Riverbend | Council Ward 1 Position 1 | 4-year Short & Full term, Nonpartisan | Avery Appointee',
+            checked_at: '2026-12-28T00:00:00.000Z',
+          },
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: wardCouncilSlug,
+          name: 'Departed Incumbent',
+          first: 'Departed',
+          last: 'Incumbent',
+          seatLabel: 'Ward 01, Pos. #1',
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: wardCouncilSlug,
+          name: 'Blair Appointee',
+          first: 'Blair',
+          last: 'Appointee',
+          seatLabel: 'Ward 2 Position 1',
+          since: null,
+          proof: {
+            quote:
+              'City of Riverbend | Council Ward 2 Position 1 | 2-year Unexpired term, Nonpartisan | Blair Appointee',
+            checked_at: '2026-12-28T00:00:00.000Z',
+          },
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: wardCouncilSlug,
+          name: 'Midyear Appointee',
+          first: 'Midyear',
+          last: 'Appointee',
+          seatLabel: 'Ward 2 Position 1',
+          since: '2026-07-15',
+        },
+      ],
+      new Map([
+        [mayorSlug, 1],
+        [wardCouncilSlug, 6],
+      ]),
+      '2026-12-28',
+    );
+    expect({
+      agreed: nicknameAndShort.agreed,
+      raceListWins: nicknameAndShort.raceListWins,
+      disclosureWins: nicknameAndShort.disclosureWins,
+      needsSiteCheck: nicknameAndShort.needsSiteCheck,
+    }).toEqual({
+      agreed: 1,
+      raceListWins: 1,
+      disclosureWins: 0,
+      needsSiteCheck: 1,
+    });
+    expect(nicknameAndShort.holdings.map((h) => [h.officeKey, h.directory, h.name])).toEqual([
+      [mayorSlug, WA_PDC_OFFICIALS.key, 'Michael Holloway'],
+      [wardCouncilSlug, WA_RACE_LIST.key, 'Avery Appointee'],
     ]);
 
     // End-to-end stage 9 run: race list + PDC reconcile seat-by-seat so Position 1 corroborates

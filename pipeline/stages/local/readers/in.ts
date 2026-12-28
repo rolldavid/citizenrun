@@ -50,4 +50,4 @@ export const READERS: readonly DirectoryReader[] = [
   [IN_PRECINCT_COMMITTEEMEN.key, (ctx) => readInPrecinctCommitteemen(ctx)],
 ];
 
-export const GATED_READERS: readonly string[] = [IN_AIM.key];
+export const GATED_READERS: readonly string[] = [IN_AIM.key, IN_PRECINCT_COMMITTEEMEN.key];

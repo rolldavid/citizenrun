@@ -884,28 +884,29 @@ describe('inventoryOffices', () => {
     expect(out.offices[0]?.title).toBe('Acadia Parish Constable, Ward 2');
   });
 
-  it('splits a Kansas whole-unit multi-seat template board when ballot inventory names numbered positions while keeping at-large boards intact', () => {
+  it('keeps Kansas whole-unit multi-seat school boards and city councils intact when ballot inventory names numbered positions', () => {
     const usd512 = unit('census:213512', 'school_district', 'Shawnee Mission Public Schools', {
       countyGeoid: '20091',
       ownDistrictKey: 'tiger:unsd:2010512',
       exactViaKeys: ['tiger:unsd:2010512'],
     });
-    const usd411 = unit('census:213411', 'school_district', 'Goessel Unified School District 411', {
-      countyGeoid: '20115',
-      ownDistrictKey: 'tiger:unsd:2006411',
-      exactViaKeys: ['tiger:unsd:2006411'],
+    const city1 = unit('census:164800', 'city', 'Sample City', {
+      countyGeoid: '20121',
+      ownDistrictKey: 'tiger:place:2099999',
+      exactViaKeys: ['tiger:place:2099999'],
     });
-    const makeUsdRow = (
+    const makeKsRow = (
       unitKey: string,
+      officeTypeId: 'school-board' | 'city-council',
       label: string | null,
       title: string,
       date: string,
       magnitude: number,
     ): InventoryRow => ({
-      key: `KS|${unitKey}|school-board|${label === null ? 'all' : label.toLowerCase().replaceAll(' ', '-')}`,
+      key: `KS|${unitKey}|${officeTypeId}|${label === null ? 'all' : label.toLowerCase().replaceAll(' ', '-')}`,
       state: 'KS',
       jurisdiction_key: unitKey,
-      office_type_id: 'school-board',
+      office_type_id: officeTypeId,
       label,
       title,
       body_text: title,
@@ -926,28 +927,32 @@ describe('inventoryOffices', () => {
       last_seen: date,
     });
     const positionRows = [1, 2, 3, 4, 5, 6, 7].map((n) =>
-      makeUsdRow(
+      makeKsRow(
         usd512.key,
+        'school-board',
         `POSITION ${String(n)}`,
         `Shawnee Mission Public Schools Board of Education, Position ${String(n)}`,
         n % 2 === 1 ? '2023-11-07' : '2025-11-04',
         1,
       ),
     );
-    const goesselAtLargeRow = makeUsdRow(
-      usd411.key,
-      null,
-      'Goessel Unified School District 411 Board of Education',
-      '2023-11-07',
-      3,
+    const wardRows = [1, 2, 3, 4].map((n) =>
+      makeKsRow(
+        city1.key,
+        'city-council',
+        `WARD ${String(n)}`,
+        `Sample City Council, Ward ${String(n)}`,
+        '2025-11-04',
+        1,
+      ),
     );
     const out = plan({
       state: 'KS',
       units: new Map([
         [usd512.key, usd512],
-        [usd411.key, usd411],
+        [city1.key, city1],
       ]),
-      rows: [...positionRows, goesselAtLargeRow],
+      rows: [...positionRows, ...wardRows],
       unitOffices: new Map([
         [
           usd512.key,
@@ -970,39 +975,31 @@ describe('inventoryOffices', () => {
           ],
         ],
         [
-          usd411.key,
+          city1.key,
           [
             {
-              officeTypeId: 'school-board',
+              officeTypeId: 'city-council',
               placeholder: false,
               fromPlaceholderEntry: false,
-              slug: 'ks-goessel-usd-411-board-of-education',
-              title: 'Goessel Unified School District 411 Board of Education',
-              districtKey: usd411.ownDistrictKey,
-              seats: 7,
-              bodySize: 7,
-              templateKey: 'board-of-education',
+              slug: 'ks-sample-city-city-council',
+              title: 'Sample City Council',
+              districtKey: city1.ownDistrictKey,
+              seats: 5,
+              bodySize: 5,
+              templateKey: 'city-council',
               termYears: 4,
               partisan: false,
-              schedule: 'ks_school_board',
-              trackSet: 'ks_school_nonpartisan',
+              schedule: 'ks_municipal',
+              trackSet: 'ks_municipal_nonpartisan',
             },
           ],
         ],
       ]),
     });
 
-    // USD 512 is replaced by its 7 distinct Position offices (each seats=1, body_size=7,
-    // inheriting schedule/term_years/template_key); at-large USD 411 stays untouched.
-    expect(out.replacedPlaceholders).toEqual(['ks-shawnee-mission-usd-512-board-of-education']);
-    expect(out.offices).toHaveLength(7);
-    expect(out.offices.map((o) => [o.seats, o.body_size, o.term_years, o.seats_known])).toEqual(
-      Array.from({ length: 7 }, () => [1, 7, 4, undefined]),
-    );
-    expect(
-      out.refs.every(
-        (r) => r.schedule === 'ks_school_board' && r.template_key === 'board-of-education',
-      ),
-    ).toBe(true);
+    // Neither USD 512 nor Sample City Council is split into per-position offices, so position-less
+    // state rosters keep placing all board members onto the whole-unit template office.
+    expect(out.replacedPlaceholders).toEqual([]);
+    expect(out.offices).toHaveLength(0);
   });
 });

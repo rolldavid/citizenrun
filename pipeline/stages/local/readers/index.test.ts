@@ -1737,6 +1737,7 @@ const EXPECTED_GATED_KEYS: readonly string[] = [
   'il-williamson-republican-committeepersons',
   'il-winnebago-republican-committeepersons',
   'in-aim-municipal',
+  'in-precinct-committeemen',
   'ks-20015-townships',
   'ks-20045-townships',
   'ks-20121-townships',

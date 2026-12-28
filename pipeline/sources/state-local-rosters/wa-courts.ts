@@ -12,7 +12,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import { byteOrder, isBlockedJudgeText, parseJudgeName } from './judicial-helpers-batch2.ts';
 import { cleanRows, countsOf, directoryRow, fetchBody, words } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
-import { loadWaSuperiorCourtPositions } from './wa-race-list.ts';
+import { loadWaSuperiorCourtPositions, sameReconciledPerson } from './wa-race-list.ts';
 
 export const SOURCE_IDS = ['wa-courts-directory'] as const;
 
@@ -374,9 +374,20 @@ export function parseWaSuperiorBenchWithPositions(
 
     const flKey = nameKey(holder.first, holder.last);
     const fallbackPos = flKey !== '' ? positionByFirstLast.get(flKey) : undefined;
-    const position =
+    let position =
       options.positionByJudgeName.get(normKey) ??
       (fallbackPos !== null && fallbackPos !== undefined ? fallbackPos : undefined);
+    if (position === undefined) {
+      const matchedPositions = new Set<number>();
+      for (const [rawJudgeName, pos] of options.positionByJudgeName) {
+        if (sameReconciledPerson(holder.full, rawJudgeName)) {
+          matchedPositions.add(pos);
+        }
+      }
+      if (matchedPositions.size === 1) {
+        position = [...matchedPositions][0];
+      }
+    }
     const labelBase = districtName.includes(' and ')
       ? `${districtName} Counties`
       : `${districtName} County`;

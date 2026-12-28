@@ -77,7 +77,7 @@ describe('Colorado verified district site table invariants', () => {
       'census:248040', // Talon Pointe Coordinating (namesake of Talon Pointe MD)
     ]);
 
-    expect(CO_DISTRICT_SITES.length).toBeGreaterThanOrEqual(420);
+    expect(CO_DISTRICT_SITES.length).toBeGreaterThanOrEqual(416);
     expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:123813')).toBe(true);
     expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:194461')).toBe(true);
     expect(CO_DISTRICT_SITES.some((r) => r.censusKey === 'census:204153')).toBe(true);

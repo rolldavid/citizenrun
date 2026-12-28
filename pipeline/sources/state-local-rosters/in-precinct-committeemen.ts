@@ -70,12 +70,12 @@ export const IN_PRECINCT_COMMITTEEMEN: DirectorySource = {
   url: IN_2026_PRIMARY_CSV_URL,
   hosts: ['enr.indianavoters.in.gov', 'www.in.gov'],
   form: 'csv',
-  cadence: 'weekly',
+  cadence: 'on_publication',
   terms: {
-    decision: 'allow',
-    url: 'https://www.in.gov/sos/elections/',
+    decision: 'refuse',
+    url: 'https://www.in.gov/core/terms_of_use.html',
     sentence:
-      'Official public certified primary election returns (Certified=T) and Secretary of State abbreviated primary candidate lists published by the Indiana Election Division; streamed transiently with zero PII stored.',
+      'in.gov terms restrict automated collection; automated fetching remains gated pending owner terms ruling.',
     readOn: '2026-12-27',
   },
   fields: [
@@ -848,27 +848,19 @@ export async function readInPrecinctCommitteemen(
 ): Promise<DirectoryRead> {
   const directory = IN_PRECINCT_COMMITTEEMEN.key;
 
-  const settings2024Res = await streamUrlBytes(
-    ctx,
-    IN_2024_PRIMARY_SETTINGS_URL,
-    MAX_SETTINGS_BYTES,
-  );
-  if (settings2024Res.kind !== 'ok') return settings2024Res.read;
-  const settings2026Res = await streamUrlBytes(
-    ctx,
-    IN_2026_PRIMARY_SETTINGS_URL,
-    MAX_SETTINGS_BYTES,
-  );
-  if (settings2026Res.kind !== 'ok') return settings2026Res.read;
+  const failed: string[] = [];
+  const refused: string[] = [];
+  let documents = 0;
 
-  let settings2024;
-  let settings2026;
-  try {
-    settings2024 = validateInSettings(settings2024Res.bytes);
-    settings2026 = validateInSettings(settings2026Res.bytes);
-  } catch {
-    return { kind: 'format', directory, url: IN_2026_PRIMARY_SETTINGS_URL };
-  }
+  const recordNonFatalFailure = (url: string, read: DirectoryRead): DirectoryRead | null => {
+    if (read.kind === 'deferred') return read;
+    if (read.kind === 'refused') {
+      refused.push(url);
+      return null;
+    }
+    failed.push(url);
+    return null;
+  };
 
   const streamPrimaryCsv = async (
     url: string,
@@ -913,71 +905,163 @@ export async function readInPrecinctCommitteemen(
     return { kind: 'ok', parsed: state.parsed };
   };
 
-  const csv2024Res = await streamPrimaryCsv(IN_2024_PRIMARY_CSV_URL, settings2024.electionDate);
-  if (csv2024Res.kind !== 'ok') return csv2024Res.read;
-  const csv2026Res = await streamPrimaryCsv(IN_2026_PRIMARY_CSV_URL, settings2026.electionDate);
-  if (csv2026Res.kind !== 'ok') return csv2026Res.read;
+  const certifiedPrimaries: {
+    readonly electionDate: string;
+    readonly certified: boolean;
+    readonly parsedCsv: InPrecinctCommitteemenCsvResult;
+    readonly sourceUrl: string;
+  }[] = [];
+  const candidateLists: {
+    readonly electionDate: string;
+    readonly listDate: string;
+    readonly parsed: InCandidateListParseResult;
+    readonly withdrawnCandidateKeys?: ReadonlySet<string> | undefined;
+  }[] = [];
 
-  const xlsx2026Res = await streamUrlBytes(
+  // 2024 Republican primary track (independent from 2026 Democratic track so a single missing
+  // file does not drop the other party's rows).
+  let electionDate2024: string | null = null;
+  const settings2024Res = await streamUrlBytes(
     ctx,
-    IN_2026_CANDIDATE_LIST_XLSX_URL,
-    MAX_CANDIDATE_LIST_BYTES,
+    IN_2024_PRIMARY_SETTINGS_URL,
+    MAX_SETTINGS_BYTES,
   );
-  if (xlsx2026Res.kind !== 'ok') return xlsx2026Res.read;
-
-  const pdf2024Res = await streamUrlBytes(
-    ctx,
-    IN_2024_CANDIDATE_LIST_PDF_URL,
-    MAX_CANDIDATE_LIST_BYTES,
-  );
-  if (pdf2024Res.kind !== 'ok') return pdf2024Res.read;
-
-  let parsed2026Xlsx: InCandidateListParseResult;
-  let parsed2024Pdf: InCandidateListParseResult;
-  try {
-    parsed2026Xlsx = parseIn2026CandidateListXlsx(xlsx2026Res.bytes, xlsx2026Res.finalUrl);
-  } catch {
-    return { kind: 'format', directory, url: IN_2026_CANDIDATE_LIST_XLSX_URL };
-  }
-  try {
-    parsed2024Pdf = await parseIn2024CandidateListPdf(pdf2024Res.bytes, {
-      sourceUrl: pdf2024Res.finalUrl,
-      readPdf: options.readPdf,
-    });
-  } catch {
-    return { kind: 'format', directory, url: IN_2024_CANDIDATE_LIST_PDF_URL };
-  }
-
-  const built = await buildInPrecinctCommitteemenRows({
-    readOn: ctx.today,
-    certifiedPrimaries: [
-      {
+  if (settings2024Res.kind === 'ok') {
+    documents += 1;
+    let settings2024;
+    try {
+      settings2024 = validateInSettings(settings2024Res.bytes);
+    } catch {
+      return { kind: 'format', directory, url: IN_2024_PRIMARY_SETTINGS_URL };
+    }
+    electionDate2024 = settings2024.electionDate;
+    const csv2024Res = await streamPrimaryCsv(IN_2024_PRIMARY_CSV_URL, settings2024.electionDate);
+    if (csv2024Res.kind === 'ok') {
+      documents += 1;
+      certifiedPrimaries.push({
         electionDate: settings2024.electionDate,
         certified: settings2024.certified,
         parsedCsv: csv2024Res.parsed,
         sourceUrl: IN_2024_PRIMARY_CSV_URL,
-      },
-      {
+      });
+    } else {
+      const fatal = recordNonFatalFailure(IN_2024_PRIMARY_CSV_URL, csv2024Res.read);
+      if (fatal !== null) return fatal;
+    }
+  } else {
+    const fatal = recordNonFatalFailure(IN_2024_PRIMARY_SETTINGS_URL, settings2024Res.read);
+    if (fatal !== null) return fatal;
+  }
+
+  // 2026 Democratic primary track.
+  let electionDate2026: string | null = null;
+  const settings2026Res = await streamUrlBytes(
+    ctx,
+    IN_2026_PRIMARY_SETTINGS_URL,
+    MAX_SETTINGS_BYTES,
+  );
+  if (settings2026Res.kind === 'ok') {
+    documents += 1;
+    let settings2026;
+    try {
+      settings2026 = validateInSettings(settings2026Res.bytes);
+    } catch {
+      return { kind: 'format', directory, url: IN_2026_PRIMARY_SETTINGS_URL };
+    }
+    electionDate2026 = settings2026.electionDate;
+    const csv2026Res = await streamPrimaryCsv(IN_2026_PRIMARY_CSV_URL, settings2026.electionDate);
+    if (csv2026Res.kind === 'ok') {
+      documents += 1;
+      certifiedPrimaries.push({
         electionDate: settings2026.electionDate,
         certified: settings2026.certified,
         parsedCsv: csv2026Res.parsed,
         sourceUrl: IN_2026_PRIMARY_CSV_URL,
-      },
-    ],
-    candidateLists: [
-      {
-        electionDate: settings2026.electionDate,
-        listDate: IN_2026_CANDIDATE_LIST_DATE,
-        parsed: parsed2026Xlsx,
-        withdrawnCandidateKeys: options.withdrawn2026CandidateKeys,
-      },
-      {
-        electionDate: settings2024.electionDate,
-        listDate: IN_2024_CANDIDATE_LIST_DATE,
-        parsed: parsed2024Pdf,
-        withdrawnCandidateKeys: options.withdrawn2024CandidateKeys,
-      },
-    ],
+      });
+    } else {
+      const fatal = recordNonFatalFailure(IN_2026_PRIMARY_CSV_URL, csv2026Res.read);
+      if (fatal !== null) return fatal;
+    }
+  } else {
+    const fatal = recordNonFatalFailure(IN_2026_PRIMARY_SETTINGS_URL, settings2026Res.read);
+    if (fatal !== null) return fatal;
+  }
+
+  // Only read a party's lone-filer candidate list when that year's certified primary CSV loaded,
+  // so a missing certified CSV never lets lone filers bypass contested-primary deduplication.
+  if (
+    electionDate2026 !== null &&
+    certifiedPrimaries.some((p) => p.sourceUrl === IN_2026_PRIMARY_CSV_URL)
+  ) {
+    const xlsx2026Res = await streamUrlBytes(
+      ctx,
+      IN_2026_CANDIDATE_LIST_XLSX_URL,
+      MAX_CANDIDATE_LIST_BYTES,
+    );
+    if (xlsx2026Res.kind === 'ok') {
+      documents += 1;
+      try {
+        const parsed2026Xlsx = parseIn2026CandidateListXlsx(
+          xlsx2026Res.bytes,
+          xlsx2026Res.finalUrl,
+        );
+        candidateLists.push({
+          electionDate: electionDate2026,
+          listDate: IN_2026_CANDIDATE_LIST_DATE,
+          parsed: parsed2026Xlsx,
+          withdrawnCandidateKeys: options.withdrawn2026CandidateKeys,
+        });
+      } catch {
+        failed.push(IN_2026_CANDIDATE_LIST_XLSX_URL);
+      }
+    } else {
+      const fatal = recordNonFatalFailure(IN_2026_CANDIDATE_LIST_XLSX_URL, xlsx2026Res.read);
+      if (fatal !== null) return fatal;
+    }
+  }
+
+  if (
+    electionDate2024 !== null &&
+    certifiedPrimaries.some((p) => p.sourceUrl === IN_2024_PRIMARY_CSV_URL)
+  ) {
+    const pdf2024Res = await streamUrlBytes(
+      ctx,
+      IN_2024_CANDIDATE_LIST_PDF_URL,
+      MAX_CANDIDATE_LIST_BYTES,
+    );
+    if (pdf2024Res.kind === 'ok') {
+      documents += 1;
+      try {
+        const parsed2024Pdf = await parseIn2024CandidateListPdf(pdf2024Res.bytes, {
+          sourceUrl: pdf2024Res.finalUrl,
+          readPdf: options.readPdf,
+        });
+        candidateLists.push({
+          electionDate: electionDate2024,
+          listDate: IN_2024_CANDIDATE_LIST_DATE,
+          parsed: parsed2024Pdf,
+          withdrawnCandidateKeys: options.withdrawn2024CandidateKeys,
+        });
+      } catch {
+        failed.push(IN_2024_CANDIDATE_LIST_PDF_URL);
+      }
+    } else {
+      const fatal = recordNonFatalFailure(IN_2024_CANDIDATE_LIST_PDF_URL, pdf2024Res.read);
+      if (fatal !== null) return fatal;
+    }
+  }
+
+  if (certifiedPrimaries.length === 0) {
+    if (refused.length > 0 && failed.length === 0) {
+      return { kind: 'refused', directory, url: refused[0] ?? IN_2026_PRIMARY_SETTINGS_URL };
+    }
+    return { kind: 'fetch_error', directory, url: failed[0] ?? IN_2026_PRIMARY_SETTINGS_URL };
+  }
+
+  const built = await buildInPrecinctCommitteemenRows({
+    readOn: ctx.today,
+    certifiedPrimaries,
+    candidateLists,
   });
 
   if (built.rows.length === 0) {
@@ -988,9 +1072,9 @@ export async function readInPrecinctCommitteemen(
     kind: 'ok',
     directory,
     rows: built.rows,
-    counts: countsOf(built.rows, 6, built.droppedContact, built.unread.length),
-    refused: [],
-    failed: [],
+    counts: countsOf(built.rows, documents, built.droppedContact, built.unread.length),
+    refused,
+    failed,
     unreadLines: [...built.unread],
   };
 }

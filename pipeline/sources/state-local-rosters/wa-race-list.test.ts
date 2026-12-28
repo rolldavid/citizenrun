@@ -49,8 +49,20 @@ const SAMPLE_2031_CSV = [
 describe('wa-race-list', () => {
   it('loads data/wa-list-district-to-census.csv and keeps City of Port Townsend separate from Port of Port Townsend', async () => {
     const index = await loadWaDistrictJoinIndex();
-    expect(index.totalRows).toBe(1490);
-    expect(index.joinedRows).toBe(1284);
+    expect(index.totalRows).toBe(1489);
+    expect(index.joinedRows).toBe(1282);
+
+    // Landowner-voted diking district 136325 is excluded from the census join table, and Lincoln
+    // Metropolitan Park District No. 1 does not share census:159071 with Park & Recreation Dist 1.
+    expect(lookupWaDistrictCensus(index, 'Wahkiakum', 'DIKING DISTRICT 1', 'drain')).toBeNull();
+    expect(
+      lookupWaDistrictCensus(index, 'Lincoln', 'Metropolitian Park District No. 1', 'park')
+        ?.censusUnitKey,
+    ).toBeNull();
+    expect(
+      lookupWaDistrictCensus(index, 'Lincoln', 'Park & Recreation District No. 1', 'park')
+        ?.censusUnitKey,
+    ).toBe('census:159071');
 
     const cityKind = classifyWaDistrictKind(
       'City of Port Townsend',
@@ -314,6 +326,124 @@ describe('wa-race-list', () => {
       ],
     );
     expect(middleInitial[0]?.status).toBe('agreed');
+
+    // Nickname vs formal given name (e.g. Mike vs Michael, Bill vs William) agree on the same seat
+    // while conflicting middle initials or generational suffixes still hold for site check.
+    const nicknameOutcomes = reconcileWaBoardSeats(
+      [
+        {
+          seatKey: 'census:100001|mayor',
+          seatLabel: null,
+          holderName: 'Mike Holloway',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+        {
+          seatKey: 'census:100001|position 6',
+          seatLabel: 'Position 6',
+          holderName: 'Bill Carver',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+        {
+          seatKey: 'census:100001|position 7',
+          seatLabel: 'Position 7',
+          holderName: 'Mike A. Holloway',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+        {
+          seatKey: 'census:100001|position 8',
+          seatLabel: 'Position 8',
+          holderName: 'Mike Holloway Jr.',
+          firstDay: '2024-01-01',
+          source: 'race_list',
+        },
+      ],
+      [
+        {
+          seatKey: 'census:100001|mayor',
+          seatLabel: null,
+          holderName: 'Michael Holloway',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+        {
+          seatKey: 'census:100001|position 6',
+          seatLabel: 'Position 6',
+          holderName: 'William Carver',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+        {
+          seatKey: 'census:100001|position 7',
+          seatLabel: 'Position 7',
+          holderName: 'Michael B. Holloway',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+        {
+          seatKey: 'census:100001|position 8',
+          seatLabel: 'Position 8',
+          holderName: 'Michael Holloway Sr.',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+      ],
+    );
+    expect(nicknameOutcomes.map((o) => [o.seatKey, o.status])).toEqual([
+      ['census:100001|mayor', 'agreed'],
+      ['census:100001|position 6', 'agreed'],
+      ['census:100001|position 7', 'needs_site_check'],
+      ['census:100001|position 8', 'needs_site_check'],
+    ]);
+
+    // Short & Full / Unexpired races have no prior election first day because an appointee sits
+    // in the seat; let the race list win when disclosure began at or before the last seated vote,
+    // without overriding a later post-vote appointee.
+    const shortTermOutcomes = reconcileWaBoardSeats(
+      [
+        {
+          seatKey: 'census:100001|position 9',
+          seatLabel: 'Position 9',
+          holderName: 'Avery Appointee',
+          firstDay: null,
+          source: 'race_list',
+          shortOrUnexpired: true,
+        },
+        {
+          seatKey: 'census:100001|position 10',
+          seatLabel: 'Position 10',
+          holderName: 'Blair Appointee',
+          firstDay: null,
+          source: 'race_list',
+          shortOrUnexpired: true,
+        },
+      ],
+      [
+        {
+          seatKey: 'census:100001|position 9',
+          seatLabel: 'Position 9',
+          holderName: 'Departed Incumbent',
+          firstDay: '2024-01-01',
+          source: 'disclosure',
+        },
+        {
+          seatKey: 'census:100001|position 10',
+          seatLabel: 'Position 10',
+          holderName: 'Newer Appointee',
+          firstDay: '2026-07-15',
+          source: 'disclosure',
+        },
+      ],
+      { readOn: '2026-12-28' },
+    );
+    expect(
+      shortTermOutcomes.map((o) => [o.seatLabel, o.status, o.winner?.holderName ?? null]),
+    ).toEqual([
+      ['Position 10', 'needs_site_check', null],
+      ['Position 9', 'race_list_wins', 'Avery Appointee'],
+    ]);
   });
 
   it('keeps November 2027 sitting incumbents on New Year Day 2027 by comparing election day rather than year', () => {
@@ -347,8 +477,12 @@ describe('wa-race-list', () => {
     expect(extractWaSeatLabel('Council #4')).toBe('Position 4');
     expect(extractWaSeatLabel('Commissioner No. 3')).toBe('Position 3');
     expect(extractWaSeatLabel('Columbia County Commissioner No .2')).toBe('Position 2');
-    expect(extractWaSeatLabel('Council - District No. 1 Position No. 2')).toBe('Position 2');
-    expect(extractWaSeatLabel('COUNCIL - WARD 2, POSITION NO. 1')).toBe('Position 1');
+    expect(extractWaSeatLabel('Council - District No. 1 Position No. 2')).toBe(
+      'District 1 Position 2',
+    );
+    expect(extractWaSeatLabel('COUNCIL - WARD 2, POSITION NO. 1')).toBe('Ward 2 Position 1');
+    expect(extractWaSeatLabel('Council Ward 1 Position 1')).toBe('Ward 1 Position 1');
+    expect(extractWaSeatLabel('Council Ward 3 Position 1')).toBe('Ward 3 Position 1');
     expect(extractWaSeatLabel('Director At-Large No. 1')).toBe('At-Large 1');
     expect(extractWaSeatLabel('SCHOOL DIRECTOR #04 At Large')).toBe('At-Large 4');
     expect(extractWaSeatLabel('At Large- AL#2')).toBe('At-Large 2');
@@ -385,6 +519,23 @@ describe('wa-race-list', () => {
     });
     expect(built.seats).toHaveLength(16);
     expect(built.seats.filter((s) => s.holder !== null)).toHaveLength(16);
+    expect(
+      built.seats
+        .filter((s) => s.district === 'City of Camas')
+        .map((s) => [s.seat, s.holder?.full]),
+    ).toEqual([
+      ['Ward 1 Position 1', 'Frankie Brooks'],
+      ['Ward 2 Position 1', 'Gale Rivera'],
+      ['Ward 3 Position 1', 'Harper Vance'],
+    ]);
+    expect(
+      built.seats
+        .filter((s) => s.district === 'City of Mount Vernon')
+        .map((s) => [s.seat, s.holder?.full]),
+    ).toEqual([
+      ['Ward 1 Position 1', 'Indigo Cruz'],
+      ['Ward 2 Position 1', 'Jules Quinn'],
+    ]);
     expect(
       built.seats
         .filter((s) => s.district === 'Hospital District # 1')

@@ -288,30 +288,6 @@ function chooseRows(input: InventoryOfficesInput): {
       list.push(row);
       rowsByType.set(row.office_type_id, list);
     }
-    // In Kansas, statutory multi-seat board templates (USDs, community colleges, third-class
-    // cities, Water District No. 1) are modeled as one whole-unit at-large board because each
-    // jurisdiction chooses its own voting plan by ward, district, or numbered position. When
-    // ballot inventory rows prove labelled sub-seats on that unit, split the single whole-unit
-    // template office into those per-seat offices (inheriting its schedule, term, powers, and
-    // known board size) so each ward/position contest maps cleanly to its own seat without
-    // colliding on a single office key.
-    if (input.state === 'KS') {
-      for (const [officeTypeId, typeRows] of rowsByType) {
-        if (entryByType.has(officeTypeId) || !WHOLE_BOARD_OFFICE_TYPES.has(officeTypeId)) continue;
-        if (!typeRows.some((row) => row.label !== null)) continue;
-        const sameType = existing.filter((o) => o.officeTypeId === officeTypeId);
-        const [only] = sameType;
-        if (
-          sameType.length === 1 &&
-          only !== undefined &&
-          !only.placeholder &&
-          (only.seats ?? 1) > 1 &&
-          only.districtKey === unit.ownDistrictKey
-        ) {
-          entryByType.set(officeTypeId, only);
-        }
-      }
-    }
     const replacedTypes = new Set<string>();
     for (const row of rows) {
       const entry = entryByType.get(row.office_type_id);
@@ -330,9 +306,7 @@ function chooseRows(input: InventoryOfficesInput): {
       ...existing
         .filter(
           (o) =>
-            (o.fromPlaceholderEntry ||
-              o.seatCountKnown === false ||
-              entryByType.get(o.officeTypeId)?.slug === o.slug) &&
+            (o.fromPlaceholderEntry || o.seatCountKnown === false) &&
             replacedTypes.has(o.officeTypeId),
         )
         .map((o) => o.slug),
@@ -478,25 +452,6 @@ export function inventoryOffices(input: InventoryOfficesInput): InventoryOfficeP
           confidence: 'low',
           checked_at: input.checkedAt,
         };
-      } else if (
-        replacedEntry !== null &&
-        !replacedEntry.placeholder &&
-        replacedEntry.seatCountKnown !== false
-      ) {
-        const templateSize = replacedEntry.bodySize ?? replacedEntry.seats ?? null;
-        if (templateSize !== null && templateSize > 1) {
-          targetSize = templateSize;
-          const templateSizeMeta =
-            replacedEntry.fieldMeta?.['body_size'] ?? replacedEntry.fieldMeta?.['seats'];
-          if (templateSizeMeta?.source_url !== undefined && templateSizeMeta.source_url !== null) {
-            sizeProof = {
-              source_url: templateSizeMeta.source_url,
-              quote: templateSizeMeta.quote,
-              confidence: templateSizeMeta.confidence === 'low' ? 'low' : 'medium',
-              checked_at: templateSizeMeta.checked_at,
-            };
-          }
-        }
       }
       if (targetSize !== null) {
         resolvedBodySize = targetSize;
