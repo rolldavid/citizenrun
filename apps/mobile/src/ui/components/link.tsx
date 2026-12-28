@@ -1,17 +1,17 @@
 import { LINK_REL, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 import { Link as RouterLink } from 'expo-router';
-import { useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Text as NativeText, View } from 'react-native';
 import type { FocusEvent, TextStyle, ViewStyle } from 'react-native';
 
-import { hasFinePointer } from '@/lib/pointer';
 import { assertRouterPath } from '@/lib/router-path';
 import { focusRingStyle, isKeyboardFocus } from '@/ui/focus';
 import { useTheme } from '@/ui/theme';
 import { radius, rule } from '@/ui/tokens';
 
+import { isElement } from './focus-rest';
 import { Pressable, useInteractionPreview, useOnGradientSurface } from './pressable';
 import type { PressableProps } from './pressable';
 import { Text, useInTextRun } from './text';
@@ -153,6 +153,23 @@ function RunLink({
   const [isHovered, setHovered] = useState(false);
   const [isFocused, setFocused] = useState(false);
   const [byKeyboard, setByKeyboard] = useState(false);
+  // Heard on the element: the web's text hands on the events of a mouse alone, and a touch is told
+  // as a mouse that enters and never leaves. A phone's text is no element and hears no pointer.
+  const pointed = useCallback((text: unknown): (() => void) => {
+    if (!isElement(text)) return () => undefined;
+    const enter = (event: PointerEvent): void => {
+      setHovered(event.pointerType !== 'touch');
+    };
+    const leave = (): void => {
+      setHovered(false);
+    };
+    text.addEventListener('pointerenter', enter);
+    text.addEventListener('pointerleave', leave);
+    return () => {
+      text.removeEventListener('pointerenter', enter);
+      text.removeEventListener('pointerleave', leave);
+    };
+  }, []);
   const focused = isFocused || preview.focused === true;
   const thick =
     isHovered || preview.hovered === true || (isFocused && byKeyboard) || preview.focused === true;
@@ -161,15 +178,8 @@ function RunLink({
     ...(focused ? focusRingStyle(theme, radius.small) : {}),
     ...(focused && onGradient ? { outlineColor: theme.color.focusRingOnHero } : {}),
   };
-  // The web's text reports a pointer and its focus; a phone's text has neither and reads none of these.
-  const pointerAndFocus = {
-    onMouseEnter: (): void => {
-      // A touch is told as a mouse as well, and nothing says when it has left.
-      setHovered(hasFinePointer());
-    },
-    onMouseLeave: (): void => {
-      setHovered(false);
-    },
+  // The web's text reports its focus; a phone's text has none and reads neither of these.
+  const focusHandlers = {
     onFocus: (event: FocusEvent): void => {
       setFocused(true);
       setByKeyboard(isKeyboardFocus(event.target));
@@ -199,7 +209,8 @@ function RunLink({
         aria-label={name === '' ? undefined : name}
         testID={testID}
         style={style}
-        {...pointerAndFocus}
+        ref={pointed}
+        {...focusHandlers}
       >
         {children}
       </NativeText>

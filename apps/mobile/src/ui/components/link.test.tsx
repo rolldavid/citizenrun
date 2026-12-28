@@ -3,7 +3,6 @@ import { act, cleanup, fireEvent, screen } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { linksFake } from '@/test/platform/links';
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { color, radius, size } from '@/ui/tokens';
@@ -141,6 +140,16 @@ function expectRefused(element: HTMLElement, what: string): void {
   expect(screen.queryByRole('link'), what).toBeNull();
   expect(document.querySelectorAll('[tabindex]'), what).toHaveLength(0);
   expect(element.textContent, what).toBe('Filing rules');
+}
+
+function movePointer(
+  element: HTMLElement,
+  type: 'pointerenter' | 'pointerleave',
+  pointerType: 'mouse' | 'touch',
+): void {
+  act(() => {
+    element.dispatchEvent(new window.PointerEvent(type, { pointerType }));
+  });
 }
 
 describe('Link', () => {
@@ -464,17 +473,20 @@ describe('Link', () => {
     );
 
     const hovered = drawInSentence().link;
-    fireEvent.mouseEnter(hovered);
+    movePointer(hovered, 'pointerenter', 'mouse');
     expect(hovered.style.textDecorationThickness).toBe('2px');
-    fireEvent.mouseLeave(hovered);
+    movePointer(hovered, 'pointerleave', 'mouse');
     expect(hovered.style.textDecorationThickness).toBe('1px');
 
-    // A touch is told as a mouse that enters and never leaves: it marks nothing.
-    linksFake.setFinePointer(false);
+    // A touch is told as a mouse that enters and never leaves: it marks nothing. A trackpad on the
+    // same tablet does.
     const touched = drawInSentence().link;
+    movePointer(touched, 'pointerenter', 'touch');
     fireEvent.mouseEnter(touched);
     expect(touched.style.textDecorationThickness).toBe('1px');
-    linksFake.setFinePointer(true);
+    movePointer(touched, 'pointerleave', 'touch');
+    movePointer(touched, 'pointerenter', 'mouse');
+    expect(touched.style.textDecorationThickness).toBe('2px');
 
     // Focus thickens it and draws the ring; both go when focus leaves.
     const focused = drawInSentence().link;
