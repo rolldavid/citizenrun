@@ -120,6 +120,7 @@ import { OwnWords } from '@/ui/components/own-words';
 import { PartyTallies } from '@/ui/components/party-tallies';
 import { PendingActionRow } from '@/ui/components/pending-action-row';
 import { PersonRow } from '@/ui/components/person-row';
+import { QuietRow } from '@/ui/components/quiet-row';
 import { PetitionTracker } from '@/ui/components/petition-tracker';
 import { PhotoCredit } from '@/ui/components/photo-credit';
 import { Pill } from '@/ui/components/pill';
@@ -379,6 +380,7 @@ import * as ownWordsFixtures from '@/ui/components/own-words.fixtures';
 import * as partyTalliesFixtures from '@/ui/components/party-tallies.fixtures';
 import * as pendingActionRowFixtures from '@/ui/components/pending-action-row.fixtures';
 import * as personRowFixtures from '@/ui/components/person-row.fixtures';
+import * as quietRowFixtures from '@/ui/components/quiet-row.fixtures';
 import * as petitionTrackerFixtures from '@/ui/components/petition-tracker.fixtures';
 import * as photoCreditFixtures from '@/ui/components/photo-credit.fixtures';
 import * as pillFixtures from '@/ui/components/pill.fixtures';
@@ -2772,6 +2774,7 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   section('C-SectionHeader', 'section-header', 'wide', SectionHeader, sectionHeaderFixtures),
   section('C-ListRow', 'list-row', 'wide', ListRow, listRowFixtures),
   section('C-PersonRow', 'person-row', 'wide', PersonRow, personRowFixtures),
+  section('C-QuietRow', 'quiet-row', 'wide', QuietRow, quietRowFixtures),
   section('C-OfficeRow', 'office-row', 'wide', OfficeRow, officeRowFixtures),
   section('C-FactRow', 'fact-row', 'wide', FactRow, factRowFixtures),
   // In the column a screen gives it, so a wide window shows every column and a phone scrolls.

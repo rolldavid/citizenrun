@@ -60,17 +60,29 @@ function levelLabelOf(level: DistrictRef['level'], t: TFunction): string {
   }
 }
 
+/** A numbered body's own numbered district: "Public Utility District 1, District 2". */
+const NUMBER_THEN_DISTRICT = /(\d) (?=District \d+$)/u;
+
+/** A district's name as its card draws it: the body's number and the district's are told apart. */
+export function districtTitle(name: string): string {
+  return name.replace(NUMBER_THEN_DISTRICT, '$1, ');
+}
+
 /** The words of a district's card, and what a screen reader says of its map (MAP-strings). */
 export function mapCardText(
   district: Pick<DistrictRef, 'name' | 'level' | 'geometryQuality'>,
   t: TFunction,
-): Pick<MapCardProps, 'levelLabel' | 'approximateText' | 'openLabel'> & { mapAlt: string } {
+): Pick<MapCardProps, 'placeName' | 'levelLabel' | 'approximateText' | 'openLabel'> & {
+  mapAlt: string;
+} {
+  const placeName = districtTitle(district.name);
   return {
-    mapAlt: t('explore:map.districtMapAlt', { place: district.name }),
+    placeName,
+    mapAlt: t('explore:map.districtMapAlt', { place: placeName }),
     levelLabel: levelLabelOf(district.level, t),
     // A shape that is not the district's own says so (D-210).
     approximateText: district.geometryQuality === 'exact' ? null : t('explore:map.miniApproximate'),
-    openLabel: t('explore:map.miniOpen', { place: district.name }),
+    openLabel: t('explore:map.miniOpen', { place: placeName }),
   };
 }
 

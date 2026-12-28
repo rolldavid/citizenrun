@@ -44,7 +44,13 @@ export {
 export { entrenched } from './entrenched.ts';
 export { ENGAGEMENT_LOG_DIVISOR, ENGAGEMENT_WEIGHTS, engagementTerm } from './engagement.ts';
 export type { RankedCounts } from './engagement.ts';
-export { pivot, scale, SINGLE_PERSON_OFFICE_TYPES, termFactor } from './factors.ts';
+export {
+  ONE_SEAT_OFFICE_TYPES,
+  pivot,
+  scale,
+  SINGLE_PERSON_OFFICE_TYPES,
+  termFactor,
+} from './factors.ts';
 export { headlineIssue, headlinePower } from './headline-issue.ts';
 export type { IssueRef } from './headline-issue.ts';
 export { holdersUpNext } from './holders.ts';

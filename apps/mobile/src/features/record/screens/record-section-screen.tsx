@@ -149,6 +149,7 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
             <DocumentsBlock {...documents.props} />
           )
         }
+        votesOnTheWay={data.votes?.status === 'loading'}
         votes={
           data.votes === null ? null : (
             <AllVotesBlock
@@ -222,12 +223,15 @@ export function RecordSectionForPerson({
   onAnswered,
 }: {
   person: RecordSectionPerson;
-  /** Called before the answer is seen: whether the section has come, or failed or is not sent. */
+  /**
+   * Called before the answer is seen: whether the section has come, or failed or is not sent. A
+   * section has come with its newest votes, so what stands under it is not pushed down by them.
+   */
   onAnswered?: (came: boolean) => void;
 }): JSX.Element | null {
   const model = useRecordSection({ ...person, shown: true, focus: null });
-  const answered = model?.status !== 'loading';
   const came = model?.status === 'ready';
+  const answered = came ? model.data.votes?.status !== 'loading' : model?.status !== 'loading';
   useLayoutEffect(() => {
     if (answered) onAnswered?.(came);
   }, [answered, came, onAnswered]);

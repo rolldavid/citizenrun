@@ -17,6 +17,7 @@ import { afterAll } from 'vitest';
 import { createApp } from '../app.ts';
 import { countedMailer } from '../deps.ts';
 import type { Deps } from '../deps.ts';
+import { API_LOCK_TIMEOUT_MS } from '../lib/db.ts';
 import { createLifecycle } from '../lib/lifecycle.ts';
 import type { Hub } from '../realtime/hub.ts';
 import type { Lifecycle } from '../lib/lifecycle.ts';
@@ -91,6 +92,7 @@ function testDb(): Db {
     const pool = createPool(getTestDatabaseUrl(), {
       max: COUNTING_POOL_MAX,
       applicationName: 'os-test-api',
+      lockTimeoutMs: API_LOCK_TIMEOUT_MS,
     });
     // Every query a client of the pool runs is counted (TEST-harness-app).
     pool.on('connect', (client) => {

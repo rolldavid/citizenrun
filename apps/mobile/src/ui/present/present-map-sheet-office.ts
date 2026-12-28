@@ -15,7 +15,7 @@ export type MapSheetOffice = MapSheetProps['offices'][number];
  * An office as a row of the map's sheet: its tile, its lead issue with that issue's short name, the
  * row line every office row shares, the win line (what winning took and takes, or how the last
  * general election went until that is known), and the closing text with its flag. An office with
- * no election scheduled has no closing line. The lead issue is always filled; the screen drops it
+ * no next election known has no closing line. The lead issue is always filled; the screen drops it
  * outside the mode that shows it.
  */
 export function presentMapSheetOffice(

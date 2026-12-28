@@ -20,7 +20,7 @@ function officeRow(overrides: Record<string, unknown> = {}): Record<string, unkn
     partisan: false,
     placeholder: false,
     seats: 1,
-    seats_known: true,
+    has_known_seats: true,
     body_size: 5,
     seats_up_next: 3,
     vacant_seats_up_next: null,

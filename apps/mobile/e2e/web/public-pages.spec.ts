@@ -20,7 +20,7 @@ import { seedUser, signedInState } from './helpers/session.ts';
 // as the live pages (ENABLE_DEV_ROUTES on the end-to-end stack). Only the web build writes the
 // attribute, so the case runs here, in all four projects. It takes no screenshot.
 
-const { explore, funding, person, office, record } = SELECTORS;
+const { explore, feed, funding, person, office, record } = SELECTORS;
 
 /** The fixture routes of the person's page and the office's page. */
 const ROUTES = {
@@ -166,6 +166,8 @@ const DECLARER = 'seed_user_04';
 const SIGNED_IN = seedUser('seed_user_01');
 /** BUD-public-cls: under 0.1. */
 const LAYOUT_SHIFT_MAX = 0.1;
+/** Long enough for a page to paint before an answer of the API. */
+const LATE_ANSWER_MS = 400;
 /** BUD-public-lcp: under 2.5 seconds. */
 const LCP_MAX_MS = 2500;
 /** D-165's simulated throttling, as the record must show it ran. */
@@ -545,7 +547,13 @@ test.describe('the public pages are taken over from the server', () => {
     const page = await context.newPage();
     try {
       await observeLayoutShift(page);
+      // Late answers: the frame is painted before anybody has said who is here.
+      await page.route('**/v1/**', async (route) => {
+        await new Promise((done) => setTimeout(done, LATE_ANSWER_MS));
+        await route.continue();
+      });
       const targets = [
+        { path: '/', ready: feed.home },
         { path: `/office/${seedFacts().officeWithDeadline}`, ready: office.dealLine },
         { path: `/u/${POSTER}`, ready: profile.content },
       ];

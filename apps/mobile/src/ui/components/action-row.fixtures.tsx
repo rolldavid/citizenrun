@@ -38,7 +38,7 @@ const POST = {
 const CLOSED = { state: 'unavailable', label: 'Filing closed' } as const satisfies RunSlot;
 const NO_ELECTION = {
   state: 'unavailable',
-  label: 'No election scheduled',
+  label: 'No date yet',
 } as const satisfies RunSlot;
 const PLACEHOLDER = {
   state: 'unavailable',

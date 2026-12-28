@@ -10435,7 +10435,6 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       }));
 
     const five = placeDirectoryRows({
-      state: 'MA',
       rows: makeRows(5),
       outcomes: { 'ma-town-boards': 'ok' },
       units: [unit],
@@ -10447,7 +10446,6 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
     expect(five.candidates['census:250001']?.[0]?.pages).toHaveLength(5);
 
     const thirteen = placeDirectoryRows({
-      state: 'MA',
       rows: makeRows(13),
       outcomes: { 'ma-town-boards': 'ok' },
       units: [unit],

@@ -42,6 +42,9 @@ const FILE_LANES: Readonly<Record<BundleFileName, EditionLane>> = {
   legislative_committees: 'people',
   committee_memberships: 'people',
   campaign_links: 'people',
+  person_facts: 'people',
+  office_past_terms: 'people',
+  person_merges: 'people',
   results: 'results',
   filings: 'filings',
 };
