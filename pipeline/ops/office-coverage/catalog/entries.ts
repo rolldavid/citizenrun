@@ -796,6 +796,13 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
       note: 'A cycle inference stays a lead until a source states the election.',
     },
   ),
+  entry('election.no-date', 'collected', ['OfficeDetail#noDate.**'], {
+    owner: 'api/offices',
+    grain: 'office',
+    upstream: ['offices.no_date'],
+    dimensions: ['run'],
+    note: 'Why the next election has no date, where a law or a result proves it. Null where nothing is proved, and beside a date.',
+  }),
   proof('election.date-proof', ['ElectionView#electionDateMeta'], {
     ...ELECTION,
     upstream: ['elections.field_meta'],

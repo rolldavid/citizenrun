@@ -79,6 +79,8 @@ import {
   applyCharterOffices,
 } from './expand/charter-offices.ts';
 import { derivedCycles } from './expand/derived-cycle.ts';
+import type { HeldCycle } from './expand/derived-cycle.ts';
+import { withNoDateReasons } from './expand/no-date.ts';
 import { coDolaUnitStatus } from './expand/co-dola-inactive.ts';
 import { waSaoEndedUnits } from './expand/wa-sao-inactive.ts';
 import { texasWaterAssignments, txWaterReactivatedUnits } from './expand/tx-water.ts';
@@ -712,6 +714,7 @@ async function applyDerivedCycles(
   readonly counts: Readonly<Record<(typeof DERIVED_CYCLE_COUNTS)[number], number>>;
   readonly sourceCounts: Readonly<Record<string, number>>;
   readonly yearsUnknown: number | null;
+  readonly heldCycles: ReadonlyMap<string, readonly HeldCycle[]>;
 }> {
   const counts = {
     derived_cycle_offices: 0,
@@ -808,6 +811,7 @@ async function applyDerivedCycles(
       counts,
       sourceCounts,
       yearsUnknown: null,
+      heldCycles,
     };
   }
   const built = buildElections({
@@ -835,6 +839,7 @@ async function applyDerivedCycles(
     counts,
     sourceCounts,
     yearsUnknown: built.yearsUnknown,
+    heldCycles,
   };
 }
 
@@ -1273,6 +1278,16 @@ export function makeS04Expand(deps: S04Deps): StageModule {
       });
       const final = {
         ...derived.output,
+        offices: withNoDateReasons(derived.output.offices, {
+          state,
+          rules,
+          refs: derived.output.officeRefs,
+          elections: mergedElections,
+          heldCycles: derived.heldCycles,
+          today: ctx.today,
+          now: ctx.now,
+          newestRetrievedOn: fixtures.newestRetrievedOn,
+        }),
         officeRefs: withSlugTransfers(derived.output.officeRefs, slugTransfers),
         elections: mergedElections.map((e) => electionCheck(state, e, checks)),
       };
