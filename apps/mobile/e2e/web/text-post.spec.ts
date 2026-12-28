@@ -114,12 +114,19 @@ test('words on a color go live and are heard', async ({ page }, testInfo) => {
   // Turned on its side a phone goes on at the end of the words.
   const size = page.viewportSize();
   if (!desktop && size !== null) {
-    await page.setViewportSize({ width: size.height, height: size.width });
-    await expect(field).toBeFocused();
+    // The page is drawn anew for the other side, and the field with it: keys wait for that one.
+    const turn = async (to: { width: number; height: number }): Promise<void> => {
+      await field.evaluate((element) => {
+        element.setAttribute('data-before-turn', '');
+      });
+      await page.setViewportSize(to);
+      await expect(field).not.toHaveAttribute('data-before-turn');
+      await expect(field).toBeFocused();
+    };
+    await turn({ width: size.height, height: size.width });
     await page.keyboard.type('!');
     await expect(field).toHaveValue(`${WORDS}!!`);
-    await page.setViewportSize(size);
-    await expect(field).toBeFocused();
+    await turn(size);
     await page.keyboard.press('Backspace');
     await expect(field).toHaveValue(`${WORDS}!`);
   }
