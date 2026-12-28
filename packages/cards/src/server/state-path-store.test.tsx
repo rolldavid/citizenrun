@@ -47,3 +47,23 @@ it('loads the shapes with the first picture that needs one, and asks again after
     first.unmount();
   });
 });
+
+it('gives a map the shapes of all the states once it wants them', async () => {
+  const { useStatePaths } = await import('../art/state-path-store.ts');
+  function Shapes({ wanted }: { wanted: boolean }) {
+    return Object.keys(useStatePaths(wanted) ?? {}).join() || 'none';
+  }
+  const root = createRoot(host);
+  const show = (wanted: boolean) =>
+    act(async () => {
+      root.render(<Shapes wanted={wanted} />);
+      await vi.dynamicImportSettled();
+    });
+  await show(false);
+  expect(host.textContent).toBe('none');
+  await show(true);
+  expect(host.textContent).toBe('CO');
+  act(() => {
+    root.unmount();
+  });
+});
