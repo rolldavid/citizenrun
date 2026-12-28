@@ -35,12 +35,21 @@ describe('data/owner-saves.yaml', () => {
 
   it('matches hand-saved results only for private staging in the correct state', async () => {
     const items = await loadOwnerSaves(dataDir());
+    for (const name of [
+      'Election Results (11-06-2018).xlsx',
+      'Election Results (06-27-2026).xlsx',
+      'Election Results (12-12-2026).xlsx',
+    ]) {
+      expect(matchSave('la', name, items), name).toMatchObject({
+        id: 'la-sos-results-workbooks',
+        folder: 'la',
+        seed: { kind: 'none' },
+        consumer: { workflow: 'pipeline-results.yml', job: 'results' },
+        closed: false,
+      });
+      expect(matchSave('md', name, items), name).toBeNull();
+    }
     for (const [folder, id, names] of [
-      [
-        'la',
-        'la-sos-results-workbooks',
-        ['Election Results (11-06-2018).xlsx', 'Election Results (06-27-2026).xlsx'],
-      ],
       [
         'hi',
         'hi-election-results-media',

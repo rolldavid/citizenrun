@@ -3073,4 +3073,163 @@ describe('derived holders', () => {
     ]);
     expect(seated.elects).toEqual([]);
   });
+
+  it('seats Georgia June nonpartisan primary_runoff winners on Jan 1 and Jan 4 while refusing May plurality leaders', () => {
+    const AUGUSTA = 'ga-augusta-mayor';
+    const COLUMBUS = 'ga-columbus-mayor';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+
+    const gaOffices = [
+      office(AUGUSTA, {
+        title: 'Augusta Mayor',
+        office_type_id: 'mayor',
+        term_years: 4,
+        partisan: false,
+      }),
+      office(COLUMBUS, {
+        title: 'Columbus city Mayor',
+        office_type_id: 'mayor',
+        term_years: 4,
+        partisan: false,
+      }),
+    ];
+    const termStarts = new Map<string, TermStartRule>([
+      [AUGUSTA, jan1],
+      [COLUMBUS, FIRST_MONDAY_OF_JANUARY],
+    ]);
+
+    // May 19 leader won only 44% (plurality) and lost the June 16 runoff.
+    const augustaMay = result(AUGUSTA, '2026-05-19', {
+      source_key: `${AUGUSTA}|2026-05-19|general|`,
+      kind: 'general',
+      party: null,
+      total_votes: 10000,
+      winner_votes: 4400,
+      candidates: [
+        { name: 'Morgan Plurality', party: null, votes: 4400, winner: true },
+        { name: 'Taylor Runoff', party: null, votes: 3600, winner: false },
+        { name: 'Casey Third', party: null, votes: 2000, winner: false },
+      ],
+      certified: true,
+      checked_at: '2026-06-05T00:00:00.000Z',
+    });
+    const augustaJune = result(AUGUSTA, '2026-06-16', {
+      source_key: `${AUGUSTA}|2026-06-16|primary_runoff|`,
+      kind: 'primary_runoff',
+      party: null,
+      total_votes: 10000,
+      winner_votes: 5400,
+      candidates: [
+        { name: 'Taylor Runoff', party: null, votes: 5400, winner: true },
+        { name: 'Morgan Plurality', party: null, votes: 4600, winner: false },
+      ],
+      certified: true,
+      checked_at: '2026-07-02T00:00:00.000Z',
+    });
+    const columbusJune = result(COLUMBUS, '2026-06-16', {
+      source_key: `${COLUMBUS}|2026-06-16|primary_runoff|`,
+      kind: 'primary_runoff',
+      party: null,
+      total_votes: 10000,
+      winner_votes: 5200,
+      candidates: [
+        { name: 'Jordan Winner', party: null, votes: 5200, winner: true },
+        { name: 'Alex Runner', party: null, votes: 4800, winner: false },
+      ],
+      certified: true,
+      checked_at: '2026-07-02T00:00:00.000Z',
+    });
+
+    // Without June runoff, May plurality leader is never seated.
+    const mayOnly = deriveHolders(
+      input({
+        today: '2027-01-05',
+        state: 'GA',
+        offices: gaOffices.slice(0, 1),
+        results: [augustaMay],
+        termStarts,
+      }),
+    );
+    expect(mayOnly.officeholders).toEqual([]);
+    expect(mayOnly.elects).toEqual([]);
+
+    // On Jan 1, 2027: Augusta runoff winner sits; Columbus winner is elect until Jan 4.
+    const jan1Out = deriveHolders(
+      input({
+        today: '2027-01-01',
+        state: 'GA',
+        offices: gaOffices,
+        results: [augustaMay, augustaJune, columbusJune],
+        termStarts,
+      }),
+    );
+    expect(jan1Out.officeholders).toEqual([
+      expect.objectContaining({
+        office_key: AUGUSTA,
+        person_key: `result:${AUGUSTA}:taylor runoff`,
+        since: '2027-01-01',
+      }),
+    ]);
+    expect(jan1Out.elects).toEqual([
+      expect.objectContaining({
+        office_key: COLUMBUS,
+        person_key: `result:${COLUMBUS}:jordan winner`,
+        takes_office_on: '2027-01-04',
+      }),
+    ]);
+
+    // On Jan 4, 2027: both mayors sit.
+    const jan4Out = deriveHolders(
+      input({
+        today: '2027-01-04',
+        state: 'GA',
+        offices: gaOffices,
+        results: [augustaMay, augustaJune, columbusJune],
+        termStarts,
+      }),
+    );
+    expect(jan4Out.officeholders.map((h) => [h.office_key, h.person_key, h.since])).toEqual([
+      [AUGUSTA, `result:${AUGUSTA}:taylor runoff`, '2027-01-01'],
+      [COLUMBUS, `result:${COLUMBUS}:jordan winner`, '2027-01-04'],
+    ]);
+    expect(jan4Out.elects).toEqual([]);
+  });
+
+  it('never seats a Louisiana November open-primary mayor leader without a strict majority', () => {
+    const SHREVEPORT = 'la-shreveport-mayor';
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const novPlurality = result(SHREVEPORT, '2026-11-03', {
+      source_key: `${SHREVEPORT}|2026-11-03|primary|`,
+      kind: 'primary',
+      party: null,
+      total_votes: 10000,
+      winner_votes: 4200,
+      candidates: [
+        { name: 'Robin Plurality', party: null, votes: 4200, winner: true },
+        { name: 'Pat Second', party: null, votes: 3400, winner: false },
+        { name: 'Lee Third', party: null, votes: 2400, winner: false },
+      ],
+      certified: true,
+      checked_at: '2026-11-20T00:00:00.000Z',
+    });
+
+    const out = deriveHolders(
+      input({
+        today: '2027-01-05',
+        state: 'LA',
+        offices: [
+          office(SHREVEPORT, {
+            title: 'Shreveport Mayor',
+            office_type_id: 'mayor',
+            term_years: 4,
+            partisan: false,
+          }),
+        ],
+        results: [novPlurality],
+        termStarts: new Map([[SHREVEPORT, jan1]]),
+      }),
+    );
+    expect(out.officeholders).toEqual([]);
+    expect(out.elects).toEqual([]);
+  });
 });

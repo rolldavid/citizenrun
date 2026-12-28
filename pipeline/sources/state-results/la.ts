@@ -3,11 +3,14 @@
 // results page links for each election date, stored on S3 (PIPE-results-state, LA row). The
 // workbook's parts carry namespace prefixes and inline strings, which the shared streaming reader
 // cannot read, so its sheets are read here from the archive's XML.
+import { toDayNumber } from '@citizenrun/rules';
+import { IsoDateSchema, IsoInstantSchema } from '@citizenrun/shared';
+import { z } from 'zod';
 import { stripLaSeatCountNote } from '../../lib/la-seat-label.ts';
 import { parseXml } from '../../lib/xml.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { canonicalLaParish } from '../state-local-rosters/la-officials.ts';
-import { downloadExport } from './store.ts';
+import { EXPORT_MAX_BYTES, ExportSidecarSchema, exportKey, storedFileName } from './store.ts';
 import {
   ContestAccumulator,
   countCell,
@@ -15,8 +18,23 @@ import {
   sortTallies,
   withZip,
 } from './read.ts';
-import { ResultsFormatError } from './types.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
+
+/** Age in days after which a refused Louisiana runoff workbook raises an alarm. */
+export const LA_RUNOFF_OVERDUE_ALARM_DAYS = 14;
+
+const LaRefusalStateSchema = z.strictObject({
+  date: IsoDateSchema,
+  url: z.string().min(1).max(2048),
+  last_attempt_date: IsoDateSchema,
+  status: z.int().min(100).max(599),
+  checked_at: IsoInstantSchema,
+});
+
+function laRefusalStateKey(date: string): string {
+  return `pipeline-state/results/LA/refused-${date}.json`;
+}
 
 export const SOURCE_IDS = ['la-results'] as const;
 
@@ -327,20 +345,135 @@ export const laResults: StateResultsSource = {
     return Promise.resolve(null);
   },
 
-  fetchDate(
+  async fetchDate(
     ctx: RunContext,
     date: string,
     previous: StoredExport | null,
   ): Promise<StoredExport | null> {
     const url = laWorkbookUrl(date);
-    return downloadExport(ctx, laResults, {
-      date,
-      url,
-      fileName: decodeURIComponent(new URL(url).pathname.split('/').at(-1) ?? 'results.xlsx'),
-      previous,
-      // The bucket answers 403 for a key it does not hold.
-      notPublished: [403, 404],
-    });
+    const daysOld = toDayNumber(ctx.today) - toDayNumber(date);
+    const refusalKey = laRefusalStateKey(date);
+    const priorRefusal = await ctx.bucket.getJson(refusalKey, LaRefusalStateSchema);
+    if (priorRefusal !== null && priorRefusal.last_attempt_date === ctx.today) {
+      ctx.log.warn('la_results.workbook_refused_cooldown', {
+        state: 'LA',
+        source: SOURCE_ID,
+        date,
+        status: priorRefusal.status,
+        daysOld,
+      });
+      if (daysOld >= LA_RUNOFF_OVERDUE_ALARM_DAYS) {
+        ctx.log.error('la_results.runoff_overdue_alarm', {
+          state: 'LA',
+          source: SOURCE_ID,
+          date,
+          status: priorRefusal.status,
+          daysOld,
+          reason: 'second_vote_not_read',
+        });
+      }
+      return null;
+    }
+
+    const fileName = decodeURIComponent(new URL(url).pathname.split('/').at(-1) ?? 'results.xlsx');
+    const key = exportKey(laResults, date, ctx.today, storedFileName(fileName));
+    const prevSame = previous !== null && previous.url === url ? previous : null;
+    const result = await ctx.fetcher.download(
+      {
+        url,
+        class: 'adapter',
+        state: 'LA',
+        maxBytes: EXPORT_MAX_BYTES,
+        ...(prevSame === null
+          ? {}
+          : { conditional: { etag: prevSame.etag, lastModified: prevSame.lastModified } }),
+      },
+      key,
+    );
+
+    switch (result.kind) {
+      case 'ok': {
+        const fetchedAt = ctx.now.toISOString();
+        await ctx.bucket.putJson(
+          `${key}.json`,
+          {
+            url,
+            fetched_at: fetchedAt,
+            sha256: result.sha256,
+            etag: result.etag,
+            last_modified: result.lastModified,
+            bytes: result.bytes,
+          },
+          ExportSidecarSchema,
+        );
+        return {
+          date,
+          objectKey: key,
+          url,
+          sha256: result.sha256,
+          etag: result.etag,
+          lastModified: result.lastModified,
+          fetchedAt,
+        };
+      }
+      case 'not_modified': {
+        if (prevSame !== null) {
+          const verifiedAt = ctx.now.toISOString();
+          const sidecarKey = `${prevSame.objectKey}.json`;
+          const existingSidecar = await ctx.bucket.getJson(sidecarKey, ExportSidecarSchema);
+          if (existingSidecar !== null) {
+            await ctx.bucket.putJson(
+              sidecarKey,
+              { ...existingSidecar, verified_at: verifiedAt },
+              ExportSidecarSchema,
+            );
+          }
+        }
+        return null;
+      }
+      case 'error': {
+        if (result.status === 404) {
+          return null;
+        }
+        if (result.status === 403) {
+          await ctx.bucket.putJson(
+            refusalKey,
+            {
+              date,
+              url,
+              last_attempt_date: ctx.today,
+              status: 403,
+              checked_at: ctx.now.toISOString(),
+            },
+            LaRefusalStateSchema,
+          );
+          ctx.log.warn('la_results.workbook_refused', {
+            state: 'LA',
+            source: SOURCE_ID,
+            date,
+            status: 403,
+            daysOld,
+            reason: 'refused',
+          });
+          if (daysOld >= LA_RUNOFF_OVERDUE_ALARM_DAYS) {
+            ctx.log.error('la_results.runoff_overdue_alarm', {
+              state: 'LA',
+              source: SOURCE_ID,
+              date,
+              status: 403,
+              daysOld,
+              reason: 'second_vote_not_read',
+            });
+          }
+          return null;
+        }
+        throw new ResultsFetchError(SOURCE_ID, result.reason);
+      }
+      case 'disallowed':
+        throw new ResultsFetchError(SOURCE_ID, result.reason);
+      case 'challenge':
+        throw new ResultsFetchError(SOURCE_ID, 'challenge');
+    }
   },
 
   parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {

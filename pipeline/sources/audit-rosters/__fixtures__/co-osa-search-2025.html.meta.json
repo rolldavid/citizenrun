@@ -1,0 +1,10 @@
+{
+  "url": "https://apps.leg.co.gov/osa/lg/submissions/search?q%5Bsub_type_eq%5D=0&q%5Byear_eq%5D=2025",
+  "fetchedAt": "2026-12-28T18:49:10.000Z",
+  "sha256": "3a5f8bf149cba42bf9f7338511f5cc45ba16c43217b12b32820591079fc79eb0",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "8834d42553ac541bf85d2cbbc23737ec96191d13cfe009f2165f96b3c23ef7e1",
+  "transformations": [
+    "Kept only the div.submission-item result cards and ul.pagination navigation from the live search response; removed site chrome and the 4,595-option entity select dropdown."
+  ]
+}
