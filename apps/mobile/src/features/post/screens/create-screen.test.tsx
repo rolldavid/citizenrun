@@ -21,7 +21,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock } from '@/test/router-mock';
 import { ToastHost } from '@/ui/components/toast';
-import { size, space } from '@/ui/tokens';
+import { rule, size, space } from '@/ui/tokens';
 
 import { CreateScreenView } from './create-screen';
 import { StudioFailed, StudioWaiting } from '../components/studio-arrival';
@@ -285,6 +285,23 @@ describe('CreateScreenView', () => {
     expect(Number.parseFloat(dots?.style.top ?? '')).toBe(
       Number.parseFloat((slide as HTMLElement).style.height) + space.x3,
     );
+  });
+
+  it('the slides of the details show the focus of the keyboard inside their edge', async () => {
+    await draw(fixture('createDialogDetails'), {}, EXPANDED);
+    const slides = screen.getByTestId('post.details-preview-slides');
+    const line = (): HTMLElement | null =>
+      screen.queryByTestId('post.details-preview-slides-focus-ring');
+    expect(line()).toBeNull();
+    act(() => {
+      slides.focus();
+    });
+    expect(line()?.style.borderTopWidth).toBe(`${String(rule.focus)}px`);
+    expect(line()?.style.marginTop).toBe(`${String(rule.focusGap)}px`);
+    act(() => {
+      slides.blur();
+    });
+    expect(line()).toBeNull();
   });
 
   it('in the pane beside a slide the way out of a failure goes under its sentence', async () => {

@@ -3,6 +3,8 @@ import type { Page } from '@playwright/test';
 
 import { drawnRingShows } from '../drawn-ring.ts';
 import { parseAriaLine } from './aria-line.ts';
+import { standsRound } from './frame-place.ts';
+import type { Box } from './frame-place.ts';
 
 export { parseAriaLine };
 
@@ -15,7 +17,7 @@ export type FocusStop = {
   testId: string | null;
   role: string;
   name: string;
-  box: { x: number; y: number; width: number; height: number } | null;
+  box: Box | null;
   ringVisible: boolean;
   tabIndex: number;
 };
@@ -26,6 +28,33 @@ export type FocusStop = {
  * `-focus-ring` after it.
  */
 export const RING_DRAWN_INSIDE: readonly string[] = ['explore.map', 'onboarding.reveal-map'];
+
+/**
+ * Controls of the post studio that show the focus without a ring, and the view that shows it: the
+ * box that is chosen has a frame, and the slides of the post a line inside the picture's edge. The
+ * caption has no box by rule, and its caret says where typing goes: it has no view of its own.
+ */
+const SHOWN_BY: readonly (readonly [RegExp, string | null])[] = [
+  [/^post\.canvas-box-\d+$/, 'post.canvas-frame'],
+  [/^post\.details-preview-slides$/, 'post.details-preview-slides-focus-ring'],
+  [/^post\.caption-field$/, null],
+];
+
+/** Whether a control without a ring shows its focus as SHOWN_BY says, in the place it stands in. */
+async function isShownOtherwise(
+  page: Page,
+  testId: string | null,
+  box: Box | null,
+): Promise<boolean> {
+  const shown = SHOWN_BY.find(([control]) => control.test(testId ?? ''));
+  if (shown === undefined) return false;
+  if (shown[1] === null) return true;
+  const view = page.getByTestId(shown[1]);
+  return (
+    (await view.isVisible()) &&
+    standsRound(await view.boundingBox({ timeout: READ_TIMEOUT_MS }), box)
+  );
+}
 
 /** The attribute a visited stop carries, with its index. */
 const STOP_ATTRIBUTE = 'data-audit-stop';
@@ -103,6 +132,10 @@ export async function walkTabOrder(page: Page, maxStops: number): Promise<readon
         if (!ring && active.matches('input, textarea')) {
           ring = Array.from(active.parentElement?.querySelectorAll('*') ?? []).some(ringed);
         }
+        // A slider draws it round its thumb.
+        if (!ring && active.matches('[role="slider"]')) {
+          ring = Array.from(active.querySelectorAll('*')).some(ringed);
+        }
         const map = active.matches('canvas')
           ? active.closest('[data-testid]')?.getAttribute('data-testid')
           : null;
@@ -132,10 +165,11 @@ export async function walkTabOrder(page: Page, maxStops: number): Promise<readon
     if (read === 'body' || read === 'visited') {
       break;
     }
-    const ringVisible = read.ring || (await drawnRingShows(page));
     const element = page.locator(`[${STOP_ATTRIBUTE}="${String(index)}"]`);
     const { role, name } = parseAriaLine(await element.ariaSnapshot({ timeout: READ_TIMEOUT_MS }));
     const box = await element.boundingBox({ timeout: READ_TIMEOUT_MS });
+    const ringVisible =
+      read.ring || (await drawnRingShows(page)) || (await isShownOtherwise(page, read.testId, box));
     stops.push({
       index,
       testId: read.testId,

@@ -7,7 +7,7 @@ import { space } from '@/ui/tokens';
 
 import { Avatar } from './avatar';
 import { WordSpace } from './fact-row';
-import { useCrowdedBeside, useLargerText } from './crowded-beside';
+import { useLargerText } from './crowded-beside';
 import { ListRow, RowNameContext } from './list-row';
 import type { ListRowProps } from './list-row';
 import { Tag } from './tag';
@@ -26,7 +26,10 @@ export type PersonRowProps = {
   name: string | null;
   /** In meta after the name; null for a person from public records. */
   handle: string | null;
-  /** Give a named account's full handle a separate line when comparing search matches. */
+  /**
+   * The handle is drawn whole on a line of its own, with an action or without one: where the handle
+   * is what tells one account from another.
+   */
   stackHandle?: boolean;
   /** A caption line: an office and place, a filing, a reason. It wraps where it is long. */
   line: string | null;
@@ -82,8 +85,8 @@ const LONG_TAG = 18;
 const TAG_MEASURE = 28;
 // The handle takes the room the name leaves, and is cut short before the name is.
 const HANDLE: ViewStyle = { flex: 1, minWidth: 0 };
-// Where an action crowds the words, and with larger text, the handle keeps its own width: it stays
-// beside the name when the line holds it whole and goes under the name when it does not.
+// With larger text the handle keeps its own width: it stays beside the name when the line holds it
+// whole and goes under the name when it does not.
 const HANDLE_WHOLE: ViewStyle = { flexShrink: 1, minWidth: 0 };
 
 /** A handle as it is written. */
@@ -91,8 +94,10 @@ const AT = '@';
 
 /**
  * C-PersonRow: a person or an account as one row of C-ListRow. A round avatar, the name with the
- * handle after it as it is written, or the handle alone for an account with no name, a caption line, and at the right the action, else the tags, else a chevron on a
- * link. With both a tag and an action the tags move in front of the line. The line is not cut unless
+ * handle after it as it is written, or the handle alone for an account with no name, a caption line,
+ * and at the right the action, else the tags, else a chevron on a link. Beside an action the name
+ * and the handle are two lines, each cut at its end where it is long, and the row's name says them
+ * whole. With both a tag and an action the tags move in front of the line. The line is not cut unless
  * the caller asks for one line: it wraps and the row grows with it, at any text size, and a tag at the right goes under the words
  * where the row cannot hold both. Two or three tags stand under the line on a phone and with larger
  * text, in a row that wraps, and no tag is squeezed. A note is one more caption line. With larger
@@ -139,11 +144,9 @@ export function PersonRow({
     );
   const written = handle === null ? null : AT + handle;
   const tagInLine = mark !== null && action !== null;
-  const crowded = useCrowdedBeside(action !== null);
-  // With larger text the handle is kept whole too, beside an action or not, and is never cut: a
-  // handle longer than a full line takes a second one.
+  // With larger text the handle is kept whole, beside an action or not, and is never cut: a handle
+  // longer than a full line takes a second one.
   const larger = useLargerText();
-  const whole = crowded || larger;
   const handleCut = larger ? {} : { numberOfLines: 1 };
   const lineCut = cutLine ? handleCut : {};
   // Two or three tags, or one long one, take more room than a phone's row has beside the words,
@@ -199,11 +202,23 @@ export function PersonRow({
       {noteLine}
     </>
   );
-  const stacked = stackHandle && name !== null && written !== null;
+  // Beside an action the name and the handle take a line each, so the action keeps its place at any
+  // width. With larger text nothing is cut, and the handle follows the name.
+  const twoLines = action !== null && !larger;
+  const stacked = (stackHandle || twoLines) && name !== null && written !== null;
+  // A name over its handle is one line, and a name alone takes the two lines of the others. A
+  // handle that stands for the name is one line, unless it is to be whole.
+  const titleLines = !twoLines
+    ? undefined
+    : written === null
+      ? 2
+      : name === null && stackHandle
+        ? undefined
+        : 1;
   const subtitle = stacked ? (
     <>
       <WordSpace />
-      <Text role="meta" tone="secondary">
+      <Text role="meta" tone="secondary" {...(stackHandle ? {} : handleCut)}>
         {written}
       </Text>
       {detail}
@@ -248,11 +263,12 @@ export function PersonRow({
         // The name is printed beside it.
         leading={<Avatar size="sm" image={image} name={name} handle={handle} decorative={true} />}
         title={name ?? written ?? ''}
+        {...(titleLines === undefined ? {} : { titleLines })}
         {...(stacked || name === null || written === null
           ? {}
           : {
               titleSuffix: (
-                <View style={whole ? HANDLE_WHOLE : HANDLE}>
+                <View style={larger ? HANDLE_WHOLE : HANDLE}>
                   <WordSpace />
                   <Text role="meta" tone="secondary" {...handleCut}>
                     {written}

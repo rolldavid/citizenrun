@@ -5,7 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import { size, space } from '@/ui/tokens';
 
-import { Button } from './button';
+import { Button, QUIET_EDGE } from './button';
 import { CompositionLine } from './composition-line';
 import { GroupCard } from './group-card';
 import { ProfileDetails, ProfileDisclosure } from './profile-details';
@@ -184,13 +184,15 @@ export function RecordSection({
         label={title}
         level={headingLevel}
         trailing={
-          <Button
-            variant="quiet"
-            size="sm"
-            label={method.label}
-            href={method.href}
-            testID={partTestIDs.method}
-          />
+          <View style={QUIET_EDGE}>
+            <Button
+              variant="quiet"
+              size="sm"
+              label={method.label}
+              href={method.href}
+              testID={partTestIDs.method}
+            />
+          </View>
         }
       />
       {preview || lens === null ? null : <View style={LENS}>{lens}</View>}

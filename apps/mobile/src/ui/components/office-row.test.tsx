@@ -558,7 +558,7 @@ describe('OfficeRow', () => {
         expect(row.style.flexDirection, String(scale)).toBe('row');
         expect(row.style.alignItems, String(scale)).toBe('center');
         expect(tail.contains(within(row).getByTestId(followId)), String(scale)).toBe(true);
-        expect(tail.style.marginLeft, String(scale)).toBe(`${String(space.x3)}px`);
+        expect(tail.style.marginLeft, String(scale)).toBe(`${String(space.x4)}px`);
         expect(tail.style.marginTop, String(scale)).toBe('');
       };
       beside(1);
