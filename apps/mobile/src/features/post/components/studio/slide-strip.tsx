@@ -200,6 +200,7 @@ function Thumb({
             role="button"
             label={remove.label}
             radius={radius.full}
+            ringInside={true}
             pressScale="icon"
             onPress={remove.onPress}
             picture={

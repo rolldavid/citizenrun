@@ -868,6 +868,10 @@ function EmptySlide({
   );
 }
 
+// The corners of the slide's own picture, as far inside it as the line stands.
+const KEY_LINE: ViewStyle = { borderRadius: radius.tile - rule.focusGap };
+const KEY_LINE_IN: ViewStyle = { borderRadius: radius.tile - rule.focusGap - rule.focus };
+
 /** The photo as one stop: the arrow keys place it, and plus and minus zoom it. */
 function PhotoStop({
   zoom,
@@ -922,12 +926,17 @@ function PhotoStop({
         <View
           style={[
             COVER,
+            KEY_LINE,
             { borderWidth: rule.focus, borderColor: fixed.studioLineKey, margin: rule.focusGap },
           ]}
           pointerEvents="none"
         >
           <View
-            style={[COVER, { borderWidth: rule.hairline, borderColor: fixed.studioLine }]}
+            style={[
+              COVER,
+              KEY_LINE_IN,
+              { borderWidth: rule.hairline, borderColor: fixed.studioLine },
+            ]}
             pointerEvents="none"
           />
         </View>
