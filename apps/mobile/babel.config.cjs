@@ -12,7 +12,7 @@ const API_ENTRY = '@citizenrun/shared/api';
 // presenters. Only this app's builds do it. The admin web reads this file for its own build, and
 // its Metro configuration does not know the request.
 const ROOT_ENTRY =
-  /^(?:@citizenrun\/shared(?:\/(?:record|funding))?|@citizenrun\/cards|@shopify\/flash-list|@\/features\/[a-z-]+|@\/ui\/present)$/;
+  /^(?:@citizenrun\/shared(?:\/(?:record|funding))?|@citizenrun\/cards|@shopify\/flash-list|react-i18next|@\/features\/[a-z-]+|@\/ui\/present)$/;
 
 // uuid's entry gives each of its functions the name of a file whose default export it is, and the
 // app reads one of them: `{ v7 }` becomes the default of `uuid/root/v7` (D-448).
