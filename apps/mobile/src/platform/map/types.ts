@@ -159,6 +159,9 @@ export type MapSurfaceProps = {
   settleAgain?: boolean;
   /** Web only (keyboardSupported): Enter and Escape while the map has keyboard focus. */
   onKeyCommand?: (command: 'select' | 'clear') => void;
+  /** Web only (keyboardSupported): plus (1) or minus (-1) while the map has keyboard focus. True: the caller
+   *  zooms the map itself, and the library does not. */
+  onZoomKey?: (step: 1 | -1) => boolean;
 };
 
 export interface MapHandle {

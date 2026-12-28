@@ -30,7 +30,12 @@ import { regionMaxBounds } from './camera';
 import { boundsAtMaxZoom } from './home-bounds';
 import { dataLayerIds, interactiveLayerIds } from './layers';
 import { OfficeMap } from './office-map';
-import type { MapSelection, OfficeMapHandle, OfficeMapProps } from './office-map.types';
+import type {
+  MapCameraRequest,
+  MapSelection,
+  OfficeMapHandle,
+  OfficeMapProps,
+} from './office-map.types';
 import { resetPlaceHint } from './place-hint-session';
 
 // The navigation module reads the router's focus effect; the components read its link and focus.
@@ -1394,6 +1399,153 @@ describe('OfficeMap', () => {
     expect(callsOf('removeFeatureState')).toHaveLength(2);
     drawn.redraw({});
     expect(callsOf('setFeatureState')).toHaveLength(2);
+  });
+
+  describe('plus and minus while a flight is on its way', () => {
+    const FAR: MapCamera = { center: [-95, 37], zoom: 5, bounds: [-110, 28, -80, 45] };
+    const TO: MapCameraRequest = { seq: 1, kind: 'point', point: [-80, 35.5], zoom: 11 };
+    const zoom = async (way: 'in' | 'out'): Promise<void> => {
+      await settle(() => {
+        fireEvent.click(screen.getByTestId(`explore.map-zoom-${way}`));
+      });
+    };
+    const flights = (): unknown[] =>
+      callsOf('flyTo').map(({ target, opts }) => [target.center, target.zoom, opts.durationMs]);
+    /** A map as wide as a desktop's, on its way to the place of the request. */
+    const fly = async (overrides: Partial<OfficeMapProps> = {}): Promise<Drawn> => {
+      const drawn = draw({ cameraRequest: TO, ...overrides }, { size: DESKTOP });
+      mapFake.scriptCamera(FAR);
+      await settle(ready);
+      return drawn;
+    };
+
+    it('go to the place of the flight, one level closer or further with each press', async () => {
+      await fly();
+      await zoom('in');
+      await zoom('in');
+      await zoom('out');
+      expect(flights()).toEqual([
+        [[-80, 35.5], 11, 1200],
+        [[-80, 35.5], 12, 1200],
+        [[-80, 35.5], 13, 1200],
+        [[-80, 35.5], 12, 1200],
+      ]);
+    });
+
+    it('settle with the sheet once the place is in view and near', async () => {
+      await fly();
+      mapFake.scriptCamera({ center: [-80, 35.5], zoom: 11.5, bounds: [-80.5, 35, -79.5, 36] });
+      await zoom('in');
+      expect(flights().at(-1)).toEqual([[-80, 35.5], 12, 240]);
+    });
+
+    it('stop at the limit of the map without a new move', async () => {
+      await fly({ cameraRequest: { ...TO, zoom: 16 } });
+      await zoom('in');
+      expect(flights()).toHaveLength(1);
+      await zoom('out');
+      expect(flights().at(-1)).toEqual([[-80, 35.5], 15, 1200]);
+    });
+
+    it('go to the bounds of a flight, in the middle of what the controls leave free', async () => {
+      await fly({
+        cameraRequest: { seq: 1, kind: 'bounds', bounds: [-79, 35.8, -78.6, 36.2], maxZoom: 11 },
+      });
+      const fit = callsOf('fitBounds')[0];
+      await zoom('in');
+      const next = callsOf('flyTo')[0];
+      expect(next?.target.center[0]).toBeCloseTo(-78.8, 6);
+      expect(next?.target.center[1]).toBeCloseTo(36, 2);
+      expect(next?.target.zoom).toBeGreaterThan(9);
+      expect(next?.opts.padding).toEqual(fit?.opts.padding);
+    });
+
+    it('start from where the map stands after its end, a hand on the map, or another map', async () => {
+      const here = [[-95, 37], 6, 180];
+      await fly();
+      act(() => {
+        mapFake.emitCameraIdle(CAMERA);
+      });
+      await zoom('in');
+      expect(flights().at(-1)).toEqual(here);
+      cleanup();
+      mapFake.reset();
+      await fly();
+      act(() => {
+        mapFake.emitStatus({ kind: 'loading' });
+      });
+      ready();
+      await zoom('in');
+      expect(flights().at(-1)).toEqual(here);
+    });
+
+    it('take a newer request as the goal', async () => {
+      const drawn = await fly();
+      drawn.redraw({ cameraRequest: { ...TO, seq: 2, point: [-100, 40], zoom: 8 } });
+      await zoom('in');
+      expect(flights().at(-1)).toEqual([[-100, 40], 9, 1200]);
+    });
+
+    it('take the number pressed on the way as the goal', async () => {
+      await fly();
+      await settle(() => {
+        mapFake.emitPress(hitOn([BUBBLE], [-80.2, 35.4]));
+      });
+      await zoom('in');
+      expect(flights().slice(1)).toEqual([
+        [[-80.2, 35.4], 9, 300],
+        [[-80.2, 35.4], 10, 1200],
+      ]);
+    });
+
+    it('say nothing of the point where the first flight was left', async () => {
+      const onViewportChange = vi.fn();
+      const onCameraRequestEnd = vi.fn();
+      const special = { filter: levelFilter('special'), onViewportChange, onCameraRequestEnd };
+      await fly(special);
+      onViewportChange.mockClear();
+      mapFake.scriptStoppedAt({ ...FAR, zoom: 9 });
+      await zoom('in');
+      // The request is still on its way, and the line under the map speaks of no view between.
+      expect(onCameraRequestEnd).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
+      expect(onViewportChange.mock.lastCall?.[0]).toMatchObject({ zoom: 12 });
+      act(() => {
+        mapFake.emitCameraIdle({ ...CAMERA, zoom: 12 });
+      });
+      expect(onCameraRequestEnd).toHaveBeenCalledWith(1);
+      expect(screen.getByTestId('explore.map-prompt').textContent).toBe(
+        'Choose a district to see its offices.',
+      );
+    });
+
+    it('the keys do the same, and are left to the library with nothing on its way', async () => {
+      await fly();
+      await settle(() => {
+        expect(mapFake.emitZoomKey(1)).toBe(true);
+      });
+      await settle(() => {
+        expect(mapFake.emitZoomKey(1)).toBe(true);
+      });
+      expect(flights().at(-1)).toEqual([[-80, 35.5], 13, 1200]);
+      act(() => {
+        mapFake.emitCameraIdle(CAMERA);
+      });
+      expect(mapFake.emitZoomKey(-1)).toBe(false);
+      expect(flights()).toHaveLength(3);
+    });
+
+    it('with reduced motion nothing is on its way', async () => {
+      draw({ cameraRequest: TO }, { size: DESKTOP, reducedMotion: true });
+      mapFake.scriptCamera(CAMERA);
+      await settle(ready);
+      expect(mapFake.emitZoomKey(1)).toBe(false);
+      await zoom('in');
+      expect(flights()).toEqual([
+        [[-80, 35.5], 11, 0],
+        [[-80, 35.5], 10, 0],
+      ]);
+    });
   });
 
   it('offers no zoom buttons at the expanded breakpoint without a pointer', () => {

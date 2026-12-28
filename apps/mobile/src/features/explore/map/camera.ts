@@ -178,6 +178,11 @@ export function legendLift(
   return credit.height + space.x2 + (beside(bar.width) ? 0 : bar.height + space.x2);
 }
 
+/** A zoom within the map's limits. */
+export function clampZoom(zoom: number): number {
+  return Math.min(MAX_ZOOM, Math.max(MIN_ZOOM, zoom));
+}
+
 /** A motion token's duration, or 0 under reduced motion, which PM-map turns into a jump. */
 export function durationOf(tokenMs: number, reducedMotion: boolean): number {
   return reducedMotion ? 0 : tokenMs;
