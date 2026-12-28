@@ -5,6 +5,7 @@ import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
+import { openSharing, takeShared } from '@/test/shares';
 
 import * as fixtures from '../view-models/record-votes.fixtures';
 import type { RecordVotesReadyData, RecordVotesViewModel } from '../view-models/record-votes.types';
@@ -238,5 +239,37 @@ describe('RecordVotesScreenView', () => {
     expect(screen.getByTestId('votes.newer-lines').textContent).toBe(NEWER);
     draw(fixtures.recordVotesReady);
     expect(screen.queryByTestId('votes.newer-lines')).toBeNull();
+  });
+});
+
+describe('sharing a vote of the list', () => {
+  const vm = readyOf(fixtures.recordVotesReady);
+  const [first] = vm.data.votes.items;
+  const key = first?.reportTargets.find((each) => each.targetType === 'member_vote')?.targetKey;
+
+  it('a row has the icon out of view, and the open vote has its button', () => {
+    openSharing();
+    draw(vm);
+    fireEvent.click(screen.getByTestId('votes.row-0-share'));
+    expect(takeShared()).toMatchObject({ type: 'vote', key });
+    fireEvent.click(screen.getByTestId('votes.row-0-receipt'));
+    fireEvent.click(screen.getByTestId('votes.detail-share'));
+    expect(takeShared()).toMatchObject({ type: 'vote', key });
+  });
+
+  it('the icon comes into view with the focus of the row', () => {
+    openSharing();
+    draw(vm);
+    const place = screen.getByTestId('votes.row-0-share-place');
+    expect(getComputedStyle(place).opacity).toBe('0');
+    fireEvent.focus(screen.getByTestId('votes.row-0-receipt'));
+    expect(getComputedStyle(place).opacity).toBe('1');
+  });
+
+  it('while sharing is closed neither stands', () => {
+    draw(vm);
+    expect(screen.queryByTestId('votes.row-0-share')).toBeNull();
+    fireEvent.click(screen.getByTestId('votes.row-0-receipt'));
+    expect(screen.queryByTestId('votes.detail-share')).toBeNull();
   });
 });

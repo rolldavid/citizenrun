@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
 
+import { useSharesOpen } from '@/lib/shares-open';
 import { Button } from '@/ui/components/button';
 import { FamilyLines } from '@/ui/components/family-lines';
 import { FigureCard } from '@/ui/components/figure-head';
@@ -18,7 +19,6 @@ import { Select } from '@/ui/components/select';
 import { Tabs } from '@/ui/components/tabs';
 import { Text } from '@/ui/components/text';
 import { TopicMoneyLine } from '@/ui/components/topic-money-line';
-import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
 import { presentLines } from '@/ui/present/present-line';
 import {
@@ -44,6 +44,7 @@ import type { ReadyIssue, RequestedGroup, VoteGroup } from './record-issue-parts
 import { useRecordWords } from './record-words';
 import { ReplyEditorHost } from './reply-editor-host';
 import { ReportSheetHost } from './report-sheet-host';
+import { SharedVoteRow, voteShare } from './shared-vote';
 
 // What the screen draws once the topic has answered. It loads it on demand, by
 // './record-issue-page-loader' (D-448).
@@ -138,6 +139,7 @@ export function RecordIssuePage({
     requestedGroup,
   );
 
+  const sharesOpen = useSharesOpen();
   const [detail, setDetail] = useState<{ key: string; open: boolean } | null>(null);
   const closeDetail = (): void => {
     setDetail((current) => (current === null ? null : { ...current, open: false }));
@@ -439,8 +441,9 @@ export function RecordIssuePage({
           },
           signedIn: section.report.signedIn,
           supportHref: section.report.supportHref,
-          share:
-            section.share === null
+          share: sharesOpen
+            ? voteShare(activeRow, t('common:ui.actions.share'), closeDetail)
+            : section.share === null
               ? null
               : {
                   label: t('common:ui.actions.share'),
@@ -464,11 +467,12 @@ export function RecordIssuePage({
           items={votes.items}
           renderItem={(_row, index) => {
             const props = presentedRows[index];
-            return props === undefined ? (
+            const vote = votes.items[index];
+            return props === undefined || vote === undefined ? (
               <View />
             ) : (
               <View style={ROW} {...(props.focused ? voteTarget : {})}>
-                <VoteRow {...props} card={true} />
+                <SharedVoteRow of={vote} {...props} card={true} />
               </View>
             );
           }}

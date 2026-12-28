@@ -6,6 +6,7 @@ import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { Text } from '@/ui/components/text';
+import { openSharing } from '@/test/shares';
 
 import * as fixtures from '../view-models/measure.fixtures';
 import type { MeasureReadyData, MeasureViewModel } from '../view-models/measure.types';
@@ -270,5 +271,20 @@ describe('MeasureScreenView', () => {
     draw({ status: 'offline', onRetry });
     fireEvent.click(screen.getByTestId('measure.screen-retry'));
     expect(onRetry).toHaveBeenCalledTimes(2);
+  });
+});
+
+describe('sharing the link of a bill', () => {
+  const open = (vm: MeasureViewModel): MeasureViewModel => {
+    const { shareMenu } = readyOf(vm).data;
+    return withData(vm, { shareMenu: { ...shareMenu, open: true, items: ['copyLink'] } });
+  };
+
+  it('the icon has its menu while sharing is open, and none while it is closed', () => {
+    draw(open(fixtures.measureReady));
+    expect(screen.queryByRole('menuitem')).toBeNull();
+    openSharing();
+    draw(open(fixtures.measureReady));
+    expect(screen.queryAllByRole('menuitem').map(nameOf)).toEqual(['Copy link']);
   });
 });

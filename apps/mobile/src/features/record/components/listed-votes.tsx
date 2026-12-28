@@ -4,8 +4,8 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { useSharesOpen } from '@/lib/shares-open';
 import { Link } from '@/ui/components/link';
-import { VoteRow } from '@/ui/components/vote-row';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
 import { presentVoteRow, presentVoteRowDetail } from '@/ui/present/present-record';
 import { reportControl } from '@/ui/present/present-report-sheet';
@@ -15,6 +15,7 @@ import type { RecordReportFlow } from '../view-models/shared.types';
 
 import { afterClosing } from './after-closing';
 import { useRecordWords } from './record-words';
+import { SharedVoteRow, voteShare } from './shared-vote';
 
 const TOPIC_LINK: ViewStyle = { minHeight: size.target, justifyContent: 'center' };
 const TOPIC_LINE = { role: 'caption', tone: 'secondary' } as const;
@@ -38,6 +39,7 @@ export function useListedVotes(input: {
 }): { row: (index: number) => JSX.Element; detail: JSX.Element | null; dropped: number } {
   const { rows, focused = null, report, offline, onOpenLink, cards = false, testIDs } = input;
   const { t, record: recordT, report: reportT, ctx } = useRecordWords();
+  const sharesOpen = useSharesOpen();
   const [open, setOpen] = useState<{ key: string; shown: boolean } | null>(null);
   const close = (): void => {
     setOpen((current) => (current === null ? null : { ...current, shown: false }));
@@ -70,17 +72,18 @@ export function useListedVotes(input: {
     row: (index) => {
       const props = presented[index]?.props;
       const topic = rows[index]?.topic ?? null;
-      const href = rows[index]?.itemUrl;
-      return props === undefined || href === undefined ? (
+      const vote = rows[index];
+      return props === undefined || vote === undefined ? (
         <View />
       ) : (
-        <VoteRow
+        <SharedVoteRow
+          of={vote}
           {...props}
           card={cards}
           foot={
             topic === null ? null : (
               <Link
-                href={href}
+                href={vote.itemUrl}
                 row={TOPIC_LINK}
                 line={TOPIC_LINE}
                 testID={`${testIDs.topic}-${String(index)}`}
@@ -106,7 +109,7 @@ export function useListedVotes(input: {
             },
             signedIn: report.signedIn,
             supportHref: report.supportHref,
-            share: null,
+            share: sharesOpen ? voteShare(active, t('common:ui.actions.share'), close) : null,
             labelled: active.topic !== null,
             testID: testIDs.detail,
           })}

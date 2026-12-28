@@ -1,10 +1,12 @@
 import { assertNever, measurePageMeta, typeRoles } from '@citizenrun/shared';
 import { useEffect, useRef } from 'react';
-import type { JSX, ReactElement, ReactNode } from 'react';
+import type { ComponentProps, JSX, ReactElement, ReactNode, RefObject } from 'react';
 import { AccessibilityInfo, View } from 'react-native';
 import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
 
+import { ShareMenu } from '@/features/safety';
 import { goBack } from '@/lib/navigation';
+import { useSharesOpen } from '@/lib/shares-open';
 import { head } from '@/platform/head';
 import { Button } from '@/ui/components/button';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
@@ -172,11 +174,14 @@ function Frame({
   plainTitle = false,
   offline = false,
   onShare = null,
+  shareAnchor,
   children,
 }: {
   plainTitle?: boolean;
   offline?: boolean;
   onShare?: (() => void) | null;
+  /** What the menu of the share icon stands by. */
+  shareAnchor?: RefObject<HostInstance | null>;
   children: ReactNode;
 }): JSX.Element {
   const { t } = useRecordWords();
@@ -209,6 +214,7 @@ function Frame({
                 onPress: onShare,
                 testID: MEASURE_TEST_IDS.share,
               },
+              ...(shareAnchor === undefined ? {} : { actionRef: shareAnchor }),
             }),
       }}
       testID={MEASURE_TEST_IDS.screen}
@@ -327,7 +333,17 @@ function LabelItem({ label }: { label: MeasureLabelPresentation }): JSX.Element 
  */
 function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
   const { t, record, report: reportT, ctx } = useRecordWords();
-  const { measure, focus, report, share, publicPage, methodHref } = vm.data;
+  const { measure, focus, report, share, shareMenu, publicPage, methodHref } = vm.data;
+  // A bill is no card: its page shares its link, from a menu.
+  const sharesOpen = useSharesOpen();
+  const shareAnchor = useRef<HostInstance>(null);
+  const linkMenu: ComponentProps<typeof ShareMenu>['vm'] = {
+    ...shareMenu,
+    extraItems: [],
+    onSelect: (id) => {
+      if (id === 'shareLink' || id === 'copyLink') shareMenu.onSelect(id);
+    },
+  };
   usePublicPageReady(publicPage);
 
   const p = presentMeasure(measure, record, ctx);
@@ -348,7 +364,7 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
   );
 
   return (
-    <Frame plainTitle={true} offline={vm.stale} onShare={share}>
+    <Frame plainTitle={true} offline={vm.stale} onShare={share} shareAnchor={shareAnchor}>
       <View style={PAGE}>
         <View testID={MEASURE_TEST_IDS.header}>
           <Text role="title" heading={1}>
@@ -522,6 +538,7 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
         )}
       </View>
       <ReportSheetHost flow={report} testID={REPORT_SHEET_TEST_ID} />
+      {sharesOpen ? <ShareMenu vm={linkMenu} anchor={shareAnchor} /> : null}
     </Frame>
   );
 }

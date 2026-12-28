@@ -12,9 +12,11 @@ import { queryClientFake } from '@/test/platform/query-client';
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { renderHookWithClient } from '@/test/render-hook';
+import { openSharing, takeShared } from '@/test/shares';
 import { Text } from '@/ui/components/text';
 import { color } from '@/ui/tokens';
 
+import { canShareMoney } from '../components/money-share';
 import * as fixtures from '../view-models/funding-section.fixtures';
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
 import {
@@ -1700,5 +1702,31 @@ describe('FundingSectionScreenView', () => {
     settle();
     expect(screen.getByTestId('funding.detail-report').textContent).toBe('Report a problem');
     expect(screen.getByTestId('funding.detail-report').getAttribute('aria-disabled')).toBeNull();
+  });
+});
+
+describe("sharing a period's money", () => {
+  it('one icon stands in the head of the period and shares it', () => {
+    openSharing();
+    draw(fixtures.fundingDepth);
+    const { money } = readyOf(fixtures.fundingDepth).data;
+    fireEvent.click(screen.getByTestId('funding.share'));
+    const target = takeShared();
+    expect(target?.type).toBe('money');
+    expect(target?.key.split('|').slice(0, 2)).toEqual([money.personId, money.scope]);
+  });
+
+  it('no icon stands while sharing is closed', () => {
+    draw(fixtures.fundingDepth);
+    expect(screen.queryByTestId('funding.share')).toBeNull();
+  });
+});
+
+describe('what of a period can be shared', () => {
+  it('a total with the day it runs through, which no two reports disagree on', () => {
+    expect(canShareMoney({ cents: 100, conflict: false }, '2026-09-30')).toBe(true);
+    expect(canShareMoney({ cents: null, conflict: false }, '2026-09-30')).toBe(false);
+    expect(canShareMoney({ cents: 100, conflict: true }, '2026-09-30')).toBe(false);
+    expect(canShareMoney({ cents: 100, conflict: false }, null)).toBe(false);
   });
 });

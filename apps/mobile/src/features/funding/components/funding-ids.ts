@@ -3,6 +3,7 @@ export const FUNDING_TEST_IDS = {
   section: 'funding.section',
   sectionRetry: 'funding.section-retry',
   sectionPeriod: 'funding.section-period',
+  share: 'funding.share',
   sectionScreen: 'funding.section-screen',
   methodLink: 'funding.method-link',
   period: 'funding.period',

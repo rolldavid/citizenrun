@@ -6,6 +6,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
+import { useSharesOpen } from '@/lib/shares-open';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FundingSection } from '@/ui/components/funding-section';
 import { MoneyRowDetail } from '@/ui/components/money-row-detail';
@@ -45,6 +46,7 @@ import {
 import { FundingLoading, SECTION } from '../components/funding-section-loading';
 import { errorSentence, useFundingWords } from '../components/funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
+import { canShareMoney, MoneyShare } from '../components/money-share';
 import { MoneySources } from '../components/money-sources';
 import { ReportSheetHost } from '../components/report-sheet-host';
 import { FUNDING_GROUPS } from '../view-models/constants';
@@ -247,6 +249,7 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
       setDetail({ kind: 'lobbying', key, open: true });
     },
   });
+  const sharesOpen = useSharesOpen();
   let periodProps = null;
   let periodDropped = 0;
   let periodTotal: { cents: number | null; conflict: boolean } | null = null;
@@ -315,10 +318,24 @@ function FundingReady({ data, stale }: { data: FundingSectionData; stale: boolea
     });
     periodDropped = presented.dropped;
     periodTotal = presented.total;
-    periodProps =
-      sources.props === null
-        ? presented.props
-        : { ...presented.props, sources: <MoneySources {...sources.props} /> };
+    const isShared =
+      sharesOpen &&
+      period.coverageLine === null &&
+      canShareMoney(presented.total, daysOf(cycle)?.to ?? null);
+    periodProps = {
+      ...presented.props,
+      ...(sources.props === null ? {} : { sources: <MoneySources {...sources.props} /> }),
+      ...(isShared
+        ? {
+            share: (
+              <MoneyShare
+                period={{ personId: money.personId, scope: money.scope, cycle }}
+                name={periodName({ level, cycle, ...daysOf(cycle) }, funding, ctx)}
+              />
+            ),
+          }
+        : {}),
+    };
   }
 
   const periods = money.periods.map((each) => {
