@@ -404,6 +404,9 @@ export const SELECTORS = {
     mapPrompt: 'explore.map-prompt',
     mapNearMe: 'explore.map-near-me',
     mapJump: 'explore.map-jump',
+    // The states of the whole country, on a map too small for their numbers.
+    mapStates: 'explore.map-states',
+    mapState: derived('explore.map-state', (code: string) => `explore.map-state-${code}`),
     mapZoomIn: 'explore.map-zoom-in',
     mapZoomOut: 'explore.map-zoom-out',
     mapNotice: 'explore.map-notice',

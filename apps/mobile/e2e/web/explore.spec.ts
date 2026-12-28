@@ -52,6 +52,9 @@ const MOBILE_DIR = resolve(import.meta.dirname, '../..');
 /** The seeded stack's facts (TC-33), written at each start of the stack. */
 const SEED_FACTS_FILE = resolve(MOBILE_DIR, 'e2e/.stack/seed-facts.json');
 
+/** What a chosen place of the map is asked for with. */
+const PLACE_PATH = /^\/v1\/map\/places\/[^/]+$/;
+
 /** The question of the search fixtures' first row, and the office types that row expects. */
 const ELECTRIC_RATES = 'Who sets my electric rates?';
 const ELECTRIC_RATES_TYPES = ['utility-commission', 'public-power-board', 'coop-board'] as const;
@@ -805,6 +808,87 @@ test.describe('with no account', () => {
       await page.getByTestId(explore.mapSheetClose.id('close')).click();
       await expect(sheet).toHaveCount(0);
       await expect(mapLocator(page)).toBeVisible();
+    });
+  });
+
+  test('a press on California on a phone opens it', async ({ page }, testInfo) => {
+    test.setTimeout(JOURNEY_TIMEOUT_MS);
+    await freezeClock(page);
+    await page.goto('/explore?view=map');
+    await waitForMapReady(page);
+    const states = page.getByTestId(explore.mapStates);
+    if (testInfo.project.name.startsWith('desktop')) {
+      // There is room for the whole country with its numbers, so no state waits for a press.
+      await waitForMapAtPlace(page, 'Choose a place to see its offices.');
+      await expect(states).toHaveCount(0);
+      return;
+    }
+    const sheet = page.getByTestId(explore.mapSheet);
+    /** Presses a state once, and gives the answer about the place that the press asked for. */
+    const press = async (code: string): Promise<Response> => {
+      const box = await stateBox(code);
+      const place = page.waitForResponse(
+        (response) =>
+          response.request().method() === 'GET' &&
+          PLACE_PATH.test(new URL(response.url()).pathname),
+      );
+      await page.touchscreen.tap(box.x + box.width / 2, box.y + box.height / 2);
+      return place;
+    };
+    const stateBox = async (code: string) => {
+      const box = await page.getByTestId(explore.mapState.id(code)).boundingBox();
+      if (box === null) throw new Error(`${code} has no box on the map`);
+      return box;
+    };
+    await test.step('the map opens on all of the country, clear of its edges', async () => {
+      await expect(states).toBeAttached();
+      await expect(page.getByRole('button', { name: 'California, open' })).toBeAttached();
+      const map = await mapLocator(page).boundingBox();
+      if (map === null) throw new Error('the map has no box on the page');
+      const [west, east, south] = [
+        await stateBox('wa'),
+        await stateBox('me'),
+        await stateBox('fl'),
+      ];
+      expect(west.x).toBeGreaterThan(map.x);
+      expect(east.x + east.width).toBeLessThan(map.x + map.width);
+      expect(south.y + south.height).toBeLessThan(map.y + map.height);
+      await expect(page.getByTestId(explore.mapPrompt)).toHaveText(
+        'Choose a place to see its offices.',
+      );
+      await expectNoA11yViolations(page);
+      await shot(page, 'explore-map-country');
+    });
+
+    await test.step('one press opens the state', async () => {
+      await press('ca');
+      await expect(sheet).toContainText('California');
+      // The map has gone there: the country is no longer what it shows.
+      await expect(states).toHaveCount(0);
+      await mapSheetAtRest(page);
+      await expectNoA11yViolations(page);
+    });
+
+    await test.step('the way back shows the whole country again', async () => {
+      await page.getByTestId(explore.mapSheetClose.id('close')).click();
+      await expect(sheet).toHaveCount(0);
+      await expect(states).toBeAttached();
+    });
+
+    await test.step('the state the seed has offices in opens with them', async () => {
+      expect((await press('nc')).ok(), 'GET /v1/map/places of the state answers').toBe(true);
+      await expect(sheet).toContainText('North Carolina');
+      await expect(sheet).toContainText('offices cover some or all of this place');
+      await expect(states).toHaveCount(0);
+      await page.getByTestId(explore.mapSheetClose.id('close')).click();
+      await expect(states).toBeAttached();
+    });
+
+    await test.step('small states are shown closer, and none is chosen', async () => {
+      const island = await stateBox('ri');
+      await page.touchscreen.tap(island.x + island.width / 2, island.y + island.height / 2);
+      await expect(states).toHaveCount(0);
+      await expect(sheet).toHaveCount(0);
     });
   });
 
