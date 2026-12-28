@@ -1,4 +1,6 @@
 import type { RecordTopic } from '@citizenrun/shared';
+import { getGetPersonRecordQueryKey } from '@citizenrun/shared/api';
+import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useMemo, useState } from 'react';
 
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
@@ -19,6 +21,7 @@ import type { ItemFocus, ReceiptShare } from './shared.types';
 import { useQuoteHistory } from './use-quote-history';
 import { useRecordReportFlow } from './use-record-report-flow';
 import { useReplyEditor } from './use-reply-editor';
+import { useStalled } from './use-stalled';
 
 const NO_TOPICS: readonly RecordTopic[] = [];
 const NO_ISSUES: readonly string[] = [];
@@ -94,6 +97,17 @@ export function useRecordSection(input: {
   const refetchRecord = useCallback(() => {
     void refetchRecordQuery();
   }, [refetchRecordQuery]);
+  const client = useQueryClient();
+  const { stalled, again } = useStalled(
+    active && record === undefined && recordQuery.status === 'pending' ? personId : null,
+  );
+  // A request that never ends is given up first: else asking again would only join it.
+  const askAgain = async () => {
+    if (personId === null) return;
+    again();
+    await client.cancelQueries({ queryKey: getGetPersonRecordQueryKey(personId), exact: true });
+    refetchRecord();
+  };
   const reply = useReplyEditor({
     personId,
     // Own words belong to a present office or race: earlier votes alone take no reply (INV-76).
@@ -144,12 +158,16 @@ export function useRecordSection(input: {
     return null;
   }
   if (record === undefined) {
-    return recordQuery.status === 'error'
-      ? {
-          status: 'error',
-          code: failureCode(readApiFailure(recordQuery.error)),
-          onRetry: refetchRecord,
-        }
+    if (recordQuery.status === 'error') {
+      return {
+        status: 'error',
+        code: failureCode(readApiFailure(recordQuery.error)),
+        onRetry: refetchRecord,
+      };
+    }
+    // No answer in good time is said as one that never came.
+    return stalled
+      ? { status: 'error', code: 'unavailable', onRetry: () => void askAgain() }
       : { status: 'loading' };
   }
   let votes: RecentVotes = null;
