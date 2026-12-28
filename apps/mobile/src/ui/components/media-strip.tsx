@@ -34,12 +34,13 @@ const CELL: ViewStyle = {
   height: size.target,
   alignItems: 'center',
   justifyContent: 'center',
-  borderRadius: radius.none,
+  borderRadius: radius.small,
+  overflow: 'hidden',
 };
 const FILL: ViewStyle = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 };
 const PHOTO = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 // Inside the cell's own edge, so the strip keeps its measure when the choice moves.
-const CHOSEN: ViewStyle = { ...FILL, borderWidth: rule.focus };
+const CHOSEN: ViewStyle = { ...FILL, borderWidth: rule.focus, borderRadius: radius.small };
 const REMOVE: ViewStyle = { marginTop: space.x2, alignItems: 'flex-start' };
 
 /**
@@ -77,7 +78,7 @@ export function MediaStrip({
                   role="button"
                   label={item.label}
                   state={{ selected }}
-                  radius={radius.none}
+                  radius={radius.small}
                   testID={`${testID}-${item.id}`}
                   onPress={() => {
                     onSelect(item.id);
@@ -118,7 +119,7 @@ export function MediaStrip({
               <Pressable
                 role="button"
                 label={addLabel}
-                radius={radius.none}
+                radius={radius.small}
                 hover="fill"
                 testID={`${testID}-add`}
                 onPress={onAdd}

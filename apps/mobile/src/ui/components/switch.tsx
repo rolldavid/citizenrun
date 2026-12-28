@@ -9,6 +9,7 @@ import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space } from '@/ui/tokens';
 
 import { Pressable } from './pressable';
+import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
 
 export type SwitchProps = {
@@ -105,6 +106,7 @@ export function Switch({
       state={{ checked: value, busy }}
       feedback="moveAndFill"
       hover="fill"
+      outset={ROW_OUTSET}
       disabled={disabled}
       testID={testID}
       {...(helper === undefined ? {} : { hint: helper })}

@@ -339,6 +339,7 @@ function MapSheetRow({
         hover="fill"
         feedback="moveAndFill"
         radius={radius.control}
+        ringInside={true}
         testID={`${testID}-${office.id}`}
       >
         {({ hovered, pressed }) => (
@@ -423,6 +424,7 @@ function LevelGroup({ group, gutter, onHoverOffice, testID }: GroupProps): JSX.E
           hover="fill"
           feedback="fill"
           radius={radius.control}
+          ringInside={true}
           onPress={group.onToggle}
           testID={`${id}-head`}
         >

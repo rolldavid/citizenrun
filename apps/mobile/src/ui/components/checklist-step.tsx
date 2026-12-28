@@ -228,7 +228,7 @@ export function ChecklistStep({
         label={name}
         hover="fill"
         feedback="moveAndFill"
-        radius={radius.small}
+        radius={radius.control}
         testID={testID}
       >
         {words}
@@ -242,7 +242,7 @@ export function ChecklistStep({
         label={name}
         hover="fill"
         feedback="moveAndFill"
-        radius={radius.small}
+        radius={radius.control}
         testID={testID}
       >
         {words}

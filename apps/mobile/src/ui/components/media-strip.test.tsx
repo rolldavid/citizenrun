@@ -101,7 +101,7 @@ describe('MediaStrip', () => {
             // A square as high as the smallest target, with square corners, on the well.
             expect(cell.style.width, name).toBe(`${String(size.target)}px`);
             expect(cell.style.height, name).toBe(`${String(size.target)}px`);
-            expect(cell.style.borderRadius, name).toBe(`${String(radius.none)}px`);
+            expect(cell.style.borderRadius, name).toBe(`${String(radius.small)}px`);
             expect(cell.style.backgroundColor, name).toBe(written(color[theme].well));
           }
           // The photos are drawn in the order chosen, each filling its square.

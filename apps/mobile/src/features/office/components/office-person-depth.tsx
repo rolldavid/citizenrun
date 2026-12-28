@@ -171,7 +171,7 @@ export function OfficePersonDepth({
         state={{ expanded: control.open }}
         feedback="fill"
         hover="fill"
-        radius={radius.small}
+        radius={radius.row}
         onPress={control.onPress}
         testID={control.testID}
       >

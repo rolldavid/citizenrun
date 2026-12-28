@@ -587,7 +587,10 @@ export function Table({
                       label={nameOf(row)}
                       hover="fill"
                       feedback="fill"
-                      radius={radius.none}
+                      // The row fills from edge to edge of the card, which cuts it to its corners.
+                      // Its ring stands inside it: the card would cut one drawn round it.
+                      radius={radius.small}
+                      ringInside={true}
                       testID={rowId}
                     >
                       {({ hovered, pressed, focused }) => {
