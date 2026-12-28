@@ -42,7 +42,7 @@ import {
 export const READERS: readonly DirectoryReader[] = [
   [SC_DEMOCRATIC_CHAIRS.key, readSouthCarolinaDemocraticChairs],
   [SC_DIRECTORY.key, readScDirectory],
-  [SC_EC_WINNERS.key, readScEcWinners],
+  [SC_EC_WINNERS.key, (ctx) => readScEcWinners(ctx)],
   [SC_DNR.key, readScDnr],
   [SC_SCSA_SHERIFFS.key, readScScsaSheriffs],
   [SC_SCCA_CORONERS.key, readScSccaCoroners],

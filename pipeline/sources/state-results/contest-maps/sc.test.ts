@@ -318,9 +318,14 @@ const OFFICES: readonly ContestOffice[] = [
 
 const PARSE: ParseContext = {
   state: 'SC',
+  today: '2026-12-28',
+  checkedAt: '2026-12-28T00:00:00.000Z',
   jurisdictions: JURISDICTIONS,
+  districts: [],
   offices: OFFICES,
   elections: [],
+  tracks: [],
+  officeholders: [],
 };
 
 describe('SC results contest map', () => {
