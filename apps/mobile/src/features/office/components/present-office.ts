@@ -49,7 +49,10 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from '@/features/office/view-models/office.types';
-import { OFFICE_SECTION_ORDER } from '@/features/office/view-models/office-sections';
+import {
+  filledWithoutFiling,
+  OFFICE_SECTION_ORDER,
+} from '@/features/office/view-models/office-sections';
 import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
@@ -982,12 +985,13 @@ export function presentHero(
   );
   const place = placeLine(office, t);
   // The next vote by its kind and day, also once filing has closed; with none, a line only where the
-  // office says why there is none.
+  // office says why there is none: a seat filled at a meeting of the party has no election day to know.
   const [vote] = officeComingVotes(office, ctx.now);
   const election =
     vote !== undefined
       ? comingVoteLine(vote, t, ctx.locale, 'medium')
-      : office.filingStatus === 'no_election' || office.filingStatus === 'closed'
+      : (office.filingStatus === 'no_election' && !filledWithoutFiling(office)) ||
+          office.filingStatus === 'closed'
         ? model.electionLine
         : null;
 
@@ -1138,8 +1142,13 @@ export function presentNotices(
           }),
     });
   }
-  // Of an office that is no longer listed no date is looked for.
-  if (office.filingStatus === 'no_election' && office.retiredAt === null) {
+  // Of an office that is no longer listed no date is looked for, and a seat filled at a caucus or a
+  // meeting has none to look for.
+  if (
+    office.filingStatus === 'no_election' &&
+    office.retiredAt === null &&
+    !filledWithoutFiling(office)
+  ) {
     notices.push({
       key: 'no-election',
       kind: 'info',

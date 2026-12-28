@@ -2672,6 +2672,9 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.field-filingDeadline')).toBeNull();
     expect(screen.queryByTestId('office.deadline-live')).toBeNull();
     expect(screen.getByTestId('office.source-link-filing-1')).toBeTruthy();
+    // It has no election day, so none is looked for.
+    expect(screen.queryByTestId('office.notice-no-election')).toBeNull();
+    expect(screen.getByTestId('office.hero').textContent).not.toContain('not known yet');
   });
 
   it('single-issue mode makes the chips a choice', () => {
