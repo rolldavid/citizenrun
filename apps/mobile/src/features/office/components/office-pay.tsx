@@ -1,7 +1,8 @@
 import { sentOrNull } from '@citizenrun/shared';
+import { useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { onDemand } from '@/lib/on-demand';
 import { Disclosure } from '@/ui/components/disclosure';
@@ -49,6 +50,7 @@ const LAW: ViewStyle = {
  */
 export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const page = useOfficeSheets();
+  const yearsOpener = useRef<ViewInstance>(null);
   const pay = presentPay(data.office, t, ctx, page, data.depth, data.sections.lead);
   const { figure } = pay;
   const years = sentOrNull(data.office.payYears) ?? [];
@@ -140,9 +142,10 @@ export function OfficePay({ data, t, ctx }: OfficeBlockProps): JSX.Element {
           <Disclosure
             icon="clock"
             labels={{ open: t('office:pay.years.open'), close: t('office:pay.years.close') }}
+            controlRef={yearsOpener}
             testID={OFFICE_TEST_IDS.payYears}
           >
-            <LatePart source={payYears} testID={OFFICE_TEST_IDS.payYears}>
+            <LatePart source={payYears} opener={yearsOpener} testID={OFFICE_TEST_IDS.payYears}>
               {({ OfficePayYears }) => <OfficePayYears years={years} t={t} ctx={ctx} />}
             </LatePart>
           </Disclosure>

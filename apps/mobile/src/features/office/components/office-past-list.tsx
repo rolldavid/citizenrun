@@ -69,14 +69,19 @@ export function OfficePastList({ data, t, ctx }: OfficeBlockProps): JSX.Element 
   // The place of the first row the press brings; null until somebody asks for more.
   const [landing, setLanding] = useState<number | null>(null);
   const landed = useRef<ViewInstance>(null);
-  // What was asked for without a connection comes by itself, maybe much later: it takes no focus.
-  if (more === 'offline' && landing !== null) {
-    setLanding(null);
-  }
+  // What was asked for without a connection comes by itself, maybe much later: it takes the focus
+  // only from the button that asked for it, which goes.
+  const [waited, setWaited] = useState(false);
+  const onButton = useRef(false);
   const arrived = landing !== null && rows.length > landing;
+  if (more === 'offline' && !arrived && !waited) {
+    setWaited(true);
+  }
   useEffect(() => {
-    if (arrived && landed.current !== null) focusTarget(landed.current);
-  }, [arrived, landing]);
+    if (arrived && landed.current !== null && (!waited || onButton.current)) {
+      focusTarget(landed.current);
+    }
+  }, [arrived, landing, waited]);
 
   const left = total - rows.length;
   return (
@@ -93,7 +98,15 @@ export function OfficePastList({ data, t, ctx }: OfficeBlockProps): JSX.Element 
         )}
       </RowsCard>
       {onShowMore === null ? null : (
-        <View style={MORE}>
+        <View
+          style={MORE}
+          onFocus={() => {
+            onButton.current = true;
+          }}
+          onBlur={() => {
+            onButton.current = false;
+          }}
+        >
           <View role="status" aria-live="polite">
             {more === 'failed' || more === 'offline' ? (
               <Text role="caption" tone="secondary">
@@ -114,6 +127,7 @@ export function OfficePastList({ data, t, ctx }: OfficeBlockProps): JSX.Element 
             }
             onPress={() => {
               setLanding(rows.length);
+              setWaited(false);
               onShowMore();
             }}
             testID={OFFICE_TEST_IDS.pastMore}

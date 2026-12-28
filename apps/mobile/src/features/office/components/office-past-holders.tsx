@@ -1,5 +1,7 @@
 import { formatNumber } from '@citizenrun/shared';
+import { useRef } from 'react';
 import type { JSX } from 'react';
+import type { ViewInstance } from 'react-native';
 
 import { onDemand } from '@/lib/on-demand';
 import { Disclosure } from '@/ui/components/disclosure';
@@ -18,6 +20,7 @@ const pastList = onDemand(() => import('./office-past-list'));
  * not people. The page draws it only where somebody is on file.
  */
 export function OfficePastHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
+  const opener = useRef<ViewInstance>(null);
   const { total } = data.pastHolders;
   const label = t('office:past.titled', {
     count: total,
@@ -29,10 +32,12 @@ export function OfficePastHolders({ data, t, ctx }: OfficeBlockProps): JSX.Eleme
       labels={{ open: label, close: label }}
       icon="clock"
       quiet={true}
+      controlRef={opener}
       testID={OFFICE_TEST_IDS.pastHolders}
     >
       <LatePart
         source={pastList}
+        opener={opener}
         waiting={<Skeleton shape="plainRow" />}
         testID={OFFICE_TEST_IDS.pastHolders}
       >

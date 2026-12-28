@@ -8,6 +8,7 @@ import { radius, size, space } from '@/ui/tokens';
 
 import { Icon } from './icon';
 import { Pressable } from './pressable';
+import type { PressableProps } from './pressable';
 import { ROW_OUTSET } from './row-room';
 import { Text } from './text';
 
@@ -35,6 +36,7 @@ export function Disclosure({
   labels,
   icon,
   quiet = false,
+  controlRef,
   testID,
   children,
 }: {
@@ -42,6 +44,8 @@ export function Disclosure({
   icon: 'layers' | 'coins' | 'clock' | 'info';
   /** Look only. Default false. */
   quiet?: boolean;
+  /** Reaches the control, for a detail that gives the focus back to it. */
+  controlRef?: PressableProps['ref'];
   testID: string;
   children: ReactNode;
 }): JSX.Element {
@@ -61,6 +65,7 @@ export function Disclosure({
         {...(quiet
           ? { hover: 'fill', feedback: 'fill', outset: ROW_OUTSET }
           : { radius: radius.card })}
+        {...(controlRef === undefined ? {} : { ref: controlRef })}
         testID={testID}
       >
         <View style={quiet ? QUIET : [CONTROL, { backgroundColor: theme.color.tintBlue }]}>

@@ -260,6 +260,39 @@ describe('the past holders', () => {
     expect(onShowMore).toHaveBeenCalledOnce();
   });
 
+  it.each([
+    ['on the first new row where it stood on the button that goes', true],
+    ['where it is once it left the button', false],
+  ])('put the focus of a wait for a connection %s', async (_name, stays) => {
+    const first = withPast(fixtures.officeRoles, { onShowMore: vi.fn() });
+    const view = draw(first);
+    await open();
+    const more = screen.getByTestId('office.past-more');
+    act(() => {
+      more.focus();
+    });
+    fireEvent.click(more);
+    view.rerender(<Page vm={withPast(first, { more: 'offline' })} />);
+    const line = screen.getByTestId(LINE);
+    if (!stays) {
+      act(() => {
+        line.focus();
+      });
+    }
+    view.rerender(<Page vm={withPast(first, { more: 'loading' })} />);
+    view.rerender(<Page vm={fixtures.officePastAll} />);
+    await act(async () => {
+      await Promise.resolve();
+    });
+    expect(screen.queryByTestId('office.past-more')).toBeNull();
+    if (stays) {
+      expect(document.activeElement?.contains(rows()[10] ?? null)).toBe(true);
+      expect(document.activeElement?.contains(rows()[9] ?? null)).toBe(false);
+    } else {
+      expect(document.activeElement).toBe(line);
+    }
+  });
+
   it('say that there is no connection, and leave the focus alone when the rest comes later', async () => {
     const first = withPast(fixtures.officeRoles, { onShowMore: vi.fn() });
     const view = draw(first);
