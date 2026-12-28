@@ -298,12 +298,16 @@ async function readElections(
   };
 }
 
-async function readResults(db: Db, officeId: string): Promise<ResultView[]> {
+async function readResults(
+  db: Db,
+  officeId: string,
+  log: CivicReadContext['log'],
+): Promise<ResultView[]> {
   const rows = await db.execute<{ id: string }>(
     listedResultsSql(sql`${officeId}::uuid`),
     'objects',
   );
-  const views = await loadResultViews(db, { ids: rows.map((row) => row.id) });
+  const views = await loadResultViews(db, { ids: rows.map((row) => row.id), log });
   return rows.flatMap((row) => {
     const view = views.get(row.id);
     return view === undefined ? [] : [view];
@@ -688,7 +692,7 @@ export async function loadOfficeDetail(
     readPowers(db, officeId),
     readIssueRelevance(db, officeId),
     readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
-    readResults(db, officeId),
+    readResults(db, officeId, ctx.log),
     people,
     // Every person listed gets a record pointer, in one batch after both lists are read.
     listedRead.then(({ context, personIds, sections }) =>

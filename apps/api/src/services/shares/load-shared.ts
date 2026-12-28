@@ -97,6 +97,7 @@ type ListedResult = { view: ResultView; officeId: string };
 async function loadListedResults(
   tx: Db | Tx,
   ids: readonly string[],
+  log: CivicReadContext['log'],
 ): Promise<Map<string, ListedResult>> {
   const asked = [...new Set(ids)].filter((id) => UUID.test(id));
   if (asked.length === 0) {
@@ -111,7 +112,7 @@ async function loadListedResults(
                       where listed.id = r.id)`,
     'objects',
   );
-  const views = await loadResultViews(tx, { ids: rows.map((row) => row.id) });
+  const views = await loadResultViews(tx, { ids: rows.map((row) => row.id), log });
   return new Map(
     rows.flatMap((row): [string, ListedResult][] => {
       const view = views.get(row.id);
@@ -392,6 +393,7 @@ export async function loadShared(
   const results = await loadListedResults(
     tx,
     of('result').map((ref) => ref.key),
+    ctx.log,
   );
   const officeIds = [
     ...of('office')

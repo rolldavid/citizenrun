@@ -73,6 +73,7 @@ describe('the office fixtures', () => {
         'officeIncomingBegan',
         'officeIncomingBoard',
         'officeIncomingRunoff',
+        'officeNoVoteHeld',
         'officeResultSeats',
         'officeIncomingAlone',
         'officeContactPoints',
@@ -133,6 +134,7 @@ describe('the office fixtures', () => {
         'officeFilingInWords',
         'officeElectionOffice',
         'officePresident',
+        'officePresidentNextVote',
         'officePresidentStatesNotKnown',
         'officeVicePresident',
         'officePrecinctSeat',
@@ -560,6 +562,7 @@ describe('the office depth fixtures', () => {
     const invented = {
       officeDepthReady: officeFixtures.officeDepthReady,
       officePresident: officeFixtures.officePresident,
+      officePresidentNextVote: officeFixtures.officePresidentNextVote,
       officeVicePresident: officeFixtures.officeVicePresident,
       officeRetention: officeFixtures.officeRetention,
       officePrecinctSeat: officeFixtures.officePrecinctSeat,

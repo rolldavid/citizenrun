@@ -2929,6 +2929,42 @@ describe('the office in depth', () => {
     },
   );
 
+  it('a race that no vote decided says so, and never 0 votes', { timeout: 60_000 }, () => {
+    const [declared, uncounted] = dataOf(fixtures.officeNoVoteHeld).office.results;
+    const sentence = 'Only one person filed. The law declares the winner without a vote.';
+    for (const theme of ['light', 'dark'] as const) {
+      for (const viewport of [
+        [360, 740],
+        [430, 932],
+        [820, 1180],
+        [1440, 900],
+      ] as const) {
+        cleanup();
+        setViewport(viewport[0], viewport[1]);
+        draw(fixtures.officeNoVoteHeld, { theme });
+        expect(screen.getByTestId('office.results').textContent).toContain('No vote held');
+        fireEvent.click(screen.getByTestId(`office.results-${declared?.id ?? ''}`));
+        const sheet = screen.getByTestId('office.proof-sheet');
+        expect(sheet.textContent).toContain(sentence);
+        expect(sheet.textContent).toContain('Fixture Holder');
+        expect(sheet.textContent).not.toMatch(/\b0 votes/u);
+        // The law comes first, then the paper.
+        expect(
+          within(sheet)
+            .getAllByRole('link')
+            .map((link) => link.getAttribute('href')),
+        ).toEqual([declared?.noVote?.lawUrl, declared?.sourceUrl]);
+      }
+    }
+    // Without the law on file the page does not say that no vote was held.
+    cleanup();
+    draw(fixtures.officeNoVoteHeld);
+    fireEvent.click(screen.getByTestId(`office.results-${uncounted?.id ?? ''}`));
+    const sheet = screen.getByTestId('office.proof-sheet');
+    expect(sheet.textContent).toContain('Nobody else ran');
+    expect(sheet.textContent).not.toMatch(/without a vote|\b0 votes/u);
+  });
+
   it("the President's page draws How it is won", { timeout: 15_000 }, () => {
     setViewport(...COMPACT);
     draw(fixtures.officePresident);
@@ -3028,7 +3064,7 @@ describe('the office in depth', () => {
     draw(fixtures.officePresident);
     expect(screen.queryByTestId('office.state-results')).toBeNull();
     const open = screen.getByTestId('office.state-results-open');
-    expect(nameOf(open)).toBe('State by state, 2024');
+    expect(nameOf(open)).toBe('How each state voted, 2024');
     fireEvent.click(open);
     const list = screen.getByTestId('office.state-results');
     expect(within(list).getByText('Nebraska, district 2')).toBeTruthy();
@@ -3051,7 +3087,27 @@ describe('the office in depth', () => {
       ).toHaveLength(count);
     }
 
+    // Before the vote: how many electoral votes each state has, closed too, and with its own source.
+    setViewport(...COMPACT);
+    draw(fixtures.officePresidentNextVote);
+    expect(screen.queryByTestId('office.next-states')).toBeNull();
+    const next = screen.getByTestId('office.next-states-open');
+    expect(nameOf(next)).toBe('Electoral votes by state, 2028');
+    expect(follows(next, screen.getByTestId('office.state-results-open'))).toBe(true);
+    fireEvent.click(next);
+    const states = screen.getByTestId('office.next-states');
+    expect(within(states).getAllByRole('listitem')).toHaveLength(56);
+    expect(within(states).getAllByRole('listitem')[0]?.textContent).toBe(
+      'Alabama9 electoral votes',
+    );
+    expect(screen.getByTestId('office.next-states-source-0').getAttribute('href')).toBe(
+      'https://example.test/fixture-electoral-college',
+    );
+    // The two open apart.
+    expect(screen.queryByTestId('office.state-results')).toBeNull();
+
     draw(fixtures.officePresidentStatesNotKnown);
+    expect(screen.queryByTestId('office.next-states-open')).toBeNull();
     expect(screen.getByTestId('office.state-results-not-known').textContent).toBe(
       'State results are not known yet.',
     );

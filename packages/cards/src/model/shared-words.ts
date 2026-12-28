@@ -290,9 +290,7 @@ export function shareTitle(
     case 'share.result_decided':
       return t('cards:results.decidedBy', { count: statement.values.count });
     case 'share.result_unopposed':
-      return statement.values.winner === null
-        ? t('cards:sharedCard.unopposed')
-        : t('cards:results.noOpponent');
+      return t('cards:sharedCard.unopposed');
     case 'share.result_retention': {
       const { retained, yesPct } = statement.values;
       if (retained !== null) {
