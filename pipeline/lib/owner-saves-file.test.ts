@@ -109,6 +109,25 @@ describe('data/owner-saves.yaml', () => {
     }
   });
 
+  it('matches Minnesota local results and school board owner saves and keeps the consumer open', async () => {
+    const items = await loadOwnerSaves(dataDir());
+    for (const name of [
+      'mn-sos-results-files-2026-localprct.txt',
+      'mn-sos-results-files-sdrace-20221108.txt',
+      'mn-sos-results-files-sdrace-20231107.txt',
+      'mn-sos-results-files-sdrace-20241105.txt',
+      'mn-sos-results-files-sdrace-20251104.txt',
+      'mn-sos-results-files-sdrace-20261103.txt',
+    ]) {
+      expect(matchSave('mn', name, items), name).toMatchObject({
+        id: 'mn-sos-results-files',
+        folder: 'mn',
+        consumer: { workflow: 'pipeline-local.yml', job: 'local-bodies' },
+        closed: false,
+      });
+    }
+  });
+
   it('holds no local path and no plan id', async () => {
     const text = await readFile(join(dataDir(), OWNER_SAVES_FILE), 'utf8');
     expect(text).not.toMatch(/\/Users\/|~\/|[A-Za-z]:\\/);

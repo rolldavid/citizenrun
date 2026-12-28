@@ -77,7 +77,11 @@ describe('reviewed hand saves in the results store', () => {
       expect(entry.sha256).toMatch(/^[a-f0-9]{64}$/u);
       expect(matchSave(entry.state.toLowerCase(), entry.name, await items)).not.toBeNull();
       expect(entry.date < entry.fetchedAt.slice(0, 10)).toBe(true);
-      dates.add(entry.source + ':' + entry.date);
+      const slot =
+        entry.source === mnSource.id
+          ? `${entry.source}:${entry.date}:${entry.url}`
+          : `${entry.source}:${entry.date}`;
+      dates.add(slot);
       if (!SAMPLED_EXPORTS.includes(entry)) {
         const url = new URL(entry.url);
         expect(url.protocol).toBe('https:');
@@ -167,9 +171,41 @@ describe('reviewed hand saves in the results store', () => {
       expect(entry.sha256).toBe(meta.originalSha256 ?? meta.sha256);
       expect(matchSave(entry.state.toLowerCase(), entry.name, await items)).not.toBeNull();
       expect(entry.date < entry.fetchedAt.slice(0, 10)).toBe(true);
-      dates.add(entry.source + ':' + entry.date);
+      const sampledSlot =
+        entry.source === mnSource.id
+          ? `${entry.source}:${entry.date}:${entry.url}`
+          : `${entry.source}:${entry.date}`;
+      dates.add(sampledSlot);
     }
     expect(dates.size).toBe(REVIEWED_EXPORTS.length);
+  });
+
+  it('registers both MN 2026 county and local precinct files on the same election date without collision', () => {
+    const mn2026 = REVIEWED_EXPORTS.filter(
+      (entry) =>
+        entry.state === 'MN' && entry.source === mnSource.id && entry.date === '2026-11-03',
+    );
+    expect(mn2026.map((entry) => entry.name).sort()).toEqual([
+      'mn-sos-results-files-2026-allracesbycounty.txt',
+      'mn-sos-results-files-2026-localprct.txt',
+    ]);
+    expect(new Set(mn2026.map((entry) => entry.url)).size).toBe(2);
+    for (const entry of mn2026) {
+      const stored = {
+        date: entry.date,
+        objectKey: bucketKeys.ownerSave(
+          'mn',
+          'u-00000000-0000-4000-8000-000000000000',
+          extOf(entry.name),
+        ),
+        url: entry.url,
+        sha256: entry.sha256,
+        etag: null,
+        lastModified: null,
+        fetchedAt: entry.fetchedAt,
+      };
+      expect(reviewedFor(mnSource, entry.date, stored), entry.name).toBe(true);
+    }
   });
 
   it('keeps closed hosts offline and excludes unrelated native objects', async () => {

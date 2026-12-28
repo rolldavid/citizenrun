@@ -889,6 +889,7 @@ function rowsOfDate(input: {
   }[] = [];
   const seen = emptyDateOffices();
   seen.president = isPresidentialDate(date);
+  const unplacedMnMayors: { readonly contestName: string; readonly unitCode: string | null }[] = [];
   for (const item of dateExports) {
     const expanded = expandJointGovernorTallies(item.tallies);
     if (expanded.refused > 0) {
@@ -918,11 +919,30 @@ function rowsOfDate(input: {
         else if (tally.candidates.every((c) => c.writeIn)) counts.unplaced.writeInOnly++;
         else counts.unplaced.unresolved++;
         counts.unmapped += 1;
+        if (
+          state === 'MN' &&
+          input.source.id === 'mn-sos-results' &&
+          /\bmayor\b/iu.test(tally.contestName)
+        ) {
+          unplacedMnMayors.push({
+            contestName: tally.contestName,
+            unitCode: tally.unitCode ?? null,
+          });
+        }
         continue;
       }
       resolved.push({ stored: item.stored, item, tally, contest });
       noteOffice(seen, input.offices.get(contest.officeSlug), state);
     }
+  }
+  if (unplacedMnMayors.length > 0) {
+    ctx.log.info('results_export.mn_unplaced_mayors', {
+      state,
+      source: input.source.id,
+      date,
+      count: unplacedMnMayors.length,
+      contests: unplacedMnMayors,
+    });
   }
   const top = concurrentTopOffice(seen);
   const countyScoped = isCountyScopedSource(input.source);
