@@ -132,10 +132,11 @@ type Timer = ReturnType<typeof setTimeout>;
 
 const IDLE_NEAR_ME: NearMeState = { status: 'idle', failure: null };
 const NO_PLACES: readonly PlaceRow[] = [];
-const NO_SECTIONS: Pick<ExploreSearch, 'offices' | 'people' | 'users'> = {
+const NO_SECTIONS: Pick<ExploreSearch, 'offices' | 'people' | 'users' | 'order'> = {
   offices: [],
   people: [],
   users: [],
+  order: [],
 };
 
 /** The visit's state: memory only, never device storage. */
@@ -854,6 +855,7 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     offices: searchOffices,
     people: searchPeople,
     users: searchUsers,
+    order: sections.order,
     onQueryChange,
     onFocusChange: (focused) => {
       update({ searchFocused: focused });

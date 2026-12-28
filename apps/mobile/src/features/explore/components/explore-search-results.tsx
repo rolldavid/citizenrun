@@ -224,9 +224,9 @@ function NoMatches({
 }
 
 /**
- * What a search found, by section: places, then offices, then people, then accounts. A place moves
- * the map to it; an office, a person and an account open their pages. While the search runs the
- * list draws its skeleton rows.
+ * What a search found, under a head for each run of one kind: places, then the offices, people and
+ * accounts in the API's order. A place moves the map to it; an office, a person and an account open
+ * their pages. While the search runs the list draws its skeleton rows.
  */
 export function ExploreSearchResults({
   search,
@@ -273,14 +273,14 @@ export function ExploreSearchResults({
     );
   }
 
-  const head = (id: SearchHead): string => {
+  const head = (id: SearchHead, again = 0): string => {
     switch (id) {
       case 'places':
         return t('explore:search.places');
       case 'offices':
-        return t('explore:search.offices');
+        return again > 0 ? t('explore:search.moreOffices') : t('explore:search.offices');
       case 'people':
-        return t('explore:search.people');
+        return again > 0 ? t('explore:search.morePeople') : t('explore:search.people');
       case 'accounts':
         return t('explore:search.accounts');
       default:
@@ -319,7 +319,7 @@ export function ExploreSearchResults({
             case 'head':
               return (
                 <View style={HEAD}>
-                  <SectionHeader label={head(row.id)} />
+                  <SectionHeader label={head(row.id, row.again)} />
                 </View>
               );
             case 'place':

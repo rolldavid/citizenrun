@@ -393,6 +393,7 @@ const SEARCH: ExploreSearch = {
   offices: [],
   people: [],
   users: [],
+  order: [],
   onQueryChange: noop,
   onFocusChange: noop,
   onSelectPlace: noop,

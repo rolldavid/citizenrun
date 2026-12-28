@@ -891,6 +891,51 @@ describe('ExploreScreenView', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  describe('a name that is typed', () => {
+    const { offices, people, places } = fixtures.exploreSearch.data.search;
+    const named = people[0]?.person.name ?? '';
+    const headsOf = (
+      search: Partial<ExploreSearch>,
+      viewport: readonly [number, number] = COMPACT,
+    ): string[] => {
+      draw(withSearch(fixtures.exploreSearch, search), viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      return within(list)
+        .getAllByRole('heading')
+        .map((head) => head.textContent);
+    };
+
+    it('puts the person first, then the places and the offices', () => {
+      const order = [...people.map(() => 'people' as const), 'offices' as const];
+      for (const viewport of [COMPACT, EXPANDED]) {
+        const heads = headsOf({ order, answeredText: named }, viewport);
+        expect(heads).toEqual(['People', 'Places', 'Offices']);
+      }
+      // A person who is only like the text stands after the places.
+      expect(headsOf({ order, answeredText: 'fixture zorblat' })).toEqual([
+        'Places',
+        'People',
+        'Offices',
+      ]);
+    });
+
+    it('says More over the second run of a kind, and gives each kind one chip', () => {
+      expect(offices).toHaveLength(4);
+      const [first] = people;
+      if (first === undefined) throw new Error('the fixture found no person');
+      const heads = headsOf({
+        places,
+        people: [first, { ...first, person: { ...first.person, id: 'again' } }],
+        order: ['offices', 'people', 'offices', 'offices', 'offices', 'people'],
+      });
+      expect(heads).toEqual(['Places', 'Offices', 'People', 'More offices', 'More people']);
+      const chips = within(screen.getByTestId(EXPLORE_TEST_IDS.searchKinds));
+      expect(chips.queryByText('More offices')).toBeNull();
+      fireEvent.click(chips.getByText('Offices'));
+      expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult)).toHaveLength(4);
+    });
+  });
+
   describe('Enter in the search field', () => {
     const TEXT = 'fixture';
     /** A screen over a search that a test answers as late as it likes. */

@@ -312,7 +312,8 @@ describe('buildSearchSections', () => {
       ]),
       deps,
     );
-    expect(Object.keys(sections)).toEqual(['offices', 'people', 'users']);
+    expect(Object.keys(sections)).toEqual(['offices', 'people', 'users', 'order']);
+    expect(sections.order).toEqual(['accounts', 'people', 'offices']);
     expect(sections.offices.map((entry) => entry.office.id)).toEqual([office(1).id]);
     expect(sections.people.map((entry) => entry.person.id)).toEqual([lee.id]);
     expect(sections.users.map((entry) => entry.user.handle)).toEqual(['test_bell']);

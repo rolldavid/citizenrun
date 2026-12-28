@@ -66,6 +66,9 @@ export type ExploreCell =
   | { kind: 'post'; post: PostView; href: Href } // SCR-explore: a post cell, '/p/<id>'
   | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href }; // SCR-explore: '/c/<slug>'
 
+/** A kind of result the API answers. */
+export type SearchKind = 'offices' | 'people' | 'accounts';
+
 export type ExploreSearch = {
   active: boolean; // focused || text.trim() !== ''
   focusSeq: number; // SCR-explore: raised by one each time Explore takes the / default's request
@@ -79,6 +82,8 @@ export type ExploreSearch = {
   offices: readonly OfficeEntry[];
   people: readonly PersonEntry[]; // SCR-explore: the People rows, in the API's order
   users: readonly UserEntry[]; // SCR-explore: the Accounts rows, in the API's order
+  /** The kind of each office, person and account in the API's order, so a person can lead the offices. */
+  order: readonly SearchKind[];
   onQueryChange: (text: string) => void;
   onFocusChange: (focused: boolean) => void;
   onSelectPlace: (id: string) => void;

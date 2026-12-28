@@ -32,6 +32,7 @@ import type {
   ExploreMapSheet,
   ExploreSearch,
   ExploreSort,
+  SearchKind,
 } from './explore.types';
 
 /** The filters on a fact of an office, which a candidate and a post do not have. */
@@ -254,28 +255,32 @@ export function buildSearchSections(
     onToggleFollowPerson: (person: PersonSummary) => void;
     user: (u: UserSummary) => UserEntry;
   },
-): Pick<ExploreSearch, 'offices' | 'people' | 'users'> {
+): Pick<ExploreSearch, 'offices' | 'people' | 'users' | 'order'> {
   const offices: OfficeEntry[] = [];
   const people: PersonEntry[] = [];
   const users: UserEntry[] = [];
+  const order: SearchKind[] = [];
   for (const item of result.items) {
-    // Each section keeps the API's order; a kind this build does not know is dropped. A person
+    // Each kind keeps the API's order; a kind this build does not know is dropped. A person
     // item's office has no place in a PersonEntry and is not carried.
     switch (item.kind) {
       case 'office':
         offices.push(deps.office(item.office));
+        order.push('offices');
         break;
       case 'person':
         people.push(toPersonEntry(item.person, deps.onToggleFollowPerson));
+        order.push('people');
         break;
       case 'user':
         users.push(deps.user(item.user));
+        order.push('accounts');
         break;
       default:
         break;
     }
   }
-  return { offices, people, users };
+  return { offices, people, users, order };
 }
 
 /** The Accounts rows of a search, in the API's order; items of another kind are not accounts. */
