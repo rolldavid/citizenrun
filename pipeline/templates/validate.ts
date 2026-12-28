@@ -210,6 +210,17 @@ function ruleErrors(template: StateTemplate, ctx: ValidateContext): TemplateErro
           'per_precinct belongs to a precinct committee entry of a party committee elected by precinct',
       });
     }
+    if (
+      entry.selection !== undefined &&
+      (scope !== 'party_committee' ||
+        !['caucus', 'party_meeting'].includes(template.party_committee.selection.value))
+    ) {
+      errors.push({
+        path: `${path}.selection`,
+        message:
+          "selection belongs to an entry of a party committee chosen at the party's caucus or meeting",
+      });
+    }
     if (entry.elected_in_part !== undefined && entry.stagger.length > 0) {
       errors.push({
         path: `${path}.elected_in_part`,

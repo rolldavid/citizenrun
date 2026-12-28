@@ -399,7 +399,7 @@ describe('VA pilot expansion', () => {
     ]);
   });
 
-  it('party chairs per county and party, chosen by the parties', () => {
+  it('party chairs per county and party, with no way of selection stated', () => {
     const party = run.expand.jurisdictions
       .filter((j) => j.kind === 'party')
       .map((j) => j.source_key);
@@ -412,7 +412,7 @@ describe('VA pilot expansion', () => {
     for (const key of party) {
       const offices = officesOf(run, key);
       expect(offices.map((o) => [o.office_type_id, o.party_selection])).toEqual([
-        ['party-committee', 'party_meeting'],
+        ['party-committee', null],
       ]);
       expect(electionsOf(run, offices[0]?.slug ?? '')).toEqual([]);
     }
