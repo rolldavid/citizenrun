@@ -4,6 +4,7 @@ const https = require('node:https');
 const path = require('node:path');
 const { URL } = require('node:url');
 const { getDefaultConfig } = require('expo/metro-config');
+const { LEFT_OUT, REPLACED } = require('./web-build/left-out.cjs');
 
 const config = getDefaultConfig(__dirname);
 
@@ -53,7 +54,7 @@ function apiFileDefining(apiFolder, name) {
 // modules it reads and not the whole entry (D-448). A name found nowhere, or in more than one
 // module, resolves to the entry.
 const ROOT_NAME_REQUEST =
-  /^(@[a-z]+\/[a-z-]+(?:\/[a-z]+)?|@\/[a-z]+\/[a-z-]+)\/root\/([A-Za-z_$][\w$]*)$/;
+  /^(@[a-z]+\/[a-z-]+(?:\/[a-z]+)?|@\/[a-z]+\/[a-z-]+|react-i18next)\/root\/([A-Za-z_$][\w$]*)$/;
 // A function of uuid arrives as `uuid/root/<name>`: the file of that name beside the entry, whose
 // default export it is. A name with no file is an error, as an import of it would be.
 const UUID_NAME_REQUEST = /^uuid\/root\/([A-Za-z\d]+)$/;
@@ -133,6 +134,30 @@ function modulesDefining(filePath, name, seen = new Set()) {
     : modulesDefining(next, name, seen);
 }
 
+// The web build leaves out what web-build/left-out.cjs lists, and gives the router the parts of
+// `react-native` it reads instead of the whole.
+const WEB_BUILD = path.join(__dirname, 'web-build');
+const ROUTER_MODULE = /[\\/]node_modules[\\/]expo-router[\\/]build[\\/]/;
+const REACT_NATIVE = 'react-native-web/dist/index.js';
+const PACKAGE_PATH = /^.*[\\/]node_modules[\\/]/;
+const leftOut = new Set(LEFT_OUT);
+
+/** What stands in the web build for a module of a package: nothing, a small module, or itself. */
+function inWebBuild(resolution, origin) {
+  if (resolution.type !== 'sourceFile' || !PACKAGE_PATH.test(resolution.filePath)) {
+    return resolution;
+  }
+  const name = resolution.filePath.replace(PACKAGE_PATH, '').split(path.sep).join('/');
+  if (leftOut.has(name)) {
+    return { type: 'empty' };
+  }
+  const replacement =
+    name === REACT_NATIVE && ROUTER_MODULE.test(origin) ? 'router-react-native.js' : REPLACED[name];
+  return replacement === undefined
+    ? resolution
+    : { type: 'sourceFile', filePath: path.join(WEB_BUILD, replacement) };
+}
+
 const upstreamResolve = config.resolver.resolveRequest;
 
 function resolveUpstream(context, moduleName, platform) {
@@ -160,7 +185,10 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
   const rootName = ROOT_NAME_REQUEST.exec(moduleName);
   if (rootName) {
     const [, rootEntry, name] = rootName;
-    const entry = resolveUpstream(context, rootEntry, platform);
+    // react-i18next keeps other files for `require`, which bring a second i18next: the request that
+    // Babel wrote was an import.
+    const asked = rootEntry === 'react-i18next' ? { ...context, isESMImport: true } : context;
+    const entry = resolveUpstream(asked, rootEntry, platform);
     const files = entry.type === 'sourceFile' ? modulesDefining(entry.filePath, name) : [];
     return files.length === 1 ? { type: 'sourceFile', filePath: files[0] } : entry;
   }
@@ -175,7 +203,8 @@ config.resolver.resolveRequest = (context, moduleName, platform) => {
       ? { type: 'sourceFile', filePath }
       : resolveUpstream(context, moduleName, platform);
   }
-  return resolveUpstream(context, moduleName, platform);
+  const resolution = resolveUpstream(context, moduleName, platform);
+  return platform === 'web' ? inWebBuild(resolution, context.originModulePath) : resolution;
 };
 
 // The web app and the API share one origin in development: these paths go to the local API.
