@@ -406,4 +406,90 @@ describe('winner holds before holder derivation', () => {
     );
     expect(held.results[1]?.candidates?.find((c) => c.name === 'Morgan Reed')?.winner).toBe(true);
   });
+
+  it('holds the 2023 Moriarty mayor winner and 21 Pennsylvania municipal winners so sitting officials are preserved', async () => {
+    const holds = await loadWinnerHolds();
+    const moriartyHold = holds.find((h) => h.id === 'nm-2023-moriarty-mayor');
+    expect(moriartyHold).toBeDefined();
+    expect(moriartyHold?.election_date).toBe('2023-11-07');
+
+    const moriartyMayor = office('nm-moriarty-city-mayor', {
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:170410',
+      district_key: 'tiger:place:3550090',
+      title: 'Moriarty city Mayor',
+      seats: 1,
+      term_years: 4,
+    });
+    const sittingMayor = person('roster:nm-moriarty:sitting-mayor', { name: 'Morgan Sample' });
+    const sittingHolder = holder(moriartyMayor.slug, sittingMayor.source_key, {
+      since: null,
+      term_end: '2028-01-01',
+    });
+    const moriartyResult = makeResult(moriartyMayor.slug, '2023-11-07', [
+      { name: moriartyHold?.winner_name ?? '', party: null, votes: 210, winner: true },
+      { name: 'Morgan Sample', party: null, votes: 185, winner: false },
+    ]);
+
+    const heldNm = applyWinnerHolds({
+      state: 'NM',
+      offices: [moriartyMayor],
+      results: [moriartyResult],
+      holds,
+    });
+    expect(heldNm.heldCount).toBe(1);
+    expect(heldNm.results[0]?.candidates?.[0]?.winner).toBe(false);
+
+    const derivedNm = deriveHolders({
+      today: '2026-12-28',
+      state: 'NM',
+      offices: [moriartyMayor],
+      termStarts: new Map([[moriartyMayor.slug, JAN_1]]),
+      results: heldNm.results,
+      resultsCheckedAt: '2026-12-28T00:00:00.000Z',
+      datasetOf: () => 'nm-results',
+      holders: [sittingHolder],
+      people: new Map([[sittingMayor.source_key, sittingMayor]]),
+    });
+    expect(derivedNm.officeholders).toEqual([]);
+    expect(derivedNm.counts['derived_replaced_sourced']).toBeUndefined();
+
+    // Verify all 21 Pennsylvania municipal winner holds load and suppress their matching winners.
+    const paHolds = holds.filter((h) => h.state === 'PA');
+    expect(paHolds).toHaveLength(21);
+    const paSlugs = [...new Set(paHolds.map((h) => h.office_slug).filter(Boolean))] as string[];
+    const paOffices = paSlugs.map((slug) =>
+      office(slug, {
+        office_type_id: 'township-officer',
+        jurisdiction_key: 'census:999000',
+        district_key: 'tiger:cousub:4200000001',
+        title: slug,
+        seats: 3,
+        term_years: 4,
+      }),
+    );
+    const resultsByKey = new Map<string, { slug: string; date: string; names: string[] }>();
+    for (const h of paHolds) {
+      const slug = h.office_slug ?? '';
+      const date = h.election_date ?? '';
+      const key = `${slug}|${date}`;
+      const existing = resultsByKey.get(key) ?? { slug, date, names: [] };
+      existing.names.push(h.winner_name);
+      resultsByKey.set(key, existing);
+    }
+    const paResults = [...resultsByKey.values()].map((item) =>
+      makeResult(
+        item.slug,
+        item.date,
+        item.names.map((name, idx) => ({ name, party: null, votes: 100 - idx, winner: true })),
+      ),
+    );
+    const heldPa = applyWinnerHolds({
+      state: 'PA',
+      offices: paOffices,
+      results: paResults,
+      holds,
+    });
+    expect(heldPa.heldCount).toBe(21);
+  });
 });

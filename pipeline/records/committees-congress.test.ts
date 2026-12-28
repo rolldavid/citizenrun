@@ -642,5 +642,35 @@ describe('buildCongressCommittees over the saved files', () => {
     expect(
       freshMembership.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'house').length,
     ).toBeGreaterThan(0);
+
+    // When the Clerk XML flips to the 120th Congress on Jan 4 with zero committee assignments yet,
+    // House committee seats stay held until the Clerk lists 120th Congress assignments (or a fresh
+    // membership file arrives), while Senate seats remain intact.
+    const unassignedClerk = buildCongressCommittees({
+      committees,
+      seats,
+      clerk: {
+        ...clerk119,
+        congressNum: 120,
+        publishDate: '2027-01-04',
+        assignments: [],
+      },
+      senate: senateInput,
+      people,
+      now: '2027-01-04T09:41:00.000Z',
+      sourceUrls: SOURCE_URLS,
+    });
+    expect(unassignedClerk.houseSeatsHeld).toMatchObject({
+      reason: 'unassigned_congress',
+      expectedCongress: 120,
+      fileCongress: 120,
+    });
+    expect(unassignedClerk.houseSeatsHeld?.heldSeats).toBeGreaterThan(0);
+    expect(
+      unassignedClerk.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'house'),
+    ).toEqual([]);
+    expect(
+      unassignedClerk.seats.filter((s) => byKey.get(s.committee_key)?.chamber === 'senate').length,
+    ).toBeGreaterThan(0);
   });
 });

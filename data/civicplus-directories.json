@@ -163,8 +163,8 @@
     {
       "host": "opelika-al.gov",
       "state": "AL",
-      "censusPid6": "252757",
-      "unit": "INDIAN PINES PUBLIC PARK AUTHORITY",
+      "censusPid6": "160663",
+      "unit": "CITY OF OPELIKA",
       "governingBodyMembers": 1,
       "untitledMembers": 0
     },
@@ -1955,8 +1955,8 @@
     {
       "host": "oxford-ct.gov",
       "state": "CT",
-      "censusPid6": "216867",
-      "unit": "OXFORD HOUSING AUTHORITY",
+      "censusPid6": "101730",
+      "unit": "TOWN OF OXFORD",
       "governingBodyMembers": 15,
       "untitledMembers": 0
     },
@@ -1979,8 +1979,8 @@
     {
       "host": "stonington-ct.gov",
       "state": "CT",
-      "censusPid6": "144258",
-      "unit": "LATIMER POINT FIRE DISTRICT",
+      "censusPid6": "161507",
+      "unit": "TOWN OF STONINGTON",
       "governingBodyMembers": 13,
       "untitledMembers": 1
     },
@@ -3427,8 +3427,8 @@
     {
       "host": "millscoia.us",
       "state": "IA",
-      "censusPid6": "138298",
-      "unit": "MILLS COUNTY E911 SERVICE BOARD",
+      "censusPid6": "164263",
+      "unit": "COUNTY OF MILLS",
       "governingBodyMembers": 3,
       "untitledMembers": 0
     },
@@ -4643,8 +4643,8 @@
     {
       "host": "miamicountyin.gov",
       "state": "IN",
-      "censusPid6": "147446",
-      "unit": "MIAMI COUNTY SOLID WASTE MANAGEMENT DISTRICT",
+      "censusPid6": "125982",
+      "unit": "COUNTY OF MIAMI",
       "governingBodyMembers": 2,
       "untitledMembers": 1
     },
@@ -4811,8 +4811,8 @@
     {
       "host": "claycountykansas.org",
       "state": "KS",
-      "censusPid6": "148112",
-      "unit": "CLAY COUNTY CONSERVATION DISTRICT",
+      "censusPid6": "164625",
+      "unit": "COUNTY OF CLAY",
       "governingBodyMembers": 3,
       "untitledMembers": 0
     },
@@ -4907,8 +4907,8 @@
     {
       "host": "garden-city.org",
       "state": "KS",
-      "censusPid6": "127321",
-      "unit": "GARDEN CITY HOUSING AUTHORITY",
+      "censusPid6": "164731",
+      "unit": "CITY OF GARDEN CITY",
       "governingBodyMembers": 5,
       "untitledMembers": 0
     },
@@ -4923,8 +4923,8 @@
     {
       "host": "grantcoks.org",
       "state": "KS",
-      "censusPid6": "148275",
-      "unit": "GRANT COUNTY CEMETERY DISTRICT",
+      "censusPid6": "164636",
+      "unit": "COUNTY OF GRANT",
       "governingBodyMembers": 3,
       "untitledMembers": 0
     },
@@ -5227,8 +5227,8 @@
     {
       "host": "marshallcountyky.gov",
       "state": "KY",
-      "censusPid6": "249540",
-      "unit": "MARSHALL COUNTY REFUSE AND SOLID WASTE DISTRICT",
+      "censusPid6": "105345",
+      "unit": "COUNTY OF MARSHALL",
       "governingBodyMembers": 0,
       "untitledMembers": 0
     },
@@ -5339,8 +5339,8 @@
     {
       "host": "acton-ma.gov",
       "state": "MA",
-      "censusPid6": "149592",
-      "unit": "ACTON HOUSING AUTHORITY",
+      "censusPid6": "128140",
+      "unit": "TOWN OF ACTON",
       "governingBodyMembers": 0,
       "untitledMembers": 0
     },
@@ -5651,8 +5651,8 @@
     {
       "host": "gardner-ma.gov",
       "state": "MA",
-      "censusPid6": "206642",
-      "unit": "GARDNER HOUSING AUTHORITY",
+      "censusPid6": "166456",
+      "unit": "CITY OF GARDNER",
       "governingBodyMembers": 2,
       "untitledMembers": 0
     },
@@ -5779,8 +5779,8 @@
     {
       "host": "marlborough-ma.gov",
       "state": "MA",
-      "censusPid6": "128201",
-      "unit": "MARLBOROUGH COMMUNITY DEVELOPMENT AUTHORITY (HOUSING)",
+      "censusPid6": "166451",
+      "unit": "CITY OF MARLBOROUGH",
       "governingBodyMembers": 7,
       "untitledMembers": 0
     },
@@ -7227,8 +7227,8 @@
     {
       "host": "carltoncountymn.gov",
       "state": "MN",
-      "censusPid6": "167796",
-      "unit": "TOWNSHIP OF PERCH LAKE",
+      "censusPid6": "190529",
+      "unit": "COUNTY OF CARLTON",
       "governingBodyMembers": 5,
       "untitledMembers": 0
     },
@@ -7387,8 +7387,8 @@
     {
       "host": "co.brown.mn.us",
       "state": "MN",
-      "censusPid6": "167787",
-      "unit": "TOWNSHIP OF LAKE HANSKA",
+      "censusPid6": "184141",
+      "unit": "COUNTY OF BROWN",
       "governingBodyMembers": 0,
       "untitledMembers": 0
     },
@@ -7451,8 +7451,8 @@
     {
       "host": "howard-lake.mn.us",
       "state": "MN",
-      "censusPid6": "206720",
-      "unit": "HOWARD LAKE HOUSING AND REDEVELOPMENT AUTHORITY",
+      "censusPid6": "128792",
+      "unit": "CITY OF HOWARD LAKE",
       "governingBodyMembers": 5,
       "untitledMembers": 0
     },
@@ -7571,8 +7571,8 @@
     {
       "host": "owatonna.gov",
       "state": "MN",
-      "censusPid6": "206715",
-      "unit": "OWATONNA HOUSING AND REDEVELOPMENT AUTHORITY",
+      "censusPid6": "212200",
+      "unit": "CITY OF OWATONNA",
       "governingBodyMembers": 0,
       "untitledMembers": 0
     },
@@ -7691,8 +7691,8 @@
     {
       "host": "winonacounty.gov",
       "state": "MN",
-      "censusPid6": "150014",
-      "unit": "STOCKTON-ROLLINGSTONE-MINNESOTA CITY WATERSHED DISTRICT",
+      "censusPid6": "128645",
+      "unit": "COUNTY OF WINONA",
       "governingBodyMembers": 5,
       "untitledMembers": 0
     },
@@ -8211,16 +8211,16 @@
     {
       "host": "powellcountymt.gov",
       "state": "MT",
-      "censusPid6": "151310",
-      "unit": "DEER LODGE VALLEY NORTH POWELL CONSERVATION DISTRICT",
+      "censusPid6": "169425",
+      "unit": "COUNTY OF POWELL",
       "governingBodyMembers": 20,
       "untitledMembers": 2
     },
     {
       "host": "sanderscounty.gov",
       "state": "MT",
-      "censusPid6": "249452",
-      "unit": "WESTERN SANDERS COUNTY TELEVISION DISTRICT",
+      "censusPid6": "212754",
+      "unit": "COUNTY OF SANDERS",
       "governingBodyMembers": 3,
       "untitledMembers": 0
     },
@@ -10611,8 +10611,8 @@
     {
       "host": "tuxedogov.org",
       "state": "NY",
-      "censusPid6": "250390",
-      "unit": "VILLAGE OF TUXEDO",
+      "censusPid6": "170934",
+      "unit": "TOWN OF TUXEDO",
       "governingBodyMembers": 5,
       "untitledMembers": 0
     },
@@ -10819,8 +10819,8 @@
     {
       "host": "cityofparma-oh.gov",
       "state": "OH",
-      "censusPid6": "132814",
-      "unit": "PARMA METROPOLITAN HOUSING AUTHORITY",
+      "censusPid6": "194867",
+      "unit": "CITY OF PARMA",
       "governingBodyMembers": 1,
       "untitledMembers": 0
     },
@@ -11043,8 +11043,8 @@
     {
       "host": "lancasterohio.gov",
       "state": "OH",
-      "censusPid6": "253301",
-      "unit": "LANCASTER NEW COMMUNITY AUTHORITY",
+      "censusPid6": "132431",
+      "unit": "CITY OF LANCASTER",
       "governingBodyMembers": 1,
       "untitledMembers": 0
     },
@@ -11715,8 +11715,8 @@
     {
       "host": "forestgrove-or.gov",
       "state": "OR",
-      "censusPid6": "211832",
-      "unit": "FOREST GROVE RURAL FIRE PROTECTION DISTRICT 1",
+      "censusPid6": "173707",
+      "unit": "CITY OF FOREST GROVE",
       "governingBodyMembers": 1,
       "untitledMembers": 0
     },
@@ -11859,8 +11859,8 @@
     {
       "host": "co.lancaster.pa.us",
       "state": "PA",
-      "censusPid6": "112213",
-      "unit": "TOWNSHIP OF CONESTOGA",
+      "censusPid6": "173728",
+      "unit": "COUNTY OF LANCASTER",
       "governingBodyMembers": 0,
       "untitledMembers": 0
     },
@@ -11915,8 +11915,8 @@
     {
       "host": "easthanovertwpdcpa.org",
       "state": "PA",
-      "censusPid6": "252611",
-      "unit": "EAST HANOVER TOWNSHIP MUNICIPAL AUTHORITY (EHTMA)",
+      "censusPid6": "133750",
+      "unit": "TOWNSHIP OF EAST HANOVER",
       "governingBodyMembers": 5,
       "untitledMembers": 0
     },
@@ -12027,8 +12027,8 @@
     {
       "host": "hanoverboroughpa.gov",
       "state": "PA",
-      "censusPid6": "249928",
-      "unit": "HANOVER BOROUGH STORMWATER AUTHORITY",
+      "censusPid6": "139810",
+      "unit": "BOROUGH OF HANOVER",
       "governingBodyMembers": 1,
       "untitledMembers": 0
     },
@@ -12043,8 +12043,8 @@
     {
       "host": "juniatacountypa.gov",
       "state": "PA",
-      "censusPid6": "112209",
-      "unit": "TOWNSHIP OF LACK",
+      "censusPid6": "173727",
+      "unit": "COUNTY OF JUNIATA",
       "governingBodyMembers": 3,
       "untitledMembers": 0
     },
@@ -12531,8 +12531,8 @@
     {
       "host": "west-chester.com",
       "state": "PA",
-      "censusPid6": "224480",
-      "unit": "WEST CHESTER BOROUGH REDEVELOPMENT AUTHORITY",
+      "censusPid6": "194885",
+      "unit": "BOROUGH OF WEST CHESTER",
       "governingBodyMembers": 1,
       "untitledMembers": 0
     },
@@ -14403,8 +14403,8 @@
     {
       "host": "daggettcounty.gov",
       "state": "UT",
-      "censusPid6": "191722",
-      "unit": "DAGGETT MOSQUITO ABATEMENT DISTRICT",
+      "censusPid6": "135802",
+      "unit": "COUNTY OF DAGGETT",
       "governingBodyMembers": 3,
       "untitledMembers": 0
     },
@@ -15723,8 +15723,8 @@
     {
       "host": "eauclairewi.gov",
       "state": "WI",
-      "censusPid6": "136849",
-      "unit": "EAU CLAIRE HOUSING AUTHORITY",
+      "censusPid6": "177137",
+      "unit": "CITY OF EAU CLAIRE",
       "governingBodyMembers": 0,
       "untitledMembers": 0
     },
@@ -16075,8 +16075,8 @@
     {
       "host": "cityofweirton.com",
       "state": "WV",
-      "censusPid6": "214169",
-      "unit": "WEIRTON TRANSIT CORPORATION",
+      "censusPid6": "209756",
+      "unit": "CITY OF WEIRTON",
       "governingBodyMembers": 1,
       "untitledMembers": 0
     },

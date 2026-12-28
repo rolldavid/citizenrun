@@ -36,6 +36,7 @@ export const GA_JURISDICTION_URL = `${HOST_URL}/results/public/api/jurisdictions
 export const GA_ACCG_MAY_2026_URL = 'https://ers.accg.org/export.php?type=results&election_id=3';
 export const GA_ACCG_JUNE_2026_RUNOFF_URL =
   'https://ers.accg.org/export.php?type=results&election_id=4';
+export const GA_ACCG_JUNE_2026_RUNOFF_DATE = '2026-06-16';
 export const GA_UNOPPOSED_PRIMARY_PROVENANCE = 'won the primary, no candidate of the other party';
 
 /** Cities that span multiple Georgia counties whose localResults tallies must be summed together. */
@@ -813,7 +814,8 @@ export const SOURCE: StateResultsSource = {
   status: 'export',
   resolver: 'inventory',
   certifiedLabel: null,
-  parserVersion: 2,
+  backfillListedDates: true,
+  parserVersion: 3,
 
   async listDates(ctx: RunContext): Promise<readonly string[] | null> {
     const elections = await runElections(ctx);
@@ -828,12 +830,31 @@ export const SOURCE: StateResultsSource = {
     date: string,
     previous: StoredExport | null,
   ): Promise<StoredExport | null> {
+    const fetchAccgJuneFallback = async (): Promise<StoredExport | null> => {
+      if (date !== GA_ACCG_JUNE_2026_RUNOFF_DATE) return null;
+      try {
+        return await downloadExport(ctx, SOURCE, {
+          date,
+          url: GA_ACCG_JUNE_2026_RUNOFF_URL,
+          fileName: `accg-${date}.csv`,
+          previous,
+          maxBytes: EXPORT_MAX_BYTES,
+        });
+      } catch {
+        return null;
+      }
+    };
+
     const elections = await runElections(ctx);
     if (elections === null) {
+      const accg = await fetchAccgJuneFallback();
+      if (accg !== null) return accg;
       throw new ResultsFetchError(SOURCE_ID, 'jurisdiction_not_found');
     }
     const election = selectGaElection(elections, date);
-    if (election === null) return null;
+    if (election === null) {
+      return fetchAccgJuneFallback();
+    }
 
     const dataExport = await downloadExport(ctx, SOURCE, {
       date,
@@ -842,12 +863,14 @@ export const SOURCE: StateResultsSource = {
       previous,
       maxBytes: DATA_MAX_BYTES,
     });
-    if (dataExport === null) return null;
+    if (dataExport === null) return fetchAccgJuneFallback();
 
     const dataBytes = await ctx.bucket.getBytes(dataExport.objectKey);
     if (dataBytes === null) return dataExport;
     const mediaExportPath = extractGaMediaExportPath(dataBytes);
-    if (mediaExportPath === null) return dataExport;
+    if (mediaExportPath === null) {
+      return (await fetchAccgJuneFallback()) ?? dataExport;
+    }
 
     const exportUrl = gaElectionExportUrl(mediaExportPath);
     const fullExport = await downloadExport(ctx, SOURCE, {
@@ -857,7 +880,7 @@ export const SOURCE: StateResultsSource = {
       previous,
       maxBytes: EXPORT_MAX_BYTES,
     });
-    if (fullExport === null) return dataExport;
+    if (fullExport === null) return (await fetchAccgJuneFallback()) ?? dataExport;
 
     const fullBytes = await ctx.bucket.getBytes(fullExport.objectKey);
     if (fullBytes === null) return dataExport;
@@ -908,14 +931,32 @@ export const SOURCE: StateResultsSource = {
     }
   },
 
-  parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
-    return Promise.resolve().then(() => parseGaData(raw));
+  parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+    return Promise.resolve().then(() => {
+      const head = decodeText(raw).trimStart();
+      if (head.startsWith('{') || head.startsWith('[')) {
+        return parseGaData(raw);
+      }
+      if (/^"?county"?\s*,/iu.test(head)) {
+        return parseGaAccgCsv(raw, {
+          electionLabel:
+            date === GA_ACCG_JUNE_2026_RUNOFF_DATE
+              ? 'June 16, 2026 General Primary Runoff'
+              : 'May 2026 General Primary / Nonpartisan Election',
+        });
+      }
+      return parseGaData(raw);
+    });
   },
 
   certifiedStored(_stored: StoredExport, raw: Uint8Array): Promise<boolean> {
     return Promise.resolve().then(() => {
+      const head = decodeText(raw).trimStart();
+      if (/^"?county"?\s*,/iu.test(head)) {
+        return parseGaAccgCsv(raw).length > 0;
+      }
       try {
-        const json = JSON.parse(decodeText(raw)) as { election?: unknown };
+        const json = JSON.parse(head) as { election?: unknown };
         if (json.election === undefined) return false;
         return parseEnhancedVotingElection(
           Buffer.from(JSON.stringify(json.election), 'utf8'),

@@ -7,8 +7,10 @@ import type {
   ElectionView,
   FieldMeta,
   FilingTrack,
+  HolderRoleView,
   OfficeDetail,
   OfficeLastResult,
+  PastHolderView,
   PersonPosition,
   PersonSummary,
   PostView,
@@ -51,7 +53,13 @@ import { runStateFor } from '@/lib/view-models/run-state';
 import type { PublicPageChrome } from '@/features/nudges';
 import type { RepostFlow } from '@/features/post';
 
-import { buildCandidates, declaredRunnerEntry, officeWinOf } from './office.build';
+import {
+  buildCandidates,
+  declaredRunnerEntry,
+  firstPastHolders,
+  officeWinOf,
+  rolesByHolder,
+} from './office.build';
 import type { OfficeOpenState } from './office.build';
 import { officeContactOf } from './office-contact';
 import { officeSectionsOf } from './office-sections';
@@ -752,7 +760,7 @@ const officeReadyData: OfficeReadyData = {
   ...officeWinPath,
   contact: null,
   roles: {},
-  pastHolders: { entries: [], total: 0, onShowMore: null },
+  pastHolders: firstPastHolders(OFFICE),
   sections: officeSectionsOf({
     office: OFFICE,
     depth: officeDepth,
@@ -844,6 +852,8 @@ function ready(data: OfficeReadyData, stale = false, still = false): OfficeViewM
       // fixture's own office, as the page builds them.
       depth,
       contact: officeContactOf(data.office, OFFICE_NOW),
+      roles: rolesByHolder(data.office),
+      pastHolders: data.pastHolders.total > 0 ? data.pastHolders : firstPastHolders(data.office),
       ...winPath,
       sections: officeSectionsOf({
         office: data.office,
@@ -3797,3 +3807,244 @@ export const officeElectionOffice: OfficeViewModel = ready(
     electionOffice: COUNTY_ELECTIONS,
   }),
 );
+
+/** Where the fixtures read a role: the roster, in its own words. */
+function role(
+  written: string,
+  input: Partial<HolderRoleView> & { quote?: string; sourceUrl?: string } = {},
+): HolderRoleView {
+  const { quote = written, sourceUrl = 'https://wrencounty.example/board/roster', ...rest } = input;
+  return {
+    role: 'other',
+    roleAsWritten: written,
+    chosenBy: null,
+    since: null,
+    until: null,
+    pay: null,
+    meta: proof(sourceUrl, quote),
+    ...rest,
+  };
+}
+
+const PAST_LISTS = 'https://wrencounty.example/board/history';
+
+/** One past holder of the fixtures. */
+function pastHolder(n: number, name: string, input: Partial<PastHolderView> = {}): PastHolderView {
+  const from = input.firstListed ?? null;
+  const to = input.lastListed ?? '2018';
+  return {
+    id: `01890000-0000-7000-8000-${String(700 + n).padStart(12, '0')}`,
+    name,
+    person: null,
+    seatLabel: null,
+    firstListed: null,
+    lastListed: to,
+    nextListed: null,
+    basis: 'register',
+    chosen: null,
+    sourceUrl: PAST_LISTS,
+    sourceWithheld: false,
+    nextSourceUrl: null,
+    quote: from === null ? `${name}, until ${to}` : `${name}, ${from} to ${to}`,
+    checkedAt: CHECKED_AT,
+    ...input,
+  };
+}
+
+/** An answer with these past holders, of as many as are on file. */
+function pastOf(items: PastHolderView[], count = items.length): OfficeDetail['pastHolders'] {
+  return { items, count, nextCursor: null };
+}
+
+const PAST_TREASURERS = [
+  pastHolder(1, 'Ines Moreau', {
+    person: { id: '01890000-0000-7000-8000-000000000801', slug: 'ines-moreau' },
+    basis: 'seat',
+    firstListed: '2015-01-05',
+    lastListed: '2018-12-31',
+    quote: null,
+  }),
+  pastHolder(2, 'Marek Lindqvist', { firstListed: '2007', lastListed: '2015' }),
+  pastHolder(3, 'Odile Tanaka', { lastListed: '2007', chosen: 'appointed' }),
+];
+
+// The roles of the three holders of a board: one, two and three of them, and who held a seat before.
+const ROLES_BOARD: Officeholder[] = [
+  {
+    ...holder(CAROL_WYNN, '2019-01-01'),
+    seatLabel: 'Seat 1',
+    nameProof: READ_ON_THE_DAY,
+    roles: [
+      role('Board president', {
+        role: 'presiding',
+        chosenBy: 'the board',
+        since: '2026-01',
+        quote: 'Carol Wynn, Seat 1, Board president',
+        pay: {
+          annualCents: 2_400_000,
+          meta: proof(PAY_SOURCE, 'Board president: $24,000 a year'),
+        },
+      }),
+    ],
+  },
+  {
+    ...holder(ADA_FERREIRA, '2021-01-01'),
+    seatLabel: 'Seat 2',
+    nameProof: READ_ON_THE_DAY,
+    roles: [
+      role('Vice president', { role: 'deputy', since: '2026', chosenBy: 'the board' }),
+      role('Chair of the Budget Committee'),
+    ],
+  },
+  {
+    ...holder(BEN_HOLLOWAY, '2023-01-01'),
+    seatLabel: 'Seat 3',
+    nameProof: READ_ON_THE_DAY,
+    roles: [
+      role('Majority leader', { role: 'majority_leader' }),
+      role('Chair of the Roads Committee'),
+      role('Clerk of the Joint Committee on Water, Sewers and the Lower Alder Reservoir'),
+    ],
+  },
+];
+
+const PAST_FIRST = ['Yara', 'Piers', 'Tomas', 'Odile', 'Marek', 'Ines'];
+const PAST_LAST = ['Osei', 'Abara', 'Moreau', 'Tanaka', 'Lindqvist', 'Brandt', 'Quist'];
+/** Many past holders of a board with seats, the newest first. */
+const PAST_BOARD = Array.from({ length: 34 }, (_none, place) => {
+  const last = 2022 - place;
+  const name = `${PAST_FIRST[place % PAST_FIRST.length] ?? ''} ${PAST_LAST[place % PAST_LAST.length] ?? ''}`;
+  return pastHolder(20 + place, name, {
+    seatLabel: `Seat ${String((place % 3) + 1)}`,
+    firstListed: place % 5 === 3 ? null : String(last - 4),
+    lastListed: String(last),
+    ...(place % 4 === 0
+      ? {
+          person: {
+            id: `01890000-0000-7000-8000-${String(850 + place).padStart(12, '0')}`,
+            slug: `past-${String(place)}`,
+          },
+        }
+      : {}),
+  });
+});
+
+const entriesOf = (holders: readonly Officeholder[]): OfficeReadyData['officeholders'] =>
+  holders.map((each) => ({
+    holder: each,
+    entry: { person: each.person, href: `/c/${each.person.slug}`, onToggleFollow: null },
+  }));
+
+const rolesBoardData: OfficeReadyData = {
+  ...withOffice({
+    seats: 3,
+    bodySize: 3,
+    officeholders: ROLES_BOARD,
+    pastHolders: pastOf(PAST_BOARD.slice(0, 10), PAST_BOARD.length),
+  }),
+  officeholders: entriesOf(ROLES_BOARD),
+};
+
+/** Holders with one, two and three roles, and more past holders than the first answer brings. */
+export const officeRoles: OfficeViewModel = ready({
+  ...rolesBoardData,
+  pastHolders: { ...firstPastHolders(rolesBoardData.office), onShowMore: noop },
+});
+
+/** The first of the roles was read years ago and nobody confirmed it since. */
+export const officeRolesStale: OfficeViewModel = (() => {
+  const board = ROLES_BOARD.map((each, place) =>
+    place > 0
+      ? each
+      : {
+          ...each,
+          roles: [
+            role('Board president', {
+              role: 'presiding',
+              meta: {
+                ...proof('https://wrencounty.example/board/roster', 'Carol Wynn, Board president'),
+                checkedAt: '2023-02-03T15:00:00.000Z',
+                asOf: '2023-02-03',
+                confidence: 'low' as const,
+                stale: true,
+              },
+            }),
+          ],
+        },
+  );
+  return ready({
+    ...rolesBoardData,
+    office: { ...rolesBoardData.office, officeholders: board },
+    officeholders: entriesOf(board),
+  });
+})();
+
+/** Every past holder on show, after "Show all". */
+export const officePastAll: OfficeViewModel = ready({
+  ...rolesBoardData,
+  office: { ...rolesBoardData.office, pastHolders: pastOf(PAST_BOARD) },
+});
+
+/** The rest of the list on its way, and one that did not come. */
+export const officePastLoading: OfficeViewModel = ready({
+  ...rolesBoardData,
+  pastHolders: {
+    ...firstPastHolders(rolesBoardData.office),
+    onShowMore: noop,
+    more: 'loading',
+  },
+});
+export const officePastFailed: OfficeViewModel = ready({
+  ...rolesBoardData,
+  pastHolders: { ...firstPastHolders(rolesBoardData.office), onShowMore: noop, more: 'failed' },
+});
+
+/** One seat: a role no other line has a source beside, and three who held it before. */
+export const officePast: OfficeViewModel = (() => {
+  const carol: Officeholder = {
+    ...CAROL_HOLDER,
+    roles: [role('President of the state association of treasurers')],
+  };
+  return ready({
+    ...withOffice({ officeholders: [carol], pastHolders: pastOf(PAST_TREASURERS) }),
+    officeholders: entriesOf([carol]),
+  });
+})();
+
+/** Days taken from the lists of several years, long names, an address kept back and no days at all. */
+export const officePastListed: OfficeViewModel = ready(
+  withOffice({
+    pastHolders: pastOf([
+      pastHolder(1, LONG_HOLDER.name, {
+        basis: 'list_editions',
+        seatLabel: 'At-large seat for the Lower Alder Vale and the Townships north of the River',
+        firstListed: '2003',
+        lastListed: '2011',
+        nextListed: '2013',
+        nextSourceUrl: 'https://archive.example.test/list-2013.pdf',
+        sourceUrl: 'https://archive.example.test/list-2011.pdf',
+      }),
+      pastHolder(2, 'Kim Fixture', {
+        basis: 'list_editions',
+        firstListed: '2001',
+        lastListed: '2001',
+        nextListed: '2003',
+        sourceUrl: null,
+        sourceWithheld: true,
+        quote: null,
+      }),
+      pastHolder(3, 'Odile Tanaka', { lastListed: '1999', checkedAt: null, sourceUrl: null }),
+    ]),
+  }),
+);
+
+/** Nobody can be named today, and who held it before is known. */
+export const officePastAlone: OfficeViewModel = ready({
+  ...withOffice({
+    officeholders: [],
+    holdersNotKnown: 0,
+    incomingWinners: null,
+    pastHolders: pastOf(PAST_TREASURERS),
+  }),
+  officeholders: [],
+});

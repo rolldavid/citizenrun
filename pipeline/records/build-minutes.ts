@@ -34,6 +34,7 @@ import {
   LOCAL_OUTPUT_MAX_AGE_DAYS,
   bodyAsOfMin,
   bodyCheckLines,
+  filterKnownRecordRows,
   knownPerson,
   localBodyMembers,
 } from './build-local.ts';
@@ -252,13 +253,13 @@ export async function buildMinutesBodies(
         }),
       );
     }
-    // 2.3 Only people the loader can resolve: rule P1 linked them, the full bundle must hold them.
+    // 2.3 Only people the full edition holds.
     const keptVotes = bodyVotes.filter((vote) => knownPerson(inputs.people, vote.person_key));
-    const peopleMissing = bodyVotes.length - keptVotes.length;
+    const votesMissing = bodyVotes.length - keptVotes.length;
     // 2.4 Members, over every roll call of the body in the output.
     const current = currentOfficesOf(inputs.people, entry);
     const earliest = bodyAsOfMin(bodyRollCalls.map((row) => row.vote_date));
-    const members = localBodyMembers(entry.key, {
+    const rawMembers = localBodyMembers(entry.key, {
       body: { key: entry.key, windowFrom: earliest ?? today },
       chamberRollCalls: bodyRollCalls.map((row) => ({
         key: row.source_key,
@@ -273,6 +274,13 @@ export async function buildMinutesBodies(
       service: [],
       current,
     });
+    const verified = filterKnownRecordRows(inputs.people, {
+      votes: keptVotes,
+      members: rawMembers,
+    });
+    const members = verified.members;
+    const verifiedVotes = verified.votes;
+    const peopleMissing = votesMissing + verified.votesOmitted + verified.membersOmitted;
     // 2.5 Stage and row: listed at most (L-19).
     const share = completeShare(members);
     const bodyChecks: MinutesBodyChecks = {
@@ -302,7 +310,7 @@ export async function buildMinutesBodies(
     const versionsByKey = new Map(versions.map((version) => [version.source_key, version]));
     const sent = bodyOutput({
       rollCalls: rollCallsB.filter((rollCall) => measuresB.has(rollCall.measure_key)),
-      memberVotes: keptVotes,
+      memberVotes: verifiedVotes,
       labels: labels.filter((label) => measuresB.has(label.measure_key)),
       sponsors: [],
     });

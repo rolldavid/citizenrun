@@ -1,8 +1,9 @@
 // Verified post-election holder changes (official appointments, certified special/runoff
-// winners, and verified vacancies) loaded from `data/verified-holder-changes.yaml`.
+// winners, certified regular-election winners, and verified vacancies) loaded from
+// `data/verified-holder-changes.yaml`.
 // Keeps Stage 10a (`s10-derive`) pure while letting verified official acts seat appointees,
-// seat recent special/runoff winners ahead of lagging rosters, and hold stated vacancies open
-// from their effective date.
+// seat recent winners ahead of lagging rosters, and hold stated vacancies open from their
+// effective date.
 import {
   BOfficeholderSchema,
   BPersonAliasSchema,
@@ -28,9 +29,11 @@ import { byteOrder, isCurrentHolder } from './output.ts';
 export type PreparedHolderChanges = {
   /** Sourced holders with stale pre-change rows filtered out where an active verified change applies. */
   readonly sourced: readonly BOfficeholder[];
+  /** Source keys of stale sourced holders ended by an active verified change (for bundle assembly). */
+  readonly supersededSourcedKeys: readonly string[];
   /** Single-seat office slugs with an active verified vacancy on `today`. */
   readonly vacantOffices: ReadonlySet<string>;
-  /** Matched active `appointment` and `special_winner` entries ready to emit after `deriveHolders`. */
+  /** Matched active `appointment`, `special_winner`, and `regular_winner` entries ready to emit after `deriveHolders`. */
   readonly activePlacements: readonly {
     readonly office: BOffice;
     readonly entry: VerifiedHolderChangeEntry;
@@ -140,6 +143,7 @@ export function prepareVerifiedHolderChanges(input: {
   if (stateChanges.length === 0) {
     return {
       sourced: input.sourced,
+      supersededSourcedKeys: [],
       vacantOffices: new Set(),
       activePlacements: [],
       vacancyCount: 0,
@@ -166,7 +170,9 @@ export function prepareVerifiedHolderChanges(input: {
     const office = matchUniqueOffice(entry, input.offices, refBySlug);
     if (office === null) continue;
     const currentSourced = currentSourcedByOffice.get(office.slug) ?? [];
-    if (isSupersededByFreshSourced(currentSourced, entry.effective_on)) continue;
+    if (office.seats === 1 && isSupersededByFreshSourced(currentSourced, entry.effective_on)) {
+      continue;
+    }
 
     if (entry.kind === 'vacancy') {
       if (office.seats !== 1) continue;
@@ -187,17 +193,21 @@ export function prepareVerifiedHolderChanges(input: {
     }
   }
 
+  const supersededKeySet = new Set<string>();
   const filteredSourced =
     supersedeCutoffByOffice.size === 0
       ? input.sourced
       : input.sourced.filter((holder) => {
           const cutoff = supersedeCutoffByOffice.get(holder.office_key);
           if (cutoff === undefined) return true;
-          return holder.since !== null && holder.since >= cutoff;
+          const keep = holder.since !== null && holder.since >= cutoff;
+          if (!keep) supersededKeySet.add(holder.source_key);
+          return keep;
         });
 
   return {
     sourced: filteredSourced,
+    supersededSourcedKeys: [...supersededKeySet].sort(byteOrder),
     vacantOffices,
     activePlacements,
     vacancyCount: vacantOffices.size,

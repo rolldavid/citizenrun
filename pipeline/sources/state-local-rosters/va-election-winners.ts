@@ -1076,11 +1076,14 @@ const REST_OF_TERM_EXCLUDED_UNITS: ReadonlySet<string> = new Set([
  * cannot distinguish 2-year full-turnover or charter-size caps when schedule rows are absent.
  */
 const VA_KNOWN_BOARD_SEATS: Readonly<Record<string, number>> = {
+  'town|fries|town council': 7,
   'town|front royal|town council': 4,
   'town|ivor|town council': 4,
   'town|pamplin city|town council': 6,
   'town|pocahontas|town council': 4,
+  'town|port royal|town council': 5,
   'town|stanardsville|town council': 4,
+  'town|waverly|town council': 5,
 };
 
 function labelKeyOf(
@@ -1286,6 +1289,31 @@ function regularTermDates(
   };
 }
 
+function isInferredTwoYearCouncil(
+  target: NormalizedUnitTarget,
+  mode: ClassMode,
+  regulars: readonly ParsedWinnerRecord[],
+  knownBodySeats: number | undefined,
+): boolean {
+  if (mode !== 'newest_class') return false;
+  if (target.officeTitle !== 'Town Council' && target.officeTitle !== 'City Council') return false;
+  if (target.seat !== null && target.seat !== 'At Large') return false;
+  const seatsByYear = new Map<number, number>();
+  for (const r of regulars) {
+    seatsByYear.set(r.electionYear, Math.max(seatsByYear.get(r.electionYear) ?? 0, r.seats));
+  }
+  const years = [...seatsByYear.keys()].sort((a, b) => a - b);
+  const latest = years[years.length - 1];
+  const prev = years[years.length - 2];
+  if (latest === undefined || prev === undefined || latest - prev !== 2) return false;
+  const sLatest = seatsByYear.get(latest) ?? 1;
+  const sPrev = seatsByYear.get(prev) ?? 1;
+  return (
+    (sLatest === sPrev && sLatest >= 4) ||
+    (knownBodySeats !== undefined && sLatest >= knownBodySeats)
+  );
+}
+
 function defaultTermYears(
   target: NormalizedUnitTarget,
   mode: ClassMode,
@@ -1478,11 +1506,15 @@ export function buildVirginiaWinnersRoster(input: {
     const knownBodySeats = knownSeats.get(bKey);
     const isTwoYear = twoYearTermKeys.has(key);
     const mode = classModeFor(key, group, twoClassKeys, twoYearTermKeys, knownBodySeats);
-    const termYears = defaultTermYears(sampleTarget, mode, isTwoYear);
 
     const regulars = group.filter((r) => !r.isSpecial);
     const specials = group.filter((r) => r.isSpecial);
     const regularYears = [...new Set(regulars.map((r) => r.electionYear))].sort((a, b) => a - b);
+    const termYears = defaultTermYears(
+      sampleTarget,
+      mode,
+      isTwoYear || isInferredTwoYearCouncil(sampleTarget, mode, regulars, knownBodySeats),
+    );
 
     // Determine which regular years are active classes for this seat label.
     const activeRegularYears = new Set<number>();

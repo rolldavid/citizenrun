@@ -83,7 +83,11 @@ import {
   mergeResultRows,
   runStateResults,
 } from '../sources/state-results/index.ts';
-import { listReadableExports, readTallies } from '../sources/state-results/store.ts';
+import {
+  listReadableExports,
+  readDateTallies,
+  readTallies,
+} from '../sources/state-results/store.ts';
 import type {
   ArchivedContest,
   InventoryResolveContext,
@@ -242,16 +246,39 @@ export const RESULTS_HISTORY_CHECK = 'results_history';
 
 /**
  * Reads the newest stored export's tallies (the cache, or a fresh parse); a ResultsFormatError on
- * that date is the state part's failure. Older dates that fail are counted in `results_export:<ST>`.
+ * that date is the state part's failure. For multi-file county sources (`severalPerDate`), each
+ * unreadable county file is logged with its county identifier and held cleanly so readable counties
+ * still pass.
  */
-async function readNewestExport(ctx: RunContext, state: ResultsState): Promise<void> {
+export async function readNewestExport(ctx: RunContext, state: ResultsState): Promise<void> {
   for (const source of STATE_RESULTS_SOURCES[state] ?? []) {
-    const newest = [...(await listReadableExports(ctx, source))].sort((a, b) =>
+    const sorted = [...(await listReadableExports(ctx, source))].sort((a, b) =>
       byteOrder(b.date, a.date),
-    )[0];
-    if (newest !== undefined) {
-      await readTallies(ctx, source, newest);
+    );
+    const newest = sorted[0];
+    if (newest === undefined) continue;
+    if (source.severalPerDate === true) {
+      const sameDate = sorted.filter((item) => item.date === newest.date);
+      const { read, failed } = await readDateTallies(ctx, source, newest.date, sameDate, false);
+      for (const problem of failed) {
+        const file = problem.stored.objectKey.split('/').at(-1) ?? problem.stored.objectKey;
+        const countyFips = /^(\d{5})(?:[-_.]|$)/u.exec(file)?.[1] ?? null;
+        ctx.log.warn('results_export.county_held', {
+          state,
+          source: source.id,
+          date: newest.date,
+          file,
+          ...(countyFips === null ? {} : { county_fips: countyFips }),
+          detail: problem.error.message,
+        });
+      }
+      if (read.length === 0 && failed.length > 0 && source.id !== 'wi-county-canvass') {
+        const [first] = failed;
+        if (first !== undefined) throw first.error;
+      }
+      continue;
     }
+    await readTallies(ctx, source, newest);
   }
 }
 
@@ -870,7 +897,16 @@ function accumulate(
   const primary = kind === 'primary' || kind === 'primary_runoff';
   const party = primary ? partyKey(item.partySimplified, parties) : null;
   // Two office strings mapped to one office stay two contests, so the duplicate check sees them.
-  const key = `${resultKey({ slug, date: item.date, kind, party })}|${item.dataverse}|${item.office}`;
+  // Indiana county commissioners elect staggered districts onto one whole-board office; keep each
+  // district separate during accumulation so every district winner is elected independently.
+  const districtSuffix =
+    item.statePo === 'IN' &&
+    item.dataverse === MEDSL_LOCAL_DATAVERSE &&
+    /\bCOUNTY COMMISSIONER\b/iu.test(item.office) &&
+    item.district.trim() !== ''
+      ? `|${item.district.trim()}`
+      : '';
+  const key = `${resultKey({ slug, date: item.date, kind, party })}|${item.dataverse}|${item.office}${districtSuffix}`;
   let acc = read.contests.get(key);
   if (acc === undefined) {
     acc = {
@@ -1114,6 +1150,94 @@ export function electorPopularShrinkCheck(
     passed,
     detail: `state=US popular_states=${String(currentTotal)} previous=${String(previousTotal)} drop=${String(totalDrop)}${suffix}`,
   };
+}
+
+const IN_COMMISSIONER_SHORT_TERM_RE = /\b(?:unexpired|short|partial|vacancy|remainder)\b/iu;
+
+function normalizeDistrictToken(raw: string): string {
+  const trimmed = raw.trim();
+  if (trimmed === '') return '';
+  const digits = /^(?:(?:district|dist\.?)\s*)?0*(\d{1,2})$/iu.exec(trimmed)?.[1];
+  return digits ?? trimmed.toUpperCase();
+}
+
+/**
+ * Combines 2–3 distinct-district Indiana county commissioner contests on the same election day
+ * that map to one whole-board `county-executive` office (`Board of Commissioners`) into a single
+ * result row carrying every district's winner so none are dropped as duplicate source keys.
+ */
+export function combineDistinctDistrictContests(
+  built: readonly BuiltContest[],
+  state: string,
+  refs: readonly Pick<OfficeRefRow, 'slug' | 'office_type_id'>[],
+): readonly BuiltContest[] {
+  if (state !== 'IN') return built;
+  const officeTypeBySlug = new Map(refs.map((ref) => [ref.slug, ref.office_type_id] as const));
+  const groups = new Map<string, BuiltContest[]>();
+  for (const item of built) {
+    const list = groups.get(item.row.source_key) ?? [];
+    list.push(item);
+    groups.set(item.row.source_key, list);
+  }
+  const out: BuiltContest[] = [];
+  for (const list of groups.values()) {
+    const first = list[0];
+    if (
+      first === undefined ||
+      list.length < 2 ||
+      list.length > 3 ||
+      officeTypeBySlug.get(first.row.office_key) !== 'county-executive'
+    ) {
+      appendAll(out, list);
+      continue;
+    }
+    const districts = list.map((item) => normalizeDistrictToken(item.origin.district));
+    const eligible =
+      list.every(
+        (item) =>
+          item.origin.dataverse === MEDSL_LOCAL_DATAVERSE &&
+          item.row.kind !== 'special' &&
+          !IN_COMMISSIONER_SHORT_TERM_RE.test(item.origin.office),
+      ) &&
+      districts.every((d) => d !== '') &&
+      new Set(districts).size === list.length;
+    if (!eligible) {
+      appendAll(out, list);
+      continue;
+    }
+    const candidates = list
+      .flatMap((item) => item.row.candidates ?? [])
+      .sort((a, b) => b.votes - a.votes || byteOrder(a.name, b.name));
+    if (candidates.length === 0 || candidates.length > 50) {
+      appendAll(out, list);
+      continue;
+    }
+    const totals = list.map((item) => item.row.total_votes);
+    const totalVotes = totals.every((v): v is number => v !== null)
+      ? totals.reduce((sum, v) => sum + v, 0)
+      : null;
+    const winnerVotesList = list.map((item) => item.row.winner_votes);
+    const winnerVotes = winnerVotesList.every((v): v is number => v !== null)
+      ? Math.min(...winnerVotesList)
+      : null;
+    const mergedRow = BResultSchema.parse({
+      ...first.row,
+      total_votes: totalVotes,
+      winner_votes: winnerVotes,
+      margin_votes: null,
+      contested: list.some((item) => item.row.contested === true),
+      candidates,
+      certified: list.every((item) => item.row.certified),
+    });
+    out.push({
+      row: mergedRow,
+      origin: {
+        ...first.origin,
+        rows: list.reduce((sum, item) => sum + item.origin.rows, 0),
+      },
+    });
+  }
+  return out;
 }
 
 /** Stage 7's results step with the scratch database `deps.withScratchDb` gives. */
@@ -2445,7 +2569,8 @@ async function medslPart(
   for (const contest of unmatched) {
     addUnmapped(unmapped, contest.origin, 'senate_special_ambiguous', contest.origin.rows);
   }
-  const unique = dropDuplicateContests(kept);
+  const combined = combineDistinctDistrictContests(kept, state, refs);
+  const unique = dropDuplicateContests(combined);
   bump(counts, 'duplicate_contest', unique.dropped);
   const completenessAssessments: StateFileCompleteness[] = [];
   for (const benchmark of deps.houseClerkBenchmarks ?? []) {

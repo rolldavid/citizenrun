@@ -7,7 +7,13 @@ import type {
   PersonFactView,
 } from '@citizenrun/shared';
 
-import type { FactLine, LineSource, PastHolderEntry, RoleLine } from './over-time.types';
+import type {
+  FactLine,
+  LineSource,
+  PastHolderEntry,
+  PersonRoleLine,
+  RoleLine,
+} from './over-time.types';
 
 // Roles, facts and past holders from the API's answers. An answer from before they were sent has no
 // such key, which reads as none on file.
@@ -17,6 +23,8 @@ function sourceOf(sent: {
   sourceWithheld?: boolean | undefined;
   quote: string | null;
   checkedAt: string | null;
+  confidence?: FieldMeta['confidence'] | undefined;
+  stale?: boolean | undefined;
 }): LineSource {
   const link = sent.sourceUrl === null ? null : parseSafeUrl(sent.sourceUrl, SOURCE_URL_MAX);
   return {
@@ -25,6 +33,8 @@ function sourceOf(sent: {
     withheld: sent.sourceWithheld === true,
     quote: sent.quote,
     checkedOn: sent.checkedAt?.slice(0, 10) ?? null,
+    confidence: sent.confidence ?? null,
+    stale: sent.stale === true,
   };
 }
 
@@ -47,9 +57,13 @@ export function roleLinesOf(roles: readonly HolderRoleView[] | null | undefined)
 }
 
 /** The roles in every seat the person holds, in the order of the seats. */
-export function personRoleLines(person: Pick<PersonDetail, 'seats'>): RoleLine[] {
-  return person.seats.flatMap((seat) =>
-    roleLinesOf(seat.roles).map((line) => ({ ...line, key: `${seat.office.id}:${line.key}` })),
+export function personRoleLines(person: Pick<PersonDetail, 'seats'>): PersonRoleLine[] {
+  return person.seats.flatMap(({ office, roles }) =>
+    roleLinesOf(roles).map((line) => ({
+      ...line,
+      key: `${office.id}:${line.key}`,
+      office: { id: office.id, title: office.title },
+    })),
   );
 }
 
@@ -66,6 +80,9 @@ export function factLinesOf(facts: readonly PersonFactView[] | null | undefined)
   }));
 }
 
+/** How many more past holders a press brings: the most one answer holds, so most lists then stand whole. */
+export const PAST_PAGE = 50;
+
 /** One past holder. */
 export function pastHolderEntry(holder: PastHolderView): PastHolderEntry {
   const nextLink =
@@ -77,7 +94,8 @@ export function pastHolderEntry(holder: PastHolderView): PastHolderEntry {
     seatLabel: holder.seatLabel,
     from: holder.firstListed,
     to: holder.lastListed,
-    days: holder.basis === 'list_editions' ? 'listed' : 'term',
+    // A basis of a later version is not known to state the term.
+    days: holder.basis === 'seat' || holder.basis === 'register' ? 'term' : 'listed',
     chosen: holder.chosen,
     source: sourceOf(holder),
     next: holder.nextListed === null ? null : { on: holder.nextListed, url: nextLink?.url ?? null },
