@@ -982,6 +982,7 @@ import {
 import {
   TX_SOS_COUNTY_OFFICERS,
   txSosCountyOfficerTitle,
+  txSosRoleTermEnd,
 } from '../sources/state-local-rosters/tx-sos-county-officers.ts';
 import { OH_AG_SHERIFFS, ohAgSheriffTitle } from '../sources/state-local-rosters/oh-ag-sheriffs.ts';
 import {
@@ -2955,6 +2956,10 @@ const interrupted = CARRIED_DIRECTORY_OUTCOMES;
  * on the body's offices (`body_size`, `term_years`, `meeting_times`; `body_page_url` when the page
  * is on the unit's own validated host). A unit's site and body page become discovery candidates.
  */
+/** True while the printed end year of the row's term is not over. */
+const termYearRuns = (row: Pick<DirectoryHolder, 'term_end'>, today: string): boolean =>
+  row.term_end !== null && row.term_end.slice(0, 4) >= today.slice(0, 4);
+
 export function placeDirectoryRows(input: {
   readonly iowaBlocked?: ReadonlySet<string>;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
@@ -3348,7 +3353,14 @@ export function placeDirectoryRows(input: {
       (interrupted.has(status) || (isMta(row.directory) && status === 'format'));
     const original = input.retainedChecks?.[row.directory];
     const attemptedAt = input.attemptedAt?.[row.directory] ?? input.checkedAt;
-    const checkedAt = carried ? (row.saved_at ?? original) : attemptedAt;
+    // A township whose page came back empty keeps its last names with the day of that read.
+    const keptTown =
+      isMta(row.directory) && status === 'ok' && row.read_on < attemptedAt.slice(0, 10);
+    const checkedAt = carried
+      ? (row.saved_at ?? original)
+      : keptTown
+        ? row.read_on + 'T00:00:00.000Z'
+        : attemptedAt;
     // Legacy failed batches have no trustworthy original check time. Withhold those as well as
     // rows older than ROSTER_KEEP_DAYS, recording the specific drop reason.
     let retainedDropDetail: string | null = null;
@@ -3357,6 +3369,8 @@ export function placeDirectoryRows(input: {
     } else if (
       (iowa?.has(row) === true &&
         (row.unit_kind === 'county' || row.unit_kind === 'special_district') &&
+        // One failed read does not end a term whose printed year is not over.
+        !(carried && original !== undefined && termYearRuns(row, input.today)) &&
         (status !== 'ok' || original !== undefined || checkedAt.slice(0, 10) !== row.read_on)) ||
       (isWvOffice(row.directory) && (status !== 'ok' || original !== undefined)) ||
       (row.directory === GA_TAX.key &&
@@ -3838,6 +3852,19 @@ export function placeDirectoryRows(input: {
       const txHold = heldForTermEnd(TX_COURT_TERM_END);
       if (txHold.status === 'held') {
         periodHeldEndedOn = txHold.termEndedOn;
+      }
+    }
+    if (row.directory === TX_SOS_COUNTY_OFFICERS.key && row.term_end === null) {
+      const txSosEnd = txSosRoleTermEnd(row.office_title);
+      if (txSosEnd !== null) {
+        const txSosHold = heldForTermEnd(txSosEnd);
+        if (txSosHold.status === 'expired') {
+          noteDrop(row, 'not_current');
+          continue;
+        }
+        if (txSosHold.status === 'held') {
+          periodHeldEndedOn = txSosHold.termEndedOn;
+        }
       }
     }
     if (arkansas?.has(row) === true) {
@@ -4702,7 +4729,7 @@ export function placeDirectoryRows(input: {
         ...(/\bco-?chair(?:man|woman|person)?\b/iu.test(row.office_title ?? '')
           ? { coChair: true as const }
           : {}),
-        ...(carried ? { carried: true as const } : {}),
+        ...(carried || keptTown ? { carried: true as const } : {}),
         officeKey: target.slug,
         name: row.name,
         first: row.first,
@@ -8778,6 +8805,17 @@ async function runRosters(
             if (districtNumber !== null) mergedSucceeded.add(districtNumber);
           }
           appendAll(rows, mergeTxTceqWaterRows(previous, freshHolders, mergedSucceeded));
+        } else if (isMta(key)) {
+          const read = new Set(freshHolders.map((row) => row.source_url));
+          const kept = previous.filter((row) => !read.has(row.source_url));
+          appendAll(rows, freshHolders);
+          appendAll(rows, kept);
+          if (kept.length > 0)
+            ctx.log.warn('local.directory_towns_kept', {
+              state,
+              directory: key,
+              rows: kept.length,
+            });
         } else {
           appendAll(rows, freshHolders);
         }

@@ -3,6 +3,7 @@ import {
   CHALLENGE_MARKERS,
   classifyChallenge,
   detectDisguisedBlockPage,
+  isAcceptedCheckPage,
   isChallenge,
   isRateLimitAnswer,
   isStrikeMarker,
@@ -312,5 +313,17 @@ describe('detectDisguisedBlockPage', () => {
       vendor: 'magic_mismatch',
       reason: 'missing_zip_magic',
     });
+  });
+});
+
+describe('isAcceptedCheckPage', () => {
+  const page =
+    '<html><head><meta http-equiv="refresh" content="0;/check/?r=%2Flist%2F"></head></html>';
+  it('is true only for a short HTML page under HTTP 202', () => {
+    expect(isAcceptedCheckPage(202, Buffer.from(page))).toBe(true);
+    expect(isAcceptedCheckPage(200, Buffer.from(page))).toBe(false);
+    expect(isAcceptedCheckPage(202, Buffer.from('{"status":"queued"}'))).toBe(false);
+    expect(isAcceptedCheckPage(202, Buffer.from('%PDF-1.7'))).toBe(false);
+    expect(isAcceptedCheckPage(202, Buffer.from(page + ' '.repeat(1024)))).toBe(false);
   });
 });
