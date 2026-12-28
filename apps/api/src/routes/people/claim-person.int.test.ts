@@ -95,6 +95,34 @@ describe('POST /v1/people/:id/claims', () => {
     expect(await claimsOf(user.id)).toHaveLength(1);
   });
 
+  it('answers unavailable while a load holds the page, and so does a follow; nothing else waits', async () => {
+    const { db } = testApp.deps;
+    const [person, other] = [await candidateIn(testApp), await candidateIn(testApp)];
+    const members = [await memberOf(testApp), await memberOf(testApp)];
+    const [first, second] = members;
+    const answers = await db.transaction(async (tx) => {
+      await tx.execute(sql`select id from people where id = ${person.id}::uuid for update`);
+      // The load has sent a follow on to this page, and has not committed yet.
+      await tx.execute(
+        sql`insert into follows (follower_id, target_type, target_id)
+            values (${second?.user.id ?? null}::uuid, 'person', ${person.id}::uuid)`,
+      );
+      return Promise.all([
+        claim(person.id, first === undefined ? {} : { auth: first.auth }),
+        testApp.request.post(
+          `/v1/people/${person.id}/follow`,
+          second === undefined ? {} : { auth: second.auth },
+        ),
+        testApp.request.get(`/v1/people/${other.slug}`),
+      ]);
+    });
+    const [claimed, followed, read] = answers;
+    await expectEnvelope(claimed, 'unavailable');
+    await expectEnvelope(followed, 'unavailable');
+    expect(read.status).toBe(200);
+    expect(await claimsOf(first?.user.id ?? '')).toEqual([]);
+  });
+
   it('goes to the page that stands when a load joins the two meanwhile', async () => {
     const { db } = testApp.deps;
     const [person, stands] = [await candidateIn(testApp), await candidateIn(testApp)];
