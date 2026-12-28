@@ -1,4 +1,5 @@
-import { startsWithQuestionWord } from './normalize.ts';
+import { QUESTION_WORDS, startsWithQuestionWord } from './normalize.ts';
+import { nameMatch } from './person-name.ts';
 
 /** What the holder or the body of an office is called. */
 const ROLE_WORDS: ReadonlySet<string> = new Set(
@@ -23,4 +24,38 @@ export function isTitleText(normalized: string): boolean {
     !startsWithQuestionWord(normalized) &&
     normalized.split(' ').some((word) => ROLE_WORDS.has(word) || ROLE_WORDS.has(word.slice(0, -1)))
   );
+}
+
+/** What the name of a government ends with. */
+export const KIND_WORDS: ReadonlySet<string> = new Set(
+  'borough city county municipality parish town township village'.split(' '),
+);
+
+/**
+ * Whether the last of several typed words begins what an office or its place is called, or a word of
+ * the synonyms ("clay cou", "austin sch"), and one of the found `offices`, each its title and place,
+ * holds the words before it. Such a text asks for offices, though a surname may begin so too.
+ */
+export function beginsOfficeWord(
+  normalized: string,
+  offices: readonly string[],
+  synonyms: ReadonlyMap<string, readonly string[]>,
+): boolean {
+  const words = normalized.split(' ');
+  const last = words.pop();
+  if (last === undefined || words.length === 0) {
+    return false;
+  }
+  const known = [...ROLE_WORDS, ...KIND_WORDS, ...[...synonyms].flat(2)].flatMap((term) =>
+    term.split(' '),
+  );
+  if (!known.some((word) => word.startsWith(last))) {
+    return false;
+  }
+  // No office is found by a question word: "will cou".
+  const before = words.filter((word) => !QUESTION_WORDS.has(word)).join(' ');
+  return offices.some((office) => {
+    const match = before === '' ? 'words' : nameMatch(office, before);
+    return match === 'whole' || match === 'words';
+  });
 }

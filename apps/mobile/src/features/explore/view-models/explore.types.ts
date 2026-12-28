@@ -16,6 +16,7 @@ import type {
   OfficeEntry,
   Paged,
   PersonEntry,
+  PersonOffice,
   UserEntry,
 } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
@@ -66,6 +67,12 @@ export type ExploreCell =
   | { kind: 'post'; post: PostView; href: Href } // SCR-explore: a post cell, '/p/<id>'
   | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href }; // SCR-explore: '/c/<slug>'
 
+/** A person among the results, with the office they hold or run for; null where neither is known. */
+export type FoundPerson = PersonEntry & { office: PersonOffice | null };
+
+/** A kind of result the API answers. */
+export type SearchKind = 'offices' | 'people' | 'accounts';
+
 export type ExploreSearch = {
   active: boolean; // focused || text.trim() !== ''
   focusSeq: number; // SCR-explore: raised by one each time Explore takes the / default's request
@@ -77,8 +84,10 @@ export type ExploreSearch = {
   answeredText: string | null;
   places: readonly { id: string; label: string; kind: GeoSuggestion['kind'] }[];
   offices: readonly OfficeEntry[];
-  people: readonly PersonEntry[]; // SCR-explore: the People rows, in the API's order
+  people: readonly FoundPerson[]; // SCR-explore: the People rows, in the API's order
   users: readonly UserEntry[]; // SCR-explore: the Accounts rows, in the API's order
+  /** The kind of each office, person and account in the API's order, so a person can lead the offices. */
+  order: readonly SearchKind[];
   onQueryChange: (text: string) => void;
   onFocusChange: (focused: boolean) => void;
   onSelectPlace: (id: string) => void;

@@ -67,6 +67,8 @@ export const common = {
     conflictPlain:
       'Two sources give different dates: {{computed}} and {{scraped}}. The earlier date is shown.',
   },
+  /** A person's line where they run for the office and do not hold it. */
+  runningFor: 'Running for {{office}}',
   candidacy: {
     committeeRegistered: 'Committee registered',
     filed: 'Filed',

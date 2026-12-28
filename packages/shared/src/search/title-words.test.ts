@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { isTitleText } from './title-words.ts';
+import { beginsOfficeWord, isTitleText } from './title-words.ts';
 
 describe('isTitleText', () => {
   it.each([
@@ -18,4 +18,36 @@ describe('isTitleText', () => {
       expect(isTitleText(text)).toBe(false);
     },
   );
+});
+
+describe('beginsOfficeWord', () => {
+  const OFFICES = ['Clerk Veldane County', 'Council, Ward 1 Orquist town'];
+  const SYNONYMS = new Map([['teacher', ['school', 'housing court']]]);
+
+  it.each([
+    'veldane c',
+    'veldane cou',
+    'veldane county sher',
+    'veldane tow',
+    'orquist mayor',
+    // A word of the synonyms, in either place.
+    'veldane sch',
+    'orquist hou',
+    'orquist teac',
+    // No office is found by a question word.
+    'will cou',
+  ])('"%s" asks for an office', (text) => {
+    expect(beginsOfficeWord(text, OFFICES, SYNONYMS)).toBe(true);
+  });
+
+  it.each(['veldane cox', 'veldane counts', 'marla cou', 'veldane orquist cou', 'cou', ''])(
+    '"%s" does not',
+    (text) => {
+      expect(beginsOfficeWord(text, OFFICES, SYNONYMS)).toBe(false);
+    },
+  );
+
+  it('needs an office', () => {
+    expect(beginsOfficeWord('will cou', [], SYNONYMS)).toBe(false);
+  });
 });

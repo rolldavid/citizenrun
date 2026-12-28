@@ -187,7 +187,7 @@ function searchResult(searchId: string | null): SearchResult {
     powers: [],
     items: [
       { kind: 'office', office: WARD_3, via: 'name', powerId: null },
-      { kind: 'person', person: LEE, office: null },
+      { kind: 'person', person: LEE, office: null, officeStatus: null },
       { kind: 'future', office: SCHOOL } as unknown as SearchResult['items'][number],
     ],
   };

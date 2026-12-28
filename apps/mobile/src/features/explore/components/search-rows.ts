@@ -1,20 +1,23 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, nameMatch } from '@citizenrun/shared';
 
-import type { OfficeEntry, PersonEntry, UserEntry } from '@/lib/view-models/common.types';
+import type { OfficeEntry, UserEntry } from '@/lib/view-models/common.types';
 import { navigateTo } from '@/lib/navigation';
 
-import type { ExploreSearch } from '../view-models/explore.types';
+import type { ExploreSearch, FoundPerson, SearchKind } from '../view-models/explore.types';
 
 // The rows a search shows, in their order. The list draws them, and Enter in the field opens the first.
 
 export type SearchHead = 'places' | 'offices' | 'people' | 'accounts';
 
 export type SearchRow =
-  | { kind: 'head'; id: SearchHead }
+  /** `again`: how many heads of its kind stand above it. */
+  | { kind: 'head'; id: SearchHead; again: number }
   | { kind: 'place'; id: string; label: string }
   | { kind: 'office'; entry: OfficeEntry }
-  | { kind: 'person'; entry: PersonEntry }
+  | { kind: 'person'; entry: FoundPerson }
   | { kind: 'account'; entry: UserEntry };
+
+const HEADS: readonly SearchHead[] = ['places', 'offices', 'people', 'accounts'];
 
 const RESULT_KIND = {
   places: 'place',
@@ -23,34 +26,44 @@ const RESULT_KIND = {
   accounts: 'account',
 } as const;
 
-/** The rows in their order: each section's head, then its rows; a section with no rows has no head. */
+/** Whether the answer starts with a person whose name holds every word of the text it belongs to. */
+function personLeads({ order, people, answeredText }: ExploreSearch): boolean {
+  const [first] = people;
+  return (
+    order[0] === 'people' &&
+    first !== undefined &&
+    answeredText !== null &&
+    nameMatch(first.person.name, answeredText) !== null
+  );
+}
+
+/**
+ * The rows in the API's order, with a head over each run of one kind: offices may come first, then a
+ * few people, then more offices. The places go before them, but after a person whom the text names.
+ */
 function rowsOf(search: ExploreSearch): SearchRow[] {
-  const rows: SearchRow[] = [];
-  if (search.places.length > 0) {
-    rows.push({ kind: 'head', id: 'places' });
-    for (const place of search.places) {
-      rows.push({ kind: 'place', id: place.id, label: place.label });
-    }
+  const places = search.places.map(({ id, label }): SearchRow => ({ kind: 'place', id, label }));
+  const left: Record<SearchKind, SearchRow[]> = {
+    offices: search.offices.map((entry) => ({ kind: 'office', entry })),
+    people: search.people.map((entry) => ({ kind: 'person', entry })),
+    accounts: search.users.map((entry) => ({ kind: 'account', entry })),
+  };
+  const runs: { id: SearchHead; rows: SearchRow[] }[] = [];
+  const add = (id: SearchHead, rows: readonly SearchRow[]): void => {
+    if (rows.length === 0) return;
+    const last = runs.at(-1);
+    if (last?.id === id) last.rows.push(...rows);
+    else runs.push({ id, rows: [...rows] });
+  };
+  for (const kind of search.order) add(kind, left[kind].splice(0, 1));
+  for (const kind of ['offices', 'people', 'accounts'] as const) add(kind, left[kind]);
+  if (places.length > 0) {
+    runs.splice(personLeads(search) ? 1 : 0, 0, { id: 'places', rows: places });
   }
-  if (search.offices.length > 0) {
-    rows.push({ kind: 'head', id: 'offices' });
-    for (const entry of search.offices) {
-      rows.push({ kind: 'office', entry });
-    }
-  }
-  if (search.people.length > 0) {
-    rows.push({ kind: 'head', id: 'people' });
-    for (const entry of search.people) {
-      rows.push({ kind: 'person', entry });
-    }
-  }
-  if (search.users.length > 0) {
-    rows.push({ kind: 'head', id: 'accounts' });
-    for (const entry of search.users) {
-      rows.push({ kind: 'account', entry });
-    }
-  }
-  return rows;
+  return runs.flatMap(({ id, rows }, at): SearchRow[] => {
+    const again = runs.slice(0, at).filter((run) => run.id === id).length;
+    return [{ kind: 'head', id, again }, ...rows];
+  });
 }
 
 /** What a search shows: the kinds it found, the kind chosen among them, and that kind's rows. */
@@ -64,7 +77,7 @@ export function shownRows(
   shown: readonly SearchRow[];
 } {
   const all = rowsOf(search);
-  const kinds = all.flatMap((row) => (row.kind === 'head' ? [row.id] : []));
+  const kinds = HEADS.filter((id) => all.some((row) => row.kind === 'head' && row.id === id));
   const mixed = search.status === 'ready' && kinds.length > 1;
   const selected = mixed ? (kinds.find((kind) => kind === choice) ?? 'all') : 'all';
   return {
@@ -78,7 +91,7 @@ export function shownRows(
 export function keyOfRow(row: SearchRow): string {
   switch (row.kind) {
     case 'head':
-      return `head:${row.id}`;
+      return `head:${row.id}:${String(row.again)}`;
     case 'place':
       return `place:${row.id}`;
     case 'office':

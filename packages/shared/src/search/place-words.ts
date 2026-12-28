@@ -2,7 +2,7 @@ import { common } from '../i18n/en/common.ts';
 import { QUESTION_WORDS } from './normalize.ts';
 import { stateInQuery } from './state-words.ts';
 import type { StateInQuery } from './state-words.ts';
-import { isTitleText } from './title-words.ts';
+import { KIND_WORDS, isTitleText } from './title-words.ts';
 
 // Which city, town, township or county a query asks about, as "police budget chicago". The words are
 // matched with the names the database holds; what is here says which of them mean a place.
@@ -26,10 +26,6 @@ const SMALL_WORDS: ReadonlySet<string> = new Set([
     ' ',
   ),
 ]);
-/** What the name of a government ends with. */
-const KIND_WORDS: ReadonlySet<string> = new Set(
-  'borough city county municipality parish town township village'.split(' '),
-);
 /** Words that lead to a place's name and say nothing without it. */
 const LEADS_TO_PLACE: ReadonlySet<string> = new Set('around at for from in near of'.split(' '));
 /** Offices that a place has and few others do: "mobile mayor". */

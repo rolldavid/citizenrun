@@ -181,7 +181,7 @@ beforeEach(() => {
         const office = { kind: 'office', office: fixtureOfficeSummary(), via: 'name' } as const;
         return json(
           200,
-          request.query.type === 'office'
+          request.query.type === 'all'
             ? { ...empty, items: [{ ...office, powerId: null }] }
             : empty,
         );

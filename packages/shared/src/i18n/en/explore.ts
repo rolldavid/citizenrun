@@ -7,7 +7,9 @@ export const explore = {
     shortPlaceholder: 'Search',
     places: 'Places',
     offices: 'Offices',
+    moreOffices: 'More offices',
     people: 'People',
+    morePeople: 'More people',
     accounts: 'Accounts',
     empty: 'No matches',
     // Said to a screen reader as the answer to what is typed arrives.

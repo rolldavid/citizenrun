@@ -2,6 +2,7 @@ import {
   electionStandsAloneSql,
   endedTermSql,
   governmentEndedOnSql,
+  holdsNowSql,
   namedPlaces,
   nameOffices,
   officeTodaySql,
@@ -12,15 +13,18 @@ import {
   scorePowers,
   searchPeopleSql,
   searchUsersSql,
+  termNotRunSql,
   titledOffices,
   withBoundedReads,
 } from '@citizenrun/db';
-import type { Db } from '@citizenrun/db';
+import type { Db, NameOfficeRow } from '@citizenrun/db';
 import {
   ApiError,
+  beginsOfficeWord,
   isTitleText,
   keptPowers,
   mergeSearch,
+  nameMatch,
   normalizeQuery,
   placesInQuery,
   roundHalfAwayFromZero,
@@ -29,7 +33,9 @@ import {
   synonymGroups,
 } from '@citizenrun/shared';
 import type {
+  NameMatch,
   OfficeRef,
+  PersonSearchItem,
   PersonSummary,
   SearchItem,
   SearchResult,
@@ -117,38 +123,56 @@ async function userItems(
 async function searchPeople(
   db: Db,
   normalized: string,
-): Promise<{ id: string; guessed: boolean }[]> {
+  now: Date,
+): Promise<{ id: string; name: string }[]> {
   return withBoundedReads(db, (tx) =>
-    tx.execute<{ id: string; guessed: boolean }>(searchPeopleSql(normalized), 'objects'),
+    tx.execute<{ id: string; name: string }>(searchPeopleSql(normalized, now), 'objects'),
   );
 }
+
+type NamedOffice = Pick<PersonSearchItem, 'office' | 'officeStatus'>;
+
+const NO_OFFICE: NamedOffice = { office: null, officeStatus: null };
 
 /**
  * For each person, the OfficeRef they are named by, as their page names them: of the race they stand
  * in now (the next one), else of a current seat (`until` null, and the person still named as its
- * holder, D-1111; one still in term first, D-1114, then by `since`, then id), else of their newest
- * candidacy (latest election date, then candidacy id); a person with none is absent. One statement
- * for every person of the page.
+ * holder, D-1111; one still in term first, D-1114, then one whose last day has not passed, then by
+ * `since`, then id), else of their newest candidacy (latest election date, then candidacy id); a
+ * person with none is absent. With it, whether they hold that office today, also when they run for it
+ * again, or run for it: neither for a race that is over, a term that has run out, with the mark or
+ * without it, and a retired office.
+ * One statement for every person of the page.
  */
 async function personOffices(
   db: Db,
   personIds: readonly string[],
   now: Date,
-): Promise<Map<string, OfficeRef>> {
-  const found = new Map<string, OfficeRef>();
-  const { shown, inTerm } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, now));
+): Promise<Map<string, NamedOffice>> {
+  const found = new Map<string, NamedOffice>();
+  const today = officeTodaySql(sql`hj.timezone`, now);
+  const { shown, inTerm } = endedTermSql('oh', today);
   if (personIds.length === 0) {
     return found;
   }
   // index: candidacies_person_election_key (person prefix), elections_pkey; officeholders_person;
   // offices_pkey; jurisdictions_pkey
-  const rows = await db.execute<OfficeRef & { personId: string }>(
+  const rows = await db.execute<
+    OfficeRef & { personId: string; officeStatus: NamedOffice['officeStatus'] }
+  >(
     sql`select pe.id as "personId", o.id, o.slug, o.title, o.state::text as state,
                j.name as "jurisdictionName",
-               to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt"
+               to_char(o.retired_at at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "retiredAt",
+               case when o.retired_at is not null then null
+                    when chosen.tier < 2 and exists (
+                      select from officeholders hh
+                      where hh.person_id = pe.id and hh.office_id = o.id
+                        and ${holdsNowSql('hh', 'o', 'j', now)}
+                    ) then 'holds'
+                    when chosen.tier = 0 then 'runs' end as "officeStatus"
         from unnest(${sql.param([...personIds])}::uuid[]) as pe(id)
         join lateral (
-          select pick.office_id
+          select pick.office_id, pick.tier
           from (
             (select e.office_id, 0 as tier
              from candidacies c
@@ -163,8 +187,8 @@ async function personOffices(
              join offices ho on ho.id = oh.office_id
              join jurisdictions hj on hj.id = ho.jurisdiction_id
              where oh.person_id = pe.id and oh.until is null and ${shown}
-               and (${governmentEndedOnSql('hj', officeTodaySql(sql`hj.timezone`, now))}) is null
-             order by ${inTerm} desc, oh.since asc nulls last, oh.id
+               and (${governmentEndedOnSql('hj', today)}) is null
+             order by ${inTerm} desc, ${termNotRunSql('oh', today)} desc, oh.since asc nulls last, oh.id
              limit 1)
             union all
             (select e.office_id, 2 as tier
@@ -181,8 +205,8 @@ async function personOffices(
         join jurisdictions j on j.id = o.jurisdiction_id`,
     'objects',
   );
-  for (const { personId, ...office } of rows) {
-    found.set(personId, office);
+  for (const { personId, officeStatus, ...office } of rows) {
+    found.set(personId, { office, officeStatus });
   }
   return found;
 }
@@ -207,7 +231,7 @@ async function personItems(
   for (const id of ids) {
     const person = people.get(id);
     if (person !== undefined) {
-      items.set(id, { kind: 'person', person, office: offices.get(id) ?? null });
+      items.set(id, { kind: 'person', person, ...(offices.get(id) ?? NO_OFFICE) });
     }
   }
   return items;
@@ -261,6 +285,42 @@ async function powerBranch(
   };
 }
 
+/**
+ * The offices that hold the text and the people it names. The last typed word may still be on its
+ * way, for an office as for a person, but only while no office holds every word (`officeHoldsAll`:
+ * one of a power does); and it begins no name where it begins what an office is called.
+ */
+function whoIsNamed(input: {
+  normalized: string;
+  offices: readonly NameOfficeRow[];
+  people: readonly { id: string; name: string }[];
+  officeHoldsAll: boolean;
+  synonyms: SynonymMap;
+}): {
+  wholeOffices: ReadonlySet<string>;
+  matched: (...matches: readonly NameMatch[]) => ReadonlySet<string>;
+} {
+  const { normalized, offices, people, synonyms } = input;
+  const holding = offices.filter((row) => row.holds);
+  const held = input.officeHoldsAll || holding.length > 0;
+  const whole = held
+    ? holding
+    : offices.filter((row) => nameMatch(row.name, normalized) === 'begun');
+  const names = offices.map((row) => row.name);
+  const asksForOffices = held || beginsOfficeWord(normalized, names, synonyms);
+  const matches = people.map(({ id, name }) => {
+    const match = nameMatch(name, normalized);
+    return { id, match: match === 'begun' && asksForOffices ? null : match };
+  });
+  return {
+    wholeOffices: new Set(whole.map((row) => row.officeId)),
+    matched: (...wanted) =>
+      new Set(
+        matches.flatMap(({ id, match }) => (match !== null && wanted.includes(match) ? [id] : [])),
+      ),
+  };
+}
+
 /** The answer to a query with nothing left. */
 function emptyResult(): SearchResult {
   return { searchId: null, intent: 'name', powers: [], items: [] };
@@ -294,7 +354,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
       bestPowerScore: null,
       powerOffices: [],
       nameOffices: [],
-      people: (await searchPeople(db, normalized)).map((row) => row.id),
+      people: (await searchPeople(db, normalized, input.now)).map((row) => row.id),
       users: [],
     });
     const ids = hits.map((hit) => hit.id).slice(0, input.limit);
@@ -346,7 +406,7 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
   ] = await Promise.all([
     powerBranch(db, synonyms, { raw: input.q, normalized, asked }, viewerId),
     nameOffices(db, normalized),
-    input.type === 'all' ? searchPeople(db, normalized) : [],
+    input.type === 'all' ? searchPeople(db, normalized, input.now) : [],
     searchUsers && viewerId !== null ? searchUserIds(db, viewerId, prefix) : [],
   ]);
   const nameIds = nameRows.map((row) => row.officeId);
@@ -357,6 +417,13 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     ...titledIds,
     ...(isTitleText(text) ? nameRows.flatMap((row) => (row.titled ? [row.officeId] : [])) : []),
   ]);
+  const { wholeOffices, matched } = whoIsNamed({
+    normalized,
+    offices: nameRows,
+    people,
+    officeHoldsAll: titled.size > 0,
+    synonyms,
+  });
   const isOfState = (row: (typeof nameRows)[number]): boolean =>
     placeStates.length === 0 ? row.inState : placeStates.includes(row.state);
   const ofState =
@@ -397,7 +464,11 @@ export async function runSearch(deps: SearchDeps, input: SearchInput): Promise<S
     ...ofState,
     powersElsewhere,
     officeBodies,
-    guessedPeople: new Set(people.flatMap((row) => (row.guessed ? [row.id] : []))),
+    wholeOffices,
+    namedPeople: matched('whole', 'words', 'begun', 'within'),
+    wholePeople: matched('whole'),
+    withinPeople: matched('within'),
+    begunPeople: matched('begun'),
     people: people.map((row) => row.id),
     users: userIds,
   });

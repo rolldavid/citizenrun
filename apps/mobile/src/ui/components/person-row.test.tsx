@@ -507,6 +507,18 @@ describe('PersonRow', () => {
     expect(plain.querySelectorAll('svg')).toHaveLength(0);
   });
 
+  it('a line that is to be cut stays on one line, is said whole, and wraps with larger text', () => {
+    const line =
+      'Running for Fixture Soil and Water Conservation District Board of Supervisors · Fixture Alder';
+    const row: PersonRowProps = { ...STATES.handleOnly, name: 'Dana Okafor', line, cutLine: true };
+    for (const scale of [1, 1.3]) {
+      const frame = frameOf(draw(row, { textScale: scale }));
+      const drawn = window.getComputedStyle(within(frame).getByText(line));
+      expect(drawn.textOverflow === 'ellipsis', String(scale)).toBe(scale === 1);
+      expect(screen.getByRole('link', { name: new RegExp(line, 'u') })).toBeTruthy();
+    }
+  });
+
   it('a long line wraps and a tag never takes its width off the words, at 100% and at 130%', () => {
     // A filing's line and a status word as long as the pages print them.
     const filed: PersonRowProps = {

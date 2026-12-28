@@ -1034,6 +1034,51 @@ describe('ExploreScreenView', () => {
     expect(onClose).toHaveBeenCalledTimes(1);
   });
 
+  describe('a name that is typed', () => {
+    const { offices, people, places } = fixtures.exploreSearch.data.search;
+    const named = people[0]?.person.name ?? '';
+    const headsOf = (
+      search: Partial<ExploreSearch>,
+      viewport: readonly [number, number] = COMPACT,
+    ): string[] => {
+      draw(withSearch(fixtures.exploreSearch, search), viewport);
+      const list = screen.getByTestId(EXPLORE_TEST_IDS.searchResults);
+      return within(list)
+        .getAllByRole('heading')
+        .map((head) => head.textContent);
+    };
+
+    it('puts the person first, then the places and the offices', () => {
+      const order = [...people.map(() => 'people' as const), 'offices' as const];
+      for (const viewport of [COMPACT, EXPANDED]) {
+        const heads = headsOf({ order, answeredText: named }, viewport);
+        expect(heads).toEqual(['People', 'Places', 'Offices']);
+      }
+      // A person who is only like the text stands after the places.
+      expect(headsOf({ order, answeredText: 'fixture zorblat' })).toEqual([
+        'Places',
+        'People',
+        'Offices',
+      ]);
+    });
+
+    it('says More over the second run of a kind, and gives each kind one chip', () => {
+      expect(offices).toHaveLength(4);
+      const [first] = people;
+      if (first === undefined) throw new Error('the fixture found no person');
+      const heads = headsOf({
+        places,
+        people: [first, { ...first, person: { ...first.person, id: 'again' } }],
+        order: ['offices', 'people', 'offices', 'offices', 'offices', 'people'],
+      });
+      expect(heads).toEqual(['Places', 'Offices', 'People', 'More offices', 'More people']);
+      const chips = within(screen.getByTestId(EXPLORE_TEST_IDS.searchKinds));
+      expect(chips.queryByText('More offices')).toBeNull();
+      fireEvent.click(chips.getByText('Offices'));
+      expect(screen.getAllByTestId(EXPLORE_TEST_IDS.searchResult)).toHaveLength(4);
+    });
+  });
+
   describe('Enter in the search field', () => {
     const TEXT = 'fixture';
     /** A screen over a search that a test answers as late as it likes. */
@@ -1403,11 +1448,18 @@ describe('ExploreScreenView', () => {
         '/c/fixture-candidate-lee',
         '/c/fixture-candidate-ortiz',
       ]);
-      // A row says the person's name and nothing else: no handle, no office, no status.
-      expect(people.map(nameOf)).toEqual(['Fixture Candidate Lee', 'Fixture Candidate Ortiz']);
+      // A row says the person's name and the office they hold or run for: no handle and no status.
+      expect(people.map(nameOf)).toEqual([
+        'Fixture Candidate Lee. Fixture City Council, Ward 3',
+        'Fixture Candidate Ortiz. Running for Fixture County Treasurer',
+      ]);
+
       const [first] = people;
       if (first === undefined) throw new Error('the fixture found a person');
       expect(first.textContent).not.toContain('@');
+      // The office stays on one line.
+      const line = within(first).getByText(/^Fixture City Council/u);
+      expect(window.getComputedStyle(line).textOverflow).toBe('ellipsis');
       // It is a row to open, with no control of its own: Follow is on the person's page.
       expect(within(first).queryAllByRole('button')).toHaveLength(0);
       expect(screen.queryByTestId('explore.search-person-follow')).toBeNull();
