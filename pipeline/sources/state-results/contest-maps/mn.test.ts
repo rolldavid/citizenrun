@@ -820,4 +820,88 @@ describe('MN results contest map', () => {
       resolveOffice(row('Town Clerk (Amo Township)', { election_date: '2022-11-08' }), twpParse),
     ).toBe('mn-amo-township-clerk');
   });
+
+  it('disambiguates namesake cities by county, normalizes Saint/St., and places Town Supervisor At Large', () => {
+    const parseLocal: ParseContext = {
+      state: 'MN',
+      today: '2026-12-28',
+      jurisdictions: [
+        { key: 'census:270073', kind: 'county', name: 'Stearns County', parentKey: null },
+        { key: 'census:270027', kind: 'county', name: 'Hennepin County', parentKey: null },
+        { key: 'census:56698', kind: 'city', name: 'St. Anthony city', parentKey: 'census:270073' },
+        { key: 'census:56680', kind: 'city', name: 'St. Anthony city', parentKey: 'census:270027' },
+        { key: 'census:56788', kind: 'city', name: 'Saint Charles city', parentKey: null },
+        { key: 'census:270300', kind: 'township', name: 'Acoma township', parentKey: null },
+      ],
+      offices: [
+        {
+          slug: 'mn-st-anthony-stearns-mayor',
+          title: 'St. Anthony city Mayor',
+          jurisdictionKey: 'census:56698',
+          districtKey: 'tiger:place:2756698',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-st-anthony-hennepin-mayor',
+          title: 'St. Anthony city Mayor',
+          jurisdictionKey: 'census:56680',
+          districtKey: 'tiger:place:2756680',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-st-charles-city-mayor',
+          title: 'Saint Charles city Mayor',
+          jurisdictionKey: 'census:56788',
+          districtKey: 'tiger:place:2756788',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-acoma-township-board-of-supervisors',
+          title: 'Acoma township Board of Supervisors',
+          jurisdictionKey: 'census:270300',
+          districtKey: 'tiger:cousub:2708500154',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+
+    expect(
+      resolveOffice(
+        row('Mayor (St. Anthony)', {
+          election_date: '2026-11-03',
+          jurisdiction_text: 'Stearns County',
+        }),
+        parseLocal,
+      ),
+    ).toBe('mn-st-anthony-stearns-mayor');
+    expect(
+      resolveOffice(
+        row('Mayor (St. Anthony)', {
+          election_date: '2026-11-03',
+          jurisdiction_text: null,
+        }),
+        parseLocal,
+      ),
+    ).toBeNull();
+    expect(
+      resolveOffice(row('Mayor (St. Charles)', { election_date: '2026-11-03' }), parseLocal),
+    ).toBe('mn-st-charles-city-mayor');
+    expect(
+      resolveOffice(
+        row('Town Supervisor At Large (Acoma Township) (Elect 2)', {
+          election_date: '2026-11-03',
+        }),
+        parseLocal,
+      ),
+    ).toBe('mn-acoma-township-board-of-supervisors');
+  });
 });
