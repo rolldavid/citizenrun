@@ -591,7 +591,7 @@ describe('useCreateViewModel', () => {
         reply: (request) =>
           json(
             200,
-            request.query.type === 'office'
+            request.query.type === 'all'
               ? officeResult
               : { searchId: null, intent: 'name', powers: [], items: [] },
           ),
@@ -648,7 +648,7 @@ describe('useCreateViewModel', () => {
         reply: (request) =>
           json(
             200,
-            request.query.type === 'person'
+            request.query.type === 'all'
               ? { ...empty, items: [{ kind: 'person', person: lee, office: null }] }
               : empty,
           ),

@@ -54,9 +54,9 @@ const POST_AUTHOR = `[data-testid="${post.author}"]`;
 const SeedFactsSchema = z.object({ officeWithDeadline: z.string().min(1) });
 const OfficeSchema = z.object({ id: z.string().min(1), title: z.string().min(1) }).loose();
 const CreatedPostSchema = z.object({ id: z.string().min(1) }).loose();
-/** The office ids of an office search, in the order E-EXP-04 lists them. */
-const OfficeSearchSchema = z
-  .object({ items: z.array(z.object({ office: z.object({ id: z.string() }).loose() }).loose()) })
+/** The items of a search in the order E-EXP-04 lists them; an office item names its office. */
+const SearchSchema = z
+  .object({ items: z.array(z.object({ kind: z.string(), office: z.unknown() }).loose()) })
   .loose();
 /** E-POST-01's body carries the id the app made for the post (D-239). */
 const CreatePostBodySchema = z.object({ id: z.string().min(1) }).loose();
@@ -174,15 +174,15 @@ test('a photo post goes live and shows on the profile', async ({
     await expect(page.getByTestId(post.tagSheet)).toBeVisible();
     await page.getByTestId(post.tagOfficeSearch.id('search')).fill(office.title);
     // A result row's id names its kind. Several offices may share a title, so the row is the one
-    // at this office's place in the same search the picker asks (offices, ten at most).
-    const query = new URLSearchParams({ q: office.title, type: 'office', limit: '10' });
+    // at this office's place among the offices of the search the picker asks (ten offices at most).
+    const query = new URLSearchParams({ q: office.title, type: 'all', limit: '10' });
     const found = await page.request.get(`${operationPath('search')}?${query.toString()}`, {
       headers: await apiHeaders(page),
     });
     expect(found.ok(), 'GET /v1/search answers').toBe(true);
-    const place = OfficeSearchSchema.parse(await found.json()).items.findIndex(
-      (item) => item.office.id === office.id,
-    );
+    const place = SearchSchema.parse(await found.json())
+      .items.filter((item) => item.kind === 'office')
+      .findIndex((item) => OfficeSchema.parse(item.office).id === office.id);
     expect(place, 'the office is among the search results').toBeGreaterThanOrEqual(0);
     await page.getByTestId(post.tagOfficeResult.id('office')).nth(place).click();
     const chosen = page.getByTestId(post.tagOfficeChosen.id(office.id));

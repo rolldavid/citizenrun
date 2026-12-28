@@ -5,11 +5,12 @@ import type { PersonOffice } from './common.types';
 
 /**
  * The office a search says a person holds or runs for today; null where it says neither, as an
- * answer from before it said so does.
+ * answer from before it said so does, and where it says what this app does not know.
  */
 export function personOfficeOf(
   item: Pick<PersonSearchItem, 'office'> & Partial<Pick<PersonSearchItem, 'officeStatus'>>,
 ): PersonOffice | null {
   const status = sentOrNull(item.officeStatus);
-  return item.office === null || status === null ? null : { office: item.office, status };
+  if (item.office === null || (status !== 'holds' && status !== 'runs')) return null;
+  return { office: item.office, status };
 }

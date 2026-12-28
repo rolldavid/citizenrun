@@ -17,6 +17,7 @@ const OFFICE_B = fixtureOfficeSummary({
   title: 'City Council, Ward 3',
 });
 const USER = fixtureUser({ handle: 'test_bell', id: '01890000-0000-7000-8000-000000000702' });
+const OTHER_USER = fixtureUser({ handle: 'will_bell', id: '01890000-0000-7000-8000-000000000703' });
 
 function officesOf(...offices: (typeof OFFICE_A)[]): SearchResult {
   return {
@@ -34,6 +35,10 @@ function usersOf(...users: (typeof USER)[]): SearchResult {
     powers: [],
     items: users.map((user) => ({ kind: 'user', user })),
   };
+}
+
+function resultOf(...parts: SearchResult[]): SearchResult {
+  return { ...officesOf(), items: parts.flatMap((part) => part.items) };
 }
 
 const LEE: PersonSummary = {
@@ -128,13 +133,11 @@ describe('the tag search', () => {
     expect(stub.requests).toHaveLength(0);
   });
 
-  it('offices, people, then users after 300 ms', async () => {
+  it("offices, people and users in the API's order after 300 ms", async () => {
     searchRoute((query) =>
-      query.type === 'office'
-        ? json(200, officesOf(OFFICE_A, OFFICE_B))
-        : query.type === 'person'
-          ? json(200, peopleOf(LEE, ROSTER))
-          : json(200, usersOf(USER)),
+      query.type === 'all'
+        ? json(200, resultOf(peopleOf(LEE, ROSTER), officesOf(OFFICE_A, OFFICE_B), usersOf(USER)))
+        : json(200, usersOf(USER, OTHER_USER)),
     );
     const hook = renderHookWithClient(() => useTagSearch());
     act(() => {
@@ -145,23 +148,24 @@ describe('the tag search', () => {
     await advance(1);
 
     expect(stub.requests.map((request) => request.query)).toEqual([
-      { q: 'fix', type: 'office', limit: '10' },
-      { q: 'fix', type: 'person', limit: '10' },
+      { q: 'fix', type: 'all', limit: '10' },
       { q: 'fix', type: 'user', limit: '10' },
     ]);
     expect(hook.result.current.status).toBe('ready');
     // A roster-only person is never offered as a tag.
     expect(hook.result.current.results).toEqual([
+      { kind: 'person', person: LEE },
       { kind: 'office', office: OFFICE_A },
       { kind: 'office', office: OFFICE_B },
-      { kind: 'person', person: LEE },
       { kind: 'user', user: USER },
+      // An account that the search of everything left out.
+      { kind: 'user', user: OTHER_USER },
     ]);
   });
 
   it('people alone make the picker ready', async () => {
     searchRoute((query) =>
-      query.type === 'person' ? json(200, peopleOf(LEE)) : json(200, officesOf()),
+      query.type === 'all' ? json(200, peopleOf(LEE)) : json(200, officesOf()),
     );
     const hook = renderHookWithClient(() => useTagSearch());
     act(() => {
@@ -183,7 +187,7 @@ describe('the tag search', () => {
     };
     const past = { ...LEE, id: '01890000-0000-7000-8000-000000000924' };
     searchRoute((query) =>
-      query.type === 'person'
+      query.type === 'all'
         ? json(200, {
             ...peopleOf(),
             items: [
@@ -215,7 +219,7 @@ describe('the tag search', () => {
       hook.result.current.onQueryChange('fixt');
     });
     await advance(400);
-    expect(stub.requests.map((request) => request.query.q)).toEqual(['fixt', 'fixt', 'fixt']);
+    expect(stub.requests.map((request) => request.query.q)).toEqual(['fixt', 'fixt']);
   });
 
   it('an older answer is dropped', async () => {
@@ -254,9 +258,7 @@ describe('the tag search', () => {
   });
 
   it('empty when both are empty', async () => {
-    searchRoute((query) =>
-      query.type === 'office' ? json(200, officesOf()) : json(200, usersOf()),
-    );
+    searchRoute((query) => (query.type === 'all' ? json(200, officesOf()) : json(200, usersOf())));
     const hook = renderHookWithClient(() => useTagSearch());
     act(() => {
       hook.result.current.onQueryChange('zzz');
@@ -268,7 +270,7 @@ describe('the tag search', () => {
 
   it('loading until both answer', async () => {
     searchRoute((query) =>
-      query.type === 'office' ? json(200, officesOf(OFFICE_A)) : { kind: 'hang' },
+      query.type === 'all' ? json(200, officesOf(OFFICE_A)) : { kind: 'hang' },
     );
     const hook = renderHookWithClient(() => useTagSearch());
     act(() => {
@@ -280,7 +282,7 @@ describe('the tag search', () => {
 
   it("a failed query leaves the other's results", async () => {
     searchRoute((query) =>
-      query.type === 'office' ? json(200, officesOf(OFFICE_A)) : apiError(500, 'internal'),
+      query.type === 'all' ? json(200, officesOf(OFFICE_A)) : apiError(500, 'internal'),
     );
     const hook = renderHookWithClient(() => useTagSearch());
     act(() => {
@@ -291,6 +293,6 @@ describe('the tag search', () => {
     expect(hook.result.current.results).toEqual([{ kind: 'office', office: OFFICE_A }]);
     // Nothing is retried on its own.
     await advance(5000);
-    expect(stub.requests).toHaveLength(3);
+    expect(stub.requests).toHaveLength(2);
   });
 });

@@ -67,10 +67,10 @@ export type ExploreCell =
   | { kind: 'post'; post: PostView; href: Href } // SCR-explore: a post cell, '/p/<id>'
   | { kind: 'candidate'; candidacy: CandidacyView; office: OfficeSummary; href: Href }; // SCR-explore: '/c/<slug>'
 
-/** A kind of result the API answers. */
 /** A person among the results, with the office they hold or run for; null where neither is known. */
 export type FoundPerson = PersonEntry & { office: PersonOffice | null };
 
+/** A kind of result the API answers. */
 export type SearchKind = 'offices' | 'people' | 'accounts';
 
 export type ExploreSearch = {
