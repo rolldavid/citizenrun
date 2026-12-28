@@ -7,6 +7,7 @@ import type { LayoutChangeEvent, TextInstance, ViewStyle } from 'react-native';
 import Animated from 'react-native-reanimated';
 
 import { useNow } from '@/lib/now';
+import { EdgeFade } from '@/ui/components/edge-fade';
 import { KeptTextsContext, newKeptTexts } from '@/ui/components/kept-text';
 import { ListUnderContext } from '@/ui/components/list-under';
 import { Screen } from '@/ui/components/screen';
@@ -94,8 +95,23 @@ const FLOATING_ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
 };
-// The issues go under the switch as they scroll. The room at their end is wider than what it covers.
-const MODE_OVER: ViewStyle = { marginLeft: -space.x3, borderRadius: radius.control };
+// The switch stands over the end of the issues, which fade into the page before they reach it.
+const MODE_OVER: ViewStyle = {
+  position: 'absolute',
+  right: 0,
+  top: 0,
+  bottom: 0,
+  justifyContent: 'center',
+};
+const MODE_FACE: ViewStyle = { borderRadius: radius.control };
+const ISSUES_FADE = space.x8;
+// From the fade to the edge of the screen, and down to the level bar.
+const ISSUES_END: ViewStyle = {
+  position: 'absolute',
+  top: 0,
+  right: -mapStyle.controlInset,
+  bottom: -mapStyle.controlInset,
+};
 const ISSUES: ViewStyle = { flex: 1, minWidth: 0 };
 const PANES: ViewStyle = { flex: 1, minHeight: 0, flexDirection: 'row' };
 // What a screen reader reads and the eye does not: one point, cut.
@@ -167,6 +183,8 @@ function PhoneBody({
   const bleed: ViewStyle = { marginHorizontal: -layout.gutter };
   const theme = useTheme();
   const [rowHeight, setRowHeight] = useState<number>(size.target);
+  const [switchWidth, setSwitchWidth] = useState(0);
+  const issuesEnd = ISSUES_FADE + switchWidth + mapStyle.controlInset;
   const tiles = phoneGrid(layout);
   const under = listUnder
     ? { room: top.room + controlsHeight + rowsHeight, onScroll: top.onScroll }
@@ -200,10 +218,25 @@ function PhoneBody({
             }}
           >
             <View style={[ISSUES, { marginLeft: mapStyle.controlInset - layout.gutter }]}>
-              <ExploreChipRow data={data} />
+              <ExploreChipRow data={data} coveredEnd={switchWidth + ISSUES_FADE / 2} />
             </View>
-            <View style={[MODE_OVER, elevationStyle(theme.name, 'card')]}>
-              <ExploreModeSwitch data={data} short={true} />
+            {switchWidth === 0 ? null : (
+              <EdgeFade
+                side="after"
+                ground={theme.color.bg}
+                solidFrom={ISSUES_FADE / issuesEnd}
+                style={{ ...ISSUES_END, width: issuesEnd }}
+              />
+            )}
+            <View style={MODE_OVER} pointerEvents="box-none">
+              <View
+                style={[MODE_FACE, elevationStyle(theme.name, 'card')]}
+                onLayout={(event: LayoutChangeEvent) => {
+                  setSwitchWidth(event.nativeEvent.layout.width);
+                }}
+              >
+                <ExploreModeSwitch data={data} short={true} />
+              </View>
             </View>
           </Animated.View>
         ) : null}
