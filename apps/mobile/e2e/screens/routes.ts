@@ -4562,6 +4562,26 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-run-run-plan-calendar-partial',
+    path: '/dev/screens/office-slug-run/runPlanCalendarPartial',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-unchecked',
+    path: '/dev/screens/office-slug-run/runPlanCalendarUnchecked',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-changed',
+    path: '/dev/screens/office-slug-run/runPlanCalendarChanged',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-run-run-plan-calendar-already',
+    path: '/dev/screens/office-slug-run/runPlanCalendarAlready',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-run-run-plan-saving',
     path: '/dev/screens/office-slug-run/runPlanSaving',
     auth: 'none',
