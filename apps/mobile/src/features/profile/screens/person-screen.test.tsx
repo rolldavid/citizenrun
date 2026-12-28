@@ -21,6 +21,7 @@ import type {
 import { getI18n } from '@/lib/i18n';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { StubReply } from '@/test/api-stub';
+import { emptySections } from '@/test/empty-sections';
 import { headFake } from '@/test/platform/head';
 import { queryClient, queryClientFake } from '@/test/platform/query-client';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -29,6 +30,7 @@ import { openSharing } from '@/test/shares';
 import { WithTestClient } from '@/test/render-hook';
 import { NowOverrideContext } from '@/lib/now';
 import { personDepthOf } from '@/lib/view-models/depth';
+import { positionsOf, supportLinksOf } from '@/lib/view-models/win';
 import { motion } from '@/ui/motion';
 import { color, size } from '@/ui/tokens';
 
@@ -911,7 +913,7 @@ describe('PersonScreenView', () => {
     // The page has one sheet, whatever opened it.
     expect(screen.getAllByTestId('common.field-proof-sheet')).toHaveLength(1);
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     act(() => {
       vi.advanceTimersByTime(motion.duration.sheet);
     });
@@ -1026,7 +1028,7 @@ describe('PersonScreenView', () => {
     ).toBe('https://wrencounty.example/elections/calendar');
     // Another tile takes the same sheet over.
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     act(() => {
       vi.advanceTimersByTime(motion.duration.sheet);
     });
@@ -3320,5 +3322,69 @@ describe('sharing from the page of a person', () => {
     expect(screen.queryByTestId('person.share')).toBeNull();
     fireEvent.click(screen.getByTestId('person.more-bar'));
     expect(screen.queryByRole('menuitem', { name: 'Share' })).not.toBeNull();
+  });
+});
+
+describe('a person with little on file', () => {
+  const VIEWER_ISSUES = [{ issueId: 'property-taxes', starred: true }];
+
+  /** The page built from the person alone, with nothing its other reads would add. */
+  function read(person: PersonDetail): void {
+    const data = dataOf(fixtures.personAllUnknown);
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: {
+        ...data,
+        person,
+        depth: personDepthOf(person),
+        seats: person.seats.map((seat) => ({ seat, officeHref: `/office/${seat.office.slug}` })),
+        positions: positionsOf(person.positions, VIEWER_ISSUES),
+        support: supportLinksOf(person),
+      },
+    });
+  }
+  const BARE: PersonDetail = {
+    ...dataOf(fixtures.personAllUnknown).person,
+    seats: [],
+    candidacies: [],
+    campaignLinks: [],
+    positions: null,
+  };
+
+  /** What each tab the page offers holds. */
+  function tabsAreWhole(what: string): void {
+    expect(emptySections(), what).toEqual([]);
+    for (const tab of screen.queryAllByRole('tab')) {
+      fireEvent.click(tab);
+      expect(emptySections(), `${tab.textContent}: ${what}`).toEqual([]);
+    }
+  }
+
+  it('draws no head and no card around nothing', () => {
+    for (const [width, height] of [COMPACT, EXPANDED]) {
+      setViewport(width, height);
+      read(BARE);
+      tabsAreWhole('a name alone');
+    }
+  });
+
+  it('draws a whole section, or none, for each one thing on file', { timeout: 120_000 }, () => {
+    const seen = new Set<string>();
+    for (const vm of Object.values(FIXTURES)) {
+      if (vm.status !== 'ready') continue;
+      for (const [key, value] of Object.entries(vm.data.person)) {
+        const known = JSON.stringify([key, value]);
+        if (seen.has(known) || value === null) continue;
+        seen.add(known);
+        for (const [width, height] of [COMPACT, EXPANDED]) {
+          setViewport(width, height);
+          read({ ...BARE, [key]: value });
+          tabsAreWhole(known.slice(0, 200));
+        }
+      }
+    }
+    expect(seen.size).toBeGreaterThan(50);
   });
 });

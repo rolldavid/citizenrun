@@ -333,6 +333,7 @@ describe('a contact point taken down', () => {
       candidacies: 0,
       officeholders: 0,
       contact_points: 4,
+      office_past_terms: 0,
     });
     expect((await live()).sort()).toEqual([
       'clerk: commission@unit.example.test',

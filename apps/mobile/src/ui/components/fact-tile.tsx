@@ -18,6 +18,7 @@ import { FieldProofSheet } from './field-proof-sheet';
 import type { FieldProofProps } from './field-proof-sheet';
 import { GradientFill } from './gradient-fill';
 import { Icon } from './icon';
+import { keepDates } from './keep-together';
 import { Pressable } from './pressable';
 import { Tag } from './tag';
 import { Text } from './text';
@@ -227,7 +228,7 @@ export function FactTile({
         <View style={LINE}>
           {/* No line limit: a caption wraps and is never cut. */}
           <Text role="caption" tone="secondary">
-            {caption}
+            {keepDates(caption)}
           </Text>
         </View>
       )}

@@ -238,8 +238,9 @@ export function createFeedEventTracker(deps: FeedEventTrackerDeps): FeedEventTra
   };
 }
 
-// E-FEED-02: a batch that got a response is not sent again; 429 stores nothing, and no response at
-// all is a network failure, so both go back to the queue.
+// E-FEED-02: a batch that got a response is not sent again, but for the two that store nothing: 429,
+// and 503 `unavailable` (the rows were held for too long). No response at all is a network failure.
+// These three go back to the queue.
 export async function sendBatch(
   body: RecordFeedEventsBody,
   options: { keepalive: boolean },
@@ -249,7 +250,9 @@ export async function sendBatch(
     return 'ok';
   } catch (error) {
     if (error instanceof ApiError) {
-      return apiResponseStatus(error) === 429 ? 'retry' : 'drop';
+      const status = apiResponseStatus(error);
+      const isBusy = status === 503 && error.code === 'unavailable';
+      return status === 429 || isBusy ? 'retry' : 'drop';
     }
     // The generated client decodes JSON only after accepting a successful status.
     // A truncated JSON response must not replay the accepted events.

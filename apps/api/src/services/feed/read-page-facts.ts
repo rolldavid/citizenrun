@@ -1,4 +1,4 @@
-import { activeOffices, offices, personTakenDown } from '@citizenrun/db';
+import { activeOffices, offices, personTakenDown, seatsKnownSql } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
@@ -99,7 +99,7 @@ export async function storyCounts(
         ),
         seat as (
           select s.office_type_id, s.election_year,
-                 coalesce(${so.seatsUpNext}, case when ${so.seatsKnown} then ${so.seats} end) as seats,
+                 coalesce(${so.seatsUpNext}, case when ${seatsKnownSql('so')} then ${so.seats} end) as seats,
                  (select count(*) from candidacies c
                   where c.election_id = ${so.nextElectionId}
                     and c.status = any(${sql.param(FILED_STATUSES)}::text[])

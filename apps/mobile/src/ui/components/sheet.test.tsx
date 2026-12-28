@@ -65,7 +65,7 @@ function draw(props: SheetProps, options: RenderWithProvidersOptions = {}): HTML
 /** A press and release of Escape, as a key press sends them to the page. */
 function pressEscape(): void {
   fireEvent.keyDown(document, { key: 'Escape' });
-  fireEvent.keyUp(document, { key: 'Escape' });
+  fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
 }
 
 function keyEvent(key: string): KeyEventLike {

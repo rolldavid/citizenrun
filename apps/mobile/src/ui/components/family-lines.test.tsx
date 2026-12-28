@@ -114,7 +114,7 @@ function targetHeight(control: HTMLElement, drawn?: number): number {
 /** A press and release of Escape, as a key press sends them to the page. */
 function pressEscape(): void {
   fireEvent.keyDown(document, { key: 'Escape' });
-  fireEvent.keyUp(document, { key: 'Escape' });
+  fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
 }
 
 /** Lets an overlay finish opening or closing. */

@@ -22,6 +22,7 @@ export const PUBLIC_ROUTES = [
   'GET /v1/offices/:id/candidates',
   'GET /v1/offices/:id/declarations',
   'GET /v1/offices/:id/executive-actions',
+  'GET /v1/offices/:id/past-holders',
   'GET /v1/offices/:id/posts',
   'GET /v1/offices/:idOrSlug',
   'GET /v1/openapi.json',

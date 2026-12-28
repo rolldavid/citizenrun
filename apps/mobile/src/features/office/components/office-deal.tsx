@@ -79,7 +79,7 @@ export function OfficeDeal({
   // A list is not folded for one or two more: they are shown at once.
   const canFold = data.singleIssue === null && chips.length > VISIBLE_ISSUES + 2;
   const visible = canFold && !expanded ? chips.slice(0, VISIBLE_ISSUES) : chips;
-  if (parts.length === 0 && data.singleIssue === null) {
+  if (parts.length === 0 && (data.singleIssue === null || chips.length === 0)) {
     return null;
   }
   return (

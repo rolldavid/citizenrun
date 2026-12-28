@@ -35,7 +35,7 @@ describe('the closing texts', () => {
     expect(closingLineText(UNKNOWN, t)).toBe(
       'Filing deadline not known yet. Confirm with your election office.',
     );
-    expect(closingLineText(NONE, t)).toBe('No election scheduled yet.');
+    expect(closingLineText(NONE, t)).toBe('Next election not known yet.');
     // A time is said only for an open window: the other states never take one from their input.
     expect(closingLineText({ ...NOT_OPEN, time: '5:00 pm Pacific' }, t)).toBe(
       'Filing opens Mon, Nov 23. Confirm with your election office.',
@@ -60,7 +60,7 @@ describe('the closing texts', () => {
       'opens Mon, Nov 23',
       'closed Fri, Nov 6',
       'filing deadline not known yet',
-      'no election scheduled yet',
+      'next election not known yet',
     ]);
     // A row never counts the days: it says the date.
     for (const text of texts) {

@@ -23,8 +23,10 @@ import {
   givenNameAliases,
   legislativeCommittees,
   officeholders,
+  officePastTerms,
   people,
   personAliases,
+  personFacts,
   unmatchedFilings,
 } from '../schema/people.ts';
 import { declarations } from '../schema/social.ts';
@@ -54,6 +56,8 @@ const TABLES: { readonly [T in LoaderTable]: Table } = {
   campaign_links: campaignLinks,
   legislative_committees: legislativeCommittees,
   contact_points: contactPoints,
+  person_facts: personFacts,
+  office_past_terms: officePastTerms,
   committee_memberships: committeeMemberships,
   candidacies,
   candidacy_filings: candidacyFilings,

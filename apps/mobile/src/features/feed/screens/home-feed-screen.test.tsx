@@ -353,7 +353,7 @@ it.each([360, 1440])(
       };
       open();
       fireEvent.keyDown(document, { key: 'Escape' });
-      fireEvent.keyUp(document, { key: 'Escape' });
+      fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
       expect(onCloseMenu).toHaveBeenCalledTimes(1);
       view.rerender(draw({ items, onOpenMenu }));
       settle();

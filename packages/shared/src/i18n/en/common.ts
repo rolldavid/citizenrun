@@ -457,7 +457,7 @@ export const common = {
       opens: 'Filing opens {{date}}. Confirm with your election office.',
       closed: 'Filing closed {{date}}.',
       unknown: 'Filing deadline not known yet. Confirm with your election office.',
-      none: 'No election scheduled yet.',
+      none: 'Next election not known yet.',
     },
     closingRow: {
       closes: 'closes {{date}}',
@@ -465,7 +465,7 @@ export const common = {
       opens: 'opens {{date}}',
       closed: 'closed {{date}}',
       unknown: 'filing deadline not known yet',
-      none: 'no election scheduled yet',
+      none: 'next election not known yet',
       ended: 'government ended {{date}}',
     },
     actions: {

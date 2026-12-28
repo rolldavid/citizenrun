@@ -99,6 +99,15 @@ describe('featuredPersonIds', () => {
     ).toBe(up.personId);
   });
 
+  it('a placeholder: no holder is featured as if it had one seat', async () => {
+    const office = await insertOffice(db, { placeholder: true });
+    await insertOfficeholder(db, { officeId: office.id, since: '2010-01-01' });
+    await insertOfficeholder(db, { officeId: office.id, since: '2020-01-01' });
+    expect(
+      (await featuredPersonIds(db, [office.id], testApp.deps.clock.now())).get(office.id),
+    ).toBeNull();
+  });
+
   it('people who are retired, merged or roster-only are never featured', async () => {
     const survivor = await insertPerson(db);
     const retired = await insertPerson(db, { retiredAt: new Date('2024-01-01T00:00:00Z') });

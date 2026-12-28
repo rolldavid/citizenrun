@@ -506,7 +506,7 @@ export const FEED_RUN_AGAINST_FIXTURES: Readonly<
       fieldMeta: { payAnnualCents: PAY_PROOF, hoursPerWeek: LOW_PROOF },
     }),
   ),
-  // No election is scheduled for the office.
+  // No next election is known for the office.
   noElection: plain(
     dataFor({
       ...FIXTURE_OFFICE,

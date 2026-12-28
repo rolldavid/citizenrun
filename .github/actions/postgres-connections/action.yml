@@ -1,5 +1,5 @@
 name: postgres-connections
-description: Raise the postgres service container's max_connections and restart it
+description: Raise the postgres service container's max_connections, make its disk work cheap and restart it
 inputs:
   container:
     description: The service container's id, job.services.postgres.id
@@ -35,8 +35,20 @@ runs:
         }
         ready
         sql "alter system set max_connections = $MAX_CONNECTIONS"
+        # The job's databases are thrown away with it, so nothing has to outlive a crash. Every reset
+        # of a test database leaves hundreds of emptied files, which stay until the next checkpoint:
+        # a drop of any database waits until each is synced, and a size read looks at each. With no
+        # sync and a checkpoint every 30 seconds neither grows with the length of the run.
+        sql "alter system set fsync = off"
+        sql "alter system set synchronous_commit = off"
+        sql "alter system set full_page_writes = off"
+        sql "alter system set checkpoint_timeout = '30s'"
+        sql "alter system set checkpoint_completion_target = 0"
         docker restart "$CONTAINER" > /dev/null
         ready
         actual="$(sql 'show max_connections')"
         echo "max_connections $actual"
         [ "$actual" = "$MAX_CONNECTIONS" ]
+        durability="$(sql "select string_agg(setting, ' ' order by name) from pg_settings where name in ('checkpoint_timeout', 'fsync')")"
+        echo "checkpoint_timeout and fsync $durability"
+        [ "$durability" = '30 off' ]

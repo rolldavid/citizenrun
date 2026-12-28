@@ -194,7 +194,7 @@ describe('the question', () => {
     mount();
     const ways = [
       () => fireEvent.click(screen.getByTestId('run.question-no')),
-      () => fireEvent.keyUp(document, { key: 'Escape' }),
+      () => fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' }),
       () => fireEvent.click(screen.getByTestId('run.question-scrim')),
     ];
     for (const way of ways) {
@@ -229,7 +229,7 @@ describe('the question', () => {
     expect(sent()).toBe(1);
     expect(yes().getAttribute('aria-busy')).toBe('true');
     // It stays while the server is asked.
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     await pass(motion.duration.sheet);
     expect(question()).not.toBeNull();
     expect(screen.queryByTestId('run.question-scrim')).toBeNull();

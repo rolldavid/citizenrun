@@ -111,7 +111,7 @@ describe('a sheet over a dialog on the web', () => {
     expect(dialogsInReach()).toEqual([screen.getByTestId(SHEET)]);
     expect(screen.getByTestId(SHEET).getAttribute('aria-modal')).toBe('true');
 
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     await settle();
     await act(async () => {
       await new Promise((resolve) => setTimeout(resolve, 1000));

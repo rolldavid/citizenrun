@@ -919,6 +919,11 @@ describe('J-score.offices', () => {
     const days = daysFrom(clock);
     const placeholder = e3Spec(days);
     placeholder.office = { ...placeholder.office, placeholder: true };
+    // Its number of seats is not known, so a source has to say that the holder's seat is up.
+    placeholder.holders = (placeholder.holders ?? []).map((holder) => ({
+      ...holder,
+      seatUpNext: true,
+    }));
     const scored = await insertScoredOffice(db, placeholder);
     const twin = await insertScoredOffice(db, e3Spec(days));
     await runJob(scoreOffices, NIGHTLY, { clock });
@@ -931,6 +936,22 @@ describe('J-score.offices', () => {
       next_election_id: null,
     });
     expect(stored.next_election_id).toBe(scored.electionIds[0]);
+  });
+
+  it('the holders of a placeholder are not taken to be up next', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const spec = e3Spec(daysFrom(clock));
+    spec.office = { ...spec.office, placeholder: true };
+    spec.holders = (spec.holders ?? []).flatMap((holder) => [
+      { ...holder, termLimited: true },
+      { ...holder, cashOnHandCents: 100 },
+    ]);
+    const { officeId } = await insertScoredOffice(db, spec);
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const stored = await storedScores(officeId);
+    expect(row(stored, 'open_seat')).toMatchObject({ known: false, value: null });
+    expect(row(stored, 'incumbent_cash')).toMatchObject({ known: false, value: null });
   });
 
   it('a retired office is not scored', async () => {

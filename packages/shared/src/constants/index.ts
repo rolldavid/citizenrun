@@ -3,6 +3,7 @@ export * from './contact-desks.ts';
 export * from './contact-points.ts';
 export * from './geo.ts';
 export * from './restore-key.ts';
+export * from './people-over-time.ts';
 export * from './unnamed-seats.ts';
 export * from './uploads.ts';
 export * from './visitor.ts';
