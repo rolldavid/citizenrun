@@ -1,4 +1,3 @@
-import { loadShareCatalogs } from '@citizenrun/shared';
 import { Suspense, lazy } from 'react';
 import type { ComponentProps, JSX } from 'react';
 
@@ -6,10 +5,11 @@ import type * as DevScreens from './screens';
 
 // Every development screen is in one chunk that loads when one of them is opened. A route file that
 // imported its screen would make the web build split the modules all routes share by which of these
-// screens draw them too, and every page would load that many more files (D-448). The words that the
-// share window loads with come beside it, for the fixtures that draw the window itself.
+// screens draw them too, and every page would load that many more files (D-448). The chunk
+// fetches the words of the share window itself: named here, their loader would split those modules too.
 const load = async (): Promise<typeof DevScreens> => {
-  const [screens] = await Promise.all([import('./screens'), loadShareCatalogs()]);
+  const screens = await import('./screens');
+  await screens.loadShareCatalogs();
   return screens;
 };
 
