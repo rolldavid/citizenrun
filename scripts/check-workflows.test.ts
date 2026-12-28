@@ -299,9 +299,10 @@ describe('checkWorkflowText', () => {
   it('the whole secrets context outside an Environment fails', () => {
     const steps = [CHECKOUT, '      - run: echo "${{ toJSON(secrets) }}" > all.json'];
     const text = workflow({ job: job(BASE_JOB, steps) });
-    expect(rules(checkWorkflowText('sample.yml', text))).toEqual(['secrets']);
+    expect(rules(checkWorkflowText('sample.yml', text))).toEqual(['secrets', 'eas-token']);
     const inEnvironment = workflow({ job: job([...BASE_JOB, 'environment: staging'], steps) });
-    expect(checkWorkflowText('sample.yml', inEnvironment)).toEqual([]);
+    // All secrets at once hold the build service's token, in an Environment too.
+    expect(rules(checkWorkflowText('sample.yml', inEnvironment))).toEqual(['eas-token']);
     const plainWords = workflow({
       job: job(BASE_JOB, [
         CHECKOUT,
@@ -345,7 +346,7 @@ describe('checkWorkflowText', () => {
   });
 
   it('ci.yml may use no secret', () => {
-    const steps = [CHECKOUT, '      - run: echo ${{ secrets.EXPO_TOKEN }}'];
+    const steps = [CHECKOUT, '      - run: echo ${{ secrets.RAILWAY_TOKEN_STAGING }}'];
     const text = workflow({ job: job([...BASE_JOB, 'environment: staging'], steps) });
     expect(rules(checkWorkflowText('.github/workflows/ci.yml', text))).toEqual(['ci-secrets']);
     expect(checkWorkflowText('.github/workflows/eas.yml', text)).toEqual([]);
@@ -553,6 +554,8 @@ function closedTest(profiles: Profiles): Record<string, unknown> {
   return profile;
 }
 
+const ORDER = 'node ../../scripts/release/build-status.ts order';
+
 describe('checkEasPlan', () => {
   const text = readFileSync(join(repoRoot(), EAS_WORKFLOW_FILE), 'utf8');
   const changed = (from: string, to: string): string => {
@@ -593,6 +596,27 @@ describe('checkEasPlan', () => {
         '      - name: Check that the plan still holds\n',
         '      - name: Check that the plan still holds\n        if: false\n',
       ),
+      'an order after a failed second look': changed(
+        '      - name: Ask for the builds\n',
+        '      - name: Ask for the builds\n        if: always()\n',
+      ),
+      'an order whose failure is passed over': changed(
+        '      - name: Ask for the builds\n',
+        '      - name: Ask for the builds\n        continue-on-error: true\n',
+      ),
+      'a second order': changed(
+        '      - name: Ask for the builds\n',
+        `      - run: ${ORDER}\n      - name: Ask for the builds\n`,
+      ),
+      'no order': changed(`run: ${ORDER}`, 'run: echo ordered'),
+      'an order in the job that may run after a failure': changed(
+        'build-status.ts outcome',
+        'build-status.ts order',
+      ),
+      'a wider condition of the last job': changed(
+        "if: ${{ !cancelled() && needs.build.outputs.builds != '' }}",
+        'if: ${{ !cancelled() }}',
+      ),
     };
     for (const [name, workflowText] of Object.entries(cases)) {
       expect(rules(checkEasPlan(workflowText)), name).toContain('eas-plan');
@@ -600,7 +624,64 @@ describe('checkEasPlan', () => {
   });
 
   it('an empty file fails', () => {
-    expect(rules(checkEasPlan(''))).toEqual(['eas-plan']);
+    expect(rules(checkEasPlan(''))).toContain('eas-plan');
+  });
+});
+
+describe('the build service', () => {
+  const job = (step: string): string =>
+    [
+      'name: other',
+      'on: { workflow_dispatch: {} }',
+      'permissions: { contents: read }',
+      'jobs:',
+      '  one:',
+      '    runs-on: ubuntu-24.04',
+      '    timeout-minutes: 5',
+      '    steps:',
+      step,
+      '',
+    ].join('\n');
+  const OTHER = '.github/workflows/other.yml';
+  const eas = readFileSync(join(repoRoot(), EAS_WORKFLOW_FILE), 'utf8');
+
+  it('is called by no other workflow or action', () => {
+    expect(checkWorkflowText(OTHER, job('      - run: echo "see eas.yml"'))).toEqual([]);
+    const cases = [
+      '      - run: eas build --profile preview --platform ios',
+      '      - run: npx eas-cli build --profile preview',
+      '      - run: pnpm dlx eas-cli@27.11.0 build',
+      '      - run: |\n          cd apps/mobile\n          node_modules/.bin/eas \\\n            build',
+      '      - run: echo hi\n        env: { EXPO_TOKEN: "${{ secrets.EXPO_TOKEN }}" }',
+      '      - run: echo hi\n        env: { T: "${{ secrets.EXPO_TOKEN }}" }',
+      '      - run: echo hi\n        env: { T: "${{ secrets[\'EXPO_TOKEN\'] }}" }',
+      '      - run: echo hi\n        env: { T: "${{ toJSON(secrets) }}" }',
+      '      - run: echo hi\n        env: { T: "${{ secrets[inputs.name] }}" }',
+    ];
+    for (const step of cases) {
+      expect(rules(checkWorkflowText(OTHER, job(step))), step).toContain('eas-token');
+    }
+    const action = 'name: a\nruns:\n  using: composite\n  steps:\n    - run: npx eas-cli build\n';
+    expect(rules(checkActionText('.github/actions/a/action.yml', action))).toContain('eas-token');
+  });
+
+  it('gets its token in two steps of eas.yml only', () => {
+    expect(checkWorkflowText(EAS_WORKFLOW_FILE, eas)).toEqual([]);
+    const token = 'EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}';
+    const cases = [
+      eas.replace('\njobs:\n', `\nenv:\n  ${token}\njobs:\n`),
+      eas.replace(
+        '          eas-version: 27.11.0\n',
+        '$&          token: ${{ secrets.EXPO_TOKEN }}\n',
+      ),
+      eas.replace(`run: ${ORDER}`, 'run: eas build --profile "$PROFILE" --platform "$PLATFORM"'),
+      eas.replace(`run: ${ORDER}`, 'run: npx eas-cli build'),
+      eas.replace(`run: ${ORDER}`, `run: ${ORDER} && npx eas-cli build`),
+    ];
+    for (const text of cases) {
+      expect(text).not.toBe(eas);
+      expect(rules(checkWorkflowText(EAS_WORKFLOW_FILE, text))).toContain('eas-token');
+    }
   });
 });
 

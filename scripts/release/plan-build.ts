@@ -30,8 +30,8 @@ export type BuildRequest = {
   commit: string;
   /** The commit the remote's tag of this name points to now; null for a branch or a tag that is gone. */
   tagCommit: string | null;
-  /** Whether the commit is on the remote's `main`. */
-  onMain: boolean;
+  /** Whether the commit is on the remote's `main`; null when that could not be found out. */
+  onMain: boolean | null;
   /** The dispatch's own choices; empty on a push. */
   profile: string;
   platform: string;
@@ -58,6 +58,7 @@ export type RefusalReason =
   | 'platform'
   | 'tag_moved'
   | 'not_on_main'
+  | 'main_unknown'
   | 'version'
   | 'no_production'
   | 'not_production';
@@ -157,6 +158,9 @@ export function planBuild(request: BuildRequest): PlanResult {
         : `a ${profile} build starts from main or staging`,
     );
   }
+  if (onMain === null) {
+    return refuse('main_unknown', 'main could not be read, so nobody knows if the commit is on it');
+  }
   if (!onMain) {
     return refuse('not_on_main', 'the commit is not on main');
   }
@@ -189,15 +193,17 @@ function remoteCommits(cwd: string, names: readonly string[]): Map<string, strin
   return commits;
 }
 
-function isOn(cwd: string, commit: string, tip: string | undefined): boolean {
-  if (tip === undefined) {
-    return false;
-  }
+/**
+ * Whether the commit is on the remote's `main` of this moment, which is fetched first: it may have
+ * moved since the checkout. Null when git cannot tell; only its exit code 1 means no.
+ */
+function isOnMain(cwd: string, commit: string): boolean | null {
   try {
-    execFileSync('git', ['merge-base', '--is-ancestor', commit, tip], { cwd, stdio: 'ignore' });
+    git(cwd, ['fetch', '--quiet', '--no-tags', 'origin', 'refs/heads/main']);
+    git(cwd, ['merge-base', '--is-ancestor', commit, 'FETCH_HEAD']);
     return true;
-  } catch {
-    return false;
+  } catch (error) {
+    return error instanceof Error && 'status' in error && error.status === 1 ? false : null;
   }
 }
 
@@ -221,17 +227,13 @@ export function readRequest(env: NodeJS.ProcessEnv, cwd: string, appVersion: str
   const ref = env.REF ?? '';
   const commit = git(cwd, ['rev-parse', 'HEAD']).trim();
   const isTag = ref.startsWith('refs/tags/');
-  const remote = remoteCommits(cwd, [
-    'refs/heads/main',
-    'refs/heads/production',
-    ...(isTag ? [ref] : []),
-  ]);
+  const remote = remoteCommits(cwd, ['refs/heads/production', ...(isTag ? [ref] : [])]);
   return {
     event: env.EVENT_NAME ?? '',
     ref,
     commit,
     tagCommit: isTag ? (remote.get(ref) ?? null) : null,
-    onMain: isOn(cwd, commit, remote.get('refs/heads/main')),
+    onMain: isOnMain(cwd, commit),
     profile: env.INPUT_PROFILE ?? '',
     platform: env.INPUT_PLATFORM ?? '',
     appVersion,

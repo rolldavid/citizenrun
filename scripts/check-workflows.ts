@@ -479,6 +479,7 @@ export function checkWorkflowText(file: string, text: string): Violation[] {
     }
   }
   violations.push(...pinViolations(file, text, uses));
+  violations.push(...checkEasToken(file, workflow));
   if (isCi) {
     violations.push(...checkCiToken(file, workflow, workflow.jobs));
   }
@@ -495,7 +496,10 @@ export function checkActionText(file: string, text: string): Violation[] {
   if (!isMap(action) || !isMap(action.runs)) {
     return [{ file, rule: 'parse', message: 'lacks runs' }];
   }
-  return pinViolations(file, text, stepUses(action.runs.steps));
+  return [
+    ...pinViolations(file, text, stepUses(action.runs.steps)),
+    ...checkEasToken(file, action),
+  ];
 }
 
 export const EAS_WORKFLOW_FILE = '.github/workflows/eas.yml';
@@ -523,7 +527,17 @@ const PLAN_COMMAND = 'node scripts/release/plan-build.ts';
 const PLAN_ENVIRONMENT = '${{ needs.plan.outputs.environment }}';
 // A condition with one of these runs a job although a job it needs was refused.
 const RUNS_ANYWAY = /\b(?:always|cancelled|failure)\s*\(/;
-const BUILD_CALL = /\beas\s+build(?:\s|$)/;
+// The two commands that may talk to the build service, both in eas.yml.
+const ORDER_COMMAND = 'node ../../scripts/release/build-status.ts order';
+const OUTCOME_COMMAND = 'node ../../scripts/release/build-status.ts outcome';
+// The condition of the job that waits for the builds: it also runs when only some were taken.
+const AFTER_BUILDS = "${{ !cancelled() && needs.build.outputs.builds != '' }}";
+const EAS_TOKEN = 'EXPO_TOKEN';
+const EAS_TOKEN_VALUE = '${{ secrets.EXPO_TOKEN }}';
+// A secret whose name is not written out.
+const UNNAMED_SECRET = /\bsecrets\s*\[\s*[^'\s]/;
+// The build tool as a command, by any path and with or without a version.
+const EAS_COMMAND = /(?:^|[\s;&|("'`/=])eas(?:-cli)?(?:@[^\s"'`]+)?(?=[\s"'`;&|)\\]|$)/;
 
 /**
  * The first key path at which `actual` differs from `expected`: a missing or different key in
@@ -555,9 +569,58 @@ function stepsOf(job: unknown): YamlMap[] {
 }
 
 /**
+ * The rule `eas-token`: the build service's token is in the environment of the two steps of eas.yml
+ * that talk to it and nowhere else, and no workflow or action calls the build tool itself. The step
+ * that orders builds is held by `checkEasPlan`.
+ */
+function checkEasToken(file: string, root: YamlMap): Violation[] {
+  const violations: Violation[] = [];
+  const add = (message: string): void => {
+    violations.push({ file, rule: 'eas-token', message });
+  };
+  const isEasWorkflow = file === EAS_WORKFLOW_FILE;
+  const walk = (value: unknown, key: string): void => {
+    if (typeof value === 'string') {
+      if (value.includes(EAS_TOKEN)) {
+        add(`${EAS_TOKEN} is for the two steps of eas.yml that talk to the build service`);
+      }
+      if (key !== 'name' && key !== 'description' && EAS_COMMAND.test(value)) {
+        add(`the build tool is called outside ${ORDER_COMMAND}`);
+      }
+    } else if (Array.isArray(value)) {
+      for (const entry of value) {
+        walk(entry, key);
+      }
+    } else if (isMap(value)) {
+      const isOwnStep = value.run === ORDER_COMMAND || value.run === OUTCOME_COMMAND;
+      for (const [name, entry] of Object.entries(value)) {
+        if (name === EAS_TOKEN) {
+          add(`${EAS_TOKEN} is for the two steps of eas.yml that talk to the build service`);
+        }
+        if (isEasWorkflow && isOwnStep && name === 'env' && isMap(entry)) {
+          const { [EAS_TOKEN]: token, ...others } = entry;
+          if (token !== EAS_TOKEN_VALUE) {
+            add(`a step that talks to the build service takes ${EAS_TOKEN} from the secret`);
+          }
+          walk(others, name);
+        } else {
+          walk(entry, name);
+        }
+      }
+    }
+  };
+  walk(root, '');
+  if (secretNames(root).includes('*') || UNNAMED_SECRET.test(JSON.stringify(root))) {
+    add('all secrets at once would include the token of the build service');
+  }
+  return violations;
+}
+
+/**
  * The rule `eas-plan`: eas.yml's job `plan` runs the release plan with no environment and no secret;
- * every other job needs it, takes its environment from it and cannot run after a refusal; and a step
- * that asks for a build takes the profile and the platform from the plan, after planning once more.
+ * every other job needs it, takes its environment from it and cannot run after a refusal; and one
+ * step orders the builds, with the profile, the platform and the commit of the plan, after planning
+ * once more and with no condition of its own.
  */
 export function checkEasPlan(workflowText: string): Violation[] {
   const violations: Violation[] = [];
@@ -584,6 +647,7 @@ export function checkEasPlan(workflowText: string): Violation[] {
   if (secretNames(workflow.env).length > 0) {
     add('the workflow env may hold no secret');
   }
+  let ordering = 0;
   for (const [id, job] of Object.entries(jobs)) {
     if (id === 'plan' || !isMap(job)) {
       continue;
@@ -591,30 +655,40 @@ export function checkEasPlan(workflowText: string): Violation[] {
     if (!needsOf(job).includes('plan')) {
       add(`job ${id} does not need plan`);
     }
-    if (typeof job.if === 'string' && RUNS_ANYWAY.test(job.if)) {
+    const steps = stepsOf(job);
+    const orders = steps.some((step) => step.run === ORDER_COMMAND);
+    // The job that waits may go on after a failed order: a refused plan leaves it no builds.
+    const waits = !orders && job.if === AFTER_BUILDS && needsOf(job).includes('build');
+    if (typeof job.if === 'string' && RUNS_ANYWAY.test(job.if) && !waits) {
       add(`job ${id} can run after a refusal`);
     }
     if (job.environment !== undefined && job.environment !== PLAN_ENVIRONMENT) {
       add(`job ${id} does not take its environment from the plan`);
     }
-    const steps = stepsOf(job);
     const planned = steps.findIndex(isPlanStep);
     for (const [at, step] of steps.entries()) {
-      if (typeof step.run !== 'string' || !BUILD_CALL.test(step.run)) {
+      if (step.run !== ORDER_COMMAND) {
         continue;
       }
+      ordering += 1;
       if (planned === -1 || planned > at) {
         add(`job ${id} asks for a build without planning it once more`);
+      }
+      if (step.if !== undefined || step['continue-on-error'] !== undefined) {
+        add(`job ${id} asks for a build under a condition of its own`);
       }
       const env = isMap(step.env) ? step.env : {};
       if (
         env.PROFILE !== '${{ needs.plan.outputs.profile }}' ||
         env.PLATFORM !== '${{ needs.plan.outputs.platform }}' ||
-        !step.run.includes('--profile "$PROFILE" --platform "$PLATFORM"')
+        env.COMMIT !== '${{ needs.plan.outputs.commit }}'
       ) {
         add(`job ${id} asks for a build other than the planned one`);
       }
     }
+  }
+  if (ordering !== 1) {
+    add(`exactly one step runs "${ORDER_COMMAND}"`);
   }
   return violations;
 }

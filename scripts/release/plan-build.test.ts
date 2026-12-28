@@ -115,6 +115,7 @@ describe('planBuild', () => {
       ['a pushed branch', request({ ref: 'refs/heads/main', tagCommit: null }), 'ref'],
       ['a preview tag off main', request({ ref: PREVIEW_REF, onMain: false }), 'not_on_main'],
       ['a branch commit off main', byHand('preview', 'all', { onMain: false }), 'not_on_main'],
+      ['a main nobody could read', byHand('preview', 'all', { onMain: null }), 'main_unknown'],
       ['the closed test on iOS', byHand('closed-test', 'ios'), 'platform'],
       ['the closed test on both', byHand('closed-test', 'all'), 'platform'],
       ['the closed test from a version tag', byHand('closed-test', 'android', tagged), 'profile'],
@@ -255,6 +256,36 @@ describe('main', () => {
     };
     expect(run(closedTest)).toMatchObject({ code: 0 });
     commit('not pushed');
-    expect(run(closedTest)).toMatchObject({ code: 1, output: '' });
+    const off = run(closedTest);
+    expect(off).toMatchObject({ code: 1, output: '' });
+    expect(off.summary).toContain('not on main');
+  });
+
+  const preview = {
+    EVENT_NAME: 'workflow_dispatch',
+    REF: 'refs/heads/main',
+    INPUT_PROFILE: 'preview',
+    INPUT_PLATFORM: 'all',
+  };
+
+  it('a main that moved on after the checkout still holds the commit', () => {
+    const head = git(checkout, 'rev-parse', 'HEAD');
+    const other = join(dir, 'other');
+    git(dir, 'clone', 'origin.git', 'other');
+    writeFileSync(join(other, 'file.txt'), 'two');
+    git(other, 'commit', '-am', 'two');
+    git(other, 'push', 'origin', 'main');
+    const planned = run(preview);
+    expect(planned.code).toBe(0);
+    expect(planned.output).toContain(`commit=${head}\n`);
+  });
+
+  it('a main that cannot be read is no "not on main"', () => {
+    // The name is there, but its commit is not.
+    writeFileSync(join(dir, 'origin.git/refs/heads/main'), `${OTHER}\n`);
+    const unread = run(preview);
+    expect(unread).toMatchObject({ code: 1, output: '' });
+    expect(unread.summary).toContain('could not be read');
+    expect(unread.summary).not.toContain('not on main');
   });
 });

@@ -105,6 +105,8 @@ describe('eas.yml', () => {
     // A failed check fails the job, and the job that asks for the build needs it.
     expect(jobs.build.needs).toBe('plan');
     expect(jobs.build).not.toHaveProperty('if');
-    expect(jobs.build.steps.some((step) => step.run?.startsWith('eas build') === true)).toBe(true);
+    expect(
+      jobs.build.steps.some((step) => step.run?.endsWith('build-status.ts order') === true),
+    ).toBe(true);
   });
 });
