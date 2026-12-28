@@ -225,7 +225,7 @@ describe('the notices', () => {
     const page = pageActions();
     const source = presentNoDateSource(office, t, ctx, page);
     expect(source?.text).toContain('legislature.example');
-    source?.onPress?.();
+    source?.onPress();
     expect(page.openSources).toHaveBeenCalledWith(expect.any(String), [
       expect.objectContaining({
         covers: 'When the election is held',
