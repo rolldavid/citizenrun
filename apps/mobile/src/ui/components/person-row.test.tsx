@@ -520,7 +520,10 @@ describe('PersonRow', () => {
         expect(frame.style.alignItems, fixture.testID).toBe('center');
         const tail = frame.lastElementChild as HTMLElement;
         expect(tail.contains(action), fixture.testID).toBe(true);
-        expect(tail.style.marginLeft, fixture.testID).toBe(`${String(space.x3)}px`);
+        // Beside a link it stands clear of the ring the link has with the keyboard's focus.
+        expect(tail.style.marginLeft, fixture.testID).toBe(
+          `${String(fixture.href === null ? space.x3 : space.x4)}px`,
+        );
         expect(tail.style.marginTop, fixture.testID).toBe('');
       };
       for (const state of crowdedStates) {

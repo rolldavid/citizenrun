@@ -13,7 +13,7 @@ import { radius, size, space } from '@/ui/tokens';
 
 import { Avatar, avatarInitials, avatarSide } from './avatar';
 import { Button } from './button';
-import { useActionUnder, useCrowdedBeside, useLargerText } from './crowded-beside';
+import { useActionUnder, useActionWraps, useCrowdedBeside, useLargerText } from './crowded-beside';
 import type { AvatarProps } from './avatar';
 import { FollowButton } from './follow-button';
 import { HoverGroundContext } from './hover-ground';
@@ -41,9 +41,9 @@ export type ListRowProps = {
     /** A C-Tag: beside the words, or under them where the row cannot hold both on one line. */
     | { kind: 'tag'; node: ReactElement }
     /**
-     * A small C-Button, C-FollowButton or C-Checkbox; never a C-Switch. With larger text a button
-     * goes under the words where the row cannot hold both on one line, unless `beside` keeps it on
-     * the words' line.
+     * A small C-Button, C-FollowButton or C-Checkbox; never a C-Switch. With larger text, and in
+     * a window narrower than a phone, a button goes under the words where the row cannot hold both
+     * on one line, unless `beside` keeps it on the words' line.
      */
     | { kind: 'action'; node: ReactElement; beside?: boolean };
   /** A round dot at the right. */
@@ -117,10 +117,12 @@ const DOT: ViewStyle = {
   height: size.unreadDot,
   borderRadius: radius.full,
 };
+// The action beside a link stands clear of the ring the link has with the keyboard's focus.
+const LINK_TAIL: ViewStyle = { ...TAIL, marginLeft: space.x4 };
 // The part of a row that is a link while its action is a target of its own.
-// With larger text it reserves a leading tile and a readable name. When both targets cannot fit the
-// action moves to the next line, still separate from the link.
-const WITH_ACTION: ViewStyle = { flexWrap: 'wrap', justifyContent: 'flex-end', rowGap: space.x1 };
+// With larger text and in a very narrow window it reserves a leading tile and a readable name. When
+// both targets cannot fit the action moves to the next line, still separate from the link.
+const WITH_ACTION: ViewStyle = { flexWrap: 'wrap', justifyContent: 'flex-end', rowGap: space.x2 };
 const LINK_PART: ViewStyle = {
   flexBasis: size.target * 4,
   flexGrow: 1,
@@ -271,6 +273,7 @@ function ListRowParts({
   // On a narrow screen with larger text a button goes under the words, at the row's end.
   const beside = trailing?.kind === 'action' && trailing.beside === true;
   const under = useActionUnder(printsLabel(action) && !beside);
+  const wraps = useActionWraps() && !under && !beside;
   const outer: ViewStyle = under ? { ...frame, ...STACKED } : frame;
   // With larger text what follows the title goes under it too where the line cannot hold both.
   const larger = useLargerText();
@@ -371,9 +374,7 @@ function ListRowParts({
     // The link holds the leading element, the words and the dot; the action is its sibling, so a
     // press on one never reaches the other.
     return (
-      <View
-        style={[outer, larger && !under && !beside ? WITH_ACTION : null, groundOf(false, false)]}
-      >
+      <View style={[outer, wraps ? WITH_ACTION : null, groundOf(false, false)]}>
         <View style={under ? null : LINK_PART}>
           <Pressable
             role="link"
@@ -396,7 +397,7 @@ function ListRowParts({
           </Pressable>
           {initialed === null ? null : <OverTarget left={0}>{initialed}</OverTarget>}
         </View>
-        <View style={under ? ACTION_UNDER : TAIL}>{action}</View>
+        <View style={under ? ACTION_UNDER : LINK_TAIL}>{action}</View>
       </View>
     );
   }

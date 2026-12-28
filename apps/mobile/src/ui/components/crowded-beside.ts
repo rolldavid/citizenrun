@@ -24,6 +24,20 @@ export function useActionUnder(labelled: boolean): boolean {
   return labelled && layout.isNarrow && larger;
 }
 
+/** The narrowest window, in points, whose rows keep a button beside words that can still be read. */
+const BESIDE_FROM = 360;
+
+/**
+ * True where the button beside a row's link may go to a line of its own when the row cannot hold
+ * both: with larger text, and in a window narrower than any phone the app is drawn for, as a page
+ * enlarged to 400% has. C-ListRow reads it. Internal to the design system.
+ */
+export function useActionWraps(): boolean {
+  const layout = useBreakpoint();
+  const larger = useLargerText();
+  return larger || layout.width < BESIDE_FROM;
+}
+
 /**
  * True where text is drawn larger than the size the type roles are drawn at, on any screen. A line
  * a row cuts at its default size is drawn whole then: at 130% no text is cut. Internal to the
