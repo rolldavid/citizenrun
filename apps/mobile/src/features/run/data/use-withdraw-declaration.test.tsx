@@ -4,6 +4,7 @@ import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import {
   fixtureDeclarationDetail,
   fixtureOfficeSummary,
@@ -58,6 +59,7 @@ afterEach(() => {
   vi.restoreAllMocks();
   resetRouterMock();
   resetNavigationState();
+  resetSessionPresence();
 });
 
 function renderWithdraw() {
@@ -123,6 +125,33 @@ describe('useWithdrawDeclaration', () => {
     });
     expect(cachedViewer(client)).toMatchObject({ running: false });
     expect(result.current.pending).toBe(false);
+  });
+
+  it('after the session ended the dates go, and nothing else happens', async () => {
+    stub.use([
+      {
+        method: 'DELETE',
+        path: PATH,
+        reply: () => {
+          setSessionPresence('absent');
+          return { kind: 'empty', status: 204 };
+        },
+      },
+    ]);
+    setSessionPresence('present');
+    const { result, client } = renderWithdraw();
+    act(() => {
+      result.current.withdraw();
+    });
+    await waitFor(() => {
+      expect(result.current.pending).toBe(false);
+    });
+    expect(calendarFake.calls).toEqual([
+      { op: 'removeDeclarationEvents', declarationId: DECLARATION_ID },
+    ]);
+    expect(routerCalls).toEqual([]);
+    expect(client.getQueryData(OFFICE_KEY)).toEqual(OFFICE);
+    expect(client.getQueryData(DECLARATION_KEY)).toEqual(DETAIL);
   });
 
   it('a failed withdrawal stays', async () => {

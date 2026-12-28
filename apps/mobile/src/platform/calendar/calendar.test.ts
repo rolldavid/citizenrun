@@ -26,6 +26,9 @@ const db = vi.hoisted(() => {
   const calls: { fn: string; args: unknown[] }[] = [];
   const counts = new Map<string, number>();
   const failing = new Map<string, number | 'always'>();
+  /** Calls that get no answer; `late` holds what each would do if the phone woke up. */
+  const silent = new Map<string, number | 'always'>();
+  const late: (() => void)[] = [];
   const calendars = new Map<string, { id: string; details: Record<string, unknown> }>();
   const events = new Map<
     string,
@@ -57,6 +60,14 @@ const db = vi.hoisted(() => {
   function attempt<T>(fn: string, args: unknown[], body: () => T): Promise<T> {
     try {
       record(fn, args);
+      const silence = silent.get(fn);
+      if (silence === 'always' || silence === counts.get(fn)) {
+        return new Promise<T>((resolve) => {
+          late.push(() => {
+            resolve(body());
+          });
+        });
+      }
       return Promise.resolve(body());
     } catch (error: unknown) {
       return Promise.reject(error instanceof Error ? error : new Error('fixture failure'));
@@ -180,6 +191,8 @@ const db = vi.hoisted(() => {
     calls.length = 0;
     counts.clear();
     failing.clear();
+    silent.clear();
+    late.length = 0;
     calendars.clear();
     events.clear();
     options.missingEventAs = 'reject';
@@ -195,7 +208,7 @@ const db = vi.hoisted(() => {
     });
   }
 
-  return { calls, failing, calendars, events, permission, options, module, reset };
+  return { calls, failing, silent, late, calendars, events, permission, options, module, reset };
 });
 
 const fs = vi.hoisted(() => ({
@@ -587,7 +600,8 @@ describe('calendar on phones', () => {
         expect('url' in event).toBe(false);
       });
 
-      expect(fs.writes).toHaveLength(1);
+      // Once after each event, so that an app stopped in between knows what it made.
+      expect(fs.writes).toHaveLength(4);
       const stored = storedFile();
       expect(stored.calendarId).toBe(appCalendarId);
       expect(Object.keys(stored.events).sort()).toEqual(
@@ -599,9 +613,10 @@ describe('calendar on phones', () => {
           eventId: byTitle.get(`Fixture ${kind}`)?.id,
           date: DATES[kind],
           title: `Fixture ${kind}`,
+          marks: kind === 'opens' ? [expect.any(Number)] : [expect.any(Number), expect.any(Number)],
         });
       }
-      expect(Object.keys(stored).sort()).toEqual(['calendarId', 'events']);
+      expect(Object.keys(stored).sort()).toEqual(['calendarId', 'calendarName', 'events']);
     });
   });
 
@@ -632,6 +647,7 @@ describe('calendar on phones', () => {
         eventId: deadlineId,
         date: '2026-11-30',
         title: 'Fixture deadline',
+        marks: [expect.any(Number), expect.any(Number)],
       });
     });
   });
@@ -785,7 +801,8 @@ describe('calendar on phones', () => {
 
     await expect(android.removeDeclarationEvents(DECLARATION_A)).resolves.toBe('removed');
 
-    expect(fs.writes).toHaveLength(1);
+    // What is to go first, then what is left.
+    expect(fs.writes).toHaveLength(2);
     const after = storedFile();
     expect(after.calendarId).toBe(before.calendarId);
     expect(Object.keys(after.events).sort()).toEqual(
@@ -1121,7 +1138,7 @@ describe('what Android cannot read', () => {
     db.failing.clear();
     await android.finishRemovals();
     expect(db.events.size).toBe(4);
-    expect(Object.keys(storedFile()).sort()).toEqual(['calendarId', 'events']);
+    expect(Object.keys(storedFile()).sort()).toEqual(['calendarId', 'calendarName', 'events']);
     expect(Object.keys(storedFile().events).every((key) => key.startsWith(DECLARATION_B))).toBe(
       true,
     );
@@ -1157,7 +1174,7 @@ describe('what Android cannot read', () => {
     restartApp();
     fs.failRead = true;
     await expect(android.addEvents(plan(DECLARATION_A), OWN_CALENDAR)).resolves.toEqual(unread);
-    await expect(android.removeDeclarationEvents(DECLARATION_A)).resolves.toBe('left');
+    await expect(android.removeDeclarationEvents(DECLARATION_A)).resolves.toBe('kept');
     expect(db.events.size).toBe(4);
     expect(fs.files.get(STORE)).toBe(before);
 
@@ -1319,5 +1336,295 @@ describe('Try again on iOS', () => {
     expect(fs.writes).toEqual([]);
     expect(callsOf('requestCalendarPermissions')).toEqual([]);
     expect(callsOf('getCalendars')).toEqual([]);
+  });
+});
+
+/** Lets every step that does not wait for the phone or a timer run. */
+async function settle(): Promise<void> {
+  for (let i = 0; i < 200; i += 1) await Promise.resolve();
+}
+
+describe('an app that is stopped in between', () => {
+  it('finishes a withdrawal that was cut short', async () => {
+    const android = await load('android');
+    await android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    db.silent.set('event.delete', 2);
+    void android.removeDeclarationEvents(DECLARATION_A);
+    await settle();
+    expect(db.events.size).toBe(3);
+
+    db.silent.clear();
+    const reopened = await load('android');
+    await reopened.finishRemovals();
+    expect(db.events.size).toBe(0);
+    expect(storedFile().events).toEqual({});
+  });
+
+  it('knows every event it had made', async () => {
+    const android = await load('android');
+    db.silent.set('calendar.createEvent', 3);
+    void android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    await settle();
+    expect(db.events.size).toBe(2);
+    expect(Object.values(storedFile().events).map(({ eventId }) => eventId)).toEqual([
+      ...db.events.keys(),
+    ]);
+  });
+
+  it('writes the ids that could not be written when it is shown again', async () => {
+    const android = on('android');
+    fs.failWrite = true;
+    await android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    fs.failWrite = false;
+    fs.files.clear();
+    db.calls.length = 0;
+    await android.finishRemovals();
+    expect(Object.keys(storedFile().events)).toHaveLength(4);
+    expect(db.calls).toEqual([]);
+  });
+});
+
+describe('an event or a calendar of the person', () => {
+  const DEADLINE = `${DECLARATION_A}:deadline`;
+
+  it.each([
+    ['a local calendar of another app', { source: { name: 'Family', isLocalAccount: true } }],
+    ['a calendar that does not say whose it is', { source: { name: OWN_CALENDAR } }],
+    ['a calendar without a source', { source: undefined }],
+  ])('%s that has the stored number is left alone', async (_name, details) => {
+    const android = on('android');
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    const id = storedFile().calendarId ?? '';
+    const theirs = onlyEvent();
+    db.calendars.set(id, { id, details });
+    db.calls.length = 0;
+    await android.addEvents([deadline({ closing: 'Closes at 3:00 pm Eastern.' })], OWN_CALENDAR);
+    expect(String(theirs.details.notes)).toContain('5:00 pm');
+    expect(callsOf('event.update')).toEqual([]);
+
+    db.events.clear();
+    db.events.set(theirs.id, theirs);
+    fs.files.set(STORE, String(fs.files.get(STORE)).replaceAll(storedFile().calendarId ?? '-', id));
+    await android.removeDeclarationEvents(DECLARATION_A);
+    expect(db.events.has(theirs.id)).toBe(true);
+    expect(callsOf('event.delete')).toEqual([]);
+  });
+
+  it.each([
+    ['another title', { title: 'Fixture dentist' }],
+    ['the title and nothing else of the app', { notes: 'Bring the dog' }],
+    ['the title and no notes', { notes: null }],
+  ])('with %s and the number of one of the app is left alone', async (_name, theirs) => {
+    const android = on('android');
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    const { id, details } = onlyEvent();
+    Object.assign(details, theirs);
+    await expect(android.addEvents([deadline()], OWN_CALENDAR)).resolves.toEqual(done(1, 0, 0));
+    expect(db.events.get(id)?.details).toMatchObject(theirs);
+    expect(storedFile().events[DEADLINE]?.eventId).not.toBe(id);
+
+    const own = at([...db.events.values()], 1);
+    Object.assign(own.details, theirs);
+    await expect(android.removeDeclarationEvents(DECLARATION_A)).resolves.toBe('kept');
+    expect(db.events.size).toBe(2);
+    expect(storedFile().events).toEqual({});
+  });
+
+  it('its own event is known by its link too', async () => {
+    const android = on('android');
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    onlyEvent().details.notes = 'My words\nhttps://example.test/sources/deadline';
+    await expect(android.removeDeclarationEvents(DECLARATION_A)).resolves.toBe('removed');
+    expect(db.events.size).toBe(0);
+  });
+
+  it('stores neither the words nor the link it knows an event by', async () => {
+    await on('android').addEvents([deadline()], OWN_CALENDAR);
+    expect(fs.files.get(STORE)).not.toMatch(/https|example|Closes|Confirm/);
+  });
+
+  it('a copy is not taken for the app’s own', async () => {
+    const android = on('android');
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    const { calendarId, details } = onlyEvent();
+    db.events.set('event-90', { id: 'event-90', calendarId, details: { ...details } });
+    // The same office, run for again.
+    const again = { ...deadline(), declarationId: DECLARATION_B };
+    await expect(android.addEvents([again], OWN_CALENDAR)).resolves.toEqual(done(1, 0, 0));
+    await android.removeDeclarationEvents(DECLARATION_A);
+    await android.removeDeclarationEvents(DECLARATION_B);
+    expect([...db.events.keys()]).toEqual(['event-90']);
+  });
+});
+
+describe('looking for events whose ids are lost', () => {
+  const report = (key: string, date: string): CalendarEventInput => ({
+    declarationId: DECLARATION_A,
+    kind: `report-${key}`,
+    date,
+    title: 'Fixture report due',
+    notes: 'Confirm with your election office.',
+    url: null,
+  });
+
+  it('gives every date the event of its own day before any other', async () => {
+    const android = on('android');
+    await android.addEvents([report('b', '2027-04-15')], OWN_CALENDAR);
+    const { id } = onlyEvent();
+    fs.files.clear();
+    await expect(
+      android.addEvents([report('a', '2027-01-15'), report('b', '2027-04-15')], OWN_CALENDAR),
+    ).resolves.toEqual(done(1, 0, 1));
+    expect(storedFile().events[`${DECLARATION_A}:report-b`]?.eventId).toBe(id);
+  });
+
+  it('takes an event of another day only then, and the first one made', async () => {
+    const android = on('android');
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    const { id, calendarId, details } = onlyEvent();
+    const copy = { ...details, startDate: new Date(utcMidnight('2026-11-01')) };
+    db.events.clear();
+    db.events.set('event-90', { id: 'event-90', calendarId, details: copy });
+    db.events.set(id, { id, calendarId, details });
+    fs.files.clear();
+    await expect(
+      android.addEvents([deadline({ date: '2026-11-30' })], OWN_CALENDAR),
+    ).resolves.toEqual(done(0, 1, 0));
+    expect(storedFile().events[`${DECLARATION_A}:deadline`]?.eventId).toBe(id);
+    expect(db.events.get('event-90')?.details).toBe(copy);
+  });
+
+  it('leaves one of another day alone while the ids are known', async () => {
+    const android = on('android');
+    await android.addEvents([report('a', '2027-01-15')], OWN_CALENDAR);
+    const { calendarId } = onlyEvent();
+    const theirs = {
+      title: 'Fixture deadline',
+      notes: deadline().notes,
+      allDay: true,
+      startDate: new Date(utcMidnight('2026-11-01')),
+      endDate: new Date(utcMidnight('2026-11-02')),
+    };
+    db.events.set('event-90', { id: 'event-90', calendarId, details: theirs });
+    await expect(android.addEvents([deadline()], OWN_CALENDAR)).resolves.toEqual(done(1, 0, 0));
+    expect(db.events.get('event-90')?.details).toBe(theirs);
+  });
+});
+
+describe('what a withdrawal says of the calendar', () => {
+  it.each([
+    ['the id file cannot be read', () => (fs.failRead = true)],
+    ['the id file is broken', () => fs.files.set(STORE, 'not json')],
+    ['the app was installed again', () => fs.files.clear()],
+  ])('some dates may stand where %s', async (_name, lose) => {
+    const android = on('android');
+    await android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    restartApp();
+    lose();
+    await expect(android.removeDeclarationEvents(DECLARATION_A)).resolves.toBe('kept');
+  });
+
+  it('dates of an earlier install stay unknown after others were added', async () => {
+    const android = on('android');
+    await android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    fs.files.clear();
+    await android.addEvents([{ ...deadline(), declarationId: DECLARATION_B }], OWN_CALENDAR);
+    await expect(android.removeDeclarationEvents(DECLARATION_A)).resolves.toBe('kept');
+  });
+
+  it('nothing of a run whose dates were never added', async () => {
+    const android = on('android');
+    await android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    await expect(android.removeDeclarationEvents(DECLARATION_B)).resolves.toBe('removed');
+  });
+
+  it('dates added again for a run are not taken away as left over', async () => {
+    const android = on('android');
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    db.failing.set('event.delete', 'always');
+    await expect(android.removeDeclarationEvents(DECLARATION_A)).resolves.toBe('left');
+    await android.addEvents([deadline()], OWN_CALENDAR);
+    db.failing.clear();
+    await android.finishRemovals();
+    expect(db.events.size).toBe(1);
+  });
+
+  it('names the runs that have dates on the phone', async () => {
+    const android = on('android');
+    await expect(android.runsWithDates()).resolves.toEqual([]);
+    await android.addEvents([...plan(DECLARATION_A), ...plan(DECLARATION_B)], OWN_CALENDAR);
+    db.failing.set('event.delete', 'always');
+    await android.removeDeclarationEvents(DECLARATION_B);
+    await expect(android.runsWithDates()).resolves.toEqual([DECLARATION_A]);
+    await expect(on('ios').runsWithDates()).resolves.toEqual([]);
+  });
+});
+
+describe('a calendar that never answers', () => {
+  const LIMIT_MS = 15_000;
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  it.each(['getCalendars', 'event.get', 'event.update', 'calendar.createEvent'])(
+    'holds back no later change on Android (%s)',
+    async (fn) => {
+      const android = await load('android');
+      await android.addEvents(plan(DECLARATION_A).slice(0, 3), OWN_CALENDAR);
+      db.silent.set(fn, 'always');
+      const outcome = android.addEvents(plan(DECLARATION_A, { opens: '2026-11-03' }), OWN_CALENDAR);
+      await vi.advanceTimersByTimeAsync(LIMIT_MS);
+      expect(['partial', 'failed']).toContain((await outcome).kind);
+      db.silent.clear();
+      const next = android.addEvents(plan(DECLARATION_A, { opens: '2026-11-03' }), OWN_CALENDAR);
+      await vi.advanceTimersByTimeAsync(0);
+      expect((await next).kind).toBe('done');
+      expect(db.events.size).toBe(4);
+    },
+  );
+
+  it('a removal that gets no answer is finished later', async () => {
+    const android = await load('android');
+    await android.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    db.silent.set('event.delete', 'always');
+    const removal = android.removeDeclarationEvents(DECLARATION_A);
+    await vi.advanceTimersByTimeAsync(LIMIT_MS);
+    await expect(removal).resolves.toBe('left');
+    db.silent.clear();
+    await android.finishRemovals();
+    expect(db.events.size).toBe(0);
+  });
+
+  it.each([
+    ['before', 0],
+    ['after', 1],
+  ])('iOS makes no double of a date whose answer comes %s the next press', async (_n, order) => {
+    const ios = await load('ios');
+    db.silent.set('calendar.createEvent', 2);
+    const first = ios.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    await vi.advanceTimersByTimeAsync(LIMIT_MS);
+    await expect(first).resolves.toMatchObject({ kind: 'partial', added: 1 });
+    const wake = (): void => {
+      for (const answerLate of db.late) answerLate();
+    };
+    if (order === 0) wake();
+    const second = ios.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    await vi.advanceTimersByTimeAsync(10);
+    if (order === 1) wake();
+    await vi.advanceTimersByTimeAsync(10);
+    await expect(second).resolves.toMatchObject({ kind: 'done' });
+    expect(db.events.size).toBe(4);
+  });
+
+  it('a permission that is not told ends the press', async () => {
+    db.silent.set('getCalendarPermissions', 'always');
+    const ios = await load('ios');
+    const outcome = ios.addEvents(plan(DECLARATION_A), OWN_CALENDAR);
+    await vi.advanceTimersByTimeAsync(LIMIT_MS);
+    await expect(outcome).resolves.toEqual({ kind: 'failed', code: 'calendar.no_calendar' });
   });
 });

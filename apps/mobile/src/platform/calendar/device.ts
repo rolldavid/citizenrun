@@ -5,6 +5,42 @@ import type { CalendarAddOutcome, CalendarErrorCode, CalendarEventInput } from '
 // What the iOS and Android halves of PM-calendar share: the members of expo-calendar's objects they use,
 // the check of the input, and the count of one add.
 
+/** How long one change of the calendar may take, all its questions to the phone together. */
+export const CHANGE_LIMIT_MS = 15_000;
+
+/** The phone gave no answer in time. What was asked may still happen. */
+export class CalendarSilence extends Error {
+  override name = 'CalendarSilence';
+  readonly code = 'calendar.no_answer';
+}
+
+/** One change at a time, so one limit. */
+let endsAt = 0;
+
+/** A change begins now. */
+export function startLimit(): void {
+  endsAt = Date.now() + CHANGE_LIMIT_MS;
+}
+
+/** The phone's answer; CalendarSilence once the change has taken too long, and then nothing more is asked. */
+export async function answerOf<T>(ask: () => Promise<T>): Promise<T> {
+  const left = endsAt - Date.now();
+  if (left <= 0) {
+    throw new CalendarSilence();
+  }
+  let timer: ReturnType<typeof setTimeout> | undefined;
+  const silence = new Promise<never>((_resolve, reject) => {
+    timer = setTimeout(() => {
+      reject(new CalendarSilence());
+    }, left);
+  });
+  try {
+    return await Promise.race([ask(), silence]);
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 export type ValidInput = { input: CalendarEventInput; day: LocalDay };
 
 export type EventDetails = {

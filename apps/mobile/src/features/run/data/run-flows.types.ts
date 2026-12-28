@@ -29,6 +29,9 @@ export type RunCalendarStatus =
   | 'failed';
 
 /** What the last add did, for its words. */
+/** What the last add came to; `idle` before the first. */
+export type RunCalendarAnswer = Exclude<RunCalendarStatus, 'asking' | 'adding'>;
+
 export type RunCalendarTally = {
   /** New in the calendar. */
   added: number;
@@ -44,6 +47,8 @@ export type RunCalendarFlow = {
   oneTap: boolean;
   updates: boolean;
   status: RunCalendarStatus;
+  /** What stands under the button: the last answer, which stays while the next is waited for. */
+  said: RunCalendarAnswer;
   tally: RunCalendarTally;
   /** `repeat`: the person was told that a copy joins what the calendar has, and wants it (iOS). */
   onAdd: (texts: RunCalendarTexts, repeat?: RunCalendarRepeat) => void;

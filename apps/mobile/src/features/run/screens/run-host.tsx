@@ -9,6 +9,7 @@ import { useSessionPresence } from '@/lib/session-state';
 import { showToast } from '@/ui/components/toast';
 
 import { useLeftDates } from '../view-models/use-left-dates';
+import type { LeftDates } from '../view-models/use-left-dates';
 
 // Loaded when a page with a Run button is quiet, or on the press if that comes first, so the
 // question, the celebration, the drawings of the offices and all that decides when they stand stay
@@ -37,10 +38,10 @@ export function RunHost({ inPlanSheet = false }: RunHostProps): JSX.Element | nu
   const present = useSessionPresence() === 'present';
   hostCode.useAhead(offered && present);
 
-  const sayLeft = (): void => {
+  const sayLeft = (left: LeftDates): void => {
     showToast({
       kind: 'warning',
-      text: t('common:device.calendar.left'),
+      text: left === 'left' ? t('common:device.calendar.left') : t('common:device.calendar.kept'),
       testID: 'run.calendar-left',
     });
   };

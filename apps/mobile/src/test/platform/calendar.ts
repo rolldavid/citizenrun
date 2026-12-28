@@ -38,6 +38,7 @@ const state: {
   requestAnswer: PermissionState;
   addOutcome: CalendarAddOutcome | null;
   removeOutcome: CalendarRemoveOutcome;
+  runsWithDates: readonly string[];
   subscribeOutcome: SubscribeOutcome;
 } = {
   capabilities: { ...DEFAULT_CAPABILITIES },
@@ -45,6 +46,7 @@ const state: {
   requestAnswer: 'granted',
   addOutcome: null,
   removeOutcome: 'removed',
+  runsWithDates: [],
   subscribeOutcome: 'opened',
 };
 
@@ -79,6 +81,7 @@ export const calendar: CalendarModule = {
     calls.push({ op: 'finishRemovals' });
     return Promise.resolve();
   },
+  runsWithDates: () => Promise.resolve(state.runsWithDates),
   downloadDeclarationFile: (declarationId) => {
     calls.push({ op: 'downloadDeclarationFile', declarationId });
     return 'started';
@@ -117,6 +120,10 @@ export const calendarFake = {
   scriptRemoveEvents: (outcome: CalendarRemoveOutcome): void => {
     state.removeOutcome = outcome;
   },
+  /** The answer of runsWithDates (default none). */
+  scriptRunsWithDates: (declarationIds: readonly string[]): void => {
+    state.runsWithDates = declarationIds;
+  },
   /** The answer of openSubscribeLink (default opened). */
   scriptOpenSubscribeLink,
   /** The earlier names of scriptAddEvents and scriptOpenSubscribeLink. */
@@ -132,6 +139,7 @@ export const calendarFake = {
     state.requestAnswer = 'granted';
     state.addOutcome = null;
     state.removeOutcome = 'removed';
+    state.runsWithDates = [];
     state.subscribeOutcome = 'opened';
   },
 };

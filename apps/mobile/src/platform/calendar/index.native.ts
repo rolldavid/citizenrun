@@ -4,8 +4,13 @@ import { Linking, Platform, Share } from 'react-native';
 import { fromExpoPermission } from '../shared';
 import type { PermissionState } from '../shared';
 
-import { addAndroid, finishAndroidRemovals, removeAndroid } from './android-events';
-import { failed, validate } from './device';
+import {
+  addAndroid,
+  finishAndroidRemovals,
+  removeAndroid,
+  runsWithAndroidDates,
+} from './android-events';
+import { answerOf, failed, startLimit, validate } from './device';
 import { addIos } from './ios-events';
 import { subscribeLinkFor } from './subscribe-link';
 import type {
@@ -23,9 +28,15 @@ import type {
 
 let last: Promise<unknown> = Promise.resolve();
 
-/** One change of the calendar at a time: the next begins when the one before it has written its ids. */
+/**
+ * One change of the calendar at a time: the next begins when the one before it has written its ids. A
+ * phone that does not answer ends a change at its limit, so it holds back no other.
+ */
 function inTurn<T>(change: () => Promise<T>): Promise<T> {
-  const turn = last.then(change);
+  const turn = last.then(() => {
+    startLimit();
+    return change();
+  });
   last = turn.catch(() => undefined);
   return turn;
 }
@@ -67,7 +78,12 @@ async function addEvents(
   if (valid.length === 0) {
     return { kind: 'done', added: 0, updated: 0, unchanged: 0 };
   }
-  const state = await getPermission(); // never prompts
+  let state: PermissionState;
+  try {
+    state = await answerOf(getPermission); // never prompts
+  } catch {
+    return failed('calendar.no_calendar');
+  }
   if (state !== 'granted') {
     return { kind: 'denied', state };
   }
@@ -97,6 +113,17 @@ async function finishRemovals(): Promise<void> {
   }
 }
 
+async function runsWithDates(): Promise<readonly string[]> {
+  if (Platform.OS !== 'android') {
+    return [];
+  }
+  try {
+    return await inTurn(runsWithAndroidDates);
+  } catch {
+    return [];
+  }
+}
+
 async function openSubscribeLink(link: string): Promise<'opened' | 'copied' | 'shared' | 'failed'> {
   // links.openExternal is not used: a webcal: link is not https, and the feed link must not open in a browser tab.
   try {
@@ -123,6 +150,7 @@ export const calendar: CalendarModule = {
     inTurn(() => addEvents(events, ownCalendarName, repeat)),
   removeDeclarationEvents,
   finishRemovals,
+  runsWithDates,
   downloadDeclarationFile: () => 'unsupported',
   subscribeLink: (feed) => subscribeLinkFor(Platform.OS === 'ios' ? 'ios' : 'android', feed, null),
   openSubscribeLink,

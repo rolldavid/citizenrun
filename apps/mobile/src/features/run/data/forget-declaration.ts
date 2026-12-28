@@ -11,18 +11,12 @@ import type { QueryClient } from '@tanstack/react-query';
 import { patchOfficeViewerEverywhere } from '@/features/office';
 import { applyFeedPatch } from '@/lib/optimistic-feed';
 
-import { removeRunDates } from './left-dates';
-
-/**
- * After the server has ended a run: the phone's events of it go, and its office reads Run again. The
- * calendar is not waited for.
- */
+/** After the server has ended a run: its office reads Run again, and nothing cached names the run. */
 export function forgetDeclaration(
   client: QueryClient,
   run: { declarationId: string; officeId: string; officeSlug: string },
 ): void {
   const { declarationId, officeId, officeSlug } = run;
-  void removeRunDates(declarationId);
   patchOfficeViewerEverywhere(client, officeId, { running: false, declarationId: null });
   applyFeedPatch(client, { entity: 'office', id: officeId, running: false });
   void client.invalidateQueries({ queryKey: getGetOfficeQueryKey(officeSlug) });

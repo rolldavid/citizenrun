@@ -1,7 +1,7 @@
 import * as Calendar from 'expo-calendar';
 
 import { iosEventDates } from './dates';
-import { asCalendar, failed, newTally, outcomeOf } from './device';
+import { answerOf, asCalendar, CalendarSilence, failed, newTally, outcomeOf } from './device';
 import type { DeviceCalendar, ValidInput } from './device';
 import type {
   CalendarAddOutcome,
@@ -16,9 +16,13 @@ import type {
 /** The events added since the app opened, by declaration and kind, each with what it said. */
 const addedEvents = new Map<string, string>();
 
+/** The events the phone was asked to add and has not answered about, by the same key. */
+const unanswered = new Map<string, Promise<void>>();
+
 /** Tests only: forgets what a restart of the app forgets. */
 export function forgetAddedEvents(): void {
   addedEvents.clear();
+  unanswered.clear();
 }
 
 function keyOf(input: CalendarEventInput): string {
@@ -27,6 +31,41 @@ function keyOf(input: CalendarEventInput): string {
 
 function wordsOf({ date, title, notes, url }: CalendarEventInput): string {
   return JSON.stringify([date, title, notes, url]);
+}
+
+/** Adds one event. An answer that comes too late is still taken in, so the event is known then. */
+function create(target: DeviceCalendar, { input, day }: ValidInput): Promise<void> {
+  const key = keyOf(input);
+  const making = target
+    .createEvent({
+      title: input.title,
+      ...iosEventDates(day),
+      allDay: true,
+      notes: input.notes,
+      ...(input.url === null ? {} : { url: input.url }),
+    })
+    .then(() => {
+      addedEvents.set(key, wordsOf(input));
+    })
+    .finally(() => {
+      unanswered.delete(key);
+    });
+  unanswered.set(key, making);
+  return making;
+}
+
+/** False while the phone still has not said what became of an event it was asked to add before. */
+async function isAnswered(input: CalendarEventInput): Promise<boolean> {
+  const making = unanswered.get(keyOf(input));
+  if (making === undefined) {
+    return true;
+  }
+  try {
+    await answerOf(() => making);
+    return true;
+  } catch (error: unknown) {
+    return !(error instanceof CalendarSilence);
+  }
 }
 
 /**
@@ -52,7 +91,13 @@ export async function addIos(
   const tally = newTally();
   const changed: CalendarEventKind[] = [];
   let isRefused = false;
-  for (const { input, day } of events) {
+  for (const valid of events) {
+    const { input } = valid;
+    if (!(await isAnswered(input))) {
+      isRefused = true;
+      tally.remaining.push(input.kind);
+      continue;
+    }
     const known = addedEvents.get(keyOf(input));
     if (known !== undefined) {
       if (known === wordsOf(input)) tally.unchanged += 1;
@@ -64,20 +109,14 @@ export async function addIos(
       continue;
     }
     try {
-      await target.createEvent({
-        title: input.title,
-        ...iosEventDates(day),
-        allDay: true,
-        notes: input.notes,
-        ...(input.url === null ? {} : { url: input.url }),
-      });
+      await answerOf(() => create(target, valid));
     } catch {
-      // The library answers with an error only when nothing was saved. The events before it stay.
+      // The library answers with an error only when nothing was saved. The events before it stay. One
+      // without an answer is waited for at the next press.
       isRefused = true;
       tally.remaining.push(input.kind);
       continue;
     }
-    addedEvents.set(keyOf(input), wordsOf(input));
     tally.added += 1;
   }
   return changed.length > 0 && tally.remaining.length === 0

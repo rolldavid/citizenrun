@@ -113,7 +113,8 @@ export function CalendarBlock({ data, t, ctx }: BlockProps): JSX.Element | null 
   );
 
   let outcome: JSX.Element | null = null;
-  switch (calendar.status) {
+  // The last answer stands until the next one, so nothing moves and "Try again" keeps its focus.
+  switch (calendar.said) {
     case 'added':
       outcome = calendar.updates ? null : (
         <Text role="caption" tone="secondary" testID="run.calendar-no-updates">
@@ -211,8 +212,6 @@ export function CalendarBlock({ data, t, ctx }: BlockProps): JSX.Element | null 
         );
       break;
     case 'updated':
-    case 'asking':
-    case 'adding':
       break;
   }
 

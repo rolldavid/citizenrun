@@ -8,6 +8,8 @@ import type { Href } from '@/lib/view-models/common.types';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 
 import { forgetDeclaration } from './forget-declaration';
+import { removeRunDates } from './left-dates';
+import { holdPerson } from './same-person';
 
 export type WithdrawDeclaration = {
   withdraw: () => void;
@@ -44,6 +46,7 @@ export function useWithdrawDeclaration(input: {
     inFlight.current = true;
     setPending(true);
     setErrorCode(null);
+    const isStillHere = holdPerson(client);
     const run = async (): Promise<void> => {
       try {
         await withdrawDeclaration(declarationId);
@@ -55,10 +58,18 @@ export function useWithdrawDeclaration(input: {
         }
         return;
       }
-      forgetDeclaration(client, { declarationId, officeId, officeSlug });
+      // The run is over whoever is here now, and its dates go. Nothing waits for the calendar.
+      void removeRunDates(declarationId);
+      const isSame = isStillHere();
+      if (isSame) {
+        forgetDeclaration(client, { declarationId, officeId, officeSlug });
+      }
       inFlight.current = false;
       if (mounted.current) {
         setPending(false);
+      }
+      if (!isSame) {
+        return;
       }
       dismissTo(officeHref);
     };

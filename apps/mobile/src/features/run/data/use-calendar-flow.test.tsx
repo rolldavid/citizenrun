@@ -1,7 +1,9 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { calendar } from '@/platform/calendar';
+import type { CalendarAddOutcome } from '@/platform/calendar';
 import { calendarFake } from '@/test/platform/calendar';
 import { sessionFake } from '@/test/platform/session';
 
@@ -62,6 +64,7 @@ function renderFlow(events: readonly RunCalendarEvent[] = EVENTS) {
 
 afterEach(() => {
   vi.restoreAllMocks();
+  resetSessionPresence();
 });
 
 describe('useCalendarFlow', () => {
@@ -341,5 +344,60 @@ describe('useCalendarFlow', () => {
     expect(calendarFake.calls).toEqual([
       { op: 'downloadDeclarationFile', declarationId: DECLARATION_ID },
     ]);
+  });
+
+  it('adds nothing for a session that ended during the question', async () => {
+    setSessionPresence('present');
+    calendarFake.scriptPermission('undetermined');
+    vi.spyOn(calendar, 'requestPermission').mockImplementation(() => {
+      setSessionPresence('absent');
+      return Promise.resolve('granted');
+    });
+    const { result } = renderFlow();
+    act(() => {
+      result.current.onAdd(TEXTS);
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('idle');
+    });
+    expect(calendarFake.calls).toEqual([]);
+  });
+
+  it('the last answer stands until the next one comes', async () => {
+    calendarFake.scriptAddEvents({
+      kind: 'partial',
+      added: 1,
+      updated: 0,
+      unchanged: 0,
+      remaining: ['deadline', 'petition', 'election'],
+      code: 'calendar.create_failed',
+    });
+    const { result } = renderFlow();
+    act(() => {
+      result.current.onAdd(TEXTS);
+    });
+    await waitFor(() => {
+      expect(result.current.said).toBe('partial');
+    });
+    const { tally } = result.current;
+    let answer: (outcome: CalendarAddOutcome) => void = () => undefined;
+    vi.spyOn(calendar, 'addEvents').mockReturnValue(
+      new Promise((resolve) => {
+        answer = resolve;
+      }),
+    );
+    act(() => {
+      result.current.onAdd(TEXTS);
+    });
+    await waitFor(() => {
+      expect(result.current.status).toBe('adding');
+    });
+    expect(result.current).toMatchObject({ said: 'partial', tally });
+    act(() => {
+      answer({ kind: 'done', added: 3, updated: 0, unchanged: 1 });
+    });
+    await waitFor(() => {
+      expect(result.current).toMatchObject({ status: 'added', said: 'added' });
+    });
   });
 });

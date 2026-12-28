@@ -2,26 +2,30 @@ import { useCallback, useMemo, useRef, useState } from 'react';
 
 import { calendar } from '@/platform/calendar';
 import type { CalendarAddOutcome, CalendarEventInput, CalendarRepeat } from '@/platform/calendar';
+import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 
 import { calendarEventKey } from './calendar-events';
 import type { RunCalendarEvent } from './calendar-events';
 import type {
+  RunCalendarAnswer,
   RunCalendarFlow,
   RunCalendarStatus,
   RunCalendarTally,
   RunCalendarTexts,
 } from './run-flows.types';
+import { holdPerson } from './same-person';
 
-type Shown = { status: RunCalendarStatus; tally: RunCalendarTally };
+type Answer = { status: RunCalendarAnswer; tally: RunCalendarTally };
+type Shown = { status: RunCalendarStatus; said: RunCalendarAnswer; tally: RunCalendarTally };
 
-function only(status: RunCalendarStatus): Shown {
+function only(status: RunCalendarAnswer): Answer {
   return { status, tally: { added: 0, done: 0, changed: 0, total: 0 } };
 }
 
 const IDLE = only('idle');
 
-function shownOf(outcome: CalendarAddOutcome, total: number): Shown {
+function answerOf(outcome: CalendarAddOutcome, total: number): Answer {
   switch (outcome.kind) {
     case 'done': {
       const { added, updated } = outcome;
@@ -74,7 +78,7 @@ export function useCalendarFlow(input: {
   events: readonly RunCalendarEvent[];
 }): RunCalendarFlow {
   const { declarationId, officeSlug, events } = input;
-  const [{ status, tally }, setShown] = useState<Shown>(IDLE);
+  const [{ status, said, tally }, setShown] = useState<Shown>({ ...IDLE, said: 'idle' });
   const busy = useRef(false);
 
   const onAdd = useCallback(
@@ -83,10 +87,15 @@ export function useCalendarFlow(input: {
         return;
       }
       busy.current = true;
-      const run = async (): Promise<Shown> => {
+      const isStillHere = holdPerson(queryClient.get());
+      // The words of the last answer stay until the next one comes.
+      const wait = (next: 'asking' | 'adding'): void => {
+        setShown((shown) => ({ ...shown, status: next }));
+      };
+      const run = async (): Promise<Answer> => {
         let state = await calendar.getPermission();
         if (state === 'undetermined' || state === 'denied') {
-          setShown(only('asking'));
+          wait('asking');
           state = await calendar.requestPermission();
         }
         if (state === 'blocked') {
@@ -94,6 +103,9 @@ export function useCalendarFlow(input: {
         }
         if (state !== 'granted' && state !== 'limited') {
           return only('denied');
+        }
+        if (!isStillHere()) {
+          return IDLE; // the question outlived the session, and these are another person's dates
         }
         const url = officePageUrl(officeSlug);
         const inputs: CalendarEventInput[] = [];
@@ -114,8 +126,8 @@ export function useCalendarFlow(input: {
         if (inputs.length === 0) {
           return IDLE;
         }
-        setShown(only('adding'));
-        return shownOf(
+        wait('adding');
+        return answerOf(
           await calendar.addEvents(
             inputs,
             texts.ownCalendarName,
@@ -125,10 +137,10 @@ export function useCalendarFlow(input: {
         );
       };
       void run()
-        .catch((): Shown => only('failed'))
+        .catch((): Answer => only('failed'))
         .then((next) => {
           busy.current = false;
-          setShown(next);
+          setShown({ ...next, said: next.status });
         });
     },
     [declarationId, officeSlug, events],
@@ -143,10 +155,11 @@ export function useCalendarFlow(input: {
       oneTap: calendar.oneTapSupported,
       updates: calendar.updatesSupported,
       status,
+      said,
       tally,
       onAdd,
       onDownload,
     }),
-    [status, tally, onAdd, onDownload],
+    [status, said, tally, onAdd, onDownload],
   );
 }

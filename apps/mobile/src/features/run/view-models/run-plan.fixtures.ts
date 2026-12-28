@@ -47,6 +47,7 @@ const BASE: PlanReady = {
     oneTap: true,
     updates: false,
     status: 'idle',
+    said: 'idle',
     tally: { added: 0, done: 0, changed: 0, total: 0 },
     events: calendarEventsOf(BASE_PLAN),
     onAdd: noop,
@@ -523,6 +524,7 @@ export const runPlanCalendarAdded = ready({
   calendar: {
     ...BASE.calendar,
     status: 'added',
+    said: 'added',
     tally: { added: DATES, done: DATES, changed: 0, total: DATES },
     updates: false,
   },
@@ -533,6 +535,7 @@ export const runPlanCalendarPartial = ready({
   calendar: {
     ...BASE.calendar,
     status: 'partial',
+    said: 'partial',
     tally: { added: 2, done: 2, changed: 0, total: DATES },
   },
 }) satisfies RunPlanViewModel;
@@ -542,6 +545,7 @@ export const runPlanCalendarChanged = ready({
   calendar: {
     ...BASE.calendar,
     status: 'changed',
+    said: 'changed',
     tally: { added: 0, done: DATES - 1, changed: 1, total: DATES },
   },
 }) satisfies RunPlanViewModel;
@@ -551,6 +555,7 @@ export const runPlanCalendarAlready = ready({
   calendar: {
     ...BASE.calendar,
     status: 'already',
+    said: 'already',
     tally: { added: 0, done: DATES, changed: 0, total: DATES },
   },
 }) satisfies RunPlanViewModel;
@@ -558,7 +563,7 @@ export const runPlanCalendarAlready = ready({
 /** Android, where the app corrects its own events. */
 export const runPlanCalendarUnchecked = ready({
   ...BASE,
-  calendar: { ...BASE.calendar, status: 'unchecked', updates: true },
+  calendar: { ...BASE.calendar, status: 'unchecked', said: 'unchecked', updates: true },
 }) satisfies RunPlanViewModel;
 
 /** The plan's own report dates among its dates, one of them disputed, and a day only expected. */
@@ -589,7 +594,7 @@ export const runPlanReports = ready(
 
 export const runPlanCalendarBlocked = ready({
   ...BASE,
-  calendar: { ...BASE.calendar, status: 'blocked' },
+  calendar: { ...BASE.calendar, status: 'blocked', said: 'blocked' },
 }) satisfies RunPlanViewModel;
 
 export const runPlanSaving = ready({ ...BASE, saving: 'public' }) satisfies RunPlanViewModel;

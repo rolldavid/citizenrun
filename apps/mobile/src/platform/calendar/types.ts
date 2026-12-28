@@ -46,8 +46,11 @@ export type CalendarErrorCode =
 /** iOS: adds copies the person asked for, of the dates that changed or of all. */
 export type CalendarRepeat = 'changed' | 'all';
 
-/** `left`: some events could not be deleted and wait for finishRemovals. */
-export type CalendarRemoveOutcome = 'removed' | 'left' | 'unsupported';
+/**
+ * `left`: some events could not be deleted and wait for finishRemovals. `kept`: some may stand that the
+ * app cannot tell or cannot delete, because their ids are lost or the person has made them their own.
+ */
+export type CalendarRemoveOutcome = 'removed' | 'left' | 'kept' | 'unsupported';
 
 export interface CalendarModule {
   /** True on phones (one tap); false on the web. */
@@ -69,6 +72,8 @@ export interface CalendarModule {
   removeDeclarationEvents(declarationId: string): Promise<CalendarRemoveOutcome>;
   /** Android: deletes what earlier withdrawals had to leave. iOS and web: nothing. Never prompts and never rejects. */
   finishRemovals(): Promise<void>;
+  /** Android: the declarations whose dates the app has in the calendar. Reads no calendar. iOS and web: none. */
+  runsWithDates(): Promise<readonly string[]>;
   /** Web: downloads GET /v1/declarations/:id/calendar.ics (E-CAL-01) through the browser. Phones: 'unsupported'. */
   downloadDeclarationFile(declarationId: string): 'started' | 'unsupported';
   /** The subscribe link to offer for the feed URLs the feed endpoint returned (E-CAL-04, D-172). */

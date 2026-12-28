@@ -158,6 +158,7 @@ export const common = {
       addAgain: 'Add them again',
       maybeThere: 'Added these before? Adding them again can make copies.',
       left: "We couldn't remove every date from your calendar. We'll try again when you open the app.",
+      kept: 'Dates of a run you stopped may still be in your calendar. Delete them there.',
       noUpdatesIos:
         "If a filing date changes, we'll tell you. Update the event in your calendar yourself.",
       blocked: 'Calendar access is off for this app. Turn it on in Settings.',

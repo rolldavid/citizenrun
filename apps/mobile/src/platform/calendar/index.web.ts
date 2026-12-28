@@ -39,6 +39,7 @@ export const calendar: CalendarModule = {
   requestPermission: () => Promise.resolve('unsupported'),
   addEvents: () => Promise.resolve({ kind: 'unsupported' }),
   removeDeclarationEvents: () => Promise.resolve('unsupported'),
+  runsWithDates: () => Promise.resolve([]),
   finishRemovals: () => Promise.resolve(),
   downloadDeclarationFile,
   subscribeLink: (feed) => subscribeLinkFor('web', feed, navigator.userAgent),

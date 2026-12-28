@@ -1,6 +1,7 @@
 import { createI18n } from '@citizenrun/shared';
 import type { FilingTrack, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1615,12 +1616,18 @@ describe('RunPlanScreenView', () => {
     fireEvent.click(screen.getByTestId('run.calendar-settings'));
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
 
-    draw(planWith(fixtures.runPlanOpen, { calendar: { ...open.calendar, status: 'denied' } }));
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        calendar: { ...open.calendar, status: 'denied', said: 'denied' },
+      }),
+    );
     expect(screen.getByText(english('run:calendar.denied'))).toBeTruthy();
 
     onAdd.mockClear();
     draw(
-      planWith(fixtures.runPlanOpen, { calendar: { ...open.calendar, status: 'failed', onAdd } }),
+      planWith(fixtures.runPlanOpen, {
+        calendar: { ...open.calendar, status: 'failed', said: 'failed', onAdd },
+      }),
     );
     expect(screen.getByText(english('common:device.calendar.failed'))).toBeTruthy();
     fireEvent.click(screen.getByTestId('run.calendar-retry'));
@@ -1670,8 +1677,34 @@ describe('RunPlanScreenView', () => {
     show(fixtures.runPlanCalendarAlready, { updates: true });
     expect(screen.queryByTestId('run.calendar-add-again')).toBeNull();
 
-    show(fixtures.runPlanOpen, { status: 'updated', updates: true });
+    show(fixtures.runPlanOpen, { status: 'updated', said: 'updated', updates: true });
     expect(toasts.shown.map(({ text }) => text)).toEqual(['Updated in your calendar.']);
+  });
+
+  it('the last answer about the calendar stands while the next is waited for', () => {
+    const vm = fixtures.runPlanCalendarPartial;
+    let wait: () => void = () => undefined;
+    const Waiting = () => {
+      const [status, setStatus] = useState<'partial' | 'adding'>('partial');
+      wait = () => {
+        setStatus('adding');
+      };
+      return (
+        <RunPlanScreenView vm={planWith(vm, { calendar: { ...planOf(vm).calendar, status } })} />
+      );
+    };
+    renderWithProviders(
+      <NowOverrideContext.Provider value={NOW}>
+        <Waiting />
+      </NowOverrideContext.Provider>,
+    );
+    const retry = screen.getByTestId('run.calendar-retry');
+    retry.focus();
+    act(() => {
+      wait();
+    });
+    expect(screen.getByTestId('run.calendar-retry')).toBe(retry);
+    expect(document.activeElement).toBe(retry);
   });
 
   it('petition editing', () => {
