@@ -141,7 +141,7 @@ describe('POST /v1/people/:id/claims', () => {
       sql`select count from rate_limits where key = ${`u:${user.id}:claim:1h`}`,
       'objects',
     );
-    expect(counted.map((row) => Number(row.count))).toEqual([2]);
+    expect(counted.map((row) => row.count)).toEqual([2]);
   });
 
   it('goes to the page that stands when a load joins the two meanwhile', async () => {
