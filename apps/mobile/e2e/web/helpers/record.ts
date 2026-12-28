@@ -333,6 +333,11 @@ export function closeReport(reportId: string): { closed: boolean } {
   return z.object({ closed: z.boolean() }).parse(stateScript(['close-report', reportId]));
 }
 
+/** Opens sharing to people on the seeded stack, or closes it. The server reads it within 30 seconds. */
+export function setSharing(value: 'on' | 'off'): { enabled: boolean } {
+  return z.object({ enabled: z.boolean() }).parse(stateScript(['shares', value]));
+}
+
 // ---------------------------------------------------------------------------------------------
 // Picks.
 

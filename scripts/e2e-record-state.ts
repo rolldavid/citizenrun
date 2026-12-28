@@ -2,6 +2,7 @@
 //   tsx scripts/e2e-record-state.ts scope-rule <scope>
 //   tsx scripts/e2e-record-state.ts directions <scope> on|off
 //   tsx scripts/e2e-record-state.ts close-report <report id>
+//   tsx scripts/e2e-record-state.ts shares on|off
 // The public API has no admin route (D-801): on the seeded stack these writes stand in for the
 // owner's switch and an admin's decision, as the seed's own turn-on does (D-577 item 3). Each
 // command runs in one transaction and prints one JSON line. The database is the seeded stack's,
@@ -14,7 +15,7 @@ import { createPool } from '@citizenrun/db';
 import { stackDatabaseName, stackEnv } from './e2e-stack.ts';
 
 const USAGE =
-  'usage: tsx scripts/e2e-record-state.ts scope-rule <scope> | directions <scope> on|off | close-report <report id>';
+  'usage: tsx scripts/e2e-record-state.ts scope-rule <scope> | directions <scope> on|off | close-report <report id> | shares on|off';
 const SCOPE = /^(US|[A-Z]{2})$/;
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -23,7 +24,8 @@ type Env = Readonly<Record<string, string | undefined>>;
 export type RecordStateCommand =
   | { kind: 'scope-rule'; scope: string }
   | { kind: 'directions'; scope: string; value: 'on' | 'off' }
-  | { kind: 'close-report'; reportId: string };
+  | { kind: 'close-report'; reportId: string }
+  | { kind: 'shares'; value: 'on' | 'off' };
 
 /** The command of the arguments, or null for anything else. */
 export function parseRecordStateArgs(argv: readonly string[]): RecordStateCommand | null {
@@ -42,6 +44,9 @@ export function parseRecordStateArgs(argv: readonly string[]): RecordStateComman
   }
   if (command === 'close-report' && argv.length === 2 && first !== undefined && UUID.test(first)) {
     return { kind: 'close-report', reportId: first };
+  }
+  if (command === 'shares' && argv.length === 2 && (first === 'on' || first === 'off')) {
+    return { kind: 'shares', value: first };
   }
   return null;
 }
@@ -128,6 +133,16 @@ export async function runCommand(query: Query, command: RecordStateCommand): Pro
         [command.reportId],
       );
       return { closed: rows.length > 0 };
+    }
+    case 'shares': {
+      const { rows } = await query(
+        "update app_flags set enabled = $1, updated_at = now() where key = 'shares_open' returning enabled",
+        [command.value === 'on'],
+      );
+      if (rows[0] === undefined) {
+        throw new Refusal('no such switch');
+      }
+      return { enabled: rows[0].enabled === true };
     }
   }
 }

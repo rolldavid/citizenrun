@@ -1,0 +1,132 @@
+/// <reference lib="dom" />
+import { MeSchema, RecordVoteRowPageSchema } from '@citizenrun/shared';
+import type { FeedItem } from '@citizenrun/shared';
+import { expect, test } from '@playwright/test';
+
+import { SELECTORS } from '../selectors.ts';
+import { expectNoA11yViolations } from './helpers/a11y.ts';
+import { apiHeaders, operationPath, pathOf } from './helpers/api.ts';
+import { freezeClock } from './helpers/clock.ts';
+import { nextFeedPage, refreshUntil, scrollFeedUntilVisible } from './helpers/feed.ts';
+import { memberFor } from './helpers/messages.ts';
+import type { Member } from './helpers/messages.ts';
+import { readRecordFacts, setSharing } from './helpers/record.ts';
+import { shot } from './helpers/shot.ts';
+
+// A person shares a vote in two presses, and somebody who follows them reads it in their feed. The
+// switch is off in the seed; the journey opens it for itself and closes it again.
+
+const { feed, share, votes } = SELECTORS;
+const SHARER = 'seed_user_05';
+const FOLLOWER = 'seed_user_06';
+/** How long the server may keep the switch it read before. */
+const SWITCH_WAIT_MS = 45_000;
+const SWITCH_EVERY_MS = 3_000;
+/** The feed pages the follower turns through before the share must be in view. */
+const TURNS = 20;
+
+async function sharingIsOpen(member: Member): Promise<boolean> {
+  const answer = await member.context.request.get(operationPath('getMe'), {
+    headers: await apiHeaders(member.page),
+  });
+  return MeSchema.parse(await answer.json()).flags.sharesOpen.enabled;
+}
+
+test('a vote is shared in two presses and read in the feed', async ({ browser }, testInfo) => {
+  test.setTimeout(180_000);
+  const desktop = testInfo.project.name.startsWith('desktop');
+  const facts = readRecordFacts();
+  const person = facts.recordDirected;
+  if (person === null) throw new Error('the seed has no person with votes');
+  setSharing('on');
+  const sharer = await memberFor(browser, SHARER);
+  const follower = await memberFor(browser, FOLLOWER);
+  let postId: string | null = null;
+  try {
+    await expect
+      .poll(() => sharingIsOpen(sharer), { intervals: [SWITCH_EVERY_MS], timeout: SWITCH_WAIT_MS })
+      .toBe(true);
+    await freezeClock(sharer.page);
+    await freezeClock(follower.page);
+    const followed = await follower.context.request.post(pathOf('followUser', sharer.id), {
+      headers: await apiHeaders(follower.page),
+    });
+    expect(followed.ok()).toBe(true);
+
+    const page = sharer.page;
+    const listed = page.waitForResponse(
+      (answer) =>
+        answer.url().includes(`/v1/people/${person.id}/`) && answer.url().includes('votes'),
+    );
+    await page.goto(`/c/${person.slug}/record/votes`);
+    const rows = RecordVoteRowPageSchema.parse(await (await listed).json()).items;
+    // A vote that is checked, and that the record names: any other cannot be shared.
+    const index = rows.findIndex(
+      (row) =>
+        !row.underReview &&
+        row.option !== null &&
+        row.reportTargets.some((target) => target.targetType === 'member_vote'),
+    );
+    expect(index, 'the list has a vote that can be shared').toBeGreaterThanOrEqual(0);
+    const at = String(index);
+
+    // The first press: the icon of the row under the pointer, and on a phone the open vote's button.
+    const receipt = page.getByTestId(votes.rowReceipt.id(at));
+    if (desktop) {
+      await receipt.hover();
+      const icon = page.getByTestId(votes.rowShare.id(at));
+      await expect(icon).toBeVisible();
+      await shot(page, 'share-row');
+      await icon.click();
+    } else {
+      await receipt.click();
+      await expect(page.getByTestId(votes.detail)).toBeVisible();
+      await shot(page, 'share-detail');
+      await page.getByTestId(votes.detailShare.id('share')).click();
+    }
+    await expect(page.getByTestId(share.sheet)).toBeVisible();
+    await expect(page.getByTestId(share.card)).toBeVisible();
+    await expectNoA11yViolations(page);
+    await shot(page, 'share-window');
+
+    // The second press shares it.
+    const sent = page.waitForResponse(
+      (answer) =>
+        new URL(answer.url()).pathname === '/v1/shares' && answer.request().method() === 'POST',
+    );
+    await page.getByTestId(share.main).click();
+    expect((await sent).ok()).toBe(true);
+    await expect(page.getByTestId(share.sheet)).toBeHidden();
+    await shot(page, 'share-done');
+    await page.getByTestId(share.see).click();
+    await page.waitForURL(/\/p\/[0-9a-f-]+$/u);
+    postId = new URL(page.url()).pathname.split('/').at(-1) ?? null;
+    if (postId === null) throw new Error('the share has no page');
+    await expectNoA11yViolations(page);
+
+    // Somebody who follows them finds it in their feed.
+    const id = postId;
+    const isShare = (item: FeedItem): boolean => item.type === 'share' && item.post.id === id;
+    const opening = nextFeedPage(follower.page, { cursor: false });
+    await follower.page.goto('/');
+    await opening;
+    await refreshUntil(follower.page, (found) => found !== null, isShare);
+    await follower.page.reload();
+    const card = follower.page
+      .getByTestId(feed.item)
+      .filter({ hasText: SHARER })
+      .filter({ hasText: rows[index]?.measure.identifier ?? '' });
+    await scrollFeedUntilVisible(follower.page, card, TURNS);
+    await expectNoA11yViolations(follower.page);
+    await shot(follower.page, 'share-in-feed');
+  } finally {
+    if (postId !== null) {
+      await sharer.context.request.delete(pathOf('deletePost', postId), {
+        headers: await apiHeaders(sharer.page),
+      });
+    }
+    setSharing('off');
+    await sharer.context.close();
+    await follower.context.close();
+  }
+});

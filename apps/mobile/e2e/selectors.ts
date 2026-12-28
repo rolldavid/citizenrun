@@ -112,6 +112,20 @@ export const SELECTORS = {
     // The box of an office card, which grows into its office page (MO-card-to-page).
     itemHero: 'feed.item-hero',
   },
+  // The window that shares an office, a person, a vote, a period's money or a result.
+  share: {
+    sheet: 'share.sheet',
+    card: 'share.card',
+    main: 'share.main',
+    see: 'share.see',
+  },
+  votes: {
+    list: 'votes.list',
+    rowReceipt: derived('votes.row', (n: string) => `votes.row-${n}-receipt`),
+    rowShare: derived('votes.row', (n: string) => `votes.row-${n}-share`),
+    detail: 'votes.detail',
+    detailShare: derived<'share'>('votes.detail', () => 'votes.detail-share'),
+  },
   post: {
     // Create: the first stage, on a phone and in the dialog alike.
     fileInput: 'post.file-input',
