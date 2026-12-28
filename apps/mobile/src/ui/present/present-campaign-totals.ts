@@ -236,7 +236,11 @@ export function presentCampaignTotals(
       ...(bind.conflict === null ? [] : [bind.conflict]),
       ...(debts === null || debts === 0
         ? []
-        : [t('funding:ui.glance.owes', { amount: money(debts) })]),
+        : [
+            together === null
+              ? t('funding:ui.glance.owes', { amount: money(debts) })
+              : t('funding:ui.glance.owesTogether', { amount: money(debts) }),
+          ]),
       ...(beside.length > 0 || bind.raised === null || bind.raised.value === null
         ? []
         : [overdrawn ? t('funding:ui.glance.spendingNotKnown') : t('funding:ui.glance.notKnown')]),

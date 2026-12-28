@@ -403,6 +403,7 @@ export const funding = {
     glance: {
       spent: 'Spent',
       owes: 'The campaign owes {{amount}}.',
+      owesTogether: 'The campaigns together owe {{amount}}.',
       notKnown: 'Spending and cash on hand are not known yet.',
       spendingNotKnown: 'Spending is not known yet.',
       // Where one person has several campaigns in the period, under their one sum.

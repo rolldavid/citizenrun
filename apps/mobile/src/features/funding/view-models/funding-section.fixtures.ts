@@ -1309,6 +1309,10 @@ export const fundingCampaignsTogether: FundingSectionModel = (() => {
         periods: data.money.periods.map((period) => ({
           ...period,
           campaignsTogether: 2,
+          raised:
+            period.raised === null
+              ? null
+              : { ...period.raised, template: 'money.raised_campaigns' as const },
           totals:
             period.totals == null
               ? null

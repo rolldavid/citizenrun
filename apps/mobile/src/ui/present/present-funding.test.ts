@@ -603,6 +603,9 @@ describe('presentFundingPeriod', () => {
       expect(glanceOf({ campaignsTogether: 2 }, { level: 'state' })?.together).toBe(
         '2 campaign accounts together',
       );
+      expect(
+        glanceOf({ campaignsTogether: 2, totals: totals({ debtsCents: 12_300 }) })?.lines[0],
+      ).toBe('The campaigns together owe $123.');
       expect(glanceOf({ campaignsTogether: null, totals: known })?.together).toBeNull();
       // An older answer does not send it.
       expect(glanceOf({ totals: known })?.together).toBeNull();
