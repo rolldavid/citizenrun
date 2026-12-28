@@ -1,7 +1,7 @@
 import { act, renderHook } from '@testing-library/react';
 import { Keyboard } from 'react-native';
 import type { KeyboardEvent } from 'react-native';
-import { afterEach, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
 import { useKeyboardPutAway } from './keyboard';
 
@@ -14,10 +14,19 @@ function pageView(): EventTarget & { width: number; height: number; scale: numbe
     scale: 1,
   });
   vi.stubGlobal('visualViewport', view);
+  vi.stubGlobal('innerHeight', 714);
   return view;
 }
 
+/** Longer than one keyboard takes to follow another. */
+const LATER = 400;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
 afterEach(() => {
+  vi.useRealTimers();
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
@@ -45,8 +54,37 @@ it('a keyboard of a browser that came up and went is one put away', () => {
   const { onAway, size } = hear();
   size(390, 384);
   size(390, 420);
+  vi.advanceTimersByTime(LATER);
   expect(onAway).not.toHaveBeenCalled();
   size(390, 714);
+  vi.advanceTimersByTime(LATER);
+  expect(onAway).toHaveBeenCalledTimes(1);
+});
+
+it('and not one that another takes the place of', () => {
+  const { onAway, size } = hear();
+  size(390, 384);
+  size(390, 714);
+  vi.advanceTimersByTime(100);
+  size(390, 420);
+  vi.advanceTimersByTime(LATER);
+  expect(onAway).not.toHaveBeenCalled();
+  size(390, 714);
+  vi.advanceTimersByTime(LATER);
+  expect(onAway).toHaveBeenCalledTimes(1);
+});
+
+it('a keyboard that is up while the phone is turned is put away the same', () => {
+  const { onAway, size } = hear();
+  size(390, 384);
+  vi.stubGlobal('innerHeight', 390);
+  size(714, 180);
+  vi.stubGlobal('innerHeight', 714);
+  size(390, 384);
+  vi.advanceTimersByTime(LATER);
+  expect(onAway).not.toHaveBeenCalled();
+  size(390, 714);
+  vi.advanceTimersByTime(LATER);
   expect(onAway).toHaveBeenCalledTimes(1);
 });
 
@@ -54,8 +92,28 @@ it("a browser's own bars, a phone that is turned and a last keyboard on its way 
   const { onAway, size } = hear();
   size(390, 650);
   size(390, 714);
+  vi.stubGlobal('innerHeight', 390);
   size(714, 390);
+  vi.stubGlobal('innerHeight', 714);
   size(390, 714);
+  vi.advanceTimersByTime(LATER);
+  expect(onAway).not.toHaveBeenCalled();
+});
+
+it('a keyboard on its way out as the typing begins is not the one of these words', () => {
+  const view = pageView();
+  view.height = 384;
+  const onAway = vi.fn();
+  renderHook(() => {
+    useKeyboardPutAway(true, onAway);
+  });
+  for (const height of [500, 714]) {
+    view.height = height;
+    act(() => {
+      view.dispatchEvent(new Event('resize'));
+    });
+  }
+  vi.advanceTimersByTime(LATER);
   expect(onAway).not.toHaveBeenCalled();
 });
 
@@ -63,6 +121,7 @@ it('nothing is heard while nobody types', () => {
   const { onAway, size } = hear(false);
   size(390, 384);
   size(390, 714);
+  vi.advanceTimersByTime(LATER);
   expect(onAway).not.toHaveBeenCalled();
 });
 
@@ -86,8 +145,14 @@ it("a phone's app hears its keyboard go, once it was up", () => {
     useKeyboardPutAway(true, onAway);
   });
   heard.get('keyboardDidHide')?.(event);
+  vi.advanceTimersByTime(LATER);
   expect(onAway).not.toHaveBeenCalled();
   heard.get('keyboardDidShow')?.(event);
   heard.get('keyboardDidHide')?.(event);
+  heard.get('keyboardDidShow')?.(event);
+  vi.advanceTimersByTime(LATER);
+  expect(onAway).not.toHaveBeenCalled();
+  heard.get('keyboardDidHide')?.(event);
+  vi.advanceTimersByTime(LATER);
   expect(onAway).toHaveBeenCalledTimes(1);
 });

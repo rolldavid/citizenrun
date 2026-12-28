@@ -1,4 +1,12 @@
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import {
+  act,
+  cleanup,
+  createEvent,
+  fireEvent,
+  screen,
+  waitFor,
+  within,
+} from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -837,12 +845,58 @@ describe('CreateScreenView', () => {
     expect(fireEvent.touchEnd(field, { changedTouches: [inField] })).toBe(true);
   });
 
+  it('a touch that the browser lets nobody end is left alone', async () => {
+    await draw(withStudio('createTextSelected', {}), {}, COMPACT);
+    const canvas = screen.getByTestId('post.canvas');
+    const finger = { identifier: 1, target: canvas, clientX: 0, clientY: 0, force: 1 };
+    fireEvent.touchStart(canvas, { touches: [finger], changedTouches: [finger] });
+    const end = createEvent.touchEnd(canvas, { changedTouches: [finger], cancelable: false });
+    const cancel = vi.spyOn(end, 'preventDefault');
+    fireEvent(canvas, end);
+    expect(cancel).not.toHaveBeenCalled();
+  });
+
+  it.each([
+    ['a phone', COMPACT, 1],
+    ['a tablet', MEDIUM, 0],
+    ['a wide window', EXPANDED, 0],
+  ] as const)(
+    'height that comes and goes ends typing where it is the keyboard: %s',
+    async (_name, viewport, times) => {
+      const [width, height] = viewport;
+      const page = { width, height: height as number, offsetTop: 0, scale: 1 };
+      const view = Object.assign(new EventTarget(), page);
+      vi.stubGlobal('visualViewport', view);
+      try {
+        const onEndTyping = vi.fn();
+        const vm = withStudio('createTextSelected', { onEndTyping });
+        const typing = { ...vm.studio, typingBoxId: vm.studio.boxId };
+        const presentation = viewport === COMPACT ? 'screen' : 'dialog';
+        await draw({ ...vm, presentation, studio: typing }, {}, viewport);
+        for (const now of [height - 200, height]) {
+          act(() => {
+            view.height = now;
+            view.dispatchEvent(new Event('resize'));
+          });
+        }
+        await act(async () => {
+          await new Promise((done) => setTimeout(done, 400));
+        });
+        expect(onEndTyping).toHaveBeenCalledTimes(times);
+      } finally {
+        vi.unstubAllGlobals();
+      }
+    },
+  );
+
   it('a press on the ground round the slide puts the words down on a phone', async () => {
     const onEndTyping = vi.fn();
     const vm = withStudio('createTextSelected', { onEndTyping });
     const { redraw } = await draw(vm, {}, COMPACT);
     expect(screen.queryByTestId('post.ground')).toBeNull();
     redraw({ ...vm, studio: { ...vm.studio, typingBoxId: vm.studio.boxId } });
+    // A screen reader has one "Done", the bar's.
+    expect(screen.getAllByRole('button', { name: 'Done' })).toHaveLength(1);
     fireEvent.click(screen.getByTestId('post.ground'));
     expect(onEndTyping).toHaveBeenCalledTimes(1);
     // A hand on the size leaves the focus, and with it the keyboard, where it is.

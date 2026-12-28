@@ -111,7 +111,8 @@ const BIN_FROM_EDGE = space.x4 + size.studioBin / 2;
 const NONE: ReadonlySet<string> = new Set();
 /** Ends a touch with the finger: no press of a mouse comes after it. */
 const endTouch = (event: Event): void => {
-  event.preventDefault();
+  // A browser that has moved something with the finger lets nobody end its touch, and sends no press.
+  if (event.cancelable) event.preventDefault();
 };
 
 /** What two presses on a photo enlarge it to; two more bring it back to filling the frame. */

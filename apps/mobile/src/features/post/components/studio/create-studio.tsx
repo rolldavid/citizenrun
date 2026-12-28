@@ -220,9 +220,14 @@ function EditStage({
   const phone = mode === 'compact';
   const beside = mode === 'expanded';
   const tools = useKeepsFocus(typing);
-  const covered = useCoveredHeight(phone && typing);
+  const riding = phone && typing;
+  const covered = useCoveredHeight(riding);
+  const ground = useKeepsFocus(riding);
   // Words with no keyboard are put down: the question that asks to leave takes it for a moment only.
-  useKeyboardPutAway(typing && !vm.confirmDiscard, studio.onEndTyping);
+  // In a wider window something else may take the height, and the words are typed where they stand.
+  useKeyboardPutAway(typing && !vm.confirmDiscard, () => {
+    if (phone) studio.onEndTyping();
+  });
   // The room above the tools while a phone's keyboard is up, which the words are typed in.
   const [room, setRoom] = useState<number | null>(null);
   const place = slide.kind === 'photo' ? slide.id : null;
@@ -371,7 +376,6 @@ function EditStage({
       </View>
     );
   }
-  const riding = phone && typing;
   return (
     <View style={[FILL, { paddingBottom: covered }]}>
       <Animated.View style={[OVER, rest]}>{header}</Animated.View>
@@ -390,7 +394,14 @@ function EditStage({
       >
         {riding ? (
           // The ground round the slide puts the words down, as a press beside them on it does.
-          <View style={GROUND}>
+          // A screen reader has the "Done" of the bar and not this one too.
+          <View
+            ref={ground}
+            aria-hidden={true}
+            accessibilityElementsHidden={true}
+            importantForAccessibility="no-hide-descendants"
+            style={GROUND}
+          >
             <Pressable
               role="button"
               label={t('post:studio.done')}
