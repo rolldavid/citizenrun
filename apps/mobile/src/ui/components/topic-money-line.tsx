@@ -7,7 +7,7 @@ import type { ReportControl } from '@/ui/present/present-funding';
 import { size, space } from '@/ui/tokens';
 import { typography } from '@/ui/typography';
 
-import { Button } from './button';
+import { Button, QUIET_EDGE } from './button';
 import { Icon } from './icon';
 import { Popover } from './popover';
 import { Pressable } from './pressable';
@@ -58,7 +58,7 @@ const CONTROLS: ViewStyle = {
 const NAMES: ViewStyle = { gap: space.x1 };
 const UNDER_TITLE: ViewStyle = { marginTop: space.x2 };
 // The small button keeps its own width, under the names.
-const DETAIL_CONTROL: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
+const DETAIL_CONTROL: ViewStyle = { ...QUIET_EDGE, marginTop: space.x3, alignItems: 'flex-start' };
 
 /**
  * What a pressable line draws at the least: one line of caption text. Its target reaches past that,

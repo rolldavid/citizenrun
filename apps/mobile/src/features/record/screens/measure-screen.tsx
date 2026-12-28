@@ -6,7 +6,7 @@ import type { HostInstance, ViewInstance, ViewStyle } from 'react-native';
 
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
-import { Button } from '@/ui/components/button';
+import { Button, QUIET_EDGE } from '@/ui/components/button';
 import { ConfidenceBadge } from '@/ui/components/confidence-badge';
 import { EmptyState } from '@/ui/components/empty-state';
 import { LabelChangeRow } from '@/ui/components/label-change-row';
@@ -449,13 +449,15 @@ function MeasurePage({ vm }: { vm: ReadyMeasure }): JSX.Element {
             label={t('record:ui.measure.labels')}
             level={2}
             trailing={
-              <Button
-                variant="quiet"
-                size="sm"
-                label={t('record:ui.section.method')}
-                href={methodHref}
-                testID={MEASURE_TEST_IDS.methodLink}
-              />
+              <View style={QUIET_EDGE}>
+                <Button
+                  variant="quiet"
+                  size="sm"
+                  label={t('record:ui.section.method')}
+                  href={methodHref}
+                  testID={MEASURE_TEST_IDS.methodLink}
+                />
+              </View>
             }
           />
           <View style={CARDS}>
