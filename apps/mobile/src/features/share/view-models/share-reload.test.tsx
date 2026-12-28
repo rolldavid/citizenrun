@@ -5,6 +5,7 @@ import { setSessionPresence } from '@/lib/session-state';
 import { showSharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
+import { askedCodeSettles, forgetLoadedCode } from '@/test/on-demand';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { WithTestClient } from '@/test/render-hook';
 import { ToastHost } from '@/ui/components/toast';
@@ -20,6 +21,9 @@ vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/i
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (asset: unknown) => asset,
 }));
+vi.mock('@/lib/on-demand', async (importOriginal) =>
+  (await import('@/test/on-demand')).onDemandAnew(await importOriginal()),
+);
 vi.mock('@/features/system', () => ({
   useMe: () => ({
     me: { onboardingStep: 'done', flags: { sharesOpen: { enabled: true } } },
@@ -28,11 +32,17 @@ vi.mock('@/features/system', () => ({
 
 /** The words of the window, which arrive when the test says so, and with them its code. */
 const code = vi.hoisted(() => {
-  const held = { arrive: (): void => undefined };
-  const arrival = new Promise<void>((resolve) => {
-    held.arrive = resolve;
-  });
-  return Object.assign(held, { arrival });
+  const held = {
+    arrive: (): void => undefined,
+    arrival: Promise.resolve(),
+    /** Before each test: the words are on the way again. */
+    leave: (): void => {
+      held.arrival = new Promise<void>((resolve) => {
+        held.arrive = resolve;
+      });
+    },
+  };
+  return held;
 });
 vi.mock('@citizenrun/shared', async (importOriginal) => ({
   ...(await importOriginal<Record<string, unknown>>()),
@@ -43,6 +53,8 @@ const WAITS = { type: 'office', key: sharedOffice.key } as const;
 const OTHER = { type: 'person', key: 'another' } as const;
 
 beforeEach(() => {
+  forgetLoadedCode();
+  code.leave();
   setViewport(430, 932);
   configureTestApiClient();
   setSessionPresence('present');
@@ -62,8 +74,7 @@ afterEach(() => {
 async function arrive(): Promise<void> {
   await act(async () => {
     code.arrive();
-    await code.arrival;
-    await new Promise((resolve) => setTimeout(resolve, 50));
+    await askedCodeSettles();
   });
 }
 

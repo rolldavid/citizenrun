@@ -22,6 +22,8 @@ import {
   mapLocator,
   mapPixels,
   mapSheetAtRest,
+  waitForFramesPast,
+  waitForMapAtPlace,
   waitForMapReady,
 } from './helpers/map.ts';
 import { signedInState } from './helpers/session.ts';
@@ -72,6 +74,8 @@ const BORDER_KEYS = 10;
 /** One beat of the pins' rings (`motion.duration.mapPulse`), and how many moves are made between beats. */
 const PULSE_MS = 1400;
 const MOVES_WHILE_FADING = 4;
+/** How long the map flies to a place it was asked for (`motion.duration.cameraFly`). */
+const FLIGHT_MS = 1200;
 
 /**
  * The seeded stack's facts this journey reads. `claimedPerson` is null only when the sample holds no
@@ -646,6 +650,62 @@ test('Explore finds offices by grid, filters, search and map', async ({ page }, 
   }
 });
 
+type InFlight = { pressed: boolean; saidEmpty: string[] };
+
+/**
+ * Has the page press plus itself, `waitMs` after the flight to `zip` has begun: the button where
+ * there is one, and the key on a phone, which has none. A press sent from here often comes only once
+ * the map has arrived. It also notes each time that the map says on the way that a view is empty.
+ */
+async function pressPlusInFlight(page: Page, zip: string, waitMs: number): Promise<void> {
+  const ids = {
+    map: explore.map,
+    sentence: explore.resultsSentence,
+    empty: explore.mapEmpty,
+    plus: explore.mapZoomIn,
+  };
+  await page.evaluate(
+    ([testIds, place, wait]) => {
+      const find = (testId: string): HTMLElement | null =>
+        document.querySelector<HTMLElement>(`[data-testid="${testId}"]`);
+      const asked = (): boolean => find(testIds.sentence)?.textContent.includes(place) === true;
+      const seen = { pressed: false, saidEmpty: [] as string[] };
+      Reflect.set(window, 'inFlight', seen);
+      new MutationObserver(() => {
+        const words = asked() ? find(testIds.empty)?.textContent : undefined;
+        if (words !== undefined) seen.saidEmpty.push(words);
+      }).observe(document.body, { childList: true, subtree: true });
+
+      let from: number | null = null;
+      const frame = (): void => {
+        const canvas = find(testIds.map)?.querySelector('canvas') ?? null;
+        const plus = find(testIds.plus);
+        const isUp =
+          find(testIds.map)?.dataset['mapState'] === 'ready' &&
+          plus?.getAttribute('aria-disabled') !== 'true';
+        if (from === null && isUp && asked()) from = performance.now();
+        if (from === null || canvas === null || performance.now() - from < wait) {
+          requestAnimationFrame(frame);
+          return;
+        }
+        if (plus === null) {
+          const key = { key: '=', code: 'Equal', keyCode: 187, bubbles: true };
+          canvas.dispatchEvent(new KeyboardEvent('keydown', key));
+        } else {
+          plus.click();
+        }
+        seen.pressed = true;
+      };
+      requestAnimationFrame(frame);
+    },
+    [ids, zip, waitMs] as const,
+  );
+}
+
+function inFlight(page: Page): Promise<InFlight> {
+  return page.evaluate(() => Reflect.get(window, 'inFlight') as InFlight);
+}
+
 test.describe('with no account', () => {
   test.use({
     extraHTTPHeaders: { 'x-real-ip': VISITOR_ADDRESS },
@@ -723,12 +783,12 @@ test.describe('with no account', () => {
       await page.goto('/explore?view=map');
       await waitForMapReady(page);
       // The seed holds one state's shapes, so a ZIP code brings the map to them.
-      await afterMapIdle(page, () => page.getByTestId(explore.searchField).fill(SEEDED_ZIP));
+      await page.getByTestId(explore.searchField).fill(SEEDED_ZIP);
       await expect(page.getByTestId(explore.resultsSentence)).toContainText(SEEDED_ZIP);
       expect(page.url()).not.toContain(SEEDED_ZIP);
-      await waitForMapReady(page);
-      await afterMapIdle(page, () => page.getByTestId(explore.level.id('county')).click());
-      await waitForMapReady(page);
+      await page.getByTestId(explore.level.id('county')).click();
+      await waitForMapAtPlace(page, 'Choose a county to see its offices.');
+      await mapPixels(page);
       const centre = await mapCentre(page);
       const place = page.waitForResponse(
         answersGet(operationPath('listOffices'), { place: null, level: 'county' }),
@@ -768,7 +828,7 @@ test.describe('with no account', () => {
         await mapLocator(page).locator('canvas').focus();
         for (let time = 0; time < times; time += 1) {
           await page.keyboard.press(key);
-          await page.waitForTimeout(MAP_KEY_MS);
+          await waitForFramesPast(page, MAP_KEY_MS);
         }
       };
       const empty = page.getByTestId(explore.mapEmpty);
@@ -776,11 +836,12 @@ test.describe('with no account', () => {
       await page.getByTestId(explore.searchField).fill(SEEDED_ZIP);
       await expect(page.getByTestId(explore.resultsSentence)).toContainText(SEEDED_ZIP);
       await page.getByTestId(explore.level.id('special')).click();
+      await waitForMapAtPlace(page, 'Choose a district to see its offices.');
       await press('=', PINS_KEYS);
       await expect(empty, 'no special district is near').toBeVisible();
       // The first fade starts one beat after the pins are drawn. From then on each move ends while one
       // is under way: the line goes with the move, and each time it is said again.
-      await page.waitForTimeout(2 * PULSE_MS);
+      await waitForFramesPast(page, 2 * PULSE_MS);
       for (let move = 1; move <= MOVES_WHILE_FADING; move += 1) {
         await press('ArrowUp', 1);
         await expect(empty, `said again after move ${String(move)}`).toBeVisible();
@@ -800,5 +861,37 @@ test.describe('with no account', () => {
       await press('ArrowDown', BORDER_KEYS);
       await expect(empty, 'the counties are in view again').toHaveCount(0);
     });
+
+    for (const [moment, waitMs] of [
+      ['at the start', 0],
+      // The map is quick at first: half of the way is behind it after a quarter of the time.
+      ['in the middle', FLIGHT_MS / 4],
+    ] as const) {
+      test(`plus pressed ${moment} of the flight to a ZIP code still ends at the ZIP code`, async ({
+        page,
+      }) => {
+        test.setTimeout(JOURNEY_TIMEOUT_MS);
+        await freezeClock(page);
+        await page.goto('/explore?view=map');
+        await waitForMapReady(page);
+        await page.getByTestId(explore.level.id('county')).click();
+        await pressPlusInFlight(page, SEEDED_ZIP, waitMs);
+        await page.getByTestId(explore.searchField).fill(SEEDED_ZIP);
+        await expect(page.getByTestId(explore.resultsSentence)).toContainText(SEEDED_ZIP);
+        await waitForMapAtPlace(page, 'Choose a county to see its offices.');
+        const { pressed, saidEmpty } = await inFlight(page);
+        expect(pressed, 'plus was pressed').toBe(true);
+        expect(saidEmpty, 'no view on the way is said to be empty').toEqual([]);
+
+        // The county of the ZIP code lies in the middle of the map. Its tiles may still be on their way.
+        const centre = await mapCentre(page);
+        const sheet = page.getByTestId(explore.mapSheet);
+        await expect(async () => {
+          await page.mouse.click(centre.x, centre.y);
+          await expect(sheet).toBeVisible({ timeout: 1000 });
+        }).toPass();
+        await expect(sheet).toContainText('Durham County');
+      });
+    }
   });
 });

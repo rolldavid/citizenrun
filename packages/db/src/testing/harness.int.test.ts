@@ -241,7 +241,7 @@ describe('the database harness', () => {
       return rows.map((found) => found.row);
     };
     const before = await flagsAsText();
-    expect(before).toHaveLength(15);
+    expect(before).toHaveLength(16);
     const db = getTestDb();
     const admin = await insertUser(db);
     await db.execute(

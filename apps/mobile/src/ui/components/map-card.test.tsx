@@ -214,6 +214,7 @@ describe('MapCard', () => {
         t,
       );
     expect(words({})).toEqual({
+      placeName: 'Fixture Alder',
       mapAlt: 'Map with Fixture Alder highlighted',
       levelLabel: 'Local',
       approximateText: null,
@@ -227,6 +228,13 @@ describe('MapCard', () => {
     ] as const) {
       expect(words({ level }).levelLabel, level).toBe(label);
     }
+    // The body's number and its district's are told apart; every other name stands as it is sent.
+    const numbered = 'Fixture Alder Public Utility District 1';
+    expect(words({ name: `${numbered} District 2` })).toMatchObject({
+      placeName: `${numbered}, District 2`,
+      openLabel: `Show ${numbered}, District 2 on the map`,
+    });
+    expect(words({ name: numbered }).placeName).toBe(numbered);
     for (const geometryQuality of ['parent_fallback', 'county_approx'] as const) {
       expect(words({ geometryQuality }).approximateText, geometryQuality).toBe(
         'Check which district you live in.',

@@ -54,7 +54,7 @@ const SECTION_ROWS: Readonly<Record<ActOnField, string>> = {
   filingDeadline: filingRows(),
 };
 /** The day a source was checked, as a source line words it: today, a date, or past its target. */
-const CHECKED = /Checked today|(?:Checked|Last confirmed) [A-Z][a-z]{2} \d{1,2}/g;
+const CHECKED = /Checked today|(?:Checked|Last confirmed) [A-Z][a-z]{2}[ \u00a0]\d{1,2}/g;
 
 const SeedFactsSchema = z.object({
   durhamPoint: z.object({ lat: z.number(), lng: z.number() }),

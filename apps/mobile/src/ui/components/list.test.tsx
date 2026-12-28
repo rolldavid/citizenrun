@@ -758,6 +758,28 @@ describe('List', () => {
     ).toBeTruthy();
   });
 
+  it('a feed of cards keeps the room their shadows take beside the feed column', () => {
+    flash.standIn = true;
+    const marginOf = (loadingShape: 'card' | 'row', width: number): string => {
+      const props = { ...STATES.ready, loadingShape };
+      draw(<List<Row> {...props} />);
+      const onLayout = views.props.findLast(
+        (each) => each['testID'] === props.testID && typeof each['onLayout'] === 'function',
+      )?.['onLayout'];
+      if (typeof onLayout !== 'function') throw new Error('the list has no onLayout');
+      act(() => {
+        onLayout({ nativeEvent: { layout: { x: 0, y: 0, width, height: 600 } } });
+      });
+      return screen.getByTestId(props.testID).style.marginLeft;
+    };
+    setViewport(1440, 900);
+    expect(marginOf('card', 630)).toBe(`-${String(space.x8)}px`);
+    expect(marginOf('row', 630)).toBe('');
+    // On a phone the cards stand inside the list, which reaches the window's edges.
+    setViewport(390, 844);
+    expect(marginOf('card', 390)).toBe('');
+  });
+
   it('keeps the room an item asks for beside the feed column, and no more than the shell leaves', () => {
     /** An item that draws a control past each side of its own box, as a carousel's pager does. */
     function Asks({ name }: { name: string }): JSX.Element {

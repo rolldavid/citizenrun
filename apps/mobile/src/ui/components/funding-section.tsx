@@ -6,7 +6,7 @@ import type { ViewInstance, ViewStyle } from 'react-native';
 import { focusTarget } from '@/ui/focus';
 import { rule, size, space } from '@/ui/tokens';
 
-import { Button } from './button';
+import { Button, QUIET_EDGE } from './button';
 import { ChoiceControl } from './choice-control';
 import { FundingFooter } from './funding-footer';
 import { FundingGroup, FundingPeriod } from './funding-period';
@@ -159,13 +159,15 @@ export function FundingSection({
         label={title}
         level={headingLevel}
         trailing={
-          <Button
-            variant="quiet"
-            size="sm"
-            label={method.label}
-            href={method.href}
-            testID={partTestIDs.method}
-          />
+          <View style={QUIET_EDGE}>
+            <Button
+              variant="quiet"
+              size="sm"
+              label={method.label}
+              href={method.href}
+              testID={partTestIDs.method}
+            />
+          </View>
         }
       />
       {scope === undefined ? null : (

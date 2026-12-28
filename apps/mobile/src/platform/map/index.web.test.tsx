@@ -1192,6 +1192,46 @@ describe('the web map surface', () => {
     expect(arrow.defaultPrevented).toBe(false);
   });
 
+  it('a zoom key the caller takes does not reach the library; any other goes on to it', async () => {
+    const map = await load();
+    const steps: number[] = [];
+    const repeats: boolean[] = [];
+    let takes = true;
+    const { glMap } = await mount(
+      map,
+      surfaceProps({
+        onZoomKey: (step, isRepeat) => {
+          steps.push(step);
+          repeats.push(isRepeat);
+          return takes;
+        },
+      }),
+    );
+    // The library listens on the element round the canvas.
+    const reached: string[] = [];
+    const around = document.createElement('div');
+    around.append(glMap.canvas);
+    around.addEventListener('keydown', (event) => {
+      reached.push(event.key);
+    });
+    const press = (key: string, repeat = false): void => {
+      act(() => {
+        glMap.canvas.dispatchEvent(new KeyboardEvent('keydown', { key, repeat, bubbles: true }));
+      });
+    };
+    press('=');
+    press('-');
+    press('-', true);
+    press('ArrowUp');
+    expect(steps).toEqual([1, -1, -1]);
+    expect(repeats).toEqual([false, false, true]);
+    expect(reached).toEqual(['ArrowUp']);
+    takes = false;
+    press('+');
+    expect(steps).toEqual([1, -1, -1, 1]);
+    expect(reached).toEqual(['ArrowUp', '+']);
+  });
+
   it('focus from the keyboard is reported as such', async () => {
     const map = await load();
     const onFocusChange = vi.fn();

@@ -25,13 +25,14 @@ import { Text } from '@/ui/components/text';
 import { focusRingStyle } from '@/ui/focus';
 import { motion, useFade } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
-import { fixed, gesture as timing, radius, rule, size, space } from '@/ui/tokens';
+import { gesture as timing, radius, rule, size, space } from '@/ui/tokens';
 
 import { FOCUS_REST } from '../use-stage-focus';
 import { cursorFor } from './box-geometry';
 import type { BoxPlace } from './box-geometry';
 import { useLiveBox, useLivePhoto } from './live-box';
 import { byKeyboard } from './by-keyboard';
+import { KeyLine } from './key-line';
 import { pageElement } from './page-element';
 import { PhotoLayer, photoView, Thirds } from './photo-layer';
 import { Bin, DegreeChip, Guide, SelectionFrame, TurnGuide } from './selection-frame';
@@ -873,10 +874,6 @@ function EmptySlide({
   );
 }
 
-// The corners of the slide's own picture, as far inside it as the line stands.
-const KEY_LINE: ViewStyle = { borderRadius: radius.tile - rule.focusGap };
-const KEY_LINE_IN: ViewStyle = { borderRadius: radius.tile - rule.focusGap - rule.focus };
-
 /** The photo as one stop: the arrow keys place it, and plus and minus zoom it. */
 function PhotoStop({
   zoom,
@@ -926,26 +923,7 @@ function PhotoStop({
       }}
       testID={testID}
     >
-      {/* The canvas cuts what is outside it, so the focus shows inside its edge. */}
-      {focused ? (
-        <View
-          style={[
-            COVER,
-            KEY_LINE,
-            { borderWidth: rule.focus, borderColor: fixed.studioLineKey, margin: rule.focusGap },
-          ]}
-          pointerEvents="none"
-        >
-          <View
-            style={[
-              COVER,
-              KEY_LINE_IN,
-              { borderWidth: rule.hairline, borderColor: fixed.studioLine },
-            ]}
-            pointerEvents="none"
-          />
-        </View>
-      ) : null}
+      {focused ? <KeyLine corner={radius.tile} /> : null}
     </View>
   );
 }

@@ -3,7 +3,7 @@ import type { SharedThing, TFunction } from '@citizenrun/shared';
 import { fireEvent, screen, waitFor } from '@testing-library/react';
 import { cloneElement } from 'react';
 import type { JSX } from 'react';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
   fixtureSharePost,
@@ -12,6 +12,7 @@ import {
   sharedVote,
 } from '@/ui/present/shared-thing.fixtures';
 import { fixturePost } from '@/lib/view-models/__fixtures__/social';
+import { forgetLoadedCode } from '@/test/on-demand';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { MediaBoxContext } from '@/ui/components/media-tap-layer';
 
@@ -21,11 +22,20 @@ vi.mock('react-native-svg', () => vi.importActual('react-native-svg/lib/module/i
 vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
   resolveAssetUri: (asset: unknown) => asset,
 }));
+vi.mock('@/lib/on-demand', async (importOriginal) =>
+  (await import('@/test/on-demand')).onDemandAnew(await importOriginal()),
+);
 
 const POST_ID = '01890000-0000-7000-8000-000000000830';
 const t = createI18n().getFixedT('en') as unknown as TFunction;
 
+// The drawings are fetched before the first test, however long a slow machine takes for them; each
+// test still starts on a page that has not loaded them.
+beforeAll(async () => {
+  await import('./shared-look');
+});
 beforeEach(() => {
+  forgetLoadedCode();
   setViewport(430, 932);
 });
 
@@ -57,7 +67,6 @@ function Box({
   );
 }
 
-// First in the file: the drawings have not loaded yet.
 describe('the squares of a grid of posts', () => {
   function Squares({ posts }: { posts: Parameters<typeof usePostSquares>[0] }): JSX.Element {
     const cells = usePostSquares(posts, t);

@@ -1,7 +1,7 @@
 import { createI18n } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
@@ -113,6 +113,9 @@ function settle(): void {
   });
 }
 
+beforeEach(() => {
+  setViewport(...COMPACT);
+});
 afterEach(() => {
   vi.useRealTimers();
   setViewport(...COMPACT);
@@ -249,6 +252,10 @@ describe('RecordSectionScreenView', () => {
         expect(screen.getByTestId('record.method-link').getAttribute('href'), name).toBe(
           '/how-we-count#record',
         );
+        // The foot comes with the votes, so they never push it down.
+        const votesComing = vm.data.votes?.status === 'loading';
+        expect(screen.queryByTestId('record.footers') === null, name).toBe(votesComing);
+        if (votesComing) continue;
         expect(screen.getByTestId('record.footers-link-0').getAttribute('href'), name).toBe(
           '/how-we-count#record',
         );
@@ -1343,9 +1350,12 @@ describe('RecordSectionScreenView', () => {
   it('the newest votes while they load, and when they fail', () => {
     draw(fixture('recordVotesLoading'));
     expect(screen.getByTestId('record.all-votes-loading').getAttribute('aria-busy')).toBe('true');
+    // Nothing stands under them yet that they would push down.
+    expect(screen.queryByTestId('record.footers')).toBeNull();
     const vm = readyOf(fixture('recordVotesFailed'));
     const onRetry = vi.fn<() => void>();
     draw(withData(vm, { votes: { status: 'failed', code: 'internal', onRetry } }));
+    expect(screen.getByTestId('record.footers')).toBeTruthy();
     fireEvent.click(screen.getByTestId('record.all-votes-retry'));
     expect(onRetry).toHaveBeenCalledTimes(1);
     draw(withData(vm, { votes: { status: 'failed', code: null, onRetry } }));

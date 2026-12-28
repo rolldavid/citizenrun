@@ -15,7 +15,7 @@ import type { SettingsLocationViewModel } from '@/features/settings/view-models/
 import { useSettingsLocationViewModel } from '@/features/settings/view-models/use-settings-location-view-model';
 import { UnavailableInStateScreenView } from '@/features/system';
 import { head } from '@/platform/head';
-import { Button } from '@/ui/components/button';
+import { Button, QUIET_EDGE } from '@/ui/components/button';
 import { Dialog } from '@/ui/components/dialog';
 import { FactRow } from '@/ui/components/fact-row';
 import { Notice } from '@/ui/components/notice';
@@ -39,7 +39,7 @@ const SENTENCE: ViewStyle = { paddingVertical: space.x3 };
 const NOTICE: ViewStyle = { marginTop: space.x3 };
 const GROUP: ViewStyle = { marginTop: space.x6 };
 const UNDER_HEAD: ViewStyle = { marginTop: space.x2 };
-const WAY_OUT: ViewStyle = { marginTop: space.x8, alignItems: 'flex-start' };
+const WAY_OUT: ViewStyle = { ...QUIET_EDGE, marginTop: space.x8, alignItems: 'flex-start' };
 
 /** The name of a territory the districts do not cover yet (D-530). */
 function territoryName(territory: Territory, t: SettingsT): string {

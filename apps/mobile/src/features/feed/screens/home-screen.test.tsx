@@ -182,6 +182,9 @@ function layOut(surface: HTMLElement, height: number): void {
   });
 }
 
+beforeEach(() => {
+  setViewport(...PHONE);
+});
 afterEach(() => {
   late.wanted = false;
   setViewport(...PHONE);
@@ -613,10 +616,8 @@ describe('HomeScreenView, at each width', () => {
   it('shows loading modules in the right column', () => {
     drawOn(homeExpandedAsideLoading, DESKTOP);
     const column = screen.getByTestId('feed.right-column');
-    const deadlines = within(column).getByText(t('feed:aside.deadlines'));
-    const people = within(column).getByText(t('feed:aside.people'));
-    expect(before(deadlines, people)).toBe(true);
-    // Each module waits under its own header, and no person is drawn yet.
+    // Which module comes first is not known yet, so no title is drawn that would move, and nobody.
+    expect(within(column).queryAllByRole('heading')).toHaveLength(0);
     expect(within(column).queryAllByRole('link')).toHaveLength(0);
     expect(within(column).getAllByRole('progressbar').length).toBeGreaterThanOrEqual(4);
   });
@@ -643,10 +644,8 @@ describe('HomeScreenView, at each width', () => {
     // With the column drawn, the skeletons stand where the feed's cards will, not mid-page.
     drawOn(homeLoading, DESKTOP);
     const column = screen.getByTestId('feed.right-column');
-    const deadlines = within(column).getByText(t('feed:aside.deadlines'));
-    const people = within(column).getByText(t('feed:aside.people'));
-    expect(before(deadlines, people)).toBe(true);
-    // Both modules wait: rows of skeleton and nobody to follow yet.
+    // Rows of skeleton, no title that would move, and nobody to follow yet.
+    expect(within(column).queryAllByRole('heading')).toHaveLength(0);
     expect(within(column).queryAllByRole('link')).toHaveLength(0);
     expect(within(column).queryAllByRole('button')).toHaveLength(0);
     expect(within(column).getAllByRole('progressbar')).toHaveLength(4);

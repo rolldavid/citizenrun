@@ -8,6 +8,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { color, rule, size, space } from '@/ui/tokens';
 
+import { keepDates } from './keep-together';
 import { InteractionPreview } from './pressable';
 import type { InteractionPreviewState } from './pressable';
 import { SourceLink } from './source-link';
@@ -144,7 +145,7 @@ describe('SourceLink', () => {
           // A chevron at the end of the row.
           expect(target.querySelector('path')?.getAttribute('d'), name).toBe(CHEVRON);
           // The mark and the words are one line of text, so it wraps where a word ends.
-          expect(target.textContent, name).toBe(saidOf(ALL[state]));
+          expect(target.textContent, name).toBe(keepDates(saidOf(ALL[state])));
           const level = ALL[state].confidence;
           if (level !== null) {
             const words = target.textContent;
@@ -252,7 +253,8 @@ describe('SourceLink', () => {
     setViewport(...COMPACT);
     const target = draw(STATES.noConfidence);
     expect(screen.getByRole('button', { name: LINE })).toBe(target);
-    expect(target.textContent).toBe(LINE);
+    // Drawn, the month and the day keep one line; said, the words are plain.
+    expect(target.textContent).toBe('wrencounty.example. Checked Mon, Nov\u00a09.');
     // No pip is drawn.
     const pips = [...target.querySelectorAll<HTMLElement>('*')].filter(
       (part) => part.style.width === `${String(size.confidenceDot)}px`,
@@ -274,7 +276,7 @@ describe('SourceLink', () => {
       const said = 'High confidence. wrencounty.example. Checked Mon, Oct 12 to Mon, Nov 9.';
       // One row, one target, named as it prints: the first day and the last, neither cut.
       expect(screen.getByRole('button', { name: said }), String(scale)).toBe(target);
-      expect(target.textContent, String(scale)).toBe(said);
+      expect(target.textContent, String(scale)).toBe(keepDates(said));
       const line = lineOf(target, said);
       expect(window.getComputedStyle(line).whiteSpace, String(scale)).not.toBe('nowrap');
       expect(window.getComputedStyle(line).textOverflow, String(scale)).not.toBe('ellipsis');

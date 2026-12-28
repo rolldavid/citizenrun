@@ -19,6 +19,8 @@ import type { useFade } from '@/ui/motion';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
+import { byKeyboard } from './by-keyboard';
+import { KeyLine } from './key-line';
 import { designOf, SlidePicture } from './slide-picture';
 import { slideHeight } from './studio-layout';
 
@@ -69,6 +71,8 @@ const PAGER: ViewStyle = {
 };
 // The browser snaps by these two; a phone snaps by the interval the scroller is given.
 const SNAPS = { scrollSnapType: 'x mandatory' } as ViewStyle;
+// The picture cuts the browser's own outline: the line inside its edge stands for it.
+const NO_OUTLINE: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 const SNAP_CELL = { scrollSnapAlign: 'center' } as ViewStyle;
 
 type Base = {
@@ -104,6 +108,7 @@ function SlidesPreview({
   const scroller = useRef<ScrollViewInstance>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const [index, setIndex] = useState(start);
+  const [keyed, setKeyed] = useState(false);
   const total = slides.length;
   const height = slideHeight(width, ratio);
 
@@ -148,8 +153,15 @@ function SlidesPreview({
               show(Math.round(x / width));
             }, SETTLE_MS);
           }}
-          style={[COVER, SNAPS]}
+          style={[COVER, SNAPS, NO_OUTLINE]}
           tabIndex={0}
+          onFocus={(event) => {
+            setKeyed(byKeyboard(event.target));
+          }}
+          onBlur={() => {
+            setKeyed(false);
+          }}
+          testID="post.details-preview-slides"
           role="group"
           aria-label={t('common:ui.media.photoOf', { current: index + 1, total })}
         >
@@ -172,6 +184,7 @@ function SlidesPreview({
             );
           })}
         </ScrollView>
+        {keyed ? <KeyLine corner={corner} testID="post.details-preview-slides-focus-ring" /> : null}
         {many && !small ? (
           <View
             style={[COUNTER, { backgroundColor: theme.color.mediaControlBg }]}

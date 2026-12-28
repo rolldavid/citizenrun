@@ -5,7 +5,7 @@ import type { ViewStyle } from 'react-native';
 
 import { size, space } from '@/ui/tokens';
 
-import { Button } from './button';
+import { Button, QUIET_EDGE } from './button';
 import { CompositionLine } from './composition-line';
 import { GroupCard } from './group-card';
 import { ProfileDetails, ProfileDisclosure } from './profile-details';
@@ -47,6 +47,8 @@ export type RecordSectionProps = {
   documents?: ReactNode;
   /** The newest of all the person's votes, after the topics, drawn by the host. */
   votes?: ReactNode;
+  /** The votes are being fetched: what stands under them waits, so that they never push it down. */
+  votesOnTheWay?: boolean;
   /** What the topics' counts are of, over the first of them; null where none has a count. */
   topicsNote: string | null;
   /** The topics, in the order sent. */
@@ -109,6 +111,7 @@ export function RecordSection({
   executive = null,
   documents = null,
   votes = null,
+  votesOnTheWay = false,
   partTestIDs,
   headingLevel,
   testID,
@@ -184,13 +187,15 @@ export function RecordSection({
         label={title}
         level={headingLevel}
         trailing={
-          <Button
-            variant="quiet"
-            size="sm"
-            label={method.label}
-            href={method.href}
-            testID={partTestIDs.method}
-          />
+          <View style={QUIET_EDGE}>
+            <Button
+              variant="quiet"
+              size="sm"
+              label={method.label}
+              href={method.href}
+              testID={partTestIDs.method}
+            />
+          </View>
         }
       />
       {preview || lens === null ? null : <View style={LENS}>{lens}</View>}
@@ -273,7 +278,7 @@ export function RecordSection({
       ) : (
         detail
       )}
-      {ownerReply === null ? null : (
+      {ownerReply === null || votesOnTheWay ? null : (
         <View style={AFTER_TOPICS}>
           <View style={SELECT}>
             <Select
@@ -287,7 +292,7 @@ export function RecordSection({
           </View>
         </View>
       )}
-      {preview ? null : (
+      {preview || votesOnTheWay ? null : (
         <View style={AFTER_TOPICS}>
           <RecordFooters {...footers} testID={partTestIDs.footers} />
         </View>

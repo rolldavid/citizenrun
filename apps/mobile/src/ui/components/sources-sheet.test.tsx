@@ -359,7 +359,7 @@ describe('SourcesSheet', () => {
     const onClose = vi.fn<() => void>();
     draw({ ...STATES.card, onClose });
     fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document, { key: 'Escape' });
+    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
     expect(onClose).toHaveBeenCalledTimes(1);
     // Closed, it draws nothing.
     cleanup();

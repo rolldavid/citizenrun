@@ -1,6 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-import { openShare, shareWindow, showSharesOpen } from '@/lib/shares-open';
+import { openShare, setShareWindowHere, shareWindow, showSharesOpen } from '@/lib/shares-open';
 import { storage } from '@/platform/storage';
 
 import type { ShareTarget } from './share-sheet.types';
@@ -21,6 +21,7 @@ beforeEach(() => {
   showSharesOpen(true);
 });
 afterEach(() => {
+  setShareWindowHere(false);
   resetShareStore();
   showSharesOpen(null);
 });
@@ -38,9 +39,19 @@ describe('while sharing is closed', () => {
 
 describe('the open window', () => {
   it('a second press while it is open changes nothing', () => {
+    setShareWindowHere(true);
     openShare(OFFICE);
     openShare(OTHER);
     expect(shareWindow().opening?.target).toBe(OFFICE);
+  });
+
+  it('while its code is on the way the last press counts', () => {
+    openShare(OFFICE);
+    openShare(OTHER);
+    expect(shareWindow()).toMatchObject({ open: true, opening: { target: OTHER } });
+    setShareWindowHere(true);
+    openShare(OFFICE);
+    expect(shareWindow().opening?.target).toBe(OTHER);
   });
 
   it('each opening has a number of its own', () => {

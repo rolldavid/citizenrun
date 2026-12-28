@@ -96,6 +96,9 @@ beforeEach(() => {
   markNavigationReady();
   writeMeToCache(queryClient.get(), fixtureMe());
 });
+beforeEach(() => {
+  setViewport(1024, 768);
+});
 afterEach(() => {
   layout.wide = false;
   setViewport(1024, 768);

@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { linksFake } from '@/test/platform/links';
+
 import {
   getAssumedPresence,
+  getFramePresence,
   getSessionPresence,
   resetSessionPresence,
   setSessionCheckFailed,
@@ -42,6 +45,18 @@ describe('session presence', () => {
     setSessionPresence('present');
     expect(getAssumedPresence()).toBe('present');
     unsubscribe();
+  });
+
+  it('the frame goes by what the page said until somebody knows better, and nothing else does', () => {
+    expect(getFramePresence()).toBe('unknown');
+    linksFake.scriptPageViewer('account');
+    expect(getFramePresence()).toBe('present');
+    linksFake.scriptPageViewer('visitor');
+    expect(getFramePresence()).toBe('absent');
+    expect(getAssumedPresence()).toBe('unknown');
+    expect(getSessionPresence()).toBe('unknown');
+    setSessionPresence('present');
+    expect(getFramePresence()).toBe('present');
   });
 
   it('stops notifying after unsubscribe', () => {

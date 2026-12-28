@@ -8,6 +8,7 @@ import { WordSpace } from '@/ui/components/fact-row';
 import { FactTile } from '@/ui/components/fact-tile';
 import { FactTiles } from '@/ui/components/fact-tiles';
 import { GradientFill } from '@/ui/components/gradient-fill';
+import { keepDates } from '@/ui/components/keep-together';
 import { Pressable } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
 import type { DisplayValue } from '@/ui/display-value';
@@ -178,7 +179,7 @@ export function WashFigure({
         <View style={CAPTION}>
           {/* No line limit: a caption wraps and is never cut. */}
           <Text role="caption" tone="secondary">
-            {caption}
+            {keepDates(caption)}
           </Text>
         </View>
       )}

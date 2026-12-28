@@ -108,6 +108,8 @@ const CLOSED: Shown = { opening: null, open: false };
 let shownNow = CLOSED;
 let lastSeq = 0;
 let openedFrom: readonly FocusTarget[] = [];
+// Whether the code of the window is here, so that a window that is open is also drawn.
+let windowHere = false;
 
 export function shareWindow(): Shown {
   return shownNow;
@@ -120,11 +122,12 @@ export function useShareWindow(): Shown {
 
 /**
  * Opens the share window on a thing, and says whether the press was taken: while sharing is closed
- * nothing opens, and the page does what it did before. A second press while it is open changes nothing.
+ * nothing opens, and the page does what it did before. A press while the window stands changes nothing;
+ * while its code is on the way the last press counts.
  */
 export function openShare(target: ShareTarget): boolean {
   if (!sharesOpen()) return false;
-  if (!shownNow.open) {
+  if (!shownNow.open || !windowHere) {
     lastSeq += 1;
     openedFrom = waysBack();
     shownNow = { opening: { seq: lastSeq, target }, open: true };
@@ -132,9 +135,6 @@ export function openShare(target: ShareTarget): boolean {
   }
   return true;
 }
-
-// Whether the code of the window is here, so that a window that is open is also drawn.
-let windowHere = false;
 
 export function setShareWindowHere(here: boolean): void {
   if (windowHere === here) return;
@@ -156,6 +156,11 @@ function openingState(seq: number | null): 'waits' | 'stands' | null {
   return windowHere ? 'stands' : 'waits';
 }
 
+/** Ends the wait of an opening whose control has gone; one that stands, or that another press took over, stays. */
+function endWait(seq: number): void {
+  if (openingState(seq) === 'waits') hideShareWindow({ forget: false });
+}
+
 export type SharePress = {
   /** From this control's press until the window stands: its code is on the way. */
   waiting: boolean;
@@ -165,9 +170,10 @@ export type SharePress = {
 /**
  * What a share control knows of its own press. One that opens something else never waits. `onStands`
  * is called once the window stands: a sheet that holds the control stays, and shows the wait, until
- * then. It is not called where the window's code never comes.
+ * then. It is not called where the window's code never comes. A control that goes while it waits, or
+ * whose sheet closes (`here` is false then), takes its opening with it: nothing opens after it.
  */
-export function useSharePress(onPress: () => void, onStands?: () => void): SharePress {
+export function useSharePress(onPress: () => void, onStands?: () => void, here = true): SharePress {
   // The opening this control waits for, or waited for last.
   const [mine, setMine] = useState<number | null>(null);
   const read = (): 'waits' | 'stands' | null => openingState(mine);
@@ -178,6 +184,13 @@ export function useSharePress(onPress: () => void, onStands?: () => void): Share
   useEffect(() => {
     if (state === 'stands') tellStands();
   }, [state]);
+  const waitsFor = state === 'waits' && here ? mine : null;
+  useEffect(() => {
+    if (waitsFor === null) return undefined;
+    return () => {
+      endWait(waitsFor);
+    };
+  }, [waitsFor]);
   const press = useCallback(() => {
     setMine(openedBy(onPress));
   }, [onPress]);

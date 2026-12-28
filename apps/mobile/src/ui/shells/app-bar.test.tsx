@@ -1,5 +1,5 @@
 import { BRAND } from '@citizenrun/shared';
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { ReactElement } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { describe, expect, it, vi } from 'vitest';
@@ -738,6 +738,24 @@ describe('two actions in the bar of a screen', () => {
     expect(names()).toEqual(['Back', 'Share', 'Settings']);
     fireEvent.click(screen.getByRole('button', { name: 'Share' }));
     expect(lead.onPress).toHaveBeenCalledTimes(1);
+  });
+
+  it('the window cuts no focus ring: it stands inside a plain button, and round a glass disc', () => {
+    const ids = ['shell.app-bar-back', 'gallery.app-bar-lead', 'gallery.app-bar-action'];
+    const insideOf = (id: string): { ring: string; outline: string } => {
+      const control = screen.getByTestId(id);
+      act(() => {
+        control.focus();
+      });
+      const last = control.lastElementChild as HTMLElement;
+      return { ring: last.style.borderTopWidth, outline: control.style.outlineWidth };
+    };
+    const bar = <AppBar {...STATES.screenAction} lead={lead} />;
+    renderWithProviders(bar);
+    for (const id of ids) expect(insideOf(id), id).toEqual({ ring: '3px', outline: '0px' });
+    cleanup();
+    renderWithProviders(<OnGradientSurface>{bar}</OnGradientSurface>);
+    for (const id of ids) expect(insideOf(id), id).toEqual({ ring: '', outline: '3px' });
   });
 
   it('one alone stands in the slot at the edge', () => {

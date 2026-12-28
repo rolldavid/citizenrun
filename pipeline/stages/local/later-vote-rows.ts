@@ -21,7 +21,10 @@ export const ListNamesRowSchema = z.strictObject({
 });
 export type ListNamesRow = z.infer<typeof ListNamesRowSchema>;
 
-/** One line of the stage's `list_days` file: a holder whose list is later than the last vote. */
+/**
+ * One line of the stage's `list_days` file: a holder whose list is later than the last vote, or who
+ * can have won a vote since with no result on file (then never before the first day of the term).
+ */
 export const ListDayRowSchema = z.strictObject({
   holder_key: SourceKeySchema,
   listed_on: IsoDateSchema,

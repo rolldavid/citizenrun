@@ -18,7 +18,8 @@ const RING = {
  * Whether the control that has the focus shows a ring of its own, whole, and no other control on
  * the page does. It counts as a ring only as the last child of the control, drawn over its whole box
  * in the ring's width and color; and as shown only where each side and corner of it is what the
- * screen has on top, in the window and cut by nothing.
+ * screen has on top, in the window and cut by nothing. Of a row wider than the box it scrolls
+ * sideways in, what the box shows of the ring counts, and it has to show some of it.
  */
 export async function drawnRingShows(page: Page): Promise<boolean> {
   return page.evaluate(({ width, colors }) => {
@@ -101,6 +102,27 @@ export async function drawnRingShows(page: Page): Promise<boolean> {
         points.push([box.left + near, y], [box.right - far, y]);
       }
     }
+    let port: DOMRect | null = null;
+    for (let at = active.parentElement; at !== null && port === null; at = at.parentElement) {
+      const across = getComputedStyle(at).overflowX;
+      const edges = at.getBoundingClientRect();
+      if ((across === 'auto' || across === 'scroll') && box.width > edges.width + 1) port = edges;
+    }
+    // A box that ends on a part of a point may end past the window by that part.
+    const within = (at: number, end: number): number => (at > end - 1 && at <= end ? end - 1 : at);
+    const seen = points
+      .filter(([x]) => port === null || (x > port.left && x < port.right))
+      .map(([x, y]) => [within(x, innerWidth), within(y, innerHeight)] as const);
+    // What stands right beside the control shares the point its edge falls on, and hides nothing.
+    const isBeside = (element: Element): boolean => {
+      const other = element.getBoundingClientRect();
+      return (
+        other.left > box.right - 1 ||
+        other.right < box.left + 1 ||
+        other.top > box.bottom - 1 ||
+        other.bottom < box.top + 1
+      );
+    };
     const paints = (element: Element): boolean => {
       const style = getComputedStyle(element);
       return (
@@ -116,11 +138,16 @@ export async function drawnRingShows(page: Page): Promise<boolean> {
     const before = document.adoptedStyleSheets;
     document.adoptedStyleSheets = [...before, sheet];
     try {
-      return points.every(([x, y]) => {
-        const stack = document.elementsFromPoint(x, y);
-        const depth = stack.indexOf(ring);
-        return depth !== -1 && !stack.slice(0, depth).some(paints);
-      });
+      return (
+        seen.length > 0 &&
+        seen.every(([x, y]) => {
+          const stack = document.elementsFromPoint(x, y);
+          const depth = stack.indexOf(ring);
+          return (
+            depth !== -1 && !stack.slice(0, depth).some((over) => paints(over) && !isBeside(over))
+          );
+        })
+      );
     } finally {
       document.adoptedStyleSheets = before;
     }

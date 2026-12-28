@@ -1,6 +1,6 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type * as ListModule from '@/ui/components/list';
@@ -83,6 +83,9 @@ function repostBlock(control: HTMLElement): HTMLElement | null {
   return control.querySelector<HTMLElement>(`[style*="width: ${String(size.repostBlock)}px"]`);
 }
 
+beforeEach(() => {
+  setViewport(...COMPACT);
+});
 afterEach(() => {
   setViewport(...COMPACT);
 });

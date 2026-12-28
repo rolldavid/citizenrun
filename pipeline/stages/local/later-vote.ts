@@ -11,7 +11,7 @@ import type {
 } from '@citizenrun/shared';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { seatWinOf, startedVotes } from '../derive/holders.ts';
-import type { StartedVote } from '../derive/holders.ts';
+import type { MissingVote, StartedVote } from '../derive/holders.ts';
 import {
   movedSeats,
   namedAmong,
@@ -210,6 +210,29 @@ function showsTerm(
   });
 }
 
+/**
+ * Whether the listed person can have won a vote whose result is not on file: a list first gave the
+ * name on or after the day of that vote, and the person's own term has not ended.
+ */
+function mayHaveWonSince(
+  { row, name, days }: Sitting,
+  missing: readonly MissingVote[],
+  today: string,
+): boolean {
+  const ends = [row.term_end, row.term_ended_on ?? null];
+  if (ends.some((day) => day !== null && day <= today)) return false;
+  const isNamed = (list: readonly string[]): boolean =>
+    namedAmong(name, [name], list.map(listedNameParts));
+  return missing.some(
+    (vote) =>
+      (vote.among === null || isNamed(vote.among)) &&
+      days.some(
+        ({ day, kind, added }) =>
+          day >= vote.day && (kind !== 'changed' || added === undefined || isNamed(added)),
+      ),
+  );
+}
+
 export type LaterVoteInput = {
   readonly state: string;
   readonly today: string;
@@ -268,9 +291,16 @@ type Replaced = {
   /** The day of the last vote when the list lacks one of its winners. */
   readonly lacksWinner: string | null;
   /** Why nobody is held back although the vote has other names than the list. */
-  readonly doubt: 'older_list_undecided' | 'older_list_seats_wrong' | 'first_day_unknown' | null;
+  readonly doubt:
+    | 'older_list_undecided'
+    | 'older_list_seats_wrong'
+    | 'first_day_unknown'
+    | 'later_vote_missing'
+    | null;
   /** The members on a list that is later than the first day of the term. */
   readonly later: readonly Sitting[];
+  /** Who can have won a later vote of the seat with no result on file (`mayHaveWonSince`). */
+  readonly since: readonly Sitting[];
   readonly firstDay: string;
 };
 
@@ -333,15 +363,22 @@ function replacedBy(
           (!isOneOf(name, running) &&
             (isOneOf(name, over) || input.heldBefore?.(office.slug, name, firstDay) === true)))),
   };
-  const older = members.filter((member) => !showsTerm(member.days, view));
-  const later = members.filter((member) => !older.includes(member));
+  const later = members.filter((member) => showsTerm(member.days, view));
+  // A list that still names the winner shows no later vote.
+  const since = names.some((name) => namedAmong(name, names, winners) && !onlyLost(name))
+    ? []
+    : members.filter(
+        (member) => !later.includes(member) && mayHaveWonSince(member, last.missing, input.today),
+      );
+  const older = members.filter((member) => !later.includes(member) && !since.includes(member));
   const kept = {
     winners: winnerNames(lastVotes),
     later,
+    since,
     firstDay,
     gone: [],
     lacksWinner: null,
-    doubt: null,
+    doubt: since.length > 0 ? ('later_vote_missing' as const) : null,
   };
   if (older.length === 0) return kept;
   // More winners than seats: the number of seats is wrong, so nothing says who has left.
@@ -350,12 +387,14 @@ function replacedBy(
   // Where a newer list of the office was read too, it stands: it can leave a winner out.
   const present = names.filter((name) => !onlyLost(name));
   const missing =
-    later.length > 0 ? 0 : winners.filter((winner) => !namedAmong(winner, winners, present)).length;
+    later.length + since.length > 0
+      ? 0
+      : winners.filter((winner) => !namedAmong(winner, winners, present)).length;
 
   const gone: Sitting[] = [];
   const ended: Sitting[] = [];
   const open: Sitting[] = [];
-  let staying = later.length;
+  let staying = later.length + since.length;
   for (const member of older) {
     const isIn = (side: readonly NameParts[]): boolean => namedAmong(member.name, names, side);
     const hasWon = isIn(winners) && !onlyLost(member.name);
@@ -390,7 +429,7 @@ function replacedBy(
     ...kept,
     gone,
     lacksWinner: missing > 0 ? lastDay : null,
-    doubt: isFull && free > 0 && open.length > free ? 'older_list_undecided' : null,
+    doubt: isFull && free > 0 && open.length > free ? 'older_list_undecided' : kept.doubt,
   };
 }
 
@@ -413,6 +452,12 @@ export function startedVotesByOffice(input: {
   const electionsByKey = new Map<string, BElection>(
     input.elections.map((election) => [election.source_key, election]),
   );
+  const electionsByOffice = new Map<string, BElection[]>();
+  for (const election of input.elections) {
+    const list = electionsByOffice.get(election.office_key) ?? [];
+    list.push(election);
+    electionsByOffice.set(election.office_key, list);
+  }
   const votesByOffice = new Map<string, readonly StartedVote[]>();
   return (officeKey) => {
     const known = votesByOffice.get(officeKey);
@@ -427,6 +472,7 @@ export function startedVotesByOffice(input: {
             state: input.state,
             results,
             electionsByKey,
+            elections: electionsByOffice.get(officeKey) ?? [],
             rule: input.termStarts.get(officeKey) ?? null,
             today: input.today,
           });
@@ -442,7 +488,8 @@ export function startedVotesByOffice(input: {
  * replaced go: who stood and lost; when the winners need the room, whose term is over; and when no
  * seat is left beside them, everybody else. When only some of the others can have left and nothing
  * says who, all of them stay and the office is counted. Nobody goes while the first day of the term
- * is not cited, or when the vote has more winners than the office has seats.
+ * is not cited, or when the vote has more winners than the office has seats. On one seat a person
+ * stays who can have won a later vote with no result on file (`mayHaveWonSince`).
  */
 export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
   const counts: Record<string, number> = {};
@@ -499,6 +546,14 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
   const holdsOther = (member: Sitting, win: SeatWin): boolean =>
     (sittingByOffice.get(win.officeKey) ?? []).some((row) => samePersonName(row.name, member.name));
 
+  /** True when a runoff with no result on file can have given that seat to somebody else. */
+  const isUndecided = (win: SeatWin): boolean =>
+    votesOf(win.officeKey).some(
+      (vote) =>
+        vote.result.source_key === win.resultKey &&
+        vote.missing.some(({ day }) => day === vote.result.election_date),
+    );
+
   const heldKeys = new Set<string>();
   const rows: LaterVoteRow[] = [];
   const laterDays: ListDayRow[] = [];
@@ -513,7 +568,7 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
       return (
         win?.running === true &&
         win.winners.length <= (offices.get(win.officeKey)?.seats ?? 0) &&
-        (win.cited || holdsOther(member, win)) &&
+        ((win.cited && !isUndecided(win)) || holdsOther(member, win)) &&
         member.days.every(({ day }) => day < win.firstDay) &&
         !holdsBoth(member, everyone, win)
       );
@@ -527,6 +582,15 @@ export function holdListsOlderThanVote(input: LaterVoteInput): LaterVoteOutput {
       );
       if (day !== null && replaced !== null && day >= replaced.firstDay) {
         laterDays.push({ holder_key: member.row.source_key, listed_on: day });
+      }
+    }
+    // Stage 10 compares this day with the first day of the term, and leaves the list from then on.
+    if (replaced !== null) {
+      for (const { row, days } of replaced.since) {
+        laterDays.push({
+          holder_key: row.source_key,
+          listed_on: days.reduce((last, { day }) => (day > last ? day : last), replaced.firstDay),
+        });
       }
     }
     const doubt = replaced?.doubt ?? null;

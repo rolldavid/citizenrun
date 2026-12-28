@@ -176,6 +176,11 @@ describe('FilterSheet', () => {
     expect(onApply).toHaveBeenCalledTimes(1);
     const clear = screen.getByTestId('gallery.filter-sheet-open-clear');
     expect(clear.textContent).toBe('Clear');
+    // The foot has the ground of the sheet it stands in.
+    let bar = clear.parentElement;
+    while (bar !== null && bar.style.borderTopWidth === '') bar = bar.parentElement;
+    expect(bar?.style.backgroundColor).toBe(frame.style.backgroundColor);
+    expect(frame.style.backgroundColor).not.toBe('');
     // Clear stands before the apply button.
     expect(clear.compareDocumentPosition(apply) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     fireEvent.click(clear);

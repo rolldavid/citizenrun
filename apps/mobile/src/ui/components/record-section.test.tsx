@@ -1,5 +1,5 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
@@ -66,6 +66,9 @@ const OWNER_REPLY = {
   ],
 };
 
+beforeEach(() => {
+  setViewport(...COMPACT);
+});
 afterEach(() => {
   setViewport(...COMPACT);
 });

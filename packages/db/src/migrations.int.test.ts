@@ -5589,7 +5589,8 @@ describe('the office rank columns migration', () => {
       offices_state_overall: sql`o.overall_base`,
     };
     const plans = await db.transaction(async (tx) => {
-      await tx.execute(sql`set local enable_seqscan = off`);
+      // Only a scan that gives the rows in order is left, whatever the table's statistics are by then.
+      await tx.execute(sql`set local enable_sort = off`);
       const out = new Map<string, string>();
       for (const [name, key] of Object.entries(keys)) {
         const lines = await tx.execute<Record<string, string>>(

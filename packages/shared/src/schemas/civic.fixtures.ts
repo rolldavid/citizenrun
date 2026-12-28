@@ -1231,7 +1231,7 @@ function step(id: string, order: number): RunPlanStep {
   };
 }
 
-/** A plan with seven steps, an incumbent track, no election scheduled and no training links. */
+/** A plan with seven steps, an incumbent track, no next election known and no training links. */
 export const runPlanFixture: RunPlan = {
   declarationId: DECLARATION_ID,
   generatedAt: '2027-01-21T10:00:00.000Z',

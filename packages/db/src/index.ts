@@ -159,6 +159,7 @@ export {
   termLimitStandsSql,
   vacancyAwaitsChoiceSql,
 } from './sql/open-seat.ts';
+export { seatsKnownSql } from './sql/seats-known.ts';
 export { closestContestSql, shortTermSeatSql, wholeElectorateSql } from './sql/result-seat.ts';
 export { personTakenDown, standingPerson } from './sql/taken-down.ts';
 export { liveSeatFactsSql } from './sql/seat-facts.ts';

@@ -333,6 +333,8 @@ describe('feedCardCanvases', () => {
     ] as const) {
       expect(pagesOf(F[name]), name).toEqual([]);
     }
+    // A shared record is drawn by the post card, as its own card.
+    expect(pagesOf({ ...itemOf('post', 'post'), type: 'share' })).toEqual([]);
     // A story for an office type this build does not know has no page either.
     const story = itemOf('nationwide_story', 'nationwide_story');
     expect(

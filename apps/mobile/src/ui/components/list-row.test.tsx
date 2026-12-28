@@ -577,7 +577,9 @@ describe('ListRow', () => {
       expect(frame.style.flexDirection, where).toBe('row');
       expect(frame.style.alignItems, where).toBe('center');
       expect(tail.contains(button), where).toBe(true);
-      expect(tail.style.marginLeft, where).toBe(`${String(space.x3)}px`);
+      // Beside a link it stands clear of the ring the link has with the keyboard's focus.
+      const linked = frame.querySelector('[role="link"]') !== null;
+      expect(tail.style.marginLeft, where).toBe(`${String(linked ? space.x4 : space.x3)}px`);
       expect(tail.style.marginTop, where).toBe('');
     };
     try {
@@ -847,6 +849,8 @@ describe('ListRow', () => {
   });
 
   it('action is a sibling', () => {
+    const restore = viewportNow();
+    setViewport(360, 740);
     const onEdit = vi.fn();
     const onRow = vi.fn();
     const row = draw({
@@ -856,8 +860,8 @@ describe('ListRow', () => {
       trailing: edit(onEdit),
     });
     const button = screen.getByTestId(EDIT);
-    // The action can flow underneath its link when there is too little room beside it.
-    expect(row.parentElement?.parentElement?.style.flexWrap).toBe('wrap');
+    // The action keeps its place beside the link at any width.
+    expect(['', 'nowrap']).toContain(row.parentElement?.parentElement?.style.flexWrap);
     // Neither target holds the other.
     expect(row.contains(button)).toBe(false);
     expect(button.contains(row)).toBe(false);
@@ -879,6 +883,35 @@ describe('ListRow', () => {
     const beside = screen.getByTestId('gallery.list-row-href-with-action-edit');
     expect(link.contains(beside)).toBe(false);
     expect(frameOf(link).contains(beside)).toBe(true);
+    restore();
+  });
+
+  it('a button leaves the line of its link with larger text and in a window under 360', () => {
+    const restore = viewportNow();
+    const wrapOf = (textScale: number): string | undefined =>
+      draw({ href: '/dev/gallery', trailing: edit(() => undefined) }, { textScale }).parentElement
+        ?.parentElement?.style.flexWrap;
+    try {
+      for (const width of [360, 430, 1440]) {
+        setViewport(width, 900);
+        expect(['', 'nowrap'], String(width)).toContain(wrapOf(1));
+      }
+      // A page enlarged to 400% is 320 wide: beside the button its words would be cut to a few letters.
+      for (const width of [320, 359]) {
+        setViewport(width, 900);
+        expect(wrapOf(1), String(width)).toBe('wrap');
+        const frame = frameOf(draw({ href: '/dev/gallery', trailing: edit(() => undefined) }));
+        // Under the link too the button stands clear of its ring.
+        expect(frame.style.rowGap, String(width)).toBe(`${String(space.x2)}px`);
+      }
+      // The narrow phone has the button under the words by then; a wider row wraps where it must.
+      for (const width of [430, 1440]) {
+        setViewport(width, 900);
+        expect(wrapOf(1.3), String(width)).toBe('wrap');
+      }
+    } finally {
+      restore();
+    }
   });
 
   it('the link beside an action reaches a full target, above and below its line', () => {

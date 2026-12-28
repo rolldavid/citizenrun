@@ -22,7 +22,13 @@ import { readSessionCookie } from '../middleware/session-cookie.ts';
 import type { ApiEnv as RouterEnv } from '../router.ts';
 import { webAssetsFor } from './assets.ts';
 import type { WebAssets } from './assets.ts';
-import { buildPublicPageData, renderDataBlock, renderHeadTags, withAppBarPlace } from './inject.ts';
+import {
+  buildPublicPageData,
+  renderDataBlock,
+  renderHeadTags,
+  withAppBarPlace,
+  withViewer,
+} from './inject.ts';
 import type { PublicPageResult } from './inject.ts';
 import { classifyUserAgent } from './go-host.ts';
 import { pageContextOf, pageTranslator } from './public-pages/context.ts';
@@ -81,6 +87,11 @@ function shellResponse(
   });
 }
 
+/** The shell for whoever asked for it: it says whether that is a person with a session. */
+function shellFor(viewer: Viewer | null, html: string): string {
+  return withViewer(html, viewer === null ? 'visitor' : 'account');
+}
+
 /** A public page's body for this visitor: with the announcement bar's height where the app is offered. */
 function bodyFor(c: Context<RouterEnv>, env: Deps['env'], body: string): string {
   const offered = appOfferedTo(classifyUserAgent(c.req.header('user-agent')), {
@@ -110,6 +121,7 @@ async function recordPageShell(
   deps: Deps,
   assets: WebAssets,
   appName: string,
+  viewer: Viewer | null,
 ): Promise<Response> {
   const origin = new URL(deps.env.PUBLIC_URL).origin;
   const result = await resolveRecordPage(
@@ -136,7 +148,7 @@ async function recordPageShell(
     renderPageHead(result.meta, appName, origin),
     pageDataBlock(result.data),
   );
-  return shellResponse(c, assets, html, 200);
+  return shellResponse(c, assets, shellFor(viewer, html), 200);
 }
 
 /**
@@ -207,7 +219,8 @@ async function dailyLimitShell(
     return null;
   }
   c.set('errorCode', 'daily_limit_reached');
-  return shellResponse(c, assets, fillShell(assets.shell, { title: appName }), 429, {
+  const html = shellFor(viewer, fillShell(assets.shell, { title: appName }));
+  return shellResponse(c, assets, html, 429, {
     'Cache-Control': 'no-store',
     'Retry-After': String(result.retryAfterSeconds),
   });
@@ -223,6 +236,7 @@ function publicPageResponse(
   deps: Deps,
   assets: WebAssets,
   appName: string,
+  viewer: Viewer | null,
   result: PublicPageResult,
 ): Response {
   switch (result.kind) {
@@ -238,11 +252,14 @@ function publicPageResponse(
       return shellResponse(
         c,
         assets,
-        fillShellParts(
-          assets.shell,
-          result.head,
-          bodyFor(c, deps.env, result.body),
-          result.heroImage,
+        shellFor(
+          viewer,
+          fillShellParts(
+            assets.shell,
+            result.head,
+            bodyFor(c, deps.env, result.body),
+            result.heroImage,
+          ),
         ),
         200,
         result.noindexHeader ? { 'X-Robots-Tag': 'noindex' } : {},
@@ -280,7 +297,7 @@ async function landingShell(
   return shellResponse(
     c,
     assets,
-    fillShellParts(assets.shell, head, bodyFor(c, deps.env, body)),
+    shellFor(null, fillShellParts(assets.shell, head, bodyFor(c, deps.env, body))),
     200,
   );
 }
@@ -296,7 +313,8 @@ async function landingShell(
  * name as its title. `/explore` gets that shell with `noindex`, with or without a session.
  * A `record_page` path gets its page. The four public pages (E-WEB-15 to
  * E-WEB-18) are filled for the cookie's viewer, and `/` without a viewer is the landing page. The
- * query string never reaches `next`, and the shell sets no cookie. An office, candidate or record
+ * query string never reaches `next`, and the shell sets no cookie. Where the cookie was read, the
+ * shell says whether there is a viewer (`withViewer`). An office, candidate or record
  * page counts in the day's reading and answers 429 once that is used up.
  */
 export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
@@ -323,13 +341,13 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       }
       const page = publicPageOf(deps, path, viewer);
       if (page !== null) {
-        return publicPageResponse(c, deps, assets, appName, await page);
+        return publicPageResponse(c, deps, assets, appName, viewer, await page);
       }
-      // `/explore` (D-1088): the same bytes for everyone, with no page data and never indexed.
+      // `/explore` (D-1088): the same page for everyone, with no page data and never indexed.
       return shellResponse(
         c,
         assets,
-        fillShell(assets.shell, { title: appName, noindex: true }),
+        shellFor(viewer, fillShell(assets.shell, { title: appName, noindex: true })),
         200,
         { 'X-Robots-Tag': 'noindex' },
       );
@@ -351,12 +369,14 @@ export function shellHandler(deps: Deps): MiddlewareHandler<RouterEnv> {
       const reader = await viewerOf(c, deps);
       return (
         (await dailyLimitShell(c, deps, assets, appName, reader)) ??
-        recordPageShell(c, deps, assets, appName)
+        recordPageShell(c, deps, assets, appName, reader)
       );
     }
     if (routeClass === 'unknown' || (routeClass === 'dev' && !deps.env.devRoutes)) {
       return notFoundShell(c, assets, appName);
     }
-    return shellResponse(c, assets, fillShell(assets.shell, { title: appName }), 200);
+    const plain = fillShell(assets.shell, { title: appName });
+    // A page that needs a session, or `/` with one: the viewer was read above.
+    return shellResponse(c, assets, needsViewer ? shellFor(viewer, plain) : plain, 200);
   };
 }

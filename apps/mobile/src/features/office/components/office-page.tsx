@@ -1,4 +1,4 @@
-import { saysWhyUnnamed, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
+import { saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
@@ -34,10 +34,18 @@ import { OfficeSources } from '@/features/office/components/office-sources';
 import { OfficeWin } from '@/features/office/components/office-win';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
-import { presentActions, presentPageSources } from '@/features/office/components/present-office';
+import {
+  presentActions,
+  presentOfficialLinks,
+  presentPageSources,
+} from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
 import { presentContact } from '@/features/office/components/present-office-contact';
-import { hasDeal, presentLean } from '@/features/office/components/present-office-scores';
+import {
+  hasDeal,
+  presentLean,
+  saysSeatsNotKnown,
+} from '@/features/office/components/present-office-scores';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
@@ -427,7 +435,7 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
             !saysWhyUnnamed(office) &&
             (ended ||
               ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
-                !seatsNotKnown(office))) ? null : (
+                !saysSeatsNotKnown(office))) ? null : (
               <Block id="holders" enter={3} style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
               </Block>
@@ -529,8 +537,7 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
                 <OfficeContactPoints {...block} contact={data.contact} />
               </Block>
             )}
-            {sentOrNull(office.bodyPageUrl) === null &&
-            (data.contact !== null || sentOrNull(office.contactUrl) === null) ? null : (
+            {presentOfficialLinks(office, t, ctx, data.contact !== null).length === 0 ? null : (
               <Block id="links" style={SECTION} onPlace={place}>
                 <OfficeLinks {...block} />
               </Block>
