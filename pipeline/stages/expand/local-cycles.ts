@@ -8,6 +8,8 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import {
+  BOfficeSchema,
+  FieldMetaRowSchema,
   Hex64Schema,
   IsoDateSchema,
   IsoInstantSchema,
@@ -17,6 +19,7 @@ import {
   StateCodeSchema,
   kebab,
 } from '@citizenrun/shared';
+import type { BOffice, FieldMetaRow } from '@citizenrun/shared';
 import { z } from 'zod';
 import { BucketKeyError } from '../../lib/bucket.ts';
 import type { ConflictRow } from '../../lib/conflicts.ts';
@@ -26,29 +29,55 @@ import { DataFileError, parseYamlWith } from '../../lib/yaml.ts';
 import { quoteSha256 } from '../../templates/checked.ts';
 import { QUOTE_REASONS, groundCited } from '../../templates/ground.ts';
 import type { GroundedMark, PreviousMarks } from '../../templates/ground.ts';
+import { OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { DerivedCycleRow, OfficeRefRow } from '../shared/office-ref.ts';
 import type { HeldCycle } from './derived-cycle.ts';
 
 const STATE = /^[A-Z]{2}$/;
 
+export const LocalCycleSecondKindSchema = z.enum([
+  'general',
+  'general_runoff',
+  'primary_runoff',
+  'primary',
+]);
+export type LocalCycleSecondKind = z.infer<typeof LocalCycleSecondKindSchema>;
+
 /** One cited cycle: the seat, the years `first + k × every` it is elected in, and the page. */
-export const LocalCycleRowSchema = z.strictObject({
-  state: StateCodeSchema,
-  unit_key: SourceKeySchema, // the jurisdiction's source key, `census:<PID6>`
-  office_type_id: RefIdSchema,
-  seat_label: z.string().min(1).max(120).nullable(), // the template's district label; null: the at-large office
-  first: z.int().min(1789).max(2200),
-  every: z.int().min(1).max(15),
-  source_url: SafeUrlSchema,
-  quote: z.string().min(1).max(2000),
-  read_on: IsoDateSchema,
-  /** Optional exact published vote day for charter municipalities whose dates come from an official calendar. */
-  election_date: IsoDateSchema.optional(),
-  /** Optional election status (`cancelled` rows record a published cancellation without emitting an active vote). */
-  status: z.enum(['held', 'cancelled']).optional(),
-  /** Optional statutory or charter citation backing the published schedule. */
-  citation: z.string().min(1).max(300).optional(),
-});
+export const LocalCycleRowSchema = z
+  .strictObject({
+    state: StateCodeSchema,
+    unit_key: SourceKeySchema, // the jurisdiction's source key, `census:<PID6>`
+    office_type_id: RefIdSchema,
+    seat_label: z.string().min(1).max(120).nullable(), // the template's district label; null: the at-large office
+    first: z.int().min(1789).max(2200),
+    every: z.int().min(1).max(15),
+    source_url: SafeUrlSchema,
+    quote: z.string().min(1).max(2000),
+    read_on: IsoDateSchema,
+    /** Optional exact published vote day for charter municipalities whose dates come from an official calendar. */
+    election_date: IsoDateSchema.optional(),
+    /** Optional election status (`cancelled` rows record a published cancellation without emitting an active vote). */
+    status: z.enum(['held', 'cancelled']).optional(),
+    /** Optional statutory or charter citation backing the published schedule. */
+    citation: z.string().min(1).max(300).optional(),
+    /** Optional number of seats up in the next vote for a multi-seat board that votes in parts. */
+    seats_up: z.int().min(1).max(1000).optional(),
+    /** Optional second-round / runoff date paired with `election_date`. */
+    second_date: IsoDateSchema.optional(),
+    /** Optional election kind of `second_date` (e.g. `general_runoff`). */
+    second_kind: LocalCycleSecondKindSchema.optional(),
+  })
+  .refine(
+    (row) => (row.second_date === undefined) === (row.second_kind === undefined),
+    'second_date and second_kind must either both be set or both be omitted',
+  )
+  .refine(
+    (row) =>
+      row.second_date === undefined ||
+      (row.election_date !== undefined && row.second_date > row.election_date),
+    'second_date requires an earlier election_date',
+  );
 export type LocalCycleRow = z.infer<typeof LocalCycleRowSchema>;
 
 export const LocalCyclesFileSchema = z.array(LocalCycleRowSchema).max(20000);
@@ -295,6 +324,10 @@ function pageCycleRow(row: LocalCycleRow, checkedAt: string | null): DerivedCycl
     checked_at: checkedAt,
     basis: 'page',
     ...(row.election_date !== undefined ? { election_date: row.election_date } : {}),
+    ...(row.status !== undefined ? { status: row.status } : {}),
+    ...(row.seats_up !== undefined ? { seats_up: row.seats_up } : {}),
+    ...(row.second_date !== undefined ? { second_date: row.second_date } : {}),
+    ...(row.second_kind !== undefined ? { second_kind: row.second_kind } : {}),
   };
 }
 
@@ -440,7 +473,28 @@ export function mergeCycles(input: {
           deciding);
     if (result !== undefined && page !== undefined) {
       if (cyclesAgree(result, page)) {
-        cycles.set(ref.slug, result);
+        const hasPageDetails =
+          page.election_date !== undefined ||
+          page.status !== undefined ||
+          page.seats_up !== undefined ||
+          page.second_date !== undefined;
+        const mergedRow: DerivedCycleRow = hasPageDetails
+          ? {
+              ...result,
+              ...(page.election_date !== undefined
+                ? {
+                    election_date: page.election_date,
+                    citation: page.citation,
+                    checked_at: page.checked_at ?? result.checked_at,
+                  }
+                : {}),
+              ...(page.status !== undefined ? { status: page.status } : {}),
+              ...(page.seats_up !== undefined ? { seats_up: page.seats_up } : {}),
+              ...(page.second_date !== undefined ? { second_date: page.second_date } : {}),
+              ...(page.second_kind !== undefined ? { second_kind: page.second_kind } : {}),
+            }
+          : result;
+        cycles.set(ref.slug, mergedRow);
         counts.result_cycle_offices += 1;
         counts.page_cycle_agreed += 1;
       } else {
@@ -456,4 +510,66 @@ export function mergeCycles(input: {
     }
   }
   return { cycles, conflicts, counts };
+}
+
+/**
+ * Overrides template default `term_years` on single-seat offices (such as municipal mayors whose
+ * charter sets a 3- or 4-year term while the state statutory default is 2 years) when a grounded
+ * `data/local-cycles/<st>.yaml` page row survives `mergeCycles` without conflict and specifies a
+ * different `every` interval. Updates both `BOffice` and `OfficeRefRow` before election expansion
+ * so rules schedules filter by the city's actual term length.
+ */
+export function applyPageCycleTermLengths(input: {
+  readonly offices: readonly BOffice[];
+  readonly officeRefs: readonly OfficeRefRow[];
+  readonly pages: ReadonlyMap<string, DerivedCycleRow>;
+  readonly merged: ReadonlyMap<string, DerivedCycleRow>;
+  readonly checkedAt: string;
+}): {
+  readonly offices: readonly BOffice[];
+  readonly officeRefs: readonly OfficeRefRow[];
+  readonly overridden: number;
+} {
+  if (input.pages.size === 0 || input.merged.size === 0) {
+    return { offices: input.offices, officeRefs: input.officeRefs, overridden: 0 };
+  }
+  const overrides = new Map<string, DerivedCycleRow>();
+  for (const ref of input.officeRefs) {
+    if (ref.seats !== 1) continue;
+    const page = input.pages.get(ref.slug);
+    if (page === undefined || !input.merged.has(ref.slug)) continue;
+    if (ref.term_years === page.every) continue;
+    overrides.set(ref.slug, page);
+  }
+  if (overrides.size === 0) {
+    return { offices: input.offices, officeRefs: input.officeRefs, overridden: 0 };
+  }
+  const nextOffices = input.offices.map((office) => {
+    const page = overrides.get(office.slug);
+    if (page === undefined) return office;
+    const meta: FieldMetaRow = FieldMetaRowSchema.parse({
+      source_url: page.citation.sourceUrl,
+      quote: page.citation.quote,
+      confidence: 'medium',
+      checked_at: page.checked_at ?? input.checkedAt,
+      rule_citation: page.citation.citation,
+    });
+    return BOfficeSchema.parse({
+      ...office,
+      term_years: page.every,
+      field_meta: {
+        ...office.field_meta,
+        term_years: meta,
+      },
+    });
+  });
+  const nextRefs = input.officeRefs.map((ref) => {
+    const page = overrides.get(ref.slug);
+    if (page === undefined) return ref;
+    return OfficeRefRowSchema.parse({
+      ...ref,
+      term_years: page.every,
+    });
+  });
+  return { offices: nextOffices, officeRefs: nextRefs, overridden: overrides.size };
 }

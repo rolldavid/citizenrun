@@ -1,0 +1,222 @@
+# Verified municipal and local election cycles for VA.
+- state: VA
+  unit_key: census:209712
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 3
+  source_url: https://www.alexandriava.gov/Elections
+  quote: The next election for Mayor, City Council and School Board will be on November 2, 2027
+  read_on: 2026-12-27
+- state: VA
+  unit_key: census:136055
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 2
+  citation: Virginia Department of Elections, City Council Elections, November General, 2026 to 2031
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Fairfax 2 6 2 2 6 2 2 6 2
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176786
+  office_type_id: city-council
+  seat_label: "001"
+  first: 2030
+  every: 4
+  citation: Virginia Department of Elections, City Council Elections, November General, 2026 to 2031
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: First Ward 1 4 1 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176786
+  office_type_id: city-council
+  seat_label: Ward 2
+  first: 2028
+  every: 4
+  citation: Virginia Department of Elections, City Council Elections, November General, 2026 to 2031
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Second Ward 1 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176786
+  office_type_id: city-council
+  seat_label: "003"
+  first: 2030
+  every: 4
+  citation: Virginia Department of Elections, City Council Elections, November General, 2026 to 2031
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Third Ward 1 4 1 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176786
+  office_type_id: city-council
+  seat_label: Ward 4
+  first: 2028
+  every: 4
+  citation: Virginia Department of Elections, City Council Elections, November General, 2026 to 2031
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Fourth Ward 1 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176786
+  office_type_id: city-council
+  seat_label: "005"
+  first: 2030
+  every: 4
+  citation: Virginia Department of Elections, City Council Elections, November General, 2026 to 2031
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Fifth Ward 1 4 1 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176786
+  office_type_id: city-council
+  seat_label: Ward 6
+  first: 2028
+  every: 4
+  citation: Virginia Department of Elections, City Council Elections, November General, 2026 to 2031
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Sixth Ward 1 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176786
+  office_type_id: city-council
+  seat_label: "007"
+  first: 2030
+  every: 4
+  citation: Virginia Department of Elections, City Council Elections, November General, 2026 to 2031
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Seventh Ward 1 4 1 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176784
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 3
+  source_url: https://nngov.civicweb.net/portal/members.aspx?id=10
+  quote: City Council Regular Meeting
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:136056
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 3
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Hampton 3 4 4 3 4 3 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176787
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 3
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Roanoke 3 4 4 3 4 3 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:194641
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 3
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Portsmouth 3 4 4 3 4 3 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:209713
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 3
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Manassas 3 4 4 3 4 3 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:194637
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 3
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Harrisonburg 2 4 3 4 2 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:202748
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 5
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Danville 4 4 5 4 4 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:191755
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Staunton 3 4 4 4 3 4 2026 2028 2030
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:205577
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 4
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: CITY COUNCIL ELECTIONS
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176788
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 3
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Suffolk Borough 1 4 1 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:194177
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  seats_up: 3
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Charlottesville 3 4 2 4 3 4
+  read_on: 2026-12-28
+- state: VA
+  unit_key: census:176782
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  seats_up: 2
+  source_url: https://www.elections.virginia.gov/media/boardpapers/calendar/CityCncl26-31-November.pdf
+  quote: Fredericksburg
+  read_on: 2026-12-28

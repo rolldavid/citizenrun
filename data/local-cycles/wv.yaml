@@ -1,0 +1,12 @@
+# Verified municipal and local election cycles for WV.
+- state: WV
+  unit_key: census:225856
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-04-27
+  seats_up: 4
+  source_url: https://www.morgantownwv.gov/157/Election-Information
+  quote: The next Morgantown City Council Election takes place on April 27, 2027.
+  read_on: 2026-12-28

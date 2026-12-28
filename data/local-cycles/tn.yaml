@@ -1,0 +1,83 @@
+# Verified municipal and local election cycles for TN.
+- state: TN
+  unit_key: census:175826
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-10-07
+  source_url: https://www.electionsshelbytn.gov/upcoming-elections/
+  quote: "CITY OF MEMPHIS MUNICIPAL ELECTION ELECTION DATE: OCTOBER 7, 2027"
+  read_on: 2026-12-27
+- state: TN
+  unit_key: census:175826
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-10-07
+  source_url: https://www.electionsshelbytn.gov/upcoming-elections/
+  quote: "CITY OF MEMPHIS MUNICIPAL ELECTION ELECTION DATE: OCTOBER 7, 2027"
+  read_on: 2026-12-27
+- state: TN
+  unit_key: census:175728
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-08-05
+  source_url: https://sos.tn.gov/elections/calendar
+  quote: Metro Nashville 08/05/2027
+  read_on: 2026-12-27
+- state: TN
+  unit_key: census:209519
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  election_date: 2030-08-01
+  source_url: https://secured.rutherfordcountytn.gov/election/080626-html/Rutherford_ElecSumm_all.htm
+  quote: Mayor City of Murfreesboro
+  read_on: 2026-12-27
+- state: TN
+  unit_key: census:175828
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-08-03
+  source_url: https://www.kingsporttn.gov/government/bma/
+  quote: The exception to this rule is that the Mayor is elected at-large for a two year term. Elections are held in August during even numbered years.
+  read_on: 2026-12-27
+- state: TN
+  unit_key: census:175759
+  office_type_id: mayor
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://mymorristown.com/government/council/
+  quote: Currently serving term from May 2023 to November 2028.
+  read_on: 2026-12-27
+- state: TN
+  unit_key: census:184266
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  seats_up: 6
+  source_url: https://www.clarksvilletn.gov/m/newsflash/home/detail/4332
+  quote: Statement from Mayor Pitts on Tuesday's City of Clarksville Elections
+  read_on: 2026-12-28
+- state: TN
+  unit_key: census:209519
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-08-03
+  seats_up: 3
+  source_url: https://secured.rutherfordcountytn.gov/election/080124-html/Rutherford_ElecSumm_all.htm
+  quote: VOTE FOR 3 VOTES= 23,140 City of Murfreesboro Councilman
+  read_on: 2026-12-28

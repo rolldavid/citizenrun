@@ -1,0 +1,10 @@
+# Verified municipal and local election cycles for WY.
+- state: WY
+  unit_key: census:209932
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  source_url: https://www.campbellcountywy.gov/DocumentCenter/View/28245/2026-General---Official-Election-Summary-Results
+  quote: GILLETTE MAYOR
+  read_on: 2026-12-27

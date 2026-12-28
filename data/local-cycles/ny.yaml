@@ -1,0 +1,269 @@
+# Verified municipal and local election cycles for NY.
+- state: NY
+  unit_key: census:131239
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 4
+  election_date: 2029-11-06
+  source_url: https://www.cityofrochester.gov/departments/city-council
+  quote: The At-Large Councilmembers are elected in the same year as the Mayor, and all District Councilmembers are elected two years later
+  read_on: 2026-12-27
+- state: NY
+  unit_key: census:131239
+  office_type_id: city-council
+  seat_label: East District
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.cityofrochester.gov/departments/city-council
+  quote: The At-Large Councilmembers are elected in the same year as the Mayor, and all District Councilmembers are elected two years later
+  read_on: 2026-12-27
+- state: NY
+  unit_key: census:131239
+  office_type_id: city-council
+  seat_label: Northeast District
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.cityofrochester.gov/departments/city-council
+  quote: The At-Large Councilmembers are elected in the same year as the Mayor, and all District Councilmembers are elected two years later
+  read_on: 2026-12-27
+- state: NY
+  unit_key: census:131239
+  office_type_id: city-council
+  seat_label: Northwest District
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.cityofrochester.gov/departments/city-council
+  quote: The At-Large Councilmembers are elected in the same year as the Mayor, and all District Councilmembers are elected two years later
+  read_on: 2026-12-27
+- state: NY
+  unit_key: census:131239
+  office_type_id: city-council
+  seat_label: South District
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.cityofrochester.gov/departments/city-council
+  quote: The At-Large Councilmembers are elected in the same year as the Mayor, and all District Councilmembers are elected two years later
+  read_on: 2026-12-27
+- state: NY
+  unit_key: census:170571
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: Oneida County office holder report, 28 September 2026
+  source_url: https://oneidacountynyvotes.gov/wp-content/uploads/2026/09/09.28.2026-OfficeHolderReport.pdf
+  quote: ROME CITY MAYOR 1/1/2024 12/31/2027 4 GE23
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:170571
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: Oneida County office holder report, 28 September 2026
+  source_url: https://oneidacountynyvotes.gov/wp-content/uploads/2026/09/09.28.2026-OfficeHolderReport.pdf
+  quote: ROME COUNCILOR, WARD 1 1/1/2026 12/31/2027 2 GE25
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:194800
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: Oneida County office holder report, 28 September 2026
+  source_url: https://oneidacountynyvotes.gov/wp-content/uploads/2026/09/09.28.2026-OfficeHolderReport.pdf
+  quote: UTICA CITY MAYOR 1/1/2024 12/31/2027 4 GE23
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:194800
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: Oneida County office holder report, 28 September 2026
+  source_url: https://oneidacountynyvotes.gov/wp-content/uploads/2026/09/09.28.2026-OfficeHolderReport.pdf
+  quote: UTICA CITY COUNCILPERSON, WARD 1 1/1/2026 12/31/2027 2 GE25
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:170680
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: Westchester County canvass book of 7 November 2023; no contest in the book of 2025
+  source_url: https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/gencanvasbook2023.pdf
+  quote: NEW ROCHELLE - MAYOR
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:170680
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: Westchester County canvass book of 7 November 2023, districts 1 to 6; no contest in the book of 2025
+  source_url: https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/gencanvasbook2023.pdf
+  quote: "NEW ROCHELLE - COUNCIL DISTRICT #1"
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:131303
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: Westchester County canvass book of 4 November 2025; no contest for mayor in the book of 2023
+  source_url: https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/2025/2025-general-election-canvass.pdf
+  quote: WHITE PLAINS - MAYOR
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:170682
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: Westchester County canvass books of 2023 and 2025
+  source_url: https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/2025/2025-general-election-canvass.pdf
+  quote: PEEKSKILL - MAYOR
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:186665
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: Westchester County canvass book of 7 November 2023; no contest for mayor in the book of 2025
+  source_url: https://citizenparticipation.westchestercountyny.gov/images/stories/pdfs/gencanvasbook2023.pdf
+  quote: MT. VERNON - MAYOR
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:170440
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: Albany County results of 4 November 2025; also 2021, none in 2023
+  source_url: https://content.civicplus.com/api/assets/be72daa0-69e3-4e08-8eb4-8c5ea081ad8d?scope=all
+  quote: Mayor ALBANY
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:170440
+  office_type_id: city-council
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: Albany County results of 4 November 2025, wards 1 to 15; also 2021, none in 2023
+  source_url: https://content.civicplus.com/api/assets/be72daa0-69e3-4e08-8eb4-8c5ea081ad8d?scope=all
+  quote: Common Council Member Ward 1
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:131273
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: City of Troy, City Council; the table on the page ends all seven terms on 31 December 2027
+  source_url: https://www.troyny.gov/315/City-Council
+  quote: is composed of 7 elected members serving two-year terms
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:131211
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: Chemung County results of 7 November 2023; none in 2021
+  source_url: https://chemungcountyny.gov/Archive.aspx?ADID=497
+  quote: City of Elmira - Mayor (Vote for one)
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:131211
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: Chemung County results of 7 November 2023, districts 1 to 6; none in 2021
+  source_url: https://chemungcountyny.gov/Archive.aspx?ADID=497
+  quote: City of Elmira - Member of Council, 1st District (Vote for one)
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:212227
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: Saratoga County certification of 4 November 2025; also 2023 and 2021
+  source_url: https://www.saratogacountyny.gov/wp/wp-content/uploads/2026/06/BoE-GeneralElection-Certification-2025.pdf
+  quote: the whole number of votes given for candidates for Saratoga Springs Mayor
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:212227
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: Saratoga County certification of 4 November 2025, four commissioners; also 2023 and 2021
+  source_url: https://www.saratogacountyny.gov/wp/wp-content/uploads/2026/06/BoE-GeneralElection-Certification-2025.pdf
+  quote: the whole number of votes given for candidates for Saratoga Springs Commissioner of
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:170449
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: Broome County results of 4 November 2025
+  source_url: https://www.broomevotes.com/_files/ugd/be9a23_831acbe31cdc4d5280c1aee4ac746a5f.pdf
+  quote: CITY OF BINGHAMTON MAYOR - Vote for 1
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:194798
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: Niagara County results of 7 November 2023; none in 2021
+  source_url: https://bunny-wp-pullzone-5gvysryqkd.b-cdn.net/wp-content/uploads/2025/10/GE23-2023-11-07-01-Candidate-Summary-Results.pdf
+  quote: City of Niagara Falls Mayor
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:170648
+  office_type_id: mayor
+  seat_label: null
+  first: 2028
+  every: 4
+  source_url: https://villageoflindenhurstny.gov/government/elected-officials/
+  quote: Mayor Lavorata was re-elected in 2020 to a four year term as Mayor.
+  read_on: 2026-12-28
+- state: NY
+  unit_key: census:190967
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  seats_up: 4
+  source_url: https://bunny-wp-pullzone-5gvysryqkd.b-cdn.net/wp-content/uploads/2025/10/GE23-2023-11-07-01-Candidate-Summary-Results.pdf
+  quote: City of North Tonawanda Alderman At Large Irena M. Woszczak DEM; WOR 2763 42.34
+  read_on: 2026-12-28

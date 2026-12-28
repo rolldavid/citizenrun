@@ -2003,3 +2003,43 @@
   source_url: 'https://multco.us/file/special_district_candidate_guide_-_may_2027/download'
   quote: 'Urban Flood Safety & Water Quality District Director, Positions 2 & 3 (4-year terms)'
   read_on: '2026-12-27'
+
+# Municipal election cycles added for OR cities.
+- state: OR
+  unit_key: census:211254
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: https://www.portland.gov/auditor/elections/elected-city-officials
+  quote: "Term of Office: 01/01/2025 - 12/31/2028"
+  citation: Current elected officials, City Councilors, District No. 1
+  read_on: 2026-12-27
+- state: OR
+  unit_key: census:211254
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2024
+  every: 4
+  source_url: https://www.portland.gov/auditor/elections/elected-city-officials
+  quote: "Term of Office: 01/01/2025 - 12/31/2028"
+  citation: Current elected officials, City Councilors, District No. 2
+  read_on: 2026-12-27
+- state: OR
+  unit_key: census:211254
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2026
+  every: 4
+  source_url: https://www.portland.gov/auditor/elections/2026-november-ballot
+  quote: Three City Councilors for District 3 (four-year terms)
+  read_on: 2026-12-27
+- state: OR
+  unit_key: census:211254
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: https://www.portland.gov/auditor/elections/2026-november-ballot
+  quote: Three City Councilors for District 4 (four-year terms)
+  read_on: 2026-12-27

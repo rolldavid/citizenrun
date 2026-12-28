@@ -39,6 +39,10 @@ export const DerivedCycleRowSchema = z
     checked_at: IsoInstantSchema.nullable(),
     basis: z.enum(['result', 'page']).optional(),
     election_date: IsoDateSchema.optional(),
+    status: z.enum(['held', 'cancelled']).optional(),
+    seats_up: z.int().min(1).max(1000).optional(),
+    second_date: IsoDateSchema.optional(),
+    second_kind: z.enum(['general', 'general_runoff', 'primary_runoff', 'primary']).optional(),
     date_schedule: z
       .string()
       .regex(/^[a-z0-9_]+$/)
@@ -48,6 +52,16 @@ export const DerivedCycleRowSchema = z
   .refine(
     (row) => (row.basis === 'page') === (row.result_key === null),
     'a result cycle names its result and a page cycle none',
+  )
+  .refine(
+    (row) => (row.second_date === undefined) === (row.second_kind === undefined),
+    'second_date and second_kind must either both be set or both be omitted',
+  )
+  .refine(
+    (row) =>
+      row.second_date === undefined ||
+      (row.election_date !== undefined && row.second_date > row.election_date),
+    'second_date requires an earlier election_date',
   );
 export type DerivedCycleRow = z.infer<typeof DerivedCycleRowSchema>;
 

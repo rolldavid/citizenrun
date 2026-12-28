@@ -56,7 +56,11 @@ function withNextScheduled(
 }
 
 /** The cycle a contest was produced through, and the date's rule citation (none for step 8b). */
-type DerivedVia = { readonly cycle: DerivedCycleRow; readonly ruleCitation: string | null };
+type DerivedVia = {
+  readonly cycle: DerivedCycleRow;
+  readonly ruleCitation: string | null;
+  readonly fromPageDate?: boolean;
+};
 
 /**
  * The office's contests with its derived cycle, and which of them only that cycle produced: the
@@ -210,12 +214,13 @@ function ruleDateContests(
 /**
  * The proof of a cycle election's date. From a result (D-942 O-A): low, no quote, the result as
  * its source and the derived mark. From a cited election page whose quote was grounded (D-1016
- * A2): the page and its quote at medium, one grounded source.
+ * A2), including a dated page row confirmed by an agreeing certified result: the page and its
+ * quote at medium, one grounded source.
  */
 function cycleMeta(via: DerivedVia, fallbackCheckedAt: string): FieldMetaRow {
   const ruleCitation = via.ruleCitation === null ? {} : { rule_citation: via.ruleCitation };
   const resultKey = via.cycle.result_key;
-  if (via.cycle.basis === 'page' || resultKey === null) {
+  if (via.fromPageDate === true || via.cycle.basis === 'page' || resultKey === null) {
     return {
       source_url: via.cycle.citation.sourceUrl,
       quote: via.cycle.citation.quote,
@@ -232,6 +237,48 @@ function cycleMeta(via: DerivedVia, fallbackCheckedAt: string): FieldMetaRow {
     ...ruleCitation,
     derived: { rule: 'result_cycle', inputs: [resultKey] },
   };
+}
+
+/**
+ * Contests dated directly by a grounded `local-cycles` page row (`election_date`, optional
+ * `second_date` / `second_kind`, and optional `seats_up`), skipping dates already produced by
+ * state rules and emitting nothing for `cancelled` rows.
+ */
+function datedCycleContests(
+  ref: OfficeRefRow,
+  cycle: DerivedCycleRow,
+  existingDates: ReadonlySet<string>,
+): WindowContest[] {
+  if (cycle.election_date === undefined || cycle.status === 'cancelled') {
+    return [];
+  }
+  const seatsUp = cycle.seats_up ?? ref.seats;
+  const out: WindowContest[] = [];
+  if (!existingDates.has(cycle.election_date)) {
+    out.push({
+      date: cycle.election_date,
+      kind: 'general',
+      party: null,
+      dateCitation: cycle.citation,
+      electsOutright: true,
+      seatsUp,
+    });
+  }
+  if (
+    cycle.second_date !== undefined &&
+    cycle.second_kind !== undefined &&
+    !existingDates.has(cycle.second_date)
+  ) {
+    out.push({
+      date: cycle.second_date,
+      kind: cycle.second_kind,
+      party: null,
+      dateCitation: cycle.citation,
+      electsOutright: cycle.second_kind === 'general' || cycle.second_kind === 'general_runoff',
+      seatsUp,
+    });
+  }
+  return out;
 }
 
 /**
@@ -279,23 +326,12 @@ export function buildElections(input: {
     let viaOf: (contest: WindowContest) => DerivedVia | null = () => null;
     if (ref.schedule === null && cycle !== null) {
       const dateSchedule = cycle.date_schedule ?? null;
-      if (cycle.basis === 'page') {
-        if (cycle.election_date !== undefined) {
-          contests = [
-            {
-              date: cycle.election_date,
-              kind: 'general',
-              party: null,
-              dateCitation: cycle.citation,
-              electsOutright: true,
-              seatsUp: ref.seats,
-            },
-          ];
-          viaOf = () => ({ cycle, ruleCitation: cycle.citation.citation });
-        } else {
-          // A page gives years, never the date of an office no schedule dates.
-          contests = [];
-        }
+      if (cycle.election_date !== undefined) {
+        contests = datedCycleContests(ref, cycle, new Set());
+        viaOf = () => ({ cycle, ruleCitation: cycle.citation.citation, fromPageDate: true });
+      } else if (cycle.basis === 'page') {
+        // A page gives years, never the date of an office no schedule dates.
+        contests = [];
       } else if (dateSchedule === null) {
         contests = novemberContests(ref, cycle, input.today);
         viaOf = () => ({ cycle, ruleCitation: null });
@@ -308,7 +344,17 @@ export function buildElections(input: {
       }
     } else {
       const scheduled = scheduledContests(ref, input.state, rules, input.today);
-      if (scheduled.yearsUnknown) {
+      const scheduledWithSeats =
+        cycle?.seats_up !== undefined
+          ? scheduled.contests.map((contest) => ({ ...contest, seatsUp: cycle.seats_up ?? null }))
+          : scheduled.contests;
+      const derivedContestKeys = new Set([...scheduled.derived].map((c) => turnoutKey(c)));
+      const datedPageContests =
+        cycle !== null && cycle.election_date !== undefined
+          ? datedCycleContests(ref, cycle, new Set(scheduledWithSeats.map((c) => c.date)))
+          : [];
+      const datedPageSet = new Set(datedPageContests);
+      if (scheduled.yearsUnknown && datedPageContests.length === 0) {
         yearsUnknown += 1;
         if (cycle !== null) {
           derivedCycleDateUnknown += 1;
@@ -317,33 +363,16 @@ export function buildElections(input: {
       const held = heldContests(
         ref,
         input.heldCycles.get(ref.slug) ?? [],
-        scheduled.contests,
+        scheduledWithSeats,
         input.state,
         rules,
         input.today,
       );
-      const datedPageContest: WindowContest | null =
-        cycle?.basis === 'page' &&
-        cycle.election_date !== undefined &&
-        !scheduled.contests.some((c) => c.date === cycle.election_date)
-          ? {
-              date: cycle.election_date,
-              kind: 'general',
-              party: null,
-              dateCitation: cycle.citation,
-              electsOutright: true,
-              seatsUp: ref.seats,
-            }
-          : null;
-      contests = [
-        ...held.keys(),
-        ...scheduled.contests,
-        ...(datedPageContest === null ? [] : [datedPageContest]),
-      ];
+      contests = [...held.keys(), ...scheduledWithSeats, ...datedPageContests];
       viaOf = (contest) =>
-        datedPageContest !== null && contest === datedPageContest && cycle !== null
-          ? { cycle, ruleCitation: cycle.citation.citation }
-          : cycle !== null && scheduled.derived.has(contest)
+        datedPageSet.has(contest) && cycle !== null
+          ? { cycle, ruleCitation: cycle.citation.citation, fromPageDate: true }
+          : cycle !== null && derivedContestKeys.has(turnoutKey(contest))
             ? { cycle, ruleCitation: contest.dateCitation.citation }
             : (held.get(contest) ?? null);
     }
