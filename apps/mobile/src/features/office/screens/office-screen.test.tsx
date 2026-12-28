@@ -509,7 +509,7 @@ describe('OfficeScreenView', () => {
     // Both runners are counted in the head, though neither has filed.
     expect(runningHead()).toBe('Who is running2');
     const declared = within(section).getByTestId('office.declared-runners');
-    const none = within(section).getByText('Nobody has filed yet.');
+    const none = within(section).getByText('Who has filed is not known yet.');
     expect(declared.contains(none)).toBe(false);
     expect(follows(none, declared)).toBe(true);
     // The head, then the two rows: everything a person only says of themselves is inside the one view.
@@ -543,8 +543,8 @@ describe('OfficeScreenView', () => {
     draw(fixtures.officeCandidatesAndDeclared);
     const section = sectionOf(screen.getByRole('heading', { name: 'Who is running' }));
     expect(runningHead()).toBe('Who is running2');
-    // Somebody filed: the sentence that says nobody did is gone.
-    expect(within(section).queryByText('Nobody has filed yet.')).toBeNull();
+    // Somebody filed: the sentence that says who did is not known is gone.
+    expect(within(section).queryByText('Who has filed is not known yet.')).toBeNull();
     const runner = within(section).getByTestId('office.declared-runner-0');
     expect(runner.getAttribute('role') ?? runner.tagName.toLowerCase()).toMatch(/^(link|a)$/u);
     expect(runner.getAttribute('href')).toBe('/c/cruz-fixture');
@@ -683,7 +683,7 @@ describe('OfficeScreenView', () => {
           rows.map((row) => row.getAttribute('href')),
           name,
         ).toEqual(entries.map(({ candidacy }) => `/c/${candidacy.person.slug}`));
-        expect(section.textContent, name).not.toContain('Nobody has filed yet.');
+        expect(section.textContent, name).not.toContain('Who has filed is not known yet.');
         expect(section.textContent, name).not.toContain('{{');
       }
     }

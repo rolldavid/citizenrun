@@ -11,6 +11,7 @@ import {
   formatLocalTime,
   formatMoney,
   formatNumber,
+  incomingDayText,
   isAbout,
   localDateTimeIn,
   officePlace,
@@ -22,11 +23,13 @@ import {
   unnamedSeatLines,
   termRunOut,
   outcomeOnFile,
+  voteKindText,
   wereOnBallot,
   whereToVoteUrl,
 } from '@citizenrun/shared';
 import type {
   CandidacyStatus,
+  CandidacyView,
   OfficeDetail,
   OfficeRef,
   OfficeSummary,
@@ -345,15 +348,135 @@ function holderText(
     : t('office:publicPage.holderTermRan', { name, date: formatDate(ran.on, LOCALE, 'medium') });
 }
 
+/** The page behind a row, after its words; '' where the row names none that can be linked. */
+function sourceAfter(url: string | null): string {
+  const domain = url === null ? null : sourceDomain(url);
+  return url === null || domain === null ? '' : ` ${heroLink(url, domain, 'os-hero__source')}`;
+}
+
+/** After the holders, whoever was elected and does not hold the office yet, in the app's words, each day with its page. */
+function incomingFact(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
+  const { incomingWinners } = detail;
+  if (incomingWinners === null) {
+    return [];
+  }
+  const zone = detail.jurisdiction.timezone;
+  const days = [incomingWinners, ...incomingWinners.earlier].map(
+    (day) =>
+      escapeHtml(`${day.names.join(', ')}: ${incomingDayText(day, zone, now, t, LOCALE)}`) +
+      sourceAfter(day.sourceUrl),
+  );
+  return [{ term: t('office:incoming.result'), definition: days.join(' ') }];
+}
+
+/** The election a candidate stands in: its kind and, where a source states it, its day. */
+function candidacyVote(candidacy: CandidacyView, detail: OfficeDetail, t: TFunction): string {
+  const election = detail.upcomingElections.find(({ id }) => id === candidacy.electionId);
+  const meta = election?.electionDateMeta ?? null;
+  const vote =
+    election === undefined || meta === null
+      ? voteKindText(candidacy.electionKind, t)
+      : comingVoteLine(
+          { election, expected: meta.derived !== undefined, ifNeeded: false },
+          t,
+          LOCALE,
+          'long',
+        );
+  return candidacy.electionParty === null
+    ? vote
+    : t('office:publicPage.candidatesOfParty', {
+        vote,
+        party: partyLabel(candidacy.electionParty, t),
+      });
+}
+
+/** Each election in the order of the list, then its candidates by name and status. */
+function candidateGroups(
+  candidates: readonly CandidacyView[],
+  detail: OfficeDetail,
+  t: TFunction,
+): string {
+  const elections = new Map<string, CandidacyView[]>();
+  for (const candidacy of candidates) {
+    const known = elections.get(candidacy.electionId);
+    if (known === undefined) {
+      elections.set(candidacy.electionId, [candidacy]);
+    } else {
+      known.push(candidacy);
+    }
+  }
+  return [...elections.values()]
+    .flatMap((group) => {
+      const [first] = group;
+      return first === undefined
+        ? []
+        : [
+            `<span class="os-hero__group">${escapeHtml(candidacyVote(first, detail, t))}</span>` +
+              `<ul class="os-hero__names">${group
+                .map(({ person, status }) => {
+                  const line = candidateLine(person.name, status, t);
+                  return `<li>${escapeHtml(line)}</li>`;
+                })
+                .join('')}</ul>`,
+          ];
+    })
+    .join('');
+}
+
+/** The candidates the page names before the rest, which open without a script. */
+const FIRST_CANDIDATES = 20;
+
+/**
+ * Everyone on file for the coming elections, each with their status under the election they stand in.
+ * An empty list proves nothing: who has filed is then not known, and nothing is said where no coming
+ * election is on file to file for.
+ */
+function candidatesFact(
+  detail: OfficeDetail,
+  candidates: readonly CandidacyView[],
+  t: TFunction,
+): OfficeFact[] {
+  const term = t('office:publicPage.factCandidates');
+  const total = Math.max(detail.candidatesCount, candidates.length);
+  if (candidates.length === 0) {
+    return total === 0 && detail.filingStatus === 'no_election'
+      ? []
+      : [{ term, definition: escapeHtml(t('office:running.none')) }];
+  }
+  const rest = candidates.slice(FIRST_CANDIDATES);
+  const parts = [candidateGroups(candidates.slice(0, FIRST_CANDIDATES), detail, t)];
+  if (rest.length > 0) {
+    const summary = t('office:publicPage.candidatesRest', {
+      rest: formatNumber(total - FIRST_CANDIDATES, LOCALE),
+      total: formatNumber(total, LOCALE),
+    });
+    parts.push(
+      `<details class="os-hero__more"><summary>${escapeHtml(summary)}</summary>${candidateGroups(rest, detail, t)}</details>`,
+    );
+  }
+  if (total > candidates.length) {
+    const more = formatNumber(total - candidates.length, LOCALE);
+    parts.push(
+      `<span class="os-hero__group">${escapeHtml(t('office:publicPage.candidatesMore', { more }))}</span>`,
+    );
+  }
+  return [{ term, definition: parts.join('') }];
+}
+
 /** The people of the last ballot while its result is not known, by name; no row for none. */
 function lastBallotFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
   const { lastBallot } = detail;
   if (lastBallot === null) {
     return [];
   }
+  const names = lastBallot.people.map(({ person }) => person.name).join(', ');
+  const more = lastBallot.peopleCount - lastBallot.people.length;
   const said = {
     date: formatDate(lastBallot.electionDate, LOCALE, 'long'),
-    names: lastBallot.people.map(({ person }) => person.name).join(', '),
+    names:
+      more > 0
+        ? t('office:publicPage.lastBallotMore', { names, more: formatNumber(more, LOCALE) })
+        : names,
   };
   return [
     {
@@ -375,7 +498,13 @@ function lastBallotFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
  * candidates are people from public records; no user is ever named here (INV-56). An office whose
  * government has ended has one: who held it last (D-1111).
  */
-export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
+export function officeFacts(
+  detail: OfficeDetail,
+  t: TFunction,
+  now: Date,
+  /** Every candidate the page read, where the office has more than `detail` sends. */
+  candidates: readonly CandidacyView[] = detail.candidates,
+): OfficeFact[] {
   if (detail.ended !== null) {
     // Nothing of a run is offered for a government that has ended: who held the office is what stays.
     return [
@@ -392,9 +521,6 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
     ];
   }
   const holders = detail.officeholders.map((holder) => holderText(holder, detail, t, now));
-  const candidates = detail.candidates.map((candidacy) =>
-    candidateLine(candidacy.person.name, candidacy.status, t),
-  );
   return [
     { term: t('office:publicPage.factPay'), definition: payFact(detail, t) },
     { term: t('office:publicPage.factNextVote'), definition: nextVoteFact(detail, t, now) },
@@ -411,12 +537,8 @@ export function officeFacts(detail: OfficeDetail, t: TFunction, now: Date): Offi
       term: t('office:publicPage.factHolders'),
       definition: escapeHtml(holdersText(holders, detail, t)),
     },
-    {
-      term: t('office:publicPage.factCandidates'),
-      definition: escapeHtml(
-        candidates.length > 0 ? candidates.join(', ') : t('office:publicPage.noneFiled'),
-      ),
-    },
+    ...incomingFact(detail, t, now),
+    ...candidatesFact(detail, candidates, t),
     ...lastBallotFact(detail, t),
   ];
 }
