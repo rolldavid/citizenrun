@@ -42,6 +42,8 @@ type Entry = {
   /** A press is on its way: a second one joins it. */
   opening: RefObject<boolean>;
   onOpening: (subjectId: string | null) => void;
+  /** Whether the page is the one in front: nothing opens or is said over another. */
+  inFront: RefObject<boolean>;
   onAnswer: (outcome: DiscussOutcome, onRejoin: () => void) => void;
 };
 
@@ -50,20 +52,21 @@ type Entry = {
  * the hook because it calls itself: a function inside that does makes the build keep nothing there.
  */
 function askForChat(subject: DiscussionSubject, rejoin: boolean, entry: Entry): void {
-  const { opening, onOpening, onAnswer } = entry;
+  const { opening, onOpening, inFront, onAnswer } = entry;
   if (opening.current) return;
   opening.current = true;
   onOpening(subject.id);
-  const isStillHere = holdSession();
+  const isSameSession = holdSession();
+  const isWanted = (): boolean => inFront.current && isSameSession();
   const settle = (outcome: DiscussOutcome): void => {
     opening.current = false;
     onOpening(null);
-    if (!isStillHere()) return;
+    if (!isWanted()) return;
     onAnswer(outcome, () => {
-      askForChat(subject, true, entry);
+      if (isWanted()) askForChat(subject, true, entry);
     });
   };
-  void openDiscussion(subject, { rejoin }).then(settle, () => {
+  void openDiscussion(subject, { rejoin, isWanted }).then(settle, () => {
     settle({ status: 'failed', code: 'internal' });
   });
 }
@@ -156,6 +159,13 @@ export function useCampaignsViewModel(input: {
   }, [queryClient]);
 
   const opening = useRef(false);
+  const inFront = useRef(focused);
+  useEffect(() => {
+    inFront.current = focused;
+    return () => {
+      inFront.current = false;
+    };
+  }, [focused]);
   const onDiscuss = useCallback(
     (subject: DiscussionSubject) => {
       const chat = chatOf(loaded, subject);
@@ -164,6 +174,7 @@ export function useCampaignsViewModel(input: {
         askForChat(subject, false, {
           opening,
           onOpening: setOpeningId,
+          inFront,
           onAnswer: onDiscussAnswer,
         });
       }

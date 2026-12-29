@@ -279,7 +279,9 @@ describe('useCampaignsViewModel', () => {
       result.current.onDiscuss(subject);
       result.current.onDiscuss(subject);
     });
-    expect(discuss.open.mock.calls).toEqual([[subject, { rejoin: false }]]);
+    const { isWanted } = discuss.open.mock.calls[0]?.[1] as { isWanted: () => boolean };
+    expect(discuss.open.mock.calls).toEqual([[subject, { rejoin: false, isWanted }]]);
+    expect(isWanted()).toBe(true);
     expect(readyOf(result.current).rows[0]?.opening).toBe(true);
     await act(async () => {
       answer({ status: 'left_before' });
@@ -290,7 +292,21 @@ describe('useCampaignsViewModel', () => {
     act(() => {
       (onDiscussAnswer.mock.calls[0]?.[1] as () => void)();
     });
-    expect(discuss.open.mock.calls[1]).toEqual([subject, { rejoin: true }]);
+    expect(discuss.open.mock.calls[1]).toMatchObject([subject, { rejoin: true }]);
+    // Another page is in front by the time this one is answered: nothing opens and nothing is said.
+    act(() => {
+      setScreenFocused(false);
+    });
+    expect(isWanted()).toBe(false);
+    await act(async () => {
+      answer({ status: 'full' });
+      await Promise.resolve();
+    });
+    expect(onDiscussAnswer).toHaveBeenCalledTimes(1);
+    act(() => {
+      (onDiscussAnswer.mock.calls[0]?.[1] as () => void)();
+    });
+    expect(discuss.open).toHaveBeenCalledTimes(2);
   });
 
   it('opens a chat the person is in at once, and asks for no join', async () => {
