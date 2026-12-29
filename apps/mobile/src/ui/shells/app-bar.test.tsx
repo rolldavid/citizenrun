@@ -8,7 +8,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { OnGradientSurface } from '@/ui/components/pressable';
 import { Text } from '@/ui/components/text';
-import { color, gutter, radius, size, space, z } from '@/ui/tokens';
+import { color, gutter, size, space, z } from '@/ui/tokens';
 
 import { AppBar, AppBarInsetCover } from './app-bar';
 import type { AppBarProps } from './app-bar';
@@ -161,13 +161,13 @@ describe('AppBar', () => {
   it('home draws the lockup and no Messages button without a handler', () => {
     setViewport(...COMPACT);
     const container = drawState('homeNoMessages');
-    // The lockup is one image named once: the mark on its gradient tile, then the name.
+    // The lockup is one image named once: the mark in its gradient, then the name.
     const mark = screen.getByRole('img', { name: BRAND.displayName });
-    const [tile, name] = [...mark.children] as HTMLElement[];
-    expect(tile?.style.borderRadius).toBe(`${String(radius.small)}px`);
-    expect(tile?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 64 64');
-    expect(tile?.querySelector('svg path')?.getAttribute('fill')).toBe(color.light.onHero);
-    expect(tile?.querySelector('svg path')?.getAttribute('fill-rule')).toBe('evenodd');
+    const [circles, name] = [...mark.children] as HTMLElement[];
+    expect(circles?.style.borderRadius).toBe('');
+    expect(circles?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 64 64');
+    expect(circles?.querySelector('svg path')?.getAttribute('fill')).toMatch(/^url\(#/);
+    expect(circles?.querySelector('svg path')?.getAttribute('fill-rule')).toBe('evenodd');
     expect(name?.style.height).toBe(`${String(size.wordmarkCap.appBar)}px`);
     expect(name?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 5100 745');
     expect(mark.style.columnGap).toBe(`${String(space.x2)}px`);

@@ -2,7 +2,14 @@ import type { JSX, ReactElement, ReactNode } from 'react';
 import { color, fixed, gradient, radius, size, space } from '@citizenrun/shared';
 import type { LinearGradientToken } from '@citizenrun/shared';
 import { G, Path, Rect, Svg } from '@citizenrun/cards/primitives';
-import { MARK, MARK_SMALL, MarkOn, markSizeOnTile } from '../src/brand/mark.ts';
+import {
+  MARK,
+  MARK_BESIDE_NAME,
+  MarkOn,
+  MARK_SMALL,
+  markFor,
+  markSizeOnTile,
+} from '../src/brand/mark.ts';
 import type { MarkOutline } from '../src/brand/mark.ts';
 import { WORDMARK } from '../src/brand/wordmark.ts';
 import {
@@ -66,15 +73,18 @@ export const VARIANT_ICONS = {
 /** The splash image is drawn at four pixels to the point. */
 export const SPLASH_SCALE = 4;
 
+/** The side of the mark on the splash image, in points: as beside the name in the app. */
+const SPLASH_MARK = Math.round(size.wordmarkCap.splash * MARK_BESIDE_NAME.side);
+
 /** The splash image in points: the lockup as the rail draws it. */
 export const SPLASH = {
-  tile: size.chipSmall,
+  mark: SPLASH_MARK,
   gap: space.x2,
   cap: size.wordmarkCap.splash,
   width: Math.ceil(
-    size.chipSmall + space.x2 + (size.wordmarkCap.splash * WORDMARK.width) / WORDMARK.height,
+    SPLASH_MARK + space.x2 + (size.wordmarkCap.splash * WORDMARK.width) / WORDMARK.height,
   ),
-  height: size.chipSmall,
+  height: SPLASH_MARK,
 } as const;
 
 /** The app icon's field: its three stops at the hero gradient's offsets and angle. */
@@ -295,25 +305,23 @@ function faviconElement(): ReactElement {
   );
 }
 
-/** The splash image of a theme: the lockup, its tile then the name, on no ground. */
+/** The splash image of a theme: the lockup, the mark in its gradient then the name, on no ground. */
 function splashElement(theme: 'light' | 'dark'): ReactElement {
   const s = SPLASH_SCALE;
-  const tile = SPLASH.tile * s;
-  const markSide = markSizeOnTile(tile);
-  const inset = (tile - markSide) / 2;
+  const side = SPLASH.mark * s;
+  const { angle, stops } = gradient[theme].mark;
   const cap = SPLASH.cap * s;
   const nameScale = cap / WORDMARK.height;
   return (
     <Frame width={SPLASH.width * s} height={SPLASH.height * s}>
-      <Fill
-        id="tile"
-        token={gradient[theme].avatar}
-        box={{ x: 0, y: 0, width: tile, height: tile }}
-        rx={radius.small * s}
+      <LinearGradientDef
+        id="mark"
+        line={gradientLine(angle, { x: 0, y: 0, width: MARK_SMALL.size, height: MARK_SMALL.size })}
+        stops={stops}
       />
-      <MarkOn outline={MARK_SMALL} x={inset} y={inset} size={markSide} fill={color[theme].onHero} />
+      <MarkOn outline={markFor(SPLASH.mark)} x={0} y={0} size={side} fill={paintOf('mark')} />
       <G
-        transform={`translate(${String((SPLASH.tile + SPLASH.gap) * s)} ${String((tile - cap) / 2)}) scale(${String(nameScale)})`}
+        transform={`translate(${String((SPLASH.mark + SPLASH.gap) * s)} ${String((side - cap) / 2)}) scale(${String(nameScale)})`}
       >
         <Path d={WORDMARK.d} fill={color[theme].text} />
       </G>
