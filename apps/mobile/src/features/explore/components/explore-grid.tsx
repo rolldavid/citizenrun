@@ -336,6 +336,7 @@ export function ExploreGrid({
   const under = useMemo(
     () => ({
       room: above?.room ?? 0,
+      away: above?.away ?? 0,
       onScroll: (offset: number, most: number) => {
         onScrolled(offset);
         above?.onScroll(offset, most);

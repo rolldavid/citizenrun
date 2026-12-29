@@ -1712,31 +1712,42 @@ describe('List', () => {
     flash.standIn = true;
     const onHeadPassed = vi.fn<(key: string | null) => void>();
     const isHead = (row: Row): boolean => row.id === 'office-2' || row.id === 'office-4';
+    const scrolled = (offset: number): void => {
+      flash.offset = offset;
+      scrollThread(offset, 500, 1100);
+    };
     // Five rows of 200, the first of them 100 down the list.
     flash.layouts = STATES.ready.items.map((_, index) => ({ y: index * 200, height: 200 }));
     try {
-      const list = (
-        <ListUnderContext.Provider value={{ room: 60, onScroll: () => undefined }}>
+      const list = (away = 0) => (
+        <ListUnderContext.Provider value={{ room: 60, away, onScroll: () => undefined }}>
           <List<Row> {...STATES.ready} isHead={isHead} onHeadPassed={onHeadPassed} />
         </ListUnderContext.Provider>
       );
       flash.offset = 0;
-      draw(list);
+      draw(list());
       expect(onHeadPassed.mock.calls).toEqual([[null]]);
       // Its last line still shows under the 60 that are covered.
-      scrollThread(439, 500, 1100);
+      scrolled(439);
       expect(onHeadPassed).toHaveBeenCalledTimes(1);
-      scrollThread(440, 500, 1100);
+      scrolled(440);
       expect(onHeadPassed).toHaveBeenLastCalledWith('office-2');
-      scrollThread(700, 500, 1100);
+      scrolled(700);
       expect(onHeadPassed).toHaveBeenCalledTimes(2);
-      scrollThread(840, 500, 1100);
+      scrolled(840);
       expect(onHeadPassed).toHaveBeenLastCalledWith('office-4');
-      scrollThread(0, 500, 1100);
+      scrolled(0);
       expect(onHeadPassed).toHaveBeenLastCalledWith(null);
       // Drawn anew further down, it says so with no scroll.
       flash.offset = 500;
-      draw(list);
+      draw(list());
+      expect(onHeadPassed).toHaveBeenLastCalledWith('office-2');
+      // With 40 of the 60 slid away, a head shows for so much longer.
+      flash.offset = 479;
+      draw(list(40));
+      expect(onHeadPassed).toHaveBeenLastCalledWith(null);
+      expect(onHeadPassed).toHaveBeenLastCalledWith(null);
+      scrolled(480);
       expect(onHeadPassed).toHaveBeenLastCalledWith('office-2');
     } finally {
       flash.offset = 0;

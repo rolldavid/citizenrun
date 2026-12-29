@@ -194,7 +194,11 @@ function PhoneBody({
   const issuesEnd = ISSUES_FADE + switchWidth + mapStyle.controlInset;
   const tiles = phoneGrid(layout);
   const under = listUnder
-    ? { room: top.room + controlsHeight + rowsHeight, onScroll: top.onScroll }
+    ? {
+        room: top.room + controlsHeight + rowsHeight,
+        away: top.distance,
+        onScroll: top.onScroll,
+      }
     : null;
 
   let body: JSX.Element;

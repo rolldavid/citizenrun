@@ -743,12 +743,13 @@ export function List<T>({
   const tellHead = (offset: number): void => {
     const flash = listRef.current;
     if (onHeadPassed === undefined || flash === null) return;
+    const edge = offset + covered - (under?.away ?? 0);
     let key: string | null = null;
     for (const index of heads) {
       const item = items[index];
       const box = flash.getLayout(index);
       if (item === undefined || box === undefined) break;
-      if (flash.getFirstItemOffset() + box.y + box.height > offset + covered) break;
+      if (flash.getFirstItemOffset() + box.y + box.height > edge) break;
       key = keyOf(item);
     }
     if (key === passed.current) return;

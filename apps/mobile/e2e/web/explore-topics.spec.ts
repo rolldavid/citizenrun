@@ -126,9 +126,13 @@ test('the heading on top names the part of the list that is being read', async (
   const words = (await later.first().textContent()) ?? '';
   expect(first).not.toContain(words);
   await expect(async () => {
-    await page.mouse.wheel(0, 200);
-    await expect(top).toHaveText(words, { timeout: 300 });
-  }).toPass();
+    await page.mouse.wheel(0, 20);
+    await expect(top).toHaveText(words, { timeout: 100 });
+  }).toPass({ intervals: [0] });
+  // Not before the part's own heading has gone up out of view.
+  const bar = await top.boundingBox();
+  const row = (await later.count()) === 0 ? null : await later.first().boundingBox();
+  expect(row?.y ?? 0).toBeLessThan((bar?.y ?? 0) + (bar?.height ?? 0));
   await page.mouse.wheel(0, -20_000);
   await expect(top).toHaveText(first);
 });
