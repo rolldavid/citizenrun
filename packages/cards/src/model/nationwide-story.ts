@@ -7,7 +7,7 @@ import { countText } from './figures.ts';
 import { countFact, kindKicker } from './headline-parts.ts';
 import type { HeadlineModel } from './headline-parts.ts';
 import { camelKey } from './keys.ts';
-import type { SourceLines } from './region-models.ts';
+import type { FactModel, SourceLines } from './region-models.ts';
 
 // CARD-nationwide-story: one office type on the ballot in several states this year. The pages after
 // it are run-against canvases, one office per state.
@@ -56,7 +56,7 @@ function sourcesOf(data: NationwideStoryData, t: TFunction, ctx: CardContext): S
 
 /**
  * The model of the story page: the statement over the office type's drawing, then the seats up and
- * the seats with no filer when both are known, and one source line. Null for an office type with
+ * beside them the seats with no filer when both are known, and one source line. Null for an office type with
  * no story sentence, which this build does not know or the catalog leaves out.
  */
 export function buildStoryModel(
@@ -70,6 +70,7 @@ export function buildStoryModel(
   }
   const { officeType, offices, seatsUp, unfiledSeats } = data;
   const sources = sourcesOf(data, t, ctx);
+  const up = (count: number): FactModel => countFact(count, t('cards:fact.seatsUp'), t, ctx);
   const withoutFacts: HeadlineModel['bottom'] =
     sources.length === 0 ? { kind: 'none' } : { kind: 'sources', sources };
   return {
@@ -77,14 +78,14 @@ export function buildStoryModel(
     top: { kind: 'statement', text: statement, steps: 'headlineStory' },
     middle: { kind: 'art', illustrationId: illustrationFor(officeType.id) },
     bottom:
-      seatsUp === null || unfiledSeats === null
+      seatsUp === null
         ? withoutFacts
         : {
             kind: 'facts',
-            facts: [
-              countFact(seatsUp, t('cards:fact.seatsUp'), t, ctx),
-              countFact(unfiledSeats, t('cards:fact.noFiler'), t, ctx),
-            ],
+            facts:
+              unfiledSeats === null
+                ? [up(seatsUp)]
+                : [up(seatsUp), countFact(unfiledSeats, t('cards:fact.noFiler'), t, ctx)],
             sources,
           },
   };

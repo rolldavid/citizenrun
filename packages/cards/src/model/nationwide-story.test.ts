@@ -56,9 +56,19 @@ describe('CARD-nationwide-story', () => {
     });
   });
 
-  it('one count alone is no pair of facts', () => {
-    expect(buildStoryModel({ ...data, seatsUp: 14 }, t, ctx)?.bottom).toEqual({
-      kind: 'sources',
+  it('the seats up stand alone where the seats with no filer are not known, never the other way', () => {
+    expect(buildStoryModel(HEADLINE_FIXTURES.storySeatsUp, t, ctx)?.bottom).toEqual({
+      kind: 'facts',
+      facts: [
+        {
+          kind: 'figure',
+          value: '14',
+          aboutWord: null,
+          label: 'Seats up',
+          flag: false,
+          dateLine: null,
+        },
+      ],
       sources: [SOURCE],
     });
     expect(buildStoryModel({ ...data, unfiledSeats: 6 }, t, ctx)?.bottom.kind).toBe('sources');

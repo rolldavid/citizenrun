@@ -52,7 +52,7 @@ describe('CARD-new-filing', () => {
             kind: 'figure',
             value: '3',
             aboutWord: null,
-            label: 'Filed so far',
+            label: 'On file',
             flag: false,
             dateLine: null,
           },
@@ -180,7 +180,7 @@ describe('CARD-new-filing', () => {
     expect(factsOf({ ...data, filedCount: null }).facts[0]).toEqual({
       kind: 'phrase',
       phrase: 'not known yet',
-      label: 'Filed so far',
+      label: 'On file',
       dateLine: null,
     });
   });

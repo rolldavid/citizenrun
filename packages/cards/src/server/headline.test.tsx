@@ -72,6 +72,7 @@ function cardOf(name: FixtureName, t: TFunction): { model: HeadlineModel | null;
         alt: newFilingAltText(F[name], t, ctx),
       };
     case 'story':
+    case 'storySeatsUp':
     case 'storyWithFacts':
       return {
         model: buildStoryModel(F[name], t, ctx),
@@ -385,7 +386,7 @@ describe('headline checks', () => {
       'Fixture Luis Marrero',
       'FILED',
       'Nov 9',
-      'Filed so far',
+      'On file',
       '3',
       'Days to file',
       '12',
