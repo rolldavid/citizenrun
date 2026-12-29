@@ -3169,6 +3169,38 @@
       "state": "US",
       "status": "law",
       "notes": "Alabama 2027 organizational legislative session opening day (January 12, 2027)."
+    },
+    {
+      "finder": "line",
+      "day": "2027-07-25",
+      "target": "pipeline/sources/state-results/oh-no-candidates.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Ohio R.C. 3511.16 100-day UOCAVA notice date for the November 2, 2027 municipal and township general election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-09-17",
+      "target": "pipeline/sources/state-results/oh-no-candidates.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Ohio R.C. 3511.16 46-day final UOCAVA notice date for the November 2, 2027 municipal and township general election."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-02",
+      "target": "pipeline/sources/state-results/oh-no-candidates.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Ohio statutory November 2, 2027 odd-year municipal and township general election date (R.C. 3501.01(B))."
+    },
+    {
+      "finder": "line",
+      "day": "2027-11-02",
+      "target": "pipeline/sources/state-local-rosters/oh-franklin-2027-schedule.ts",
+      "state": "OH",
+      "status": "law",
+      "notes": "Franklin County Board of Elections 2027 General Election Schedule election date (R.C. 3501.01(B))."
     }
   ]
 }
