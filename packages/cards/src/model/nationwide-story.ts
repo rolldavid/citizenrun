@@ -7,7 +7,7 @@ import { countText } from './figures.ts';
 import { countFact, kindKicker } from './headline-parts.ts';
 import type { HeadlineModel } from './headline-parts.ts';
 import { camelKey } from './keys.ts';
-import type { FactModel, SourceLines } from './region-models.ts';
+import type { SourceLines } from './region-models.ts';
 
 // CARD-nationwide-story: one office type on the ballot in several states this year. The pages after
 // it are run-against canvases, one office per state.
