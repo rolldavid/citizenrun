@@ -943,7 +943,21 @@ government_types:
         placeholder: true
       - key: town-clerk
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:106087
+            - census:106168
+            - census:166508
+            - census:166526
+            - census:166566
+            - census:166576
+            - census:183912
+            - census:183914
+            - census:204628
+            - census:211224
         title: '{jurisdiction} Town Clerk'
         seats:
           arrangement: at_large
@@ -991,7 +1005,37 @@ government_types:
         roster_url: null
       - key: town-treasurer
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:106081
+            - census:106127
+            - census:106143
+            - census:106153
+            - census:128142
+            - census:128158
+            - census:166457
+            - census:166460
+            - census:166461
+            - census:166462
+            - census:166463
+            - census:166497
+            - census:166528
+            - census:166540
+            - census:166562
+            - census:166566
+            - census:166572
+            - census:183893
+            - census:183896
+            - census:183912
+            - census:183914
+            - census:193474
+            - census:204628
+            - census:204629
+            - census:208272
+            - census:211224
         title: '{jurisdiction} Town Treasurer'
         seats:
           arrangement: at_large
@@ -1039,7 +1083,57 @@ government_types:
         roster_url: null
       - key: town-tree-warden
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:106081
+            - census:106087
+            - census:106107
+            - census:106132
+            - census:106153
+            - census:106168
+            - census:128114
+            - census:128142
+            - census:128158
+            - census:166457
+            - census:166460
+            - census:166461
+            - census:166462
+            - census:166463
+            - census:166497
+            - census:166508
+            - census:166509
+            - census:166526
+            - census:166528
+            - census:166540
+            - census:166541
+            - census:166542
+            - census:166543
+            - census:166562
+            - census:166566
+            - census:166572
+            - census:166574
+            - census:166576
+            - census:183893
+            - census:183896
+            - census:183900
+            - census:183904
+            - census:183905
+            - census:183906
+            - census:183912
+            - census:183914
+            - census:185830
+            - census:193474
+            - census:204628
+            - census:204629
+            - census:208263
+            - census:208268
+            - census:208272
+            - census:208273
+            - census:208274
+            - census:212031
         title: '{jurisdiction} Tree Warden'
         seats:
           arrangement: at_large

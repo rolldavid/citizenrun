@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import {
   CIVERA_PUBLIC_ARCHIVES,
+  GLOUCESTER_NJ_ARCHIVE,
   assertPublicCiveraHost,
   buildCiveraV1SearchUrl,
   buildCiveraV2DownloadUrl,
@@ -9,6 +10,7 @@ import {
   createCiveraArchiveSource,
   isCiveraJunkCandidate,
   isStagingCiveraHost,
+  njGloucesterCiveraResults,
   parseCiveraV1Html,
   parseCiveraV1SeatCount,
   parseCiveraV2Csv,
@@ -717,6 +719,47 @@ describe('civera-archives', () => {
         excludePrimaries: true,
       });
       expect(noPrimaries.map((t) => t.contestName)).toEqual(['School Board Member']);
+    });
+  });
+
+  describe('Gloucester County NJ ElectionStats source', () => {
+    it('exposes njGloucesterCiveraResults and parses County Committee contests using votes and seats rather than raw is_winner flags', () => {
+      expect(GLOUCESTER_NJ_ARCHIVE.host).toBe('electionhistory.gloucestercountynj.gov');
+      expect(njGloucesterCiveraResults.id).toBe('nj-gloucester-civera');
+      expect(njGloucesterCiveraResults.state).toBe('NJ');
+      expect(njGloucesterCiveraResults.countyScoped).toBe(true);
+
+      const header =
+        'contest_id,election_id,election_date,election_type,primary_party,question_text,question_type,office_id,office_name,office_modifier,district_id,district_type,district_name,candidate_id,candidate_name,retention_candidate_id,retention_candidate_name,division_id,division_type,division_name,vote_channel,is_winner,number_seats,candidate_party_id,candidate_party_name,votes,hierarchy_division_type_1,hierarchy_division_name_1';
+      const csv = [
+        header,
+        // Deliberately mark the 3rd-place candidate is_winner=true and top two false to verify
+        // votes + number_seats govern rather than Gloucester's unreliable winner column.
+        '3536,27,2026-06-02T00:00:00Z,Primary,Democratic,,,586,County Committee,,101,County Committee District,Monroe Township - Ward 1 - 17,1,Avery Meadow,,,501,Precinct,Monroe 1-17,Election Day,false,2,1,Democratic,120,Municipality,Monroe Township',
+        '3536,27,2026-06-02T00:00:00Z,Primary,Democratic,,,586,County Committee,,101,County Committee District,Monroe Township - Ward 1 - 17,2,Jordan Brook,,,501,Precinct,Monroe 1-17,Election Day,false,2,1,Democratic,115,Municipality,Monroe Township',
+        '3536,27,2026-06-02T00:00:00Z,Primary,Democratic,,,586,County Committee,,101,County Committee District,Monroe Township - Ward 1 - 17,3,Casey Quill,,,501,Precinct,Monroe 1-17,Election Day,true,2,1,Democratic,40,Municipality,Monroe Township',
+        '3536,27,2026-06-02T00:00:00Z,Primary,Democratic,,,586,County Committee,,101,County Committee District,Monroe Township - Ward 1 - 17,4,Write-In,,,501,Precinct,Monroe 1-17,Election Day,false,2,1,Democratic,5,Municipality,Monroe Township',
+        '3681,28,2026-11-03T00:00:00Z,General,,,,566,Township Committee,,201,Township,EAST GREENWICH,10,Robin Sample,,,601,Precinct,East Greenwich 1,Election Day,true,2,1,Republican,950,Municipality,East Greenwich',
+      ].join('\n');
+
+      const pri = parseCiveraV2Csv(GLOUCESTER_NJ_ARCHIVE, csv, { date: '2026-06-02' });
+      expect(pri).toHaveLength(1);
+      expect(pri[0]?.contestName).toBe('County Committee');
+      expect(pri[0]?.districtText).toBe('Monroe Township - Ward 1 - 17');
+      expect(pri[0]?.partyText).toBe('Democratic');
+      expect(pri[0]?.magnitude).toBe(2);
+      expect(pri[0]?.writeInTotal).toBe(5);
+      expect(pri[0]?.candidates.map((c) => [c.name, c.votes, c.isWinner])).toEqual([
+        ['Avery Meadow', 120, undefined],
+        ['Casey Quill', 40, undefined],
+        ['Jordan Brook', 115, undefined],
+      ]);
+
+      const gen = parseCiveraV2Csv(GLOUCESTER_NJ_ARCHIVE, csv, { date: '2026-11-03' });
+      expect(gen).toHaveLength(1);
+      expect(gen[0]?.contestName).toBe('Township Committee');
+      expect(gen[0]?.districtText).toBe('EAST GREENWICH');
+      expect(gen[0]?.magnitude).toBe(2);
     });
   });
 });

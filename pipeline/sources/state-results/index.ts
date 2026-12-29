@@ -104,6 +104,7 @@ import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
+import { njGloucesterCiveraResults } from './civera-archives.ts';
 import { SOURCE as njDosResults } from './nj.ts';
 import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
@@ -222,7 +223,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   ND: [ndResults, ndEnrResults],
   NE: [neSosResults],
   NH: [nhSosResults],
-  NJ: [njDosResults],
+  NJ: [njDosResults, njGloucesterCiveraResults],
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
   NY: [nySboeResults, nycSource, nyOtsegoResults],

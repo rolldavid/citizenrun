@@ -72431,3 +72431,113 @@
   notes: 'Reads County Races only (stopping at Township Races) across all 105 Kansas county general election pages for county commissioners and the five county row offices (clerk, treasurer, register of deeds, sheriff, county attorney) with ballot party labels; applies K.S.A. 19-501 October terms for treasurers, retires 2024 seats re-elected in 2026 on 2027-01-11, and yields to newer live county pages or statewide officer directories.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-sussex-republican-committee
+  kind: crawl_host
+  name: Party County Committee (Republican)
+  publisher: Sussex County Clerk
+  url: https://www.sussexcountyclerk.org/217/Party-County-Committee
+  terms_url: https://www.sussexcountyclerk.org/copyright
+  terms_read_on: 2026-12-20
+  basis: 'The county clerk provides current committee membership and district representation. The county reserves copyright. Use public office facts with attribution only. No redistribution of files or contact fields.'
+  licence_spdx: null
+  attribution: Sussex County Clerk
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.sussexcountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://www.sussexcountyclerk.org/217/Party-County-Committee',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://www.sussexcountyclerk.org/DocumentCenter/View/4341/2026-May-18-Official-GOP-CC-PDF',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Streams the official Sussex County Clerk Republican County Committee PDF strictly in memory (transientStream: true) and reads only district label, party, voter name, and E/A selection code across all 119 voting districts.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-gloucester-civera
+  kind: adapter
+  name: Gloucester County Election History (ElectionStats CSV)
+  publisher: Gloucester County Clerk
+  url: https://electionhistory.gloucestercountynj.gov/search
+  terms_url: https://electionhistory.gloucestercountynj.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Public official county, municipal, school, and county committee election returns published by the Gloucester County Clerk on its public ElectionStats archive.'
+  licence_spdx: null
+  attribution: Gloucester County Clerk
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [electionhistory.gloucestercountynj.gov]
+  robots_decisions:
+    - {
+        url: 'https://electionhistory.gloucestercountynj.gov/search',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Public ElectionStats v2 CSV results export covering Gloucester County primary county committee contests (229 districts) and municipal/local general elections. Uses vote counts and seat counts rather than raw winner flags.'
+  cadence: daily
+  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '13 6 * * *' }
+
+- id: nj-salem-democratic-committee
+  kind: crawl_host
+  name: Salem County Democratic County Committee Members
+  publisher: Salem County Clerk
+  url: https://salemcountyclerk.org/election-services/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public official Democratic County Committee membership list published by the Salem County Clerk under N.J.S.A. 19:5-3 and 19:23-54. Streamed strictly in memory with address and contact columns cropped prior to OCR.'
+  licence_spdx: null
+  attribution: Salem County Clerk
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [salemcountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://salemcountyclerk.org/election-services/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the current Democratic County Committee PDF on salemcountyclerk.org/election-services/, streams in memory without storing raw files, crops address columns before local OCR, and keeps only municipality, election district, member name, and party.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-salem-republican-committee
+  kind: crawl_host
+  name: Salem County Republican County Committee Members
+  publisher: Salem County Clerk
+  url: https://salemcountyclerk.org/election-services/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public official Republican County Committee membership list published by the Salem County Clerk under N.J.S.A. 19:5-3 and 19:23-54. Streamed strictly in memory with address and contact columns cropped prior to OCR.'
+  licence_spdx: null
+  attribution: Salem County Clerk
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [salemcountyclerk.org]
+  robots_decisions:
+    - {
+        url: 'https://salemcountyclerk.org/election-services/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Discovers the current Republican County Committee PDF on salemcountyclerk.org/election-services/, streams in memory without storing raw files, crops address columns before local OCR, and keeps only municipality, election district, member name, and party.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -298,7 +298,12 @@ import { MS_DIRECTORY, msCurrent } from '../sources/state-local-rosters/ms.ts';
 import { iowaSeats, iowaCountyConflicts } from './local/iowa.ts';
 import { resolveIowaTownshipPrecedence } from './local/iowa-townships.ts';
 import { njMayorSeats } from './local/nj-mayors.ts';
-import { SUSSEX_COMMITTEE, sussexPeriod } from '../sources/state-local-rosters/nj-sussex.ts';
+import {
+  SUSSEX_COMMITTEE,
+  SUSSEX_REPUBLICAN_COMMITTEE,
+  sussexPeriod,
+} from '../sources/state-local-rosters/nj-sussex.ts';
+import { NJ_SALEM_PARTY_SOURCES } from '../sources/state-local-rosters/nj-salem-party.ts';
 import { sussexSeats } from './local/nj-sussex.ts';
 import {
   NJ_DCA,
@@ -3270,7 +3275,10 @@ export function placeDirectoryRows(input: {
   const oklahoma = input.rows.some((row) => okLegacyKeys.has(row.directory))
     ? oklahomaSeats(input)
     : null;
-  const sussex = input.rows.some((row) => row.directory === SUSSEX_COMMITTEE.key)
+  const sussex = input.rows.some(
+    (row) =>
+      row.directory === SUSSEX_COMMITTEE.key || row.directory === SUSSEX_REPUBLICAN_COMMITTEE.key,
+  )
     ? sussexSeats(input)
     : null;
   const njMayors = input.rows.some((r) => r.directory === NJ_DCA) ? njMayorSeats(input) : null;
@@ -4679,6 +4687,7 @@ export function placeDirectoryRows(input: {
       EV_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
       STATE_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
       NJ_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      NJ_SALEM_PARTY_SOURCES.some((s) => s.key === row.directory) ||
       MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
@@ -4911,6 +4920,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     EV_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
     STATE_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
     NJ_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    NJ_SALEM_PARTY_SOURCES.some((s) => s.key === row.directory) ||
     MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
@@ -8407,7 +8417,10 @@ async function runRosters(
           kySources.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'NJ' &&
           sussexPeriod(ctx.today) &&
-          stored?.payload.outcomes[SUSSEX_COMMITTEE.key] === undefined) ||
+          (stored?.payload.outcomes[SUSSEX_COMMITTEE.key] === undefined ||
+            stored.payload.outcomes[SUSSEX_REPUBLICAN_COMMITTEE.key] === undefined)) ||
+        (state === 'NJ' &&
+          NJ_SALEM_PARTY_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'NJ' && njPeriod(ctx.today) && stored?.payload.outcomes[NJ_DCA] === undefined) ||
         [...siteDay(state, ctx.today)].some((key) => stored?.payload.outcomes[key] === undefined) ||
         (state === 'IA' &&

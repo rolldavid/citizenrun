@@ -3,7 +3,18 @@ import {
   NJ_FIRE_DISTRICTS,
   readNjFireDistricts,
 } from '../../../sources/state-local-rosters/nj-fire-districts.ts';
-import { SUSSEX_COMMITTEE, readSussex } from '../../../sources/state-local-rosters/nj-sussex.ts';
+import {
+  SUSSEX_COMMITTEE,
+  SUSSEX_REPUBLICAN_COMMITTEE,
+  readSussex,
+  readSussexRepublican,
+} from '../../../sources/state-local-rosters/nj-sussex.ts';
+import {
+  NJ_SALEM_DEMOCRATIC_COMMITTEE,
+  NJ_SALEM_REPUBLICAN_COMMITTEE,
+  readNjSalemDemocraticCommittee,
+  readNjSalemRepublicanCommittee,
+} from '../../../sources/state-local-rosters/nj-salem-party.ts';
 import { NJ_DCA, readNjMayors } from '../../../sources/state-local-rosters/nj-mayors.ts';
 import {
   NJ_DOS_COUNTY_CLERKS,
@@ -84,6 +95,9 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_DCA, readNjMayors],
   [NJ_DOS_COUNTY_CLERKS.key, readNjCountyClerks],
   [SUSSEX_COMMITTEE.key, (ctx) => readSussex(ctx)],
+  [SUSSEX_REPUBLICAN_COMMITTEE.key, (ctx) => readSussexRepublican(ctx)],
+  [NJ_SALEM_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjSalemDemocraticCommittee(ctx)],
+  [NJ_SALEM_REPUBLICAN_COMMITTEE.key, (ctx) => readNjSalemRepublicanCommittee(ctx)],
   [NJ_DEMOCRATIC_COUNTY_CHAIRS.key, readNjDemocraticCountyChairs],
   [NJ_DEMOCRATIC_STATE_COMMITTEE.key, readNjDemocraticStateCommittee],
   [NJ_REPUBLICAN_COUNTY_CHAIRS.key, readNjRepublicanCountyChairs],
@@ -120,6 +134,9 @@ export const READERS: readonly DirectoryReader[] = [
 export const GATED_READERS: readonly string[] = [
   NJ_DCA,
   SUSSEX_COMMITTEE.key,
+  SUSSEX_REPUBLICAN_COMMITTEE.key,
+  NJ_SALEM_DEMOCRATIC_COMMITTEE.key,
+  NJ_SALEM_REPUBLICAN_COMMITTEE.key,
   NJ_MORRIS_DEMOCRATIC_COMMITTEE.key,
   NJ_MORRIS_REPUBLICAN_COMMITTEE.key,
   NJ_ATLANTIC_DEMOCRATIC_COMMITTEE.key,

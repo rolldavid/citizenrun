@@ -213,34 +213,30 @@ describe('Connecticut municipal family', () => {
   });
 
   it('a town gets its defaults', () => {
-    // §§ 9-188 (a first selectman and two other selectmen under 10,000), 9-189(a) (clerk,
-    // treasurer for two years, collector), 9-199(a) (three assessment appeals members for four
-    // years), 9-190 and 9-190a (two registrars for two years); § 9-187(a)'s two-year default term.
+    // §§ 9-188 (a first selectman and two other selectmen under 10,000), 9-189(a) (clerk; Andover
+    // had no collector or treasurer on 2021-2025 ballots so those two are excluded), 9-199(a)
+    // (three assessment appeals members for four years), 9-190 and 9-190a (two registrars for two
+    // years); § 9-187(a)'s two-year default term.
     expect(rows(ANDOVER)).toEqual([
       ['Board of assessment appeals member, Andover town', 'township-officer', 3, 4, false],
       ['Board of finance member, Andover town', 'township-officer', 6, 6, false],
-      ['Collector of taxes, Andover town', 'township-officer', 1, null, false],
       ['First selectman, Andover town', 'township-board', 1, 2, false],
       ['Planning and zoning commission member, Andover town', 'township-officer', 5, null, false],
       ['Registrar of voters, Andover town', 'township-officer', 2, 2, false],
       ['Selectman, Andover town', 'township-board', 2, 2, false],
       ['Town clerk, Andover town', 'township-officer', 1, null, false],
-      ['Town treasurer, Andover town', 'township-officer', 1, 2, false],
       ['Zoning board of appeals member, Andover town', 'township-officer', 5, null, false],
     ]);
   });
 
   it('a town of 10,000 or more has no default count of other selectmen', () => {
-    // § 9-188: "not more than six other selectmen", a number each town sets.
+    // § 9-188: "not more than six other selectmen", a number each town sets; Glastonbury elects
+    // neither first selectman, clerk, collector, nor treasurer on 2021-2025 ballots.
     expect(rows(GLASTONBURY).map((r) => r[0])).toEqual([
       'Board of assessment appeals member, Glastonbury town',
       'Board of finance member, Glastonbury town',
-      'Collector of taxes, Glastonbury town',
-      'First selectman, Glastonbury town',
       'Police and fire commission member, Glastonbury town',
       'Registrar of voters, Glastonbury town',
-      'Town clerk, Glastonbury town',
-      'Town treasurer, Glastonbury town',
       'Zoning board of appeals member, Glastonbury town',
     ]);
   });
@@ -340,8 +336,13 @@ describe('Connecticut municipal family', () => {
       expect(Object.fromEntries(rows)).toEqual({
         'Board of assessment appeals member': [['assessment-appeals', 3, 'chap_203.htm']],
         'Board of finance member': [['property-tax-levy', 2, 'chap_106.htm']],
-        'Collector of taxes': [['property-tax-levy', 1, 'chap_204.htm']],
-        ...(key === UNION ? { Constable: [] } : {}),
+        ...(key === UNION
+          ? {
+              'Collector of taxes': [['property-tax-levy', 1, 'chap_204.htm']],
+              Constable: [],
+              'Town treasurer': [['public-fund-investment', 2, 'chap_112.htm']],
+            }
+          : {}),
         ...(key === ANDOVER
           ? {
               'Planning and zoning commission member': [['zoning-land-use', 3, 'chap_124.htm']],
@@ -353,7 +354,6 @@ describe('Connecticut municipal family', () => {
           ['poll-worker-appointments', 3, 'chap_146.htm'],
         ],
         'Town clerk': [['election-administration', 1, 'chap_146.htm']],
-        'Town treasurer': [['public-fund-investment', 2, 'chap_112.htm']],
       });
     }
   });
@@ -630,6 +630,7 @@ const CITED: Record<string, Cited[]> = {
     ['tax-abatements', 2, CHAP('203'), 'Conn. Gen. Stat. § 12-65b(a)(1)'],
   ],
   'town-first-selectman': FIRST_SELECTMAN,
+  'town-mayor': [['public-employee-bargaining', 2, CHAP('113'), 'Conn. Gen. Stat. § 7-474(a)']],
   'town-selectmen': SELECTMEN,
   'town-clerk': TOWN_CLERK_POWERS,
   'town-treasurer': TREASURER,
@@ -709,14 +710,13 @@ describe('Connecticut statute pass, municipal', () => {
     [ANDOVER, 'First selectman, Andover town', 'town-first-selectman'],
     [ANDOVER, 'Selectman, Andover town', 'town-selectmen'],
     [ANDOVER, 'Town clerk, Andover town', 'town-clerk'],
-    [ANDOVER, 'Town treasurer, Andover town', 'town-treasurer'],
     [
       ANDOVER,
       'Board of assessment appeals member, Andover town',
       'town-board-of-assessment-appeals',
     ],
     [ANDOVER, 'Registrar of voters, Andover town', 'town-registrars'],
-    [GLASTONBURY, 'First selectman, Glastonbury town', 'town-first-selectman'],
+    [GLASTONBURY, 'Registrar of voters, Glastonbury town', 'town-registrars'],
     [UNION, 'First selectman, Union town', 'union-first-selectman'],
     [UNION, 'Selectman, Union town', 'union-selectmen'],
     [UNION, 'Town clerk, Union town', 'union-clerk'],
@@ -892,7 +892,7 @@ describe('Connecticut statute pass, municipal', () => {
     // collection row; the placeholder legislative body of a city expands with no power rows.
     expect(defaults.get('township-officer')).toBeUndefined();
     expect(
-      powersOf(ANDOVER, 'Collector of taxes, Andover town').map((r) => [
+      powersOf(UNION, 'Collector of taxes, Union town').map((r) => [
         r.power_id,
         r.relevance,
         r.quote,
@@ -988,6 +988,7 @@ describe('Connecticut statute pass, municipal', () => {
       'town-registrars': REGISTRAR_TERM,
       'city-registrars': REGISTRAR_TERM,
       'town-first-selectman': MUNI_WINDOW_TERM,
+      'town-mayor': MUNI_WINDOW_TERM,
       'town-selectmen': MUNI_WINDOW_TERM,
       'town-treasurer': MUNI_WINDOW_TERM,
       'town-tax-collector': MUNI_WINDOW_TERM,
@@ -1042,11 +1043,9 @@ describe('Connecticut statute pass, municipal', () => {
     expect(officers(ANDOVER)).toEqual([
       ['Board of assessment appeals member, Andover town', 3],
       ['Board of finance member, Andover town', 6],
-      ['Collector of taxes, Andover town', 1],
       ['Planning and zoning commission member, Andover town', 5],
       ['Registrar of voters, Andover town', 2],
       ['Town clerk, Andover town', 1],
-      ['Town treasurer, Andover town', 1],
       ['Zoning board of appeals member, Andover town', 5],
     ]);
     expect(officers(UNION)).toEqual([
@@ -1058,5 +1057,64 @@ describe('Connecticut statute pass, municipal', () => {
       ['Town clerk, Union town', 1],
       ['Town treasurer, Union town', 1],
     ]);
+  });
+
+  it('excludes 269 non-elected town offices and titles 19 charter mayor towns as Mayor', () => {
+    const excludedCount = (key: string) =>
+      mergedEntry(key).applies_to?.exclude_unit_keys?.length ?? 0;
+    const mayorUnits = new Set(mergedEntry('town-mayor').applies_to?.unit_keys ?? []);
+    const firstExcluded = new Set(
+      mergedEntry('town-first-selectman').applies_to?.exclude_unit_keys ?? [],
+    );
+
+    // 19 charter towns elect a mayor rather than a first selectman.
+    expect(mayorUnits.size).toBe(19);
+    expect(mergedEntry('town-mayor').office_type).toBe('mayor');
+    expect(mergedEntry('town-mayor').title).toBe('Mayor, {jurisdiction}');
+    for (const unitKey of mayorUnits) {
+      expect(firstExcluded.has(unitKey), unitKey).toBe(true);
+    }
+
+    // 269 non-elected offices across the 6 statutory town entries (24 first selectman + 1 selectmen
+    // + 56 clerk + 76 treasurer + 86 tax collector + 26 assessment appeals; first selectman also
+    // excludes the 19 mayor towns = 43 total).
+    expect(excludedCount('town-first-selectman')).toBe(43);
+    expect(excludedCount('town-selectmen')).toBe(1);
+    expect(excludedCount('town-clerk')).toBe(56);
+    expect(excludedCount('town-treasurer')).toBe(76);
+    expect(excludedCount('town-tax-collector')).toBe(86);
+    expect(excludedCount('town-board-of-assessment-appeals')).toBe(26);
+    expect(
+      excludedCount('town-first-selectman') -
+        mayorUnits.size +
+        excludedCount('town-selectmen') +
+        excludedCount('town-clerk') +
+        excludedCount('town-treasurer') +
+        excludedCount('town-tax-collector') +
+        excludedCount('town-board-of-assessment-appeals'),
+    ).toBe(269);
+
+    // Spot-check hand-verified towns: Groton, Newtown, North Haven, Preston, Hartland, Prospect,
+    // and East Hartford / Berlin (elected mayor).
+    const excl = (key: string) => new Set(mergedEntry(key).applies_to?.exclude_unit_keys ?? []);
+    expect(excl('town-first-selectman').has('census:161451')).toBe(true); // Groton
+    expect(excl('town-tax-collector').has('census:161451')).toBe(true); // Groton
+    expect(excl('town-tax-collector').has('census:183944')).toBe(true); // Newtown
+    expect(excl('town-tax-collector').has('census:161497')).toBe(true); // North Haven (combined clerk/collector)
+    expect(excl('town-treasurer').has('census:161506')).toBe(true); // Preston
+    expect(excl('town-clerk').has('census:161469')).toBe(true); // Hartland
+    expect(excl('town-selectmen').has('census:124058')).toBe(true); // Prospect
+    expect(
+      appliesTo(mergedEntry('town-mayor'), 'town-mayor', 'Berlin town', null, 'census:193134'),
+    ).toBe(true);
+    expect(
+      appliesTo(
+        mergedEntry('town-first-selectman'),
+        'town-first-selectman',
+        'Berlin town',
+        null,
+        'census:193134',
+      ),
+    ).toBe(false);
   });
 });
