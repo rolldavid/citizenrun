@@ -93,11 +93,11 @@ const PhotoImage = lazy(async () => ({ default: (await import('expo-image')).Ima
 const COVER = { position: 'absolute', top: 0, right: 0, bottom: 0, left: 0 } as const;
 
 /**
- * The photo of an avatar, filling its disc. It is drawn once it has loaded, by a fade, and a photo
+ * The photo of an avatar, filling its disc, or of a portrait, filling its plate. It is drawn once it has loaded, by a fade, and a photo
  * that never loads leaves the disc. Nothing is drawn over it, and no blurred preview stands in for
  * it (D-471).
  */
-function Photo({ image }: { image: { key: string; url: string } }): JSX.Element {
+export function AvatarPhoto({ image }: { image: { key: string; url: string } }): JSX.Element {
   const reduced = useReducedMotion();
   // The key of the photo that has loaded: a recycled row that takes another person's photo starts
   // unloaded, with nothing to reset.
@@ -160,7 +160,7 @@ export function Avatar({
   const ground = image === null ? <GradientFill gradient="avatar" /> : null;
   const letters =
     image !== null ? (
-      <Photo image={image} />
+      <AvatarPhoto image={image} />
     ) : initials === '' ? null : (
       <TextScaleLimit max={(side * LARGEST_INITIALS_SHARE) / typeRoles[role].size}>
         <Text role={role} tone="onHero">
