@@ -2962,6 +2962,7 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'waseca_directory',
   'oh_county_book',
   'midwest_local_book',
+  'cell_book',
   'mo_local_book',
   'ca_voter_feed',
   'ca_registrar_directory',

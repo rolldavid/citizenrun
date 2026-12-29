@@ -4288,6 +4288,24 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.map((entry) => entry.directory)).toContain('il-lasalle-local-directory');
     expect(entries.map((entry) => entry.directory)).toContain('il-quad-cities-regional-directory');
     expect(il.filter((entry) => entry.shape === 'il_county_book')).toHaveLength(29);
+    expect(il.every((entry) => entry.turnover_hold_on === '2027-05-01')).toBe(true);
+    expect(
+      entries
+        .filter((entry) => entry.shape === 'cell_book')
+        .map((entry) => entry.directory)
+        .sort(),
+    ).toEqual([
+      'il-effingham-local-directory',
+      'il-grundy-local-directory',
+      'il-tazewell-local-directory',
+      'il-vermilion-local-directory',
+      'mi-oakland-county-directory',
+      'mi-oceana-directory',
+      'mi-shiawassee-directory',
+      'sc-cherokee-local-directory',
+      'wi-jefferson-local-directory',
+      'wi-pepin-local-directory',
+    ]);
     expect(
       il
         .filter(

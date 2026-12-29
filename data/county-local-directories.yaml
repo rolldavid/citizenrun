@@ -880,7 +880,7 @@
     direct_url: https://www.jeffersoncountywi.gov/County%20Clerk/JeffersonCountyDirectory.pdf
     pick: direct
   format: pdf
-  shape: staff_cards
+  shape: cell_book
   term_date_order: none
   skip_words:
     - federal
@@ -1144,7 +1144,7 @@
     direct_url: https://www.co.pepin.wi.us/uploads/dm/11493/Pepin_County_Directory__7242026
     pick: direct
   format: pdf
-  shape: staff_cards
+  shape: cell_book
   term_date_order: none
   skip_words:
     - federal
@@ -3695,7 +3695,7 @@
   expected_refresh_by: '2027-02-15'
   turnover_hold_on: null
   edition_date: '2026-01'
-  last_election_date: null
+  last_election_date: '2026-05-02'
   effective_from: null
   expected_kinds:
     - city
@@ -4256,7 +4256,7 @@
     direct_url: https://cherokeecountysc.gov/wp-content/uploads/2026/12/Elected-Officials-2026-Election-Terms.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   voter_report_kind: null
   term_date_order: after_name
   term_end_day:
@@ -5469,7 +5469,7 @@
     direct_url: https://cdn.oaklandcountymi.gov/oakland-sitefinity-prod/docs/default-source/county-executive/county-executive/2026-oakland-county-directory-web-optimized.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5515,7 +5515,7 @@
     direct_url: https://oceana.mi.us/wp-content/uploads/2025/11/2025-2026-Directory-11-17-25.pdf
     pick: direct
   format: pdf
-  shape: inline
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5560,7 +5560,7 @@
     direct_url: https://shiawassee.net/wp-content/uploads/2026/06/2026-Directory-6-30-2026.pdf
     pick: direct
   format: pdf
-  shape: inline
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5716,6 +5716,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-07-07'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5739,7 +5740,7 @@
     direct_url: https://effinghamcountyil.gov/wp-content/uploads/2026/06/2026-Website-Reference-Book-2.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5760,6 +5761,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-06-29'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5783,7 +5785,7 @@
     direct_url: https://grundycountyil.gov/Documents/Communities/Directory%20of%20Officials/BOOKLET%20GRUNDY%20COUNTY%20DIRECTORY%202026.pdf
     pick: direct
   format: pdf
-  shape: inline
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5804,6 +5806,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5848,6 +5851,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5892,6 +5896,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2025-09-03'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5936,6 +5941,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2025-12-30'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -5980,6 +5986,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6024,6 +6031,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-12-08'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6068,6 +6076,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-09-30'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6112,6 +6121,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6133,7 +6143,7 @@
     direct_url: https://tazewell-il.gov/wp-content/uploads/2026/05/FULL-YEARBOOK-1.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -6154,6 +6164,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-05-19'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6178,7 +6189,7 @@
     direct_url: https://www.vercounty.org/wp-content/uploads/2026/12/12-08-2026.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: cell_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -6199,6 +6210,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-12-08'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6243,6 +6255,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-01-09'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6287,6 +6300,7 @@
     - advisory
     - precinct committeeperson
   expected_refresh_by: '2027-12-31'
+  turnover_hold_on: '2027-05-01'
   edition_date: '2026-07-08'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6558,7 +6572,7 @@
     - multi-township
     - appointed
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6649,7 +6663,7 @@
     - state
     - county
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6678,7 +6692,7 @@
     - multi-twnp
     - cemetery
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6706,7 +6720,7 @@
     - appointed
     - multi-township
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6763,7 +6777,7 @@
   skip_words:
     - county engineer
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6789,7 +6803,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: '2025-06'
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6815,7 +6829,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6841,7 +6855,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6867,7 +6881,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6893,7 +6907,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6919,7 +6933,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6945,7 +6959,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6971,7 +6985,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -6997,7 +7011,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7023,7 +7037,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7049,7 +7063,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7075,7 +7089,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
@@ -7101,7 +7115,7 @@
   term_date_order: none
   skip_words: []
   expected_refresh_by: '2027-12-31'
-  turnover_hold_on: null
+  turnover_hold_on: '2027-05-01'
   edition_date: null
   last_election_date: '2025-04-01'
   effective_from: null
