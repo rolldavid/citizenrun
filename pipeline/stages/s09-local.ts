@@ -781,6 +781,10 @@ import {
   njPartyBatch17Period,
 } from '../sources/state-local-rosters/nj-party-batch17.ts';
 import {
+  NJ_BERGEN_BALLOT_SOURCES,
+  njBergenBallotsPeriod,
+} from '../sources/state-local-rosters/nj-bergen-ballots.ts';
+import {
   MI_PARTY_BATCH17_SOURCES,
   miPartyBatch17Period,
 } from '../sources/state-local-rosters/mi-party-batch17.ts';
@@ -5172,6 +5176,7 @@ export function placeDirectoryRows(input: {
       EV_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
       STATE_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
       NJ_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+      NJ_BERGEN_BALLOT_SOURCES.some((s) => s.key === row.directory) ||
       MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
       CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
@@ -5464,6 +5469,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     EV_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
     STATE_PARTY_BATCH23_SOURCES.some((s) => s.key === row.directory) ||
     NJ_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
+    NJ_BERGEN_BALLOT_SOURCES.some((s) => s.key === row.directory) ||
     MI_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     IL_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
     CA_PARTY_BATCH17_SOURCES.some((s) => s.key === row.directory) ||
@@ -5921,8 +5927,30 @@ export type DerivedHolder = {
   readonly sourceUrl: string;
 };
 
-/** Maximum sitting members allowed per printed precinct/district label on a single party list. */
+/** Default maximum sitting members allowed per printed precinct/district label on a single party list. */
 export const PARTY_PRECINCT_MAX_PER_DISTRICT = 2;
+
+/**
+ * Per-state statutory upper bounds on sitting party precinct committee members per printed
+ * precinct/district label for states whose law apportions more than two seats per precinct:
+ * - Michigan (MCL 168.623a): county party committees apportion precinct delegates by party vote.
+ * - Oregon (ORS 248.015(1)): one precinct committeeperson per 250 registered electors (min 2).
+ * All other states default to `PARTY_PRECINCT_MAX_PER_DISTRICT` (2).
+ */
+export const PARTY_PRECINCT_MAX_PER_DISTRICT_BY_STATE: Readonly<Record<string, number>> = {
+  MI: 25,
+  OR: 30,
+};
+
+/** Returns the maximum sitting party committee members allowed per printed precinct for `officeKey`. */
+export function partyPrecinctMaxPerDistrict(officeKey: string): number {
+  const match = /^([a-z]{2})-/u.exec(officeKey);
+  const state = match?.[1]?.toUpperCase();
+  if (state !== undefined && Object.hasOwn(PARTY_PRECINCT_MAX_PER_DISTRICT_BY_STATE, state)) {
+    return PARTY_PRECINCT_MAX_PER_DISTRICT_BY_STATE[state] ?? PARTY_PRECINCT_MAX_PER_DISTRICT;
+  }
+  return PARTY_PRECINCT_MAX_PER_DISTRICT;
+}
 
 function normalizePrecinctSeatKey(label: string | null | undefined): string | null {
   const trimmed = label?.trim().replace(/\s+/gu, ' ').toLowerCase() ?? '';
@@ -5930,17 +5958,53 @@ function normalizePrecinctSeatKey(label: string | null | undefined): string | nu
   return trimmed.replace(/\b0+(\d+)\b/gu, '$1');
 }
 
-function isValidPartyPrecinctList(currentRows: readonly BOfficeholder[]): boolean {
-  if (currentRows.length === 0) return false;
-  const countsByPrecinct = new Map<string, number>();
+type PartyPrecinctPartition =
+  | { readonly kind: 'valid'; readonly limit: number }
+  | { readonly kind: 'unlabeled'; readonly limit: number }
+  | {
+      readonly kind: 'partial_over_limit';
+      readonly limit: number;
+      readonly keptRowKeys: ReadonlySet<string>;
+      readonly offendingPrecincts: number;
+      readonly maxObserved: number;
+    }
+  | {
+      readonly kind: 'all_over_limit';
+      readonly limit: number;
+      readonly offendingPrecincts: number;
+      readonly maxObserved: number;
+    };
+
+function partitionPartyPrecinctList(
+  officeKey: string,
+  currentRows: readonly BOfficeholder[],
+): PartyPrecinctPartition {
+  const limit = partyPrecinctMaxPerDistrict(officeKey);
+  if (currentRows.length === 0) return { kind: 'unlabeled', limit };
+  const rowsByPrecinct = new Map<string, BOfficeholder[]>();
   for (const row of currentRows) {
     const precinctKey = normalizePrecinctSeatKey(row.seat_label);
-    if (precinctKey === null) return false;
-    const next = (countsByPrecinct.get(precinctKey) ?? 0) + 1;
-    if (next > PARTY_PRECINCT_MAX_PER_DISTRICT) return false;
-    countsByPrecinct.set(precinctKey, next);
+    if (precinctKey === null) return { kind: 'unlabeled', limit };
+    const bucket = rowsByPrecinct.get(precinctKey);
+    if (bucket === undefined) rowsByPrecinct.set(precinctKey, [row]);
+    else bucket.push(row);
   }
-  return true;
+  const keptRowKeys = new Set<string>();
+  let offendingPrecincts = 0;
+  let maxObserved = 0;
+  for (const group of rowsByPrecinct.values()) {
+    if (group.length > maxObserved) maxObserved = group.length;
+    if (group.length > limit) {
+      offendingPrecincts += 1;
+    } else {
+      for (const row of group) keptRowKeys.add(row.source_key);
+    }
+  }
+  if (offendingPrecincts === 0) return { kind: 'valid', limit };
+  if (keptRowKeys.size === 0) {
+    return { kind: 'all_over_limit', limit, offendingPrecincts, maxObserved };
+  }
+  return { kind: 'partial_over_limit', limit, keptRowKeys, offendingPrecincts, maxObserved };
 }
 
 /**
@@ -7181,6 +7245,9 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     const isPartyPrecinctOffice = input.partyPrecinctOffices?.has(office) === true && seats === 1;
     let rejected = totalCurrent > seats;
     let keepOnlyNameKeys: Set<string> | null = null;
+    let keepOnlyRowKeys: ReadonlySet<string> | null = null;
+    let holdCause: string | undefined;
+    let holdDetail: string | undefined;
     if (rejected && !isPlaceholderBody) {
       // Iowa township precedence between the 2024/2026 Clarity state result files
       // (`ia-clarity-townships`) and official county pages: let an official county page printing
@@ -7395,6 +7462,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     if (
       rejected &&
       isPlaceholderBody &&
+      !isPartyPrecinctOffice &&
       (isPartyPlaceholderBody || totalCurrent <= placeholderCap)
     ) {
       // Unsized placeholder governing bodies have `seats: 1` solely as a schema stub. Accept a
@@ -7663,8 +7731,10 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     if (rejected && isPartyPrecinctOffice) {
       // A single official party committee precinct list may seat multiple members (including > 45
       // rows on an unsized placeholder or a county_approx party precinct office) when there are no
-      // prior holders, every row comes from one official directory list, every row carries its own
-      // printed precinct/district label, and no precinct/district has more than 2 names.
+      // prior holders, every row comes from one official directory list, and every row carries its
+      // own printed precinct/district label. Each precinct is checked against the state's per-
+      // precinct statutory limit; if one precinct breaks that limit, hold only the offending
+      // precinct rather than dropping the entire county, and record the office and cause.
       const priorCurrent = totalCurrent - keys.size;
       const kindsSeen = new Set<RosterKind>();
       const sourceKeys = new Set<string>();
@@ -7677,14 +7747,30 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         }
         sourceKeys.add(entry.directory);
       }
-      if (
-        priorCurrent === 0 &&
-        allDirectory &&
-        kindsSeen.size === 1 &&
-        sourceKeys.size === 1 &&
-        isValidPartyPrecinctList(currentRows)
-      ) {
-        rejected = false;
+      if (priorCurrent > 0) {
+        holdCause = 'party_precinct_prior_holders';
+        holdDetail = `prior=${String(priorCurrent)}`;
+      } else if (!allDirectory || kindsSeen.size !== 1) {
+        holdCause = 'party_precinct_non_directory';
+      } else if (sourceKeys.size !== 1) {
+        holdCause = 'party_precinct_multi_source';
+        holdDetail = `lists=${String(sourceKeys.size)}`;
+      } else {
+        const partition = partitionPartyPrecinctList(office, currentRows);
+        if (partition.kind === 'valid') {
+          rejected = false;
+        } else if (partition.kind === 'partial_over_limit') {
+          rejected = false;
+          keepOnlyRowKeys = partition.keptRowKeys;
+          holdCause = 'party_precinct_over_limit';
+          holdDetail = `limit=${String(partition.limit)} max_precinct=${String(partition.maxObserved)} offending_precincts=${String(partition.offendingPrecincts)}`;
+        } else if (partition.kind === 'all_over_limit') {
+          holdCause = 'party_precinct_all_over_limit';
+          holdDetail = `limit=${String(partition.limit)} max_precinct=${String(partition.maxObserved)} offending_precincts=${String(partition.offendingPrecincts)}`;
+        } else {
+          holdCause = 'party_precinct_unlabeled';
+          holdDetail = `limit=${String(partition.limit)}`;
+        }
       }
     }
     if (rejected && !isPlaceholderBody && seats >= 2) {
@@ -7979,7 +8065,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       const rowNameKey = keyOf(row.person_key);
       const rowRejected =
         rejected ||
-        (keepOnlyNameKeys !== null && (rowNameKey === null || !keepOnlyNameKeys.has(rowNameKey)));
+        (keepOnlyNameKeys !== null && (rowNameKey === null || !keepOnlyNameKeys.has(rowNameKey))) ||
+        (keepOnlyRowKeys !== null && !keepOnlyRowKeys.has(key));
       const proof = row.field_meta['person'];
       if (!retained.has(key) && proof?.source_url?.startsWith('https://') && proof.checked_at) {
         attempts.push({
@@ -8011,7 +8098,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
         heldSourceKinds.push(kind);
       }
     }
-    if (rejected && heldForOffice > 0) {
+    if ((rejected || holdCause !== undefined) && heldForOffice > 0) {
       bump('roster_over_seats_held_offices');
       overfullHolds.push(
         buildOverfullRosterHold({
@@ -8021,6 +8108,8 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           heldCount: heldForOffice,
           stage: 'roster_merge',
           sourceKinds: heldSourceKinds,
+          ...(holdCause !== undefined ? { cause: holdCause } : {}),
+          ...(holdDetail !== undefined ? { detail: holdDetail } : {}),
         }),
       );
     }
@@ -9565,6 +9654,9 @@ async function runRosters(
         (state === 'NJ' &&
           njPartyBatch17Period(ctx.today) &&
           NJ_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
+        (state === 'NJ' &&
+          njBergenBallotsPeriod(ctx.today) &&
+          NJ_BERGEN_BALLOT_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
         (state === 'MI' &&
           miPartyBatch17Period(ctx.today) &&
           MI_PARTY_BATCH17_SOURCES.some((s) => stored?.payload.outcomes[s.key] === undefined)) ||
@@ -11483,6 +11575,8 @@ async function runRosters(
       listed: hold.listedCount,
       held: hold.heldCount,
       stage: hold.stage,
+      ...(hold.cause !== undefined ? { cause: hold.cause } : {}),
+      ...(hold.detail !== undefined ? { detail: hold.detail } : {}),
       line: hold.line,
     });
   }

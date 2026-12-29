@@ -54087,6 +54087,70 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: nj-bergen-democratic-committee
+  kind: crawl_host
+  name: 'Bergen County Democratic County Committee Sample Ballots (2026)'
+  publisher: 'Bergen County Clerk'
+  url: https://www.bergencountyclerk.gov/Services/34
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Bergen County Clerk June 2, 2026 Primary Election sample ballot PDFs (N.J.S.A. 19:5-3, two seats per election district). No website terms of use found in the 2026-12-29 review. Emits only unopposed Democratic County Committee candidates (district count <= seats), holds all contested districts, drops any contact text before row construction, and expires 60 days after the June 6, 2028 primary.'
+  licence_spdx: null
+  attribution: 'Bergen County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.bergencountyclerk.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.bergencountyclerk.gov/Services/34',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://www.bergencountyclerk.gov/_Content/pdf/voting/sample-ballots/2026-primary/P26-Dumont.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: www.bergencountyclerk.gov/robots.txt returns User-agent: * / Disallow: /; recorded and not limiting (D-982). Reads 72 municipality/ward primary sample ballot PDFs for unopposed county committee candidates; holds contested districts and drops all private contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nj-bergen-republican-committee
+  kind: crawl_host
+  name: 'Bergen County Republican County Committee Sample Ballots (2026)'
+  publisher: 'Bergen County Clerk'
+  url: https://www.bergencountyclerk.gov/Services/34
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Bergen County Clerk June 2, 2026 Primary Election sample ballot PDFs (N.J.S.A. 19:5-3, two seats per election district). No website terms of use found in the 2026-12-29 review. Emits only unopposed Republican County Committee candidates (district count <= seats), holds all contested districts, drops any contact text before row construction, and expires 60 days after the June 6, 2028 primary.'
+  licence_spdx: null
+  attribution: 'Bergen County Clerk'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NJ
+  hosts: [www.bergencountyclerk.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.bergencountyclerk.gov/Services/34',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+    - {
+        url: 'https://www.bergencountyclerk.gov/_Content/pdf/voting/sample-ballots/2026-primary/P26-Dumont.pdf',
+        decision: disallowed,
+        rule: 'Disallow: /',
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: www.bergencountyclerk.gov/robots.txt returns User-agent: * / Disallow: /; recorded and not limiting (D-982). Reads 72 municipality/ward primary sample ballot PDFs for unopposed county committee candidates; holds contested districts and drops all private contact fields.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: mi-bay-democratic-delegates
   kind: crawl_host
   name: 'Bay County Democratic Precinct Delegates Elected August 4, 2026'
