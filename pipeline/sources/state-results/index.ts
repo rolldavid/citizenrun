@@ -97,6 +97,7 @@ import {
 } from './ky.ts';
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
+import { maTownResults } from './ma-town-results.ts';
 import { MD_SOURCES } from './md.ts';
 import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
@@ -220,7 +221,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   KS: [ksSosResults, ksLocalResults, ksOpenElectionsCountyResults],
   KY: [kySbeResults, kyWkytResults],
   LA: [laResults],
-  MA: [maSosResults],
+  MA: [maSosResults, maTownResults],
   MD: MD_SOURCES,
   ME: [meSosResults],
   MI: [miSosResults],

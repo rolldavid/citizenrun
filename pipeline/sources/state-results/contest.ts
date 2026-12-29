@@ -1474,6 +1474,21 @@ function resolveResultContestUnchecked(
     return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
   }
   // A date outside the expand window, or a special election: the source says what it was.
+  const wvLocalOffice = parse.offices.find((o) => o.slug === officeSlug);
+  if (
+    state === 'WV' &&
+    party === null &&
+    wvLocalOffice !== undefined &&
+    /-05-/u.test(electionDate) &&
+    !/^(?:DEM|REP|MTN|LBN|LIB)\s+/iu.test(tally.contestName) &&
+    (wvLocalOffice.officeTypeId === 'city-council' ||
+      wvLocalOffice.officeTypeId === 'mayor' ||
+      wvLocalOffice.officeTypeId === 'city-officer' ||
+      wvLocalOffice.officeTypeId === 'school-board' ||
+      wvLocalOffice.officeTypeId === 'soil-water-conservation-board')
+  ) {
+    return { officeSlug, kind: 'general', party: null, electionKey: null };
+  }
   const kind = kindFromSource(state, tally, electionDate, parse, source?.id);
   if (kind === null) {
     return null;

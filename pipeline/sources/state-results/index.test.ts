@@ -584,6 +584,7 @@ describe('the registered sources', () => {
           s.id === 'il-platinum-results' ||
           s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||
+          s.id === 'ma-town-results' ||
           s.id === 'me-sos-results' ||
           s.id === 'mn-sos-results' ||
           s.id === 'mt-results' ||

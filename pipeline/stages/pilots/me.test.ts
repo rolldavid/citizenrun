@@ -308,20 +308,18 @@ describe('Maine, the merged template', () => {
 
   it('a town gets its select board and a plantation gets its assessors', () => {
     const r = family('municipal');
-    // 30-A M.R.S. 2526(4)(A)(2): 3 when a town fixes no number; the moderator of 2524.
+    // 30-A M.R.S. 2526(4)(A)(2): 3 when a town fixes no number.
+    // Town meeting moderators (30-A M.R.S. 2524) are chosen per meeting with no continuing seat.
     expect(rows(r, APPLETON_TOWN).map((row) => [row[0], row[1], row[2], row[3]])).toEqual([
-      ['Appleton town Moderator', 'township-officer', 1, false],
       ['Appleton town Select Board', 'township-board', 3, false],
     ]);
-    // 30-A M.R.S. 7004: a clerk, 3 assessors, a treasurer and a collector of taxes, and the
-    // moderator of its annual meeting.
+    // 30-A M.R.S. 7004: a clerk, 3 assessors, a treasurer and a collector of taxes.
     expect(
       rows(r, MATINICUS_ISLE_PLANTATION).map((row) => [row[0], row[1], row[2], row[3]]),
     ).toEqual([
       ['Matinicus Isle plantation Assessors', 'township-board', 3, false],
       ['Matinicus Isle plantation Clerk', 'township-officer', 1, false],
       ['Matinicus Isle plantation Collector of Taxes', 'township-officer', 1, false],
-      ['Matinicus Isle plantation Moderator', 'township-officer', 1, false],
       ['Matinicus Isle plantation Treasurer', 'township-officer', 1, false],
     ]);
     // A city's council is its charter's: the typed placeholder office (5.6 rule 2).

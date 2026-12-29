@@ -119,6 +119,7 @@ export type ResultsSourceId =
   | 'il-sbe-results'
   | 'in-results'
   | 'ma-sos-results'
+  | 'ma-town-results'
   | 'md-sbe-results'
   | 'md-sbe-results-dem'
   | 'md-sbe-results-rep'

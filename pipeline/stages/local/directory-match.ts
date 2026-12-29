@@ -157,6 +157,7 @@ function expandSpecialDistrictName(name: string): string {
 
 const SPECIAL_SERVICE_NOUNS: ReadonlySet<string> = new Set([
   'hospital',
+  'housing',
   'conservation',
   'fire',
   'water',
@@ -1827,6 +1828,13 @@ export function classifyDirectoryRole(
     (TOWNSHIP_BOARD_MEMBER_TITLE.test(title.trim()) ||
       (TOWNSHIP_BOARD_BODY_NAME.test(body) &&
         (title.trim() === '' || GENERIC_BOARD_MEMBER_TITLE.test(title.trim()))))
+  ) {
+    return 'member';
+  }
+  if (
+    unitKind === 'special_district' &&
+    /\bhousing\s+authority\b/iu.test(named) &&
+    !/\b(?:director|executive\s+director|manager|staff|employee|counsel|attorney)\b/iu.test(title)
   ) {
     return 'member';
   }

@@ -2253,6 +2253,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'ventura.courts.ca.gov',
   'venturagop.org',
   'vercounty.org',
+  'vermont.gov',
   'vermontjudiciary.org',
   'vernoncountymo.org',
   'vernoncountywi.gov',

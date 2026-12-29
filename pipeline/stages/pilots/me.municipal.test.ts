@@ -121,10 +121,9 @@ describe('Maine municipal family', () => {
     expect(rows(ROCKLAND_CITY)).toEqual([
       ['Rockland city City Council', 'city-council', 1, null, true],
     ]);
-    // A town: the select board of three for one year when the town has fixed neither (2526(4)(A)),
-    // and the moderator of its meeting (2524(2), 2525(1)).
+    // A town: the select board of three for one year when the town has fixed neither (2526(4)(A)).
+    // Town meeting moderators are elected per meeting (30-A M.R.S. 2524) with no continuing officeholder.
     expect(rows(APPLETON_TOWN)).toEqual([
-      ['Appleton town Moderator', 'township-officer', 1, null, false],
       ['Appleton town Select Board', 'township-board', 3, 1, false],
     ]);
   });
@@ -143,12 +142,11 @@ describe('Maine municipal family', () => {
 
   it('a plantation gets its assessors', () => {
     // 30-A M.R.S. 7004: a clerk, 3 assessors, a treasurer and a collector of taxes, each for one
-    // year (2526(5)(A)(2) by 7004(1); 2601(2) by 7006(1)(B)); the moderator by 7006(1)(A).
+    // year (2526(5)(A)(2) by 7004(1); 2601(2) by 7006(1)(B)).
     expect(rows(MATINICUS_ISLE_PLANTATION)).toEqual([
       ['Matinicus Isle plantation Assessors', 'township-board', 3, 1, false],
       ['Matinicus Isle plantation Clerk', 'township-officer', 1, 1, false],
       ['Matinicus Isle plantation Collector of Taxes', 'township-officer', 1, 1, false],
-      ['Matinicus Isle plantation Moderator', 'township-officer', 1, null, false],
       ['Matinicus Isle plantation Treasurer', 'township-officer', 1, 1, false],
     ]);
     // A plantation has no select board: its assessors serve as one (7007).
@@ -201,7 +199,6 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['election-administration', 2],
     ['public-fund-investment', 2],
   ],
-  'town-meeting-moderator': [['election-administration', 1]],
   'town-select-board': [
     ['zoning-land-use', 2],
     ['property-assessment', 2],
@@ -316,8 +313,6 @@ describe('Maine statute pass, municipal', () => {
 
     const cases: [string, string, string][] = [
       [APPLETON_TOWN, 'Appleton town Select Board', 'town-select-board'],
-      [APPLETON_TOWN, 'Appleton town Moderator', 'town-meeting-moderator'],
-      [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Moderator', 'town-meeting-moderator'],
       [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Assessors', 'plantation-assessors'],
       [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Clerk', 'plantation-clerk'],
       [MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Treasurer', 'plantation-treasurer'],
@@ -349,15 +344,6 @@ describe('Maine statute pass, municipal', () => {
       3,
       'The assessors and the chief assessor of a primary assessing area shall ascertain as nearly as may be the nature, amount and value as of the first day of each April of the real estate and personal property subject to be taxed',
       `${STATUTES}36/title36sec708.html`,
-    ]);
-    // The moderator supervises meeting votes. No statewide poll or regular poll-worker duties.
-    expect(powerRows(APPLETON_TOWN, 'Appleton town Moderator')).toEqual([
-      [
-        'election-administration',
-        1,
-        'As soon as the moderator has been elected and sworn, the moderator shall preside over and supervise the voting at the meeting and may appoint a deputy moderator to assist the moderator.',
-        `${STATUTES}30-A/title30-Asec2524.html`,
-      ],
     ]);
     expect(
       powerRows(MATINICUS_ISLE_PLANTATION, 'Matinicus Isle plantation Collector of Taxes'),
@@ -392,12 +378,7 @@ describe('Maine statute pass, municipal', () => {
   });
 
   it('elected superintendents, regents and township officers: the township officers', () => {
-    for (const key of [
-      'town-meeting-moderator',
-      'plantation-clerk',
-      'plantation-treasurer',
-      'plantation-tax-collector',
-    ]) {
+    for (const key of ['plantation-clerk', 'plantation-treasurer', 'plantation-tax-collector']) {
       const e = entry(key);
       expect([e.office_type, e.schedule, e.track_set], key).toEqual([
         'township-officer',
@@ -413,14 +394,13 @@ describe('Maine statute pass, municipal', () => {
     ).toEqual([
       ['Matinicus Isle plantation Clerk', 1, false],
       ['Matinicus Isle plantation Collector of Taxes', 1, false],
-      ['Matinicus Isle plantation Moderator', 1, false],
       ['Matinicus Isle plantation Treasurer', 1, false],
     ]);
     expect(
       officesOf(merged, APPLETON_TOWN)
         .filter((o) => o.office_type_id === 'township-officer')
         .map((o) => o.title),
-    ).toEqual(['Appleton town Moderator']);
+    ).toEqual([]);
     // The clerk's pay is set by the municipal officers (21-A M.R.S. 505) and the collector's by
     // agreement with the plantation (36 M.R.S. 756), with no cap: no amount and no maximum.
     for (const key of ['plantation-clerk', 'plantation-tax-collector']) {
