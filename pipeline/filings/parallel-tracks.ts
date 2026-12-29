@@ -169,7 +169,7 @@ function inferTrackFromRow(input: {
   if (WRITE_IN_RE.test(input.row.office_text)) {
     return 'write_in';
   }
-  if (input.electionKind === 'runoff') {
+  if (input.electionKind === 'primary_runoff' || input.electionKind === 'general_runoff') {
     return 'runoff';
   }
   if (input.electionKind === 'primary') {

@@ -861,7 +861,7 @@ export function parseDailyExceptionReportInput(raw: unknown): DailyExceptionRepo
  * bridge inputs, due-source receipts, held disagreements, pending attempts, owner dependencies,
  * 2-night shared-cause work orders, and 0-night immediate safety stops.
  */
-export function buildDailyExceptionReport(input: DailyExceptionReportInput): {
+export function buildDailyExceptionReport(input: z.input<typeof DailyExceptionReportInputSchema>): {
   readonly report: DailyExceptionReport;
   readonly evaluation: NightlyDirectoryWorkOrderEvaluation;
 } {

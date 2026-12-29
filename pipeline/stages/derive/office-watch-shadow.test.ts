@@ -113,11 +113,7 @@ function makeOffice(
   }
   return BOfficeSchema.parse({
     source_key: overrides.slug,
-    slug: overrides.slug,
-    jurisdiction_key: overrides.jurisdiction_key,
-    office_type_id: overrides.office_type_id,
     district_key: overrides.jurisdiction_key,
-    title: overrides.title,
     seats: 1,
     body_size: 1,
     seat_count_known: true,
@@ -615,6 +611,7 @@ describe('office watch shadow caller and daily due checks', () => {
           office_key: vacantMayor.slug,
           seat_label: null,
           start: '2026-12-15',
+          end: null,
           source_url: 'https://clearwater.example.invalid/minutes/2026-12-15',
           checked_at: '2026-12-29T12:00:00.000Z',
         },
@@ -1090,6 +1087,7 @@ describe('office watch shadow caller and daily due checks', () => {
       receipts: [],
       access: [],
       metrics: [],
+      actions: [],
     };
     const inventory = new Map<string, Observation>([
       [

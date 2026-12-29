@@ -582,7 +582,7 @@ describe('ca-sos adapter', () => {
         },
       };
       const adapter = createCaSos({ fetcher, clock: () => new Date('2026-12-29T09:29:00.000Z') });
-      const run = filingsRunContext({ bucket, fetcher, now: '2026-12-29T09:29:00.000Z' });
+      const run = filingsRunContext({ bucket, now: '2026-12-29T09:29:00.000Z' });
       const snapshot = await adapter.fetch({ run, parse: caParseContext, previous: null });
       expect(calls).toEqual([
         CA_SOS_INDEX_URL,

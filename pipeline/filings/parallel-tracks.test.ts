@@ -170,7 +170,7 @@ describe('parallel-track document attachment and lifecycle replay', () => {
     const runoff = attachFilingToTrack(
       {
         officeHint: 'zz-example-city-council-ward-2',
-        electionKind: 'runoff',
+        electionKind: 'general_runoff',
         row: row({
           election_date: '2027-06-15',
           status: 'advanced',
@@ -180,7 +180,7 @@ describe('parallel-track document attachment and lifecycle replay', () => {
     );
     expect(runoff).toMatchObject({
       electionDate: '2027-06-15',
-      contestKind: 'runoff',
+      contestKind: 'general_runoff',
       track: 'runoff',
       effectiveEvent: 'advancement',
     });

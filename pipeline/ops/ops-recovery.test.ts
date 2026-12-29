@@ -53,7 +53,7 @@ describe('ops recovery bounded error codes and edition fallback', () => {
     expect(classifyOpsError(new Error('Office scan edition changed'))).toBe('mismatched_pointer');
     expect(classifyOpsError(new BucketMissingError('missing key'))).toBe('missing_receipt');
     expect(classifyOpsError(new Error('Missing office scan input'))).toBe('missing_receipt');
-    expect(classifyOpsError(new BucketJsonError('bad json', 'key'))).toBe('malformed_input');
+    expect(classifyOpsError(new BucketJsonError('bad json'))).toBe('malformed_input');
     expect(classifyOpsError(new z.ZodError([]))).toBe('malformed_input');
     const timeoutErr = new Error('request timed out');
     timeoutErr.name = 'TimeoutError';
@@ -243,7 +243,7 @@ describe('ops recovery bounded error codes and edition fallback', () => {
         },
       ],
     };
-    await bucket.putJson(ORDER_KEY, priorOrder, OrderSchema);
+    await bucket.putJson<z.infer<typeof OrderSchema>>(ORDER_KEY, priorOrder, OrderSchema);
 
     const { log, lines } = captureLogger();
     const ctx = fixtureContext(bucket, { log, now: new Date('2027-05-01T12:00:00.000Z') });

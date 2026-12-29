@@ -1307,11 +1307,15 @@ export function makeS10Derive(deps: S10Deps): StageModule {
         ...mergedChanges.officeholders,
       ];
       const watchVacancies = seatStates
-        .filter((row) => row.state === 'empty_since' && row.vacant_as_of !== null)
+        .filter(
+          (row): row is typeof row & { readonly source_url: string } =>
+            row.state === 'empty_since' && row.vacant_as_of !== null && row.source_url !== null,
+        )
         .map((row) => ({
           office_key: row.office_key,
           seat_label: row.seat_label,
           start: row.vacant_as_of ?? ctx.today,
+          end: null,
           source_url: row.source_url,
           checked_at: row.checked_at,
         }));

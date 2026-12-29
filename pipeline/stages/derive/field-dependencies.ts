@@ -515,14 +515,7 @@ export function evaluateChangeGuards(event: ObservedChangeEvent): readonly Guard
           message: 'Source is excluded by source policy.',
         });
       }
-      if (
-        data.collapses_election_year_into_file_cycle ||
-        (data.election_year !== undefined &&
-          data.election_year !== null &&
-          data.file_cycle !== undefined &&
-          data.file_cycle !== null &&
-          data.collapses_election_year_into_file_cycle === true)
-      ) {
+      if (data.collapses_election_year_into_file_cycle === true) {
         violations.push({
           code: 'election_year_conflated_with_file_cycle',
           field: 'campaign_money',
