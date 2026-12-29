@@ -4,7 +4,7 @@ import {
   listConversations,
   useListConversationsInfinite,
 } from '@citizenrun/shared/api';
-import type { ConversationView, ConversationViewPage } from '@citizenrun/shared/api';
+import type { ConversationViewPage } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import type { InfiniteData, QueryClient, UseInfiniteQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';

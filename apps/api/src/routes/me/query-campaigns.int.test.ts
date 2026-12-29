@@ -18,7 +18,6 @@ import { turn } from '../../services/rooms/testing/world.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
-import { turn } from '../../services/rooms/testing/world.ts';
 
 const QUERY = '/v1/me/campaigns/query';
 const CLEAR = '/v1/me/campaigns/clear-unavailable';
