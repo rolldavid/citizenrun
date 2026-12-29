@@ -1,4 +1,4 @@
-import { emitEvent } from '@citizenrun/db';
+import { emitEvent, settleNewChat } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, decideAction } from '@citizenrun/shared';
 import type { ConversationView } from '@citizenrun/shared';
@@ -151,6 +151,7 @@ export async function markConversationRead(
           returning 1 as one`,
       'objects',
     );
+    await settleNewChat(tx, { userId: viewerId, conversationId: row.id });
     if (changed.length === 0) {
       return;
     }

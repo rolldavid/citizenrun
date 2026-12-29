@@ -471,3 +471,20 @@ export async function selectOpenInvitations(
     'objects',
   );
 }
+
+/** The name each group had when the invitation was sent, by invitation. */
+export async function readInvitationNames(
+  db: Db | Tx,
+  invitationIds: readonly string[],
+): Promise<Map<string, string>> {
+  if (invitationIds.length === 0) {
+    return new Map();
+  }
+  // index: room_invitations_pkey
+  const rows = await db.execute<{ id: string; name: string }>(
+    sql`select id, group_name as name from room_invitations
+        where id = any(${idArray(invitationIds)})`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row.name]));
+}

@@ -8,6 +8,8 @@ export * from './activityCommentRef.ts';
 export * from './activityOfficeRef.ts';
 export * from './activityPostRef.ts';
 export * from './activityPostRefKind.ts';
+export * from './activityRoomRef.ts';
+export * from './activityRoomRefKind.ts';
 export * from './ageRecord.ts';
 export * from './ageRecordMethod.ts';
 export * from './ageRecordSourceTier.ts';

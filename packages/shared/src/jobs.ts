@@ -244,6 +244,7 @@ export const GroupedPushTypeSchema = z.enum([
   'new_money',
   'result_certified',
   'holder_changed',
+  'room_reply',
 ]);
 export type GroupedPushType = z.infer<typeof GroupedPushTypeSchema>;
 
@@ -480,6 +481,15 @@ export const NotifyPushSchema = z.discriminatedUnion('kind', [
     .strict(),
   z
     .object({ kind: z.literal('message'), messageId: Id, recipientId: Id, sessionIds: SessionIds })
+    .strict(),
+  // Something new in a group: it has no row in Activity.
+  z
+    .object({
+      kind: z.literal('group_active'),
+      roomId: Id,
+      recipientId: Id,
+      sessionIds: SessionIds,
+    })
     .strict(),
 ]);
 export type NotifyPush = z.infer<typeof NotifyPushSchema>;

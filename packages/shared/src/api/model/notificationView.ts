@@ -4,6 +4,7 @@
 import type { ActivityCommentRef } from './activityCommentRef.ts';
 import type { ActivityOfficeRef } from './activityOfficeRef.ts';
 import type { ActivityPostRef } from './activityPostRef.ts';
+import type { ActivityRoomRef } from './activityRoomRef.ts';
 import type { CandidacyNews } from './candidacyNews.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { UserSummary } from './userSummary.ts';
@@ -425,4 +426,66 @@ export type NotificationView =
       officeCount: number;
       /** @nullable */
       sourceUrl: string | null;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'new_chat';
+      conversationId: string;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'group_invited';
+      invitationId: string;
+      groupName: string;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'discussion_added';
+      room: ActivityRoomRef;
+      /** @minimum 1 */
+      discussionCount: number;
+    }
+  | {
+      id: string;
+      createdAt: string;
+      read: boolean;
+      pinned: boolean;
+      /** @minimum 1 */
+      count: number;
+      /** @maxItems 3 */
+      actors: UserSummary[];
+      /** @minimum 0 */
+      actorCount: number;
+      type: 'room_reply';
+      room: ActivityRoomRef;
+      messageId: string;
+      /** @minimum 1 */
+      position: number;
     };

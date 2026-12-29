@@ -15,13 +15,16 @@ import {
   commentRow,
   deadlineChangedRow,
   deadlineReminderRow,
+  discussionAddedRow,
   followRow,
   governmentEndsRow,
+  groupInvitedRow,
   helpOfferRow,
   holderChangedRow,
   likeRow,
   repostRow,
   resultCertifiedRow,
+  newChatRow,
   newFilingRow,
   newMoneyRow,
   newRegistrationRow,
@@ -29,6 +32,7 @@ import {
   publicDeclarationRow,
   replyRow,
   reportOutcomeRow,
+  roomReplyRow,
   tagRow,
   targetSchemaFor,
 } from './storage.ts';
@@ -603,11 +607,14 @@ describe('social notification builders', () => {
         'comment',
         'deadline_changed',
         'deadline_reminder',
+        'discussion_added',
         'follow',
         'government_ends',
+        'group_invited',
         'help_offer',
         'holder_changed',
         'like',
+        'new_chat',
         'new_filing',
         'new_money',
         'new_registration',
@@ -617,6 +624,7 @@ describe('social notification builders', () => {
         'report_outcome',
         'repost',
         'result_certified',
+        'room_reply',
         'tag',
       ].sort(),
     );
@@ -845,5 +853,57 @@ describe('the row of a known candidacy', () => {
 
   it('refuses a step that is none', () => {
     expect(() => candidacyChangedRow({ ...input, step: 0 })).toThrow();
+  });
+});
+
+describe('the rows about chats', () => {
+  const CHAT = '018f0000-0000-7000-8000-000000000011';
+  const MESSAGE = '018f0000-0000-7000-8000-000000000012';
+
+  it('a new chat is told once for each conversation', () => {
+    expect(newChatRow({ conversationId: CHAT, otherId: SUBJECT })).toEqual({
+      type: 'new_chat',
+      actorId: SUBJECT,
+      target: { type: 'conversation', id: CHAT },
+      groupKey: null,
+      dedupeKey: `new_chat:${CHAT}`,
+      pinned: false,
+    });
+  });
+
+  it('an invitation is told once, by its inviter', () => {
+    expect(groupInvitedRow({ invitationId: MESSAGE, roomId: CHAT, inviterId: SUBJECT })).toEqual({
+      type: 'group_invited',
+      actorId: SUBJECT,
+      target: { type: 'invitation', id: MESSAGE, room_id: CHAT },
+      groupKey: null,
+      dedupeKey: `group_invited:${MESSAGE}`,
+      pinned: false,
+    });
+  });
+
+  it('the discussions of a day are one row, which names none of them', () => {
+    expect(discussionAddedRow({ day: '2027-03-05' })).toEqual({
+      type: 'discussion_added',
+      actorId: null,
+      target: { type: 'discussions', day: '2027-03-05' },
+      groupKey: null,
+      dedupeKey: 'discussion_added:2027-03-05',
+      pinned: false,
+    });
+    expect(() => discussionAddedRow({ day: '2027-3-5' })).toThrow();
+  });
+
+  it('the answers in one room are a group, each told once', () => {
+    expect(
+      roomReplyRow({ messageId: MESSAGE, roomId: CHAT, position: 7, senderId: SUBJECT }),
+    ).toEqual({
+      type: 'room_reply',
+      actorId: SUBJECT,
+      target: { type: 'room_message', id: MESSAGE, room_id: CHAT, position: 7 },
+      groupKey: `room_reply:${CHAT}`,
+      dedupeKey: `room_reply:${MESSAGE}`,
+      pinned: false,
+    });
   });
 });

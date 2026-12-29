@@ -1138,6 +1138,7 @@ describe('the notification vocabularies', () => {
       'new_money',
       'result_certified',
       'holder_changed',
+      'room_reply',
     ]);
     expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);
   });
@@ -1340,6 +1341,16 @@ describe('the notification vocabularies', () => {
     expect(NotifyPushSchema.safeParse({ ...message, recipientId: undefined }).success).toBe(false);
     // A push payload never carries the text it shows.
     expect(NotifyPushSchema.safeParse({ ...message, body: 'hello' }).success).toBe(false);
+    const active = {
+      kind: 'group_active',
+      roomId: SAMPLE_ID,
+      recipientId: SAMPLE_ID,
+      sessionIds: null,
+    };
+    expect(NotifyPushSchema.parse(active)).toEqual(active);
+    expect(NotifyPushSchema.safeParse({ ...active, sessionIds: [SAMPLE_ID] }).success).toBe(true);
+    expect(NotifyPushSchema.safeParse({ ...active, roomId: undefined }).success).toBe(false);
+    expect(NotifyPushSchema.safeParse({ ...active, body: 'hello' }).success).toBe(false);
   });
 
   it('the notification queues are job names', () => {

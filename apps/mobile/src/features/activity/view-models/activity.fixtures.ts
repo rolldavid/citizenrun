@@ -689,6 +689,10 @@ function longRow(n: NotificationView): NotificationView {
     case 'help_offer':
     case 'report_outcome':
     case 'account_notice':
+    case 'new_chat':
+    case 'group_invited':
+    case 'discussion_added':
+    case 'room_reply':
       return row;
   }
 }

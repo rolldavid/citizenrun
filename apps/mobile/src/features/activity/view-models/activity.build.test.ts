@@ -82,6 +82,18 @@ const OFFICE = {
   jurisdictionName: 'Fixture County',
   officeTypeId: 'county-treasurer',
 };
+const DISCUSSION = {
+  id: id(903),
+  kind: 'discussion',
+  name: null,
+  subject: {
+    kind: 'office',
+    id: OFFICE.id,
+    slug: OFFICE.slug,
+    name: OFFICE.title,
+    place: OFFICE.jurisdictionName,
+  },
+} as const;
 
 /** One row of each type that has a variant. */
 const VIEWS: {
@@ -165,6 +177,21 @@ const VIEWS: {
     candidacyId: OTHER_ID,
     news: 'on_ballot',
     electionDate: null,
+  },
+  new_chat: { ...COMMON, type: 'new_chat', conversationId: OTHER_ID },
+  group_invited: {
+    ...COMMON,
+    type: 'group_invited',
+    invitationId: OTHER_ID,
+    groupName: 'Fixture group',
+  },
+  discussion_added: { ...COMMON, type: 'discussion_added', room: DISCUSSION, discussionCount: 1 },
+  room_reply: {
+    ...COMMON,
+    type: 'room_reply',
+    room: DISCUSSION,
+    messageId: OTHER_ID,
+    position: 4,
   },
   new_vote: {
     ...COMMON,

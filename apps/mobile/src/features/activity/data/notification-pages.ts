@@ -43,7 +43,12 @@ function groupOf(row: NotificationView): string | null {
     case 'public_declaration':
     case 'report_outcome':
     case 'result_certified':
+    case 'new_chat':
+    case 'group_invited':
+    case 'discussion_added':
       return null;
+    case 'room_reply':
+      return row.room.id;
   }
 }
 

@@ -173,11 +173,13 @@ export {
   FEED_NOTICES_LISTED,
   FEED_NOTIFICATION_TYPES,
   OLDER_APP,
+  addedDiscussionsSql,
   drawnByEveryApp,
   listedNotificationSql,
   listedTypeSql,
   unlistedNotificationTypes,
 } from './sql/listed-notifications.ts';
+export { openRoomSql } from './sql/open-room.ts';
 export type { NoticeReader } from './sql/listed-notifications.ts';
 export { readMergedPeople } from './sql/merged-people.ts';
 export { namedInResultSql } from './sql/named-in-result.ts';
@@ -250,6 +252,7 @@ export {
   visibleComment,
   visibleConversation,
   visiblePost,
+  visibleRoomMessage,
   visibleTo,
   visibleUser,
 } from './sql/visibility.ts';

@@ -429,6 +429,10 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
       }
     }
     case 'candidacy_changed':
+    case 'new_chat':
+    case 'group_invited':
+    case 'discussion_added':
+    case 'room_reply':
       return null;
     case 'new_registration':
       return {

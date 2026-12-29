@@ -45,6 +45,7 @@ import { isFinishedMedia, toPostMedia } from '../../lib/media.ts';
 import type { MediaBucket, PostMediaRow } from '../../lib/media.ts';
 import { loadPersonSummaries } from '../civic/loaders.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
+import { readChatRows } from './chat-rows.ts';
 import { dayFloors } from './groups.ts';
 import type { GroupDescriptor } from './groups.ts';
 
@@ -732,6 +733,7 @@ export async function hydrateGroups(
     electionDays,
     reminderElections,
     ballotLines,
+    chats,
   ] = await Promise.all([
     readOffices(db, officeIds),
     readDeclarations(db, declarationIds),
@@ -754,6 +756,7 @@ export async function hydrateGroups(
     readElectionDays(db, candidacyIds),
     loadReminderElections(db, [...new Set(reminderElectionIds)]),
     readBallotLines(db, viewerId, reminderRunIds),
+    readChatRows(db, viewerId, heads.values(), ctx.now),
   ]);
   const postsById = await postRefs(visiblePosts, firstMedia, ctx);
   const commentRef = (id: string, postId: string): ActivityCommentRef | null => {
@@ -883,6 +886,63 @@ export async function hydrateGroups(
           break;
         }
         views.push({ ...common, type: 'help_offer' });
+        break;
+      }
+      case 'new_chat': {
+        const parsed = targetSchemaFor('new_chat').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        views.push({ ...common, type: 'new_chat', conversationId: parsed.data.id });
+        break;
+      }
+      case 'group_invited': {
+        const parsed = targetSchemaFor('group_invited').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const groupName = chats.invitations.get(parsed.data.id);
+        if (groupName !== undefined) {
+          views.push({
+            ...common,
+            type: 'group_invited',
+            invitationId: parsed.data.id,
+            groupName,
+          });
+        }
+        break;
+      }
+      case 'discussion_added': {
+        const parsed = targetSchemaFor('discussion_added').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const added = chats.added.get(parsed.data.day);
+        const room = added === undefined ? undefined : chats.rooms.get(added.roomId);
+        if (added !== undefined && room !== undefined) {
+          views.push({ ...common, type: 'discussion_added', room, discussionCount: added.count });
+        }
+        break;
+      }
+      case 'room_reply': {
+        const parsed = targetSchemaFor('room_reply').safeParse(head.target);
+        if (!parsed.success) {
+          invalid();
+          break;
+        }
+        const room = chats.rooms.get(parsed.data.room_id);
+        if (room !== undefined) {
+          views.push({
+            ...common,
+            type: 'room_reply',
+            room,
+            messageId: parsed.data.id,
+            position: parsed.data.position,
+          });
+        }
         break;
       }
       case 'new_filing': {

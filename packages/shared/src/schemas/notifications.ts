@@ -3,6 +3,7 @@ import { AccountNoticeKindSchema, DeadlineChangeSchema } from '../jobs.ts';
 import { CandidacyNewsSchema } from '../notifications/candidacy-news.ts';
 import { PersonSummarySchema } from './civic.ts';
 import { InstantSchema, MediaVariantSchema } from './common.ts';
+import { DiscussionSubjectSchema } from './discussions.ts';
 import { UserSummarySchema } from './users.ts';
 import { VoteBasisSchema } from './vote-basis.ts';
 
@@ -35,6 +36,10 @@ export const NotificationTypeSchema = z
     'result_certified',
     'holder_changed',
     'candidacy_changed',
+    'new_chat',
+    'group_invited',
+    'discussion_added',
+    'room_reply',
   ])
   .meta({ id: 'NotificationType' });
 
@@ -70,6 +75,18 @@ export const ActivityOfficeRefSchema = z
   .meta({ id: 'ActivityOfficeRef' });
 
 export type ActivityOfficeRef = z.infer<typeof ActivityOfficeRefSchema>;
+
+/** The room an Activity row is about: a group has a `name`, a discussion the public record it is about. */
+export const ActivityRoomRefSchema = z
+  .object({
+    id: z.uuid(),
+    kind: z.enum(['group', 'discussion']),
+    name: z.string().nullable(),
+    subject: DiscussionSubjectSchema.nullable(),
+  })
+  .meta({ id: 'ActivityRoomRef' });
+
+export type ActivityRoomRef = z.infer<typeof ActivityRoomRefSchema>;
 
 /** The part every Activity row has: the group's head, its read and pinned state and its actors. */
 export const NotificationCommonSchema = z.object({
@@ -243,6 +260,29 @@ export const NotificationViewSchema = z
       moreCount: z.number().int().min(0),
       officeCount: z.number().int().min(1),
       sourceUrl: z.string().nullable(),
+    }),
+    // The rows about chats hold no word of a message. Reading the chat marks them read.
+    // `new_chat`: somebody wrote to the viewer for the first time, or accepted their request.
+    NotificationCommonSchema.extend({ type: z.literal('new_chat'), conversationId: z.uuid() }),
+    // `groupName` is the name the group had when the invitation was sent.
+    NotificationCommonSchema.extend({
+      type: z.literal('group_invited'),
+      invitationId: z.uuid(),
+      groupName: z.string(),
+    }),
+    // The discussions that came with the follows of one day and that the viewer is still in: `room` is
+    // the newest of them.
+    NotificationCommonSchema.extend({
+      type: z.literal('discussion_added'),
+      room: ActivityRoomRefSchema,
+      discussionCount: z.number().int().min(1),
+    }),
+    // Answers to the viewer in one room and day: the message is the newest, `position` its place.
+    NotificationCommonSchema.extend({
+      type: z.literal('room_reply'),
+      room: ActivityRoomRefSchema,
+      messageId: z.uuid(),
+      position: z.number().int().min(1),
     }),
   ])
   .meta({ id: 'NotificationView' });

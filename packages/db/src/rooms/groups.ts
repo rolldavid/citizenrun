@@ -11,6 +11,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Db, Tx } from '../client.ts';
+import { settleInvitation } from '../notifications/settle.ts';
 import { emitEvent } from '../realtime.ts';
 import { insertGroupRoom, insertInvitation, isoInstant, renameGroupRoom } from '../room-body.ts';
 import { users } from '../schema/accounts.ts';
@@ -515,6 +516,7 @@ export async function revokeInvitation(
           where id = ${input.invitationId}::uuid`,
     );
     await emitEvent(tx, { u: row.inviteeId, t: 'unread' });
+    await settleInvitation(tx, { userId: row.inviteeId, invitationId: input.invitationId });
   }
   return true;
 }
@@ -541,6 +543,7 @@ export async function declineInvitation(
           where id = ${input.invitationId}::uuid`,
     );
     await emitEvent(tx, { u: input.userId, t: 'unread' });
+    await settleInvitation(tx, { userId: input.userId, invitationId: input.invitationId });
   }
   return true;
 }
@@ -627,6 +630,7 @@ export async function acceptInvitation(
     sql`update room_invitations set status = 'accepted', decided_at = ${at(now)} where id = ${id}`,
   );
   await emitEvent(tx, { u: userId, t: 'unread' });
+  await settleInvitation(tx, { userId, invitationId });
   return { outcome: 'joined', roomId };
 }
 

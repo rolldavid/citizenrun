@@ -85,6 +85,12 @@ export type NotificationSettingKey =
 const SWITCH_OF = {
   government_ends: 'deadline_changed',
   candidacy_changed: 'new_filing',
+  // `new_chat` and `discussion_added` are never pushed; `group_active` is a push and has no row.
+  new_chat: 'message',
+  group_invited: 'message',
+  discussion_added: 'message',
+  room_reply: 'message',
+  group_active: 'message',
 } as const satisfies Record<string, SettableNotificationType>;
 
 function switchOf(key: Exclude<NotificationSettingKey, 'admin_alert'>): SettableNotificationType {

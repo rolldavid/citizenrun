@@ -32,6 +32,29 @@ const ROWS: readonly { input: DeepLinkInput; path: string }[] = [
     path: '/office/fixture-office-1',
   },
   {
+    input: { type: 'new_chat', conversationId: CONVERSATION_ID },
+    path: `/messages/${CONVERSATION_ID}`,
+  },
+  { input: { type: 'group_invited' }, path: '/chats/requests' },
+  {
+    input: { type: 'discussion_added', roomId: CONVERSATION_ID },
+    path: `/chats/discussion/${CONVERSATION_ID}`,
+  },
+  { input: { type: 'discussion_added', roomId: null }, path: '/chats' },
+  {
+    input: { type: 'room_reply', room: { kind: 'group', id: CONVERSATION_ID } },
+    path: `/chats/group/${CONVERSATION_ID}`,
+  },
+  {
+    input: { type: 'room_reply', room: { kind: 'discussion', id: CONVERSATION_ID } },
+    path: `/chats/discussion/${CONVERSATION_ID}`,
+  },
+  { input: { type: 'room_reply', room: null }, path: '/chats' },
+  {
+    input: { type: 'group_active', roomId: CONVERSATION_ID },
+    path: `/chats/group/${CONVERSATION_ID}`,
+  },
+  {
     input: { type: 'claim_prompt', personSlug: PERSON, generic: false },
     path: '/c/fixture-person-1',
   },
@@ -97,7 +120,10 @@ describe('notificationDeepLink', () => {
 
   it('every path but the admin queue is a route of the app', () => {
     const paths = [
-      ...ROWS.filter((row) => row.input.type !== 'admin_alert').map((row) => row.path),
+      ...ROWS.filter((row) => row.input.type !== 'admin_alert')
+        .map((row) => row.path)
+        // The pages of the chats come with the app that has them; no other app gets these notices.
+        .filter((path) => !/^\/chats(\/|$)/.test(path)),
       ...Object.values(NOTICE_PATHS),
     ];
     for (const path of paths) {

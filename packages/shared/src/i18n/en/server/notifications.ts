@@ -4,6 +4,21 @@ export const notifications = {
     shared: 'Shared a card.',
     generic: 'Sent you a message.',
   },
+  // A chat is named only while the person lets notices of messages show what they say.
+  groupInvited: {
+    generic: '{{actor}} invited you to a group chat.',
+  },
+  roomReply: {
+    generic: '{{actor}} replied to you in a chat.',
+    genericGrouped_one: '{{actor}} and {{count, number}} other person replied to you in a chat.',
+    genericGrouped_other: '{{actor}} and {{count, number}} other people replied to you in a chat.',
+    pushMany_one: 'New replies to you in {{count, number}} chat.',
+    pushMany_other: 'New replies to you in {{count, number}} chats.',
+  },
+  groupActive: {
+    single: 'New messages in {{group}}.',
+    generic: 'New messages in a group chat.',
+  },
   email: {
     footerOps: 'Operational alert for the {{appName}} {{env}} environment.',
     footerAddress: '{{appName}}, {{postalAddress}}',

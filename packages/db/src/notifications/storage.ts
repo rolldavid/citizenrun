@@ -276,6 +276,33 @@ export const CandidacyChangedTargetSchema = z
   .strict();
 export type CandidacyChangedTarget = z.infer<typeof CandidacyChangedTargetSchema>;
 
+/** The conversation of two that has begun. */
+export const NewChatTargetSchema = z.object({ type: z.literal('conversation'), id: Id }).strict();
+export type NewChatTarget = z.infer<typeof NewChatTargetSchema>;
+
+/** An invitation into a group. */
+export const GroupInvitedTargetSchema = z
+  .object({ type: z.literal('invitation'), id: Id, room_id: Id })
+  .strict();
+export type GroupInvitedTarget = z.infer<typeof GroupInvitedTargetSchema>;
+
+/** The UTC day of the follows that brought the discussions; which they are is read when it is listed. */
+export const DiscussionAddedTargetSchema = z
+  .object({ type: z.literal('discussions'), day: IsoDate })
+  .strict();
+export type DiscussionAddedTarget = z.infer<typeof DiscussionAddedTargetSchema>;
+
+/** An answer to the recipient in a room, and its place there. */
+export const RoomReplyTargetSchema = z
+  .object({
+    type: z.literal('room_message'),
+    id: Id,
+    room_id: Id,
+    position: z.number().int().min(1),
+  })
+  .strict();
+export type RoomReplyTarget = z.infer<typeof RoomReplyTargetSchema>;
+
 /** The notification types whose rows these builders write. */
 export type StoredNotificationType =
   | 'new_filing'
@@ -300,7 +327,11 @@ export type StoredNotificationType =
   | 'government_ends'
   | 'result_certified'
   | 'holder_changed'
-  | 'candidacy_changed';
+  | 'candidacy_changed'
+  | 'new_chat'
+  | 'group_invited'
+  | 'discussion_added'
+  | 'room_reply';
 
 /** One notification row's stored columns, before its id and recipient are chosen. */
 export type NotificationRowInput = {
@@ -340,6 +371,10 @@ export const TARGET_SCHEMAS = {
   result_certified: ResultCertifiedTargetSchema,
   holder_changed: HolderChangedTargetSchema,
   candidacy_changed: CandidacyChangedTargetSchema,
+  new_chat: NewChatTargetSchema,
+  group_invited: GroupInvitedTargetSchema,
+  discussion_added: DiscussionAddedTargetSchema,
+  room_reply: RoomReplyTargetSchema,
 } as const satisfies Record<StoredNotificationType, z.ZodType>;
 
 /** The target schema of one stored notification type. */
@@ -965,6 +1000,92 @@ export function adminAlertRow(input: {
     target,
     groupKey: null,
     dedupeKey,
+    pinned: false,
+  };
+}
+
+/** The dedupe key of the row that says a conversation has begun. */
+export function newChatKey(conversationId: string): string {
+  return `new_chat:${conversationId}`;
+}
+
+/** The dedupe key of the row of an invitation. */
+export function groupInvitedKey(invitationId: string): string {
+  return `group_invited:${invitationId}`;
+}
+
+/** The group of the answers to a person in one room. */
+export function roomReplyGroup(roomId: string): string {
+  return `room_reply:${roomId}`;
+}
+
+/** The row that somebody wrote to the recipient for the first time, or accepted their request. */
+export function newChatRow(input: {
+  conversationId: string;
+  otherId: string;
+}): NotificationRowInput {
+  const target = NewChatTargetSchema.parse({ type: 'conversation', id: input.conversationId });
+  return {
+    type: 'new_chat',
+    actorId: Id.parse(input.otherId),
+    target,
+    groupKey: null,
+    dedupeKey: newChatKey(target.id),
+    pinned: false,
+  };
+}
+
+export function groupInvitedRow(input: {
+  invitationId: string;
+  roomId: string;
+  inviterId: string;
+}): NotificationRowInput {
+  const target = GroupInvitedTargetSchema.parse({
+    type: 'invitation',
+    id: input.invitationId,
+    room_id: input.roomId,
+  });
+  return {
+    type: 'group_invited',
+    actorId: Id.parse(input.inviterId),
+    target,
+    groupKey: null,
+    dedupeKey: groupInvitedKey(target.id),
+    pinned: false,
+  };
+}
+
+/** One row for all the discussions the follows of a UTC day brought. */
+export function discussionAddedRow(input: { day: string }): NotificationRowInput {
+  const target = DiscussionAddedTargetSchema.parse({ type: 'discussions', day: input.day });
+  return {
+    type: 'discussion_added',
+    actorId: null,
+    target,
+    groupKey: null,
+    dedupeKey: `discussion_added:${target.day}`,
+    pinned: false,
+  };
+}
+
+export function roomReplyRow(input: {
+  messageId: string;
+  roomId: string;
+  position: number;
+  senderId: string;
+}): NotificationRowInput {
+  const target = RoomReplyTargetSchema.parse({
+    type: 'room_message',
+    id: input.messageId,
+    room_id: input.roomId,
+    position: input.position,
+  });
+  return {
+    type: 'room_reply',
+    actorId: Id.parse(input.senderId),
+    target,
+    groupKey: roomReplyGroup(target.room_id),
+    dedupeKey: `room_reply:${target.id}`,
     pinned: false,
   };
 }

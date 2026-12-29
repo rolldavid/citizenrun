@@ -56,7 +56,11 @@ export function isShownInActivity(n: NotificationView): boolean {
     case 'new_money':
       return n.totalReceiptsCents !== null;
     case 'candidacy_changed':
-      // No version of the app is given this type before its row is drawn.
+    case 'new_chat':
+    case 'group_invited':
+    case 'discussion_added':
+    case 'room_reply':
+      // No version of the app is given these types before their rows are drawn.
       return false;
     default:
       // A type this build does not know (admin_alert among them, D-801) is not drawn.
@@ -126,6 +130,17 @@ export function activityHref(n: NotificationView): Href | null {
     case 'new_registration':
     case 'candidacy_changed':
       return notificationDeepLink({ type: n.type, personSlug: n.person.slug, generic: false });
+    case 'new_chat':
+      return notificationDeepLink({ type: n.type, conversationId: n.conversationId });
+    case 'group_invited':
+      return notificationDeepLink({ type: n.type });
+    case 'discussion_added':
+      return notificationDeepLink({
+        type: n.type,
+        roomId: n.discussionCount > 1 ? null : n.room.id,
+      });
+    case 'room_reply':
+      return notificationDeepLink({ type: n.type, room: { kind: n.room.kind, id: n.room.id } });
     case 'claim_decision':
       return notificationDeepLink({ type: 'claim_decision', personSlug: n.person.slug });
     case 'new_vote':

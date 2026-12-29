@@ -57,6 +57,14 @@ export const notifications = {
     disqualified: '{{person}} was disqualified from the race for {{office}}.',
     again: '{{person}} is a candidate for {{office}} again.',
   },
+  groupInvited: {
+    single: '{{actor}} invited you to {{group}}.',
+  },
+  roomReply: {
+    single: '{{actor}} replied to you in {{room}}.',
+    grouped_one: '{{actor}} and {{count, number}} other person replied to you in {{room}}.',
+    grouped_other: '{{actor}} and {{count, number}} other people replied to you in {{room}}.',
+  },
   newRegistration: {
     row: '{{person}} registered to run.',
   },

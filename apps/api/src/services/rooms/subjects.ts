@@ -10,7 +10,11 @@ import { civicReadContextOf, loadPersonSummaries } from '../civic/loaders.ts';
 type Card =
   Awaited<ReturnType<typeof readDiscussionCards>> extends Map<string, infer C> ? C : never;
 
-function publicSubject(record: DiscussionRecord, card: Card | undefined): DiscussionSubject | null {
+/** The public record as others may see it; null without a public page. */
+export function publicSubject(
+  record: DiscussionRecord,
+  card: Card | undefined,
+): DiscussionSubject | null {
   if (record.standing === 'gone' || card === undefined) {
     return null;
   }
