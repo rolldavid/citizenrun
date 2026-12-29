@@ -2261,6 +2261,25 @@ function ranOnBallot(
   };
 }
 
+// A primary comes before the general election: the later vote stands in a part of its own.
+export const officeComingVotes: OfficeViewModel = ready(
+  withOffice({
+    upcomingElections: [
+      { ...ELECTION, kind: 'primary' },
+      {
+        ...ELECTION,
+        id: '01890000-0000-7000-8000-000000000191',
+        kind: 'general',
+        electionDate: '2027-11-02',
+        filingOpens: null,
+        filingDeadline: null,
+        filingStatus: 'dates_not_known',
+        tracks: [],
+      },
+    ],
+  }),
+);
+
 // Twelve days after the vote: filing has closed, no result is on file, and a runoff may follow.
 export const officeLastBallot: OfficeViewModel = ready(
   withOffice({

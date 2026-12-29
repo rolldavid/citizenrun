@@ -15,8 +15,11 @@ export const OFFICE_TEST_IDS = {
   now: 'office.now',
   /** The one row that names the holders of a board and leads to them. */
   heldBy: 'office.held-by',
+  votes: 'office.votes',
   /** That the seat is open, or a holder no list names. */
   openSeat: 'office.open-seat',
+  holderNotListed: 'office.holder-not-listed',
+  candidatesNotListed: 'office.candidates-not-listed',
   nextDate: 'office.next-date',
   /** Around the date while its count of days follows the clock. */
   nextDateLive: 'office.next-date-live',

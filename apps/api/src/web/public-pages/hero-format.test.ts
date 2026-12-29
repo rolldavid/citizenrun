@@ -66,7 +66,10 @@ describe('the office facts', () => {
       'Pay',
       'Candidates',
     ]);
-    expect(officeFacts(officeDetailFixture, t, NOW)).toEqual([]);
+    // Of an office nothing is known of, silence would read as an empty seat.
+    expect(officeFacts(officeDetailFixture, t, NOW)).toEqual([
+      { term: 'Who holds it now', definition: 'Holder not listed' },
+    ]);
   });
 
   it('say nothing of where they were read, how sure they are, what a filing asks or of a holder', () => {
@@ -178,7 +181,7 @@ describe('the office facts', () => {
     );
   });
 
-  it('says how many more hold a seat after the names, and nothing where nobody is known', () => {
+  it('says how many more hold a seat after the names, and that nobody is listed where nobody is', () => {
     const one = { officeholders: [holderFixture(personSummaryFixture)], seats: 3 };
     expect(fact('Who holds it now', { ...one, holdersNotKnown: 2 })).toBe(
       'Fixture Person, 2 more holders not listed',
@@ -191,7 +194,7 @@ describe('the office facts', () => {
       { seats: 1, holdersNotKnown: 1 },
       { seatsKnown: false },
     ]) {
-      expect(facts(nobody).has('Who holds it now')).toBe(false);
+      expect(fact('Who holds it now', nobody)).toBe('Holder not listed');
     }
   });
 
@@ -251,6 +254,15 @@ describe('the office facts', () => {
     expect(next('general_runoff', { candidatesCount: 0 })).toBe(
       `Runoff if one is needed, November 2, 2027`,
     );
+    // With a primary next, the day of the general election stands beside it.
+    expect(
+      fact('Next vote', {
+        upcomingElections: [
+          { ...electionFixture, electionDate: '2027-11-02', kind: 'general' },
+          { ...electionFixture, electionDate: '2027-05-04', kind: 'primary' },
+        ],
+      }),
+    ).toBe('Primary, May 4, 2027 · General election, November 2, 2027');
     // The state's own page on where to vote stands beside it, once, and only while the vote is near.
     const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
     const near = { electionDate: '2027-05-04' };
@@ -295,7 +307,8 @@ describe('the office facts', () => {
       },
     });
     const won = facts(ballot([ran('won', 'Ada <b>Fixture'), ran('on_ballot', 'Bo Fixture')]));
-    expect([...won.keys()]).toEqual(['On the ballot']);
+    expect([...won.keys()]).toEqual(['Who holds it now', 'On the ballot']);
+    expect(won.get('Who holds it now')).toBe('Holder not listed');
     expect(won.get('On the ballot')).toBe(
       'January 12, 2027: Ada &lt;b&gt;Fixture, Bo Fixture. The vote count is not in yet.',
     );
@@ -454,17 +467,25 @@ describe('the office facts', () => {
     ).toContain('<li>Fixture Person, filed</li><li>Other &lt;b&gt;Person, won</li>');
   });
 
-  it('never says that nobody has filed: with no list on file there is no row', () => {
-    for (const filingStatus of ['dates_not_known', 'open', 'closed', 'no_election'] as const) {
+  it('says that no candidate is listed while filing is open or a vote is coming, never that nobody filed', () => {
+    for (const filingStatus of ['dates_not_known', 'closed', 'no_election'] as const) {
       expect(facts({ filingStatus }).has('Candidates'), filingStatus).toBe(false);
     }
     // Somebody is on file, but the row cannot be read.
-    expect(facts({ candidatesCount: 1 }).has('Candidates')).toBe(false);
+    expect(facts({ candidatesCount: 1, filingStatus: 'open' }).has('Candidates')).toBe(false);
   });
 
   it('names each candidate under the election they stand in', () => {
     const primary = {
+      expect(
+        fact('Candidates', { filingStatus, upcomingElections: [electionFixture] }),
+        filingStatus,
+      ).toBe('Candidates not listed yet');
       ...electionFixture,
+    expect(fact('Candidates', { filingStatus: 'open' })).toBe('Candidates not listed yet');
+    // Nobody runs against a judge who stands for a retention vote.
+    const retention = { ...electionFixture, kind: 'retention' } as const;
+    expect(facts({ upcomingElections: [retention] }).has('Candidates')).toBe(false);
       id: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f98',
       electionDate: '2027-05-04',
       kind: 'primary',

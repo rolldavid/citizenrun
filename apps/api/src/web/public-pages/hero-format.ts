@@ -2,6 +2,7 @@
 // escaped HTML fragments, or plain text the caller escapes.
 import {
   assertNever,
+  candidatesExpected,
   comingVoteLine,
   comingVotesOf,
   contactLinkLabel,
@@ -139,7 +140,10 @@ function payFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
   return [{ term, definition: escapeHtml(pay) }];
 }
 
-/** The next vote, its kind and day by the rule and in the words of the app's page, and where to vote once it is near. */
+/**
+ * The votes to come, the next one first, each by its kind and day by the rule and in the words of the
+ * app's page, and where to vote once it is near.
+ */
 function nextVoteFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   const term = t('office:publicPage.factNextVote');
   const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
@@ -150,7 +154,9 @@ function nextVoteFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFac
     const why = noDeadlineText(detail, t) === null ? noDateText(detail, t, LOCALE) : null;
     return why === null ? [] : [{ term, definition: escapeHtml(why) }];
   }
-  const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
+  // Every vote to come: with a primary next, the general election too.
+  const lines = votes.map((each) => escapeHtml(comingVoteLine(each, t, LOCALE, 'long')));
+  const parts = [lines.join(' · ')];
   const where = whereToVoteUrl(detail.voterInfoUrl, votes, detail.jurisdiction.timezone, now);
   if (where !== null) {
     parts.push(heroLink(where, t('office:vote.where'), 'os-hero__out'));
@@ -285,9 +291,9 @@ export function endedNotice(detail: OfficeDetail, t: TFunction): string {
 }
 
 /**
- * The holders as one line: the names, why seats have no name, then how many more are not listed. No
- * row where nobody is known. Of an office whose government has ended only its last holders are said
- * (D-1111).
+ * The holders as one line: the names, why seats have no name, then how many more are not listed.
+ * Where nobody is on file and no reason either, that no holder is listed. Of an office whose
+ * government has ended only its last holders are said (D-1111).
  */
 function holdersFact(
   term: string,
@@ -308,6 +314,9 @@ function holdersFact(
     }
   }
   return parts.length === 0 ? [] : [{ term, definition: escapeHtml(parts.join(', ')) }];
+    if (parts.length === 0 && detail.retiredAt === null && detail.featuredOfficeholder === null) {
+      parts.push(t('office:unnamed.notListed'));
+    }
 }
 
 /**
@@ -408,7 +417,8 @@ const FIRST_CANDIDATES = 20;
 
 /**
  * Everyone on file for the coming elections, each with their status under the election they stand in.
- * An empty list proves nothing, so it has no row: nobody is said to have not filed.
+ * An empty list proves nothing: while people can be expected on it, it says that none is listed yet,
+ * and nobody is said to have not filed.
  */
 function candidatesFact(
   detail: OfficeDetail,
@@ -416,9 +426,12 @@ function candidatesFact(
   t: TFunction,
 ): OfficeFact[] {
   const term = t('office:publicPage.factCandidates');
+  now: Date,
   const total = Math.max(detail.candidatesCount, candidates.length);
   if (candidates.length === 0) {
-    return [];
+    return total === 0 && candidatesExpected(detail, now)
+      ? [{ term, definition: escapeHtml(t('office:running.notListed')) }]
+      : [];
   }
   const rest = candidates.slice(FIRST_CANDIDATES);
   const parts = [candidateGroups(candidates.slice(0, FIRST_CANDIDATES), detail, t)];
@@ -482,7 +495,8 @@ function winFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
 
 /**
  * The facts of the office hero, in the order of the app's page: who holds it, the coming dates, the
- * pay, who runs, and how it is won. A fact nobody knows has no row, and none says where it was read
+ * pay, who runs, and how it is won. A fact nobody knows has no row, but for who holds it and who
+ * runs, where silence would mislead; none says where it was read
  * (D-1175); what a filing asks stands in the run plan, and a person's money and record on that
  * person's page (D-1179). Officeholders and filed candidates are people from public records; no user
  * is ever named here (INV-56). An office whose government has ended has one: who held it last
@@ -515,7 +529,7 @@ export function officeFacts(
     ...nextVoteFacts(detail, t, now),
     ...deadlineFact(detail, t, now),
     ...payFact(detail, t),
-    ...candidatesFact(detail, candidates, t),
+    ...candidatesFact(detail, candidates, t, now),
     ...lastBallotFact(detail, t),
     ...winFact(detail, t),
   ];

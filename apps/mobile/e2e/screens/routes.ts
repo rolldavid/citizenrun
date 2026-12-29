@@ -3843,6 +3843,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-coming-votes',
+    path: '/dev/screens/office-slug/officeComingVotes',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-council',
     path: '/dev/screens/office-slug/officeCouncil',
     auth: 'none',

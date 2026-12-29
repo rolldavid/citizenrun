@@ -35,6 +35,7 @@ const QUIET = {
  * alone, and a link to the account's page; a signed-in viewer finds at its end the menu the
  * declaration is reported from. While the page shows the data it came with, the people who say they
  * are running are not known yet: the head carries no count and loading rows stand in their place.
+ * Where nobody is on file, one line says that no candidate is listed yet, and not that nobody runs.
  * Everything a person only says of themselves is in one view that search engines are told not to
  * quote (INV-19).
  */
@@ -86,6 +87,11 @@ export function OfficeRunning({
               ),
             })}
       />
+      {!userContentPending && running.rows.length === 0 && declared === null ? (
+        <Text role="body" tone="secondary" testID={OFFICE_TEST_IDS.candidatesNotListed}>
+          {t('office:running.notListed')}
+        </Text>
+      ) : null}
       {running.rows.length === 0 ? null : (
         <View style={ROWS}>
           {running.rows.map((row, index) => (

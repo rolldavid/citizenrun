@@ -2,8 +2,8 @@ import { assertNever } from '../errors.ts';
 import { formatDate } from '../i18n/format/date.ts';
 import type { DateStyle } from '../i18n/format/date.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
-import type { ElectionView } from '../schemas/civic.ts';
-import { daysUntil } from '../time/days-until.ts';
+import type { ElectionView, OfficeDetail } from '../schemas/civic.ts';
+import { daysUntil, localDateTimeIn } from '../time/days-until.ts';
 
 type VoteFacts = Pick<
   ElectionView,
@@ -59,6 +59,30 @@ export function comingVotesOf<E extends VoteFacts>(
   // The sort is stable: of two races on one day, the first as they are given.
   return [...votes.values()].sort((a, b) =>
     order(a) === order(b) ? 0 : order(a) < order(b) ? -1 : 1,
+  );
+}
+
+/**
+ * Whether people can be expected among the candidates of an office: while somebody can file, or a
+ * vote between people is coming. Only then does a page say that no candidate is listed yet.
+ */
+export function candidatesExpected(
+  office: Pick<
+    OfficeDetail,
+    'filingStatus' | 'upcomingElections' | 'retiredAt' | 'jurisdiction'
+  > & { endedOn?: string | null },
+  now: Date,
+): boolean {
+  const endedOn = office.endedOn ?? null;
+  if (office.retiredAt !== null || endedOn !== null) {
+    return false;
+  }
+  const today = localDateTimeIn(office.jurisdiction.timezone, now).date;
+  return (
+    office.filingStatus === 'open' ||
+    comingVotesOf(office.upcomingElections, today).some(
+      ({ election }) => election.kind !== 'retention',
+    )
   );
 }
 

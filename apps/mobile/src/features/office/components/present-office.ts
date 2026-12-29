@@ -82,6 +82,7 @@ export type OfficeBlockId =
 
 /** The parts behind the section links of the page. */
 export type OfficeDetailId =
+  | 'votes'
   | 'electoral'
   | 'win'
   | 'results'
@@ -339,13 +340,44 @@ export function presentNextDate(
       };
 }
 
-export type OpenSeat = { title: string; line: string | null };
+export type VoteRow = { key: string; kind: string; day: string };
+
+/**
+ * Every vote on the office still to come, where there is more than the one the page's top can say:
+ * with a primary next, the day of the general election. `line` is the first later vote that is sure
+ * to be held. Null where one vote or none is to come.
+ */
+export function presentVotes(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+): { line: string; rows: VoteRow[] } | null {
+  if (sentOrNull(office.endedOn) !== null || office.retiredAt !== null) {
+    return null;
+  }
+  const votes = officeComingVotes(office, ctx.now);
+  const [, ...later] = votes;
+  const next = later.find((vote) => !vote.ifNeeded) ?? later[0];
+  return next === undefined
+    ? null
+    : {
+        line: comingVoteLine(next, t, ctx.locale, 'medium'),
+        rows: votes.map((vote) => ({
+          key: `${vote.election.electionDate}-${vote.election.kind}`,
+          kind: comingVoteKind(vote, t),
+          day: comingVoteDay(vote, t, ctx.locale, 'weekday'),
+        })),
+      };
+}
+
+export type OpenSeat = { title: string; line: string | null; testID: string };
 
 /**
  * That the seat is open and why, or the featured holder where the page lists nobody; null for
  * neither. The one seat of an office without a name says why: "Vacant since Sep 30, 2026". A seat is
  * called open only where it is known to be vacant, never because we count its holder's terms or miss
- * them among the candidates.
+ * them among the candidates. Where nobody is on file and no reason either, that no holder is listed:
+ * silence would read as an empty seat.
  */
 export function presentOpenSeat(
   office: OfficeDetail,
@@ -356,20 +388,27 @@ export function presentOpenSeat(
   const [unnamed] =
     office.seats === 1 && officeholders.length === 0 && sentOrNull(office.endedOn) === null
       ? unnamedSeatLines(office, t, locale)
+  const testID = OFFICE_TEST_IDS.openSeat;
       : [];
   if (office.openSeat === 'vacant') {
     const { line1, line2 } = openSeatLines(t);
-    return { title: line1, line: unnamed?.reason ?? line2 };
+    return { title: line1, line: unnamed?.reason ?? line2, testID };
   }
   if (unnamed !== undefined) {
-    return { title: unnamed.reason, line: null };
+    return { title: unnamed.reason, line: null, testID };
+  }
+  if (officeholders.length > 0) {
+    return null;
   }
   const featured = office.featuredOfficeholder;
-  return featured === null ||
-    officeholders.length > 0 ||
-    sentOrNull(office.featuredHolderTermEndedOn) !== null
-    ? null
-    : { title: featured.name, line: t('office:holder.current') };
+  if (featured !== null && sentOrNull(office.featuredHolderTermEndedOn) === null) {
+    return { title: featured.name, line: t('office:holder.current'), testID };
+  }
+  const isListed = office.retiredAt === null && sentOrNull(office.endedOn) === null;
+  // A board says under its own head why its seats have no name.
+  return isListed && unnamedSeatLines(office, t, locale).length === 0
+    ? { title: t('office:unnamed.notListed'), line: null, testID: OFFICE_TEST_IDS.holderNotListed }
+    : null;
 }
 
 /** The official page of the state on where to vote; null without one, and until a vote is near. */

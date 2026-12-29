@@ -918,11 +918,12 @@ describe('OfficeScreenView', () => {
       setViewport(viewport[0], viewport[1]);
       const seat = { ...base.data.office, title: 'Director, Division 3', seats: 1, bodySize: 5 };
       draw({ ...base, data: { ...base.data, office: seat } });
-      // Nobody knows who holds it: the page says nothing of it.
+      // Nobody knows who holds it: one line says that no holder is listed, and silence never misleads.
+      expect(screen.getByTestId('office.holder-not-listed').textContent).toBe('Holder not listed');
       expect(screen.queryByTestId('office.open-seat')).toBeNull();
       expect(screen.queryByTestId('office.holders-not-known')).toBeNull();
       expect(screen.queryByRole('heading', { name: 'Who holds it' })).toBeNull();
-      expect(document.body.textContent).not.toMatch(/vacant|open seat|holder\b(?! )|who holds/iu);
+      expect(document.body.textContent).not.toMatch(/vacant|open seat|who holds/iu);
 
       const office = { ...seat, holdersNotKnown: 0, openSeat: 'vacant' as const };
       draw({ ...base, data: { ...base.data, office } });
@@ -931,6 +932,53 @@ describe('OfficeScreenView', () => {
       expect(open.textContent).toContain('seat is vacant');
       expect(screen.queryByRole('heading', { name: 'Who holds it' })).toBeNull();
     }
+  });
+
+  it('names the later vote beside a primary, and lists every vote under it', () => {
+    setViewport(...COMPACT);
+    draw(fixtures.officeComingVotes);
+    const link = screen.getByTestId('office.detail-votes');
+    expect(nameOf(link)).toBe('Coming votes. General election, Nov 2, 2027');
+    expect(screen.queryByTestId('office.votes')).toBeNull();
+    fireEvent.click(link);
+    expect(screen.getByTestId('office.votes').textContent).toMatch(
+      /^Primary .*2027 ?General election .*November 2, 2027$/u,
+    );
+  });
+
+  it('says that no candidate is listed yet while somebody can file or a vote is coming, and only then', () => {
+    setViewport(...COMPACT);
+    const base = fixtures.officeReady;
+    if (base.status !== 'ready') throw new Error('the fixture is ready');
+    const drawWith = (office: Partial<typeof base.data.office>, pending = false): void => {
+      draw({
+        ...base,
+        data: {
+          ...base.data,
+          office: { ...base.data.office, ...office },
+          candidates: { ...base.data.candidates, entries: [], total: 0 },
+          declaredRunners: { ...base.data.declaredRunners, entries: [], total: 0 },
+          userContentPending: pending,
+        },
+      });
+    };
+    drawWith({ filingStatus: 'open', upcomingElections: [] });
+    expect(screen.getByTestId('office.candidates-not-listed').textContent).toBe(
+      'Candidates not listed yet',
+    );
+    expect(screen.getByRole('heading', { name: 'Who is running' })).toBeTruthy();
+    for (const quiet of [
+      { filingStatus: 'closed', upcomingElections: [] },
+      { filingStatus: 'open', retiredAt: '2026-01-01T00:00:00.000Z' },
+      { filingStatus: 'no_election', upcomingElections: [], endedOn: '2026-01-01' },
+    ] as const) {
+      drawWith({ ...quiet, upcomingElections: [] });
+      expect(screen.queryByTestId('office.candidates-not-listed'), quiet.filingStatus).toBeNull();
+      expect(screen.queryByRole('heading', { name: 'Who is running' })).toBeNull();
+    }
+    // Who says they are running is not read yet: nothing is said of it too early.
+    drawWith({ filingStatus: 'open', upcomingElections: [] }, true);
+    expect(screen.queryByTestId('office.candidates-not-listed')).toBeNull();
   });
 
   it('a seat without a name says why at the top, in the words of the fact alone', () => {
@@ -1195,6 +1243,7 @@ describe('OfficeScreenView', () => {
     expect(follows(row, date)).toBe(true);
     expect(screen.getAllByRole('heading', { level: 2 }).map((each) => each.textContent)).toEqual([
       'About this office',
+      'Who is running',
       'More about this office',
     ]);
     // The pay and the term are the two figures of the page.
@@ -1206,6 +1255,9 @@ describe('OfficeScreenView', () => {
     for (const id of partsOf()) {
       const link = screen.getByTestId(`office.detail-${id}`);
       expect(link.getAttribute('role'), id).toBe('button');
+      // A heading with the button inside, so a screen reader finds the part.
+      expect(link.parentElement?.getAttribute('role'), id).toBe('heading');
+      expect(link.parentElement?.getAttribute('aria-level'), id).toBe('3');
       expect(link.getAttribute('aria-expanded'), id).toBe('false');
       fireEvent.click(link);
       expect(link.getAttribute('aria-expanded'), id).toBe('true');
@@ -1255,9 +1307,6 @@ describe('OfficeScreenView', () => {
     // The table: a caption, its columns, and a row a result, newest first.
     const table = screen.getByTestId('office.results');
     expect(table.textContent).toContain('2024 general');
-      // A heading with the button inside, so a screen reader finds the part.
-      expect(link.parentElement?.getAttribute('role'), id).toBe('heading');
-      expect(link.parentElement?.getAttribute('aria-level'), id).toBe('3');
     expect(table.textContent).toContain('Nobody else ran');
     expect(table.textContent).not.toContain('Unofficial');
     expect(
@@ -1534,10 +1583,10 @@ describe('OfficeScreenView', () => {
     expect(date.textContent).toContain('days left');
     expect(date.textContent.replaceAll('\u00a0', ' ')).toContain('General election, Apr 6, 2027');
 
-    // Nothing known: the hero stands alone, with nothing on its edge.
+    // Nothing known: the one line on the hero's edge says that no holder is listed.
     draw(fixtures.officeAllUnknown);
     expect(screen.getByTestId('office.hero').textContent).toContain('County Treasurer');
-    expect(screen.queryByTestId('office.now')).toBeNull();
+    expect(screen.getByTestId('office.now').textContent).toBe('Holder not listed');
   });
 
   it('the hero grows with its text at 130%, and what stands on its edge moves down with it', () => {
@@ -3061,13 +3110,13 @@ describe('an office with little on file', () => {
     setViewport(...COMPACT);
   });
 
-  it('an office of which nothing is on file is its hero and its actions', () => {
+  it('an office of which nothing is on file is its hero, that no holder is listed, and its actions', () => {
     for (const [width, height] of [COMPACT, EXPANDED]) {
       setViewport(width, height);
       read(BARE);
       expect(emptySections()).toEqual([]);
       expect(screen.queryByTestId(/^office\.notice-/u)).toBeNull();
-      expect(screen.queryByTestId('office.now')).toBeNull();
+      expect(screen.getByTestId('office.now').textContent).toBe('Holder not listed');
       expect(document.body.textContent).not.toMatch(TALK);
       expect(screen.getByTestId('office.run-button')).toBeTruthy();
     }

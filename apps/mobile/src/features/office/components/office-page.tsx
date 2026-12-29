@@ -1,4 +1,4 @@
-import { sentOrNull } from '@citizenrun/shared';
+import { candidatesExpected, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
@@ -307,7 +307,11 @@ function WholeOffice({
   const landsOn = hasLastBallot
     ? 'lastBallot'
     : openedBy(section).find((id) => parts.some((part) => part.id === id));
-  const hasRunning = data.candidates.total > 0 || data.declaredRunners.total > 0;
+  const hasRunning =
+    data.candidates.total > 0 ||
+    data.declaredRunners.total > 0 ||
+    // The people who say they are running are not known before they are read.
+    (!data.userContentPending && candidatesExpected(office, now));
   // The card stays beside the page as it scrolls, but not where the window is too low to hold it:
   // there it scrolls away with the hero, so its end can be reached.
   const [cardHeight, setCardHeight] = useState(0);

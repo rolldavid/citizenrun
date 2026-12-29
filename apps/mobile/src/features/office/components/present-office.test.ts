@@ -29,6 +29,7 @@ import {
   presentPayFact,
   presentRunning,
   presentSignUpSubject,
+  presentVotes,
   presentWhereToVote,
 } from './present-office';
 import { presentLastBallot } from './present-office-ballot';
@@ -207,7 +208,33 @@ describe('the one date to come', () => {
     expect(presentNextDate(office, t, ctx)?.value).toBe('Expected Tuesday, April 6, 2027');
   });
 
-  it('never says a closing day two sources differ on: the vote stands in its place', () => {
+  it('says the later votes too, where a primary comes before the general election', () => {
+    const [vote] = OFFICE.upcomingElections;
+    if (vote === undefined) throw new Error('the fixture has a vote');
+    const on = (electionDate: string, kind: typeof vote.kind) => ({
+      ...vote,
+      id: `${kind}-${electionDate}`,
+      electionDate,
+      kind,
+      candidatesCount: 0,
+    });
+    const primary = on('2027-05-04', 'primary');
+    const runoff = on('2027-06-01', 'primary_runoff');
+    const general = on('2027-11-02', 'general');
+    const votes = (upcomingElections: OfficeDetail['upcomingElections'], over = {}) =>
+      presentVotes(officeWith({ upcomingElections, ...over }), t, ctx);
+    // A runoff that may not be held is not the line's.
+    expect(votes([primary, runoff, general])?.line).toBe('General election, Nov 2, 2027');
+    expect(votes([primary, runoff, general])?.rows.map(({ kind }) => kind)).toEqual([
+      'Primary',
+      expect.stringMatching(/runoff/iu),
+      'General election',
+    ]);
+    expect(votes([general])).toBeNull();
+    expect(votes([primary, general], { retiredAt: '2026-01-01T00:00:00.000Z' })).toBeNull();
+  });
+
+  it('says that a closing day two sources differ on is unavailable, with the vote under it', () => {
     const { office } = dataOf(fixtures.officeDeadlineConflict);
     const drawn = presentNextDate(office, t, ctx);
     expect(drawn?.label).not.toBe('Filing closes');
@@ -261,7 +288,7 @@ describe('an open seat', () => {
     presentOpenSeat(office, holders, t, 'en');
 
   it('is said only where the seat is known to be vacant', () => {
-    expect(said(officeWith({ openSeat: 'vacant' }), READY.officeholders)).toEqual({
+    expect(said(officeWith({ openSeat: 'vacant' }), READY.officeholders)).toMatchObject({
       title: 'Open seat',
       line: 'seat is vacant',
     });
@@ -271,17 +298,24 @@ describe('an open seat', () => {
     }
   });
 
-  it('nobody on file is no vacancy', () => {
-    expect(said({ ...UNKNOWN, featuredOfficeholder: null, openSeat: null })).toBeNull();
+  it('nobody on file is no vacancy: the page says that no holder is listed', () => {
+    const nobody = { ...UNKNOWN, featuredOfficeholder: null, openSeat: null };
+    expect(said(nobody)).toMatchObject({ title: 'Holder not listed', line: null });
+    // Of an office that is gone nobody is looked for.
+    expect(said({ ...nobody, retiredAt: '2026-01-01T00:00:00.000Z' })).toBeNull();
+    expect(said({ ...nobody, endedOn: '2026-01-01' })).toBeNull();
   });
 
   it('gives way to a featured holder where the page lists nobody', () => {
     const featured = DEPTH.office.featuredOfficeholder;
     if (featured === null) throw new Error('the fixture has a featured holder');
     const office = { ...DEPTH.office, featuredHolderTermEndedOn: null, openSeat: null };
-    expect(said(office)).toEqual({ title: featured.name, line: 'Current holder' });
+    expect(said(office)).toMatchObject({ title: featured.name, line: 'Current holder' });
     expect(said(office, DEPTH.officeholders)).toBeNull();
-    expect(said({ ...office, featuredHolderTermEndedOn: '2027-01-04' })).toBeNull();
+    // The term of the one on file ended by law and nobody is on file after them.
+    expect(said({ ...office, featuredHolderTermEndedOn: '2027-01-04' })?.title).toBe(
+      'Holder not listed',
+    );
   });
 });
 

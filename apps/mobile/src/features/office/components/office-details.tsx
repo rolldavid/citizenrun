@@ -11,6 +11,7 @@ import { OfficeLean } from './office-lean';
 import { OfficePastHolders } from './office-past-holders';
 import { OfficePay } from './office-pay';
 import { OfficeResults } from './office-results';
+import { OfficeVotes } from './office-votes';
 import { OfficeWhere } from './office-where';
 import { OfficeWin } from './office-win';
 import {
@@ -20,6 +21,7 @@ import {
   presentElectoral,
   presentOfficialLinks,
   presentPay,
+  presentVotes,
 } from './present-office';
 import type { OfficeDetailId } from './present-office';
 import { presentContact } from './present-office-contact';
@@ -53,6 +55,10 @@ export function officeParts(block: OfficeBlockProps, mapped: boolean): OfficePar
     parts.push({ id, title, line, draw });
   };
 
+  const votes = presentVotes(office, t, ctx);
+  if (votes !== null) {
+    add('votes', t('office:section.votes'), votes.line, () => <OfficeVotes rows={votes.rows} />);
+  }
   if (!ended && depth.electoral !== null) {
     const electoral = presentElectoral(office, t, ctx, depth);
     add(

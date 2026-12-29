@@ -39,13 +39,13 @@ const SEAT: ViewStyle = {
 const UNDER_ROW: ViewStyle = { paddingHorizontal: space.rowPadding };
 const LINK: ViewStyle = { alignItems: 'flex-start', paddingHorizontal: space.rowPadding };
 
-/** That the seat is open and why, or the last holder on file. It opens nothing. */
-function SeatCard({ title, line }: OpenSeat): JSX.Element {
+/** That the seat is open and why, the holder where none can be opened, or that none is listed. It opens nothing. */
+function SeatCard({ title, line, testID }: OpenSeat): JSX.Element {
   const theme = useTheme();
   return (
     <View
       style={[SEAT, elevationStyle(theme.name, 'raised'), { backgroundColor: theme.color.surface }]}
-      testID={OFFICE_TEST_IDS.openSeat}
+      testID={testID}
     >
       <Text role="label">{title}</Text>
       {line === null ? null : (
@@ -63,7 +63,7 @@ function SeatCard({ title, line }: OpenSeat): JSX.Element {
 /**
  * The page's first answer, over the hero's edge: who holds the office, and the one date that comes
  * next (D-1175). One holder is a row that leads to the person; the holders of a board are one row
- * that names the first of them and leads to them all. What nobody knows is not drawn.
+ * that names the first of them and leads to them all. Where no holder is on file, one line says so.
  */
 export function OfficeNow({
   data,
