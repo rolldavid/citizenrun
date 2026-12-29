@@ -41,6 +41,7 @@ import {
   insertRecordBody,
   insertRecordHold,
   insertRecordOverride,
+  insertReport,
   insertRollCall,
   insertRoomInvitation,
   insertRoomMember,
@@ -343,6 +344,36 @@ describe('news of a known candidacy in the list and the count', () => {
     expect(MarkNotificationsReadResponseSchema.parse(await answer.json()).unread).toBe(1);
     testApp.deps.chatsClientMin = CHATS_CLIENT_MIN;
     expect(await shown(me)).toEqual(older);
+  });
+
+  it.each<[string, (made: Awaited<ReturnType<typeof changed>>) => Promise<unknown>]>([
+    [
+      'while a report on the candidacy is open',
+      ({ candidacy }) =>
+        insertReport(db(), { targetType: 'candidacy', targetId: candidacy.id, status: 'open' }),
+    ],
+    [
+      'once the election is retired',
+      ({ election }) =>
+        run(sql`update elections set retired_at = now() where id = ${election.id}::uuid`),
+    ],
+  ])('no news of a candidacy is in either %s', async (_, hide) => {
+    const me = await viewer();
+    const made = await changed(me, 'on_ballot', 'on_ballot');
+    await write(me.id, newFilingRow(made.ids));
+    const registered = await insertCandidacy(db(), {
+      personId: made.person.id,
+      electionId: made.election.id,
+      status: 'committee_registered',
+    });
+    await write(me.id, newRegistrationRow({ ...made.ids, candidacyId: registered.id }));
+    expect((await shown(me)).unread).toBe(3);
+    await hide(made);
+    await hide({ ...made, candidacy: registered });
+    expect(await shown(me)).toEqual(NOTHING);
+    await run(sql`update reports set status = 'dismissed'`);
+    await run(sql`update elections set retired_at = null`);
+    expect((await shown(me)).unread).toBe(3);
   });
 
   it('a filing is in neither once its candidacy is gone', async () => {

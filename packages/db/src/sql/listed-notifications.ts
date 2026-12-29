@@ -203,6 +203,16 @@ export function listedTypeSql(type: SQL, reader: NoticeReader): SQL {
   return sql`${type} <> all(${sql.param(unlistedNotificationTypes(reader))}::text[])`;
 }
 
+/** The candidacy stands in an election that was not taken back, and no report on it is open. */
+function candidacyLive(id: SQL): SQL {
+  // index: candidacies_pkey, elections_pkey, reports_target
+  return sql`exists (select 1 from candidacies lst_cl join elections lst_el on lst_el.id = lst_cl.election_id
+    where lst_cl.id = ${id} and lst_el.retired_at is null
+      and not exists (select 1 from reports lst_rp
+                      where lst_rp.target_type = 'candidacy' and lst_rp.target_id = lst_cl.id
+                        and lst_rp.status = 'open'))`;
+}
+
 // The statuses with which each news of a candidacy still holds; a certified result takes none back.
 const HOLDS_WITH: Readonly<Record<CandidacyNews, readonly CandidacyStatus[]>> = {
   withdrawn: ['withdrawn'],
@@ -294,7 +304,7 @@ function roomMessageShown(viewerId: string): SQL {
  */
 export function listedNotificationSql(viewerId: string, reader: NoticeReader): SQL {
   // index: users_pkey, blocks_pkey, posts_pkey, comments_pkey, offices_pkey, people_pkey,
-  // declarations_pkey, candidacies_pkey, jurisdictions_pkey, results_contest_key, officeholders_person,
+  // declarations_pkey, candidacies_pkey, elections_pkey, reports_target, jurisdictions_pkey, results_contest_key, officeholders_person,
   // conversations_pkey, messages_thread, room_members_user, room_messages_pkey, room_invitations_pkey
   return sql`(${listedTypeSql(sql`n.type`, reader)}
     and (n.actor_id is null
@@ -319,10 +329,10 @@ export function listedNotificationSql(viewerId: string, reader: NoticeReader): S
         then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
       when n.type = 'new_filing'
         then ${officeLive(targetId('id'))} and ${personLive(targetId('person_id'))}
-          and exists (select 1 from candidacies lst_cy where lst_cy.id = ${targetId('candidacy_id')})
+          and ${candidacyLive(targetId('candidacy_id'))}
       when n.type = 'candidacy_changed'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}
-          and ${candidacyNewsStands()}
+          and ${candidacyLive(targetId('id'))} and ${candidacyNewsStands()}
       when n.type = 'result_certified'
         then ${newsStands(resultNewsStands(OWN_NEWS))}
       when n.type = 'holder_changed'
@@ -332,6 +342,7 @@ export function listedNotificationSql(viewerId: string, reader: NoticeReader): S
       when n.type = 'claim_decision' then ${personLive(targetId('person_id'))}
       when n.type = 'new_registration'
         then ${officeLive(targetId('office_id'))} and ${personLive(targetId('person_id'))}
+          and ${candidacyLive(targetId('id'))}
           and exists (select 1 from candidacies lst_cy
                       where lst_cy.id = ${targetId('id')}
                         and lst_cy.status not in ('withdrawn', 'disqualified'))
