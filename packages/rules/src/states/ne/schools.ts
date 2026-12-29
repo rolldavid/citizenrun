@@ -338,12 +338,29 @@ function stateBoardContests(office: OfficeRef, year: number): readonly ContestOu
 
 /**
  * 32-515: members elected in 2008 for odd-numbered districts served to 2011 and for even-numbered
- * districts to 2013, and their successors serve four years, so half the districts are elected at
- * each even year's general election; 32-606(2) puts the board on the general election ballot alone.
+ * districts to 2013, and their successors serve four years, so odd-numbered districts are elected
+ * in 2022/2026/2030 and even-numbered districts in 2024/2028/2032; 32-606(2) puts the board on the
+ * general election ballot alone.
  */
-function esuContests(year: number): readonly ContestOut[] {
+const ESU_DISTRICT_KEY = /:district-(\d{1,2})$/u;
+
+function officeDistrictKey(office: Pick<OfficeRef, 'districtKey'>): string | undefined {
+  const desc = Object.getOwnPropertyDescriptor(office, 'districtKey');
+  const districtKey: unknown = desc !== undefined && 'value' in desc ? desc.value : undefined;
+  return typeof districtKey === 'string' ? districtKey : undefined;
+}
+
+function esuContests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (year % 2 !== 0) {
     return [];
+  }
+  const match = ESU_DISTRICT_KEY.exec(officeDistrictKey(office) ?? '');
+  if (match?.[1] !== undefined) {
+    const n = Number(match[1]);
+    const first = n % 2 === 1 ? 2022 : 2024;
+    if ((year - first) % 4 !== 0) {
+      return [];
+    }
   }
   return [
     {
@@ -577,7 +594,7 @@ export const neSchoolsPart: StateRulesPart = {
       case NE_SCHOOL_STATE_BOARD:
         return stateBoardContests(office, year);
       case NE_SCHOOL_ESU:
-        return esuContests(year);
+        return esuContests(office, year);
       case NE_SCHOOL_LINCOLN:
         // The general city election (15-301, 32-544): no published notice of the county's election
         // commissioner has been read, so no contest is given (D-923).

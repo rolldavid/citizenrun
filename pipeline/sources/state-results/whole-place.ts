@@ -143,11 +143,12 @@ export function resolveNdMayor(
     sourceId === 'nd-enr-results'
       ? tally.candidates.every((c) => !c.writeIn && (c.partyText === null || c.partyText === 'NON'))
       : !tally.candidates.some((c) => c.partyText !== 'NON' || c.writeIn);
+  const validLabel = tally.electionLabel === 'Primary' || tally.electionLabel === 'General';
   if (
     !place ||
     tally.contestName !== 'Mayor' ||
     !validDate ||
-    tally.electionLabel !== 'Primary' ||
+    !validLabel ||
     tally.districtText !== null ||
     !validMagnitude ||
     !validCandidates

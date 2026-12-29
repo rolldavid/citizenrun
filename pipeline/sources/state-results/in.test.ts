@@ -1,19 +1,46 @@
+import { join } from 'node:path';
+import { BOfficeSchema, BResultSchema } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import type { Fetcher } from '../../lib/fetch/types.ts';
+import { captureLogger } from '../../testing/capture-log.ts';
+import type { RunContext } from '../../lib/runner.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
+import { deriveHolders, seatClaim } from '../../stages/derive/holders.ts';
+import { repoRoot } from '../../stages/shared/repo.ts';
+import type { TermStartRule } from '../../templates/schema.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
+import { tallyToResult } from './aggregate.ts';
 import {
+  IN_2022_GENERAL_CSV_URL,
+  IN_2022_GENERAL_DATE,
+  IN_2022_GENERAL_SETTINGS_URL,
+  IN_2023_GENERAL_CSV_URL,
+  IN_2023_GENERAL_DATE,
+  IN_2023_GENERAL_SETTINGS_URL,
+  IN_2024_GENERAL_CSV_URL,
+  IN_2024_GENERAL_DATE,
+  IN_2024_GENERAL_SETTINGS_URL,
+  IN_LIVE_SETTINGS_URL,
   SOURCE,
   inCommitteemanContestKey,
+  inListedArchiveDates,
+  packDeflateZip,
   parseInCategoryJson,
   parseInCommitteemanOffice,
   parseInElectionDate,
   parseInEnrBundle,
   parseInExport,
   parseInPrecinctCommitteemenCsv,
+  resolveInCsvContestName,
   validateInSettings,
 } from './in.ts';
 import type { InEnrCategoryDoc, InEnrSettingsDoc } from './in.ts';
 import { ResultsFormatError } from './types.ts';
 import type { StoredExport } from './types.ts';
+
+const IN_FIXTURES_DIR = join(repoRoot(), 'pipeline', 'sources', 'state-results', '__fixtures__');
 
 // Mirrors Indiana ENR `2024General/settings.json` with Certified="T".
 const IN_2024_GENERAL_SETTINGS: InEnrSettingsDoc = {
@@ -320,7 +347,8 @@ describe('Indiana ENR results parser', () => {
 
     await expect(SOURCE.parse(uncertifiedBytes, '2024-11-05')).rejects.toThrow(ResultsFormatError);
     expect(await SOURCE.certifiedStored?.(stored, uncertifiedBytes)).toBe(false);
-    expect(SOURCE.status).toBe('terms');
+    expect(SOURCE.status).toBe('export');
+    expect(SOURCE.backfillListedDates).toBe(true);
   });
 
   it('propagates explicit isWinner flags from Indiana ENR JSON candidates and rejects uncertified 2026 payloads', () => {
@@ -608,5 +636,482 @@ describe('Indiana streaming primary AllOfficeResults.csv Precinct Committeeman p
       'Lake|Ec 17|Robin Four',
       'Lake|Ec 23|Taylor Five',
     ]);
+  });
+});
+
+function makeTestRunContext(
+  responses: ReadonlyMap<string, { readonly bytes: Uint8Array; readonly etag?: string }>,
+  today = '2026-12-27',
+): { readonly ctx: RunContext; readonly requested: string[] } {
+  const bucket = createMemoryBucket();
+  const requested: string[] = [];
+  const fetcher: Fetcher = {
+    async fetch(request) {
+      requested.push(request.url);
+      const hit = responses.get(request.url);
+      if (hit === undefined) {
+        return {
+          kind: 'error',
+          status: 404,
+          reason: 'http_status',
+          finalUrl: request.url,
+          retryable: false,
+        };
+      }
+      if (request.conditional?.etag !== undefined && request.conditional.etag === hit.etag) {
+        return { kind: 'not_modified', finalUrl: request.url };
+      }
+      const cacheKey = `cache/${String(requested.length)}`;
+      const written = await bucket.putBytes(cacheKey, hit.bytes, 'application/octet-stream');
+      return {
+        kind: 'ok',
+        status: 200,
+        finalUrl: request.url,
+        cacheKey,
+        sha256: written.sha256,
+        bytes: written.bytes,
+        contentType: 'application/octet-stream',
+        etag: hit.etag ?? null,
+        lastModified: null,
+      };
+    },
+    download() {
+      return Promise.reject(new Error('unexpected download'));
+    },
+    stream() {
+      return Promise.reject(new Error('unexpected stream'));
+    },
+  };
+  return {
+    requested,
+    ctx: fixtureContext({
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+      now: new Date(`${today}T14:00:00.000Z`),
+      runId: 'test-in-archives',
+    }),
+  };
+}
+
+describe('Indiana 2022, 2023, and 2024 certified general archive feeds', () => {
+  it('lists the three official certified archive dates prior to today and enriches bare CSV office titles', () => {
+    expect(inListedArchiveDates('2026-12-27')).toEqual([
+      IN_2022_GENERAL_DATE,
+      IN_2023_GENERAL_DATE,
+      IN_2024_GENERAL_DATE,
+    ]);
+    expect(resolveInCsvContestName('Mayor', 'Evansville', 'Vanderburgh', 'Mayor')).toBe(
+      'Mayor Of Evansville',
+    );
+    expect(
+      resolveInCsvContestName('City Clerk Or Clerk/treasurer', 'North Vernon', 'Jennings', '.'),
+    ).toBe('North Vernon City Clerk-Treasurer');
+    expect(resolveInCsvContestName('County Coroner', 'Vermillion', 'Vermillion', 'Coroner')).toBe(
+      'Vermillion County Coroner',
+    );
+    expect(resolveInCsvContestName('Judge, Town Court', 'Lowell', 'Lake', 'Lowell Judge')).toBe(
+      'Lowell Town Judge',
+    );
+    // Numeric district codes and 'Marion' must never overwrite City-County Council or Indianapolis Mayor.
+    expect(
+      resolveInCsvContestName(
+        'City-County Or City Common Council Member',
+        '014',
+        'Marion',
+        'City-County Council, District 14',
+      ),
+    ).toBe('City-County Council, District 14');
+    expect(resolveInCsvContestName('Mayor', 'Marion', 'Marion', 'Mayor Of Indianapolis')).toBe(
+      'Mayor Of Indianapolis',
+    );
+  });
+
+  it('parses real 2022, 2023, and 2024 official archive fixtures with Certified=T and Winner rules', async () => {
+    const [s2022, csv2022, s2023, csv2023, s2024, csv2024] = await Promise.all([
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2022-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2022-general-excerpt.csv')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2023-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2023-general-excerpt.csv')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2024-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2024-general-excerpt.csv')),
+    ]);
+
+    // 2022 General: 4-year coroner, 6-year single & multi-county circuit judges, Marion small claims,
+    // and same-name Center Township Trustee in Clinton and Starke kept separate.
+    const zip2022 = packDeflateZip([
+      { name: '2022General/settings.json', data: s2022.bytes },
+      { name: '2022General/AllOfficeResults.csv', data: csv2022.bytes },
+    ]);
+    const parsed2022 = await parseInExport(zip2022, IN_2022_GENERAL_DATE);
+    expect(parsed2022.settings.certified).toBe(true);
+    expect(parsed2022.settings.electionDate).toBe(IN_2022_GENERAL_DATE);
+    expect(
+      parsed2022.tallies
+        .find((t) => t.contestName === 'Blackford County Coroner')
+        ?.candidates.some((c) => c.isWinner === true),
+    ).toBe(true);
+    const dearbornJudge = parsed2022.tallies.find((t) =>
+      t.contestName.includes('Dearborn/ohio Circuit Court'),
+    );
+    expect(dearbornJudge?.jurisdictionText).toBeNull();
+    expect(dearbornJudge?.candidates.some((c) => c.isWinner === true)).toBe(true);
+    const centerTrustees = parsed2022.tallies.filter(
+      (t) => t.contestName === 'Center Township Trustee',
+    );
+    expect(centerTrustees.map((t) => t.jurisdictionText).sort()).toEqual(['Clinton', 'Starke']);
+    expect(centerTrustees.every((t) => t.candidates.filter((c) => c.isWinner).length === 1)).toBe(
+      true,
+    );
+
+    // 2023 General: Indianapolis Mayor & City-County Council districts, bare municipal titles,
+    // multi-county Batesville City Judge, 0-vote unopposed Berne Mayor, and held Austin tie.
+    const zip2023 = packDeflateZip([
+      { name: '2023General/settings.json', data: s2023.bytes },
+      { name: '2023General/AllOfficeResults.csv', data: csv2023.bytes },
+    ]);
+    const parsed2023 = await parseInExport(zip2023, IN_2023_GENERAL_DATE);
+    expect(parsed2023.settings.certified).toBe(true);
+    expect(
+      parsed2023.tallies
+        .find((t) => t.contestName === 'Mayor Of Indianapolis')
+        ?.candidates.find((c) => c.isWinner === true)?.name,
+    ).toBe('Joe Hogsett');
+    for (const dist of [1, 14, 25]) {
+      const council = parsed2023.tallies.find(
+        (t) => t.contestName === `City-County Council, District ${String(dist)}`,
+      );
+      expect(council?.jurisdictionText).toBe('Marion');
+      expect(council?.candidates.filter((c) => c.isWinner === true)).toHaveLength(1);
+    }
+    expect(parsed2023.tallies.find((t) => t.contestName === 'Mayor Of Evansville')).toBeDefined();
+    expect(
+      parsed2023.tallies.find((t) => t.contestName === 'North Vernon City Clerk-Treasurer'),
+    ).toBeDefined();
+    const batesville = parsed2023.tallies.find((t) => t.contestName === 'Batesville City Judge');
+    expect(batesville?.jurisdictionText).toBeNull();
+    expect(batesville?.candidates.find((c) => c.isWinner === true)?.votes).toBe(250);
+    expect(parsed2023.tallies.find((t) => t.contestName === 'Lowell Town Judge')).toBeDefined();
+    const berne = parsed2023.tallies.find((t) => t.contestName === 'Mayor Of Berne');
+    expect(berne?.candidates.find((c) => c.isWinner === true)?.votes).toBe(0);
+    const austin = parsed2023.tallies.find(
+      (t) => t.contestName === 'Austin City Common Council, District 3',
+    );
+    expect(austin?.holdWinner).toBe(true);
+
+    // 2024 General: coroners (including Vermillion bare 'Coroner'), lone-candidate-no-Yes judges
+    // promoted, contested no-Yes judge held, and Hammond vote-order contradiction held.
+    const zip2024 = packDeflateZip([
+      { name: '2024General/settings.json', data: s2024.bytes },
+      { name: '2024General/AllOfficeResults.csv', data: csv2024.bytes },
+    ]);
+    const parsed2024 = await parseInExport(zip2024, IN_2024_GENERAL_DATE);
+    expect(parsed2024.settings.certified).toBe(true);
+    expect(parsed2024.tallies.find((t) => t.contestName === 'Adams County Coroner')).toBeDefined();
+    expect(
+      parsed2024.tallies.find((t) => t.contestName === 'Vermillion County Coroner'),
+    ).toBeDefined();
+    const clark5 = parsed2024.tallies.find((t) =>
+      t.contestName.includes('Clark Circuit Court, 4th Judicial Circuit, No. 5'),
+    );
+    expect(clark5?.holdWinner).toBeUndefined();
+    expect(clark5?.candidates.filter((c) => c.isWinner === true)).toHaveLength(1);
+    const warrick1 = parsed2024.tallies.find((t) =>
+      t.contestName.includes('Warrick Superior Court, No. 1'),
+    );
+    expect(warrick1?.candidates.filter((c) => c.isWinner === true)).toHaveLength(1);
+    const clark4 = parsed2024.tallies.find((t) =>
+      t.contestName.includes('Clark Circuit Court, 4th Judicial Circuit, No. 4'),
+    );
+    expect(clark4?.holdWinner).toBe(true);
+    const hammond = parsed2024.tallies.find(
+      (t) => t.contestName === 'Hammond School Board, At Large',
+    );
+    expect(hammond?.holdWinner).toBe(true);
+  });
+
+  it('fetches and stores certified 2022/2023/2024 ZIP exports and refuses uncertified 2026 settings', async () => {
+    const [s2022, csv2022, s2023, csv2023, s2024, csv2024] = await Promise.all([
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2022-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2022-general-excerpt.csv')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2023-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2023-general-excerpt.csv')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2024-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2024-general-excerpt.csv')),
+    ]);
+    const uncertified2026 = Buffer.from(
+      JSON.stringify({
+        Root: { CurrentElection: '11/03/2026', ElectionType: 'G', Certified: 'F' },
+      }),
+      'utf8',
+    );
+
+    const responses = new Map<string, { readonly bytes: Uint8Array; readonly etag?: string }>([
+      [IN_2022_GENERAL_SETTINGS_URL, { bytes: s2022.bytes }],
+      [IN_2022_GENERAL_CSV_URL, { bytes: csv2022.bytes, etag: '"in-2022"' }],
+      [IN_2023_GENERAL_SETTINGS_URL, { bytes: s2023.bytes }],
+      [IN_2023_GENERAL_CSV_URL, { bytes: csv2023.bytes, etag: '"in-2023"' }],
+      [IN_2024_GENERAL_SETTINGS_URL, { bytes: s2024.bytes }],
+      [IN_2024_GENERAL_CSV_URL, { bytes: csv2024.bytes, etag: '"in-2024"' }],
+      [IN_LIVE_SETTINGS_URL, { bytes: uncertified2026 }],
+    ]);
+
+    const { ctx } = makeTestRunContext(responses);
+    expect(await SOURCE.listDates(ctx)).toEqual([
+      IN_2022_GENERAL_DATE,
+      IN_2023_GENERAL_DATE,
+      IN_2024_GENERAL_DATE,
+    ]);
+
+    for (const date of [IN_2022_GENERAL_DATE, IN_2023_GENERAL_DATE, IN_2024_GENERAL_DATE]) {
+      const stored = await SOURCE.fetchDate(ctx, date, null);
+      expect(stored, date).not.toBeNull();
+      if (stored === null) throw new Error(`expected stored export for ${date}`);
+      const raw = await ctx.bucket.getBytes(stored.objectKey);
+      expect(raw, date).not.toBeNull();
+      if (raw === null) throw new Error(`expected stored bytes for ${date}`);
+      expect(await SOURCE.certifiedStored?.(stored, raw), date).toBe(true);
+      const tallies = await SOURCE.parse(raw, date);
+      expect(tallies.length, date).toBeGreaterThan(0);
+      // Conditional refetch with matching ETag returns null without overwriting.
+      expect(await SOURCE.fetchDate(ctx, date, stored)).toBeNull();
+    }
+
+    // Uncertified 2026 General (`Certified: "F"`) must NOT be downloaded or stored.
+    expect(await SOURCE.fetchDate(ctx, '2026-11-03', null)).toBeNull();
+  });
+
+  it('enforces the statutory term-end guard: no 2022 4-year winner sits actively after 2027-01-01 while 2022 6-year judges, 2023 municipal, and 2024 winners stay seated', async () => {
+    const [s2022, csv2022, s2023, csv2023, s2024, csv2024] = await Promise.all([
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2022-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2022-general-excerpt.csv')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2023-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2023-general-excerpt.csv')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2024-general-settings.json')),
+      readSavedSample(join(IN_FIXTURES_DIR, 'in-2024-general-excerpt.csv')),
+    ]);
+
+    const parsed2022 = await parseInExport(
+      packDeflateZip([
+        { name: '2022General/settings.json', data: s2022.bytes },
+        { name: '2022General/AllOfficeResults.csv', data: csv2022.bytes },
+      ]),
+      IN_2022_GENERAL_DATE,
+    );
+    const parsed2023 = await parseInExport(
+      packDeflateZip([
+        { name: '2023General/settings.json', data: s2023.bytes },
+        { name: '2023General/AllOfficeResults.csv', data: csv2023.bytes },
+      ]),
+      IN_2023_GENERAL_DATE,
+    );
+    const parsed2024 = await parseInExport(
+      packDeflateZip([
+        { name: '2024General/settings.json', data: s2024.bytes },
+        { name: '2024General/AllOfficeResults.csv', data: csv2024.bytes },
+      ]),
+      IN_2024_GENERAL_DATE,
+    );
+
+    const jan1Rule: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const mkOffice = (slug: string, title: string, officeTypeId: string, termYears: number) =>
+      BOfficeSchema.parse({
+        source_key: slug,
+        slug,
+        title,
+        jurisdiction_key: 'state:IN',
+        district_key: 'tiger:state:18',
+        office_type_id: officeTypeId,
+        placeholder: false,
+        seats: 1,
+        body_size: null,
+        seats_up_next: null,
+        vacant_seats_up_next: null,
+        term_years: termYears,
+        term_limit_terms: null,
+        partisan: true,
+        party_selection: null,
+        electorate: null,
+        pay_annual_cents: null,
+        pay_kind: null,
+        pay_amount_cents: null,
+        pay_period: null,
+        pay_change_note: null,
+        benefits: null,
+        hours_per_week: null,
+        full_time: null,
+        meeting_times: null,
+        fits_day_job: null,
+        filing_fee_cents: null,
+        signatures_required: null,
+        where_to_file: null,
+        eligibility: null,
+        field_meta: {},
+      });
+
+    const mkResult = (
+      tally: (typeof parsed2022.tallies)[number],
+      slug: string,
+      date: string,
+      url: string,
+    ) => {
+      const built = tallyToResult({
+        tally,
+        officeSlug: slug,
+        electionDate: date,
+        kind: 'general',
+        party: null,
+        magnitude: 1,
+        officeSeats: 1,
+        electionKey: null,
+        turnoutClass:
+          date === IN_2023_GENERAL_DATE
+            ? 'odd_year_general'
+            : date === IN_2024_GENERAL_DATE
+              ? 'presidential_general'
+              : 'midterm_general',
+        certified: true,
+        sourceUrl: url,
+        checkedAt: '2026-12-27T14:00:00.000Z',
+      });
+      if ('skipped' in built) throw new Error(`unexpected skip: ${built.skipped}`);
+      return BResultSchema.parse(built);
+    };
+
+    const findTally = (
+      tallies: readonly (typeof parsed2022.tallies)[number][],
+      predicate: (t: (typeof parsed2022.tallies)[number]) => boolean,
+      label: string,
+    ) => {
+      const found = tallies.find(predicate);
+      if (found === undefined) throw new Error(`missing expected fixture tally: ${label}`);
+      return found;
+    };
+
+    const coroner2022 = mkResult(
+      findTally(
+        parsed2022.tallies,
+        (t) => t.contestName === 'Blackford County Coroner',
+        'Blackford County Coroner',
+      ),
+      'in-blackford-county-coroner',
+      IN_2022_GENERAL_DATE,
+      IN_2022_GENERAL_CSV_URL,
+    );
+    const judge2022 = mkResult(
+      findTally(
+        parsed2022.tallies,
+        (t) => t.contestName.includes('Bartholomew Circuit Court'),
+        'Bartholomew Circuit Court',
+      ),
+      'in-bartholomew-circuit-court-judge',
+      IN_2022_GENERAL_DATE,
+      IN_2022_GENERAL_CSV_URL,
+    );
+    const indyCouncil2023 = mkResult(
+      findTally(
+        parsed2023.tallies,
+        (t) => t.contestName === 'City-County Council, District 14',
+        'City-County Council, District 14',
+      ),
+      'in-indianapolis-city-county-council-district-14',
+      IN_2023_GENERAL_DATE,
+      IN_2023_GENERAL_CSV_URL,
+    );
+    const coroner2024 = mkResult(
+      findTally(
+        parsed2024.tallies,
+        (t) => t.contestName === 'Adams County Coroner',
+        'Adams County Coroner',
+      ),
+      'in-adams-county-coroner',
+      IN_2024_GENERAL_DATE,
+      IN_2024_GENERAL_CSV_URL,
+    );
+    const judge2024 = mkResult(
+      findTally(
+        parsed2024.tallies,
+        (t) => t.contestName.includes('Bartholomew Superior Court, No. 1'),
+        'Bartholomew Superior Court No. 1',
+      ),
+      'in-bartholomew-superior-court-no-1-judge',
+      IN_2024_GENERAL_DATE,
+      IN_2024_GENERAL_CSV_URL,
+    );
+
+    // Direct seatClaim guard: 2022 4-year office ends 2027-01-01 (active on 2026-12-31, expired on 2027-01-01).
+    expect(seatClaim(coroner2022, [coroner2022], jan1Rule, 4, '2026-12-31')).toEqual({
+      state: 'seated',
+      from: '2023-01-01',
+      to: '2027-01-01',
+      basis: 'cited_term_start',
+    });
+    expect(seatClaim(coroner2022, [coroner2022], jan1Rule, 4, '2027-01-01')).toEqual({
+      state: 'expired',
+    });
+    // 2022 6-year Circuit Judge stays seated through 2029-01-01.
+    expect(seatClaim(judge2022, [judge2022], jan1Rule, 6, '2027-01-02')).toEqual({
+      state: 'seated',
+      from: '2023-01-01',
+      to: '2029-01-01',
+      basis: 'cited_term_start',
+    });
+
+    const offices = [
+      mkOffice('in-blackford-county-coroner', 'Blackford County Coroner', 'county-row-other', 4),
+      mkOffice(
+        'in-bartholomew-circuit-court-judge',
+        'Judge, Bartholomew Circuit Court',
+        'trial-judge',
+        6,
+      ),
+      mkOffice(
+        'in-indianapolis-city-county-council-district-14',
+        'Indianapolis City-County Council, District 14',
+        'city-council',
+        4,
+      ),
+      mkOffice('in-adams-county-coroner', 'Adams County Coroner', 'county-row-other', 4),
+      mkOffice(
+        'in-bartholomew-superior-court-no-1-judge',
+        'Judge, Bartholomew Superior Court No. 1',
+        'trial-judge',
+        6,
+      ),
+    ];
+    const termStarts = new Map(offices.map((o) => [o.slug, jan1Rule] as const));
+
+    const derived = deriveHolders({
+      today: '2027-03-15',
+      state: 'IN',
+      offices,
+      termStarts,
+      results: [coroner2022, judge2022, indyCouncil2023, coroner2024, judge2024],
+      resultsCheckedAt: '2026-12-27T14:00:00.000Z',
+      datasetOf: () => 'in-results',
+      holders: [],
+      people: new Map(),
+    });
+
+    const byOffice = new Map(derived.officeholders.map((h) => [h.office_key, h]));
+    // 2022 4-year office is NOT seated after its term expired on 2027-01-01.
+    expect(byOffice.has('in-blackford-county-coroner')).toBe(false);
+    // 2022 6-year judge, 2023 Indianapolis City-County Council, and 2024 coroner/judge stay seated with exact term_end.
+    expect(byOffice.get('in-bartholomew-circuit-court-judge')).toMatchObject({
+      since: '2023-01-01',
+      term_end: '2029-01-01',
+    });
+    expect(byOffice.get('in-indianapolis-city-county-council-district-14')).toMatchObject({
+      since: '2024-01-01',
+      term_end: '2028-01-01',
+    });
+    expect(byOffice.get('in-adams-county-coroner')).toMatchObject({
+      since: '2025-01-01',
+      term_end: '2029-01-01',
+    });
+    expect(byOffice.get('in-bartholomew-superior-court-no-1-judge')).toMatchObject({
+      since: '2025-01-01',
+      term_end: '2031-01-01',
+    });
   });
 });

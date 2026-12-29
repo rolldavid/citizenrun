@@ -1,5 +1,6 @@
 // The per-state page index `pipeline-state/pages/<ST>.ndjson.gz` (PIPE-page-selection): one row per
 // URL, rewritten by each crawl run and never pruned.
+import { isNonStandardHttpStatus, normalizeHttpStatus } from '../crawl/change.ts';
 import { PageIndexRowSchema } from '../extract/stage6-files.ts';
 import type { PageIndexRow } from '../extract/stage6-files.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -112,8 +113,8 @@ export async function writePageIndex(
   );
 }
 
-/** The HTTP status a result carries, null when no response was read. */
-function statusOf(page: FetchedPage): number | null {
+/** Raw HTTP status carried by a fetched page result, or null when no response was read. */
+function rawStatusOf(page: FetchedPage): number | null {
   switch (page.result.kind) {
     case 'ok':
       return page.result.status;
@@ -126,6 +127,17 @@ function statusOf(page: FetchedPage): number | null {
     case 'disallowed':
       return null;
   }
+}
+
+/** Returns the non-standard HTTP status (e.g. 999) when outside 100-599, else null. */
+export function nonStandardStatusOf(page: FetchedPage): number | null {
+  const status = rawStatusOf(page);
+  return isNonStandardHttpStatus(status) ? status : null;
+}
+
+/** The HTTP status a result carries, null when no response was read or status is non-standard. */
+function statusOf(page: FetchedPage): number | null {
+  return normalizeHttpStatus(rawStatusOf(page));
 }
 
 /**

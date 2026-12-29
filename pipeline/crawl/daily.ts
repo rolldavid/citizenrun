@@ -6,6 +6,7 @@
 // body is kept in `cache/raw/`, by its content hash, only for a non-`site` page whose text is new or
 // changed, and discovery keeps a page's hash and links in the discovery index, not its body
 // (PIPE-bucket-layout). Logs and the report carry counts only.
+import { createHash } from 'node:crypto';
 import { gunzipSync, gzipSync } from 'node:zlib';
 import { Hex64Schema, IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
@@ -28,7 +29,13 @@ import { PIPELINE_STATES } from '../lib/states.ts';
 import { readTemplateOutput } from '../templates/output.ts';
 import { learnBoilerplate } from './boilerplate.ts';
 import { isSignInUrl } from './bounds.ts';
-import { CrawlPageSchema, changeHash, classify } from './change.ts';
+import {
+  CrawlPageSchema,
+  changeHash,
+  classify,
+  isNonStandardHttpStatus,
+  normalizeHttpStatus,
+} from './change.ts';
 import type { CheckResult, CrawlPage } from './change.ts';
 import { writeChangeEvents } from './change-events.ts';
 import type { ChangeEvent, WatchedPageKind } from './change-events.ts';
@@ -406,6 +413,7 @@ export async function mainText(
   contentType: string | null,
   url: string,
   body: Uint8Array,
+  onUnreadablePdf?: (bodySha256: string) => void,
 ): Promise<string | null> {
   if (isHtmlAtPdfUrl(url, contentType, body)) {
     return null;
@@ -418,7 +426,10 @@ export async function mainText(
       const read = await extractPdfText(body, url);
       return read.hasTextLayer ? read.text : null;
     } catch (error) {
-      if (error instanceof PdfUnreadable) return null;
+      if (error instanceof PdfUnreadable) {
+        onUnreadablePdf?.(createHash('sha256').update(body).digest('hex').slice(0, 16));
+        return null;
+      }
       throw error;
     }
   }
@@ -699,6 +710,9 @@ class ShardRun {
   notModified = new Map<string, number>();
   requests = 0;
   retried = 0;
+  skippedItems = 0;
+  nonStandardStatus = 0;
+  unreadablePdfs = 0;
   listedSites = new Set<string>();
 
   readonly ctx: RunContext;
@@ -1136,7 +1150,16 @@ class ShardRun {
     }
     const text =
       answer.result.kind === 'ok' && answer.body !== null
-        ? await mainText(answer.result.contentType, entry.url, answer.body)
+        ? await mainText(answer.result.contentType, entry.url, answer.body, (bodySha256) => {
+            this.unreadablePdfs += 1;
+            this.skippedItems += 1;
+            this.ctx.log.warn('crawl_daily.item_skipped', {
+              shard: this.key,
+              state: entry.site.state,
+              reason: 'pdf_unreadable',
+              item_hash: bodySha256,
+            });
+          })
         : null;
     // A raw body waits for its classification only where it may be kept (PIPE-bucket-layout).
     const body = entry.pageKind === 'site' ? null : answer.body;
@@ -1221,6 +1244,21 @@ class ShardRun {
       // The stored hash under today's boilerplate, so every row of a host shares one set.
       change_sha256: previous?.change_sha256 ?? null,
     };
+    const recordStatus = (rawStatus: number | null): number | null => {
+      if (isNonStandardHttpStatus(rawStatus)) {
+        this.nonStandardStatus += 1;
+        this.skippedItems += 1;
+        this.ctx.log.warn('crawl_daily.item_skipped', {
+          shard: this.key,
+          state: entry.site.state,
+          reason: 'non_standard_status',
+          status: rawStatus,
+          item_hash: createHash('sha256').update(entry.url, 'utf8').digest('hex').slice(0, 16),
+        });
+        return null;
+      }
+      return normalizeHttpStatus(rawStatus);
+    };
     const nowIso = this.ctx.now.toISOString();
     const observed = new Date(this.deps.clock.now()).toISOString();
     switch (kind) {
@@ -1236,7 +1274,7 @@ class ShardRun {
         if (result.kind === 'ok') {
           row.etag = result.etag;
           row.last_modified = result.lastModified;
-          row.last_status = result.status;
+          row.last_status = recordStatus(result.status);
         }
         this.events.push({
           url: entry.url,
@@ -1267,7 +1305,7 @@ class ShardRun {
         if (result.kind === 'ok') {
           row.etag = result.etag;
           row.last_modified = result.lastModified;
-          row.last_status = result.status;
+          row.last_status = recordStatus(result.status);
         } else {
           row.last_status = 304;
           this.bump(this.notModified, entry.site.state);
@@ -1277,7 +1315,7 @@ class ShardRun {
         this.tally(entry.site).checked = true;
         break;
       case 'gone_once':
-        row.last_status = result.kind === 'error' ? result.status : null;
+        row.last_status = result.kind === 'error' ? recordStatus(result.status) : null;
         row.consecutive_failures += 1;
         break;
       case 'gone':
@@ -1296,14 +1334,18 @@ class ShardRun {
           observed_at: observed,
           previous_checked_at: previous?.checked_at ?? null,
         });
-        row.last_status = result.kind === 'error' ? result.status : null;
+        row.last_status = result.kind === 'error' ? recordStatus(result.status) : null;
         row.change_sha256 = null;
         row.text_sha256 = null;
         row.consecutive_failures += 1;
         break;
       case 'error':
         row.last_status =
-          result.kind === 'error' ? result.status : result.kind === 'ok' ? result.status : null;
+          result.kind === 'error'
+            ? recordStatus(result.status)
+            : result.kind === 'ok'
+              ? recordStatus(result.status)
+              : null;
         row.consecutive_failures += 1;
         break;
     }
@@ -1536,6 +1578,9 @@ class ShardRun {
       requests: this.requests,
       held: held.length,
       retried: this.retried,
+      skippedItems: this.skippedItems,
+      nonStandardStatus: this.nonStandardStatus,
+      unreadablePdfs: this.unreadablePdfs,
       discovered: discovery.length,
       rawStored: this.rawStored,
       rawDeduplicated: this.rawDeduplicated,

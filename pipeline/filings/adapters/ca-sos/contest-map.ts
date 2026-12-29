@@ -14,7 +14,7 @@ const STATE_KEY = 'state:CA';
 const STATE_FIPS = '06';
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 /** `District 5` after the office, as the headings write it. */

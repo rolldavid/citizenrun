@@ -153,6 +153,24 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'in-clark-circ-5',
+    title: 'Judge, Clark Circuit Court No. 5',
+    jurisdictionKey: 'state:IN',
+    districtKey: 'county_union:IN:court-clark',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'in-dearborn-ohio-circ',
+    title: 'Judge, Dearborn and Ohio Circuit Court',
+    jurisdictionKey: 'state:IN',
+    districtKey: 'county_union:IN:court-dearborn-ohio',
+    officeTypeId: 'trial-judge',
+    seats: 1,
+    placeholder: false,
+  },
+  {
     slug: 'in-clark-circ-3',
     title: 'Judge, Clark Circuit Court No. 3',
     jurisdictionKey: 'state:IN',
@@ -482,6 +500,12 @@ describe('IN results contest map', () => {
     expect(resolveOffice(row('Court of Appeals of Indiana, 4th District'), PARSE)).toBe('in-coa-4');
     expect(resolveOffice(row('Judge, Indiana Tax Court'), PARSE)).toBe('in-tax');
     expect(resolveOffice(row('Judge, Clark Circuit Court No. 3'), PARSE)).toBe('in-clark-circ-3');
+    expect(
+      resolveOffice(row('Judge Of The Clark Circuit Court, 4th Judicial Circuit, No. 5'), PARSE),
+    ).toBe('in-clark-circ-5');
+    expect(
+      resolveOffice(row('Judge Of The Dearborn/ohio Circuit Court, 7th Judicial Circuit'), PARSE),
+    ).toBe('in-dearborn-ohio-circ');
     expect(resolveOffice(row('Allen Superior Court Judge'), PARSE)).toBe('in-allen-sup');
     expect(resolveOffice(row('Bartholomew Superior Court Judge No. 1'), PARSE)).toBe(
       'in-barth-sup-1',
@@ -507,6 +531,12 @@ describe('IN results contest map', () => {
     expect(resolveOffice(row('Prosecuting Attorney, Dearborn and Ohio Counties'), PARSE)).toBe(
       'in-dearborn-ohio-pros',
     );
+    expect(
+      resolveOffice(
+        row('Prosecuting Attorney Of Dearborn & Ohio Counties, 7th Judicial Circuit'),
+        PARSE,
+      ),
+    ).toBe('in-dearborn-ohio-pros');
     expect(resolveOffice(row('Marion County Prosecuting Attorney'), PARSE)).toBe('in-marion-pros');
     expect(resolveOffice(row('Allen County Commissioner'), PARSE)).toBe('in-allen-comm');
     expect(
@@ -527,9 +557,18 @@ describe('IN results contest map', () => {
       ),
     ).toBe('in-allen-clerk');
     expect(resolveOffice(row('Indianapolis Mayor'), PARSE)).toBe('in-indy-mayor');
+    expect(
+      resolveOffice(row('Mayor Of Indianapolis', { jurisdiction_text: 'Marion' }), PARSE),
+    ).toBe('in-indy-mayor');
     expect(resolveOffice(row('Indianapolis City-County Council, District 14'), PARSE)).toBe(
       'in-indy-council-14',
     );
+    expect(
+      resolveOffice(
+        row('City-County Council, District 14', { jurisdiction_text: 'Marion' }),
+        PARSE,
+      ),
+    ).toBe('in-indy-council-14');
     expect(resolveOffice(row('Carmel Clerk-Treasurer'), PARSE)).toBe('in-carmel-ct-officer');
     expect(resolveOffice(row('Center Township Trustee'), PARSE)).toBe('in-center-trustee');
     expect(resolveOffice(row('Abington Township Board Member, Wayne County'), PARSE)).toBe(
@@ -632,8 +671,19 @@ describe('IN results contest map', () => {
     expect(resolveOffice(row('Judge Of The Small Claims Court, Center Township'), PARSE)).toBe(
       'in-marion-center-small-claims',
     );
+    expect(resolveOffice(row('Judge Of The Marion Small Claims Court, Center Twp.'), PARSE)).toBe(
+      'in-marion-center-small-claims',
+    );
     expect(resolveOffice(row('Center Township Assessor'), PARSE)).toBe('in-center-assessor');
     expect(resolveOffice(row('Center Township Constable'), PARSE)).toBe('in-center-constable');
+    expect(
+      resolveOffice(
+        row('Constable Of Small Claims Court, Center Township, Marion County', {
+          jurisdiction_text: 'Marion',
+        }),
+        PARSE,
+      ),
+    ).toBe('in-center-constable');
 
     // County coroner variants.
     expect(resolveOffice(row('Allen County Coroner'), PARSE)).toBe('in-allen-coroner');

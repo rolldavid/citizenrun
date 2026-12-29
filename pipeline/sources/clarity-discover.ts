@@ -60,12 +60,14 @@ const CONTEXT_MAX = 400;
 
 export type ArchiveHost = 'clarity' | 'enhanced_voting';
 
-/** `/<ST>/<election id>/` for a statewide Clarity site, `/<ST>/<County>/<election id>/` for a county's. */
-const CLARITY_SITE_PATH =
-  /^\/([A-Z]{2})\/(?:([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/)?(\d{1,9})\/$/u;
+const CLARITY_PATH_ALIAS_STATE: Readonly<Record<string, string>> = {
+  'WRC/Winnebago': 'IL',
+};
+/** `/<ST>/<election id>/` for a statewide Clarity site, `/<ST>/<County>/<election id>/` (or `/WRC/Winnebago/<id>/`) for a county's. */
+const CLARITY_SITE_PATH = /^\/([A-Z]{2,3})\/(?:([A-Za-z][A-Za-z0-9_.'%-]{0,60})\/)?(\d{1,9})\/$/u;
 /** A Clarity link's path: an empty first segment is tolerated (`//GA/...`); anything may follow the id. */
 const CLARITY_LINK_PATH =
-  /^\/+([A-Za-z]{2})\/(?:([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/)?(\d{1,9})(?:\/|$)/u;
+  /^\/+([A-Za-z]{2,3})\/(?:([A-Za-z][A-Za-z0-9_.'%-]{0,60})\/)?(\d{1,9})(?:\/|$)/u;
 
 /** One archived election site, as data/clarity-elections.yaml lists it. */
 export const ArchiveElectionSchema = z.strictObject({
@@ -77,6 +79,7 @@ export const ArchiveElectionSchema = z.strictObject({
   election_date: IsoDateSchema,
   /** The election's name as the page names it (`General Election`, `Special Runoff`); null when it names none. */
   kind: z.string().min(1).max(KIND_MAX).nullable().optional(),
+  prefer_summary: z.boolean().optional(),
   site_url: SafeUrlSchema,
   found_on: SafeUrlSchema,
   found_on_read: IsoDateSchema,
@@ -112,7 +115,13 @@ export const ArchiveElectionsSchema = z
         const url = new URL(entry.site_url);
         const path =
           url.search === '' && url.hash === '' ? CLARITY_SITE_PATH.exec(url.pathname) : null;
-        if (path === null || path[1] !== entry.state) {
+        const pathState =
+          path === null
+            ? null
+            : path[1]?.length === 2
+              ? path[1]
+              : (CLARITY_PATH_ALIAS_STATE[`${path[1] ?? ''}/${path[2] ?? ''}`] ?? null);
+        if (path === null || pathState !== entry.state) {
           ctx.addIssue({
             code: 'custom',
             path: [index, 'site_url'],
@@ -202,6 +211,9 @@ export function renderArchiveElections(entries: readonly ArchiveElection[]): str
     lines.push(`  election_date: ${entry.election_date}`);
     if (entry.kind !== undefined) {
       lines.push(`  kind: ${entry.kind === null ? 'null' : quoted(entry.kind)}`);
+    }
+    if (entry.prefer_summary === true) {
+      lines.push('  prefer_summary: true');
     }
     lines.push(`  site_url: ${entry.site_url}`);
     lines.push(`  found_on: ${entry.found_on}`);

@@ -122,6 +122,85 @@ special_districts:
           source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-324-9307'
           quote: 'Except as otherwise provided in this section, all directors shall be elected at an annual meeting by residents of the district.'
           citation: 'MCL 324.9307(2)'
+  # Appointed district libraries (District Library Establishment Act, 1989 PA 24, MCL 397.174 and
+  # MCL 397.181): each library's establishing agreement specifies an appointed or an elected board,
+  # and an elected board consists of exactly 7 members (MCL 397.181(1)). The 32 districts below
+  # either state on their own official board pages that trustees are appointed or maintain a board
+  # size other than 7 (individual board page URLs are recorded in data/board-size-rules/mi-libraries.yaml).
+  - key: 'appointed-district-library'
+    enabling_statute:
+      value: 'District libraries established under the District Library Establishment Act (1989 PA 24, MCL 397.171 to 397.196)'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-397-174'
+      quote: 'The agreement shall include provisions for all of the following: (c) Whether the board is to be appointed or elected.'
+      citation: 'MCL 397.174(1)(c)'
+    elected:
+      value: false
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-397-181'
+      quote: 'If an agreement prescribes elected board members, the board shall consist of 7 members elected at large from the district.'
+      citation: 'MCL 397.174(1)(c), MCL 397.181(1)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns: []
+      unit_keys:
+        - 'census:106611'
+        - 'census:128598'
+        - 'census:138586'
+        - 'census:138592'
+        - 'census:149666'
+        - 'census:149684'
+        - 'census:149690'
+        - 'census:149714'
+        - 'census:149728'
+        - 'census:149731'
+        - 'census:149749'
+        - 'census:149799'
+        - 'census:149808'
+        - 'census:149817'
+        - 'census:185978'
+        - 'census:190517'
+        - 'census:195618'
+        - 'census:195865'
+        - 'census:204710'
+        - 'census:204718'
+        - 'census:204719'
+        - 'census:204721'
+        - 'census:204728'
+        - 'census:206650'
+        - 'census:206673'
+        - 'census:213178'
+        - 'census:213835'
+        - 'census:217047'
+        - 'census:217048'
+        - 'census:217049'
+        - 'census:217056'
+        - 'census:217057'
+    offices: []
+  # Elected district libraries (1989 PA 24, MCL 397.174 and MCL 397.181): five districts whose own
+  # official pages or November ballots confirm an elected 7-member board (Brighton Area, Cromaine,
+  # Paw Paw, Plymouth, and Ypsilanti; graduated to 7 seats in data/board-size-rules/mi-libraries.yaml).
+  - key: 'elected-district-library'
+    enabling_statute:
+      value: 'District libraries with elected 7-member boards under the District Library Establishment Act (1989 PA 24, MCL 397.174 and MCL 397.181)'
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-397-181'
+      quote: 'If an agreement prescribes elected board members, the board shall consist of 7 members elected at large from the district.'
+      citation: 'MCL 397.181(1)'
+    elected:
+      value: true
+      source_url: 'https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-397-181'
+      quote: 'If an agreement prescribes elected board members, the board shall consist of 7 members elected at large from the district.'
+      citation: 'MCL 397.181(1)'
+    classifier:
+      function_names:
+        - '52 - LIBRARIES'
+      name_patterns: []
+      unit_keys:
+        - 'census:128588'
+        - 'census:128609'
+        - 'census:128610'
+        - 'census:149750'
+        - 'census:149813'
+    offices: []
   # Cooperative libraries (the state aid to public libraries act, 1977 PA 89): a board of nine
   # representing the participating libraries, chosen as the cooperative's approved plan states.
   - key: 'cooperative-library'

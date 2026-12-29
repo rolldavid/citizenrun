@@ -1273,14 +1273,21 @@ describe('verified board sizes', () => {
     const file = await loadVerifiedBoardSizes();
     const mn = verifiedBoardSizesForState(file, 'MN');
 
-    // Castle Rock and Eureka each have 5-seat township boards overriding the 3-seat statutory default.
-    for (const unitKey of ['census:106996', 'census:167892']) {
+    // Castle Rock, Eureka, Pokegama, Eckles, Turtle River, and Monticello each have 5-seat boards.
+    for (const unitKey of [
+      'census:106996',
+      'census:167892',
+      'census:129022',
+      'census:106950',
+      'census:167758',
+      'census:168550',
+    ]) {
       const entry = mn.sizes.get(`${unitKey}|township-board`);
       expect(entry?.seats, unitKey).toBe(5);
       expect(entry?.replacesDefault, unitKey).toBe(true);
     }
 
-    // All 8 verified appointed MN township clerk/treasurer offices are registered with template_key.
+    // All 12 verified appointed MN township clerk/treasurer offices are registered with template_key.
     const expectedRemovals: readonly (readonly [string, string])[] = [
       ['census:129053', 'town-clerk'], // Bridgewater Clerk
       ['census:129054', 'town-clerk'], // Forest Clerk
@@ -1290,6 +1297,10 @@ describe('verified board sizes', () => {
       ['census:168550', 'town-treasurer'], // Monticello Treasurer
       ['census:128849', 'town-clerk'], // Franconia Clerk
       ['census:202010', 'town-clerk'], // Amador Clerk
+      ['census:168387', 'town-clerk'], // Fredenberg Clerk
+      ['census:168387', 'town-treasurer'], // Fredenberg Treasurer
+      ['census:168389', 'town-clerk'], // Gnesen Clerk
+      ['census:168389', 'town-treasurer'], // Gnesen Treasurer
     ];
     for (const [unitKey, templateKey] of expectedRemovals) {
       const removal = mn.removals.get(`${unitKey}|township-officer|${templateKey}`);
@@ -2014,41 +2025,84 @@ describe('verified board sizes', () => {
     });
   });
 
-  it('holds verified IA (97), MN (181), and CA (45) seven-seat school boards while excluding anomalous and special-election cases', async () => {
+  it('holds verified IA (119: 97 Clarity + 22 audit-resolved), MN (181), and CA (45) school boards while excluding remaining anomalous and special-election cases', async () => {
     const file = await loadVerifiedBoardSizes();
 
-    // Iowa: 97 verified 7-seat school boards with replaces_default; 20 anomalous boards (6, 8, 9, 10) stay held.
+    // Iowa: 97 Clarity-verified 7-seat school boards plus 22 audit-resolved boards (12 seven-seat
+    // and 10 five-seat) with replaces_default: true.
     const iaSchools = file.sizes.filter(
       (r) => r.state === 'IA' && r.office_type_id === 'school-board',
     );
-    expect(iaSchools).toHaveLength(97);
-    expect(iaSchools.every((r) => r.seats === 7 && r.replaces_default === true)).toBe(true);
-    const iaUnitKeys = new Set(iaSchools.map((r) => r.unit_key));
-    const heldAnomalousIa = [
-      'census:185438', // Albia (10)
-      'census:179387', // Clarke (8)
-      'census:201790', // Clear Creek Amana (8)
-      'census:203163', // Colfax-Mingo (10)
-      'census:210312', // Dike-New Hartford (6)
-      'census:179454', // East Marshall (6)
-      'census:116582', // Forest City (10)
-      'census:126840', // Grinnell-Newburg (6)
-      'census:104602', // Hampton-Dumont (9)
-      'census:185441', // Lawton-Bronson (6)
-      'census:179403', // Maquoketa Valley (6)
-      'census:179424', // Mt. Pleasant (10)
-      'census:179410', // North Fayette Valley (8)
-      'census:179501', // North Iowa (8)
-      'census:104607', // PCM (8)
-      'census:203160', // Panorama (8)
-      'census:201786', // South Hamilton (6)
-      'census:211533', // Southeast Warren (9)
-      'census:116568', // Underwood (6)
-      'census:203156', // West Central (6)
+    expect(iaSchools).toHaveLength(119);
+    expect(
+      iaSchools.every((r) => (r.seats === 5 || r.seats === 7) && r.replaces_default === true),
+    ).toBe(true);
+    const iaSeatsByKey = new Map(iaSchools.map((r) => [r.unit_key, r.seats]));
+    const auditResolvedIa: readonly [string, 5 | 7][] = [
+      ['census:185438', 7], // Albia
+      ['census:179387', 7], // Clarke
+      ['census:201790', 7], // Clear Creek-Amana
+      ['census:203163', 7], // Colfax-Mingo
+      ['census:210312', 5], // Dike-New Hartford
+      ['census:179454', 5], // East Marshall
+      ['census:116582', 7], // Forest City
+      ['census:116546', 7], // Fort Madison
+      ['census:179428', 5], // Gilmore City-Bradgate
+      ['census:126840', 7], // Grinnell-Newburg
+      ['census:104602', 7], // Hampton-Dumont
+      ['census:185441', 5], // Lawton-Bronson
+      ['census:179403', 5], // Maquoketa Valley
+      ['census:179424', 7], // Mount Pleasant
+      ['census:179410', 7], // North Fayette Valley
+      ['census:179501', 7], // North Iowa
+      ['census:104607', 7], // PCM
+      ['census:203160', 5], // Panorama
+      ['census:201786', 5], // South Hamilton
+      ['census:211533', 5], // Southeast Warren
+      ['census:116568', 5], // Underwood
+      ['census:203156', 5], // West Central
     ];
-    for (const unitKey of heldAnomalousIa) {
-      expect(iaUnitKeys.has(unitKey), `IA anomalous board must stay held: ${unitKey}`).toBe(false);
+    for (const [unitKey, expectedSeats] of auditResolvedIa) {
+      expect(iaSeatsByKey.get(unitKey), `IA audit-resolved board: ${unitKey}`).toBe(expectedSeats);
     }
+
+    // Michigan district libraries: 32 appointed boards removed with source URLs; Brighton Area,
+    // Cromaine, Paw Paw, Plymouth, Ypsilanti, and Sanilac carry 7 seats under MCL 397.181.
+    const miLibraryRemovals = file.removals.filter(
+      (r) =>
+        r.state === 'MI' &&
+        r.office_type_id === 'special-district-other' &&
+        r.reason === 'appointed_not_elected',
+    );
+    expect(miLibraryRemovals).toHaveLength(32);
+    expect(miLibraryRemovals.some((r) => r.unit_key === 'census:149750')).toBe(false); // Brighton stays elected
+    expect(miLibraryRemovals.some((r) => r.unit_key === 'census:217063')).toBe(false); // Sanilac has 7
+    for (const unitKey of [
+      'census:149750', // Brighton Area District Library
+      'census:128588', // Cromaine District Library
+      'census:128609', // Paw Paw District Library
+      'census:149813', // Plymouth Library District
+      'census:128610', // Ypsilanti District Library
+      'census:217063', // Sanilac District Library
+    ]) {
+      expect(
+        file.sizes.find(
+          (r) =>
+            r.state === 'MI' &&
+            r.unit_key === unitKey &&
+            r.office_type_id === 'special-district-other',
+        )?.seats,
+        unitKey,
+      ).toBe(7);
+    }
+
+    // Wisconsin school boards: at least 350 verified boards, every size a legal Wis. Stat. 120.01/120.02 size (3, 5, 7, 9, or 11).
+    const wiSchools = file.sizes.filter(
+      (r) => r.state === 'WI' && r.office_type_id === 'school-board',
+    );
+    expect(wiSchools.length).toBeGreaterThanOrEqual(350);
+    const legalWiSizes = new Set([3, 5, 7, 9, 11]);
+    expect(wiSchools.every((r) => legalWiSizes.has(r.seats))).toBe(true);
 
     // Minnesota: 181 verified 7-seat school boards with replaces_default; 12 special-election 6-seat
     // boards stay at default 6, and anomalous 8-seat / Minneapolis split boards stay untouched.

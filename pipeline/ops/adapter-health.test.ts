@@ -5,7 +5,10 @@ import type { StageMeta } from '../lib/runner.ts';
 import type { RosterRead, StoredDirectories } from '../stages/local/state.ts';
 import type { ResultRoute } from './collection/contest-feedback.ts';
 import {
+  CI_STATUS_MIN_EVIDENCE_NIGHTS,
+  CI_STATUS_WINDOW_NIGHTS,
   classifyAdapterHealth,
+  classifySourcesCiStatus,
   comparisonFromMoneyStageMeta,
   comparisonsFromCrawlReports,
   comparisonsFromPayObservations,
@@ -13,8 +16,9 @@ import {
   comparisonsFromStoredDirectories,
   parseAdapterHealthInput,
   renderAdapterHealthMarkdown,
+  renderSourceCiStatusMarkdown,
 } from './adapter-health.ts';
-import type { AdapterComparison } from './adapter-health.ts';
+import type { AdapterComparison, SourceNightlyAnswer } from './adapter-health.ts';
 
 const TODAY = '2026-12-22';
 
@@ -566,5 +570,178 @@ describe('adapter drift and failure auto-classifier', () => {
     expect(flIssue?.evidence['unseatedTitles']).toBe(
       'property_appraiser,supervisor_of_elections,tax_collector',
     );
+  });
+});
+
+describe('home-only / CI-status nightly source tracker', () => {
+  const days = [
+    '2027-01-10',
+    '2027-01-11',
+    '2027-01-12',
+    '2027-01-13',
+    '2027-01-14',
+    '2027-01-15',
+    '2027-01-16',
+  ];
+
+  function nightsFor(
+    sourceKey: string,
+    state: string,
+    outcomes: readonly Partial<SourceNightlyAnswer>[],
+  ): SourceNightlyAnswer[] {
+    return outcomes.map((entry, idx) => ({
+      sourceKey,
+      state,
+      day: days[idx] ?? '2027-01-16',
+      ...entry,
+    }));
+  }
+
+  it('classifies open, refused_in_cloud, needs_browser, and needs_person using the 5-of-7 nights rule and assigns a next step to every home-only source', () => {
+    expect(CI_STATUS_WINDOW_NIGHTS).toBe(7);
+    expect(CI_STATUS_MIN_EVIDENCE_NIGHTS).toBe(5);
+
+    const answers: SourceNightlyAnswer[] = [
+      // Open source: 6 ok nights out of 7.
+      ...nightsFor('oh-open-roster', 'OH', [
+        { outcome: 'ok', httpStatus: 200 },
+        { outcome: 'ok', httpStatus: 200 },
+        { outcome: 'ok', httpStatus: 200 },
+        { outcome: 'ok', httpStatus: 200 },
+        { outcome: 'ok', httpStatus: 200 },
+        { outcome: 'ok', httpStatus: 200 },
+        { outcome: 'fetch_error', httpStatus: 503 },
+      ]),
+      // Refused in cloud (5 of 7 nights 403/refused), has alternate publisher.
+      ...nightsFor('tx-cloud-refused-alt', 'TX', [
+        { outcome: 'refused', httpStatus: 403 },
+        { outcome: 'refused', httpStatus: 403 },
+        { outcome: 'refused', httpStatus: 403 },
+        { outcome: 'refused', httpStatus: 403 },
+        { outcome: 'refused', httpStatus: 403 },
+        { outcome: 'ok', httpStatus: 200 },
+        { outcome: 'ok', httpStatus: 200 },
+      ]),
+      // Refused in cloud (6 of 7 nights), no alternate -> home_weekly_fetch.
+      ...nightsFor('tx-cloud-refused-home', 'TX', [
+        { outcome: 'challenge', httpStatus: 403 },
+        { outcome: 'challenge', httpStatus: 403 },
+        { outcome: 'challenge', httpStatus: 403 },
+        { outcome: 'challenge', httpStatus: 403 },
+        { outcome: 'challenge', httpStatus: 403 },
+        { outcome: 'challenge', httpStatus: 403 },
+      ]),
+      // Needs browser (5 of 7 nights js_shell), yearly cadence -> annual_owner_save with recheckOn.
+      ...nightsFor('fl-js-shell-yearly', 'FL', [
+        { outcome: 'js_shell' },
+        { outcome: 'js_shell' },
+        { outcome: 'js_shell' },
+        { outcome: 'js_shell' },
+        { outcome: 'js_shell' },
+      ]),
+      // Needs person (5 of 7 nights captcha), office can send file -> office_sent_file.
+      ...nightsFor('pa-captcha-portal', 'PA', [
+        { accessReason: 'captcha' },
+        { accessReason: 'captcha' },
+        { accessReason: 'captcha' },
+        { accessReason: 'captcha' },
+        { accessReason: 'captcha' },
+      ]),
+      // Single-night refusal (1 of 7) and 4-night refusal (4 of 7) MUST stay unknown.
+      ...nightsFor('nc-one-night-refusal', 'NC', [{ outcome: 'refused', httpStatus: 403 }]),
+      ...nightsFor('nc-four-night-refusal', 'NC', [
+        { outcome: 'refused', httpStatus: 403 },
+        { outcome: 'refused', httpStatus: 403 },
+        { outcome: 'refused', httpStatus: 403 },
+        { outcome: 'refused', httpStatus: 403 },
+      ]),
+    ];
+
+    const report = classifySourcesCiStatus({
+      day: '2027-01-16',
+      answers,
+      metadata: [
+        { sourceKey: 'oh-open-roster', state: 'OH', affectedSeats: 120, cadence: 'daily' },
+        {
+          sourceKey: 'tx-cloud-refused-alt',
+          state: 'TX',
+          affectedSeats: 80,
+          cadence: 'weekly',
+          hasAlternatePublisher: true,
+        },
+        { sourceKey: 'tx-cloud-refused-home', state: 'TX', affectedSeats: 45, cadence: 'weekly' },
+        { sourceKey: 'fl-js-shell-yearly', state: 'FL', affectedSeats: 30, cadence: 'yearly' },
+        {
+          sourceKey: 'pa-captcha-portal',
+          state: 'PA',
+          affectedSeats: 60,
+          cadence: 'monthly',
+          officeCanSendFile: true,
+        },
+        { sourceKey: 'nc-one-night-refusal', state: 'NC', affectedSeats: 25 },
+        { sourceKey: 'nc-four-night-refusal', state: 'NC', affectedSeats: 15 },
+      ],
+    });
+
+    expect(report.totals).toEqual({
+      totalSources: 7,
+      open: 1,
+      refused_in_cloud: 2,
+      needs_browser: 1,
+      needs_person: 1,
+      unknown: 2,
+      homeOnlySources: 4,
+      homeOnlySeats: 215,
+    });
+
+    const byKey = new Map(report.sources.map((r) => [r.sourceKey, r]));
+    expect(byKey.get('oh-open-roster')).toMatchObject({ status: 'open', nextStep: null });
+    expect(byKey.get('tx-cloud-refused-alt')).toMatchObject({
+      status: 'refused_in_cloud',
+      nextStep: 'alternate_publisher',
+      affectedSeats: 80,
+    });
+    expect(byKey.get('tx-cloud-refused-home')).toMatchObject({
+      status: 'refused_in_cloud',
+      nextStep: 'home_weekly_fetch',
+      affectedSeats: 45,
+    });
+    expect(byKey.get('fl-js-shell-yearly')).toMatchObject({
+      status: 'needs_browser',
+      nextStep: 'annual_owner_save',
+      recheckOn: '2028-01-16',
+    });
+    expect(byKey.get('pa-captcha-portal')).toMatchObject({
+      status: 'needs_person',
+      nextStep: 'office_sent_file',
+    });
+    expect(byKey.get('nc-one-night-refusal')).toMatchObject({ status: 'unknown', nextStep: null });
+    expect(byKey.get('nc-four-night-refusal')).toMatchObject({ status: 'unknown', nextStep: null });
+
+    // Every home-only source has a non-null next step.
+    const homeOnly = report.sources.filter(
+      (r) =>
+        r.status === 'refused_in_cloud' ||
+        r.status === 'needs_browser' ||
+        r.status === 'needs_person',
+    );
+    expect(homeOnly).toHaveLength(4);
+    expect(homeOnly.every((r) => r.nextStep !== null)).toBe(true);
+
+    // State breakdown aggregates TX (2 sources, 125 seats) first.
+    expect(report.byState[0]).toMatchObject({
+      state: 'TX',
+      homeOnlySources: 2,
+      affectedSeats: 125,
+      refusedInCloud: 2,
+    });
+
+    const md = renderSourceCiStatusMarkdown(report);
+    expect(md).toContain('4 home-only sources affecting 215 seats');
+    expect(md).toContain('| TX | 2 | 125 | 2 | 0 | 0 |');
+    expect(md).toContain('alternate_publisher');
+    expect(md).toContain('home_weekly_fetch');
+    expect(md).toContain('annual_owner_save');
+    expect(md).toContain('office_sent_file');
   });
 });

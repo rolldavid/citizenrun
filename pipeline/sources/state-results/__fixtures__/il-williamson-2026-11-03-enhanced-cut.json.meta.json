@@ -1,0 +1,11 @@
+{
+  "url": "https://app.enhancedvoting.com/results/public/api/elections/williamson-county-il/2026GeneralElection/data",
+  "fetchedAt": "2026-12-27T13:55:02.000Z",
+  "sha256": "7fd3894d71236831be7a9bd2eb8101a3a405dd4f15df5004e6d1839847826fdd",
+  "contentType": "application/json",
+  "originalSha256": "8a628f30e579f5bd5601c8f18b734022e56e7a0c3922a718dbdeec7c721d3570",
+  "transformations": [
+    "cut to 5 of 21 ballotItems keeping jurisdiction, election, and summaryResults",
+    "formatted with LF line endings; no personal contact fields present"
+  ]
+}

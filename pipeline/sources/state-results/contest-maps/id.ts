@@ -27,7 +27,7 @@ const PARTY_PART = String.raw`(?: ?- ?(?<party>republican|democratic|libertarian
 const TAIL = String.raw`(?:${TERM_PART})?(?:${PARTY_PART})?(?:${TERM_PART})?`;
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}${TAIL}$`, 'u');
+  return new RegExp(`^(?:${source})${TAIL}$`, 'u');
 }
 
 function group(m: RegExpExecArray, name: string): string {

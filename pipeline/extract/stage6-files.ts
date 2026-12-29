@@ -12,13 +12,21 @@ import { z } from 'zod';
 
 export const Sha256 = z.string().regex(/^[0-9a-f]{64}$/);
 
+const Stage6HttpStatusSchema = z.preprocess(
+  (value) =>
+    typeof value === 'number' && Number.isInteger(value) && (value < 100 || value > 599)
+      ? null
+      : value,
+  z.int().min(100).max(599).nullable(),
+);
+
 /** pipeline-state/pages/<ST>.ndjson.gz: one row per URL (PIPE-page-selection). */
 export const PageIndexRowSchema = z.strictObject({
   url: SafeUrlSchema,
   host: z.string().regex(/^[a-z0-9.-]{1,253}$/),
   jurisdiction_key: SourceKeySchema,
   kind: z.enum(['html', 'pdf']),
-  status: z.int().min(100).max(599).nullable(),
+  status: Stage6HttpStatusSchema,
   etag: z.string().max(500).nullable(),
   last_modified: z.string().max(100).nullable(),
   raw_sha256: Sha256.nullable(),

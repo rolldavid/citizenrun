@@ -65,6 +65,7 @@ const MAX_PDF_BYTES = 10_000_000;
 const COLUMN_SPLIT_X = 310;
 
 const SWCD_HEADING = /^([A-Za-z][A-Za-z0-9./'& -]{1,45})\s+SWCD$/u;
+const SWCD_OFFICE_HEADING = /^([A-Za-z][A-Za-z0-9./'& -]{1,45})\s+SWCD\s+Office$/iu;
 const SEAT_PATTERN = /^(?:Zone\s+\d+|At[\s-]+Large\s*\d*)$/iu;
 const TERM_PATTERN = /^Term\s+Expires\s+(20\d{2})\*?$/iu;
 const OFFICER_ROLE =
@@ -257,6 +258,7 @@ export function parseOrSwcdPages(
     if (swcdHeadingItems.length > 1) continue;
 
     const topHeading = swcdHeadingItems.find((item) => item.y >= 650);
+    const directorHeaders = page.filter((item) => /^DIRECTORS$/iu.test(words(item.str)));
     if (topHeading) {
       const name = normalizeDistrictName(topHeading.str);
       if (name !== null) {
@@ -266,6 +268,27 @@ export function parseOrSwcdPages(
         } else {
           current = { name, unitSite: null, meetingSchedule: null, directors: [] };
           districts.set(name, current);
+        }
+      }
+    } else if (directorHeaders.length > 0) {
+      // Multi-page districts (such as `Clackamas SWCD (1)` and `East Multnomah SWCD (1)`)
+      // omit the bare `<Name> SWCD` top heading. Reset `current` so directors never spill into
+      // the previous district, then recover the district name before `SWCD Office` in the page head.
+      current = null;
+      const officeHeading = page.find(
+        (item) => item.y >= 650 && SWCD_OFFICE_HEADING.test(words(item.str)),
+      );
+      if (officeHeading) {
+        const base = SWCD_OFFICE_HEADING.exec(words(officeHeading.str))?.[1];
+        const name = base ? normalizeDistrictName(`${base} SWCD`) : null;
+        if (name !== null) {
+          const existing = districts.get(name);
+          if (existing) {
+            current = existing;
+          } else {
+            current = { name, unitSite: null, meetingSchedule: null, directors: [] };
+            districts.set(name, current);
+          }
         }
       }
     }
@@ -314,7 +337,6 @@ export function parseOrSwcdPages(
     }
 
     // Directors columns: detect each `DIRECTORS` header (left and/or right column).
-    const directorHeaders = page.filter((item) => /^DIRECTORS$/iu.test(words(item.str)));
     const fullWidthStops = page.filter((item) =>
       /^(?:SWCD\s+STAFF|DISTRICT\s+STAFF|CONSERVATION\s+PARTNERS?)$/iu.test(words(item.str)),
     );

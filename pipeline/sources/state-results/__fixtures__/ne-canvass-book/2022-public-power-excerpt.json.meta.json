@@ -1,0 +1,11 @@
+{
+  "url": "https://sos.nebraska.gov/sites/default/files/doc/elections/2022/2022%20General%20Canvass%20Book.pdf",
+  "fetchedAt": "2026-12-27T13:09:40.000Z",
+  "sha256": "f2d8e41d7f61bd9c593e905acb11e004213b8749b802135cd48d29929cee18c5",
+  "contentType": "application/json",
+  "originalSha256": "bf1634f18964b1ab616a474c5f185680058bbb6a8856431c79ab2a04930b6e53",
+  "transformations": [
+    "kept pages 1, 39, 43, 62, 63, 65, 68, and 83 as unpdf positioned text items",
+    "replaced candidate and compiler personal names with synthetic Candidate<n> labels while preserving coordinates and check marks"
+  ]
+}

@@ -14,7 +14,7 @@ const STATE_KEY = 'state:CO';
 const STATE_FIPS = '08';
 
 function rx(source: string): RegExp {
-  return new RegExp(`^${source}$`, 'u');
+  return new RegExp(`^(?:${source})$`, 'u');
 }
 
 /** The one qualifying office's slug: alone, else the only one with an election on the row's date, else in its year; else null. */

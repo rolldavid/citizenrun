@@ -8,8 +8,12 @@ import {
   extractPdfLines,
   extractPdfText,
   hasTextLayer,
+  isPdfReaderError,
   pageHasTextLayer,
+  pdfLateErrorCount,
+  resetPdfLateErrorCount,
   scannedPageNumbers,
+  withPdfLateErrorGuard,
 } from './text-pdf.ts';
 
 // A hand-written one-page statute section PDF in the ZZ fixture world (D-876).
@@ -34,6 +38,25 @@ describe('extractPdfText', () => {
     await expect(extractPdfText(new Uint8Array(randomBytes(256)))).rejects.toBeInstanceOf(
       PdfUnreadable,
     );
+  });
+
+  it('catches late pdf.js FormatError rejections cleanly without crashing the process', async () => {
+    resetPdfLateErrorCount();
+    const formatErr = Object.assign(new Error('Illegal character: 41'), { name: 'FormatError' });
+    expect(isPdfReaderError(formatErr)).toBe(true);
+    expect(isPdfReaderError(new Error('ordinary application bug'))).toBe(false);
+
+    await expect(
+      withPdfLateErrorGuard(async () => {
+        // Simulate a late unawaited internal pdfjs FormatError rejection alongside parse failure.
+        queueMicrotask(() => {
+          process.emit('unhandledRejection', formatErr, Promise.resolve());
+        });
+        await Promise.resolve();
+        throw formatErr;
+      }),
+    ).rejects.toBeInstanceOf(PdfUnreadable);
+    expect(pdfLateErrorCount()).toBeGreaterThanOrEqual(1);
   });
 });
 

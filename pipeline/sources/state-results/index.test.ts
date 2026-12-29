@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { mtCountyResults, mtCountyUrl } from './mt.ts';
 // History mode of the state results exports (PIPE-results-state with amendment A1): every archived
 // election since the year given is asked for and read, an archived row is certified only as A1
@@ -38,6 +40,8 @@ import {
 import type { ArchivedContest } from './index.ts';
 import { fetchPage } from './read.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
+import { ndEnrResults } from './nd-enr.ts';
+import { ndResults } from './nd.ts';
 import { ExportSidecarSchema, downloadExport, exportKey } from './store.ts';
 import type { ResultsSourceId, StateResultsSource } from './types.ts';
 import * as verifiedSaves from './verified-saves.ts';
@@ -143,11 +147,15 @@ function fixtureFetcher(bucket: DataBucket): Fetcher & { requests: FetchRequest[
   };
 }
 
-function runOf(bucket: DataBucket, fetcher: Fetcher): { ctx: RunContext; raw: () => string } {
+function runOf(
+  bucket: DataBucket,
+  fetcher: Fetcher,
+  now: string = NOW,
+): { ctx: RunContext; raw: () => string } {
   const captured = captureLogger();
   const ctx = createRunContext({
     env: ENV,
-    now: new Date(NOW),
+    now: new Date(now),
     bucket,
     fetcher,
     log: captured.log,
@@ -546,6 +554,7 @@ describe('the registered sources', () => {
       'il-liberty-txt',
       'il-county-results',
       'il-platinum-results',
+      'il-kane-results',
       'clarity-enr',
       'enhanced-voting',
     ]);
@@ -557,6 +566,7 @@ describe('the registered sources', () => {
     ]);
     expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
       'ne-sos-results',
+      'ne-canvass-book',
       'ne-county-results',
       'county-archive-official',
     ]);
@@ -3307,5 +3317,412 @@ describe('results stage winner guard and shared-district guard', () => {
       'Charles Owen',
       'Diane Shaw',
     ]);
+  });
+
+  it('certifies North Dakota June 2024 and June 2026 city, park, school, and water finals with multi-seat unsized boards while keeping county/court/Garrison nominees Primary', async () => {
+    const ndFixtures = join(import.meta.dirname, '../../__fixtures__/state-results/nd');
+    const csv24 = new Uint8Array(readFileSync(join(ndFixtures, 'all-contests-2024-06-11-cut.csv')));
+    const html24 = new Uint8Array(readFileSync(join(ndFixtures, 'export-2024-06-11-cut.html')));
+    const json26 = new Uint8Array(
+      readFileSync(join(ndFixtures, 'full-election-2026-06-09-local-cut.json')),
+    );
+
+    const bucket = createMemoryBucket();
+    // Write s04-expand offices metadata marking unsized park/council/school boards seat_count_known: false.
+    const officesGz = encodeNdjsonGz([
+      { slug: 'nd-dickinson-park-district-board', seats_up_next: null, seat_count_known: false },
+      { slug: 'nd-arnegard-park-district-board', seats_up_next: null, seat_count_known: false },
+      { slug: 'nd-enderlin-park-district-board', seats_up_next: null, seat_count_known: false },
+      { slug: 'nd-bottineau-city-governing-body', seats_up_next: null, seat_count_known: false },
+      { slug: 'nd-yellowstone-school-board', seats_up_next: null, seat_count_known: false },
+    ]);
+    const officesKey = 'stage-out/s04-expand/ND/offices.ndjson.gz';
+    const writtenOffices = await bucket.putBytes(officesKey, officesGz, 'application/gzip');
+    await bucket.putJson(
+      'stage-out/s04-expand/ND/_meta.json',
+      {
+        stage: 's04-expand',
+        state: 'ND',
+        run_id: 'fixture',
+        started_at: '2026-12-27T00:00:00.000Z',
+        finished_at: '2026-12-27T00:00:00.000Z',
+        git_sha: null,
+        datasets: {},
+        files: [{ name: 'offices', rows: 5, sha256: writtenOffices.sha256 }],
+        checks: [],
+      },
+      StageMetaSchema,
+    );
+
+    const url24 = 'https://results.sos.nd.gov/ResultsExport.aspx?eid=OhimOTJtayc.';
+    const key24 = exportKey(ndResults, '2024-06-11', '2026-12-27', 'all-contests-2024-06-11.csv');
+    const w24 = await bucket.putBytes(key24, csv24, 'text/csv');
+    await bucket.putJson(
+      `${key24}.json`,
+      {
+        url: url24,
+        fetched_at: '2026-12-27T12:00:00.000Z',
+        sha256: w24.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: w24.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const url26 = 'https://resultsnd.sos.nd.gov/#election=346';
+    const key26 = exportKey(
+      ndEnrResults,
+      '2026-06-09',
+      '2026-12-27',
+      'full-election-2026-06-09.json',
+    );
+    const w26 = await bucket.putBytes(key26, json26, 'application/json');
+    await bucket.putJson(
+      `${key26}.json`,
+      {
+        url: url26,
+        fetched_at: '2026-12-27T12:00:00.000Z',
+        sha256: w26.sha256,
+        etag: null,
+        last_modified: null,
+        bytes: w26.bytes,
+      },
+      ExportSidecarSchema,
+    );
+
+    const ndParse: ParseContext = {
+      state: 'ND',
+      today: '2026-12-27',
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:ND', kind: 'state', name: 'North Dakota', parentKey: null },
+        { key: 'census:100001', kind: 'city', name: 'Bottineau city', parentKey: null },
+        { key: 'census:100002', kind: 'city', name: 'Fargo city', parentKey: null },
+        { key: 'census:100003', kind: 'city', name: 'Wilton city', parentKey: null },
+        {
+          key: 'census:100004',
+          kind: 'special_district',
+          name: 'Arnegard City Park District',
+          parentKey: null,
+        },
+        {
+          key: 'census:100010',
+          kind: 'special_district',
+          name: 'Dickinson Park District',
+          parentKey: null,
+        },
+        {
+          key: 'census:100005',
+          kind: 'special_district',
+          name: 'Enderlin Park District',
+          parentKey: null,
+        },
+        {
+          key: 'census:100006',
+          kind: 'school_district',
+          name: 'Yellowstone Public School District 14',
+          parentKey: null,
+        },
+        {
+          key: 'census:100007',
+          kind: 'special_district',
+          name: 'Southwest Water Authority',
+          parentKey: null,
+        },
+        { key: 'census:100008', kind: 'county', name: 'Cavalier County', parentKey: null },
+        {
+          key: 'census:100009',
+          kind: 'special_district',
+          name: 'Garrison Diversion Conservancy District',
+          parentKey: null,
+        },
+      ],
+      districts: [],
+      offices: [
+        {
+          slug: 'nd-bottineau-city-governing-body',
+          title: 'Bottineau city Governing Body',
+          jurisdictionKey: 'census:100001',
+          districtKey: 'tiger:place:3808460',
+          officeTypeId: 'city-council',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-fargo-city-commission',
+          title: 'Fargo city Board of City Commissioners',
+          jurisdictionKey: 'census:100002',
+          districtKey: 'tiger:place:3825700',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-wilton-city-mayor',
+          title: 'Wilton city Mayor',
+          jurisdictionKey: 'census:100003',
+          districtKey: 'tiger:place:3886620',
+          officeTypeId: 'mayor',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-wilton-city-governing-body',
+          title: 'Wilton city Governing Body',
+          jurisdictionKey: 'census:100003',
+          districtKey: 'tiger:place:3886620',
+          officeTypeId: 'city-council',
+          seats: 4,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-arnegard-park-district-board',
+          title: 'Arnegard City Park District Board',
+          jurisdictionKey: 'census:100004',
+          districtKey: 'county_approx:census:100004',
+          officeTypeId: 'special-district-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-dickinson-park-district-board',
+          title: 'Dickinson Park District Board',
+          jurisdictionKey: 'census:100010',
+          districtKey: 'county_approx:census:100010',
+          officeTypeId: 'special-district-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-enderlin-park-district-board',
+          title: 'Enderlin Park District Board',
+          jurisdictionKey: 'census:100005',
+          districtKey: 'county_approx:census:100005',
+          officeTypeId: 'special-district-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-yellowstone-school-board',
+          title: 'Yellowstone Public School District 14 School Board',
+          jurisdictionKey: 'census:100006',
+          districtKey: 'tiger:unsd:3820640',
+          officeTypeId: 'school-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-swa-oliver',
+          title: 'Southwest Water Authority Director, Oliver County',
+          jurisdictionKey: 'census:100007',
+          districtKey: 'county_approx:census:100007',
+          officeTypeId: 'water-district-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-swa-morton',
+          title: 'Southwest Water Authority Director, Morton County',
+          jurisdictionKey: 'census:100007',
+          districtKey: 'county_approx:census:100007',
+          officeTypeId: 'water-district-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-swa-mercer',
+          title: 'Southwest Water Authority Director, Mercer County',
+          jurisdictionKey: 'census:100007',
+          districtKey: 'county_approx:census:100007',
+          officeTypeId: 'water-district-board',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-cavalier-county-sheriff',
+          title: 'Cavalier County Sheriff',
+          jurisdictionKey: 'census:100008',
+          districtKey: 'tiger:county:38019',
+          officeTypeId: 'sheriff',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-district-judge-east-central-6',
+          title: 'District Judge, East Central Judicial District, Judgeship No. 6',
+          jurisdictionKey: 'state:ND',
+          districtKey: 'county_union:ND:judicial-east-central',
+          officeTypeId: 'trial-judge',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'nd-garrison-diversion-board',
+          title: 'Garrison Diversion Conservancy District Board',
+          jurisdictionKey: 'census:100009',
+          districtKey: 'county_approx:census:100009',
+          officeTypeId: 'special-district-other',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+
+    const htmlFetcher: Fetcher = {
+      async fetch(req) {
+        const htmlSha = 'a'.repeat(64);
+        const key = bucketKeys.rawCache(htmlSha, 'html');
+        await bucket.putBytes(key, html24, 'text/html');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'text/html',
+          etag: null,
+          lastModified: null,
+          sha256: htmlSha,
+          bytes: html24.byteLength,
+          cacheKey: key,
+        };
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    };
+
+    const { ctx } = runOf(bucket, htmlFetcher, '2026-12-27T14:00:00.000Z');
+    const fetched24: string[] = [];
+    const fetched26: string[] = [];
+    const outcome = await runStateResults(ctx, 'ND', {
+      parseContext: ndParse,
+      certificationByElectionKey: new Map(),
+      sources: [
+        {
+          ...ndResults,
+          fetchDate: (_c, date) => {
+            fetched24.push(date);
+            return Promise.resolve(null);
+          },
+        },
+        {
+          ...ndEnrResults,
+          fetchDate: (_c, date) => {
+            fetched26.push(date);
+            return Promise.resolve(null);
+          },
+        },
+      ],
+    });
+
+    // Both sources enable backfillListedDates so unstored listed dates backfill automatically.
+    expect(STATE_RESULTS_SOURCES.ND?.every((s) => s.backfillListedDates === true)).toBe(true);
+    expect(fetched24).toContain('2024-11-05');
+    expect(fetched26).toContain('2026-11-03');
+
+    const byKey = new Map(outcome.rows.map((r) => [r.source_key, r]));
+
+    // June 2024 certified general multi-seat winners (unsized boards preserve full VoteFor counts,
+    // and write-in-only park contests seat nobody).
+    expect(byKey.get('nd-arnegard-park-district-board|2024-06-11|general|')).toBeUndefined();
+
+    const dickinsonPark24 = byKey.get('nd-dickinson-park-district-board|2024-06-11|general|');
+    expect(dickinsonPark24?.certified).toBe(true);
+    expect((dickinsonPark24?.candidates ?? []).filter((c) => c.winner)).toHaveLength(2);
+
+    const bottineau24 = byKey.get('nd-bottineau-city-governing-body|2024-06-11|general|');
+    expect(bottineau24?.certified).toBe(true);
+    expect((bottineau24?.candidates ?? []).filter((c) => c.winner)).toHaveLength(4);
+
+    const yellowstone24 = byKey.get('nd-yellowstone-school-board|2024-06-11|general|');
+    expect(yellowstone24?.certified).toBe(true);
+    expect((yellowstone24?.candidates ?? []).filter((c) => c.winner)).toHaveLength(2);
+
+    const swaOliver24 = byKey.get('nd-swa-oliver|2024-06-11|general|');
+    expect(swaOliver24?.certified).toBe(true);
+    expect((swaOliver24?.candidates ?? []).filter((c) => c.winner)).toHaveLength(1);
+
+    // June 2026 certified general winners (including multi-county Wilton + Enderlin Park & unsized boards).
+    const enderlinPark26 = byKey.get('nd-enderlin-park-district-board|2026-06-09|general|');
+    expect(enderlinPark26?.certified).toBe(true);
+    expect((enderlinPark26?.candidates ?? []).filter((c) => c.winner)).toHaveLength(2);
+
+    const wiltonComm26 = byKey.get('nd-wilton-city-governing-body|2026-06-09|general|');
+    expect(wiltonComm26?.certified).toBe(true);
+    expect((wiltonComm26?.candidates ?? []).filter((c) => c.winner)).toHaveLength(2);
+
+    const wiltonMayor26 = byKey.get('nd-wilton-city-mayor|2026-06-09|general|');
+    expect(wiltonMayor26?.certified).toBe(true);
+    expect((wiltonMayor26?.candidates ?? []).filter((c) => c.winner).map((c) => c.name)).toEqual([
+      'Dustin Clausen',
+    ]);
+
+    const yellowstone26 = byKey.get('nd-yellowstone-school-board|2026-06-09|general|');
+    expect(yellowstone26?.certified).toBe(true);
+    expect((yellowstone26?.candidates ?? []).filter((c) => c.winner)).toHaveLength(2);
+
+    const swaMorton26 = byKey.get('nd-swa-morton|2026-06-09|general|');
+    expect(swaMorton26?.certified).toBe(true);
+    expect((swaMorton26?.candidates ?? []).filter((c) => c.winner)).toHaveLength(1);
+
+    // Sized 1-seat Mercer SWA with 2 IsWinner flags safely withholds winners rather than over-seating.
+    const swaMercer26 = byKey.get('nd-swa-mercer|2026-06-09|general|');
+    expect((swaMercer26?.candidates ?? []).filter((c) => c.winner)).toHaveLength(0);
+
+    // June county, district court (even Unexpired!), and Garrison Diversion rows MUST stay primary!
+    expect(byKey.get('nd-cavalier-county-sheriff|2024-06-11|primary|')).toBeDefined();
+    expect(byKey.get('nd-cavalier-county-sheriff|2024-06-11|special|')).toBeUndefined();
+    expect(byKey.get('nd-district-judge-east-central-6|2024-06-11|primary|')).toBeDefined();
+    expect(byKey.get('nd-district-judge-east-central-6|2024-06-11|special|')).toBeUndefined();
+    expect(byKey.get('nd-garrison-diversion-board|2024-06-11|primary|')).toBeDefined();
+    expect(byKey.get('nd-garrison-diversion-board|2024-06-11|general|')).toBeUndefined();
+    expect(byKey.get('nd-garrison-diversion-board|2026-06-09|primary|')).toBeDefined();
+    expect(byKey.get('nd-garrison-diversion-board|2026-06-09|general|')).toBeUndefined();
+  });
+
+  it('registers Indiana with backfillListedDates enabled and backfills 2022/2023/2024 certified archives once', async () => {
+    const inSource = STATE_RESULTS_SOURCES.IN?.find((s) => s.id === 'in-results');
+    expect(inSource).toBeDefined();
+    if (inSource === undefined) throw new Error('expected in-results source');
+    expect(inSource.status).toBe('export');
+    expect(inSource.backfillListedDates).toBe(true);
+
+    const bucket = createMemoryBucket();
+    const fetchedDates: string[] = [];
+    const { ctx } = runOf(bucket, NO_FETCHER, '2026-12-27');
+    await runStateResults(ctx, 'IN', {
+      parseContext: {
+        state: 'IN',
+        today: '2026-12-27',
+        checkedAt: NOW,
+        jurisdictions: [{ key: 'state:IN', kind: 'state', name: 'Indiana', parentKey: null }],
+        districts: [],
+        offices: [],
+        elections: [],
+        tracks: [],
+        officeholders: [],
+      },
+      certificationByElectionKey: new Map(),
+      sources: [
+        {
+          id: 'in-results',
+          state: 'IN',
+          status: 'export',
+          resolver: 'inventory',
+          certifiedLabel: 'Certified=T',
+          backfillListedDates: true,
+          parserVersion: 2,
+          listDates: (runCtx) => inSource.listDates(runCtx),
+          fetchDate: (_runCtx, date) => {
+            fetchedDates.push(date);
+            return Promise.resolve(null);
+          },
+          parse: () => Promise.resolve([]),
+        },
+      ],
+    });
+    expect(fetchedDates).toEqual(['2022-11-08', '2023-11-07', '2024-11-05']);
   });
 });

@@ -136,15 +136,18 @@ export function readCommitteeMaster(
 }
 
 /**
- * Pure: the output for the current linkages. Each principal linkage is one committee row, its type
- * the committee master's when it lists the committee, else the linkage's; a pair already in
- * `previous` keeps its `first_seen_at`, and a new pair is first seen at `seenAt` and counted in `added`.
+ * Pure: the output for the current linkages. Preserves every stored principal committee link from
+ * `previous` as long as its candidate is kept (all stored links when `keepCandidates` is omitted),
+ * so an empty or early new-cycle linkage file never drops existing principal links. Each incoming
+ * principal linkage updates its committee type from the committee master when listed, keeps its
+ * prior `first_seen_at` when already present, or stamps `seenAt` and counts in `added`.
  */
 export function mergeCommittees(
   previous: readonly FecCommittee[],
   linkages: readonly PrincipalLinkage[],
   master: ReadonlyMap<string, { type: string | null }>,
   seenAt: string,
+  opts: { readonly keepCandidates?: ReadonlySet<string> } = {},
 ): { committees: FecCommittee[]; added: number } {
   const pairKey = (committeeId: string, candidateId: string): string =>
     `${committeeId}|${candidateId}`;
@@ -152,12 +155,27 @@ export function mergeCommittees(
     previous.map((row) => [pairKey(row.committee_id, row.candidate_id), row.first_seen_at]),
   );
   const out = new Map<string, FecCommittee>();
+  for (const row of previous) {
+    if (opts.keepCandidates !== undefined && !opts.keepCandidates.has(row.candidate_id)) {
+      continue;
+    }
+    const key = pairKey(row.committee_id, row.candidate_id);
+    const masterType = master.get(row.committee_id)?.type ?? null;
+    const committeeType =
+      masterType !== null && /^[A-Z0-9]$/u.test(masterType) ? masterType : row.committee_type;
+    out.set(key, {
+      ...row,
+      committee_type: committeeType,
+    });
+  }
+  const seenLinkage = new Set<string>();
   let added = 0;
   for (const linkage of linkages) {
     const key = pairKey(linkage.committeeId, linkage.candidateId);
-    if (out.has(key)) {
+    if (seenLinkage.has(key)) {
       continue;
     }
+    seenLinkage.add(key);
     const firstSeen = before.get(key);
     if (firstSeen === undefined) {
       added += 1;

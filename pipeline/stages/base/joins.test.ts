@@ -18,6 +18,7 @@ import {
   unjoinedConnecticutTowns,
 } from './joins.ts';
 import type { JoinLayer, JoinUnit, TigerGeoids } from './joins.ts';
+import { fallbackRows } from './districts.ts';
 import { applyUnitOverrides, isUnitEndedOn, isUnitOverrideActive, unitKind } from './listing.ts';
 
 const JOINS = join(import.meta.dirname, '..', '..', '__fixtures__', 's01', 'joins');
@@ -488,6 +489,99 @@ describe('the four joins match on each pilot state fixture', () => {
     if (triTownship === undefined) throw new Error('missing Tri-Township override');
     expect(isUnitOverrideActive(triTownship, '2025-12-31')).toBe(false);
     expect(isUnitOverrideActive(triTownship, '2026-01-01')).toBe(true);
+  });
+
+  it('applies CA school county overrides, excludes duplicate Waller-Harris 200, ties 247126 to both counties, and adds Willimantic Taxing District', async () => {
+    const overrides = await loadUnitOverrides();
+    const base = (
+      pid6: string,
+      state: string,
+      fips_state: string,
+      fips_county: string,
+      tab: ParsedListingRow['tab'],
+      unit_name: string,
+    ): ParsedListingRow => ({
+      pid6,
+      tab,
+      unit_name,
+      unit_type: null,
+      state,
+      fips_state,
+      fips_county,
+      fips_place: '00000',
+      county_area_name: null,
+      title: null,
+      city: null,
+      zip: null,
+      web_address: null,
+      political_code_description: null,
+      population: null,
+      population_source_year: null,
+      active: true,
+      function_name: null,
+      school_enrollment: null,
+      enrollment_year: null,
+      school_level_description: tab === 'School District' ? '01 - ELEMENTARY' : null,
+      parent_pid6: null,
+      parent_unit_name: null,
+    });
+
+    const out = applyUnitOverrides(
+      [
+        base('202995', 'CA', '06', '', 'School District', 'JEFFERSON ELEMENTARY SCHOOL DISTRICT'),
+        base('210080', 'CA', '06', '', 'School District', 'JEFFERSON ELEMENTARY SCHOOL DISTRICT'),
+        base(
+          '178190',
+          'CA',
+          '06',
+          '',
+          'School District',
+          'PACIFIC UNION ELEMENTARY SCHOOL DISTRICT',
+        ),
+        base(
+          '202947',
+          'CA',
+          '06',
+          '',
+          'School District',
+          'PACIFIC UNION ELEMENTARY SCHOOL DISTRICT',
+        ),
+        base('247063', 'TX', '48', '201', 'Special District', 'WALLER-HARRIS ESD 200'),
+        base('247126', 'TX', '48', '473', 'Special District', 'WALLER-HARRIS ESD 200'),
+      ],
+      overrides,
+    );
+
+    const byPid = new Map(out.map((r) => [r.pid6, r]));
+    expect(byPid.get('202995')?.fips_county).toBe('077');
+    expect(byPid.get('210080')?.fips_county).toBe('081');
+    expect(byPid.get('178190')?.fips_county).toBe('019');
+    expect(byPid.get('202947')?.fips_county).toBe('023');
+    expect(byPid.has('247063')).toBe(false);
+    expect(byPid.get('247126')?.fips_county).toBe('473');
+    expect(byPid.get('990901')).toMatchObject({
+      state: 'CT',
+      fips_state: '09',
+      fips_county: '015',
+      unit_name: 'Willimantic Taxing District',
+      tab: 'Special District',
+    });
+
+    const wallerHarrisOverride = overrides.find((o) => o.pid6 === '247126');
+    expect(wallerHarrisOverride?.extra_fips_counties).toEqual(['201']);
+    const fallbacks = fallbackRows({
+      key: 'census:247126',
+      jurisdictionKey: 'census:247126',
+      name: 'Waller-Harris Emergency Services District 200',
+      level: 'special',
+      quality: 'county_approx',
+      via: 'county:48473',
+      extraVias: (wallerHarrisOverride?.extra_fips_counties ?? []).map((c) => `county:48${c}`),
+    });
+    expect(fallbacks.map((r) => [r.district_key, r.via_district_key])).toEqual([
+      ['census:247126', 'county:48473'],
+      ['census:247126', 'county:48201'],
+    ]);
   });
 
   it('marks Tuxedo (NY) and the 14 proven Kansas townships active while leaving unproven inactive townships closed', async () => {

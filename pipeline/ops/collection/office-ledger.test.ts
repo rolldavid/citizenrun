@@ -375,4 +375,19 @@ describe('source channels in office ledgers', () => {
     expect(cooled.scores.get(office.unit)).toBeUndefined();
     expect(cooled.untriedByRoute.size).toBe(0);
   });
+
+  it('puts offices with a vanished sitting name first in the work list with daily refresh cadence', () => {
+    const seated: Observation = {
+      ...office,
+      hits: bit('nonPlaceholder') | bit('sourcedRoster') | bit('withHolder'),
+    };
+    const built = buildLedger(first, data(seated), null, undefined, {
+      vanishedOffices: new Map([['mayor', first.day]]),
+    });
+    LedgerSchema.parse(built.book);
+    expect(built.scores.get(office.unit)).toBe(4);
+    const rosterStep = read(built.book, 'sourcedRoster');
+    expect(rosterStep?.days).toBe(1);
+    expect(rosterStep?.checkOn).toBe(first.day);
+  });
 });
