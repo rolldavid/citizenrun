@@ -35,13 +35,17 @@ describe('zod-config', () => {
     expect(await probes(() => import('./zod-config'))).toBe(0);
   });
 
-  it('the entry loads it before the router, and the root layout after both', () => {
+  it('the entry loads it before the router, and the first layouts after both', () => {
     const imports = [...entry.matchAll(/^import '([^']+)';$/gm)].map((match) => match[1]);
-    // The root layout is read after the router, whose start-up it relies on.
-    expect(imports.slice(-3)).toEqual([
+    // The layouts are read after the router, whose start-up they rely on. A layout that comes by
+    // itself holds the page behind it back by React's 300 ms after a placeholder.
+    expect(imports.slice(imports.indexOf('./src/lib/zod-config'))).toEqual([
       './src/lib/zod-config',
       'expo-router/entry',
       './app/_layout',
+      './app/(tabs)/_layout',
+      './app/office/[slug]/_layout',
+      './app/c/[slug]/_layout',
     ]);
   });
 });
