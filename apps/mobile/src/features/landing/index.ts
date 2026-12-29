@@ -1,2 +1,5 @@
-export { LandingScreenView } from './screens/landing-screen';
-export type { LandingViewModel } from './view-models/landing.types';
+import { lazy } from 'react';
+
+export const LandingScreen = lazy(async () => ({
+  default: (await import('./screens/landing-route')).LandingScreen,
+}));
