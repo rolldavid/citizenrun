@@ -5,7 +5,7 @@ import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
-import { openDiscussion } from '@/lib/discuss';
+import { openDiscussion, openRoom } from '@/lib/discuss';
 import type { DiscussionSubject, DiscussOutcome } from '@/lib/discuss';
 import { useScreenFocused } from '@/lib/navigation';
 import { holdSession } from '@/lib/session-generation';
@@ -23,6 +23,7 @@ import {
   SEARCH_REST_MS,
   campaignListStatus,
   campaignRows,
+  chatOf,
   noneOf,
   searchOf,
 } from './campaigns.build';
@@ -147,9 +148,11 @@ export function useCampaignsViewModel(input: {
   );
   const onDiscuss = useCallback(
     (subject: DiscussionSubject) => {
-      open(subject, false);
+      const chat = chatOf(loaded, subject);
+      if (chat?.state === 'joined' && chat.roomId !== null) openRoom(chat.roomId);
+      else open(subject, false);
     },
-    [open],
+    [open, loaded],
   );
 
   const onClear = useCallback(() => {

@@ -1,4 +1,4 @@
-import type { CampaignItem, CampaignsPage } from '@citizenrun/shared';
+import type { CampaignItem, CampaignsPage, FollowChat } from '@citizenrun/shared';
 
 import type { DiscussionSubject } from '@/lib/discuss';
 
@@ -20,6 +20,16 @@ function subjectOf(item: CampaignItem): DiscussionSubject {
   }
   const { id, slug, name, office } = item.person;
   return { kind: 'person', id, slug, name, place: office?.placeName ?? null };
+}
+
+/** The person's own state in the discussion of a row, as the list was read. */
+export function chatOf(
+  pages: readonly CampaignsPage[],
+  { kind, id }: DiscussionSubject,
+): FollowChat | undefined {
+  return pages
+    .flatMap((page) => page.items)
+    .find((item) => item.kind === kind && subjectOf(item).id === id)?.chat;
 }
 
 /** The rows of the loaded pages. A follow that moved between two pages as they were read stands once. */

@@ -18,8 +18,11 @@ vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
 }));
 
-const discuss = vi.hoisted(() => ({ open: vi.fn() }));
-vi.mock('@/lib/discuss', () => ({ openDiscussion: discuss.open }));
+const discuss = vi.hoisted(() => ({ open: vi.fn(), room: vi.fn() }));
+vi.mock('@/lib/discuss', () => ({
+  openDiscussion: discuss.open,
+  openRoom: discuss.room,
+}));
 
 const QUERY = '/v1/me/campaigns/query';
 const CLEAR = '/v1/me/campaigns/clear-unavailable';
@@ -288,6 +291,23 @@ describe('useCampaignsViewModel', () => {
       (onDiscussAnswer.mock.calls[0]?.[1] as () => void)();
     });
     expect(discuss.open.mock.calls[1]).toEqual([subject, { rejoin: true }]);
+  });
+
+  it('opens a chat the person is in at once, and asks for no join', async () => {
+    const roomId = '01890000-0000-7000-8000-00000000aa01';
+    pageOf = () => ({
+      items: [{ ...fixtureCampaignOffice(1), chat: { state: 'joined', roomId } }],
+    });
+    const { result } = mount();
+    await waitFor(() => readyOf(result.current));
+    const subject = readyOf(result.current).rows[0]?.subject;
+    if (subject === undefined) throw new Error('no row');
+    act(() => {
+      result.current.onDiscuss(subject);
+    });
+    expect(discuss.room.mock.calls).toEqual([[roomId]]);
+    expect(discuss.open).not.toHaveBeenCalled();
+    expect(readyOf(result.current).rows[0]?.opening).toBe(false);
   });
 
   it('a refused first page is an error with a way to try again', async () => {
