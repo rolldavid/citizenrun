@@ -928,10 +928,7 @@ export async function parseInAllOfficeResultsCsvStream(
 
     const contestName = resolveInCsvContestName(rawCategory, rawJurisdiction, rawCounty, rawOffice);
     if (contestName === '' || contestName === '.') continue;
-    if (
-      !settings.certified &&
-      classifyInCertificationScope(contestName, rawCategory) !== 'local'
-    ) {
+    if (!settings.certified && classifyInCertificationScope(contestName, rawCategory) !== 'local') {
       continue;
     }
 

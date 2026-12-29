@@ -51,7 +51,7 @@ function cleanHeading(raw: string): string {
     .replace(/\bdistrict\s*#\s*(\d{1,2})\b/gu, 'district $1')
     .replace(/\bcomm+is+ion+er(s?)\b|\bcommssioner(s?)\b|\bcommisioner(s?)\b/gu, 'commissioner$1')
     .replace(/\btownshiptrustee\b/gu, 'township trustee')
-    .replace(/\btwp\.?\b/gu, 'township')
+    .replace(/\btwp\.?(?=\s|$|[,;:])/gu, 'township')
     .replace(/\badivosry\b/gu, 'advisory')
     .replace(/\bcommom\b/gu, 'common')
     .replace(/\bclerk\s*[-/'’]+\s*treas?u?e?r(?:er)?\b/gu, 'clerk-treasurer')

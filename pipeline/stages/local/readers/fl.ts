@@ -1,8 +1,4 @@
 import type { DirectoryReader } from './types.ts';
-import {
-  FL_ENR_PARTY_ROSTERS,
-  readFlEnrPartyRosters,
-} from '../../../sources/state-local-rosters/fl-enr-party-rosters.ts';
 import { FL_DOS, readFloridaDos } from '../../../sources/state-local-rosters/fl.ts';
 import {
   FL_HILLSBOROUGH_COMMISSION,

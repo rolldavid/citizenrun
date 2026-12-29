@@ -674,6 +674,7 @@ const NATIONAL_BOARD_SIZE_HOST_SUFFIXES: readonly string[] = [
   'arcgis.com',
   'amazonaws.com',
   'drive.google.com',
+  'storage.googleapis.com',
   'website-files.com',
   'municode.com',
   'ecode360.com',
