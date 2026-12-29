@@ -121,6 +121,16 @@ describe('createRoomWatch', () => {
     expect(ann.got).toEqual([{ type: 'room', roomId: ROOM, revision: 6, spreadMs: spread }]);
   });
 
+  it('never lets more than 200 a second ask, also with thousands of open apps', async () => {
+    const ann = await watching('ann');
+    for (let n = 0; n < 2_999; n += 1) {
+      await watching(`reader-${String(n)}`, OTHER);
+    }
+    change(6);
+    await vi.advanceTimersByTimeAsync(15_000);
+    expect(ann.got).toEqual([{ type: 'room', roomId: ROOM, revision: 6, spreadMs: 15_000 }]);
+  });
+
   it('answers only the newest room of a socket', async () => {
     const ann = socket('ann');
     rooms.watch(ann, ROOM, 1);

@@ -34,7 +34,7 @@ export async function chatAfterFollow(
 ): Promise<FollowChat> {
   try {
     const line = roomGateOf(deps.db);
-    const result = await line.run(line.ofRecord(input.subject), () =>
+    const result = await line.run('other', line.ofRecord(input.subject), () =>
       enterAs(deps, { ...input, source: 'follow', lockMs: FOLLOW_JOIN_LOCK_MS }),
     );
     if (result === null) {
@@ -56,7 +56,7 @@ export async function chatAfterUnfollow(
   try {
     const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
     const line = roomGateOf(deps.db);
-    const states = await line.run(line.ofRecord(input.subject), () =>
+    const states = await line.run('other', line.ofRecord(input.subject), () =>
       discussionStates(deps.db, input.userId, [input.subject], { joinsOpen, now: input.now }),
     );
     return states.get(subjectKey(input.subject)) ?? null;

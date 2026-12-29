@@ -14,7 +14,7 @@ import {
   selectRoomMessage,
   tellMessage,
 } from '@citizenrun/db';
-import type { Db, Tx, WriteFacts } from '@citizenrun/db';
+import type { AttachmentKind, Db, Tx, WriteFacts } from '@citizenrun/db';
 import {
   ApiError,
   DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT,
@@ -33,7 +33,9 @@ import { countInTurn } from '../limits/daily-limits.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
 import type { KeywordListName } from '../moderation/text-gate.ts';
 import { attachUpload, attachmentKindsNow, takeUpload } from './attachments.ts';
-import { roomTransaction } from './enter.ts';
+import { roomIdOf } from './doors.ts';
+import { atRoom, roomTransaction } from './enter.ts';
+import { readerLine, roomGateOf } from './gate.ts';
 import { openAsMember, refusalOf, slowModeEnd } from './member.ts';
 import type { OpenedRoom, RoomStanding } from './member.ts';
 import { buildRoomMessageViews } from './views.ts';
@@ -183,19 +185,31 @@ async function ownView(
   return view;
 }
 
-/** Stores one message; the same key with the same content is answered with the stored one. */
+type Stored = { id: string; same: boolean };
+
+/** What was looked at before the room is locked. */
+type Prepared = {
+  opened: OpenedRoom;
+  sendsOpen: boolean;
+  heldBy: KeywordListName | null;
+  kinds: readonly AttachmentKind[];
+};
+
+/**
+ * Stores one message; the same key with the same content is answered with the stored one. Only the
+ * storing stands in the line of the room: what is asked before and after it holds nobody else up.
+ */
 export async function sendRoomMessage(
   deps: Deps,
   input: { sender: Sender; id: string; message: RoomMessageInput; now: Date },
 ): Promise<{ httpStatus: 200 | 201; message: RoomMessageView }> {
   const { sender, message, now } = input;
   const viewerId = sender.userId;
-  const opened = await openAsMember(deps, { viewerId, id: input.id, now });
-  const roomId = opened.id;
-  const { sendKey, epoch, shared, uploadId } = message;
+  const roomId = roomIdOf(input.id);
+  const { sendKey, shared, uploadId } = message;
   const body = message.body === undefined ? null : normalizeMessageBody(message.body);
   const replyToId = message.replyToId ?? null;
-  const content = {
+  const content: Content = {
     roomId,
     senderId: viewerId,
     sendKey,
@@ -204,7 +218,9 @@ export async function sendRoomMessage(
     shared: shared ?? null,
     uploadId: uploadId ?? null,
   };
-  const answerStored = async (stored: { id: string; same: boolean }) => {
+  const inOwnLine = <T>(work: () => Promise<T>): Promise<T> =>
+    atRoom(deps, 'send', readerLine(viewerId), work);
+  const viewed = async (opened: OpenedRoom, stored: Stored) => {
     if (!stored.same) {
       throw new ApiError('id_conflict');
     }
@@ -214,24 +230,51 @@ export async function sendRoomMessage(
     };
   };
 
-  // Before every other check: what is stored is stored, whatever has changed since.
-  const stored = await findSentRoomMessage(deps.db, content);
-  if (stored !== null) {
-    return answerStored(stored);
+  const before = await inOwnLine(async () => {
+    const opened = await openAsMember(deps, { viewerId, id: roomId, now });
+    // Before every other check: what is stored is stored, whatever has changed since.
+    const stored = await findSentRoomMessage(deps.db, content);
+    if (stored !== null) {
+      return { answer: await viewed(opened, stored) };
+    }
+    const sendsOpen = await flagsOf(deps).isOn('room_sends_open');
+    requireMayWrite(opened.facts, opened.standing, sendsOpen, message.epoch, now);
+    const heldBy = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
+    const kinds = uploadId === undefined ? [] : await attachmentKindsNow(deps);
+    return { ready: { opened, sendsOpen, heldBy, kinds } };
+  });
+  if (before.answer !== undefined) {
+    return before.answer;
   }
-  const sendsOpen = await flagsOf(deps).isOn('room_sends_open');
-  requireMayWrite(opened.facts, opened.standing, sendsOpen, epoch, now);
-  const heldBy = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
-  const status = heldBy === null ? 'sent' : 'held';
-  const kinds = uploadId === undefined ? [] : await attachmentKindsNow(deps);
-  const counted = opened.facts.kind === 'discussion' && isNewAccount(sender.createdAt, now);
-
+  const { ready } = before;
   const id = newId();
-  let repeated: { id: string; same: boolean } | null;
+  const repeated = await atRoom(deps, 'send', roomGateOf(deps.db).ofRoom(roomId), () =>
+    storeMessage(deps, { id, sender, content, message, now }, ready),
+  );
+  return inOwnLine(async () =>
+    repeated !== null
+      ? viewed(ready.opened, repeated)
+      : { httpStatus: 201, message: await ownView(deps, ready.opened, sender, id, now) },
+  );
+}
+
+type Content = Parameters<typeof findSentRoomMessage>[1];
+
+/** Stores the message under the lock of its room; the stored one when its key was there already. */
+async function storeMessage(
+  deps: Deps,
+  input: { id: string; sender: Sender; content: Content; message: RoomMessageInput; now: Date },
+  { opened, sendsOpen, heldBy, kinds }: Prepared,
+): Promise<Stored | null> {
+  const { id, sender, content, message, now } = input;
+  const { roomId, senderId, replyToId } = content;
+  const { epoch, uploadId } = message;
+  const status = heldBy === null ? 'sent' : 'held';
+  const counted = opened.facts.kind === 'discussion' && isNewAccount(sender.createdAt, now);
   try {
-    repeated = await roomTransaction(deps, DISCUSS_LOCK_MS, async (tx) => {
+    return await roomTransaction(deps, DISCUSS_LOCK_MS, async (tx) => {
       if (counted) {
-        await countInTurn(tx, viewerId);
+        await countInTurn(tx, senderId);
       }
       if (!(await lockRoom(tx, roomId))) {
         throw new ApiError('not_found');
@@ -240,7 +283,7 @@ export async function sendRoomMessage(
       if (twin !== null) {
         return twin;
       }
-      const facts = await readWriteFacts(tx, { roomId, userId: viewerId, now });
+      const facts = await readWriteFacts(tx, { roomId, userId: senderId, now });
       requireMayWrite(facts, opened.standing, sendsOpen, epoch, now);
       if (counted) {
         await requireWordsLeft(tx, sender, now);
@@ -248,7 +291,7 @@ export async function sendRoomMessage(
       if (uploadId !== undefined) {
         const { fileName } = message;
         const upload = await takeUpload(tx, {
-          senderId: viewerId,
+          senderId,
           uploadId,
           fileName,
           kinds,
@@ -290,8 +333,4 @@ export async function sendRoomMessage(
     }
     throw error;
   }
-  if (repeated !== null) {
-    return answerStored(repeated);
-  }
-  return { httpStatus: 201, message: await ownView(deps, opened, sender, id, now) };
 }

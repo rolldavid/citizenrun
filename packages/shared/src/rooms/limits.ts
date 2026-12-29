@@ -47,8 +47,11 @@ export const GROUP_LIST_PAGE = 50;
 
 /** How open apps are told that a room has changed. */
 export const ROOM_WATCH = {
-  /** The time between two notices of a room, and over which its readers spread their questions. */
-  spread: { perWatcherMs: 5, leastMs: 250, mostMs: 10_000 },
+  /**
+   * The time between two notices of a room, and over which its readers spread their questions: about
+   * 200 a second for one server, however many apps are open.
+   */
+  spread: { perWatcherMs: 5, leastMs: 250, mostMs: 60_000 },
   /** Between two notices of a group to its members who have another screen open. */
   groupMs: 1_000,
   /** Sockets written to before the process does something else. */
