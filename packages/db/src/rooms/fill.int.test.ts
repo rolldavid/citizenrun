@@ -29,6 +29,7 @@ import { backfillStatus, pauseBackfill, resumeBackfill, startBackfill } from './
 import type { BackfillStatus } from './fill-admin.ts';
 import { FILL_STEP_PEOPLE, fillFirst, fillStep, stopFill } from './fill.ts';
 import type { FillCounters } from './fill.ts';
+import { sweepJoinIntents } from './intents.ts';
 import { leaveDiscussion } from './leave.ts';
 import type { DiscussionSubjectRef } from './subjects.ts';
 
@@ -482,6 +483,52 @@ describe('who opens their chats while the run is going', () => {
     await fillFirst(db(), { userId: viewer, now: NOW });
     await fillFirst(db(), { userId: viewer, now: NOW });
     expect(await waiting()).toEqual([{ id: next.id, source: 'fill_in' }]);
+  });
+
+  it('waits with the run while it is paused, and goes on with it', async () => {
+    const [first, subject] = [await office(), await office()];
+    const viewer = await user();
+    await follow(first, [await user()]);
+    await follow(subject, [viewer]);
+    await count();
+    await start('run');
+    await fillFirst(db(), { userId: viewer, now: NOW });
+    expect(await inTx((tx) => pauseBackfill(tx, admin()))).toBe('paused');
+
+    expect(await sweepJoinIntents(db(), NOW)).toEqual({
+      joined: 0,
+      settled: 0,
+      waiting: 1,
+      added: [],
+    });
+    expect(await membersOf(subject)).toEqual([]);
+    expect(await db().select().from(roomJoinIntents)).toHaveLength(1);
+
+    expect(await inTx((tx) => resumeBackfill(tx, admin()))).toBe('resumed');
+    expect(await sweepJoinIntents(db(), new Date(NOW.getTime() + DAY_MS))).toMatchObject({
+      joined: 1,
+    });
+    expect(await membersOf(subject)).toMatchObject([{ userId: viewer, entry: 'fill_in' }]);
+  });
+
+  it('is not added to the page of somebody who has blocked them since, or whom they have', async () => {
+    const owner = await user();
+    const person = await insertPerson(db(), { claimedBy: owner });
+    const subject: DiscussionSubjectRef = { kind: 'person', id: person.id };
+    const [blocked, blocking, other] = [await user(), await user(), await user()];
+    await follow(subject, [blocked, blocking, other]);
+    await count();
+    await start('run');
+    for (const userId of [blocked, blocking, other]) {
+      await fillFirst(db(), { userId, now: NOW });
+    }
+    await insertBlock(db(), { blockerId: owner, blockedId: blocked });
+    await insertBlock(db(), { blockerId: blocking, blockedId: owner });
+
+    expect(await sweepJoinIntents(db(), NOW)).toMatchObject({ joined: 1, settled: 2, waiting: 0 });
+
+    expect(await membersOf(subject)).toMatchObject([{ userId: other }]);
+    expect(await db().select().from(roomJoinIntents)).toEqual([]);
   });
 });
 
