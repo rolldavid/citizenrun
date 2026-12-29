@@ -212,9 +212,34 @@ export function visitorOpening(deps: Deps, now: Date): Promise<ExploreItemPage> 
   });
 }
 
+const running = new WeakMap<Deps, Map<string, Promise<ExploreItemPage>>>();
+
+/**
+ * `gridPage`; visitors who ask for the same page while it is being read share the one read. Never a
+ * person's, and never a ZIP code's. Nothing is kept once it is read.
+ */
+function sharedPage(deps: Deps, input: ExploreGridInput): Promise<ExploreItemPage> {
+  const { viewerId, home, issue, allIssues, scope, state, cursor, limit } = input;
+  if (viewerId !== null || home !== null) {
+    return gridPage(deps, input);
+  }
+  const reads = running.get(deps) ?? new Map<string, Promise<ExploreItemPage>>();
+  running.set(deps, reads);
+  const key = JSON.stringify([issue, allIssues, scope, state, cursor, limit]);
+  const known = reads.get(key);
+  if (known !== undefined) {
+    return known;
+  }
+  const read = gridPage(deps, input).finally(() => {
+    reads.delete(key);
+  });
+  reads.set(key, read);
+  return read;
+}
+
 /** `gridPage`; the first page of a grid that nothing narrows has a stand-in for a busy database. */
 function firstOrNextPage(deps: Deps, input: ExploreGridInput): Promise<ExploreItemPage> {
-  const read = () => gridPage(deps, input);
+  const read = () => sharedPage(deps, input);
   const isOpening =
     input.cursor === null &&
     input.home === null &&

@@ -495,6 +495,35 @@ describe('the first page while the database is busy', () => {
     expect((await first()).own?.viewer.bookmarked).toBe(true);
   });
 
+  it('is read once for visitors who ask for the same page together, and for no one else', async () => {
+    const { db } = testApp.deps;
+    const execute = db.execute.bind(db) as (...args: unknown[]) => unknown;
+    const dialect = new PgDialect();
+    let reads = 0;
+    vi.spyOn(db, 'execute').mockImplementation(((query: SQL, ...rest: unknown[]) => {
+      if (dialect.sqlToQuery(query).sql.includes('"featuredPersonId"')) reads += 1;
+      return execute(query, ...rest);
+    }) as typeof db.execute);
+    const readsOf = async (asks: readonly (() => Promise<TestResponse>)[]) => {
+      reads = 0;
+      const pages = await Promise.all(asks.map(async (ask) => idsOf(await read(await ask()))));
+      return { reads, pages };
+    };
+    const visitor = (): Promise<TestResponse> => explore(null, { limit: '12' });
+    const alone = await readsOf([visitor]);
+    const together = await readsOf([visitor, visitor, visitor]);
+    expect(together.reads).toBe(alone.reads);
+    expect(together.pages).toEqual([alone.pages[0], alone.pages[0], alone.pages[0]]);
+    // Nothing is kept once it is read, and another page is another read.
+    expect((await readsOf([visitor])).reads).toBe(alone.reads);
+    const other = (): Promise<TestResponse> => explore(null, { limit: '10' });
+    expect((await readsOf([visitor, other])).reads).toBe(2 * alone.reads);
+    const { auth } = await person(['schools']);
+    const own = (): Promise<TestResponse> => explore(auth, { limit: '12' });
+    const one = await readsOf([own]);
+    expect((await readsOf([own, own])).reads).toBe(2 * one.reads);
+  });
+
   it('counts as one read each time it is given, not as the offices in it', async () => {
     const { userId, auth } = await person(['schools']);
     await keepStandInNow();
