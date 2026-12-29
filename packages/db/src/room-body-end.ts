@@ -252,6 +252,20 @@ export async function selectPurgeableRoomMessages(
   return [...byRoom].map(([roomId, messages]) => ({ roomId, messages }));
 }
 
+/** Of these messages of one room those whose content may still go, asked right before it does. */
+export async function selectStillPurgeable(
+  db: Db,
+  input: PurgeInput & { messageIds: readonly string[] },
+): Promise<Set<string>> {
+  // index: room_messages_pkey
+  const rows = await db.execute<{ id: string }>(
+    sql`select m.id from room_messages m
+        where m.id = any(${uuids(input.messageIds)}) and ${purgeable(input)}`,
+    'objects',
+  );
+  return new Set(rows.map(({ id }) => id));
+}
+
 /**
  * Clears the content of removed messages of one room, but of one that a report has come to keep since
  * they were read. Nobody sees a difference, so the room does not change.
@@ -316,12 +330,20 @@ export async function selectEndedGroups(
   return rows.map(({ id }) => id);
 }
 
-/** The next messages of a group that is to go. */
+/** The next messages of a group that is to go; null when something has come to keep it. */
 export async function selectGroupMessages(
   db: Db,
-  roomId: string,
-  limit: number,
-): Promise<EndingRoomMessage[]> {
+  input: EndGroupInput & { roomId: string; limit: number },
+): Promise<EndingRoomMessage[] | null> {
+  const { roomId, limit } = input;
+  // index: rooms_pkey
+  const [group] = await db.execute<{ ended: boolean }>(
+    sql`select ${endedGroup(input)} as ended from rooms r where r.id = ${roomId}::uuid`,
+    'objects',
+  );
+  if (group?.ended !== true) {
+    return null;
+  }
   // index: room_messages_revision, chat_attachments_room_message_id_key
   const rows = await db.execute<EndingRow>(
     sql`select m.id, m.room_id as "roomId", ${ATTACHED}

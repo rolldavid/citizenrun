@@ -18,6 +18,7 @@ import type {
   ListChatsQuery,
 } from '@citizenrun/shared';
 import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
@@ -266,6 +267,7 @@ export async function listChats(
     asOf: millis(asOf),
     headChanged,
     addedByFollowsAt: added === null ? null : millis(added),
+    joinsOpen: await flagsOf(deps).isOn('room_joins_open'),
     refreshSeconds: refreshSecondsOf(deps.db, now),
   };
 }

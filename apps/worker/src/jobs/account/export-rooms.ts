@@ -21,7 +21,12 @@ export async function eachRoomMessageOf(
     if (last === undefined) {
       return;
     }
-    const names = await readExportRoomNames(db, [...new Set(rows.map((row) => row.roomId))], now);
+    const names = await readExportRoomNames(
+      db,
+      userId,
+      [...new Set(rows.map((row) => row.roomId))],
+      now,
+    );
     const written: ExportRoomMessages = [];
     for (const row of rows) {
       const room = names.get(row.roomId);

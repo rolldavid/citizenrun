@@ -46,6 +46,7 @@ type OpsAlertName =
   | 'pushCredentials'
   | 'costProjection'
   | 'legalHoldExpiring'
+  | 'sweepStopped'
   | 'moderationDigest'
   | 'stuckItems';
 type CostLineBody =
@@ -199,6 +200,11 @@ function subjectAndBody(
           options.replace['read'] === 'landing_failed'
             ? t('notifications:opsAlert.readsDegraded.bodyLanding', options)
             : t('notifications:opsAlert.readsDegraded.bodyLastGood', options),
+      };
+    case 'sweep_stopped':
+      return {
+        subject: t('notifications:opsAlert.sweepStopped.subject', options),
+        body: t('notifications:opsAlert.sweepStopped.body', options),
       };
     case 'moderation_digest':
       return {

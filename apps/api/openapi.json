@@ -1497,6 +1497,9 @@
             ],
             "format": "date-time"
           },
+          "joinsOpen": {
+            "type": "boolean"
+          },
           "refreshSeconds": {
             "type": "integer",
             "minimum": 1
@@ -1508,6 +1511,7 @@
           "asOf",
           "headChanged",
           "addedByFollowsAt",
+          "joinsOpen",
           "refreshSeconds"
         ]
       },

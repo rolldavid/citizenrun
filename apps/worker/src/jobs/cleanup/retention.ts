@@ -12,9 +12,11 @@ import {
   selectEndedGroups,
   selectGroupMessages,
   readMessageOriginals,
+  selectLeftOriginals,
   selectOrphanedChatKeys,
   selectPurgeableRemovedMessages,
   selectPurgeableRoomMessages,
+  selectStillPurgeable,
   selectUnsettledAttachments,
 } from '@citizenrun/db';
 import {
@@ -29,7 +31,12 @@ import {
 } from '@citizenrun/shared';
 import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
-import { CHAT_OBJECTS_PREFIX, exportKey, postPrefix } from '@citizenrun/shared/storage';
+import {
+  CHAT_OBJECTS_PREFIX,
+  INCOMING_PREFIX,
+  exportKey,
+  postPrefix,
+} from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -62,8 +69,8 @@ export const CHALLENGE_KEEP_MS = DAY_MS; // J-cleanup.retention H2
 export const EMAIL_CODE_KEEP_MS = DAY_MS; // J-cleanup.retention H3
 /** A refused photo, video or file of a chat, or one whose job was lost, is kept 24 hours. */
 export const UNSETTLED_ATTACHMENT_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H12
-/** An object of a chat on no row is deleted once it is two days old. */
-export const ORPHANED_CHAT_OBJECT_MS = 48 * HOUR_MS; // J-cleanup.retention W1
+/** An object of a chat on no row, or an original nothing needs, is deleted once it is two days old. */
+export const ORPHANED_OBJECT_MS = 48 * HOUR_MS; // J-cleanup.retention W1
 /** An upload nobody consumed loses its object after 24 hours. */
 export const UNCONSUMED_UPLOAD_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H4
 /** A push ticket is kept 48 hours: the push service keeps a receipt for 24. */
@@ -1817,7 +1824,7 @@ const N37: RetentionRule = {
   },
 };
 
-// T-room_sanctions: a sanction one year after it was lifted.
+// T-room_sanctions: a sanction one year after it was lifted, or after its time ran out.
 const N38: RetentionRule = {
   id: 'N38',
   scope: 'nightly',
@@ -1826,11 +1833,12 @@ const N38: RetentionRule = {
     const cutoff = before(now, ROOM_HISTORY_KEEP_DAYS * DAY_MS);
     return runBatches(
       () =>
-        // index: room_sanctions_lifted
+        // One that ran out was never lifted. index: room_sanctions_lifted; the rest is a small table
         changed(
           ctx,
           sql`delete from room_sanctions where id in (
-                select id from room_sanctions where lifted_at < ${cutoff}
+                select id from room_sanctions
+                where lifted_at < ${cutoff} or (lifted_at is null and until < ${cutoff})
                 limit ${RETENTION_BATCH_MAX})`,
         ),
       ctx,
@@ -1952,39 +1960,114 @@ const N43: RetentionRule = {
 
 /** Keys of objects compared with the rows at once. */
 const ORPHAN_BATCH = 20_000;
+/** A sweep that finds more than this many objects, and this share of them all, deletes nothing. */
+export const SWEEP_BRAKE_OBJECTS = 500; // J-cleanup.retention W1
+export const SWEEP_BRAKE_SHARE = 0.02; // J-cleanup.retention W1
+const SWEEP_ALERT_THROTTLE_SECONDS = 86_400; // J-ops.alert: sweep_stopped
 
-// The objects of chats that no attachment has: a job was cut off after it had written them, or a row
-// went without them. An attachment has its row before its first object is written.
+type Sweep = {
+  place: 'chats' | 'incoming';
+  prefix: string;
+  /** Of these keys those nothing needs now. */
+  find: (ctx: JobContext, keys: readonly string[], now: Date) => Promise<LeftObject[]>;
+};
+type LeftObject = { key: string; uploadId: string | null; noCopy: boolean };
+
+const SWEEPS: readonly Sweep[] = [
+  {
+    // The objects of chats that no attachment has: a job was cut off after it had written them, or a
+    // row went without them. An attachment has its row before its first object is written.
+    place: 'chats',
+    prefix: CHAT_OBJECTS_PREFIX,
+    find: async (ctx, keys) =>
+      (await selectOrphanedChatKeys(ctx.db, keys)).map((key) => ({
+        key,
+        uploadId: null,
+        noCopy: true,
+      })),
+  },
+  {
+    // Originals: one sent again to its address after it was dealt with, or whose deletion failed.
+    place: 'incoming',
+    prefix: INCOMING_PREFIX,
+    find: async (ctx, keys, now) =>
+      selectLeftOriginals(ctx.db, {
+        keys,
+        now,
+        held: await idsBeingHeld(ctx),
+        removedKeepDays: REMOVED_POST_MEDIA_WINDOW_DAYS,
+      }),
+  },
+];
+
+// One place of the store. More than a run ever leaves behind means that the sweep is wrong and not the
+// store, as after a restore of an older backup: it deletes nothing then, and says so.
+async function sweepPlace(ctx: JobContext, now: Date, sweep: Sweep): Promise<number> {
+  const olderThan = now.getTime() - ORPHANED_OBJECT_MS;
+  const left: string[] = [];
+  let objects = 0;
+  let keys: string[] = [];
+  const compare = async (): Promise<void> => {
+    left.push(...(await sweep.find(ctx, keys, now)).map(({ key }) => key));
+    keys = [];
+    await ctx.touch();
+  };
+  for await (const item of listKeys(ctx.storage.media, sweep.prefix, ctx.signal)) {
+    objects += 1;
+    if (item.lastModified.getTime() < olderThan) {
+      keys.push(item.key);
+    }
+    if (keys.length >= ORPHAN_BATCH) {
+      await compare();
+    }
+  }
+  if (keys.length > 0) {
+    await compare();
+  }
+  const most = Math.max(SWEEP_BRAKE_OBJECTS, Math.floor(objects * SWEEP_BRAKE_SHARE));
+  if (left.length > most) {
+    await ctx.enqueue(
+      'ops.alert',
+      {
+        kind: 'sweep_stopped',
+        values: { place: sweep.place, found: left.length, objects, threshold: most },
+      },
+      { throttle: { seconds: SWEEP_ALERT_THROTTLE_SECONDS, key: `sweep_stopped:${sweep.place}` } },
+    );
+    return 0;
+  }
+  let deleted = 0;
+  for (let start = 0; start < left.length; start += DELETE_BATCH_MAX) {
+    // Asked again: a hold may have come while the rest was read.
+    const batch = await sweep.find(ctx, left.slice(start, start + DELETE_BATCH_MAX), now);
+    for (const noCopy of [true, false]) {
+      const result = await deleteMediaObjects(
+        ctx.storage.media,
+        batch.filter((object) => object.noCopy === noCopy).map(({ key }) => key),
+        noCopy ? 'restricted' : 'cleanup',
+        mediaOptions(ctx, now),
+      );
+      deleted += result.deleted;
+    }
+    await markOriginalsDeleted(
+      ctx.db,
+      batch.flatMap(({ uploadId }) => (uploadId === null ? [] : [uploadId])),
+      now,
+    );
+    await ctx.touch();
+  }
+  return deleted;
+}
+
+// What lies in the store and is needed by nothing, by place.
 const W1: RetentionRule = {
   id: 'W1',
   scope: 'weekly',
   tables: [],
   run: async (ctx, now) => {
-    const olderThan = now.getTime() - ORPHANED_CHAT_OBJECT_MS;
     let deleted = 0;
-    let keys: string[] = [];
-    const compare = async (): Promise<void> => {
-      const orphans = await selectOrphanedChatKeys(ctx.db, keys);
-      const result = await deleteMediaObjects(
-        ctx.storage.media,
-        orphans,
-        'restricted',
-        mediaOptions(ctx, now),
-      );
-      deleted += result.deleted;
-      keys = [];
-      await ctx.touch();
-    };
-    for await (const item of listKeys(ctx.storage.media, CHAT_OBJECTS_PREFIX, ctx.signal)) {
-      if (item.lastModified.getTime() < olderThan) {
-        keys.push(item.key);
-      }
-      if (keys.length >= ORPHAN_BATCH) {
-        await compare();
-      }
-    }
-    if (keys.length > 0) {
-      await compare();
+    for (const sweep of SWEEPS) {
+      deleted += await sweepPlace(ctx, now, sweep);
     }
     return deleted;
   },
@@ -2016,8 +2099,16 @@ async function endGroup(
     if (ctx.signal.aborted) {
       throw new RetryableJobError('shutdown');
     }
-    const which = { closedBefore, now, held: await idsBeingHeld(ctx) };
-    const messages = await selectGroupMessages(ctx.db, roomId, ROOM_MESSAGE_BATCH);
+    const which = { closedBefore, now, roomId };
+    // Asked before each batch: a report or a hold that came since keeps the files as well.
+    const messages = await selectGroupMessages(ctx.db, {
+      ...which,
+      held: await idsBeingHeld(ctx),
+      limit: ROOM_MESSAGE_BATCH,
+    });
+    if (messages === null) {
+      return false;
+    }
     await deleteMediaObjects(
       ctx.storage.media,
       messages.flatMap((message) => message.objectKeys),
@@ -2030,8 +2121,9 @@ async function endGroup(
       now,
     );
     const messageIds = messages.map((message) => message.id);
+    const held = await idsBeingHeld(ctx);
     const left = await ctx.db.transaction((tx) =>
-      endGroupMessages(tx, { ...which, roomId, messageIds }),
+      endGroupMessages(tx, { ...which, held, messageIds }),
     );
     await ctx.touch();
     if (left !== 'more') {
@@ -2074,13 +2166,21 @@ const N42: RetentionRule = {
   run: (ctx, now) => {
     const removedBefore = new Date(now.getTime() - REMOVED_CONTENT_KEEP_DAYS * DAY_MS);
     return runBatches(async () => {
-      const which = { removedBefore, now, held: await idsBeingHeld(ctx) };
+      const which = { removedBefore, now };
       const rooms = await selectPurgeableRoomMessages(ctx.db, {
         ...which,
+        held: await idsBeingHeld(ctx),
         limit: ROOM_MESSAGE_BATCH,
       });
       let purged = 0;
-      for (const { roomId, messages } of rooms) {
+      for (const { roomId, messages: read } of rooms) {
+        // Asked before each room: a report or a hold that came since keeps the files as well.
+        const still = await selectStillPurgeable(ctx.db, {
+          ...which,
+          held: await idsBeingHeld(ctx),
+          messageIds: read.map((message) => message.id),
+        });
+        const messages = read.filter((message) => still.has(message.id));
         await deleteMediaObjects(
           ctx.storage.media,
           messages.flatMap((message) => message.objectKeys),
@@ -2093,8 +2193,9 @@ const N42: RetentionRule = {
           now,
         );
         const messageIds = messages.map((message) => message.id);
+        const held = await idsBeingHeld(ctx);
         purged += await ctx.db.transaction((tx) =>
-          purgeRoomMessages(tx, { ...which, roomId, messageIds }),
+          purgeRoomMessages(tx, { ...which, held, roomId, messageIds }),
         );
       }
       return purged;

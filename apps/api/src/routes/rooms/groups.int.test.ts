@@ -58,6 +58,7 @@ const db = () => testApp.deps.db;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   crew = [];
   for (let n = 0; n < 4; n += 1) {

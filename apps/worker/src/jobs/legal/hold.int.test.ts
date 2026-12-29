@@ -3,6 +3,7 @@ import {
   legalHolds,
   posts,
   removeMessage,
+  roomMessages,
   uploads,
   users,
   comments,
@@ -19,6 +20,8 @@ import {
   insertPost,
   insertPostMedia,
   insertRepost,
+  insertRoom,
+  insertRoomMessageRow,
   insertUpload,
   insertUser,
   listTestKeys,
@@ -32,7 +35,9 @@ import { FakeClock, marker, slideDesign, slideSticker } from '@citizenrun/shared
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import { deleteKeys } from '../../lib/bucket-ops.ts';
+import { applyRoomEntry } from '../../backup/reconcile-rooms.ts';
 import { solidJpeg } from '../../lib/media/images.fixtures.ts';
+import type { ModerationReplayEntry } from '../../lib/replay.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
 import { LEGAL_HOLD_DAYS, legalHoldJob } from './hold.ts';
 import { NIL_ADMIN_ID } from './hold-steps.ts';
@@ -719,6 +724,44 @@ describe('J-legal.hold', () => {
     expect(row?.objectKeys).toEqual([]);
     expect(row?.userSnapshot).toEqual({ user: null, identities: [], uploads: [], content: null });
     expect(await replayJobs()).toEqual([]);
+  });
+
+  it('a message of a room that a hold took away stays away after a restore', async () => {
+    const author = await insertUser(getTestDb());
+    const { id: roomId } = await insertRoom(getTestDb(), { members: [author.id] });
+    const message = await insertRoomMessageRow(getTestDb(), { roomId, senderId: author.id });
+    const payload = hold('room_message', message.id);
+
+    expect((await run(payload)).outcome).toBe('completed');
+
+    const [action] = await holdActions();
+    const entry = {
+      kind: 'room_message_removed',
+      targetId: message.id,
+      adminActionId: action?.id,
+      reason: null,
+    };
+    expect(await replayJobs()).toEqual(expect.arrayContaining([entry]));
+
+    // The backup from before the hold holds the message as everybody saw it.
+    await getTestDb()
+      .update(roomMessages)
+      .set({ deletedAt: null, removedBy: null })
+      .where(eq(roomMessages.id, message.id));
+    const outcome = await getTestDb().transaction((tx) =>
+      applyRoomEntry(
+        tx,
+        { ...entry, at: NOW.toISOString() } as unknown as ModerationReplayEntry,
+        null,
+        NOW,
+      ),
+    );
+    expect(outcome).toBe('applied');
+    const [back] = await getTestDb()
+      .select()
+      .from(roomMessages)
+      .where(eq(roomMessages.id, message.id));
+    expect(back).toMatchObject({ removedBy: 'platform', deletedAt: NOW });
   });
 
   it("a hold on a message removes it through removeMessage and clears the conversation's preview when it was the last message", async () => {

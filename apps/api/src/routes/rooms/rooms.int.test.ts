@@ -38,6 +38,7 @@ let testApp: TestApp;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn('room_joins_open', true);
 });
 
 const db = () => testApp.deps.db;
@@ -341,7 +342,7 @@ describe('follow and unfollow', () => {
     expect(chatOf(await follow(auth, seat.id))).toEqual({ state: 'left', roomId: added?.roomId });
   });
 
-  it('is saved while joining is paused, and the chat waits', async () => {
+  it('is saved while chats are not open yet, and the chat waits', async () => {
     const { user, auth } = await memberOf(testApp);
     const seat = await office();
     await turn('room_joins_open', false);
@@ -351,7 +352,11 @@ describe('follow and unfollow', () => {
       1,
     );
     expect(await db().select().from(roomJoinIntents)).toHaveLength(1);
+    // The page of the record says so too, and not that the chat is on its way.
+    expect(doorOf(await read(auth, 'office', seat.id)).state).toBe('paused');
     expect(doorOf(await join(auth, 'office', seat.id)).state).toBe('paused');
+    await turn('room_joins_open', true);
+    expect(doorOf(await read(auth, 'office', seat.id)).state).toBe('pending');
   });
 
   it('a full discussion leaves the follow and nothing waiting', async () => {

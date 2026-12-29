@@ -201,6 +201,7 @@ describe('collectHoldObjects and removeHoldTarget', () => {
       userId: post.authorId,
       removedPostId: null,
       removedCommentId: null,
+      removedRoomMessageId: null,
     });
     const [stored] = await db.select().from(posts).where(eq(posts.id, post.id));
     expect(stored?.status).toBe('failed');
@@ -210,6 +211,11 @@ describe('collectHoldObjects and removeHoldTarget', () => {
     const run = await withContext((ctx) =>
       ctx.db.transaction((tx) => removeHoldTarget(tx, { type: 'post', id: newId() }, NOW)),
     );
-    expect(run.value).toEqual({ userId: null, removedPostId: null, removedCommentId: null });
+    expect(run.value).toEqual({
+      userId: null,
+      removedPostId: null,
+      removedCommentId: null,
+      removedRoomMessageId: null,
+    });
   });
 });

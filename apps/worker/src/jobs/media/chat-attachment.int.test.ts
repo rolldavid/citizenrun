@@ -10,6 +10,7 @@ import {
   rooms,
   selectHeldRoomMessages,
   takeAwayRoomMessage,
+  uploads,
   users,
 } from '@citizenrun/db';
 import {
@@ -21,6 +22,7 @@ import {
   insertMediaHashBlock,
   insertUser,
   listTestKeys,
+  putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
@@ -418,6 +420,26 @@ describe('J-media.process for the attachment of a chat', () => {
       expect(await listTestKeys('media', 'chats/')).toEqual([]);
       expect((await messageOf(fixture))?.status).toBe('processing');
       expect(await peekQueue('notify.push')).toEqual([]);
+    }
+  });
+
+  it('deletes the original that a run left which was cut off once the message was shown', async () => {
+    for (const where of ['discussion', 'direct'] as const) {
+      const fixture = await chatAttachment(clock, pdf, { ...inDiscussion, in: where });
+      await run(fixture);
+      const shown = await rowOf(fixture);
+      const { id, key } = fixture.upload;
+      // As the store and the row stood between the commit and the deletion.
+      await putTestObject('media', key, pdf, PDF);
+      await getTestDb().update(uploads).set({ objectDeletedAt: null }).where(eq(uploads.id, id));
+
+      expect((await run(fixture)).outcome).toBe('completed');
+
+      expect(await getTestObject('media', key)).toBeNull();
+      expect((await uploadRow(id)).objectDeletedAt).not.toBeNull();
+      expect(await listTestKeys('media', 'trash/')).toEqual([]);
+      expect(await getTestObject('media', fixture.keys.object)).toEqual(new Uint8Array(pdf));
+      expect(await rowOf(fixture)).toEqual(shown);
     }
   });
 

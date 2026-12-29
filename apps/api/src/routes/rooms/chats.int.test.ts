@@ -36,6 +36,7 @@ const db = () => testApp.deps.db;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   me = await personOf(testApp);
   other = await personOf(testApp);
@@ -182,6 +183,12 @@ describe('the list of chats', () => {
       expect(seen).toHaveLength(5);
       expect([...seen].sort()).toEqual([...all].sort());
     }
+  });
+
+  it('says whether people are let into rooms', async () => {
+    expect((await chats()).joinsOpen).toBe(true);
+    await turn(testApp, 'room_joins_open', false);
+    expect((await chats()).joinsOpen).toBe(false);
   });
 
   it('takes a cursor only from the person and the filter it was made for', async () => {

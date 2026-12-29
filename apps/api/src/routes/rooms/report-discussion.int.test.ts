@@ -2,7 +2,7 @@ import { reports, rooms } from '@citizenrun/db';
 import { LIMITS, newId } from '@citizenrun/shared';
 import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
-import { ask, discussionOf, errorOf, personOf } from '../../services/rooms/testing/world.ts';
+import { ask, discussionOf, errorOf, personOf, turn } from '../../services/rooms/testing/world.ts';
 import type { Answer, Person } from '../../services/rooms/testing/world.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -14,6 +14,7 @@ const db = () => testApp.deps.db;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
 });
 
 function reportFromPage(by: Person | null, id: string, reason = 'harassment'): Promise<Answer> {

@@ -87,7 +87,7 @@ Direct messages are not end-to-end encrypted. They are stored on our servers so 
 
 ## Messages in discussions and groups
 
-Messages in discussions and groups are not end-to-end encrypted. They are stored on our servers so they can be shown to the people in the chat. Word lists on our own servers check each message. One that is held, by a word list or because it was reported, is seen by its author alone until an admin has looked at it. A photo, video or file is checked on our own servers too, before anybody else can see it, and is not shown when the check refuses it. An admin reads messages only when one is held, when a member reports a message or a chat, or when a legal duty makes us keep it, and each time is logged. For a reported message, the admin sees up to 10 messages before it and 10 after it. For a reported chat, the admin sees its latest 20 messages. We never tell anybody who reported them. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the message was reported, it stays until 30 days after the report is decided.
+Messages in discussions and groups are not end-to-end encrypted. They are stored on our servers so they can be shown to the people in the chat. Word lists on our own servers check each message. One that is held, by a word list or because it was reported, is seen by its author alone until an admin has looked at it. A photo, video or file is checked on our own servers too, before anybody else can see it, and is not shown when the check refuses it. For a file, the check looks at what kind of file it is and refuses the kinds of content we do not accept, such as macros. It does not tell whether a file is safe to open, so open one only from somebody you trust. An admin reads messages only when one is held, when a member reports a message or a chat, or when a legal duty makes us keep it, and each time is logged. For a reported message, the admin sees up to 10 messages before it and 10 after it. For a reported chat, the admin sees its latest 20 messages. The name and the members of a private group are open to admins while a report on it or on a message in it is undecided and for 30 days after the decision, while a message in it is held, and while a legal duty makes us keep something of it. We never tell anybody who reported them. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the message was reported, it stays until 30 days after the report is decided.
 
 ## What admins can see
 
@@ -99,7 +99,7 @@ Search engines index our pages about offices, officials, candidates, political c
 
 ## How long we keep data
 
-Our cleanup runs every hour for some kinds of data and every night for the rest, so something can stay for up to 2 days after its period ends. The public files our data jobs use are cleaned up once a week, so they can stay for up to 8 days after theirs. "Until deletion" means until you delete your account.
+Our cleanup runs every hour for some kinds of data and every night for the rest, so something can stay for up to 2 days after its period ends. The public files our data jobs use are cleaned up once a week, so they can stay for up to 8 days after theirs. Once a week we also look for original uploads and chat files that were left behind, and delete those older than 48 hours. "Until deletion" means until you delete your account.
 
 ### Your account
 
@@ -135,7 +135,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - A discussion you are still to be added to after a follow: 7 days at most.
 - Private groups you are in: until you leave or are removed, and for 1 year after that, or until deletion.
 - Group invitations: open for 30 days, then deleted 30 days after they end, or at deletion.
-- Limits placed on you in a chat: 1 year after they are lifted, or until deletion.
+- Limits placed on you in a chat: 1 year after they are lifted or run out, or until deletion.
 - Accounts you block: until you unblock them, or until either account is deleted.
 - Likes: until the post is deleted, or until deletion.
 
@@ -223,7 +223,7 @@ A few things are kept after deletion:
 
 ## Exporting your data
 
-You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the messages you can still see, the chats you are or were in and what you wrote there, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
+You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the messages you can still see, the chats you are or were in and what you wrote there, without the name of a private group you are no longer in, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
 
 ## Adults only
 

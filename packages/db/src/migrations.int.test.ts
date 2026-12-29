@@ -2227,7 +2227,7 @@ describe('the migrations', () => {
     expect(flags).toHaveLength(20);
     expect(Object.fromEntries(flags.map((flag) => [flag.key, flag.enabled]))).toEqual({
       signups_open: true,
-      room_joins_open: true,
+      room_joins_open: false,
       room_sends_open: false,
       room_files_open: false,
       activity_reader_on: false,
@@ -2707,7 +2707,7 @@ describe('the social and moderation tables', () => {
       { key: 'lobbying_on', enabled: false, message: null, updated_by: null },
       { key: 'records_on', enabled: false, message: null, updated_by: null },
       { key: 'room_files_open', enabled: false, message: null, updated_by: null },
-      { key: 'room_joins_open', enabled: true, message: null, updated_by: null },
+      { key: 'room_joins_open', enabled: false, message: null, updated_by: null },
       { key: 'room_sends_open', enabled: false, message: null, updated_by: null },
       { key: 'shares_open', enabled: false, message: null, updated_by: null },
       { key: 'topic_lines_on', enabled: false, message: null, updated_by: null },

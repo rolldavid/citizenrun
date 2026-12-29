@@ -16,6 +16,7 @@ export {
   exportIdOfKey,
   exportKey,
   exportUserPrefix,
+  INCOMING_PREFIX,
   incomingUploadKey,
   incomingUserPrefix,
   postMediaKeys,
