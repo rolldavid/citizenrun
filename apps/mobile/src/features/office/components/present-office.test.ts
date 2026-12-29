@@ -36,6 +36,7 @@ import {
   presentSignUpSubject,
   presentStillCollecting,
   presentIssueChips,
+  presentNoDateSource,
   presentNotices,
   presentOfficialLinks,
   presentPageSources,
@@ -210,6 +211,66 @@ describe('the notices', () => {
     expect(keysOf({ partySelection: 'primary_ballot' })).toEqual(['no-election']);
     // Where none of the details are known, one notice says so for all of them.
     expect(keysOf({ placeholder: true })).toEqual(['placeholder']);
+  });
+
+  it('says why the next election has no date in the hero and the notice, with the law one tap away', () => {
+    const { office } = dataOf(fixtures.officeNoDateWindow);
+    const [notice] = presentNotices(office, t, vi.fn());
+    expect(notice?.key).toBe('no-election');
+    expect(notice?.text).toBe(
+      "This election is held once a year, usually in January or February. We don't know the next date yet.",
+    );
+    const data = dataOf(fixtures.officeNoDateWindow);
+    expect(presentHero(data, t, ctx, pageActions()).lines.at(-1)).toBe(
+      'Yearly election, usually in January or\u00a0February',
+    );
+    const page = pageActions();
+    const source = presentNoDateSource(office, t, ctx, page);
+    expect(source?.text).toContain('legislature.example');
+    source?.onPress();
+    expect(page.openSources).toHaveBeenCalledWith(expect.any(String), [
+      expect.objectContaining({
+        covers: 'When the election is held',
+        quote: expect.stringContaining('January or February') as string,
+      }),
+    ]);
+  });
+
+  it('leaves no word of a hero line without a date alone on its last line', () => {
+    const { office } = dataOf(fixtures.officeNoDateWindow);
+    const lineOf = (reason: NonNullable<OfficeDetail['noDate']>['reason'], kind = 'township') =>
+      presentHero(
+        {
+          ...dataOf(fixtures.officeNoDateWindow),
+          office: {
+            ...office,
+            noDate: { reason, from: null, to: null },
+            jurisdiction: { ...office.jurisdiction, kind, name: 'Fixture town' } as never,
+          },
+        },
+        t,
+        ctx,
+        pageActions(),
+      ).lines.at(-1);
+    expect(lineOf('set_locally')).toBe('The town sets its own election\u00a0day');
+    expect(lineOf('set_locally', 'special_district')).toBe(
+      'The district sets its own election\u00a0day',
+    );
+    expect(lineOf('year_unknown')).toBe('Year of the next election not known\u00a0yet');
+    expect(lineOf('part_unknown')).toBe('Election year of part of the board not known\u00a0yet');
+  });
+
+  it('says the general sentence where no reason is on file, and in an answer from before it', () => {
+    const general = "We don't know the next election date yet. We are still looking for it.";
+    const { office } = dataOf(fixtures.officeNoElection);
+    const { noDate: _none, ...before } = office;
+    for (const each of [office, before as OfficeDetail]) {
+      expect(presentNotices(each, t, vi.fn()).map(({ text }) => text)).toEqual([general]);
+      expect(presentNoDateSource(each, t, ctx, pageActions())).toBeNull();
+    }
+    const heroOf = (office: OfficeDetail) =>
+      presentHero({ ...dataOf(fixtures.officeNoElection), office }, t, ctx, pageActions()).lines;
+    expect(heroOf(before as OfficeDetail).at(-1)).toBe('Election not known\u00a0yet');
   });
 
   it('a placeholder with no website offers no clerk', () => {

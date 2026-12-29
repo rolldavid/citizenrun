@@ -85,6 +85,12 @@ const GENERAL_DAY = cite(
   'On the first Tuesday after the first Monday in November of each even-numbered year an election shall be held in the several election precincts in the state, which shall be known as the general election',
   '2022-01-01',
 );
+const COMMISSION_DISTRICT_CYCLE = cite(
+  '7-8-1',
+  'Any commissioner who represents an even-numbered district shall run for election at the general election at which the President is elected; any commissioner who represents an odd-numbered or unnumbered district shall run for election at the general election at which the Governor is elected.',
+  '2022-01-01',
+);
+const SD_COMMISSION_DISTRICT = /:district-([1-7])$/u;
 
 /**
  * The parties whose candidates the primary of each year could nominate: the parties the Secretary of
@@ -203,10 +209,34 @@ function primaryDate(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year, 6, MONDAY, 1), TUESDAY);
 }
 
+const SD_COMMISSION_DISTRICT_TEMPLATES: ReadonlySet<string> = new Set([
+  'county-commissioners-district-3',
+  'county-commissioners-district-5',
+]);
+
+function officeDistrictKey(office: Pick<OfficeRef, 'districtKey'>): string | undefined {
+  const desc = Object.getOwnPropertyDescriptor(office, 'districtKey');
+  const districtKey: unknown = desc !== undefined && 'value' in desc ? desc.value : undefined;
+  return typeof districtKey === 'string' ? districtKey : undefined;
+}
+
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   if (!isPart(office.schedule) || year % 2 !== 0) {
     return [];
+  }
+  let generalCitation = GENERAL_DAY;
+  if (SD_COMMISSION_DISTRICT_TEMPLATES.has(office.templateKey)) {
+    const districtKey = officeDistrictKey(office);
+    const match = districtKey === undefined ? null : SD_COMMISSION_DISTRICT.exec(districtKey);
+    if (match?.[1] !== undefined) {
+      const district = Number(match[1]);
+      const isPresidentialYear = year % 4 === 0;
+      if ((district % 2 === 0) !== isPresidentialYear) {
+        return [];
+      }
+      generalCitation = COMMISSION_DISTRICT_CYCLE;
+    }
   }
   const primary = primaryDate(year);
   return [
@@ -221,7 +251,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
       date: novemberElectionDay(year),
       kind: 'general',
       party: null,
-      dateCitation: GENERAL_DAY,
+      dateCitation: generalCitation,
       electsOutright: false,
     },
   ];

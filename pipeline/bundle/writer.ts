@@ -112,6 +112,7 @@ import {
 } from './checks.ts';
 import type { CheckResult, ManifestCheck } from './checks.ts';
 import { withCountySites } from './county-sites.ts';
+import { withNoDates } from './no-date.ts';
 import {
   CoverageStatsSchema,
   coverageStats,
@@ -1651,6 +1652,8 @@ export async function runBundle(
       state.rows = trimStateRowsForCoverage(state.rows);
     }
   }
+
+  rows.offices = withNoDates(rows.offices, rows.elections, ctx.today, deps.writerRevision);
 
   // 5. Personal data, integrity and stage 1's checks.
   enter('checks');

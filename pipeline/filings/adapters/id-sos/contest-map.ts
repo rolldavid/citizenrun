@@ -241,22 +241,34 @@ export const ID_SOS_CONTEST_RULES: readonly ContestRule[] = [
       ),
   },
   {
-    // A commissioner's Seat/Zone is the commissioner district; the template's board is one office.
+    // A commissioner's Seat/Zone maps to its modeled district seat when present, falling back to
+    // the legacy single-board office when only an aggregate board exists in the context.
     id: 'county-office',
     test: rx(
-      String.raw`county (?<office>commissioner|clerk|treasurer|assessor|coroner|sheriff|prosecuting attorney), ${COUNTY}(?:, seat \d{1,2})?`,
+      String.raw`county (?<office>commissioner|clerk|treasurer|assessor|coroner|sheriff|prosecuting attorney), ${COUNTY}(?:, seat (?<seat>\d{1,2}))?`,
     ),
     resolve: (m, row, parse) => {
-      const entry = COUNTY_TITLES[named(m, 'office')];
+      const officeName = named(m, 'office');
+      const entry = COUNTY_TITLES[officeName];
       if (entry === undefined) {
         return null;
       }
       const [officeTypeId, words] = entry;
-      return pickOne(
-        titled([officeTypeId], `${named(m, 'county')} county ${words}`, parse),
-        row,
-        parse,
-      );
+      const county = named(m, 'county').trim();
+      if (officeName === 'commissioner') {
+        const seat = m.groups?.['seat']?.trim() ?? '';
+        if (seat !== '') {
+          const districtMatches = titled(
+            [officeTypeId],
+            `${county} county commissioner, district ${String(Number(seat))}`,
+            parse,
+          );
+          if (districtMatches.length > 0) {
+            return pickOne(districtMatches, row, parse);
+          }
+        }
+      }
+      return pickOne(titled([officeTypeId], `${county} county ${words}`, parse), row, parse);
     },
   },
   {

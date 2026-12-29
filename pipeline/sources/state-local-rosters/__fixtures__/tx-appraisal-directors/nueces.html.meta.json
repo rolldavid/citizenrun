@@ -1,0 +1,11 @@
+{
+  "url": "https://nuecescad.net/board-of-directors/",
+  "fetchedAt": "2026-12-27T09:45:48.254Z",
+  "sha256": "584d01be383d5ac56700a635c908cc5f592e37b430bb940bbce3e2d5fa4cd195",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "94bb30f7eadf54b2646122c6852eb55e9ba1c9ed0a0b0b2120eb9142eb7d1e30",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "url": "https://wcmea.com/find-your-coroner-or-medical-examiner/wood-county",
+  "fetchedAt": "2026-12-27T10:03:22.727Z",
+  "sha256": "378d3cf8cd866affb2f710995747ff7f3954a05bc4793a0fd73d104865c86996",
+  "contentType": "text/html",
+  "originalSha256": "841080da3924c25a781b126402123da95b7dee7cb2ffc9dcf3b9b421938a284b",
+  "transformations": [
+    "Extracted county profile article keeping only county heading, Name, and Title fields",
+    "Removed all address, phone, fax, dispatch, and email contact fields"
+  ]
+}

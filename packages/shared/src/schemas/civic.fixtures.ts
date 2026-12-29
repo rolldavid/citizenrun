@@ -1125,6 +1125,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   ],
   holdersNotKnown: 0,
   unnamedSeats: null,
+  noDate: null,
   incomingWinners: null,
   lastBallot: null,
   raceOutside: {

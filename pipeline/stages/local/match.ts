@@ -14,6 +14,8 @@ export type LocalOffice = {
   readonly jurisdictionKind: JurisdictionKind;
   /** The office's seat label, from its title's `{label}` part or its district key; null for none. */
   readonly label: string | null;
+  /** Optional full office title used when routing distinct township officer offices. */
+  readonly title?: string | null | undefined;
 };
 
 export type RecordRole = 'mayor' | 'county_executive' | 'seat';
@@ -38,6 +40,90 @@ export const ROLE_TYPE: Readonly<Record<Exclude<RecordRole, 'seat'>, string>> = 
 /** A body that can be a client's main body (DATA-records-legistar-clients). */
 const MAIN_BODY_NAME =
   /\b(?:council|commission|board of supervisors|commissioners|alder(?:men|persons?)|trustees|select(?:men| ?board)|legislature|assembly)\b/i;
+
+/**
+ * Specialized non-governing boards whose names share words like "supervisors", "trustees", or
+ * "commissioners" with real governing bodies and must never be chosen as a client's main body.
+ * Blocks only the full specialized phrases so county Boards of Supervisors, Michigan/PA township
+ * Supervisors, and village/township Trustees remain eligible.
+ */
+const NON_MAIN_BODY_NAME =
+  /\b(?:supervisors?\s+of\s+(?:the\s+)?checklist|checklist\s+supervisors?|checklist|trust\s+funds?|public\s+funds?|cemeter(?:y|ies)|library|(?:road|highway|hwy\.?)\s+commissioners?|commissioners?\s+of\s+(?:roads|highways))\b/i;
+
+/** Non-governing town/township boards that must never fall through onto a Select Board or township board. */
+const NON_TOWNSHIP_BOARD_RECORD =
+  /\b(?:supervisors?\s+of\s+(?:the\s+)?checklist|checklist\s+supervisors?|checklist|trust\s+funds?|public\s+funds?|cemeter(?:y|ies)|library|(?:road|highway|hwy\.?)\s+commissioners?|commissioners?\s+of\s+(?:roads|highways)|planning|zoning|water|sewer|wastewater|health|parks?|recreation|conservation|housing|finance|budget|school\s+(?:board|committee|district|trustees?|directors?)|board\s+of\s+education|elections?|canvass|appeals|assessment|equalization|review|ethics|personnel|civil\s+service|fire\s+(?:commission|board|district)|police\s+(?:commission|board))\b/i;
+
+type TownshipOfficerBucket =
+  | 'lister'
+  | 'checklist_supervisor'
+  | 'trust_fund_trustee'
+  | 'library_trustee'
+  | 'auditor'
+  | 'moderator'
+  | 'first_constable'
+  | 'second_constable'
+  | 'constable'
+  | 'clerk'
+  | 'treasurer'
+  | 'tax_collector'
+  | 'tree_warden'
+  | 'road_commissioner'
+  | 'board_of_assessment_appeals'
+  | 'board_of_finance';
+
+const TOWNSHIP_OFFICER_PATTERNS: readonly (readonly [RegExp, TownshipOfficerBucket])[] = [
+  [
+    /\b(?:supervisors?\s+of\s+(?:the\s+)?checklist|checklist\s+supervisors?)\b/i,
+    'checklist_supervisor',
+  ],
+  [
+    /\b(?:(?:trustees?|commissioners?)\s+of\s+(?:the\s+)?(?:trust|public)\s+funds?|(?:trust|public)\s+funds?\s+(?:trustees?|commissioners?))\b/i,
+    'trust_fund_trustee',
+  ],
+  [
+    /\b(?:(?:public\s+)?library\s+trustees?|trustees?\s+of\s+(?:the\s+)?(?:public\s+)?library)\b/i,
+    'library_trustee',
+  ],
+  [/\blisters?\b/i, 'lister'],
+  [/\bauditors?\b/i, 'auditor'],
+  [/\bmoderator\b/i, 'moderator'],
+  [/\bfirst\s+constables?\b/i, 'first_constable'],
+  [/\bsecond\s+constables?\b/i, 'second_constable'],
+  [/\bconstables?\b/i, 'constable'],
+  [
+    /\b(?:(?:road|highway|hwy\.?)\s+(?:commissioners?|superintendent)|commissioners?\s+of\s+(?:roads|highways)|superintendent\s+of\s+highways)\b/i,
+    'road_commissioner',
+  ],
+  [/\btree\s+warden\b/i, 'tree_warden'],
+  [/\bboard\s+of\s+assessment\s+appeals\b/i, 'board_of_assessment_appeals'],
+  [/\bboard\s+of\s+finance\b/i, 'board_of_finance'],
+  [/\b(?:tax\s+collector|collector\s+of\s+(?:taxes|revenue))\b/i, 'tax_collector'],
+  [/\b(?:town(?:ship)?\s+)?treasurer\b/i, 'treasurer'],
+  [/\b(?:town(?:ship)?\s+)?clerk\b/i, 'clerk'],
+];
+
+const NON_PRINCIPAL_OFFICER = /\b(?:deputy|assistant|asst\.?|acting|interim)\b/i;
+
+function townshipOfficerBucket(text: string | null | undefined): TownshipOfficerBucket | null {
+  const trimmed = text?.trim() ?? '';
+  if (trimmed === '') return null;
+  for (const [pattern, bucket] of TOWNSHIP_OFFICER_PATTERNS) {
+    if (pattern.test(trimmed)) return bucket;
+  }
+  return null;
+}
+
+function compatibleTownshipOfficerBucket(
+  recordBucket: TownshipOfficerBucket,
+  officeBucket: TownshipOfficerBucket | null,
+): boolean {
+  if (officeBucket === null) return false;
+  if (recordBucket === officeBucket) return true;
+  if (recordBucket === 'constable' && officeBucket === 'first_constable') return true;
+  if (recordBucket === 'first_constable' && officeBucket === 'constable') return true;
+  return false;
+}
 
 const SEAT_KIND_ALIASES: Readonly<Record<string, string>> = {
   dist: 'District',
@@ -141,7 +227,9 @@ export function mainBody(
   bodies: readonly LegistarBody[],
   eventCounts: ReadonlyMap<string, number>,
 ): string | null {
-  const candidates = bodies.filter((body) => body.active && MAIN_BODY_NAME.test(body.name));
+  const candidates = bodies.filter(
+    (body) => body.active && MAIN_BODY_NAME.test(body.name) && !NON_MAIN_BODY_NAME.test(body.name),
+  );
   candidates.sort(
     (a, b) =>
       (eventCounts.get(b.id) ?? 0) - (eventCounts.get(a.id) ?? 0) || numericOrder(a.id, b.id),
@@ -245,6 +333,45 @@ export function matchRecord(
     return held.length === 1 && only !== undefined
       ? { slug: only.slug, seatLabel: null }
       : { unmatched: 'seat_unknown' };
+  }
+  const recordText = `${record.title ?? ''} ${record.memberType ?? ''}`.trim();
+  if (kind === 'township') {
+    const officerBucket =
+      townshipOfficerBucket(record.title) ?? townshipOfficerBucket(record.memberType);
+    if (officerBucket !== null) {
+      if (NON_PRINCIPAL_OFFICER.test(recordText)) {
+        return { unmatched: 'no_office' };
+      }
+      const officerMatches = offices.filter(
+        (office) =>
+          office.officeTypeId === 'township-officer' &&
+          compatibleTownshipOfficerBucket(officerBucket, townshipOfficerBucket(office.title)),
+      );
+      const [onlyOfficer] = officerMatches;
+      if (onlyOfficer === undefined) {
+        return { unmatched: 'no_office' };
+      }
+      if (officerMatches.length === 1) {
+        return { slug: onlyOfficer.slug, seatLabel: null };
+      }
+      const officerLabel = seatLabel(record);
+      if (officerLabel === null) {
+        return { unmatched: 'seat_unknown' };
+      }
+      const wantedOfficer = kebab(officerLabel);
+      const matchedOfficer = officerMatches.filter(
+        (office) => office.label !== null && kebab(office.label) === wantedOfficer,
+      );
+      const [onlyMatched] = matchedOfficer;
+      return matchedOfficer.length === 1 && onlyMatched !== undefined
+        ? { slug: onlyMatched.slug, seatLabel: officerLabel }
+        : { unmatched: 'seat_unknown' };
+    }
+    if (recordText !== '' && NON_TOWNSHIP_BOARD_RECORD.test(recordText)) {
+      return { unmatched: 'no_office' };
+    }
+  } else if (recordText !== '' && NON_MAIN_BODY_NAME.test(recordText)) {
+    return { unmatched: 'no_office' };
   }
   const seatType = SEAT_TYPE[kind];
   const seats =

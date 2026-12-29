@@ -190,7 +190,7 @@ describe('civic shapes', () => {
     }
   });
 
-  it("office detail's fieldMeta has its 27 keys", () => {
+  it("office detail's fieldMeta has its 28 keys", () => {
     expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape).sort()).toEqual(
       [
         'payAnnualCents',
@@ -220,9 +220,10 @@ describe('civic shapes', () => {
         'partySelection',
         'electorateCount',
         'filingDeadline',
+        'noDate',
       ].sort(),
     );
-    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(27);
+    expect(Object.keys(OfficeDetailSchema.shape.fieldMeta.shape)).toHaveLength(28);
     expect(Object.keys(OfficeSummarySchema.shape.fieldMeta.shape)).toEqual([
       'payAnnualCents',
       'payAmountCents',

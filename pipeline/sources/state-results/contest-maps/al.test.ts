@@ -546,4 +546,107 @@ describe('Alabama results contest map', () => {
     // Multi-seat 19th Judicial Circuit block still never collapses Place 1.
     expect(mkPlace('CIRCUIT COURT JUDGE, 19TH JUDICIAL CIRCUIT, PLACE 1')).toBeNull();
   });
+
+  it('resolves Alabama precinct/district/beat constables across all title forms without county-row collisions', () => {
+    const withConstables: ParseContext = {
+      state: 'AL',
+      today: '2026-12-27',
+      checkedAt: '2026-12-27T00:00:00Z',
+      jurisdictions: [],
+      districts: [],
+      offices: [
+        {
+          slug: 'al-barbour-coroner',
+          title: 'Barbour County Coroner',
+          jurisdictionKey: 'census:189541',
+          districtKey: 'tiger:county:01005',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-barbour-constable-precinct-8a',
+          title: 'Barbour County Constable, Precinct 8A',
+          jurisdictionKey: 'census:189541',
+          districtKey: 'parent_fallback:census:189541:precinct-8a',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-choctaw-constable-precinct-butler-dist-1',
+          title: 'Choctaw County Constable, Precinct Butler, Dist. 1',
+          jurisdictionKey: 'census:189542',
+          districtKey: 'parent_fallback:census:189542:precinct-butler-dist-1',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-jefferson-constable-district-15',
+          title: 'Jefferson County Constable, District 15',
+          jurisdictionKey: 'census:160527',
+          districtKey: 'parent_fallback:census:160527:district-15',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-mobile-constable-precinct-1',
+          title: 'Mobile County Constable, Precinct 1',
+          jurisdictionKey: 'census:160533',
+          districtKey: 'parent_fallback:census:160533:precinct-1',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'al-wilcox-constable-precinct-3-box-6',
+          title: 'Wilcox County Constable, Precinct 3, Box 6',
+          jurisdictionKey: 'census:189543',
+          districtKey: 'parent_fallback:census:189543:precinct-3-box-6',
+          officeTypeId: 'county-row-other',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const mk = (office_text: string, jurisdiction_text: string) =>
+      resolveOffice(
+        {
+          name: 'Fixture',
+          first_name: null,
+          middle_name: null,
+          last_name: null,
+          suffix: null,
+          office_text,
+          district_text: null,
+          jurisdiction_text,
+          party: null,
+          filed_on: null,
+          status: 'filed',
+          election_date: '2024-11-05',
+          source_url: URL_OF,
+        },
+        withConstables,
+      );
+    expect(mk('BARBOUR COUNTY CONSTABLE, PRECINCT 8A', 'Barbour')).toBe(
+      'al-barbour-constable-precinct-8a',
+    );
+    expect(mk('CHOCTAW COUNTY CONSTABLE, PRECINCT BUTLER, DIST. 1', 'Choctaw')).toBe(
+      'al-choctaw-constable-precinct-butler-dist-1',
+    );
+    expect(mk('CONSTABLE DISTRICT NO. 15', 'Jefferson')).toBe('al-jefferson-constable-district-15');
+    expect(mk('CONSTABLE, MOBILE COUNTY, PRECINCT NO. 1', 'Mobile')).toBe(
+      'al-mobile-constable-precinct-1',
+    );
+    expect(mk('CONSTABLE, WILCOX COUNTY, PRECINCT 3, BOX 6', 'Wilcox')).toBe(
+      'al-wilcox-constable-precinct-3-box-6',
+    );
+    // County mismatch is refused.
+    expect(mk('BARBOUR COUNTY CONSTABLE, PRECINCT 8A', 'Mobile')).toBeNull();
+  });
 });

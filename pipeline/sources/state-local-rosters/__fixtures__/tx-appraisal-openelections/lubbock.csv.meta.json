@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__lubbock__precinct.csv",
+  "fetchedAt": "2026-12-27T10:12:33.934Z",
+  "sha256": "276c79499e23ef05ccd50f790cb703c64fdd3637620d311a33939e05649d5d89",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "78bb2718e64acb4925288c565c790060d31b88f030d55d54dd3bf9a9efad1bff",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}
