@@ -76,6 +76,7 @@ import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { createFakeOutbound } from '../../testing/fakes/outbound.ts';
 import type { FakeOutbound } from '../../testing/fakes/outbound.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
+import { chatAttachment } from '../../lib/media/testing/chat-attachment.ts';
 import { legalHoldJob } from '../legal/hold.ts';
 import { notifyEmail } from '../notify/email.ts';
 import {
@@ -168,6 +169,9 @@ const COVERED: readonly string[] = [
   'room_invitations',
   'room_join_intents',
   'room_backfills',
+  // An empty place without an author stays of each message.
+  'room_messages',
+  'chat_attachments',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -286,9 +290,6 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
   survey_counts: 'monthly tallies with no user id',
   rooms: 'a room names a public record or a group, and nobody who is in it',
-  room_messages:
-    'the switch for sending in rooms stays off until deletion clears what a user wrote; the sender column is cleared by its foreign key',
-  chat_attachments: 'no code writes an attachment; it goes with its message',
 };
 
 function testKeys(): KeyRing {
@@ -776,6 +777,8 @@ describe('J-account.delete', () => {
         moderationFlags: 4,
         sharedCardsCleared: 1,
         roomsLeft: 3,
+        roomMessagesEnded: 3,
+        roomObjectsDeleted: 0,
         objects: kind.objectKeys.user.length + kind.social.postObjectKeys.length,
         // The user's photo and its thumbnail, and the other user's blocked original.
         conversationObjectsDeleted: kind.social.userPhotoKeys.length + 1,
@@ -2411,6 +2414,37 @@ describe('J-account.delete', () => {
       user: { id: kind.other.id },
       content: { body: expect.any(String) as unknown },
     });
+  });
+
+  it('waits while a legal hold on what they sent in a room is being made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const sent = await chatAttachment(clock, Buffer.from('%PDF-1.7 fixture'), {
+      in: 'discussion',
+      kind: 'file',
+      contentType: 'application/pdf',
+      sender: kind.user,
+    });
+    const holdId = newId();
+    await createEnqueue(await createTestBoss())('legal.hold', {
+      holdId,
+      reason: 'ncmec_report',
+      targetType: 'room_message',
+      targetId: sent.messageId,
+      adminId: null,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+    expect(lines('account.delete.waiting')).toHaveLength(1);
+    expect(await userCount(kind.user.id)).toBe(1);
+
+    await runQueued({ queues: ['legal.hold'], clock });
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await getTestDb().select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.objectKeys).toEqual([`holds/${holdId}/${sent.upload.key}`]);
+    expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
   });
 
   it("waits while a legal hold on another person's item it removes is being made", async () => {

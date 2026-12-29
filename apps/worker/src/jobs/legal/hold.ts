@@ -14,6 +14,7 @@ import {
   markOriginalHeld,
   recordHold,
   removeHeldMessage,
+  removeHeldRoomMessage,
   removeHoldTarget,
 } from './hold-steps.ts';
 import type { HeldMessage, HoldItem, HoldRemoval } from './hold-steps.ts';
@@ -82,8 +83,12 @@ export const legalHoldJob: JobDefinition<'legal.hold'> = {
     // Step 2: before any copy. A message is read before its removal, so its text survives it.
     let removal: HoldRemoval;
     let message: HeldMessage | null = null;
-    if (target.type === 'message') {
-      const removed = await ctx.db.transaction((tx) => removeHeldMessage(tx, target.id));
+    if (target.type === 'message' || target.type === 'room_message') {
+      const removed = await ctx.db.transaction((tx) =>
+        target.type === 'message'
+          ? removeHeldMessage(tx, target.id)
+          : removeHeldRoomMessage(tx, target.id, now),
+      );
       removal = removed.removal;
       message = removed.message;
     } else {
@@ -92,7 +97,7 @@ export const legalHoldJob: JobDefinition<'legal.hold'> = {
 
     // Steps 3 and 4.
     const collected =
-      target.type === 'message'
+      target.type === 'message' || target.type === 'room_message'
         ? await collectMessageObjects(ctx, holdId, message)
         : await collectHoldObjects(ctx.db, ctx.storage.media, target);
     const originals = await originalsByKey(ctx.db, collected.uploadIds);
@@ -120,7 +125,7 @@ export const legalHoldJob: JobDefinition<'legal.hold'> = {
     );
     const uploadIds = [...new Set([...collected.uploadIds, ...moved])];
     const snapshot =
-      target.type === 'message'
+      target.type === 'message' || target.type === 'room_message'
         ? await buildMessageSnapshot(ctx.db, removal.userId, uploadIds, message)
         : await buildUserSnapshot(ctx.db, removal.userId, uploadIds, target);
 

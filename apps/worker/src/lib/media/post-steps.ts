@@ -8,8 +8,8 @@ import type { MediaFailureReason, MediaHold, PostMediaTarget } from './post-medi
 
 export type PostUpload = NonNullable<PostMediaTarget['upload']>;
 
-/** The upload a medium comes from, and who the medium belongs to. */
-export type MediaSource = { upload: PostUpload | null; ownerId: string };
+/** The upload a medium comes from, who the medium belongs to and what the upload was made for. */
+export type MediaSource = { upload: PostUpload | null; ownerId: string; purpose?: 'post' | 'chat' };
 
 /** Called between two steps: it keeps the job alive, and throws when the file is not wanted any more. */
 export type NextStep = () => Promise<void>;

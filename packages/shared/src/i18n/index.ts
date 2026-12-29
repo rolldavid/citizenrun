@@ -27,6 +27,7 @@ import { record } from './en/record.ts';
 import { funding } from './en/funding.ts';
 import { method } from './en/method.ts';
 import { common as serverCommon } from './en/server/common.ts';
+import { messages as serverMessages } from './en/server/messages.ts';
 import { notifications as serverNotifications } from './en/server/notifications.ts';
 import { office as serverOffice } from './en/server/office.ts';
 import { profile as serverProfile } from './en/server/profile.ts';
@@ -65,7 +66,7 @@ export const RESOURCES = {
     campaigns,
     post,
     safety,
-    messages: joinWords(messages, threadWords),
+    messages: joinWords(joinWords(messages, serverMessages), threadWords),
     nudges,
     // English only: these three fall back to English in every other locale (fallbackLng).
     record,

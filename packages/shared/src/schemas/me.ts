@@ -508,6 +508,10 @@ export const ExportFileSchema = z
             fromMe: z.boolean(),
             body: z.string().nullable(),
             hasPhoto: z.boolean(),
+            /** A video or a file; the name only of a file this person sent. */
+            attachment: z
+              .object({ kind: z.enum(['video', 'file']), name: z.string().nullable() })
+              .nullable(),
             sharedType: z.string().nullable(),
             sharedId: z.uuid().nullable(),
             createdAt: z.string(),

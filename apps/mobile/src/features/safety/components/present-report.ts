@@ -11,6 +11,14 @@ export type ReportSheetContent = Omit<
   'onClose' | 'onReasonChange' | 'onDetailChange' | 'onSubmit'
 >;
 
+/** What is reported with the messages around it. */
+const COPIES_MESSAGES: ReadonlySet<ReportTarget['type']> = new Set<ReportTarget['type']>([
+  'message',
+  'conversation',
+  'room_message',
+  'room',
+]);
+
 function titleOf(type: ReportTarget['type'], t: TFunction): string {
   switch (type) {
     case 'post':
@@ -121,8 +129,7 @@ export function presentReportSheet(
     title: flow.target === null ? '' : titleOf(flow.target.type, t),
     // A message is reported with the messages around it, and the sheet says so.
     note:
-      flow.target !== null &&
-      (flow.target.type === 'message' || flow.target.type === 'conversation')
+      flow.target !== null && COPIES_MESSAGES.has(flow.target.type)
         ? t('safety:report.messagesNote')
         : null,
     reasons: REPORT_REASONS.map((value) => {

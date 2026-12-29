@@ -1,11 +1,13 @@
 import { z } from 'zod';
 import { MESSAGE_BODY_MAX_INPUT_UNITS } from '../messages/constants.ts';
 import { MessageBodyError, normalizeMessageBody } from '../messages/content.ts';
+import { FILE_NAME_MAX_INPUT_UNITS } from '../rooms/file-name.ts';
 import {
   ROOM_CHANGES_PAGE_MAX,
   ROOM_MESSAGES_PAGE_DEFAULT,
   ROOM_MESSAGES_PAGE_MAX,
 } from '../rooms/limits.ts';
+import { ChatAttachmentSchema } from './attachments.ts';
 import { InstantSchema } from './common.ts';
 import { SubjectKindSchema } from './discussions.ts';
 import { SharedItemSchema } from './messages.ts';
@@ -17,24 +19,6 @@ import { UserSummarySchema } from './users.ts';
 const PositionSchema = z.number().int().min(0);
 const RevisionSchema = z.number().int().min(0);
 
-/** What a message carries beside its text. `processing`: not shown to others yet. */
-export const ChatAttachmentSchema = z
-  .object({
-    id: z.uuid(),
-    kind: z.enum(['photo', 'video', 'file']),
-    state: z.enum(['processing', 'ready', 'blocked']),
-    name: z.string().nullable(),
-    contentType: z.string(),
-    sizeBytes: z.number().int().min(0),
-    width: z.number().int().nullable(),
-    height: z.number().int().nullable(),
-    durationMs: z.number().int().nullable(),
-    blurhash: z.string().nullable(),
-  })
-  .meta({ id: 'ChatAttachment' });
-
-export type ChatAttachment = z.infer<typeof ChatAttachmentSchema>;
-
 /** The message an answer belongs to. Everything but its id is null when the viewer may not see it. */
 export const RoomReplySchema = z
   .object({
@@ -43,6 +27,8 @@ export const RoomReplySchema = z
     author: UserSummarySchema.nullable(),
     /** The first words of its text; null when it has none. */
     text: z.string().nullable(),
+    /** What it carries beside its text. */
+    attachment: z.enum(['photo', 'video', 'file']).nullable(),
   })
   .meta({ id: 'RoomReply' });
 
@@ -81,6 +67,8 @@ export const RoomMessageInputSchema = z
     body: z.string().max(MESSAGE_BODY_MAX_INPUT_UNITS).optional(),
     replyToId: z.uuid().optional(),
     uploadId: z.uuid().optional(),
+    /** What the sender's device calls the file; of a file only, and tidied before it is stored. */
+    fileName: z.string().max(FILE_NAME_MAX_INPUT_UNITS).optional(),
     shared: z.object({ type: SubjectKindSchema, id: z.uuid() }).optional(),
   })
   .check((ctx) => {

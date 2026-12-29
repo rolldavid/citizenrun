@@ -17,13 +17,15 @@ import {
   insertOffice,
   insertPerson,
   insertPersonMerge,
+  insertRoom,
   insertSuppression,
   insertUser,
 } from '../testing/index.ts';
 import { enterDiscussion } from './enter.ts';
 import type { EnterInput, EnterResult } from './enter.ts';
 import { expireJoinIntents, noteJoinIntent, sweepJoinIntents } from './intents.ts';
-import { leaveDiscussion, reconcileSeats, releaseMemberships } from './leave.ts';
+import { handOnOneGroup } from './groups.ts';
+import { isInAnyRoom, leaveDiscussion, reconcileSeats, releaseMemberships } from './leave.ts';
 import type { LeaveOutcome } from './leave.ts';
 import type { DiscussionSubjectRef } from './subjects.ts';
 import {
@@ -944,6 +946,30 @@ describe('the end of an account and the count', () => {
     for (const id of ids) {
       expect(await seats(id)).toBe(1);
     }
+  });
+
+  it('keeps the owner of a group in it until it is handed on', async () => {
+    const [going, member] = [await user(), await user()];
+    const group = await insertRoom(db(), { kind: 'group', members: [going, member] });
+    const other = await insertRoom(db(), { kind: 'group', members: [member, going] });
+
+    // As if the group had been handed to them after they last looked for one of theirs.
+    const release = () => db().transaction((tx) => releaseMemberships(tx, going, 10));
+    expect(await release()).toBe(1);
+    expect(await seats(other.id)).toBe(1);
+    expect(await seats(group.id)).toBe(2);
+    expect(await isInAnyRoom(db(), going)).toBe(true);
+    expect(await release()).toBe(0);
+
+    await db().transaction((tx) => handOnOneGroup(tx, going, NOW));
+    expect(await release()).toBe(1);
+    expect(await isInAnyRoom(db(), going)).toBe(false);
+    expect(await seats(group.id)).toBe(1);
+    const [owner] = await db()
+      .select({ userId: roomMembers.userId })
+      .from(roomMembers)
+      .where(and(eq(roomMembers.roomId, group.id), eq(roomMembers.role, 'owner')));
+    expect(owner).toEqual({ userId: member });
   });
 
   it('is set right again from the rows', async () => {

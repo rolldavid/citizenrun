@@ -165,8 +165,11 @@ async function resolveCandidacy(db: Db | Tx, targetId: string): Promise<Resolved
   return { type: 'candidacy', id: row.id };
 }
 
-/** The target types of the public items; message and conversation reports follow L-report-context. */
-export type PublicReportTargetType = Exclude<ReportInput['targetType'], 'message' | 'conversation'>;
+/** The target types of the public items; reports on messages and rooms follow L-report-context. */
+export type PublicReportTargetType = Exclude<
+  ReportInput['targetType'],
+  'message' | 'conversation' | 'room_message' | 'room'
+>;
 
 /** Resolves a report target the reporter may see; throws 404 not_found or 422 cannot_report_self. */
 export function resolveReportTarget(
@@ -175,7 +178,7 @@ export function resolveReportTarget(
   input: { targetType: PublicReportTargetType; targetId: string },
 ): Promise<ResolvedTarget> {
   const { targetType, targetId } = input;
-  // ReportInputSchema accepts only the types handled here and the two message types; any other
+  // ReportInputSchema accepts only the types handled here and those of messages and rooms; any other
   // type is 400 there.
   switch (targetType) {
     case 'post':

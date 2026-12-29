@@ -498,6 +498,7 @@ describe('a room as it is read', () => {
       position,
       author: MORGAN,
       text: 'words',
+      attachment: null,
     });
     await run(() => {
       member().onQuote(reply(95));

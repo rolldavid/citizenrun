@@ -2,6 +2,7 @@ import { selectRoomExcerpts } from '@citizenrun/db';
 import type { ShownRoomMessage } from '@citizenrun/db';
 import type { RoomMessageView, RoomReply, SharedItem, UserSummary } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import { attachmentViews } from './attachments.ts';
 import { civicReadContextOf, loadOfficeSummaries, loadPersonSummaries } from '../civic/loaders.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 
@@ -75,6 +76,11 @@ export async function buildRoomMessageViews(
     { media: civicReadContextOf(deps).media, now },
   );
   const shared = await loadShared(deps, reader, rows);
+  const attachments = await attachmentViews(
+    deps,
+    'room',
+    rows.flatMap((row) => (row.removed ? [] : [row.id])),
+  );
   const authorOf = (id: string | null): UserSummary | null =>
     id === null ? null : (people.get(id) ?? null);
   const replyOf = (messageId: string): RoomReply => {
@@ -84,6 +90,7 @@ export async function buildRoomMessageViews(
       position: excerpt?.position ?? null,
       author: authorOf(excerpt?.senderId ?? null),
       text: excerpt?.text ?? null,
+      attachment: excerpt?.attachment ?? null,
     };
   };
   const runsGroup = reader.kind === 'group' && reader.role !== 'member';
@@ -97,7 +104,7 @@ export async function buildRoomMessageViews(
     status: row.removed ? 'removed' : row.status,
     body: row.body,
     replyTo: row.replyToId === null ? null : replyOf(row.replyToId),
-    attachment: null,
+    attachment: attachments.get(row.id) ?? null,
     shared: row.sharedId === null ? null : (shared.get(row.sharedId) ?? null),
     canRemove: !row.removed && (row.own || runsGroup),
   }));

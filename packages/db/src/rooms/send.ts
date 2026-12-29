@@ -1,4 +1,5 @@
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 import { isoInstant } from '../room-body.ts';
 import { emitRoomChange } from './live.ts';
@@ -104,41 +105,76 @@ export async function countDiscussionMessages(
 }
 
 /**
- * Takes one message away for everybody and works out the newest one again. The room is locked first,
- * as for a send. Returns false when it was gone already.
+ * Changes one message of a locked room at the next revision, works out the newest shown one again and
+ * tells the servers. `set` may name the room as `r`. False when the message is not as `when` says.
  */
-export async function removeRoomMessage(
+export async function changeRoomMessage(
+  tx: Tx,
+  input: { messageId: string; roomId: string; set: SQL; when: SQL; now: Date },
+): Promise<boolean> {
+  const { messageId, roomId, set, when, now } = input;
+  // index: room_messages_pkey, rooms_pkey
+  const changed = await tx.execute<never>(
+    sql`with changed as (
+          update room_messages m set ${set}, revision = r.revision + 1
+          from rooms r
+          where r.id = m.room_id and m.id = ${messageId}::uuid and m.room_id = ${roomId}::uuid
+            and ${when}
+          returning m.room_id
+        )
+        update rooms r set revision = r.revision + 1, updated_at = ${now.toISOString()}::timestamptz
+        from changed where r.id = changed.room_id`,
+  );
+  if ((changed.rowCount ?? 0) === 0) {
+    return false;
+  }
+  await refreshLastMessage(tx, roomId);
+  await emitRoomChange(tx, roomId);
+  return true;
+}
+
+/**
+ * Takes one message away for everybody. The room is locked first, as for a send. Returns false when it
+ * was gone already; one the platform took away and its author or an admin of the group takes away as
+ * well never comes back.
+ */
+export async function takeAwayRoomMessage(
   tx: Tx,
   input: {
     messageId: string;
     roomId: string;
     by: 'author' | 'group_admin' | 'platform';
+    /** The admin of the platform who did it. */
+    adminId?: string | null;
     now: Date;
   },
 ): Promise<boolean> {
-  await lockRoom(tx, input.roomId);
-  const now = sql`${input.now.toISOString()}::timestamptz`;
-  // index: room_messages_pkey, rooms_pkey
-  const [changed] = await tx.execute<{ revision: string }>(
-    sql`with gone as (
-          update room_messages m set deleted_at = ${now}, removed_by = ${input.by},
-                 revision = r.revision + 1
-          from rooms r
-          where r.id = m.room_id and m.id = ${input.messageId}::uuid
-            and m.room_id = ${input.roomId}::uuid and m.deleted_at is null
-          returning m.room_id
-        )
-        update rooms r set revision = r.revision + 1, updated_at = ${now}
-        from gone where r.id = gone.room_id
-        returning r.revision`,
-    'objects',
-  );
-  if (changed === undefined) {
-    return false;
+  const { messageId, roomId, by, adminId = null, now } = input;
+  await lockRoom(tx, roomId);
+  const at = sql`${now.toISOString()}::timestamptz`;
+  const gone = await changeRoomMessage(tx, {
+    messageId,
+    roomId,
+    set: sql`deleted_at = ${at}, removed_by = ${by}`,
+    when: sql`m.deleted_at is null`,
+    now,
+  });
+  if (gone) {
+    // index: moderation_flags_target
+    await tx.execute<never>(
+      sql`update moderation_flags
+          set resolved_at = ${at}, resolved_by = ${adminId}::uuid, resolution = 'removed'
+          where target_type = 'room_message' and target_id = ${messageId}::uuid
+            and resolved_at is null`,
+    );
+  } else if (by !== 'platform') {
+    // index: room_messages_pkey
+    await tx.execute<never>(
+      sql`update room_messages set removed_by = ${by}
+          where id = ${messageId}::uuid and room_id = ${roomId}::uuid and removed_by = 'platform'`,
+    );
   }
-  await refreshLastMessage(tx, input.roomId);
-  await emitRoomChange(tx, input.roomId);
-  return true;
+  return gone;
 }
 
 /** Sets the newest shown message of a locked room again, after one was taken away or came back. */

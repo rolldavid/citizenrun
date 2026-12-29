@@ -368,6 +368,7 @@ async function accountDeletePaths(ai: FakeAi | null = null): Promise<void> {
     { targetType: 'comment', targetId: held.social.userCommentId },
     { targetType: 'user', targetId: held.user.id },
     { targetType: 'message', targetId: held.social.userPhotoMessageId },
+    { targetType: 'room_message', targetId: held.rooms.answerId },
   ]) {
     await insertReport(getTestDb(), { reporterId: held.social.friendId, ...target });
   }

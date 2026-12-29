@@ -292,6 +292,8 @@ describe('isShownInActivity', () => {
       'post_failed',
       'profile_reset',
       'export_ready',
+      'chat_removed',
+      'chat_read_only',
     ] as const) {
       expect(isShownInActivity({ ...VIEWS.account_notice, notice }), notice).toBe(true);
     }
@@ -432,6 +434,8 @@ describe('activityHref', () => {
       content_removed: '/activity',
       post_failed: '/activity',
       profile_reset: '/profile',
+      chat_removed: '/activity',
+      chat_read_only: '/activity',
     } as const;
     for (const [notice, href] of Object.entries(notices)) {
       expect(

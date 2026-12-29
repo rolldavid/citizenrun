@@ -115,6 +115,7 @@ function conversationsOf(db: Db, userId: string): FeatureSections['conversations
             fromMe: message.fromUser,
             body: message.body,
             hasPhoto: message.hasPhoto,
+            attachment: message.attachment,
             sharedType: message.sharedType,
             sharedId: message.sharedId,
             createdAt: message.createdAt,

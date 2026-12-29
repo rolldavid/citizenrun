@@ -895,7 +895,7 @@ const EXPECTED_OBJECTS = {
     'room_sanctions_user',
     'room_sanctions_lifted',
     'rooms_subject',
-    'chat_attachments_blocked',
+    'chat_attachments_unsettled',
     'room_messages_send',
     'room_messages_position',
     'room_messages_revision',

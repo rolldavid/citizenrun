@@ -87,7 +87,7 @@ function previewOfDm(view: ConversationView): ChatPreview | null {
     author: null,
     own: last.isOwn,
     text: last.hidden ? null : last.preview,
-    attachment: last.kind === 'photo' ? 'photo' : null,
+    attachment: last.kind === 'photo' ? 'photo' : (last.attachment ?? null),
     shared: last.kind === 'shared',
   };
 }
@@ -164,7 +164,7 @@ async function threadsOfRooms(
               author: own ? null : (author?.name ?? author?.handle ?? null),
               own,
               text: last.text,
-              attachment: null,
+              attachment: last.attachment,
               shared: last.shared,
             },
       unread: room.unread,

@@ -19,6 +19,8 @@ import type {
 
 import type {
   AcceptInvitationResponse,
+  AttachmentLinksBody,
+  AttachmentLinksResponse,
   ChatsPage,
   ChatsUnread,
   CreateGroupBody,
@@ -37,6 +39,8 @@ import type {
   ReadRoomBody,
   ReadRoomResponse,
   RenameGroupBody,
+  ReportDiscussionBody,
+  ReportDiscussionResponse,
   RoomAccess,
   RoomChanges,
   RoomEpochBody,
@@ -102,6 +106,86 @@ const withQueryKey = <T extends object, K>(query: T, queryKey: K): T & { queryKe
   return result;
 };
 
+export const getCreateAttachmentLinksUrl = () => {
+  return `/v1/chat-attachments/links`;
+};
+
+export const createAttachmentLinks = async (
+  attachmentLinksBody: AttachmentLinksBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AttachmentLinksResponse> => {
+  return apiFetch<AttachmentLinksResponse>(getCreateAttachmentLinksUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(attachmentLinksBody),
+  });
+};
+
+export const getCreateAttachmentLinksMutationKey = () => ['createAttachmentLinks'] as const;
+
+export const getCreateAttachmentLinksMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createAttachmentLinks>>,
+    TError,
+    CreateAttachmentLinksMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createAttachmentLinks>>,
+  TError,
+  CreateAttachmentLinksMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateAttachmentLinksMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createAttachmentLinks>>,
+    CreateAttachmentLinksMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createAttachmentLinks(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateAttachmentLinksMutationResult = NonNullable<
+  Awaited<ReturnType<typeof createAttachmentLinks>>
+>;
+export type CreateAttachmentLinksMutationBody = AttachmentLinksBody;
+export type CreateAttachmentLinksMutationError = ErrorType<ErrorEnvelope>;
+export type CreateAttachmentLinksMutationVariables = { data: AttachmentLinksBody };
+
+export const useCreateAttachmentLinks = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createAttachmentLinks>>,
+      TError,
+      CreateAttachmentLinksMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createAttachmentLinks>>,
+  TError,
+  CreateAttachmentLinksMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateAttachmentLinksMutationOptions(options), queryClient);
+};
 export const getListChatsUrl = (params?: ListChatsParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -531,6 +615,92 @@ export const useJoinDiscussion = <TError = ErrorType<ErrorEnvelope>, TContext = 
   TContext
 > => {
   return useMutation(getJoinDiscussionMutationOptions(options), queryClient);
+};
+export const getReportDiscussionUrl = (kind: 'office' | 'person', id: string) => {
+  return `/v1/discussions/${kind}/${id}/report`;
+};
+
+export const reportDiscussion = async (
+  kind: 'office' | 'person',
+  id: string,
+  reportDiscussionBody: ReportDiscussionBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<ReportDiscussionResponse> => {
+  return apiFetch<ReportDiscussionResponse>(getReportDiscussionUrl(kind, id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(reportDiscussionBody),
+  });
+};
+
+export const getReportDiscussionMutationKey = () => ['reportDiscussion'] as const;
+
+export const getReportDiscussionMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof reportDiscussion>>,
+    TError,
+    ReportDiscussionMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof reportDiscussion>>,
+  TError,
+  ReportDiscussionMutationVariables,
+  TContext
+> => {
+  const mutationKey = getReportDiscussionMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof reportDiscussion>>,
+    ReportDiscussionMutationVariables
+  > = (props) => {
+    const { kind, id, data } = props ?? {};
+
+    return reportDiscussion(kind, id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ReportDiscussionMutationResult = NonNullable<
+  Awaited<ReturnType<typeof reportDiscussion>>
+>;
+export type ReportDiscussionMutationBody = ReportDiscussionBody;
+export type ReportDiscussionMutationError = ErrorType<ErrorEnvelope>;
+export type ReportDiscussionMutationVariables = {
+  kind: 'office' | 'person';
+  id: string;
+  data: ReportDiscussionBody;
+};
+
+export const useReportDiscussion = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof reportDiscussion>>,
+      TError,
+      ReportDiscussionMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof reportDiscussion>>,
+  TError,
+  ReportDiscussionMutationVariables,
+  TContext
+> => {
+  return useMutation(getReportDiscussionMutationOptions(options), queryClient);
 };
 export const getCreateGroupUrl = () => {
   return `/v1/groups`;

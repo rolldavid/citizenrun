@@ -13,12 +13,15 @@ import {
   plainIdentity,
   postMedia,
   posts,
+  readHeldAttachment,
   readMessageForLegalHold,
+  readRoomMessageForLegalHold,
   recordSystemAdminAction,
   removeMessage,
   slidesOf,
   uploads,
   users,
+  takeAwayRoomMessage,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import { VIDEO_MAX_BYTES_WEB, assertNever } from '@citizenrun/shared';
@@ -48,10 +51,19 @@ const DAY_MS = 86_400_000;
 export type HoldTarget = { type: 'post' | 'post_media' | 'comment' | 'user'; id: string };
 
 /** Every target a hold row records. */
-export type HoldItem = HoldTarget | { type: 'message'; id: string };
+export type HoldItem =
+  HoldTarget | { type: 'message'; id: string } | { type: 'room_message'; id: string };
 
 /** The held message as step 2 read it, unmasked and before its removal (D-281). */
-export type HeldMessage = NonNullable<Awaited<ReturnType<typeof readMessageForLegalHold>>>;
+export type HeldMessage = Pick<
+  NonNullable<Awaited<ReturnType<typeof readMessageForLegalHold>>>,
+  'body' | 'uploadId'
+> & {
+  /** Every object the message may have, whether it was ever written or not. */
+  objectKeys: string[];
+  /** The name of a file it carries. */
+  fileName: string | null;
+};
 
 /** What step 2 found: the hold's user, and the post or comment it moved to `removed`, if any. */
 export type HoldRemoval = {
@@ -74,7 +86,7 @@ export type LegalHoldSnapshot = {
   }[];
   content:
     | { caption: string | null; slides: unknown[] }
-    | { body: string | null }
+    | { body: string | null; file_name?: string }
     | { bio: string | null }
     | null;
 };
@@ -284,14 +296,45 @@ export async function removeHeldMessage(
   if (changed) {
     await emitMessageRemoved(tx, message);
   }
+  const carried = (await readHeldAttachment(tx, { messageId })) ?? { keys: [], name: null };
+  const own = [message.mediaKey, message.media?.thumb_key ?? null];
   return {
     removal: { userId: message.senderId, removedPostId: null, removedCommentId: null },
-    message,
+    message: {
+      body: message.body,
+      uploadId: message.uploadId,
+      objectKeys: [...own, ...carried.keys].filter((key) => key !== null),
+      fileName: carried.name,
+    },
+  };
+}
+
+/** Step 2 for a message in a room: read unmasked, then taken away for everybody in the room. */
+export async function removeHeldRoomMessage(
+  tx: Tx,
+  messageId: string,
+  now: Date,
+): Promise<{ removal: HoldRemoval; message: HeldMessage | null }> {
+  const message = await readRoomMessageForLegalHold(tx, messageId);
+  if (message === null) {
+    return { removal: NOTHING_REMOVED, message: null };
+  }
+  const { roomId, senderId, body } = message;
+  await takeAwayRoomMessage(tx, { messageId, roomId, by: 'platform', now });
+  const carried = await readHeldAttachment(tx, { roomMessageId: messageId });
+  return {
+    removal: { userId: senderId, removedPostId: null, removedCommentId: null },
+    message: {
+      body,
+      uploadId: carried?.uploadId ?? null,
+      objectKeys: carried?.keys ?? [],
+      fileName: carried?.name ?? null,
+    },
   };
 }
 
 /**
- * Step 3 for a message: its photo, the photo's thumbnail and its original while the upload's
+ * Step 3 for a message: its photo, video or file, their pictures, and the original while the upload's
  * object is not yet deleted. A key that neither `media` holds nor an earlier attempt moved into
  * the hold was never written (an unfinished or blocked photo has no derivatives) and is left out.
  */
@@ -307,13 +350,7 @@ export async function collectMessageObjects(
   if (legal === null) {
     throw new Error('legal bucket not configured');
   }
-  const candidates: string[] = [];
-  if (message.mediaKey !== null) {
-    candidates.push(message.mediaKey);
-  }
-  if (message.media !== null) {
-    candidates.push(message.media.thumb_key);
-  }
+  const candidates = [...message.objectKeys];
   const uploadIds: string[] = [];
   if (message.uploadId !== null) {
     const [original] = await ctx.db
@@ -485,7 +522,12 @@ export async function buildMessageSnapshot(
   uploadIds: readonly string[],
   message: HeldMessage | null,
 ): Promise<LegalHoldSnapshot> {
-  return snapshotOf(db, userId, uploadIds, message === null ? null : { body: message.body });
+  if (message === null) {
+    return snapshotOf(db, userId, uploadIds, null);
+  }
+  const { body, fileName } = message;
+  const content = { body, ...(fileName === null ? {} : { file_name: fileName }) };
+  return snapshotOf(db, userId, uploadIds, content);
 }
 
 async function snapshotOf(

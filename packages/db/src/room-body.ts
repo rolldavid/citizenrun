@@ -18,6 +18,7 @@ import {
 
 export type RoomMessageStatus = 'processing' | 'sent' | 'held' | 'blocked';
 type SharedKind = 'office' | 'person';
+export type AttachmentKind = 'photo' | 'video' | 'file';
 
 const m = alias(roomMessages, 'm');
 const au = alias(users, 'au');
@@ -99,6 +100,24 @@ export type NewRoomMessage = {
   now: Date;
 };
 
+/** The room's row moved on by one message with the next place; `room` holds the new numbers. */
+function nextPlace(
+  input: Pick<NewRoomMessage, 'id' | 'roomId' | 'senderId' | 'status' | 'now'>,
+): SQL {
+  const sent = sql`${input.status === 'sent'}::boolean`;
+  const now = sql`${input.now.toISOString()}::timestamptz`;
+  return sql`room as (
+          update rooms set head_position = head_position + 1, revision = revision + 1,
+            last_message_id = case when ${sent} then ${input.id}::uuid else last_message_id end,
+            last_position = case when ${sent} then head_position + 1 else last_position end,
+            last_message_at = case when ${sent} then ${now} else last_message_at end,
+            last_sender_id = case when ${sent} then ${input.senderId}::uuid else last_sender_id end,
+            updated_at = ${now}
+          where id = ${input.roomId}::uuid
+          returning id, head_position, revision
+        )`;
+}
+
 /**
  * Stores one message at the next place of its room and moves the sender's own read mark to it. The
  * caller holds the row of the room, so places become visible in order. Nothing is written for any
@@ -114,16 +133,7 @@ export async function insertRoomMessage(
   const sender = sql`${input.senderId}::uuid`;
   // index: rooms_pkey, room_members_pkey
   const [stored] = await tx.execute<{ position: string; revision: string }>(
-    sql`with room as (
-          update rooms set head_position = head_position + 1, revision = revision + 1,
-            last_message_id = case when ${sent} then ${id} else last_message_id end,
-            last_position = case when ${sent} then head_position + 1 else last_position end,
-            last_message_at = case when ${sent} then ${now} else last_message_at end,
-            last_sender_id = case when ${sent} then ${sender} else last_sender_id end,
-            updated_at = ${now}
-          where id = ${input.roomId}::uuid
-          returning id, head_position, revision
-        ), stored as (
+    sql`with ${nextPlace(input)}, stored as (
           insert into room_messages
             (id, room_id, position, revision, sent_revision, sender_id, send_key, body, reply_to_id,
              shared_type, shared_id, status, created_at, posted_at)
@@ -150,6 +160,98 @@ export async function insertRoomMessage(
 }
 
 /**
+ * Stores one message without a place: its photo, video or file is looked at first. The caller holds
+ * the row of the room. Only its author sees it until it has its place.
+ */
+export async function insertWaitingRoomMessage(
+  tx: Tx,
+  input: Omit<NewRoomMessage, 'status'>,
+): Promise<void> {
+  const now = sql`${input.now.toISOString()}::timestamptz`;
+  // index: rooms_pkey, room_members_pkey
+  const stored = await tx.execute<{ one: number }>(
+    sql`with me as (
+          update room_members set last_sent_at = ${now}
+          where room_id = ${input.roomId}::uuid and user_id = ${input.senderId}::uuid
+            and status = 'active' and epoch = ${input.epoch}
+          returning room_id
+        )
+        insert into room_messages
+          (id, room_id, revision, sender_id, send_key, body, reply_to_id, status, created_at)
+        select ${input.id}::uuid, r.id, r.revision, ${input.senderId}::uuid, ${input.sendKey}::uuid,
+               ${input.body}::text, ${input.replyToId}::uuid, 'processing', ${now}
+        from me join rooms r on r.id = me.room_id
+        returning 1 as one`,
+    'objects',
+  );
+  if (stored.length === 0) {
+    throw new RoomMemberChangedError();
+  }
+}
+
+/**
+ * Gives a waiting message the next place of its room. The caller holds the row of the room and has
+ * looked at the membership again. The sender's read mark follows only where nothing else is unread.
+ * False when it was not waiting any more.
+ */
+export async function placeRoomMessage(
+  tx: Tx,
+  input: Pick<NewRoomMessage, 'id' | 'roomId' | 'senderId' | 'status' | 'now'>,
+): Promise<boolean> {
+  const sent = sql`${input.status === 'sent'}::boolean`;
+  const now = sql`${input.now.toISOString()}::timestamptz`;
+  // index: room_messages_pkey
+  const waiting = await tx.execute<{ one: number }>(
+    sql`select 1 as one from room_messages
+        where id = ${input.id}::uuid and room_id = ${input.roomId}::uuid
+          and status = 'processing' and deleted_at is null
+        for update`,
+    'objects',
+  );
+  if (waiting.length === 0) {
+    return false;
+  }
+  // index: rooms_pkey, room_messages_pkey, room_members_pkey
+  await tx.execute<never>(
+    sql`with ${nextPlace(input)}, placed as (
+          update room_messages m
+          set position = room.head_position, revision = room.revision, status = ${input.status},
+              sent_revision = case when ${sent} then room.revision end, posted_at = ${now}
+          from room where m.id = ${input.id}::uuid
+        )
+        update room_members me
+        set last_read_position = case when me.last_read_position >= room.head_position - 1
+                                      then room.head_position else me.last_read_position end,
+            last_visible_at = case when ${sent} then ${now} else me.last_visible_at end
+        from room
+        where me.room_id = room.id and me.user_id = ${input.senderId}::uuid
+          and me.status = 'active'`,
+  );
+  return true;
+}
+
+/** Refuses a waiting message. Its author reads it among the changes. False when it was settled. */
+export async function blockRoomMessage(
+  tx: Tx,
+  input: { id: string; roomId: string; now: Date },
+): Promise<boolean> {
+  // index: room_messages_pkey, rooms_pkey
+  const result = await tx.execute<never>(
+    sql`with blocked as (
+          update room_messages m set status = 'blocked', revision = r.revision + 1
+          from rooms r
+          where r.id = m.room_id and m.id = ${input.id}::uuid and m.room_id = ${input.roomId}::uuid
+            and m.status = 'processing'
+          returning m.room_id
+        )
+        update rooms r set revision = r.revision + 1,
+               updated_at = ${input.now.toISOString()}::timestamptz
+        from blocked where r.id = blocked.room_id`,
+  );
+  return (result.rowCount ?? 0) > 0;
+}
+
+/**
  * The message this person already sent with that key, and whether it said the same. One whose text is
  * gone counts as the same.
  */
@@ -162,16 +264,21 @@ export async function findSentRoomMessage(
     body: string | null;
     replyToId: string | null;
     shared: { type: SharedKind; id: string } | null;
+    uploadId: string | null;
   },
 ): Promise<{ id: string; same: boolean } | null> {
-  // index: room_messages_send
+  const upload = sql`${input.uploadId}::uuid`;
+  // An upload that is long gone cannot be told from another any more.
+  // index: room_messages_send, chat_attachments_room_message_id_key
   const [row] = await db.execute<{ id: string; same: boolean }>(
-    sql`select id, (purged_at is not null or (
+    sql`select m.id, (purged_at is not null or (
                  body is not distinct from ${input.body}::text
                  and reply_to_id is not distinct from ${input.replyToId}::uuid
                  and shared_type is not distinct from ${input.shared?.type ?? null}::text
-                 and shared_id is not distinct from ${input.shared?.id ?? null}::uuid)) as same
-        from room_messages
+                 and shared_id is not distinct from ${input.shared?.id ?? null}::uuid
+                 and (a.id is null) = (${upload} is null)
+                 and coalesce(a.upload_id = ${upload}, true))) as same
+        from room_messages m left join chat_attachments a on a.room_message_id = m.id
         where room_id = ${input.roomId}::uuid and sender_id = ${input.senderId}::uuid
           and send_key = ${input.sendKey}::uuid`,
     'objects',
@@ -293,9 +400,13 @@ export async function selectRoomChanges(
 ): Promise<{ rows: ShownRoomMessage[]; gone: string[]; upTo: number; more: boolean }> {
   const viewer = sql`${reader.viewerId}::uuid`;
   // index: room_messages_revision, users_pkey
-  const found = await db.execute<RoomMessageDbRow & { shown: boolean; seen: boolean }>(
+  const found = await db.execute<
+    RoomMessageDbRow & { shown: boolean; seen: boolean; waiting: boolean }
+  >(
     sql`select ${columnsFor(reader.viewerId)},
                ${shownRoomMessage(reader.viewerId, m, au, reader.floor)} is true as shown,
+               (m.sender_id = ${viewer} and m.position is null
+                 and m.deleted_at is null) is true as waiting,
                (m.sent_revision <= ${range.after} and m.position > ${reader.floor}
                  and m.sender_id is distinct from ${viewer} and m.status = 'held'
                  and ${roomAuthorShown(reader.viewerId, m.senderId, au)}) is true as seen
@@ -309,7 +420,8 @@ export async function selectRoomChanges(
   const last = taken.at(-1);
   const more = found.length > limit && last !== undefined;
   return {
-    rows: taken.filter((row) => row.shown).map(rowOf),
+    // One of the viewer's own that was refused has no place, and is told to them alone.
+    rows: taken.filter((row) => row.shown || row.waiting).map(rowOf),
     gone: taken.filter((row) => !row.shown && row.seen).map((row) => row.id),
     upTo: more ? Number(last.revision) : range.upTo,
     more,
@@ -323,6 +435,7 @@ export type RoomMessageExcerpt = {
   senderId: string | null;
   text: string | null;
   shared: boolean;
+  attachment: AttachmentKind | null;
 };
 
 /** The start of each message, of those the viewer may see; the others are left out. */
@@ -335,14 +448,15 @@ export async function selectRoomExcerpts(
     return new Map();
   }
   const floors = sql`${sql.param(messages.map(({ floor }) => String(floor)))}::bigint[]`;
-  // index: room_messages_pkey, users_pkey
+  // index: room_messages_pkey, users_pkey, chat_attachments_room_message_id_key
   const rows = await db.execute<Omit<RoomMessageExcerpt, 'position'> & { position: string }>(
     sql`select m.id, m.position, m.sender_id as "senderId",
                left(m.body, ${ROOM_REPLY_PREVIEW_MAX}::int + 1) as text,
-               m.shared_id is not null as shared
+               m.shared_id is not null as shared, a.kind as attachment
         from unnest(${sql.param(messages.map(({ id }) => id))}::uuid[], ${floors}) as w (id, floor)
         join ${roomMessages} ${m} on m.id = w.id
         left join ${users} ${au} on au.id = m.sender_id
+        left join chat_attachments a on a.room_message_id = m.id
         where m.deleted_at is null
           and ${visibleRoomMessage(viewerId, m, au, sql`w.floor`)}`,
     'objects',
@@ -357,6 +471,132 @@ export async function selectRoomExcerpts(
       },
     ]),
   );
+}
+
+/** The photo, video or file of a message as it is stored, without where it lies. */
+export type StoredAttachment = {
+  id: string;
+  kind: AttachmentKind;
+  state: 'processing' | 'ready' | 'blocked';
+  name: string | null;
+  contentType: string;
+  sizeBytes: number;
+  width: number | null;
+  height: number | null;
+  durationMs: number | null;
+  blurhash: string | null;
+};
+
+/** Stores what a message carries. Exactly one message has it, and an upload is in one message. */
+export async function insertAttachment(
+  tx: Tx,
+  input: {
+    id: string;
+    message: { roomMessageId: string } | { messageId: string };
+    uploadId: string;
+    kind: AttachmentKind;
+    keys: { object: string; thumb: string | null; poster: string | null };
+    name: string | null;
+    contentType: string;
+    sizeBytes: number;
+    now: Date;
+  },
+): Promise<void> {
+  const { message, keys } = input;
+  await tx.execute<never>(
+    sql`insert into chat_attachments
+          (id, room_message_id, message_id, upload_id, kind, object_key, thumb_key, poster_key, name,
+           content_type, size_bytes, created_at)
+        values (${input.id}::uuid,
+          ${'roomMessageId' in message ? message.roomMessageId : null}::uuid,
+          ${'messageId' in message ? message.messageId : null}::uuid,
+          ${input.uploadId}::uuid, ${input.kind}, ${keys.object}, ${keys.thumb}::text,
+          ${keys.poster}::text, ${input.name}::text, ${input.contentType}, ${input.sizeBytes},
+          ${input.now.toISOString()}::timestamptz)`,
+  );
+}
+
+/** What the given messages carry, by message. The caller shows none of a removed message. */
+export async function selectAttachments(
+  db: Db | Tx,
+  of: 'room' | 'direct',
+  messageIds: readonly string[],
+): Promise<Map<string, StoredAttachment>> {
+  if (messageIds.length === 0) {
+    return new Map();
+  }
+  const column = of === 'room' ? sql`a.room_message_id` : sql`a.message_id`;
+  // index: chat_attachments_room_message_id_key, chat_attachments_message_id_key
+  const rows = await db.execute<
+    Omit<StoredAttachment, 'sizeBytes'> & { sizeBytes: string; ofMessage: string }
+  >(
+    sql`select a.id, ${column} as "ofMessage", a.kind, a.state, a.name,
+               a.content_type as "contentType", a.size_bytes as "sizeBytes", a.width, a.height,
+               a.duration_ms as "durationMs", a.blurhash
+        from chat_attachments a where ${column} = any(${idArray(messageIds)})`,
+    'objects',
+  );
+  return new Map(
+    rows.map(({ ofMessage, ...row }) => [ofMessage, { ...row, sizeBytes: Number(row.sizeBytes) }]),
+  );
+}
+
+/** The name a file is saved under, for one whose link has been allowed. */
+export async function readAttachmentNames(
+  db: Db,
+  ids: readonly string[],
+): Promise<Map<string, string>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  // index: chat_attachments_pkey
+  const rows = await db.execute<{ id: string; name: string }>(
+    sql`select id, name from chat_attachments
+        where id = any(${idArray(ids)}) and name is not null`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row.name]));
+}
+
+/** What a held message carries, as stored: its objects, its original and the name of a file. */
+export async function readHeldAttachment(
+  tx: Tx,
+  of: { roomMessageId: string } | { messageId: string },
+): Promise<{ keys: string[]; uploadId: string | null; name: string | null } | null> {
+  const wanted =
+    'roomMessageId' in of
+      ? sql`room_message_id = ${of.roomMessageId}::uuid`
+      : sql`message_id = ${of.messageId}::uuid`;
+  // index: chat_attachments_room_message_id_key, chat_attachments_message_id_key
+  const [row] = await tx.execute<{ keys: string[]; uploadId: string | null; name: string | null }>(
+    sql`select array_remove(array[object_key, thumb_key, poster_key], null) as keys,
+               upload_id as "uploadId", name
+        from chat_attachments where ${wanted}`,
+    'objects',
+  );
+  return row ?? null;
+}
+
+/**
+ * A message of a room for a legal hold: its stored text whatever became of it, before it is removed.
+ * The room is locked first, as for every change of its messages.
+ */
+export async function readRoomMessageForLegalHold(
+  tx: Tx,
+  messageId: string,
+): Promise<{ roomId: string; senderId: string | null; body: string | null } | null> {
+  // index: room_messages_pkey, rooms_pkey
+  await tx.execute<never>(
+    sql`select 1 from rooms
+        where id = (select room_id from room_messages where id = ${messageId}::uuid)
+        for no key update`,
+  );
+  const [row] = await tx.execute<{ roomId: string; senderId: string | null; body: string | null }>(
+    sql`select room_id as "roomId", sender_id as "senderId", body from room_messages
+        where id = ${messageId}::uuid for update`,
+    'objects',
+  );
+  return row ?? null;
 }
 
 /** The names of groups by room. A discussion has none and is left out. */

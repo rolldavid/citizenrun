@@ -76,7 +76,7 @@ async function checkedUpload(ctx: JobContext, source: MediaSource): Promise<Post
   const { upload } = source;
   if (
     upload === null ||
-    upload.purpose !== 'post' ||
+    upload.purpose !== (source.purpose ?? 'post') ||
     upload.userId !== source.ownerId ||
     upload.kind !== 'video'
   ) {
@@ -362,12 +362,13 @@ export async function writePostVideo(
   keys: { object: string; poster: string; thumb: string },
   opened: OpenedVideo,
   bytes: number,
+  cacheControl = DERIVATIVE_CACHE_CONTROL,
 ): Promise<void> {
   await putObject(
     ctx.storage.media,
     keys.object,
     createReadStream(join(opened.dir, OUTPUT)),
-    { contentType: 'video/mp4', cacheControl: DERIVATIVE_CACHE_CONTROL, contentLength: bytes },
+    { contentType: 'video/mp4', cacheControl, contentLength: bytes },
     ctx.signal,
   );
   for (const [key, photo] of [
@@ -378,7 +379,7 @@ export async function writePostVideo(
       ctx.storage.media,
       key,
       photo.bytes,
-      { contentType: 'image/jpeg', cacheControl: DERIVATIVE_CACHE_CONTROL },
+      { contentType: 'image/jpeg', cacheControl },
       ctx.signal,
     );
   }

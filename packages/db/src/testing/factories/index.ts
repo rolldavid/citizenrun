@@ -214,3 +214,5 @@ export type {
 } from './messages.ts';
 export { insertOfficeShare, makeOfficeShare } from './reposts.ts';
 export type { OfficeShareOverrides } from './reposts.ts';
+export { insertRoom, insertRoomMessageRow } from './rooms.ts';
+export type { RoomFixtureOverrides, RoomMessageFixtureOverrides } from './rooms.ts';

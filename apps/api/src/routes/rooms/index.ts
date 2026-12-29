@@ -8,6 +8,10 @@ import { roomGateOf } from '../../services/rooms/gate.ts';
 import { roomOfInvitation } from '../../services/rooms/groups.ts';
 import { roomOfMessage } from '../../services/rooms/messages.ts';
 import { acceptInvitationHandler, acceptInvitationRoute } from './accept-invitation.ts';
+import {
+  createAttachmentLinksHandler,
+  createAttachmentLinksRoute,
+} from './create-attachment-links.ts';
 import { createGroupHandler, createGroupRoute } from './create-group.ts';
 import { declineInvitationHandler, declineInvitationRoute } from './decline-invitation.ts';
 import { getChatsUnreadHandler, getChatsUnreadRoute } from './get-chats-unread.ts';
@@ -27,6 +31,7 @@ import { rejoinRoomHandler, rejoinRoomRoute } from './rejoin-room.ts';
 import { removeGroupMemberHandler, removeGroupMemberRoute } from './remove-group-member.ts';
 import { removeRoomMessageHandler, removeRoomMessageRoute } from './remove-room-message.ts';
 import { renameGroupHandler, renameGroupRoute } from './rename-group.ts';
+import { reportDiscussionHandler, reportDiscussionRoute } from './report-discussion.ts';
 import { revokeInvitationHandler, revokeInvitationRoute } from './revoke-invitation.ts';
 import { sendRoomMessageHandler, sendRoomMessageRoute } from './send-room-message.ts';
 import { setGroupRoleHandler, setGroupRoleRoute } from './set-group-role.ts';
@@ -79,6 +84,7 @@ export function registerRoomRoutes(
   add(rejoinRoomRoute, rejoinRoomHandler(deps), byRoom);
   add(leaveRoomRoute, leaveRoomHandler(deps), byRoom);
   add(acceptInvitationRoute, acceptInvitationHandler(deps), byInvitation);
+  add(createAttachmentLinksRoute, createAttachmentLinksHandler(deps), byViewer);
   add(createGroupRoute, createGroupHandler(deps), byViewer);
   add(declineInvitationRoute, declineInvitationHandler(deps), byInvitation);
   add(getChatsUnreadRoute, getChatsUnreadHandler(deps), byViewer);
@@ -93,6 +99,7 @@ export function registerRoomRoutes(
   add(removeGroupMemberRoute, removeGroupMemberHandler(deps), byRoom);
   add(removeRoomMessageRoute, removeRoomMessageHandler(deps), byMessage);
   add(renameGroupRoute, renameGroupHandler(deps), byRoom);
+  add(reportDiscussionRoute, reportDiscussionHandler(deps), byRecord);
   add(revokeInvitationRoute, revokeInvitationHandler(deps), byInvitation);
   add(sendRoomMessageRoute, sendRoomMessageHandler(deps), byRoom);
   add(setGroupRoleRoute, setGroupRoleHandler(deps), byRoom);

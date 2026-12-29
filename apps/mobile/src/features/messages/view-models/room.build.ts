@@ -145,6 +145,7 @@ export function replyOf(message: RoomMessageView): RoomReply {
     position: message.position,
     author: message.author,
     text: message.body,
+    attachment: message.attachment?.kind ?? null,
   };
 }
 

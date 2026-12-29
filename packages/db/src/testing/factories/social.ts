@@ -1,4 +1,10 @@
-import { NEW_ACCOUNT_DAYS, PHOTO_MAX_BYTES, UPLOAD_EXTENSIONS, newId } from '@citizenrun/shared';
+import {
+  FILE_EXTENSIONS,
+  NEW_ACCOUNT_DAYS,
+  PHOTO_MAX_BYTES,
+  UPLOAD_EXTENSIONS,
+  newId,
+} from '@citizenrun/shared';
 import type { UploadContentType } from '@citizenrun/shared';
 import { incomingUploadKey } from '@citizenrun/shared/storage';
 import { marker } from '@citizenrun/shared/testing';
@@ -47,7 +53,7 @@ import type { FactoryContext } from './context.ts';
 import { insertPerson } from './people.ts';
 
 function isUploadContentType(value: string): value is UploadContentType {
-  return Object.hasOwn(UPLOAD_EXTENSIONS, value);
+  return Object.hasOwn(UPLOAD_EXTENSIONS, value) || Object.hasOwn(FILE_EXTENSIONS, value);
 }
 
 /** A user-data row's id: `idAt(createdAt)` when the time is given, otherwise a new id. */

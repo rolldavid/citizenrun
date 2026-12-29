@@ -108,6 +108,24 @@ describe('presentReportSheet', () => {
     expect(closed.title).toBe('');
   });
 
+  it('says that the messages around it go along, for a message or a chat alone', () => {
+    const noteOf = (type: NonNullable<ReportFlow['target']>['type']) =>
+      presentReportSheet(
+        {
+          ...fixtures.reportChoosingDeclaration,
+          target: { type, id: '01890000-0000-7000-8000-000000000164' },
+        },
+        t,
+        NOTHING,
+      ).note;
+    for (const type of ['message', 'conversation', 'room_message', 'room'] as const) {
+      expect(noteOf(type), type).toBe(t('safety:report.messagesNote'));
+    }
+    for (const type of ['post', 'user', 'person'] as const) {
+      expect(noteOf(type), type).toBeNull();
+    }
+  });
+
   it('the form shows what was chosen and typed, and nothing is chosen for the person', () => {
     const untouched = presentReportSheet(fixtures.reportChoosingPost, t, NOTHING);
     expect(untouched.reason).toBeNull();

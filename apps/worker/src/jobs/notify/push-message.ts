@@ -43,7 +43,7 @@ async function loadSubject(
   // index: messages_pkey; the newest test: messages_thread
   const [row] = await ctx.db.execute<Subject>(
     sql`select m.id, m.conversation_id, m.sender_id, m.status, m.deleted_at is not null as removed,
-               m.media_key is not null as has_photo, m.shared_type is not null as has_shared,
+               m.media is not null as has_photo, m.shared_type is not null as has_shared,
                ${c.status} as conversation_status, ${s.handle} as sender_handle, rm.muted,
                (rm.last_read_id is null or rm.last_read_id < m.id) as unread,
                ${visibleConversation(recipientId, c, s)} as visible,

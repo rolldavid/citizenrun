@@ -131,5 +131,11 @@ export const notifications = {
     exportReady: 'Your data export is ready. Download it from Settings within 24 hours.',
     profileReset:
       'We removed part of your profile because it broke the content policy. Check your profile.',
+    chatRemoved: 'You can no longer take part in one of your chats.',
+    chatRemovedAppeal:
+      'You can no longer take part in one of your chats. To appeal, email {{supportEmail}}.',
+    chatReadOnly: 'You can no longer write in one of your chats.',
+    chatReadOnlyAppeal:
+      'You can no longer write in one of your chats. To appeal, email {{supportEmail}}.',
   },
 } as const;
