@@ -233,14 +233,14 @@ describe('presentExploreCell', () => {
     expect(cell.row.testID).toBe(EXPLORE_TEST_IDS.grid);
   });
 
-  it('an office with nothing known says so', () => {
+  it('an office with nothing known has no word of it in its name', () => {
     const entry = officeEntryOf(
       FIXTURE_UNKNOWN_OFFICE,
       { setFollowing: noop, setBookmarked: noop },
       noop,
     );
     const cell = presentExploreCell(entry, t, ctx, colors);
-    expect(cell.altText).toContain('Pay not known yet.');
+    expect(cell.altText).not.toMatch(/not known/iu);
   });
 
   it('shows the value of the order in both forms and in its name, and says "about" an hour', () => {
@@ -278,9 +278,7 @@ describe('presentExploreCell', () => {
       'deadline',
     );
     expect(cell.row.lines[2]).toBe('Likely open: term limit');
-    expect(cell.altText).toContain(
-      'Likely open seat: by our count, the holder has reached the term limit.',
-    );
+    expect(cell.altText).toContain('Likely open: term limit.');
   });
 
   it('says what it means that a holder is not on the list, and why in the row and the name', () => {
@@ -293,7 +291,7 @@ describe('presentExploreCell', () => {
     );
     expect(cell.canvas.props).toMatchObject({ model: { open: 'Likely open seat' } });
     expect(cell.row.lines[2]).toBe('Likely open seat: the holder is not on the candidate list');
-    expect(cell.altText).toContain('the holder is not on the list of candidates');
+    expect(cell.altText).toContain('the holder is not on the candidate list.');
   });
 
   it('says that the pay is not known where a tile has no figure, and never beside a figure', () => {

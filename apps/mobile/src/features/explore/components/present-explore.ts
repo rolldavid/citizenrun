@@ -268,6 +268,13 @@ function rowOrderValue(
   return sort === 'pay' ? null : orderValueText(office, sort, t, ctx);
 }
 
+/** Why the seat is open or likely open, as a row says it; null where neither is known. */
+function rowOpenSeat(office: OfficeSummary, t: TFunction): string | null {
+  return office.openSeat === 'not_running'
+    ? t('explore:tile.openNotRunning')
+    : openSeatText(office, t);
+}
+
 /**
  * What a row says besides its pay and its dates: the day of its vote in a list of the votes to come, why
  * its seat is open, and the value of the order in force.
@@ -281,7 +288,7 @@ function rowFacts(
 ): string[] {
   return [
     byVote ? nextVoteText(office, t, ctx) : null,
-    office.openSeat === 'not_running' ? t('explore:tile.openNotRunning') : openSeatText(office, t),
+    rowOpenSeat(office, t),
     rowOrderValue(office, sort, t, ctx),
   ].filter((part) => part !== null);
 }
@@ -334,6 +341,8 @@ export function presentExploreCell(
   const row = presentRowCard(office, t, ctx);
   const facts = rowFacts(office, sort, byVote, t, ctx);
   const vote = byVote ? nextVoteText(office, t, ctx) : null;
+  // The card's own name says a seat that is vacant; one that is only likely open is said here.
+  const open = office.openSeat === 'vacant' ? null : rowOpenSeat(office, t);
   return {
     kind: 'canvas',
     id: office.id,
@@ -345,6 +354,7 @@ export function presentExploreCell(
     }),
     altText: [
       alt,
+      ...(open === null ? [] : [`${open}.`]),
       ...(vote === null ? [] : [`${vote}.`]),
       ...(value === null ? [] : [t('explore:sort.value', { value })]),
     ].join(' '),
