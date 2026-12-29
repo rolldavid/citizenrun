@@ -1,6 +1,8 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { push } from '@/platform/push';
 import type { PushErrorCode } from '@/platform/push';
+import { session } from '@/platform/session';
 import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { pushFake } from '@/test/platform/push';
@@ -97,6 +99,15 @@ describe('registerThisDevice', () => {
     for (const spy of consoleSpies) {
       expect(spy).not.toHaveBeenCalled();
     }
+  });
+
+  it('a token read for one session is not sent in the next', async () => {
+    vi.spyOn(push, 'register').mockImplementationOnce(async () => {
+      await session.endLocal('logout');
+      return { kind: 'registered', token: 'ExponentPushToken[fake]', timezone: 'America/Chicago' };
+    });
+    await expect(registerThisDevice()).resolves.toEqual({ kind: 'send_failed' });
+    expect(stub.requests).toEqual([]);
   });
 
   it('one call at a time', async () => {

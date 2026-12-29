@@ -119,14 +119,19 @@ describe('useSettingsViewModel', () => {
     act(() => {
       dataOf(hook.result.current).onLogout();
     });
-    expect(dataOf(hook.result.current).logoutStatus).toBe('sending');
+    // Nothing of the account is shown any more, before the server has heard of it.
+    expect(hook.result.current).toEqual({ status: 'loading' });
+    expect(stub.requests).toEqual([]);
 
     await waitFor(() => {
       expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
     });
-    expect(stub.requests.map((request) => [request.method, request.path])).toEqual([
-      ['POST', '/v1/auth/logout'],
-    ]);
+    // The server is told once the person is out.
+    await waitFor(() => {
+      expect(stub.requests.map((request) => [request.method, request.path])).toEqual([
+        ['POST', '/v1/auth/logout'],
+      ]);
+    });
     expect(sessionFake.calls).toContainEqual({ op: 'endLocal', reason: 'logout' });
   });
 

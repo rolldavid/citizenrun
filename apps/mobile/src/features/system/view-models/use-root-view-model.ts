@@ -98,6 +98,12 @@ export function useRootViewModel(): RootViewModel {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
 
+  // What somebody else wrote does not stay on the device (CTL-11).
+  const personId = me?.id ?? null;
+  useEffect(() => {
+    if (personId !== null || g.presence === 'absent') storage.dropOthersData();
+  }, [personId, g.presence]);
+
   const { checkFailed } = g;
   useEffect(() => {
     setSessionCheckFailed(checkFailed);
@@ -305,6 +311,17 @@ function useStartup(): void {
   }, []);
 }
 
+/** Tells the server of a logout it never heard of. The code loads only where there is one. */
+async function finishLogouts(): Promise<void> {
+  try {
+    if ((await session.unconfirmedEnds()).length === 0) return;
+    const { resumeLogouts } = await import('../data/end-session');
+    await resumeLogouts();
+  } catch {
+    // Its file did not arrive: the next start asks again.
+  }
+}
+
 async function start(): Promise<void> {
   try {
     await storage.hydrate();
@@ -326,6 +343,7 @@ async function start(): Promise<void> {
   }
   setBoot('ready');
   void ensureRestoreKey();
+  void finishLogouts();
 }
 
 /**

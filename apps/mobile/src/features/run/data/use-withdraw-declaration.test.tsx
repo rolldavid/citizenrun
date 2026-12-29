@@ -9,6 +9,7 @@ import {
   fixtureOfficeSummary,
 } from '@/lib/view-models/__fixtures__/civic';
 import { calendar } from '@/platform/calendar';
+import { session } from '@/platform/session';
 import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { calendarFake } from '@/test/platform/calendar';
@@ -126,6 +127,42 @@ describe('useWithdrawDeclaration', () => {
     expect(routerCalls).toEqual([]);
     expect(client.getQueryData(OFFICE_KEY)).toEqual(OFFICE);
     expect(client.getQueryData(DECLARATION_KEY)).toEqual(DETAIL);
+  });
+
+  it('answered after a logout: the dates leave the phone, and nothing else is done', async () => {
+    let answer = (): void => undefined;
+    const ready = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    stub.use([
+      {
+        method: 'DELETE',
+        path: PATH,
+        reply: { kind: 'held', ready, reply: { kind: 'empty', status: 204 } },
+      },
+    ]);
+    const { result, client } = renderWithdraw();
+    act(() => {
+      result.current.withdraw();
+    });
+    await waitFor(() => {
+      expect(stub.requests).toHaveLength(1);
+    });
+    await session.endLocal('logout');
+    // What the next session has read of the same office.
+    client.setQueryData(OFFICE_KEY, OFFICE);
+    answer();
+    await waitFor(() => {
+      expect(result.current.pending).toBe(false);
+    });
+    expect(calendarFake.calls).toEqual([
+      { op: 'removeDeclarationEvents', declarationId: DECLARATION_ID },
+    ]);
+    expect(client.getQueryData(OFFICE_KEY)).toEqual(OFFICE);
+    expect(client.getQueryState(OFFICE_KEY)?.isInvalidated).toBe(false);
+    expect(client.getQueryData(DECLARATION_KEY)).toEqual(DETAIL);
+    expect(result.current.errorCode).toBeNull();
+    expect(routerCalls).toEqual([]);
   });
 
   it('a second press while pending sends nothing more', async () => {

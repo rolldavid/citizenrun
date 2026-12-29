@@ -20,6 +20,7 @@ import {
   fixtureOfficeSummary,
 } from '@/lib/view-models/__fixtures__/civic';
 import { queryClient } from '@/platform/query-client';
+import { session } from '@/platform/session';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, RecordedRequest, StubReply, StubRoute } from '@/test/api-stub';
 import { calendarFake } from '@/test/platform/calendar';
@@ -334,6 +335,62 @@ describe('three offices already', () => {
     expect(sent('POST', RUN_PATH).at(-1)?.body).toEqual({});
     expect(screen.queryByTestId('run.celebration')).not.toBeNull();
   });
+});
+
+describe('answered in the next session', () => {
+  const fourth = runOf(4, 'County Assessor');
+
+  function held(reply: StubReply): { reply: StubReply; answer: () => void } {
+    let answer = (): void => undefined;
+    const ready = new Promise<void>((resolve) => {
+      answer = resolve;
+    });
+    return {
+      reply: { kind: 'held', ready, reply },
+      answer: () => {
+        answer();
+      },
+    };
+  }
+
+  /** The person logs out, and signs in again at once: who is here looks the same as before. */
+  async function signInAgain(): Promise<void> {
+    await session.endLocal('logout');
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+  }
+
+  it.each([
+    ['a swap', THREE, OVER, () => json(201, DETAIL)],
+    ['a drop', [...THREE, fourth], fourth, (): StubReply => ({ kind: 'empty', status: 204 })],
+  ])(
+    '%s: the dates of the ended run leave the phone, and nothing else is done',
+    async (_name, open, chosen, done) => {
+      const client = queryClient.get();
+      const officeKey = getGetOfficeQueryKey(chosen.office.slug);
+      mine = open;
+      const late = held(done());
+      runReply = () => late.reply;
+      more = [{ method: 'DELETE', path: `/v1/declarations/${chosen.id}`, reply: () => late.reply }];
+      useRoutes();
+      mount();
+      await pressRun();
+      await press(rowOf(chosen));
+      await press('run.question-yes');
+      await signInAgain();
+      client.setQueryData(officeKey, chosen.office);
+      late.answer();
+      await pass(motion.duration.sheet);
+      expect(calendarFake.calls).toEqual([
+        { op: 'removeDeclarationEvents', declarationId: chosen.id },
+      ]);
+      expect(client.getQueryData(officeKey)).toEqual(chosen.office);
+      expect(client.getQueryState(officeKey)?.isInvalidated).toBe(false);
+      expect(screen.queryByTestId('run.celebration')).toBeNull();
+      expect(sheet()).toBeNull();
+      expect(onRan).not.toHaveBeenCalled();
+      expect(routerCalls).toEqual([]);
+    },
+  );
 });
 
 describe('where the runs are not known at the press', () => {

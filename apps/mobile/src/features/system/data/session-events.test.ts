@@ -8,6 +8,7 @@ import {
   trackCurrentPath,
 } from '@/lib/navigation';
 import { getSessionPresence, resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { session } from '@/platform/session';
 import { linksFake } from '@/test/platform/links';
 import { sessionFake } from '@/test/platform/session';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -173,5 +174,42 @@ describe('handleUpgradeRequired', () => {
   it('asks for the upgrade reason', () => {
     handleUpgradeRequired();
     expect(linksFake.calls).toContainEqual({ op: 'reloadOnce', reason: 'upgrade_required' });
+  });
+});
+
+describe('a 401 beside a new sign-in', () => {
+  it('takes nobody to sign-in who has signed in while the old session was being cleared', async () => {
+    trackCurrentPath('/settings/export');
+    const endLocal = session.endLocal.bind(session);
+    let cleared = (): void => undefined;
+    vi.spyOn(session, 'endLocal').mockImplementation(async (reason) => {
+      await endLocal(reason);
+      await new Promise<void>((resolve) => {
+        cleared = resolve;
+      });
+    });
+    const ending = handleUnauthorized();
+    await vi.waitFor(() => {
+      expect(endLocalCalls()).toHaveLength(1);
+    });
+    await session.adopt({ token: 'fixture', expiresAt: '2027-12-25T00:00:00.000Z' });
+    setSessionPresence('present');
+    cleared();
+    await ending;
+    expect(routerCalls).toEqual([]);
+    expect(getSessionPresence()).toBe('present');
+    vi.restoreAllMocks();
+
+    // The new session has an end of its own.
+    await handleUnauthorized();
+    expect(endLocalCalls()).toHaveLength(2);
+    expect(routerCalls).toHaveLength(1);
+  });
+
+  it('many refusals of one session end it once', async () => {
+    trackCurrentPath('/settings/export');
+    await Promise.all([handleUnauthorized(), handleUnauthorized(), handleUnauthorized()]);
+    expect(endLocalCalls()).toHaveLength(1);
+    expect(routerCalls).toHaveLength(1);
   });
 });

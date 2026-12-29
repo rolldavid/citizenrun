@@ -1,23 +1,65 @@
-import { configureApiClient, WS_PATH } from '@citizenrun/shared';
+import { acrossSessionsInit, configureApiClient, WS_PATH } from '@citizenrun/shared';
 import Constants from 'expo-constants';
 
 import { wsOrigin } from '@/lib/env';
+import {
+  advanceSession,
+  sessionGeneration,
+  sessionOwner,
+  sessionPerson,
+} from '@/lib/session-generation';
+import type { SessionPerson } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { queryClient } from '@/platform/query-client';
 import { storage } from '@/platform/storage';
 
 import { webClientInfo } from './origin';
-import type { Session, SessionCallbacks } from './types';
+import type { Session, SessionCallbacks, SessionEndReason, UnconfirmedEnd } from './types';
 import { toWsOrigin } from './ws-origin';
 
 let callbacks: SessionCallbacks | null = null;
 let configured = false;
 
+const ENDING_KEY = 'session.ending';
+const AUTH_PATHS = '/v1/auth/';
+
+/** Whether the browser may still hold the cookie of a session this browser was logged out of. */
+function isEnding(): boolean {
+  return storage.get(ENDING_KEY) !== null;
+}
+
+/**
+ * When the session of the browser's cookie was signed in. A tab may know an older sign-in of the same
+ * person than the browser does, and the other way round where the store takes nothing.
+ */
+function signedInAt(): string | null {
+  const known = sessionPerson()?.signedInAt ?? null;
+  const last = storage.lastSignIn();
+  if (known === null || last === null) return known ?? last;
+  return Date.parse(last) > Date.parse(known) ? last : known;
+}
+
 // CTL-11: the HttpOnly cookie is cleared by the server; the page clears drafts, the query cache and provider
 // state, each step in its own try.
-async function endLocal(): Promise<void> {
+async function endLocal(reason: SessionEndReason): Promise<void> {
+  const signedIn = signedInAt();
+  advanceSession();
+  // A tab whose session another tab has replaced says nothing about the one that is here now.
+  const isOurs = !storage.isSessionElsewhere();
+  try {
+    if (isOurs && reason === 'logout') {
+      storage.set(ENDING_KEY, { signedInAt: signedIn });
+    }
+  } catch {
+    // dropped
+  }
   try {
     storage.clearUserData();
+  } catch {
+    // dropped
+  }
+  try {
+    if (isOurs) storage.announceSession(null);
   } catch {
     // dropped
   }
@@ -31,6 +73,47 @@ async function endLocal(): Promise<void> {
   } catch {
     // dropped
   }
+}
+
+function adopt({ person }: { person?: SessionPerson }): Promise<void> {
+  const isSamePerson =
+    person !== undefined && person.id === sessionOwner() && !storage.isSessionElsewhere();
+  advanceSession();
+  try {
+    // The sign-in took the place of whatever session the cookie named before.
+    if (isEnding()) storage.remove(ENDING_KEY);
+    storage.announceSession(person?.signedInAt ?? null, isSamePerson);
+  } catch {
+    // dropped: the cookie is set
+  }
+  return Promise.resolve();
+}
+
+function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
+  const ending = storage.isSessionElsewhere() ? null : storage.get(ENDING_KEY);
+  if (ending === null) {
+    return Promise.resolve([]);
+  }
+  return Promise.resolve([
+    {
+      signedInAt: ending.signedInAt,
+      init: acrossSessionsInit({}),
+      settle: () => {
+        // A later logout may have taken its place.
+        if (storage.get(ENDING_KEY)?.signedInAt === ending.signedInAt) storage.remove(ENDING_KEY);
+        return Promise.resolve();
+      },
+    },
+  ]);
+}
+
+/** Another tab changed the session: what this one shows and holds is somebody else's, so it starts again. */
+function startOver(): void {
+  const wasSignedIn = sessionOwner() !== null;
+  advanceSession();
+  // A press or a share that waits for an account is a visitor's and goes on.
+  if (wasSignedIn) storage.clearUserData();
+  window.location.reload();
 }
 
 // PM-session-realtime: the browser sends the session cookie and Origin itself, and a page cannot set headers on a
@@ -56,6 +139,9 @@ export const session: Session = {
       clientHeader: webClientInfo(Constants.expoConfig?.version).header,
       getAuthorization: () => null,
       credentials: 'same-origin',
+      // Until the server has ended a session this browser logged out of, its cookie speaks for nobody.
+      isCookieless: (path) => isEnding() && !path.startsWith(AUTH_PATHS),
+      sessionGeneration,
       onUnauthorized: () => {
         callbacks?.onUnauthorized();
       },
@@ -64,12 +150,13 @@ export const session: Session = {
       },
     });
     configured = true;
+    storage.onSessionChangedElsewhere(startOver);
   },
-  // the cookie is invisible to JavaScript, so GET /v1/me decides
-  hydrate: () => Promise.resolve('unknown'),
-  // the response set the cookie
-  adopt: () => Promise.resolve(),
-  endLocal: () => endLocal(),
+  // the cookie is invisible to JavaScript, so GET /v1/me decides, except while it is one logged out of
+  hydrate: () => Promise.resolve(isEnding() ? 'absent' : 'unknown'),
+  adopt,
+  endLocal,
+  unconfirmedEnds,
   openRealtimeSocket,
 };
 

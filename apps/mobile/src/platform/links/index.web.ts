@@ -181,6 +181,19 @@ function whenQuiet(work: () => void): Unsubscribe {
   };
 }
 
+/**
+ * Whether this browser logged out of a session the server may still know: it then wrote the page for an
+ * account nobody here is in. Asked before the first frame, so the store is read here if need be.
+ */
+function isWrittenForSomeoneGone(): boolean {
+  void storage.hydrate();
+  try {
+    return storage.get('session.ending') !== null;
+  } catch {
+    return false; // not hydrated
+  }
+}
+
 let pageDataRead = false;
 
 /** The page data the API inlined, once per page load. Nothing is logged: the block may hold a public profile. */
@@ -195,6 +208,9 @@ function readPageData(): PublicPageData | null {
   }
   const text = el.textContent;
   el.remove(); // always, so stale JSON never stays in the page
+  if (isWrittenForSomeoneGone()) {
+    return null;
+  }
   try {
     const result = PublicPageDataSchema.safeParse(JSON.parse(text));
     return result.success ? result.data : null;
@@ -206,6 +222,9 @@ function readPageData(): PublicPageData | null {
 /** The viewer the API wrote into the page's head. */
 function readPageViewer(): PageViewer | null {
   const said = document.getElementById('os-viewer')?.getAttribute('content');
+  if (said === 'account' && isWrittenForSomeoneGone()) {
+    return 'visitor';
+  }
   return said === 'account' || said === 'visitor' ? said : null;
 }
 

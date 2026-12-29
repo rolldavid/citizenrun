@@ -221,9 +221,17 @@ export const RestoreSessionBodySchema = z
 
 export type RestoreSessionBody = z.infer<typeof RestoreSessionBodySchema>;
 
-/** The body of `POST /v1/auth/logout` (E-AUTH-09): this device's Expo push token, when it has one. */
+/**
+ * The body of `POST /v1/auth/logout` (E-AUTH-09): this device's Expo push token, when it has one;
+ * `signedInAt`, the `authenticatedAt` of the session that is to end, so that a late request never ends
+ * one that began since; `again` on a later try, whose answer leaves the browser's cookie alone.
+ */
 export const LogoutBodySchema = z
-  .object({ pushToken: z.string().min(1).max(256).optional() })
+  .object({
+    pushToken: z.string().min(1).max(256).optional(),
+    signedInAt: InstantSchema.optional(),
+    again: z.boolean().optional(),
+  })
   .meta({ id: 'LogoutBody' });
 
 export type LogoutBody = z.infer<typeof LogoutBodySchema>;

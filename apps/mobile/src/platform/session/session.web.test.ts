@@ -105,7 +105,11 @@ describe('session on the web', () => {
     await expect(session.endLocal('logout')).resolves.toBeUndefined();
     expect(forgetRemembered).not.toHaveBeenCalled();
     expect(pdfFake.calls).toEqual([]);
-    expect(storageFake.calls).toEqual([{ op: 'clearUserData' }]);
+    // First the note that the server has yet to end the session (E-AUTH-09).
+    expect(storageFake.calls).toEqual([
+      { op: 'set', key: 'session.ending' },
+      { op: 'clearUserData' },
+    ]);
     expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
     expect(authFake.calls).toEqual([{ op: 'clearProviderState' }]);
     expect(callOrder(clearUserData)).toBeLessThan(callOrder(clear));

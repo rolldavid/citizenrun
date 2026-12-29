@@ -381,6 +381,80 @@ describe('POST /v1/auth/logout', () => {
   });
 });
 
+describe('POST /v1/auth/logout for the session of one sign-in', () => {
+  async function signedInAt(auth: TestAuth): Promise<string> {
+    const row = await sessionRow(auth);
+    if (row === null) throw new Error('The session row is missing.');
+    return row.authenticatedAt.toISOString();
+  }
+
+  /** Two sessions of one browser, one after the other, each signed in at its own moment. */
+  async function twoSignIns(isSamePerson: boolean): Promise<{ old: string; now: TestAuth }> {
+    const first = await insertUser(testApp.deps.db);
+    const old = await signedInAt(await signIn(testApp.deps.db, first, 'cookie'));
+    const second = isSamePerson ? first : await insertUser(testApp.deps.db);
+    const now = await signIn(testApp.deps.db, second, 'cookie');
+    await testApp.deps.db
+      .update(sessions)
+      .set({ authenticatedAt: new Date(Date.parse(old) + MINUTE_MS) })
+      .where(eq(sessions.id, await sessionIdOf(now)));
+    return { old, now };
+  }
+
+  it('ends the session it names and clears the cookie', async () => {
+    const auth = await signIn(testApp.deps.db, await insertUser(testApp.deps.db), 'cookie');
+    const response = await logout({ auth, body: { signedInAt: await signedInAt(auth) } });
+    expect(response.status).toBe(204);
+    expectClearedCookie(response);
+    expect(await sessionRow(auth)).toBeNull();
+  });
+
+  it.each([
+    ['another person', false, undefined],
+    ['another person, tried again', false, true],
+    ['the same person', true, undefined],
+    ['the same person, tried again', true, true],
+  ])('leaves the later session of %s alone', async (_name, isSamePerson, again) => {
+    const { old, now } = await twoSignIns(isSamePerson);
+    const body = { signedInAt: old, ...(again === undefined ? {} : { again }) };
+    const response = await logout({ auth: now, body });
+    expect(response.status).toBe(204);
+    expect(sessionCookies(response)).toEqual([]);
+    expect(await sessionRow(now)).not.toBeNull();
+  });
+
+  it('a later try ends its session and sets no cookie, because a new one may be there by then', async () => {
+    const auth = await signIn(testApp.deps.db, await insertUser(testApp.deps.db), 'cookie');
+    const body = { signedInAt: await signedInAt(auth), again: true };
+    const ended = await logout({ auth, body });
+    expect(ended.status).toBe(204);
+    expect(ended.headers.getSetCookie()).toEqual([]);
+    expect(await sessionRow(auth)).toBeNull();
+    // Its cookie is dead now, and the answer says nothing about that either.
+    const repeated = await logout({ auth, body });
+    expect(repeated.status).toBe(204);
+    expect(repeated.headers.getSetCookie()).toEqual([]);
+  });
+
+  it('a phone ends the session of the token it sends, later sign-ins aside', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const old = await signIn(testApp.deps.db, user, 'bearer');
+    const now = await signIn(testApp.deps.db, user, 'bearer');
+    expect((await logout({ auth: old, body: { again: true } })).status).toBe(204);
+    expect(await sessionRow(old)).toBeNull();
+    expect(await sessionRow(now)).not.toBeNull();
+  });
+
+  it('a moment that is none answers 400', async () => {
+    const auth = await signIn(testApp.deps.db, await insertUser(testApp.deps.db), 'cookie');
+    await expectEnvelope(
+      await logout({ auth, body: { signedInAt: 'yesterday' } }),
+      'invalid_request',
+    );
+    expect(await sessionRow(auth)).not.toBeNull();
+  });
+});
+
 // E-15 for End one: the session's sockets close on every replica (TEST-sessions).
 describe('POST /v1/auth/logout live events', () => {
   let capture: OsEventCapture;

@@ -4,6 +4,7 @@ import { recordAgeSignal } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
 
 import { clearRememberedNext } from '@/lib/navigation';
+import { holdSession } from '@/lib/session-generation';
 import { setSessionPresence } from '@/lib/session-state';
 import { attempt } from '@/lib/view-models/query';
 import { ageAssurance } from '@/platform/age-assurance';
@@ -53,7 +54,10 @@ export async function runColdStartAgeCheck(
   if (asked) return 'none';
   asked = true;
   if (!ageAssurance.storeSignalSupported) return 'none';
+  const isSameSession = holdSession();
   const outcome = await ageAssurance.requestStoreSignal().catch(() => UNAVAILABLE);
+  // What the store says was asked for the person who has gone.
+  if (!isSameSession()) return 'none';
   const action = coldStartAgeAction(outcome, me);
   if (action.kind === 'none') return 'none';
   const sent = await attempt(() => recordAgeSignal(action.body));

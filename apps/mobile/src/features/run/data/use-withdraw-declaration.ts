@@ -1,9 +1,11 @@
+import { acrossSessionsInit } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { withdrawDeclaration } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { dismissTo } from '@/lib/navigation';
+import { holdSession } from '@/lib/session-generation';
 import type { Href } from '@/lib/view-models/common.types';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
 
@@ -44,9 +46,11 @@ export function useWithdrawDeclaration(input: {
     inFlight.current = true;
     setPending(true);
     setErrorCode(null);
+    const isSameSession = holdSession();
     const run = async (): Promise<void> => {
       try {
-        await withdrawDeclaration(declarationId);
+        // Heard after a logout too: the dates of a run that has ended leave the phone all the same.
+        await withdrawDeclaration(declarationId, acrossSessionsInit({}));
       } catch (error) {
         inFlight.current = false;
         if (mounted.current) {
@@ -55,10 +59,13 @@ export function useWithdrawDeclaration(input: {
         }
         return;
       }
-      await forgetDeclaration(client, { declarationId, officeId, officeSlug });
+      await forgetDeclaration(client, { declarationId, officeId, officeSlug }, isSameSession);
       inFlight.current = false;
       if (mounted.current) {
         setPending(false);
+      }
+      if (!isSameSession()) {
+        return;
       }
       dismissTo(officeHref);
     };

@@ -1,5 +1,6 @@
 import type { NudgeId, ShareType } from '@citizenrun/shared';
 
+import type { Unsubscribe } from '../shared';
 export type { Unsubscribe } from '../shared';
 
 export type ThemeChoice = 'system' | 'light' | 'dark';
@@ -35,6 +36,17 @@ export type WaitingShare = {
   savedAt: string; // ISO 8601 UTC instant of the press
 };
 
+/** The session a browser is in, as its tabs tell each other. */
+export type SessionEpoch = {
+  id: string | null; // a new random one whenever somebody else, or nobody, is here
+  signedInAt: string | null; // ISO 8601 UTC instant of the last sign-in in this browser; null after a logout
+};
+
+/** A session that ended on this device and that the server may still keep. */
+export type EndingSession = {
+  signedInAt: string | null; // ISO 8601 UTC instant of its sign-in, by which the server tells it from a later one
+};
+
 /** Every key the device may hold, with its value (INV-12). */
 export type StorageEntries = {
   theme: ThemeChoice;
@@ -46,6 +58,8 @@ export type StorageEntries = {
   'share.waiting': WaitingShare; // visit scope; user data
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
+  'session.epoch': SessionEpoch; // web; what the other tabs hear a change of the session by
+  'session.ending': EndingSession; // web; until the server has said that the session is over
 } & {
   // PM-storage: ISO instant of the dismissal; a mapped type, because an index signature cannot range over
   // the literal ids
@@ -60,15 +74,31 @@ export interface AppStorage {
   /** Loads persisted values into memory and drops expired or invalid ones. Called once before the first render.
    *  Never rejects: an unreadable store starts empty. */
   hydrate(): Promise<void>;
-  /** The value, or null when absent, expired by its rule or invalid. Synchronous; throws
+  /** The value, or null when absent, expired by its rule or invalid. What a person wrote is kept with
+   *  their id and answered to them alone: null while nobody, or somebody else, is here. Synchronous; throws
    *  PlatformError('storage', 'storage.not_hydrated') before hydrate() has resolved. */
   get<K extends StorageKey>(key: K): StorageEntries[K] | null;
-  /** Writes to memory at once and persists in the background. */
+  /** Writes to memory at once and persists in the background. What a person writes is refused while it
+   *  is not known who is here, and in a tab whose session another tab has ended or replaced. */
   set<K extends StorageKey>(key: K, value: StorageEntries[K]): void;
   /** Removes one key. Removing an absent key does nothing. */
   remove(key: StorageKey): void;
-  /** Removes every key marked "user data": all drafts. Called by session.endLocal(). */
+  /** Removes every key marked "user data", what other tabs wrote included: all drafts. In a tab whose
+   *  session another tab has replaced, only what is the outgoing person's. Called by session.endLocal(). */
   clearUserData(): void;
+  /** Removes what is not the property of the person who is here, or of anybody while nobody is. */
+  dropOthersData(): void;
+  /** Web: whether another tab has begun, ended or replaced the session since this one last knew it. Phones: false. */
+  isSessionElsewhere(): boolean;
+  /** Web: tells the other tabs that a session has begun, or ended (null). They start again unless the same
+   *  person has only signed in anew. Phones: does nothing. */
+  announceSession(signedInAt: string | null, isSamePerson?: boolean): void;
+  /** Web: the last sign-in in this browser, whichever tab it was in; null after a logout and when none is
+   *  known. Phones: null. */
+  lastSignIn(): string | null;
+  /** Web: `listener` runs once when another tab has changed the session, at once or, in a tab that slept,
+   *  as it is shown again. Phones: never. */
+  onSessionChangedElsewhere(listener: () => void): Unsubscribe;
   /** Resolves when every write so far is on the device; rejects with 'storage.write_failed' when the last write failed. */
   flush(): Promise<void>;
   /** True when the key's value is held by the device store and not in memory only, so it outlives a reload of

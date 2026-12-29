@@ -1,4 +1,4 @@
-import { LIMITS, apiResponseStatus } from '@citizenrun/shared';
+import { LIMITS, acrossSessionsInit, apiResponseStatus } from '@citizenrun/shared';
 import type { DeclarationView } from '@citizenrun/shared';
 import {
   getDeclaration,
@@ -21,6 +21,7 @@ import { applyFeedPatch } from '@/lib/optimistic-feed';
 import { reportActionFailure } from '@/lib/optimistic-failures';
 import { askWithRuns, endRun, runMoment, stepRun } from '@/lib/run-request';
 import type { RunAsk, RunStep } from '@/lib/run-request';
+import { holdSession } from '@/lib/session-generation';
 import { getSessionPresence } from '@/lib/session-state';
 import { attempt, failureCode } from '@/lib/view-models/query';
 import type { ApiFailure } from '@/lib/view-models/query';
@@ -83,11 +84,11 @@ const reported = new Set<string>();
 
 function forgetRun(run: DeclarationView, client: QueryClient): Promise<void> {
   unanswered.delete(run.id);
-  return forgetDeclaration(client, {
-    declarationId: run.id,
-    officeId: run.office.id,
-    officeSlug: run.office.slug,
-  });
+  return forgetDeclaration(
+    client,
+    { declarationId: run.id, officeId: run.office.id, officeSlug: run.office.slug },
+    holdSession(),
+  );
 }
 
 /** Clears what this device keeps of the runs that turn out to be dropped. */
@@ -310,8 +311,14 @@ async function dropOne(
     return;
   }
 
-  const sent = await attempt(() => withdrawDeclaration(run.id));
+  const sent = await attempt(() => withdrawDeclaration(run.id, acrossSessionsInit({})));
   const code = sent.ok ? null : failureCode(sent.failure);
+  if (!stillThem()) {
+    endRun(ask);
+    // The run has ended: its dates leave the phone, whoever is here now.
+    if (code === null || code === 'not_found') await forgetRunEvents(run.id);
+    return;
+  }
   let after: readonly DeclarationView[] | null = null;
   if (!sent.ok && mayHaveWorked(sent.failure)) {
     noteUnanswered(run, person, client);
@@ -376,8 +383,11 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
   }
   stepRun(ask, { at: 'sending' });
   const person = personOf(client);
+  const isSameSession = holdSession();
   const stillThem = (): boolean =>
-    getSessionPresence() === 'present' && (person === undefined || personOf(client) === person);
+    isSameSession() &&
+    getSessionPresence() === 'present' &&
+    (person === undefined || personOf(client) === person);
   if (dropped !== undefined && runs !== null && runs.length > LIMITS.openRunsAtOnce) {
     await dropOne(ask, dropped, client, person, stillThem);
     return;
@@ -386,10 +396,18 @@ export async function confirmRun(ask: RunAsk, client: QueryClient): Promise<void
   // No ballot line: it is chosen in the plan. An empty body still: the client sends a JSON content
   // type, and the API reads no body under it as a malformed request.
   const sent = await attempt(() =>
-    runForOffice(office.id, dropped === undefined ? {} : { insteadOf: dropped.id }),
+    runForOffice(
+      office.id,
+      dropped === undefined ? {} : { insteadOf: dropped.id },
+      acrossSessionsInit({}),
+    ),
   );
   if (!stillThem()) {
     endRun(ask);
+    // The run it took the place of has ended: its dates leave the phone, whoever is here now.
+    if (sent.ok && dropped !== undefined && apiResponseStatus(sent.value) === 201) {
+      await forgetRunEvents(dropped.id);
+    }
     return;
   }
   if (sent.ok) {
