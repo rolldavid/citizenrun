@@ -310,9 +310,9 @@ function sourceOf(deps: Deps): Source {
 }
 
 /**
- * The ids of the landing page's offices, the soonest deadline first, and the instant from which they are
- * chosen again; `known` is false while none could be read yet. `GET /v1/landing` and the page the
- * server writes both show these.
+ * The ids of the offices of `GET /v1/landing`, the soonest deadline first, and the instant from which they are
+ * chosen again; `known` is false while none could be read yet. A request that comes first waits for the
+ * read.
  */
 export function landingOfficeIds(deps: Deps, now: Date): Promise<KeptValue<string[]>> {
   return sourceOf(deps).offices.get(now);

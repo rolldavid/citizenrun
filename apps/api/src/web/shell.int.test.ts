@@ -17,13 +17,11 @@ import type { OfficeRow } from '@citizenrun/db';
 import {
   ExploreItemPageSchema,
   DOCUMENT_PAGE_CSS,
-  LandingHighlightsSchema,
   PUBLIC_HERO_CSS,
   STATE_CODES,
   brandVariant,
   routeClassOf,
 } from '@citizenrun/shared';
-import type { OfficeSummary } from '@citizenrun/shared';
 import { signToken } from '@citizenrun/shared/crypto';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { createApp } from '../app.ts';
@@ -35,8 +33,6 @@ import type { TestApp } from '../testing/app.ts';
 import { webAssetsFor } from './assets.ts';
 import { escapeHtml } from './escape.ts';
 import { HERO_FIRST_JS } from './hero-first.ts';
-import { LANDING_FIRST_RETRY_MS, landingOfficeIds } from '../services/explore/landing.ts';
-import { LANDING_RETRY_MS, landingSource } from './public-pages/landing.ts';
 import type * as Summary from './public-pages/summary.ts';
 import {
   BODY_MARKER,
@@ -912,16 +908,8 @@ describe('the shell template', () => {
   });
 });
 
-// The kept sample of offices, the head of the first page and the dispatch to the public pages.
+// The head of the first page and the dispatch to the public pages.
 const DATA_BLOCK = /<script type="application\/json" id="os-page-data">([\s\S]*?)<\/script>/;
-const HOUR_MS = 60 * MINUTE_MS;
-
-/** The offices of the sample the server keeps, the featured one first. */
-async function landingOffices(testApp: TestApp): Promise<OfficeSummary[]> {
-  const { deps } = testApp;
-  const { offices } = await landingSource(deps, deps.env).get(deps.clock.now());
-  return offices;
-}
 
 /** A scored office of a fixture jurisdiction in the given state. */
 async function scoredOffice(
@@ -998,21 +986,10 @@ async function closingSoon(testApp: TestApp): Promise<OfficeRow[]> {
   return made;
 }
 
-describe('the first page, the kept sample and the public pages', () => {
-  it('the first page has the words of the site, and the sample the offices of GET /v1/landing, the featured one first', async () => {
+describe('the first page and the public pages', () => {
+  it('the first page has the words of the site and names no account', async () => {
     const testApp = await createTestApp();
     const made = await closingSoon(testApp);
-    const first = STATE_CODES[0];
-    // Each of these closes first or ranks above every office of the page, and is none it may show.
-    const above = { officeTypeId: 'city-council', rankBase: '1000' };
-    await closingOffice(testApp, first, 40, { ...above, placeholder: true });
-    await closingOffice(testApp, first, 40, { ...above, retiredAt: testApp.deps.clock.now() });
-    await closingOffice(testApp, first, 40, { ...above, payAnnualCents: null });
-    await closingOffice(testApp, first, 40, { ...above, retentionOnly: true });
-    await closingOffice(testApp, first, 40, { ...above, officeTypeId: 'district-attorney' });
-    await closingOffice(testApp, first, -2, above);
-    await closingOffice(testApp, first, 200, above);
-    await scoredOffice(testApp, first, '1000', { officeTypeId: 'city-council' });
     const marker = await insertUser(testApp.deps.db, { handle: 'test_marker_handle' });
     await insertPost(testApp.deps.db, { authorId: marker.id });
     await insertDeclaration(testApp.deps.db, {
@@ -1037,155 +1014,25 @@ describe('the first page, the kept sample and the public pages', () => {
       '<meta property="og:image:alt" content="See the offices you could run for.">',
     );
     expect(html).not.toContain('test_marker_handle');
-
-    const sample = await landingOffices(testApp);
-    // The one with the most of its sentence known is featured; the others stand as their filing closes.
-    const shown = [made[4], made[6], made[5], made[3]].map((it) => it?.id);
-    expect(sample.map((office) => office.id)).toEqual(shown);
-    const asked = await testApp.request.get('/v1/landing', { auth: null });
-    const { offices: listed } = LandingHighlightsSchema.parse(await asked.json());
-    // The same offices; the endpoint lists them as their filing closes.
-    expect(listed.map((office) => office.id)).toEqual(
-      [made[6], made[5], made[4], made[3]].map((it) => it?.id),
-    );
-    for (const office of sample) {
-      expect(office.viewer).toEqual({
-        following: false,
-        bookmarked: false,
-        running: false,
-        declarationId: null,
-      });
-    }
-  });
-
-  it('with nothing that closes soon, one office with a later deadline is shown alone', async () => {
-    const testApp = await createTestApp();
-    // Sooner, but not a seat anyone can run for; and one that leaves too little time.
-    await closingOffice(testApp, 'TX', 200, { officeTypeId: 'sheriff' });
-    await closingOffice(testApp, 'OH', 150, { officeTypeId: 'district-attorney' });
-    await closingOffice(testApp, 'WA', 3, { officeTypeId: 'mayor' });
-    const later = await closingOffice(testApp, 'CA', 300, { officeTypeId: 'mayor' });
-    expect((await landingOffices(testApp)).map((office) => office.id)).toEqual([later.id]);
-    const asked = await testApp.request.get('/v1/landing', { auth: null });
-    const { offices: listed } = LandingHighlightsSchema.parse(await asked.json());
-    expect(listed.map((office) => office.id)).toEqual([later.id]);
-  });
-
-  it('with only kinds of office few run for by choice, the first of those is shown', async () => {
-    const testApp = await createTestApp();
-    const sheriff = await closingOffice(testApp, 'TX', 200, { officeTypeId: 'sheriff' });
-    expect((await landingOffices(testApp)).map((office) => office.id)).toEqual([sheriff.id]);
-  });
-
-  it('the sample is cached for one hour', async () => {
-    const testApp = await createTestApp();
-    const made = await closingSoon(testApp);
-    const read = async () => (await landingOffices(testApp)).map((office) => office.id);
-    const firstIds = await read();
-    expect(firstIds).toHaveLength(4);
-    expect(firstIds).not.toContain(made[0]?.id);
-    const sooner = await closingOffice(testApp, 'ZZ', 20, { officeTypeId: 'state-house' });
-
-    testApp.fakes.clock.advance(HOUR_MS - 1_000);
-    expect(await read()).toEqual(firstIds);
-
-    testApp.fakes.clock.advance(2_000);
-    const rebuilt = await read();
-    expect(rebuilt).toContain(sooner.id);
-    expect(rebuilt).toHaveLength(4);
-  });
-
-  it('the page and GET /v1/landing choose again at the same moment', async () => {
-    const testApp = await createTestApp();
-    await closingSoon(testApp);
-    const asked = async () => {
-      const answer = await (await testApp.request.get('/v1/landing', { auth: null })).json();
-      return LandingHighlightsSchema.parse(answer).offices.map((office) => office.id);
-    };
-    const page = async () => (await landingOffices(testApp)).map((office) => office.id);
-    const first = await asked();
-    // The page is first read half an hour after the endpoint; an hour after that one, both are new.
-    testApp.fakes.clock.advance(HOUR_MS / 2);
-    expect((await page()).toSorted()).toEqual(first.toSorted());
-    const sooner = await closingOffice(testApp, 'ZZ', 20, { officeTypeId: 'state-house' });
-    testApp.fakes.clock.advance(HOUR_MS / 2);
-    const next = await asked();
-    expect(next).toContain(sooner.id);
-    expect((await page()).toSorted()).toEqual(next.toSorted());
-  });
-
-  it('a failed read serves the last sample and is tried again after a minute', async () => {
-    const testApp = await createTestApp();
-    const office = await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
-    const read = async () => {
-      // The first page opens whatever the sample came to.
-      expect((await send(testApp, 'GET', '/explore')).status).toBe(200);
-      return (await landingOffices(testApp)).map((entry) => entry.id);
-    };
-    expect(await read()).toEqual([office.id]);
-
-    const added = await closingOffice(testApp, 'TX', 50, { officeTypeId: 'school-board' });
-    testApp.fakes.clock.advance(HOUR_MS);
-    const execute = vi
-      .spyOn(testApp.deps.db, 'execute')
-      .mockRejectedValue(new Error('canceling statement due to statement timeout'));
-    expect(await read()).toEqual([office.id]);
-    const calls = execute.mock.calls.length;
-    expect(calls).toBeGreaterThan(0);
-    testApp.fakes.clock.advance(LANDING_RETRY_MS - 1);
-    expect(await read()).toEqual([office.id]);
-    expect(execute).toHaveBeenCalledTimes(calls);
-
-    execute.mockRestore();
-    expect(await read()).toEqual([office.id]);
-    testApp.fakes.clock.advance(1);
-    expect(await read()).toEqual([added.id, office.id]);
   });
 
   it('a failed first read opens the page with no office', async () => {
     const testApp = await createTestApp();
-    const office = await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
+    await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
     const execute = vi
       .spyOn(testApp.deps.db, 'execute')
       .mockRejectedValue(new Error('canceling statement due to statement timeout'));
     const response = await send(testApp, 'GET', '/explore');
+    execute.mockRestore();
     expect(response.status).toBe(200);
     const html = await response.text();
-    expect(await landingOffices(testApp)).toEqual([]);
     expect(html).toContain('<link rel="canonical" href="https://app.example.test/explore">');
-
-    execute.mockRestore();
-    testApp.fakes.clock.advance(LANDING_RETRY_MS);
-    const again = await landingOffices(testApp);
-    expect(again.map((entry) => entry.id)).toEqual([office.id]);
-  });
-
-  it('after a failed first read the page has its offices a few seconds later', async () => {
-    const testApp = await createTestApp();
-    const office = await closingOffice(testApp, 'CA', 60, { officeTypeId: 'mayor' });
-    const ids = async () => (await landingOffices(testApp)).map((entry) => entry.id);
-    const busy = () =>
-      vi
-        .spyOn(testApp.deps.db, 'execute')
-        .mockRejectedValue(new Error('canceling statement due to statement timeout'));
-    const first = busy();
-    expect(await ids()).toEqual([]);
-    first.mockRestore();
-    testApp.fakes.clock.advance(LANDING_FIRST_RETRY_MS);
-    // The ids are read; the offices are not.
-    await landingOfficeIds(testApp.deps, testApp.deps.clock.now());
-    const second = busy();
-    expect(await ids()).toEqual([]);
-    second.mockRestore();
-    testApp.fakes.clock.advance(LANDING_FIRST_RETRY_MS);
-    expect(await ids()).toEqual([office.id]);
   });
 
   it('with no office that has its pay and a deadline ahead, the page opens with none', async () => {
     const testApp = await createTestApp();
     await scoredOffice(testApp, 'CA', '30');
     expect((await send(testApp, 'GET', '/explore')).status).toBe(200);
-    expect(await landingOffices(testApp)).toEqual([]);
   });
 
   it('public paths reach their pages', async () => {

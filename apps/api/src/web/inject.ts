@@ -9,7 +9,6 @@ import {
 } from '@citizenrun/shared';
 import type {
   OfficeDetail,
-  OfficeSummary,
   PersonDetail,
   PostView,
   PublicPageData,
@@ -26,7 +25,6 @@ export type PublicPageSource =
   | { route: 'person'; slug: string; data: PersonDetail }
   | { route: 'user'; handle: string; data: UserProfile }
   | { route: 'post'; id: string; data: PostView }
-  | { route: 'landing'; offices: readonly OfficeSummary[] }
   | { route: 'explore'; data: ExploreFirstPage };
 
 /** What a public page answers: the filled parts, a redirect, or the not-found shell. */
@@ -50,7 +48,7 @@ function without(body: object, keys: readonly string[]): Record<string, unknown>
 /**
  * The page data of a public page (L-public-page-data, D-165): office and candidate pages carry
  * the logged-out body without its user-content keys as placeholder data; user and post pages the
- * viewer's own body unchanged as initial data; the landing page its office sample; Explore the first
+ * viewer's own body unchanged as initial data; Explore the first
  * page of a visitor's list. The result is
  * parsed with the shape, so a defect throws and the error handler answers 500.
  */
@@ -87,14 +85,6 @@ export function buildPublicPageData(source: PublicPageSource): PublicPageData {
         params: { id: source.id },
         mode: 'initial',
         data: source.data,
-      });
-    case 'landing':
-      return PublicPageDataSchema.parse({
-        v: 1,
-        route: 'landing',
-        params: {},
-        mode: 'initial',
-        data: { offices: source.offices },
       });
     case 'explore':
       return PublicPageDataSchema.parse({
