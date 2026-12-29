@@ -4,14 +4,13 @@ name: perf
 # (D-561). Every input reaches a script through env and is checked in the shell first, never
 # written into a run line. perf:android and map-features.ts run on the operator's machine only.
 # One dispatch starts one measurement, and no input is required, so each job can be dispatched
-# with its own inputs alone: `-f run=<api|api-address|tiles> -f milestone=<nn>` for those jobs,
-# `-f media=true` (with run left at none) for the media job, and
+# with its own inputs alone: `-f run=<api|api-address|tiles> -f milestone=<nn>` for those jobs, and
 # `-f run=lighthouse -f lighthouse_paths=<paths>` for the lighthouse job.
 on:
   workflow_dispatch:
     inputs:
       run:
-        description: Which measurement to run; none when only the media job runs
+        description: Which measurement to run; none runs nothing
         type: choice
         options: [none, api, api-address, tiles, lighthouse]
         default: none
@@ -29,10 +28,6 @@ on:
         description: Tile version for the tiles run; empty reads it from the map meta route
         type: string
         default: ''
-      media:
-        description: Measure BUD-photo-live and BUD-video-live
-        type: boolean
-        default: false
       lighthouse_paths:
         description: Comma-separated public paths for perf:lighthouse, such as /office/a,/office/b
         required: false
@@ -142,42 +137,6 @@ jobs:
           path: perf-results/
           retention-days: 30
           if-no-files-found: warn
-
-  media:
-    if: vars.RAILWAY_STAGING_READY == 'true' && inputs.media && inputs.run == 'none'
-    runs-on: ubuntu-24.04
-    environment: staging
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
-      - name: Install ffmpeg
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends ffmpeg
-      - name: Measure photo posts
-        env:
-          PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
-          PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
-        run: pnpm perf:media photo --base-url "$PERF_BASE_URL" --out "$RUNNER_TEMP/perf-media-photo.json"
-      # Both steps post as the one default account from this runner's one address, and post.create
-      # and the post read's address rule count in fixed minutes: the video step starts more than a
-      # minute after the photo step's last post and read, so no minute holds both steps' requests.
-      - name: Wait out the photo posts' minute
-        run: sleep 61
-      - name: Measure video posts
-        env:
-          PERF_BASE_URL: ${{ vars.PERF_BASE_URL }}
-          PERF_REVIEW_CODE: ${{ secrets.PERF_REVIEW_CODE }}
-        run: pnpm perf:media video --base-url "$PERF_BASE_URL" --out "$RUNNER_TEMP/perf-media-video.json"
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
-        if: always()
-        with:
-          name: perf-media
-          path: |
-            ${{ runner.temp }}/perf-media-photo.json
-            ${{ runner.temp }}/perf-media-video.json
-          retention-days: 30
 
   lighthouse:
     if: vars.RAILWAY_STAGING_READY == 'true' && inputs.run == 'lighthouse' && inputs.lighthouse_paths != ''
