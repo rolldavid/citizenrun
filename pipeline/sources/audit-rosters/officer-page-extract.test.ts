@@ -452,6 +452,8 @@ describe('officer-page-extract', () => {
     expect(res.droppedStale).toBe(2);
     expect(JSON.stringify(res.rows)).not.toContain('Erin Staff');
     expect(JSON.stringify(res.rows)).not.toContain('Frank Staff');
+  });
+
   it('extracts minutes present/absent roll calls, drops clerks/guests/PII, detects handwriting, and applies annual-meeting replacements', async () => {
     const {
       applyAnnualMeetingElectionReplacements,

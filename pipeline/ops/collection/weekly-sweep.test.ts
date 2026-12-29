@@ -110,10 +110,10 @@ describe('weekly known-address sweep engine', () => {
 
   it('partitions targets across 7 nightly shards (1/7th per night), prioritizing Turn 1 and deferring early-Jan turnover states', () => {
     const targets: WeeklySweepTarget[] = [
-      ...Array.from({ length: 28 }, (_, i) => ({
+      ...Array.from({ length: 28 }, (_, i): WeeklySweepTarget => ({
         url: `https://town-${String(i + 1)}.example.invalid/board`,
-        addressClass: 'own' as const,
-        turn: (i % 2 === 0 ? 1 : 2) as 1 | 2,
+        addressClass: 'own',
+        turn: i % 2 === 0 ? 1 : 2,
         unitKey: `census:${String(100100 + i)}`,
         state: 'MI',
         openSeats: 5,
@@ -124,7 +124,7 @@ describe('weekly known-address sweep engine', () => {
       {
         url: 'https://town-static.example.invalid/ordinances/charter',
         addressClass: 'own',
-        turn: 1 as const,
+        turn: 1,
         unitKey: 'census:100999',
         state: 'MI',
         openSeats: 5,
@@ -135,7 +135,7 @@ describe('weekly known-address sweep engine', () => {
       {
         url: 'https://tx-mud.example.invalid/directors',
         addressClass: 'own',
-        turn: 1 as const,
+        turn: 1,
         unitKey: 'census:200999',
         state: 'TX',
         openSeats: 5,

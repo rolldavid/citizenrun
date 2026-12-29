@@ -218,6 +218,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Sedgwick County GIS (Election Precincts): https://services7.arcgis.com/
 - Kentucky Department for Local Government / Kentucky Association of Counties: https://kaco.org/
 - Oregon Secretary of State: https://data.oregon.gov/
+- U.S. Department of the Interior, Bureau of Indian Affairs: https://services1.arcgis.com/
 
 ## Sources
 
@@ -373,6 +374,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Sedgwick County GIS (Election Precincts)](https://services7.arcgis.com/)
 - [Kentucky Department for Local Government / Kentucky Association of Counties](https://kaco.org/)
 - [Oregon Secretary of State](https://data.oregon.gov/)
+- [U.S. Department of the Interior, Bureau of Indian Affairs](https://services1.arcgis.com/)
 
 ## Government websites
 

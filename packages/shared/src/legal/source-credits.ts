@@ -205,4 +205,5 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Sedgwick County GIS (Election Precincts)', url: 'https://services7.arcgis.com/' },
   { name: 'Kentucky Department for Local Government / Kentucky Association of Counties', url: 'https://kaco.org/' },
   { name: 'Oregon Secretary of State', url: 'https://data.oregon.gov/' },
+  { name: 'U.S. Department of the Interior, Bureau of Indian Affairs', url: 'https://services1.arcgis.com/' },
 ] as const;
