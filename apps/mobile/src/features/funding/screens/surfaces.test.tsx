@@ -190,7 +190,7 @@ function drawnIds(): string[] {
 }
 
 /** The tabs of a person's page that hold the Funding and Record sections. */
-const SECTION_TABS = ['person.tab-funding', 'person.tab-record'] as const;
+const SECTION_TABS = ['person.part-votes', 'person.part-record', 'person.part-money'] as const;
 
 /**
  * The ids one fixture draws, in the whole document: a sheet stands outside the screen's own view.
@@ -300,7 +300,7 @@ describe('nothing leaks to other surfaces', () => {
               'personSectionsInline',
               'personTrackRecord',
               'personTrackRecordState',
-              'personTrackRecordNotKnown',
+              'personFilled',
             ]
           : [],
       );

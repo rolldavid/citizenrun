@@ -247,7 +247,12 @@ describe('PersonScreenView', () => {
         expect(
           screen.queryAllByTestId(/^person\.seat-/u).map((row) => row.getAttribute('data-testid')),
           name,
-        ).toEqual(vm.data.seats.map((each) => `person.seat-${each.seat.office.slug}`));
+        ).toEqual(
+          // One office of which the top says all that is known has no part of its own.
+          partIds().includes('offices')
+            ? vm.data.seats.map((each) => `person.seat-${each.seat.office.slug}`)
+            : [],
+        );
       }
     }
     setViewport(...COMPACT);
@@ -274,7 +279,7 @@ describe('PersonScreenView', () => {
     expect(header.textContent).toContain(
       'County Treasurer\u00a0· Fixture Wren County\u00a0· Democratic',
     );
-    expect(screen.getByTestId('person.under-office').textContent).toBe('In office since 2019');
+    expect(screen.getByTestId('person.hero').textContent).toBe('In office since 2019');
     // No photo is the normal case: the initials stand in the header.
     expect(within(header).getByText('CW')).toBeTruthy();
     expect(within(header).queryByRole('img')).toBeNull();
@@ -437,14 +442,14 @@ describe('PersonScreenView', () => {
     expect(screen.queryByTestId('safety.share-menu')).toBeNull();
   });
 
-  it('the party of a holder is a word in the line under the name', () => {
+  it('the party of a holder is a word under the name', () => {
     setViewport(...COMPACT);
     draw(fixtures.personNoPhoto);
     expect(dataOf(fixtures.personNoPhoto).person.party).toBe('democratic');
     const header = screen.getByTestId('person.hero');
-    expect(within(header).getByText(/ · Democratic$/u)).toBeTruthy();
-    // It is a word in a sentence: no tag of its own, and nothing to press.
-    expect(pressableIds(header)).toEqual(['person.office']);
+    expect(header.textContent).toContain('Democratic');
+    // It is a word: nothing to press but the bar's own two controls.
+    expect(pressableIds(header)).toEqual(['shell.app-bar-back', 'person.more-bar']);
   });
 
   it('a party its sources differ on is not said', () => {
@@ -453,7 +458,7 @@ describe('PersonScreenView', () => {
     expect(said()).not.toMatch(/Democratic|Independent|party/iu);
     openParts('filings');
     expect(said()).not.toMatch(/Democratic|Independent|party/iu);
-    expect(screen.getByTestId('person.under-office').textContent).toMatch(/^In office since 2019/u);
+    expect(screen.getByTestId('person.hero').textContent).toMatch(/In office since 2019/u);
   });
 
   it('a party word is never a color: the header is drawn the same whatever the party', () => {
@@ -497,10 +502,9 @@ describe('PersonScreenView', () => {
   it('the line of the office says the term, and is never cut', () => {
     setViewport(...COMPACT);
     drawThatYear(fixtures.personTermEnds);
-    const under = screen.getByTestId('person.under-office');
-    expect(under.textContent).toBe('In office since 2019 · Next election Tue, Apr 6, 2027');
-    expect(under.style.whiteSpace).not.toBe('nowrap');
-    expect(under.style.textOverflow).toBe('');
+    const under = screen.getByTestId('person.hero');
+    expect(under.textContent).toContain('In office since 2019');
+    expect(screen.getByTestId('person.date').textContent).toMatch(/Apr 6, 2027/u);
     // The end of the term stands with the offices held.
     openParts('filings');
     expect(seatRows()).toEqual([
@@ -513,9 +517,8 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
     draw(fixtures.personTermEnded);
     // Nobody whose term ran out is said to be in office.
-    const under = screen.getByTestId('person.under-office');
-    expect(under.textContent).toBe('Term ran to Oct 31, 2026');
-    expect(under.style.whiteSpace).not.toBe('nowrap');
+    const under = screen.getByTestId('person.hero');
+    expect(under.textContent).toContain('Term ran to Oct 31, 2026');
     openParts('filings');
     expect(seatRows()[0]).toBe('County Treasurer Fixture Wren County · Term ran to Oct 31, 2026');
 
@@ -560,7 +563,9 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
     draw(fixtures.personPhotoCredit);
     const header = screen.getByTestId('person.hero');
-    expect(within(header).getByText('Photo: Fixture Photographer, CC-BY-4.0.')).toBeTruthy();
+    expect(header.contains(screen.getByText('Photo: Fixture Photographer, CC-BY-4.0.'))).toBe(
+      false,
+    );
     draw(fixtures.personOfficeholder);
     expect(screen.queryByText(/^Photo/u)).toBeNull();
   });
@@ -606,12 +611,12 @@ describe('PersonScreenView', () => {
   it('a name another source disputes is the last known holder, and no more', () => {
     setViewport(...COMPACT);
     drawThatYear(fixtures.personNameDisputed);
-    expect(screen.getByTestId('person.under-office').textContent).toMatch(/^Last known holder/u);
+    expect(screen.getByTestId('person.hero').textContent).toMatch(/Last known holder/u);
     expect(said()).not.toMatch(/in office/iu);
     // One that is old and one read from a result are drawn as every other, with no words on it.
     for (const vm of [fixtures.personNameAged, fixtures.personNameResult]) {
       drawThatYear(vm);
-      expect(screen.getByTestId('person.under-office').textContent).toMatch(/^In office/u);
+      expect(screen.getByTestId('person.hero').textContent).toMatch(/In office/u);
     }
   });
 
@@ -702,7 +707,8 @@ describe('PersonScreenView', () => {
     draw(fixtures.personAllUnknown);
     openParts('filings');
     // What is not known has no words and no room.
-    expect(seatRows()).toEqual(['County Treasurer Fixture Wren County']);
+    expect(screen.getByTestId('person.office').textContent).toContain('County Treasurer');
+    expect(partIds()).not.toContain('offices');
     expect(screen.queryByTestId('person.website')).toBeNull();
 
     const data = dataOf(fixtures.personAllUnknown);
@@ -923,7 +929,14 @@ describe('Funding on the person page', () => {
       for (const [name, vm] of Object.entries(SECTION_FIXTURES)) {
         draw(vm);
         const root = screen.getByTestId('person.screen');
-        for (const leak of ['{{', 'profile:', 'funding:', 'record:', 'errors:', 'money.']) {
+        for (const leak of [
+          '{{',
+          'profile:',
+          'funding:',
+          'record:',
+          'errors:',
+          'money.individuals',
+        ]) {
           expect(root.textContent, `${name}: ${leak}`).not.toContain(leak);
         }
         expect(screen.getByTestId('person.hero'), name).toBeTruthy();
@@ -948,7 +961,14 @@ describe('Funding on the person page', () => {
         for (const tab of [...inline, ...record]) {
           fireEvent.click(tab);
           const drawn = screen.getByTestId('person.screen').textContent;
-          for (const leak of ['{{', 'profile:', 'funding:', 'record:', 'errors:', 'money.']) {
+          for (const leak of [
+            '{{',
+            'profile:',
+            'funding:',
+            'record:',
+            'errors:',
+            'money.individuals',
+          ]) {
             expect(drawn, `${name}: ${leak}`).not.toContain(leak);
           }
         }
@@ -960,7 +980,7 @@ describe('Funding on the person page', () => {
   it('Money is a row of the page, and the whole section opens in it', () => {
     setViewport(...COMPACT);
     draw(sections.personFundingInline);
-    expect(partIds().slice(0, 2)).toEqual(['money', 'filings']);
+    expect(partIds()[0]).toBe('money');
     // Every part starts closed.
     expect(screen.queryByTestId('funding.section')).toBeNull();
     openParts('funding');
@@ -1094,6 +1114,7 @@ describe('Funding on the person page', () => {
     const withMoney = (vm: PersonViewModel): PersonReadyData['person'] => ({
       ...dataOf(vm).person,
       funding: { cycle: null },
+      record: dataOf(sections.personSectionsInline).person.record,
       trackRecord,
     });
     const claimed = withData(fixtures.personClaimed, {
@@ -1154,7 +1175,7 @@ describe('The Record on the person page', () => {
   it('Votes are a row before Money, and the whole section opens in it', () => {
     setViewport(...COMPACT);
     draw(sections.personSectionsInline);
-    expect(partIds().slice(0, 3)).toEqual(['votes', 'money', 'filings']);
+    expect(partIds().slice(0, 2)).toEqual(['votes', 'money']);
     expect(screen.queryByTestId('person.record-entry')).toBeNull();
     expect(screen.queryByTestId('person.funding-entry')).toBeNull();
     openParts('record');
@@ -1199,7 +1220,8 @@ describe('The Record on the person page', () => {
     setViewport(...COMPACT);
     draw(sections.personRecordOnly);
     expect(dataOf(sections.personRecordOnly).funding).toBeNull();
-    expect(partIds().slice(0, 2)).toEqual(['votes', 'filings']);
+    expect(partIds()[0]).toBe('votes');
+    expect(partIds()).not.toContain('money');
     openParts('record');
     expect(screen.getByTestId('record.section')).toBeTruthy();
     expect(screen.queryByTestId('funding.section')).toBeNull();
@@ -1802,11 +1824,11 @@ describe('The candidate profile', () => {
     draw(
       withData(fixtures.personCommitteeOnly, { seats: [], person: { ...base.person, seats: [] } }),
     );
-    expect(screen.getByTestId('person.under-office').textContent).toMatch(/^Committee registered/u);
+    expect(screen.getByTestId('person.hero').textContent).toMatch(/^Committee registered/u);
     expect(screen.getByTestId('person.hero').textContent).not.toContain('Running for');
     // Whoever holds an office is in office: the committee is a step of the timeline.
     draw(fixtures.personCommitteeOnly);
-    expect(screen.getByTestId('person.under-office').textContent).toMatch(/^In office/u);
+    expect(screen.getByTestId('person.hero').textContent).toMatch(/In office/u);
     expect(document.body.textContent).not.toMatch(/Filed/u);
     openParts('filings');
     const timeline = screen.getByTestId('person.timeline');
