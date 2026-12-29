@@ -27,6 +27,7 @@ import { FIXTURE_POSTER_OFFICE } from '@/ui/components/__fixtures__/feed-items';
 
 import RootLayout from '../../../../app/_layout';
 import { readMeFromCache } from '../data/me';
+import { handleUnauthorized } from '../data/session-events';
 import { resetSystemState } from '../data/system-state';
 
 // The navigator keeps the screens it holds for as long as it is mounted itself. This one holds one, with
@@ -173,7 +174,7 @@ it('goes Home and nowhere else, though the router takes a moment to leave the pa
   await seen(FIRST);
   // The router keeps what it is asked for and goes there after the app has drawn again.
   const asked: string[] = [];
-  const router = vi.spyOn(routerModule.router, 'replace').mockImplementation((path) => {
+  const router = vi.spyOn(routerModule.router, 'dismissTo').mockImplementation((path) => {
     asked.push(path);
   });
   await act(logout);
@@ -187,6 +188,17 @@ it('goes Home and nowhere else, though the router takes a moment to leave the pa
     setRoute('/settings');
   });
   expect(routerCalls.at(-1)).toEqual({ op: 'replace', path: '/sign-in?next=%2Fsettings' });
+});
+
+it('starts them new once, whatever they are refused after that', async () => {
+  await renderRoot();
+  await seen(FIRST);
+  await act(logout);
+  const page = kept();
+  // A screen that started new asks for what only an account may see.
+  await act(handleUnauthorized);
+  await act(handleUnauthorized);
+  expect(kept()).toBe(page);
 });
 
 it('starts them new where another person signs in while one is still here', async () => {

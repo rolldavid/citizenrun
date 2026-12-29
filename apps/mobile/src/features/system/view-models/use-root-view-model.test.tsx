@@ -883,7 +883,7 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.viewer).toBe('visitor');
     });
     await waitFor(() => {
-      expect(routerCalls).toContainEqual({ op: 'replace', path: '/' });
+      expect(routerCalls).toContainEqual({ op: 'dismissTo', path: '/' });
     });
     expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });

@@ -336,10 +336,14 @@ export function dismissTo(path: string): void {
 // The page a session ended on, until the router has left it.
 let leftPath: string | null = null;
 
-/** Opens Home for a person whose session ends here. Nobody is asked to sign in for the page they leave. */
+/**
+ * Opens Home for a person whose session ends here and dismisses the pages over it: Back would lead the
+ * next person to their addresses. Tabs opened twice, as a wide window can, keep the lower ones. Nobody is
+ * asked to sign in for the page they leave.
+ */
 export function leaveForHome(): void {
   leftPath = currentPath();
-  replaceWith('/');
+  dismissTo('/');
 }
 
 /** Whether the app still shows the page `leaveForHome` is leaving: the router goes a moment later. */
