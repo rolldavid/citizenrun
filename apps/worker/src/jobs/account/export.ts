@@ -16,6 +16,7 @@ import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
 import { buildExportFile } from './export-file.ts';
+import { roomMessagesOf } from './export-rooms.ts';
 
 function isoOrNull(value: Date | null): string | null {
   return value === null ? null : value.toISOString();
@@ -212,6 +213,7 @@ export const accountExport: JobDefinition<'account.export'> = {
         repliesWritten: replies,
         conversations,
         rooms: await roomsOf(ctx.db, row.userId, now),
+        roomMessages: await roomMessagesOf(ctx.db, row.userId, now),
       });
       await ctx.touch();
       const key = exportKey(row.userId, exportId);

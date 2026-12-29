@@ -20,7 +20,13 @@ function at(instant: Date): SQL {
 }
 
 /** A message whose content is to go, with the objects of its attachment. */
-export type EndingRoomMessage = { id: string; objectKeys: string[] };
+export type EndingRoomMessage = {
+  id: string;
+  /** The objects of the attachment, and its original while that is still there. */
+  objectKeys: string[];
+  /** The upload of that original. */
+  uploadIds: string[];
+};
 
 type EndingRow = {
   id: string;
@@ -28,14 +34,24 @@ type EndingRow = {
   objectKey: string | null;
   thumbKey: string | null;
   posterKey: string | null;
+  uploadId: string | null;
+  uploadKey: string | null;
 };
 
-const ATTACHED = sql`a.object_key as "objectKey", a.thumb_key as "thumbKey", a.poster_key as "posterKey"`;
+const ATTACHED = sql`a.object_key as "objectKey", a.thumb_key as "thumbKey", a.poster_key as "posterKey",
+  up.id as "uploadId", up.key as "uploadKey"`;
+
+// index: chat_attachments_room_message_id_key, uploads_pkey
+const WITH_ATTACHMENT = sql`left join chat_attachments a on a.room_message_id = m.id
+  left join uploads up on up.id = a.upload_id and up.object_deleted_at is null`;
 
 function endingOf(row: EndingRow): EndingRoomMessage {
   return {
     id: row.id,
-    objectKeys: [row.objectKey, row.thumbKey, row.posterKey].filter((key) => key !== null),
+    objectKeys: [row.objectKey, row.thumbKey, row.posterKey, row.uploadKey].filter(
+      (key) => key !== null,
+    ),
+    uploadIds: row.uploadId === null ? [] : [row.uploadId],
   };
 }
 
@@ -63,7 +79,7 @@ export async function selectOwnRoomMessages(
   // index: room_messages_sender, chat_attachments_room_message_id_key
   const rows = await db.execute<EndingRow>(
     sql`select m.id, m.room_id as "roomId", ${ATTACHED}
-        from room_messages m left join chat_attachments a on a.room_message_id = m.id
+        from room_messages m ${WITH_ATTACHMENT}
         where ${mine}
           and m.room_id = (select m.room_id from room_messages m where ${mine}
                            order by m.room_id limit 1)
@@ -120,34 +136,23 @@ export async function endOwnRoomMessages(
 }
 
 /** A message of a going account that an open report keeps for its review. */
-export type ReportedRoomMessage = {
-  id: string;
-  reportId: string;
-  reason: string;
-  objectKeys: string[];
-};
+export type ReportedRoomMessage = { id: string; reportId: string; reason: string };
 
 /** What the open reports on messages of an account keep; one whose text is gone keeps nothing. */
 export async function selectReportedRoomMessages(
   db: Db | Tx,
   userId: string,
 ): Promise<ReportedRoomMessage[]> {
-  // index: room_messages_sender, reports_target, chat_attachments_room_message_id_key
-  const rows = await db.execute<Omit<EndingRow, 'roomId'> & { reportId: string; reason: string }>(
-    sql`select m.id, r.id as "reportId", r.reason, ${ATTACHED}
+  // index: room_messages_sender, reports_target
+  return db.execute<ReportedRoomMessage>(
+    sql`select m.id, r.id as "reportId", r.reason
         from room_messages m
         join reports r on r.target_type = 'room_message' and r.target_id = m.id
           and r.status = 'open'
-        left join chat_attachments a on a.room_message_id = m.id
         where m.sender_id = ${userId}::uuid and m.purged_at is null
         order by r.id, m.id`,
     'objects',
   );
-  return rows.map((row) => ({
-    ...endingOf({ ...row, roomId: '' }),
-    reportId: row.reportId,
-    reason: row.reason,
-  }));
 }
 
 /**
@@ -205,9 +210,11 @@ function reportHolds(now: Date): SQL {
            or p.decided_at > ${at(now)} - make_interval(days => ${REPORTED_OBJECT_KEEP_DAYS})))`;
 }
 
-/** SQL: the whole room `m` is in is kept for a court. A single message is copied when it is. */
-const ROOM_HELD = sql`exists (select 1 from legal_holds h
-  where h.status = 'active' and h.target_type = 'room' and h.target_id = m.room_id)`;
+/** SQL: message `m`, or the whole room it is in, is kept for a court. */
+const HELD = sql`exists (select 1 from legal_holds h
+  where h.status = 'active'
+    and ((h.target_type = 'room_message' and h.target_id = m.id)
+      or (h.target_type = 'room' and h.target_id = m.room_id)))`;
 
 /** SQL: message `m` was taken away before `removedBefore`, and nothing keeps its content. */
 function purgeable(input: { removedBefore: Date; now: Date; held: readonly string[] }): SQL {
@@ -215,7 +222,7 @@ function purgeable(input: { removedBefore: Date; now: Date; held: readonly strin
   return sql`m.deleted_at is not null and m.purged_at is null
     and m.deleted_at < ${at(input.removedBefore)}
     and m.id <> all(${held}) and m.room_id <> all(${held})
-    and not ${reportHolds(input.now)} and not ${ROOM_HELD}`;
+    and not ${reportHolds(input.now)} and not ${HELD}`;
 }
 
 type PurgeInput = {
@@ -233,7 +240,7 @@ export async function selectPurgeableRoomMessages(
   // index: room_messages_purge, chat_attachments_room_message_id_key
   const rows = await db.execute<EndingRow>(
     sql`select m.id, m.room_id as "roomId", ${ATTACHED}
-        from room_messages m left join chat_attachments a on a.room_message_id = m.id
+        from room_messages m ${WITH_ATTACHMENT}
         where ${purgeable(input)}
         order by m.deleted_at limit ${input.limit}`,
     'objects',
@@ -318,7 +325,7 @@ export async function selectGroupMessages(
   // index: room_messages_revision, chat_attachments_room_message_id_key
   const rows = await db.execute<EndingRow>(
     sql`select m.id, m.room_id as "roomId", ${ATTACHED}
-        from room_messages m left join chat_attachments a on a.room_message_id = m.id
+        from room_messages m ${WITH_ATTACHMENT}
         where m.room_id = ${roomId}::uuid
         order by m.revision limit ${limit}`,
     'objects',
@@ -363,7 +370,8 @@ export type OwnRoomMessage = {
   roomId: string;
   body: string | null;
   shared: { type: 'office' | 'person'; id: string } | null;
-  attachment: 'photo' | 'video' | 'file' | null;
+  /** The name of a file, as they sent it. */
+  attachment: { kind: 'photo' | 'video' | 'file'; name: string | null } | null;
   reply: boolean;
   at: string;
 };
@@ -379,13 +387,15 @@ export async function selectRoomMessagesWritten(
   const { after } = input;
   // index: room_messages_sender, chat_attachments_room_message_id_key
   const rows = await db.execute<
-    Omit<OwnRoomMessage, 'shared'> & {
+    Omit<OwnRoomMessage, 'shared' | 'attachment'> & {
+      kind: 'photo' | 'video' | 'file' | null;
+      name: string | null;
       sharedType: 'office' | 'person' | null;
       sharedId: string | null;
     }
   >(
     sql`select m.id, m.room_id as "roomId", m.body, m.shared_type as "sharedType",
-               m.shared_id as "sharedId", a.kind as attachment, m.reply_to_id is not null as reply,
+               m.shared_id as "sharedId", a.kind, a.name, m.reply_to_id is not null as reply,
                ${isoInstant(sql`coalesce(m.posted_at, m.created_at)`)} as at
         from room_messages m left join chat_attachments a on a.room_message_id = m.id
         where m.sender_id = ${input.userId}::uuid and m.deleted_at is null
@@ -393,8 +403,9 @@ export async function selectRoomMessagesWritten(
         order by m.room_id, m.id limit ${input.limit}`,
     'objects',
   );
-  return rows.map(({ sharedType, sharedId, ...row }) => ({
+  return rows.map(({ sharedType, sharedId, kind, name, ...row }) => ({
     ...row,
+    attachment: kind === null ? null : { kind, name },
     shared: sharedType === null || sharedId === null ? null : { type: sharedType, id: sharedId },
   }));
 }

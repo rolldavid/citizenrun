@@ -394,11 +394,11 @@ async function socialSectionsOf(
 
 /**
  * The export's sections J-account.export reads and passes in: the feature's tables, and the
- * conversations it reads through the message-body module, and the user's rooms.
+ * conversations it reads through the message-body module, the user's rooms and what they wrote there.
  */
 export type FeatureSections = Pick<
   ExportFile,
-  'recordReportsFiled' | 'repliesWritten' | 'conversations' | 'rooms'
+  'recordReportsFiled' | 'repliesWritten' | 'conversations' | 'rooms' | 'roomMessages'
 >;
 
 /**
@@ -589,6 +589,7 @@ export async function buildExportFile(
     recordReportsFiled: feature.recordReportsFiled,
     repliesWritten: feature.repliesWritten,
     rooms: feature.rooms,
+    roomMessages: feature.roomMessages,
   };
   // A parse failure is a defect: thrown, retried and then dead-lettered.
   return ExportFileSchema.parse(file);

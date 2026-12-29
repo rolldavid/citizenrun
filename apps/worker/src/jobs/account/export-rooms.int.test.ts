@@ -40,7 +40,7 @@ describe('what a person wrote in rooms', () => {
         kind: 'file',
         state: 'ready',
         objectKey: `chats/${newId()}/file`,
-        name: 'fixture-secret.pdf',
+        name: 'Fixture notes.pdf',
         contentType: 'application/pdf',
         sizeBytes: 10,
       });
@@ -64,13 +64,13 @@ describe('what a person wrote in rooms', () => {
         id: picture.id,
         room: { kind: 'group', title: 'Fixture group' },
         body: null,
-        attachment: 'file',
+        attachment: { kind: 'file', name: 'Fixture notes.pdf' },
       },
     ];
     expect(written).toHaveLength(3);
     expect(written).toEqual(expect.arrayContaining(expected));
     const text = JSON.stringify(written);
-    for (const absent of [other, theirs.id, theirs.body, 'Taken back', 'secret', 'chats/']) {
+    for (const absent of [other, theirs.id, theirs.body, 'Taken back', 'chats/']) {
       expect(text).not.toContain(absent);
     }
   });
