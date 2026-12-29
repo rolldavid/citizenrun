@@ -1791,15 +1791,6 @@ describe('OfficeMap', () => {
     expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
       'The map does not use the Impact filter. The list does.',
     );
-    // "My issues" narrows the list and not the map: the map says that too, alone or with Impact.
-    drawn.redraw({ filter: levelFilter('local'), myIssuesSet: true });
-    expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
-      'The map shows offices for every issue. The list shows My issues.',
-    );
-    drawn.redraw({ filter: levelFilter('local'), myIssuesSet: true, impactFilterSet: true });
-    expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
-      'The map shows offices for every issue and does not use the Impact filter. The list does both.',
-    );
     // An issue chip narrows both: nothing to say.
     drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
     expect(screen.queryByTestId('explore.map-filter-note')).toBeNull();
@@ -2156,16 +2147,19 @@ describe('OfficeMap', () => {
   });
 
   it('makes room on a phone for the place that is chosen: the notes go, and the controls keep under the screen’s own', () => {
-    const drawn = draw({ myIssuesSet: true, insets: { top: 104, right: 0, bottom: 0, left: 0 } });
+    const drawn = draw({
+      impactFilterSet: true,
+      insets: { top: 104, right: 0, bottom: 0, left: 0 },
+    });
     ready();
     expect(screen.queryByTestId('explore.map-notes')).not.toBeNull();
     const row = screen.getByTestId('explore.level').closest<HTMLElement>('[style*="top: 116px"]');
     expect(row).not.toBeNull();
-    drawn.redraw({ myIssuesSet: true, selection: DISTRICT });
+    drawn.redraw({ impactFilterSet: true, selection: DISTRICT });
     expect(screen.queryByTestId('explore.map-notes')).toBeNull();
     // Beside a list the notes stand clear of the place: they stay.
     drawn.redraw({
-      myIssuesSet: true,
+      impactFilterSet: true,
       selection: DISTRICT,
       wide: { on: false, onToggle: vi.fn() },
     });

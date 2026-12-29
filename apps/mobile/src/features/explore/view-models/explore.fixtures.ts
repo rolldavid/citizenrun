@@ -372,7 +372,6 @@ const MAP_PROPS: MapProps = {
     voteWithin: null,
   },
   impactFilterSet: false,
-  myIssuesSet: false,
   selection: null,
   highlight: null,
   cameraRequest: null,
@@ -436,8 +435,8 @@ const GRID_DATA: ExploreReadyData = {
     errorCode: null,
     onScrolled: noop,
     updatesReady: false,
-    state: null,
     isStandIn: false,
+    state: null,
     onShowUpdated: noop,
   },
   total: null,
@@ -1075,6 +1074,7 @@ export const exploreFiltersSet = ready({
     },
   },
 }) satisfies ExploreViewModel;
+
 /** One topic over the own districts, then the rest of the state, then the country: each named. */
 export const explorePhases = ready({
   ...exploreGrid.data,
@@ -1089,7 +1089,6 @@ export const explorePhases = ready({
     })),
   },
 }) satisfies ExploreViewModel;
-
 
 /** The first visit: no heart was pressed on this device yet. */
 export const exploreTopicsHint = ready({

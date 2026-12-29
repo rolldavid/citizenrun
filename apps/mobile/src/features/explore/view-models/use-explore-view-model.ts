@@ -1088,7 +1088,6 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
         filter: mapFilter,
         impactFilterSet: unmappedFilters(filters).includes('minImpact'),
         // The likes order the list and leave none of its offices out: the map counts what it holds.
-        myIssuesSet: false,
         selection,
         highlight: state.highlight,
         cameraRequest: state.cameraRequest,
@@ -1338,8 +1337,8 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
               liveRef.current.scrolled = Math.max(0, offset);
             },
             updatesReady: isOpeningList && updatesReady,
-            state: source === 'mix' ? (mix.data?.pages.at(-1)?.state ?? null) : null,
             isStandIn,
+            state: source === 'mix' ? (mix.data?.pages.at(-1)?.state ?? null) : null,
             onShowUpdated: showUpdated,
           },
           total,

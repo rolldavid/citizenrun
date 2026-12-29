@@ -376,7 +376,6 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
     sessionViewport,
     filter,
     impactFilterSet,
-    myIssuesSet,
     wide,
     selection,
     highlight,
@@ -1910,7 +1909,6 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
         : voteNotOnMap
           ? t('explore:map.voteNotOnMap')
           : null;
-  const filterNote = impactFilterSet || myIssuesSet;
   const emptyWords = (): string => {
     if (level === null) {
       return map.knowsEmptyViews ? t('explore:map.placeNoMatch') : t('explore:map.noneShowing');
@@ -2226,12 +2224,12 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
               )}
             </View>
           ) : null}
-          {notesShown && (promptShown || bordersLater || filterNote || tilesNote !== null) ? (
+          {notesShown && (promptShown || bordersLater || impactFilterSet || tilesNote !== null) ? (
             <View
               // A drag that starts on the note moves the map under it.
               pointerEvents="none"
               style={[
-                filterNote || tilesNote !== null ? NOTES : HINT,
+                impactFilterSet || tilesNote !== null ? NOTES : HINT,
                 { maxWidth: notesWidth, backgroundColor: theme.color.surface },
                 elevationStyle(theme.name, 'card'),
               ]}
@@ -2247,13 +2245,9 @@ export function OfficeMap(props: OfficeMapProps): JSX.Element {
                   {promptFor(level)}
                 </Text>
               ) : null}
-              {filterNote ? (
+              {impactFilterSet ? (
                 <Text role="caption" tone="secondary" testID="explore.map-filter-note">
-                  {impactFilterSet && myIssuesSet
-                    ? t('explore:map.myIssuesImpactNotOnMap')
-                    : impactFilterSet
-                      ? t('explore:map.impactNotOnMap')
-                      : t('explore:map.myIssuesNotOnMap')}
+                  {t('explore:map.impactNotOnMap')}
                 </Text>
               ) : null}
               {tilesNote !== null ? (

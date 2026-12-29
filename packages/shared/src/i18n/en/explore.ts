@@ -218,9 +218,6 @@ export const explore = {
     voteNotOnMap: 'The map does not use the Next vote filter yet. The list does.',
     openSeatVoteNotOnMap:
       'The map does not use the Likely open and Next vote filters yet. The list does.',
-    myIssuesNotOnMap: 'The map shows offices for every issue. The list shows My issues.',
-    myIssuesImpactNotOnMap:
-      'The map shows offices for every issue and does not use the Impact filter. The list does both.',
     states: 'States',
     openState: '{{state}}, open',
     promptPlace: 'Choose a place to see its offices.',

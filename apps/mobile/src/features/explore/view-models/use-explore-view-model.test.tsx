@@ -362,7 +362,6 @@ describe('useExploreViewModel', () => {
   it('narrows neither the list nor the map to what the viewer likes', async () => {
     const hook = await withMap();
     expect(dataOf(hook).viewerIssueIds).toHaveLength(2);
-    expect(propsOf(hook).myIssuesSet).toBe(false);
     expect(propsOf(hook).filter.issueId).toBeNull();
     expect(propsOf(hook).impactFilterSet).toBe(false);
     act(() => {
