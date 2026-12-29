@@ -20,18 +20,25 @@ export type FollowerBatch = {
   after: string;
   /** The keys of notices whose recipients are left out. */
   notTold: readonly string[];
+  /** The offices whose followers are left out: they hear it with the office. */
+  notOf?: readonly string[];
 };
 
 /** The active users of a batch, as `u`; a bookmark is not a follow. */
-export function followerBatchSql({ targetType, targetIds, after, notTold }: FollowerBatch): SQL {
-  // index: follows_target; users_pkey; notifications_one_dedupe
+export function followerBatchSql(batch: FollowerBatch): SQL {
+  const { targetType, targetIds, after, notTold, notOf = [] } = batch;
+  // index: follows_target; follows_pkey; users_pkey; notifications_one_dedupe
   return sql`(select distinct f.follower_id from follows f
               where f.target_type = ${targetType} and f.target_id = any(${sql.param([...targetIds])}::uuid[])
                 and f.follower_id > ${after}::uuid) mine
              join users u on u.id = mine.follower_id and u.status = 'active'
                          and not exists (
                            select 1 from notifications n
-                           where n.user_id = u.id and n.dedupe_key = any(${sql.param([...notTold])}::text[]))`;
+                           where n.user_id = u.id and n.dedupe_key = any(${sql.param([...notTold])}::text[]))
+                         and not exists (
+                           select 1 from follows o
+                           where o.follower_id = u.id and o.target_type = 'office'
+                             and o.target_id = any(${sql.param([...notOf])}::uuid[]))`;
 }
 
 /**

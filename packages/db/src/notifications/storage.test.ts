@@ -643,7 +643,7 @@ describe('social notification builders', () => {
     expect(() => newRegistrationRow({ ...ids, personId: 'p' })).toThrow();
   });
 
-  it('a new vote is grouped by office and date and kept once per office and bundle', () => {
+  it('a new vote is grouped by office, holder and date and kept once per office, holder and bundle', () => {
     const input = {
       officeId: OFFICE,
       personId: DECLARER,
@@ -666,8 +666,8 @@ describe('social notification builders', () => {
         issue_ids: ['housing'],
         headline_roll_call_id: SUBJECT,
       },
-      groupKey: `new_vote:${OFFICE}:2027-03-02`,
-      dedupeKey: `new_vote:${OFFICE}:${BUNDLE}`,
+      groupKey: `new_vote:${OFFICE}:${DECLARER}:2027-03-02`,
+      dedupeKey: `new_vote:${OFFICE}:${DECLARER}:${BUNDLE}`,
       pinned: false,
     });
     expect(targetSchemaFor('new_vote').safeParse(row.target).success).toBe(true);

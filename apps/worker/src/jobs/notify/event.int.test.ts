@@ -2829,7 +2829,7 @@ describe('J-notify.event new_votes', () => {
       issue_ids: [ISSUE_A],
       headline_roll_call_id: labelled.rollCall.id,
     });
-    expect(row?.groupKey).toBe(`new_vote:${w.officeId}:2027-03-01`);
+    expect(row?.groupKey).toBe(`new_vote:${w.officeId}:${w.holder.id}:2027-03-01`);
   });
 
   it("the headline is the newest vote on the follower's first issue in sort order", async () => {
@@ -2968,6 +2968,17 @@ describe('J-notify.event new_votes', () => {
     expect((await rows(alone))[0]?.target).toEqual(own);
     expect((await rows(early))[0]?.target).toEqual(own);
     expect((await rows(both))[0]?.target).toMatchObject({ person_id: colleague.id });
+    // No row says by which follow it came.
+    const follower = await followerOf(w.officeId);
+    const single = await recordsBundle([first.rollCall.id]);
+    await run({ ...payload, bundleId: single.id });
+    const ofSingle = async (userId: string) =>
+      (await rows(userId))
+        .filter((row) => row.dedupeKey?.includes(single.id))
+        .map(({ target, groupKey, dedupeKey }) => [target, groupKey, dedupeKey]);
+    expect(await ofSingle(alone)).toHaveLength(1);
+    expect(await ofSingle(alone)).toEqual(await ofSingle(follower.id));
+    expect(await ofSingle(both)).toEqual(await ofSingle(follower.id));
   });
 
   it('the push carries the vote and waits out quiet hours (the existing helper)', async () => {

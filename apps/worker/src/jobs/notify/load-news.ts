@@ -1,4 +1,4 @@
-import { newMoneyRow, newVoteRow } from '@citizenrun/db';
+import { newMoneyRow, newVoteKey, newVoteRow } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
 import { LoadNewsPlaceSchema, idTime, noticeWanted, uuidFloor } from '@citizenrun/shared';
 import type { LoadNewsEvent, LoadNewsPlace } from '@citizenrun/shared';
@@ -118,6 +118,10 @@ async function newVotes(payload: Of<'new_votes'>, ctx: JobContext, leg: Leg): Pr
   }
   const offices = await readVoteOffices(ctx.db, payload);
   for (const office of offices) {
+    // A second run can name another holder first, by issues chosen since.
+    const notTold = [...new Set(office.votes.map((vote) => vote.personId))].map((personId) =>
+      newVoteKey({ officeId: office.officeId, personId, bundleId }),
+    );
     await tell(
       ctx,
       leg,
@@ -127,7 +131,7 @@ async function newVotes(payload: Of<'new_votes'>, ctx: JobContext, leg: Leg): Pr
           targetType: 'office',
           targetIds: [office.officeId],
           after,
-          notTold: [],
+          notTold,
         }),
       (follower: VoteFollower) => {
         const plan = planVote(office, follower.issueIds);
@@ -142,18 +146,16 @@ async function newVotes(payload: Of<'new_votes'>, ctx: JobContext, leg: Leg): Pr
     if (office === undefined) {
       continue;
     }
-    // The row an office's follower has of this load, whomever of its holders it names.
-    const notTold = own.map(({ officeId }) => `new_vote:${officeId}:${bundleId}`);
+    const notOf = own.map(({ officeId }) => officeId);
     await tell(
       ctx,
       leg,
       { part: 'person', targetId: personId, personId: null },
-      (after) => voteFollowerBatch(ctx.db, { targetType: 'person', targetIds, after, notTold }),
+      (after) =>
+        voteFollowerBatch(ctx.db, { targetType: 'person', targetIds, after, notTold: [], notOf }),
       (follower: VoteFollower) => {
         const plan = planVote(office, follower.issueIds);
-        return plan === null
-          ? null
-          : newVoteRow({ officeId: office.officeId, bundleId, ofPersonOnly: true, ...plan });
+        return plan === null ? null : newVoteRow({ officeId: office.officeId, bundleId, ...plan });
       },
     );
   }

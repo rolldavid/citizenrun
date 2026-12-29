@@ -632,9 +632,19 @@ export function newRegistrationRow(input: {
   };
 }
 
+/** The dedupe key of the row that tells of a holder's votes in one records bundle. */
+export function newVoteKey(input: {
+  officeId: string;
+  personId: string;
+  bundleId: string;
+}): string {
+  return `new_vote:${Id.parse(input.officeId)}:${Id.parse(input.personId)}:${Id.parse(input.bundleId)}`;
+}
+
 /**
- * The row a holder's recorded votes in one records bundle give a follower of the office: grouped by
- * office and vote date, one per office and bundle. Throws on a value its schema refuses.
+ * The row a holder's recorded votes in one records bundle give a follower of the office or of the
+ * holder, with nothing in it that says which: grouped by office, holder and vote date, one per office,
+ * holder and bundle. Throws on a value its schema refuses.
  */
 export function newVoteRow(input: {
   officeId: string;
@@ -644,8 +654,6 @@ export function newVoteRow(input: {
   rollCallCount: number;
   issueIds: readonly string[];
   headlineRollCallId: string;
-  /** For a follower of the person and not of the office: a row for each person they follow there. */
-  ofPersonOnly?: boolean;
 }): NotificationRowInput {
   const target = NewVoteTargetSchema.parse({
     type: 'office',
@@ -656,13 +664,12 @@ export function newVoteRow(input: {
     issue_ids: [...input.issueIds],
     headline_roll_call_id: input.headlineRollCallId,
   });
-  const own = input.ofPersonOnly === true ? `${target.id}:${target.person_id}` : target.id;
   return {
     type: 'new_vote',
     actorId: null,
     target,
-    groupKey: `new_vote:${own}:${target.vote_date}`,
-    dedupeKey: `new_vote:${own}:${Id.parse(input.bundleId)}`,
+    groupKey: `new_vote:${target.id}:${target.person_id}:${target.vote_date}`,
+    dedupeKey: newVoteKey(input),
     pinned: false,
   };
 }

@@ -48,6 +48,7 @@ export {
   newFilingRow,
   newMoneyRow,
   newRegistrationRow,
+  newVoteKey,
   newVoteRow,
   publicDeclarationRow,
   replyRow,
