@@ -4396,6 +4396,7 @@ export const SCREENS: ScreenEntry[] = [
   { id: 'c-slug-person-from-filings', path: '/dev/screens/c-slug/personFromFilings', auth: 'none' },
   { id: 'c-slug-person-retired', path: '/dev/screens/c-slug/personRetired', auth: 'none' },
   { id: 'c-slug-person-all-unknown', path: '/dev/screens/c-slug/personAllUnknown', auth: 'none' },
+  { id: 'c-slug-person-little-known', path: '/dev/screens/c-slug/personLittleKnown', auth: 'none' },
   { id: 'c-slug-person-long-name', path: '/dev/screens/c-slug/personLongName', auth: 'none' },
   {
     id: 'c-slug-person-long-text',
@@ -7950,6 +7951,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/c-slug/personTrackRecordNotKnown',
     auth: 'none',
   },
+  { id: 'c-slug-person-filled', path: '/dev/screens/c-slug/personFilled', auth: 'none' },
   // "I'll help" on a user's profile.
   { id: 'u-handle-user-help', path: '/dev/screens/u-handle/userHelp', auth: 'none' },
   { id: 'u-handle-user-help-offered', path: '/dev/screens/u-handle/userHelpOffered', auth: 'none' },

@@ -260,7 +260,7 @@ describe('PersonScreenView', () => {
   }
 
   it('renders every fixture with named controls', { timeout: 60_000 }, () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(64);
+    expect(Object.keys(FIXTURES)).toHaveLength(65);
     drawsEveryFixture(COMPACT, 'light');
   });
 
@@ -315,6 +315,28 @@ describe('PersonScreenView', () => {
       'Deputy Treasurer Fixture Wren County · Until 2018',
     ]);
     expect(screen.queryByTestId('person.timeline')).toBeNull();
+  });
+
+  it('someone little known has a whole page: no empty row, no count of nothing, no line that something is missing', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.personLittleKnown);
+      const header = within(screen.getByTestId('person.hero'));
+      expect(header.getByRole('heading', { level: 1, name: 'Carol Wynn' })).toBeTruthy();
+      expect(header.getByText('Democratic')).toBeTruthy();
+      expect(header.getByText('In office')).toBeTruthy();
+      expect(nameOf(screen.getByTestId('person.office'))).toBe(
+        'County Treasurer. Fixture Wren County',
+      );
+      // No date and no part of the page, and so no heading over them.
+      expect(screen.queryByTestId('person.date')).toBeNull();
+      expect(screen.queryByTestId('person.words')).toBeNull();
+      expect(partRows()).toEqual([]);
+      expect(sectionHeadings()).toEqual([]);
+      expect(said()).not.toMatch(/\b0\b|\bnone\b|not known|no votes|nothing/iu);
+      expect(screen.getByTestId('person.follow')).toBeTruthy();
+    }
+    setViewport(...COMPACT);
   });
 
   it('personMessage shows Message with profile.message-button', () => {
