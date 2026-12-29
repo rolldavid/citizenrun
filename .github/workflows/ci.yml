@@ -417,12 +417,40 @@ jobs:
           curl -fsS -D headers.txt -o shell.html http://localhost:8080/
           grep -qi '^cache-control: no-cache' headers.txt
           grep -q '<style id="os-shell">' shell.html
+          chunk="$(grep -o '/_expo/static/js/web/[^"]*\.js' shell.html | head -n 1)"
+          curl -fsS -D chunk.txt -o /dev/null -H 'Accept-Encoding: br' "http://localhost:8080$chunk"
+          grep -qi '^content-encoding: br' chunk.txt
+      # A deployed service refuses to start with damaged or missing copies of the web export, which
+      # APP_ENV=ci lets pass. The values are made up: nothing is sent before it is ready.
+      - name: API start as staging makes it
+        shell: bash
+        run: |
+          set -euo pipefail
+          host="$(jq -r '.variants.staging.host // "staging.example.test"' brand.json)"
+          docker run -d --name ci-api-hosted --network host \
+            -e APP_ENV=staging -e LOG_LEVEL=info -e PORT=8082 \
+            -e DATABASE_URL=postgresql://citizenrun:citizenrun@localhost:5432/citizenrun \
+            -e PUBLIC_URL="https://$host" -e CLIENT_IP_HEADER=x-real-ip \
+            -e RESEND_API_KEY=re_fixture_0000000000 -e EMAIL_FROM='Test <test@example.test>' \
+            -e ADMIN_EMAILS=admin@example.test -e MEDIA_BUCKET=media \
+            -e MEDIA_ENDPOINT=http://localhost:8333 -e MEDIA_REGION=us-east-1 \
+            -e MEDIA_ACCESS_KEY_ID=osdev -e MEDIA_SECRET_ACCESS_KEY=osdev-secret-key \
+            -e S3_FORCE_PATH_STYLE=true \
+            -e APP_SECRET=0000000000000000000000000000000000000000000000000000000000000000 \
+            citizenrun-api:ci
+          for _ in $(seq 1 60); do
+            if curl -fsS http://localhost:8082/readyz; then exit 0; fi
+            sleep 1
+          done
+          echo "the API was not ready as staging starts it within 60 seconds"
+          exit 1
       - name: API logs
         if: always()
         shell: bash
         run: |
           docker logs ci-api || true
-          docker rm -f ci-api || true
+          docker logs ci-api-hosted || true
+          docker rm -f ci-api ci-api-hosted || true
       - name: Backup smoke
         shell: bash
         run: |
@@ -496,8 +524,7 @@ jobs:
         with:
           name: web-dist
           path: apps/mobile/dist
-      - run: pnpm build:api
-      - run: pnpm build:worker
+      - run: pnpm build:services
       # scripts/e2e-stack.ts drops and creates the stack's database with psql, and its worker reads
       # videos with ffmpeg and ffprobe. The Playwright image lacks all three (docker/e2e.Dockerfile
       # installs them for the local job).

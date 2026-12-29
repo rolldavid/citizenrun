@@ -70,6 +70,31 @@ const { iosUrlSchemeFor } = await vi.importActual<{ iosUrlSchemeFor: (id: string
   './src/platform/auth/google-config.ts',
 );
 
+// The two functions the installed app asks, loaded the same way.
+vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
+const { resolvePhoneApiOrigin } = await vi.importActual<{
+  resolvePhoneApiOrigin: (input: {
+    extraApiOrigin: unknown;
+    variant: unknown;
+    apiVariant: unknown;
+    hostUri: unknown;
+  }) => string | null;
+}>('./src/platform/session/origin.ts');
+type BuildVariants = { variant: string; apiVariant: string | null };
+const { hidesAppleSignIn, readBuildVariants } = await vi.importActual<{
+  hidesAppleSignIn: (variants: BuildVariants) => boolean;
+  readBuildVariants: (extra: unknown) => BuildVariants;
+}>('./src/lib/env.ts');
+
+const EasProfilesSchema = z.object({
+  build: z.record(
+    z.string(),
+    z.object({
+      env: z.object({ APP_VARIANT: z.string(), API_VARIANT: z.string().optional() }).optional(),
+    }),
+  ),
+});
+
 const FIXTURE_HOST = 'staging.example.test';
 
 /** The committed brand with no host written in any variant. */
@@ -634,6 +659,172 @@ describe('buildConfig', () => {
     expect(unset).not.toHaveProperty('apiVariant');
   });
 
+  describe('the server, the sign-in rule and the link host of every build profile', () => {
+    const SITES = { staging: 'https://staging.example.test', production: 'https://example.test' };
+    const hosted: BrandJson = {
+      ...fixtureBrand,
+      variants: {
+        ...fixtureBrand.variants,
+        production: { ...fixtureBrand.variants.production, host: 'example.test' },
+      },
+    };
+    const LOCAL = 'http://192.0.2.10:8080';
+
+    /** The variables each profile of eas.json gives its build. */
+    function profileEnv(name: string): { variant: BuildInput['variant']; env: BuildInput['env'] } {
+      const values = EasProfilesSchema.parse(
+        JSON.parse(readFileSync(resolve(MOBILE_DIR, 'eas.json'), 'utf8')),
+      ).build[name]?.env;
+      const variant = VARIANTS.find((entry) => entry === values?.APP_VARIANT);
+      if (variant === undefined) {
+        throw new Error(`the profile ${name} names no variant`);
+      }
+      return {
+        variant,
+        env: values?.API_VARIANT === undefined ? {} : { API_VARIANT: values.API_VARIANT },
+      };
+    }
+
+    /** What the installed app makes of its configuration, by the app's own functions. */
+    function seen(name: string, env: BuildInput['env'], source = hosted) {
+      const profile = profileEnv(name);
+      const config = build(profile.variant, { brand: source, env: { ...profile.env, ...env } });
+      const extra = z.record(z.string(), z.unknown()).parse(config.extra);
+      return {
+        origin: resolvePhoneApiOrigin({
+          extraApiOrigin: extra['apiOrigin'],
+          variant: extra['variant'],
+          apiVariant: extra['apiVariant'],
+          hostUri: '192.0.2.20:8081',
+        }),
+        hidesApple: hidesAppleSignIn(readBuildVariants(extra)),
+        links: config.ios?.associatedDomains?.[0] ?? null,
+      };
+    }
+
+    const EXPECTED = {
+      development: { origin: 'http://192.0.2.20:8080', hidesApple: false, links: null },
+      preview: { origin: SITES.staging, hidesApple: false, links: 'applinks:staging.example.test' },
+      production: { origin: SITES.production, hidesApple: false, links: 'applinks:example.test' },
+      // The store app against staging: its own links, no Apple sign-in (D-455).
+      'closed-test': { origin: SITES.staging, hidesApple: true, links: 'applinks:example.test' },
+    } as const;
+    const names = ['development', 'preview', 'production', 'closed-test'] as const;
+
+    it('an unset, empty or blank address leaves the choice to the profile', () => {
+      for (const name of names) {
+        for (const env of [
+          {},
+          { EXPO_PUBLIC_API_ORIGIN: '' },
+          { EXPO_PUBLIC_API_ORIGIN: ' \t ' },
+          { EAS_BUILD: 'true', EXPO_PUBLIC_API_ORIGIN: ' ' },
+        ]) {
+          expect(seen(name, env), name).toEqual(EXPECTED[name]);
+        }
+      }
+      expect(seen('production', { API_VARIANT: ' ' })).toEqual(EXPECTED.production);
+    });
+
+    it('the approved address may be repeated', () => {
+      for (const name of ['preview', 'production', 'closed-test'] as const) {
+        const { origin } = EXPECTED[name];
+        for (const value of [origin, `${origin}/`, ` ${origin} `]) {
+          expect(seen(name, { EXPO_PUBLIC_API_ORIGIN: value, EAS_BUILD: 'true' }), name).toEqual(
+            EXPECTED[name],
+          );
+        }
+      }
+    });
+
+    it('an address that is none is refused in every profile, and never repeated', () => {
+      for (const value of [
+        'fixture-secret',
+        '192.0.2.10:8080',
+        'ftp://fixture-secret.example.test',
+        'https://fixture-secret@example.test',
+        'https://example.test/fixture-secret',
+        'https://example.test?fixture-secret',
+      ]) {
+        for (const name of names) {
+          const attempt = (): unknown => seen(name, { EXPO_PUBLIC_API_ORIGIN: value });
+          expect(attempt, `${name} ${value}`).toThrow('EXPO_PUBLIC_API_ORIGIN must be');
+          expect(attempt).not.toThrow('fixture-secret');
+        }
+      }
+    });
+
+    it('an address that contradicts the profile is refused', () => {
+      for (const [name, value] of [
+        ['preview', SITES.production],
+        ['production', SITES.staging],
+        ['closed-test', SITES.production],
+        ['production', 'http://example.test'],
+        ['preview', LOCAL],
+        ['production', LOCAL],
+        ['closed-test', LOCAL],
+      ] as const) {
+        expect(() => seen(name, { EXPO_PUBLIC_API_ORIGIN: value }), `${name} ${value}`).toThrow(
+          'EXPO_PUBLIC_API_ORIGIN is not the',
+        );
+      }
+      expect(() => seen('preview', { API_VARIANT: 'production' })).toThrow('API_VARIANT names');
+      expect(() => seen('development', { API_VARIANT: 'fixture' })).toThrow('API_VARIANT must be');
+      expect(() => seen('production', { API_VARIANT: 'development' })).toThrow('needs');
+    });
+
+    it('local work keeps its overrides, and the build service takes none', () => {
+      expect(seen('development', { EXPO_PUBLIC_API_ORIGIN: LOCAL })).toEqual({
+        ...EXPECTED.development,
+        origin: LOCAL,
+      });
+      // A development build may also call a hosted site.
+      expect(seen('development', { EXPO_PUBLIC_API_ORIGIN: SITES.staging }).origin).toBe(
+        SITES.staging,
+      );
+      const local = { EXPO_PUBLIC_API_ORIGIN: LOCAL };
+      for (const env of [
+        { ...local, NODE_ENV: 'development' },
+        { ...local, API_VARIANT: 'development' },
+      ]) {
+        expect(seen('preview', env)).toEqual({
+          ...EXPECTED.preview,
+          origin: LOCAL,
+          hidesApple: true,
+        });
+        expect(() => seen('preview', { ...env, EAS_BUILD: 'true' })).toThrow();
+      }
+    });
+
+    it('the closed test never takes a local address by the way', () => {
+      const env = { EXPO_PUBLIC_API_ORIGIN: LOCAL, NODE_ENV: 'development' };
+      expect(() => seen('closed-test', env)).toThrow('EXPO_PUBLIC_API_ORIGIN is not the');
+    });
+
+    it('a hosted build needs the site of its server', () => {
+      for (const name of ['preview', 'production', 'closed-test']) {
+        expect(() => seen(name, { EAS_BUILD: 'true' }, unhostedBrand), name).toThrow(
+          'host is not set',
+        );
+      }
+    });
+
+    it("Expo's own loader makes the same choice", () => {
+      vi.stubEnv('APP_VARIANT', 'production');
+      vi.stubEnv('EXPO_PUBLIC_API_ORIGIN', '  ');
+      vi.stubEnv('API_VARIANT', ' staging ');
+      const { exp } = getConfig(MOBILE_DIR, { skipSDKVersionRequirement: true });
+      const { host } = brand.variants.staging;
+      expect(exp.extra).toMatchObject({
+        apiVariant: 'staging',
+        ...(host === null ? {} : { apiOrigin: `https://${host}` }),
+      });
+      vi.stubEnv('EXPO_PUBLIC_API_ORIGIN', 'https://another.example.test');
+      expect(() => getConfig(MOBILE_DIR, { skipSDKVersionRequirement: true })).toThrow(
+        'EXPO_PUBLIC_API_ORIGIN is not the',
+      );
+    });
+  });
+
   it('extra holds no null value', () => {
     function nullPaths(value: unknown, path: string): string[] {
       if (value === null) {
@@ -647,15 +838,14 @@ describe('buildConfig', () => {
 
     const envs: BuildInput['env'][] = [
       {},
-      { EXPO_PUBLIC_API_ORIGIN: 'http://192.0.2.10:8080' },
+      { EXPO_PUBLIC_API_ORIGIN: 'http://192.0.2.10:8080', NODE_ENV: 'development' },
       { API_VARIANT: 'staging' },
-      { EXPO_PUBLIC_API_ORIGIN: 'http://192.0.2.10:8080', API_VARIANT: 'staging' },
+      { EXPO_PUBLIC_API_ORIGIN: 'http://192.0.2.10:8080', API_VARIANT: 'development' },
     ];
     for (const variant of VARIANTS) {
       for (const source of [brand, fixtureBrand]) {
         for (const env of envs) {
-          const needsHost =
-            env.API_VARIANT !== undefined && env.EXPO_PUBLIC_API_ORIGIN === undefined;
+          const needsHost = env.API_VARIANT === 'staging';
           const config = build(variant, { brand: needsHost ? fixtureBrand : source, env });
           expect(config.extra).toMatchObject({ variant });
           expect(nullPaths(config.extra, 'extra')).toEqual([]);
