@@ -34,6 +34,7 @@ import {
   insertPost,
   insertPushToken,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import type * as Shared from '@citizenrun/shared';
@@ -762,7 +763,34 @@ function minutesBefore(minutes: number): string {
 }
 
 describe('J-notify.push, the social and account notice types', () => {
-  it('rows of a blocked actor are never pushed', async () => {
+  it('follows by a blocked actor are never pushed, and those of another are', async () => {
+    const db = getTestDb();
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const blocked = await recipient({ handle: 'fixture_blocked' });
+    const other = await recipient({ handle: 'fixture_other' });
+    const followOf = (actorId: string) =>
+      stored(
+        user.id,
+        followRow({ recipientId: user.id, actorId, utcDate: SOCIAL_DAY }),
+        GROUP_NIGHT,
+      );
+    const hidden = await followOf(blocked.id);
+    // The recipient blocks the actor after the row was written.
+    await insertBlock(db, { blockerId: user.id, blockedId: blocked.id });
+    const push = new FakePush();
+    await run(single(hidden.id), GROUP_NIGHT, push);
+    expect(push.messages).toEqual([]);
+
+    const shown = await followOf(other.id);
+    await run(groupOf(user.id, 'follow'), GROUP_NIGHT, push);
+    expect(push.messages.map((message) => [message.body, message.data.nid])).toEqual([
+      ['@fixture_other followed you.', shown.id],
+    ]);
+    expect(await pushedAt(hidden.id)).toBeNull();
+  });
+
+  itWithFeedOpen('rows of a blocked actor are never pushed', async () => {
     const db = getTestDb();
     const user = await recipient();
     await token(user.id, 'America/Los_Angeles');
@@ -806,7 +834,29 @@ describe('J-notify.push, the social and account notice types', () => {
     expect(push.messages).toHaveLength(1);
   });
 
-  it('a group of likes renders the grouped text', async () => {
+  it('a group of follows renders the grouped text', async () => {
+    const user = await recipient();
+    await token(user.id, 'America/Los_Angeles');
+    const a = await recipient({ handle: 'fixture_a' });
+    const b = await recipient({ handle: 'fixture_b' });
+    const followOf = (actorId: string, utcDate: string, minutes: number) =>
+      stored(
+        user.id,
+        followRow({ recipientId: user.id, actorId, utcDate }),
+        minutesBefore(minutes),
+      );
+    // Three follows by two actors (A's on two days), B's the newest.
+    await followOf(a.id, '2026-03-01', 3);
+    await followOf(a.id, SOCIAL_DAY, 2);
+    const newest = await followOf(b.id, SOCIAL_DAY, 1);
+    const push = new FakePush();
+    await run(groupOf(user.id, 'follow'), GROUP_NIGHT, push);
+    expect(push.messages.map((message) => [message.body, message.data.nid])).toEqual([
+      ['@fixture_b and 1 other person followed you.', newest.id],
+    ]);
+  });
+
+  itWithFeedOpen('a group of likes renders the grouped text', async () => {
     const user = await recipient();
     await token(user.id, 'America/Los_Angeles');
     const a = await recipient({ handle: 'fixture_a' });
@@ -972,7 +1022,15 @@ describe('J-notify.push, the social and account notice types', () => {
     expect(push.messages[0]?.collapseId).toBe('n:account:suspended');
   });
 
-  it('data holds ids only for every new type', async () => {
+  itWithFeedOpen('data holds ids only for every new type', () =>
+    idsOnly(['like', 'comment', 'reply', 'follow', 'tag', 'report_outcome', 'account_notice']),
+  );
+
+  it('data holds ids only for every new type that is told without the feed', () =>
+    idsOnly(['follow', 'report_outcome', 'account_notice']));
+
+  /** Stores and pushes a row of every new type; `told` are the types that reach the device. */
+  async function idsOnly(told: readonly string[]): Promise<void> {
     const user = await recipient();
     await token(user.id, 'America/Los_Angeles');
     const actor = await recipient({ handle: 'fixture_actor' });
@@ -1007,33 +1065,39 @@ describe('J-notify.push, the social and account notice types', () => {
       const written = await stored(user.id, row, GROUP_NIGHT);
       await run(single(written.id), GROUP_NIGHT, push);
     }
-    expect(push.messages.map((message) => message.data.t)).toEqual([
-      'like',
-      'comment',
-      'reply',
-      'follow',
-      'tag',
-      'report_outcome',
-      'account_notice',
-    ]);
+    expect(push.messages.map((message) => message.data.t)).toEqual(told);
     for (const message of push.messages) {
       expect(Object.keys(message.data).sort()).toEqual(['nid', 't', 'url']);
       expect(message.data.url).toMatch(/^\/(p\/[0-9a-f-]{36}|u\/fixture_actor|activity)$/);
       expect(JSON.stringify(message.data)).not.toContain('Fixture');
     }
+  }
+
+  itWithFeedOpen('the capture client runs every step for a like group push', async () => {
+    const user = await recipient();
+    const postId = await postOf(user.id);
+    await everyStep(user.id, 'like', (actorId) =>
+      likeRow({ postId, actorId, utcDate: SOCIAL_DAY }),
+    );
   });
 
-  it('the capture client runs every step for a like group push', async () => {
+  it('the capture client runs every step for a follow group push', async () => {
     const user = await recipient();
-    const device = await token(user.id, 'America/Los_Angeles');
-    const actor = await recipient({ handle: 'fixture_actor' });
-    await stored(
-      user.id,
-      likeRow({ postId: await postOf(user.id), actorId: actor.id, utcDate: SOCIAL_DAY }),
-      GROUP_NIGHT,
+    await everyStep(user.id, 'follow', (actorId) =>
+      followRow({ recipientId: user.id, actorId, utcDate: SOCIAL_DAY }),
     );
+  });
+
+  async function everyStep(
+    userId: string,
+    type: 'like' | 'follow',
+    rowBy: (actorId: string) => NotificationRowInput,
+  ): Promise<void> {
+    const device = await token(userId, 'America/Los_Angeles');
+    const actor = await recipient({ handle: 'fixture_actor' });
+    await stored(userId, rowBy(actor.id), GROUP_NIGHT);
     const capture = createCapturePushClient();
-    const result = await runJob(notifyPush, groupOf(user.id, 'like'), {
+    const result = await runJob(notifyPush, groupOf(userId, type), {
       clock: new FakeClock(GROUP_NIGHT),
       push: capture,
       env: { EXPO_ACCESS_TOKEN: undefined },
@@ -1047,7 +1111,7 @@ describe('J-notify.push, the social and account notice types', () => {
     expect((await peekQueue('notify.push-receipts')).map((job) => job.data)).toEqual([
       { ticketRowIds: [stored_[0]?.id], attempt: 1 },
     ]);
-  });
+  }
 });
 
 // The candidate types through the capture client with EXPO_ACCESS_TOKEN unset (OI-expo-push):

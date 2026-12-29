@@ -53,7 +53,7 @@ describe('GET /v1/shares/preview', () => {
     expect(await db.select().from(posts)).toEqual([]);
   });
 
-  it('names the earlier share to the one who made it alone', async () => {
+  itWithFeedOpen('names the earlier share to the one who made it alone', async () => {
     const { db, clock } = testApp.deps;
     const office = await insertOffice(db);
     const author = await insertUser(db);
@@ -76,7 +76,7 @@ describe('GET /v1/shares/preview', () => {
     expect((await previewOf(office.id)).earlier).toBeNull();
   });
 
-  it('says that sharing is closed while either switch is off', async () => {
+  itWithFeedOpen('says that sharing is closed while either switch is off', async () => {
     const { db, clock } = testApp.deps;
     const office = await insertOffice(db);
     for (const key of ['shares_open', 'posting_open']) {

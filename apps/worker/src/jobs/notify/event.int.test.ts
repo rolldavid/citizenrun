@@ -63,7 +63,9 @@ import {
   insertRepost,
   insertRollCall,
   insertUser,
+  itWithFeedOpen,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import type { DeclarationOverrides, OsEventCapture } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -1066,6 +1068,8 @@ async function emailJobs() {
 }
 
 describe('J-notify.event like', () => {
+  withFeedOpen();
+
   it("a like notifies the post's author once a day per actor", async () => {
     const db = getTestDb();
     const author = await insertUser(db);
@@ -1116,6 +1120,8 @@ describe('J-notify.event like', () => {
 });
 
 describe('J-notify.event repost', () => {
+  withFeedOpen();
+
   /** A live original by its own author and a live repost of it by a new user. */
   async function reposted(authorOverrides: Parameters<typeof insertUser>[1] = {}) {
     const db = getTestDb();
@@ -1254,6 +1260,8 @@ describe('J-notify.event repost', () => {
 // TEST-notify-rules' repost half of `social actions` and the rules under the table for it: one
 // grouped row per original and day, a batched push and no email.
 describe('TEST-notify-rules reposts', () => {
+  withFeedOpen();
+
   /** A's live post, and B, C and D, who may repost it. */
   async function original(authorOverrides: Parameters<typeof insertUser>[1] = {}) {
     const db = getTestDb();
@@ -1368,6 +1376,8 @@ describe('TEST-notify-rules reposts', () => {
 });
 
 describe('J-notify.event comment_live', () => {
+  withFeedOpen();
+
   it("a top-level comment notifies the post's author with comment", async () => {
     const db = getTestDb();
     const author = await insertUser(db);
@@ -1483,6 +1493,8 @@ describe('J-notify.event follow', () => {
 });
 
 describe('J-notify.event post_live', () => {
+  withFeedOpen();
+
   it('a post that tags a user notifies them once', async () => {
     const db = getTestDb();
     const author = await insertUser(db);
@@ -1554,7 +1566,7 @@ describe('J-notify.event post_live', () => {
 });
 
 describe('J-notify.event and blocks', () => {
-  it('no notification reaches a user about a blocked actor', async () => {
+  itWithFeedOpen('no notification reaches a user about a blocked actor', async () => {
     const db = getTestDb();
     const a = await insertUser(db);
     const b = await insertUser(db);
@@ -1664,7 +1676,13 @@ describe('J-notify.event moderation notices', () => {
     expect(await rows(active.id)).toEqual([]);
   });
 
-  it('a restored notice is emailed and the other kinds are not', async () => {
+  it('a restored notice is emailed and the other kinds are not', () => otherKinds(false));
+
+  itWithFeedOpen('the same with the notice of a post that failed, while the feed is open', () =>
+    otherKinds(true),
+  );
+
+  async function otherKinds(withPosts: boolean): Promise<void> {
     const db = getTestDb();
     const user = await insertUser(db);
     const notice = (
@@ -1692,17 +1710,18 @@ describe('J-notify.event moderation notices', () => {
       notice('content_removed', 'post', removedPost.id),
       notice('content_removed', 'comment', removedComment.id),
       notice('content_removed', 'declaration', hidden.id),
-      notice('post_failed', 'post', failed.id),
+      ...(withPosts ? [notice('post_failed', 'post', failed.id)] : []),
       notice('profile_reset', 'user', user.id),
     ];
     for (const event of written) {
       await run(event);
     }
-    expect(await rows(user.id)).toHaveLength(6);
+    const told = withPosts ? 6 : 5;
+    expect(await rows(user.id)).toHaveLength(told);
     expect(await emailJobs()).toHaveLength(1);
     // One push job per row: none of these types is batched.
     const pushes = await pushJobs();
-    expect(pushes).toHaveLength(6);
+    expect(pushes).toHaveLength(told);
     for (const job of pushes) {
       expect(job.singletonKey).toBeNull();
     }
@@ -1723,7 +1742,7 @@ describe('J-notify.event moderation notices', () => {
       notice('content_removed', 'comment', liveComment.id),
       notice('content_removed', 'declaration', shown.id),
       notice('content_removed', 'post', otherAuthors.id),
-      notice('post_failed', 'post', livePost.id),
+      ...(withPosts ? [notice('post_failed', 'post', livePost.id)] : []),
       {
         event: 'account_notice',
         userId: goneUser,
@@ -1739,11 +1758,11 @@ describe('J-notify.event moderation notices', () => {
       'not_removed',
       'not_removed',
       'not_removed',
-      'not_failed',
+      ...(withPosts ? ['not_failed'] : []),
       'gone',
     ]);
-    expect(await rows(user.id)).toHaveLength(6);
-  });
+    expect(await rows(user.id)).toHaveLength(told);
+  }
 });
 
 describe('J-notify.event admin alerts', () => {
@@ -2085,7 +2104,14 @@ describe('J-notify.event deadline_changed from an admin', () => {
 });
 
 describe('J-notify.event social storage', () => {
-  it('stored rows hold a type and ids only', async () => {
+  itWithFeedOpen('stored rows hold a type and ids only', () =>
+    idsOnly(['like', 'comment', 'reply', 'tag']),
+  );
+
+  it('stored rows hold a type and ids only with the feed closed', () => idsOnly([]));
+
+  /** Runs every social event; `ofPosts` are the types told only with the feed open. */
+  async function idsOnly(ofPosts: readonly string[]): Promise<void> {
     const db = getTestDb();
     const author = await insertUser(db, { handle: 'fixture_author' });
     const actor = await insertUser(db, { handle: 'fixture_actor' });
@@ -2123,16 +2149,7 @@ describe('J-notify.event social storage', () => {
     }
     const found = await rows();
     expect(new Set(found.map((row) => row.type))).toEqual(
-      new Set([
-        'like',
-        'comment',
-        'reply',
-        'follow',
-        'tag',
-        'report_outcome',
-        'account_notice',
-        'admin_alert',
-      ]),
+      new Set([...ofPosts, 'follow', 'report_outcome', 'account_notice', 'admin_alert']),
     );
     expect(found.filter((row) => row.userId === admin.id)).toHaveLength(1);
     const strings: string[] = [];
@@ -2158,7 +2175,7 @@ describe('J-notify.event social storage', () => {
     ]) {
       expect(text).not.toContain(forbidden);
     }
-  });
+  }
 });
 
 describe('J-notify.event new_candidacy', () => {

@@ -1,6 +1,12 @@
 import { notifications } from '@citizenrun/db';
 import type { Db, NotificationRow, Tx } from '@citizenrun/db';
-import { getTestDb, insertBlock, insertNotification, insertUser } from '@citizenrun/db/testing';
+import {
+  getTestDb,
+  insertBlock,
+  insertNotification,
+  insertUser,
+  itWithFeedOpen,
+} from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
@@ -14,8 +20,8 @@ import {
 import type { GroupDescriptor } from './groups.ts';
 import { countUnreadNotifications } from './unread.ts';
 
-// L-notification-groups at the query level (TEST-notify-grouping). The grouped
-// rows are factory rows of type `like` sharing a group_key.
+// L-notification-groups at the query level (TEST-notify-grouping). The grouped rows are factory
+// rows of type `follow` sharing a group_key: a type that is listed with the feed closed.
 // No row here is a vote's or a total's, so no switch is asked.
 const SWITCHES = { isOn: () => Promise.resolve(false) };
 const NOW = new Date('2027-03-10T12:00:00.000Z');
@@ -28,15 +34,15 @@ function at(daysAgo: number, hour = 10, minute = 0): Date {
   return new Date(midnight + hour * HOUR_MS + minute * MINUTE_MS);
 }
 
-async function like(
+async function notice(
   db: Db,
   userId: string,
   createdAt: Date,
-  options: { groupKey?: string | null; actorId?: string | null } = {},
+  options: { groupKey?: string | null; actorId?: string | null; type?: 'follow' | 'like' } = {},
 ): Promise<NotificationRow> {
   return insertNotification(db, {
     userId,
-    type: 'like',
+    type: options.type ?? 'follow',
     target: null,
     groupKey: options.groupKey ?? null,
     actorId: options.actorId ?? null,
@@ -64,10 +70,10 @@ describe('L-notification-groups', () => {
     const db = getTestDb();
     const viewer = await insertUser(db);
     const [a, b, c] = [await insertUser(db), await insertUser(db), await insertUser(db)];
-    const groupKey = `like:${newId()}`;
-    await like(db, viewer.id, at(1, 9), { groupKey, actorId: a.id });
-    await like(db, viewer.id, at(1, 10), { groupKey, actorId: b.id });
-    const newest = await like(db, viewer.id, at(1, 11), { groupKey, actorId: c.id });
+    const groupKey = `follow:${newId()}`;
+    await notice(db, viewer.id, at(1, 9), { groupKey, actorId: a.id });
+    await notice(db, viewer.id, at(1, 10), { groupKey, actorId: b.id });
+    const newest = await notice(db, viewer.id, at(1, 11), { groupKey, actorId: c.id });
     const { groups, hasMore } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(hasMore).toBe(false);
     expect(groups).toEqual([
@@ -75,13 +81,58 @@ describe('L-notification-groups', () => {
     ]);
   });
 
+  itWithFeedOpen('likes of one post form one group a day beside the follows', async () => {
+    const db = getTestDb();
+    const viewer = await insertUser(db);
+    const [a, b] = [await insertUser(db), await insertUser(db)];
+    const likes = `like:${newId()}`;
+    const follows = `follow:${viewer.id}`;
+    const like = (createdAt: Date, actorId: string) =>
+      notice(db, viewer.id, createdAt, { type: 'like', groupKey: likes, actorId });
+    const older = await like(at(2, 23), a.id);
+    await like(at(1, 9), a.id);
+    const followed = await notice(db, viewer.id, at(1, 10), { groupKey: follows, actorId: a.id });
+    const newest = await like(at(1, 11), b.id);
+    const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
+    expect(groups).toEqual([
+      { groupKey: likes, day: '2027-03-09', headId: newest.id, count: 2, read: false },
+      { groupKey: follows, day: '2027-03-09', headId: followed.id, count: 1, read: false },
+      { groupKey: likes, day: '2027-03-08', headId: older.id, count: 1, read: false },
+    ]);
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(4);
+  });
+
+  it('likes among the follows take no place on a page and are not counted', async () => {
+    const db = getTestDb();
+    const viewer = await insertUser(db);
+    const actor = await insertUser(db);
+    const heads: string[] = [];
+    for (let index = 0; index < 25; index += 1) {
+      const day = Math.floor(index / 3);
+      const actorId = actor.id;
+      const groupKey = `follow:${newId()}`;
+      heads.push((await notice(db, viewer.id, at(day, 8 + (index % 3)), { groupKey, actorId })).id);
+      for (const minute of [10, 20]) {
+        await notice(db, viewer.id, at(day, 8 + (index % 3), minute), {
+          type: 'like',
+          groupKey: `like:${newId()}`,
+          actorId,
+        });
+      }
+    }
+    const pages = await allPages(db, viewer.id, 10);
+    expect(pages.map((page) => page.length)).toEqual([10, 10, 5]);
+    expect(pages.flat().map((group) => group.headId)).toEqual([...heads].sort().reverse());
+    expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(25);
+  });
+
   it('the same group on two UTC days forms two groups', async () => {
     const db = getTestDb();
     const viewer = await insertUser(db);
     const actor = await insertUser(db);
-    const groupKey = `like:${newId()}`;
-    const late = await like(db, viewer.id, at(2, 23, 59), { groupKey, actorId: actor.id });
-    const early = await like(db, viewer.id, at(1, 0, 1), { groupKey, actorId: actor.id });
+    const groupKey = `follow:${newId()}`;
+    const late = await notice(db, viewer.id, at(2, 23, 59), { groupKey, actorId: actor.id });
+    const early = await notice(db, viewer.id, at(1, 0, 1), { groupKey, actorId: actor.id });
     const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(groups.map((group) => [group.day, group.headId, group.count])).toEqual([
       ['2027-03-09', early.id, 1],
@@ -98,11 +149,11 @@ describe('L-notification-groups', () => {
       suspendedAt: NOW,
       suspendedReason: 'other',
     });
-    const mixed = `like:${newId()}`;
-    const onlySuspended = `like:${newId()}`;
-    const kept = await like(db, viewer.id, at(1, 9), { groupKey: mixed, actorId: active.id });
-    await like(db, viewer.id, at(1, 10), { groupKey: mixed, actorId: suspended.id });
-    await like(db, viewer.id, at(1, 11), { groupKey: onlySuspended, actorId: suspended.id });
+    const mixed = `follow:${newId()}`;
+    const onlySuspended = `follow:${newId()}`;
+    const kept = await notice(db, viewer.id, at(1, 9), { groupKey: mixed, actorId: active.id });
+    await notice(db, viewer.id, at(1, 10), { groupKey: mixed, actorId: suspended.id });
+    await notice(db, viewer.id, at(1, 11), { groupKey: onlySuspended, actorId: suspended.id });
     const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(groups).toEqual([
       { groupKey: mixed, day: '2027-03-09', headId: kept.id, count: 1, read: false },
@@ -116,8 +167,8 @@ describe('L-notification-groups', () => {
     const heads: string[] = [];
     for (let index = 0; index < 45; index += 1) {
       const day = Math.floor(index / 4);
-      const row = await like(db, viewer.id, at(day, 8 + (index % 4)), {
-        groupKey: `like:${newId()}`,
+      const row = await notice(db, viewer.id, at(day, 8 + (index % 4)), {
+        groupKey: `follow:${newId()}`,
       });
       heads.push(row.id);
     }
@@ -138,9 +189,9 @@ describe('L-notification-groups', () => {
     const actor = await insertUser(db);
     const keys: string[] = [];
     for (let index = 0; index < 30; index += 1) {
-      const groupKey = `like:${newId()}`;
+      const groupKey = `follow:${newId()}`;
       keys.push(groupKey);
-      await like(db, viewer.id, at(1 + Math.floor(index / 5), 8 + (index % 5)), {
+      await notice(db, viewer.id, at(1 + Math.floor(index / 5), 8 + (index % 5)), {
         groupKey,
         actorId: actor.id,
       });
@@ -153,8 +204,8 @@ describe('L-notification-groups', () => {
     const cursor = { h: last.headId, d: last.day };
     const before = await selectGroupPage(db, viewer.id, cursor, 10, NOW, SWITCHES);
     // New rows arrive: new groups today, and a new row of a group already on page 1.
-    const fresh = await like(db, viewer.id, at(0, 11), { groupKey: `like:${newId()}` });
-    await like(db, viewer.id, at(0, 11, 30), { groupKey: keys[29] ?? null, actorId: actor.id });
+    const fresh = await notice(db, viewer.id, at(0, 11), { groupKey: `follow:${newId()}` });
+    await notice(db, viewer.id, at(0, 11, 30), { groupKey: keys[29] ?? null, actorId: actor.id });
     const after = await selectGroupPage(db, viewer.id, cursor, 10, NOW, SWITCHES);
     expect(after).toEqual(before);
     expect(after.groups.map((group) => group.headId)).not.toContain(fresh.id);
@@ -165,19 +216,19 @@ describe('L-notification-groups', () => {
   it('older windows are reached', async () => {
     const db = getTestDb();
     const viewer = await insertUser(db);
-    const old = await like(db, viewer.id, at(20));
+    const old = await notice(db, viewer.id, at(20));
     const page = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
     expect(page.groups.map((group) => group.headId)).toEqual([old.id]);
     expect(page.hasMore).toBe(false);
 
     // The 26 windows reach back 182 days; a row 183 days old is beyond them.
     const reached = await insertUser(db);
-    const edge = await like(db, reached.id, at(NOTIFICATIONS_MAX_WINDOWS * 7 - 1));
+    const edge = await notice(db, reached.id, at(NOTIFICATIONS_MAX_WINDOWS * 7 - 1));
     expect(
       (await selectGroupPage(db, reached.id, null, 20, NOW, SWITCHES)).groups.map((g) => g.headId),
     ).toEqual([edge.id]);
     const beyond = await insertUser(db);
-    await like(db, beyond.id, at(183));
+    await notice(db, beyond.id, at(183));
     expect(await selectGroupPage(db, beyond.id, null, 20, NOW, SWITCHES)).toEqual({
       groups: [],
       hasMore: false,
@@ -267,10 +318,10 @@ describe('L-notification-groups', () => {
     const db = getTestDb();
     const viewer = await insertUser(db);
     const other = await insertUser(db);
-    const groupKey = `like:${newId()}`;
-    const mine = await like(db, viewer.id, at(1), { groupKey });
-    await like(db, other.id, at(1, 11), { groupKey });
-    await like(db, other.id, at(2));
+    const groupKey = `follow:${newId()}`;
+    const mine = await notice(db, viewer.id, at(1), { groupKey });
+    await notice(db, other.id, at(1, 11), { groupKey });
+    await notice(db, other.id, at(2));
     await insertNotification(db, {
       userId: other.id,
       type: 'deadline_changed',
@@ -310,7 +361,7 @@ describe('L-notification-groups', () => {
   it('the page uses the user index', async () => {
     const db = getTestDb();
     const viewer = await insertUser(db);
-    await like(db, viewer.id, at(1));
+    await notice(db, viewer.id, at(1));
     const plans = await db.transaction(async (tx) => {
       await tx.execute(sql`set local enable_seqscan = off`);
       const lines: string[] = [];
@@ -336,13 +387,13 @@ describe('L-notification-groups', () => {
     const db = getTestDb();
     const viewer = await insertUser(db);
     const [a, b, c] = [await insertUser(db), await insertUser(db), await insertUser(db)];
-    const groupKey = `like:${newId()}`;
-    await like(db, viewer.id, at(1, 9), { groupKey, actorId: a.id });
-    const newest = await like(db, viewer.id, at(1, 10), { groupKey, actorId: b.id });
+    const groupKey = `follow:${newId()}`;
+    await notice(db, viewer.id, at(1, 9), { groupKey, actorId: a.id });
+    const newest = await notice(db, viewer.id, at(1, 10), { groupKey, actorId: b.id });
     // The viewer blocks c; d blocks the viewer: the block rule is symmetric.
     const d = await insertUser(db);
-    await like(db, viewer.id, at(1, 11), { groupKey, actorId: c.id });
-    await like(db, viewer.id, at(1, 12), { groupKey, actorId: d.id });
+    await notice(db, viewer.id, at(1, 11), { groupKey, actorId: c.id });
+    await notice(db, viewer.id, at(1, 12), { groupKey, actorId: d.id });
     await insertBlock(db, { blockerId: viewer.id, blockedId: c.id });
     await insertBlock(db, { blockerId: d.id, blockedId: viewer.id });
     const { groups } = await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES);
@@ -350,8 +401,8 @@ describe('L-notification-groups', () => {
       { groupKey, day: '2027-03-09', headId: newest.id, count: 2, read: false },
     ]);
     // A group whose every actor is blocked is absent.
-    const alone = `like:${newId()}`;
-    await like(db, viewer.id, at(2, 9), { groupKey: alone, actorId: c.id });
+    const alone = `follow:${newId()}`;
+    await notice(db, viewer.id, at(2, 9), { groupKey: alone, actorId: c.id });
     expect((await selectGroupPage(db, viewer.id, null, 20, NOW, SWITCHES)).groups).toHaveLength(1);
   });
 
@@ -365,12 +416,12 @@ describe('L-notification-groups', () => {
       target: { type: 'queue', id: newId(), alert: 'threat_report', subject_type: 'report' },
       createdAt: at(1, 9),
     });
-    const liked = await like(db, admin.id, at(1, 10), {
-      groupKey: `like:${newId()}`,
+    const followed = await notice(db, admin.id, at(1, 10), {
+      groupKey: `follow:${newId()}`,
       actorId: actor.id,
     });
     const { groups } = await selectGroupPage(db, admin.id, null, 20, NOW, SWITCHES);
-    expect(groups.map((group) => group.headId)).toEqual([liked.id]);
+    expect(groups.map((group) => group.headId)).toEqual([followed.id]);
     expect(await selectPinned(db, admin.id)).toEqual([]);
     expect(await countUnreadNotifications(db, admin.id, SWITCHES)).toBe(1);
   });
