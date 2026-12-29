@@ -55,6 +55,7 @@ const flash = vi.hoisted(() => ({
   props: [] as unknown[],
   scrollToOffset: vi.fn(),
   scrollToEnd: vi.fn(),
+  recomputeViewableItems: vi.fn(),
   scrollToIndex: vi.fn(),
   /** Where the list stands. */
   offset: 0,
@@ -79,7 +80,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
       ListFooterComponent: footer,
       onCommitLayoutEffect,
     } = props;
-    // The list calls these five methods of the library's list. The stand-in draws no scroll element.
+    // The list calls these six methods of the library's list. The stand-in draws no scroll element.
     useImperativeHandle(
       ref,
       () =>
@@ -87,9 +88,10 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
           scrollToOffset: flash.scrollToOffset,
           scrollToEnd: flash.scrollToEnd,
           scrollToIndex: flash.scrollToIndex,
+          recomputeViewableItems: flash.recomputeViewableItems,
           getAbsoluteLastScrollOffset: () => flash.offset,
           getScrollableNode: () => null,
-        }) as unknown as Handle, // five methods stand in
+        }) as unknown as Handle, // six methods stand in
       [],
     );
     // The library tells the list when its items are laid out, before they are painted.
@@ -1844,6 +1846,50 @@ describe('List', () => {
       refreshed,
     );
     expect(onVisibleChange).toHaveBeenLastCalledWith(['office-4', 'office-5']);
+  });
+
+  it('a thread calls nothing seen that took the place of another row, and has the library look again', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    vi.useFakeTimers({ toFake: ['requestAnimationFrame', 'cancelAnimationFrame'] });
+    const onVisibleChange = vi.fn();
+    const [row] = STATES.ready.items;
+    if (row === undefined) throw new Error('missing row');
+    const rows = (from: number, to: number): Row[] =>
+      Array.from({ length: to - from }, (_, at) => ({ ...row, id: `row-${String(from + at)}` }));
+    const list = (items: readonly Row[]) => (
+      <List<Row>
+        {...STATES.ready}
+        anchor="bottom"
+        items={items}
+        onVisibleChange={onVisibleChange}
+      />
+    );
+    cleanup();
+    flash.props = [];
+    const held = rows(0, 10);
+    const view = renderWithProviders(list(held));
+    see(held.slice(7, 9), held);
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['row-7', 'row-8']);
+    onVisibleChange.mockClear();
+    flash.recomputeViewableItems.mockClear();
+    // The oldest five go as five newer ones come: the same numbers are other rows now.
+    view.rerender(list(rows(5, 15)));
+    expect(onVisibleChange).not.toHaveBeenCalled();
+    // One of the two goes: the other is still on screen, and what stands there now is not known.
+    const newer = rows(8, 18);
+    view.rerender(list(newer));
+    expect(onVisibleChange.mock.calls).toEqual([[['row-8']]]);
+    expect(flash.recomputeViewableItems).not.toHaveBeenCalled();
+    act(() => {
+      vi.advanceTimersByTime(100);
+    });
+    expect(flash.recomputeViewableItems).toHaveBeenCalledTimes(1);
+    // What the library then finds stands.
+    see(newer.slice(0, 2), newer);
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['row-8', 'row-9']);
+    view.unmount();
+    vi.useRealTimers();
   });
 
   it('a message of a thread that is longer than the list is seen once it fills half of the list', () => {

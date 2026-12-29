@@ -16,6 +16,11 @@ export type RoomWindow = {
 
 /** The most messages held at once: reading on lets go of those farthest from the reader. */
 export const WINDOW_MOST = 400;
+/**
+ * What is left once that is too much: a page less. As many rows let go of as came would leave the list
+ * with the same number, and it then loses the reader's place.
+ */
+const WINDOW_LEFT = 350;
 
 type Placed = RoomMessageView & { position: number };
 
@@ -54,7 +59,7 @@ export function withOlder(window: RoomWindow, page: RoomMessagesPage): RoomWindo
   const drops = all.length > WINDOW_MOST;
   return {
     ...window,
-    messages: drops ? all.slice(0, WINDOW_MOST) : all,
+    messages: drops ? all.slice(0, WINDOW_LEFT) : all,
     hasBefore: page.hasBefore,
     hasAfter: window.hasAfter || drops,
   };
@@ -68,7 +73,7 @@ export function withNewer(window: RoomWindow, page: RoomMessagesPage): RoomWindo
   const drops = all.length > WINDOW_MOST;
   return {
     ...window,
-    messages: drops ? all.slice(-WINDOW_MOST) : all,
+    messages: drops ? all.slice(-WINDOW_LEFT) : all,
     hasBefore: window.hasBefore || drops,
     hasAfter: page.hasAfter,
   };
@@ -214,7 +219,7 @@ export function withRemoved(window: RoomWindow, id: string): RoomWindow {
 /** What arrived at the end pushes the oldest out. */
 function trimmed(window: RoomWindow): RoomWindow {
   if (window.messages.length <= WINDOW_MOST) return window;
-  return { ...window, messages: window.messages.slice(-WINDOW_MOST), hasBefore: true };
+  return { ...window, messages: window.messages.slice(-WINDOW_LEFT), hasBefore: true };
 }
 
 /** What is kept of a room that is left: its end, for the next visit; nothing where it is far away. */

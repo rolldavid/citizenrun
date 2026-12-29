@@ -832,14 +832,30 @@ export function List<T>({
   useEffect(() => {
     if (onVisibleChange === undefined) return;
     const { indices, keys } = visible.current;
-    const next = indices.flatMap((index) => {
+    const now = indices.flatMap((index) => {
       const item = items[index];
       return item === undefined ? [] : [keyOf(item)];
     });
-    if (next.length === keys.length && next.every((key, at) => key === keys[at])) return;
-    visible.current = { indices, keys: next };
-    onVisibleChange(next);
-  }, [items, keyOf, onVisibleChange]);
+    if (now.length === keys.length && now.every((key, at) => key === keys[at])) return undefined;
+    // In a thread pages come and go before the rows on screen, which stay where they are: what stands
+    // at their numbers now is not on screen. Those that are still held are, and the library looks
+    // again once it has put the rows back in their place.
+    const held = bottom ? new Set(items.map(keyOf)) : null;
+    const next = held === null ? now : keys.filter((key) => held.has(key));
+    if (next.length !== keys.length || next.some((key, at) => key !== keys[at])) {
+      visible.current = { indices: held === null ? indices : [], keys: next };
+      onVisibleChange(next);
+    }
+    if (held === null) return undefined;
+    let frame = requestAnimationFrame(() => {
+      frame = requestAnimationFrame(() => {
+        listRef.current?.recomputeViewableItems();
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+    };
+  }, [bottom, items, keyOf, onVisibleChange]);
 
   // What each of the two measures last reported: an item is seen by either.
   const measured = useRef<{ shown: readonly ViewToken<T>[]; filling: readonly ViewToken<T>[] }>({

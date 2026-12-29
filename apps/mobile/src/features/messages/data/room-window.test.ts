@@ -4,6 +4,7 @@ import type { RoomChanges, RoomMessageView, RoomMessagesPage } from './chat-type
 import {
   WINDOW_MOST,
   keptOf,
+  oldestOf,
   windowOf,
   withChanges,
   withNewer,
@@ -72,16 +73,41 @@ describe('a room read in both directions', () => {
   it('holds no more than it may, and lets go at the end the reader is not at', () => {
     const full = windowOf(page(1000, 999 + WINDOW_MOST));
     const older = withOlder(full, page(950, 999));
-    expect(older.messages).toHaveLength(WINDOW_MOST);
+    // A page less than the most.
+    expect(older.messages).toHaveLength(WINDOW_MOST - 50);
     expect(places(older)[0]).toBe(950);
     expect(older.hasAfter).toBe(true);
     const newer = withNewer(
       { ...full, hasBefore: false },
       page(1000 + WINDOW_MOST, 1049 + WINDOW_MOST),
     );
-    expect(newer.messages).toHaveLength(WINDOW_MOST);
+    expect(newer.messages).toHaveLength(WINDOW_MOST - 50);
     expect(places(newer).at(-1)).toBe(1049 + WINDOW_MOST);
     expect(newer.hasBefore).toBe(true);
+  });
+
+  it('holds another number of messages after each page, so that the list keeps the reader in place', () => {
+    let window = windowOf(page(1, 50, { hasAfter: true }));
+    const counts = [window.messages.length];
+    for (let from = 51; from < 1_500; from += 50) {
+      window = withNewer(window, page(from, from + 49, { hasAfter: true }));
+      counts.push(window.messages.length);
+    }
+    expect(Math.max(...counts)).toBeLessThanOrEqual(WINDOW_MOST);
+    expect(counts.filter((count, at) => count === counts[at - 1])).toEqual([]);
+    // Up again, and one by one at the end.
+    for (let before = oldestOf(window) ?? 0; before > 50; before = oldestOf(window) ?? 0) {
+      const last = window.messages.length;
+      window = withOlder(window, page(before - 50, before - 1, { hasBefore: true }));
+      expect(window.messages.length).not.toBe(last);
+    }
+    let end = windowOf(page(1, WINDOW_MOST));
+    for (let at = WINDOW_MOST + 1; at < WINDOW_MOST + 60; at += 1) {
+      const last = end.messages.length;
+      end = withChanges(end, changes([message(at)]), AT_END);
+      expect(end.messages.length).not.toBe(last);
+      expect(places(end).at(-1)).toBe(at);
+    }
   });
 
   it('keeps the revision it knows while pages arrive', () => {
@@ -169,7 +195,7 @@ describe('what has changed in a room', () => {
     expect(next.messages).toHaveLength(WINDOW_MOST);
     expect(next.hasAfter).toBe(true);
     const end = withChanges(full, changes([message(WINDOW_MOST + 1)]), AT_END);
-    expect(places(end)[0]).toBe(2);
+    expect(places(end)[0]).toBe(WINDOW_MOST + 2 - (WINDOW_MOST - 50));
     expect(end.hasBefore).toBe(true);
   });
 });
