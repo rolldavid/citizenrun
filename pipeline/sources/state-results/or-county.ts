@@ -698,13 +698,16 @@ export function parseOrCountyCanvassLines(
   let excludedShortTerms = 0;
   let skippedBallotQuestions = parsed.skippedBallotQuestions;
 
+  const excludeTwoYearTerms =
+    options.excludeTwoYearTerms ?? options.electionDate?.startsWith('2023-') === true;
+
   for (const record of parsed.contests) {
     const contestName = normalizeOrContestHeading(record.tally.contestName);
     if (isExcludedOrDistrict(contestName, countyFips)) {
       excludedDistricts += 1;
       continue;
     }
-    if (options.excludeTwoYearTerms === true && isTwoYearTermHeading(contestName)) {
+    if (excludeTwoYearTerms && isTwoYearTermHeading(contestName)) {
       excludedShortTerms += 1;
       continue;
     }

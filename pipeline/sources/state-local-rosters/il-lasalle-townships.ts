@@ -163,8 +163,8 @@ export function parseIlLaSalleTownshipIndexHtml(
   const base = URL.parse(baseUrl);
   if (base === null) return [];
   const $ = load(html);
-  // Remove side navigation, header, and footer menus that carry county-level links.
-  $('nav, header, footer, aside, .sideNav, .sidebar, #moduleSideNav, script, style').remove();
+  // Keep nav elements on the index page because LaSalle places its 37 township links inside nav.
+  $('header, footer, script, style').remove();
 
   const seenUrls = new Set<string>();
   const seenTowns = new Set<string>();

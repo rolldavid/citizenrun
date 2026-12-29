@@ -2037,7 +2037,7 @@ const SWGA_CITY_BY_KEY: ReadonlyMap<string, SwgaMunicipalitySpec> = new Map(
 );
 
 const SWGA_STAFF_CELL_RE =
-  /\b(?:city\s+(?:manager|clerk|attorney|administrator|engineer|superintendent|treasurer)|town\s+(?:manager|clerk|attorney|administrator)|clerk\s*\/?\s*treasurer|assistant\s+clerk|deputy\s+clerk|finance\s+director|chief\s+financial|police\s+chief|chief\s+of\s+police|fire\s+chief|public\s+works|utilities?\s+director|building\s+inspector|code\s+enforcement|zoning|planning\s+director|municipal\s+court|judge|solicitor|receptionist|secretary|water\s+superintendent|gas\s+superintendent|parks?\s+director|recreation\s+director|human\s+resources|payroll|staff)\b/iu;
+  /\b(?:city\s+(?:manager|clerk|attorney|administrator|engineer|superintendent|treasurer)|town\s+(?:manager|clerk|attorney|administrator)|clerk\s*\/?\s*treasurer|assistant\s+clerk|deputy\s+clerk|finance\s+director|chief\s+financial|police(?:\s+(?:department|dept\.?|chief))?|chief\s+of\s+police|fire(?:\s+(?:department|dept\.?|chief))?|public\s+works|utilities?\s+(?:director|department|dept\.?)|building\s+inspector|code\s+enforcement|zoning|planning\s+(?:director|department)|municipal\s+court|judge|solicitor|receptionist|secretary|water\s+(?:superintendent|department|dept\.?)|gas\s+superintendent|parks?\s+(?:director|department)|recreation\s+(?:director|department)|human\s+resources|payroll|staff|department|dept\.?|chief|captain|lieutenant|sergeant|marshal|sheriff|coroner|attorney|engineer|superintendent|director|inspector|maintenance|sanitation|street\s+dept|animal\s+control|emergency|ems|911|library|chamber|housing\s+authority|development\s+authority|airport)\b/iu;
 
 const SWGA_SEAT_RE = /\b((?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+|At[- ]Large)\b/iu;
 

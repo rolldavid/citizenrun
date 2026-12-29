@@ -172,7 +172,11 @@ export function parseWiFlorenceTownPageHtml(
     const cells = $(tr)
       .children('td,th')
       .toArray()
-      .map((c) => words($(c).text()));
+      .map((c) => {
+        const clone = $(c).clone();
+        clone.find('br').replaceWith('\n');
+        return words(clone.text().replace(/\bPhone\b[\s\S]*$/iu, ''));
+      });
     if (cells.length >= 2) {
       record(cells[0] ?? '', cells[1] ?? '');
     }

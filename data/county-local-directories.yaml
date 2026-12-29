@@ -17759,7 +17759,7 @@
   skip_words: []
   expected_refresh_by: '2028-01-31'
   turnover_hold_on: null
-  edition_date: '2027-01-01'
+  edition_date: null
   last_election_date: '2026-11-03'
   effective_from: null
   expected_kinds:

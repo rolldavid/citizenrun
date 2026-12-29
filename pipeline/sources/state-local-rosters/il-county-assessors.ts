@@ -61,7 +61,7 @@ export function isIlCountyAssessorDirectory(directory: string): boolean {
   return IL_COUNTY_ASSESSOR_SET.has(directory);
 }
 
-export type IlAssessorStatus = 'elected' | 'contracted' | 'vacant';
+export type IlAssessorStatus = 'elected' | 'contracted' | 'vacant' | 'unknown';
 
 export type IlAssessorParsedRecord = {
   readonly county: string;
@@ -139,7 +139,7 @@ function classifyAssessorStatus(rawStatus: string, rawName: string): IlAssessorS
   if (ELECTED_ASSESSOR_RE.test(combined)) {
     return 'elected';
   }
-  return 'elected';
+  return 'unknown';
 }
 
 function cleanAssessorName(raw: string): HolderName | null {
@@ -235,7 +235,9 @@ function emitAssessorRecords(input: {
       if (seenTownships.has(key)) continue;
 
       // CRITICAL: contracted assessors are hired, NEVER marked `selection: 'elected'`.
-      const selection: 'elected' | 'appointed' = status === 'contracted' ? 'appointed' : 'elected';
+      // Unmarked assessors keep `selection: null` and `termEnd: null` when no term is printed.
+      const selection: 'elected' | 'appointed' | null =
+        status === 'contracted' ? 'appointed' : status === 'elected' ? 'elected' : null;
       const row = directoryRow({
         directory: entry.directory,
         unit: { state: 'IL', name: twp, kind: 'township', county: entry.county },
@@ -243,7 +245,7 @@ function emitAssessorRecords(input: {
         bodyName: sharedDistrictName,
         holder,
         selection,
-        termEnd: selection === 'elected' ? '2029' : null,
+        termEnd: null,
         asOf: entry.edition_date,
         sourceUrl,
         quote,
@@ -253,7 +255,7 @@ function emitAssessorRecords(input: {
       seenTownships.add(key);
       rows.push(row);
       if (status === 'contracted') contractedCount += 1;
-      else electedCount += 1;
+      else if (status === 'elected') electedCount += 1;
     }
   }
 

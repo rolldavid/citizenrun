@@ -1081,6 +1081,7 @@ type OpenContest = {
   undervotes: number;
   sawOverUnder: boolean;
   printedTotalVotes: number | null;
+  postTotalSumClosed: boolean;
   contestTotals: number | null;
   modeCheckedRows: number;
   modeMismatchRows: number;
@@ -2317,6 +2318,7 @@ export function parseCountyCanvassLines(
       undervotes: pendingUndervotes,
       sawOverUnder: pendingSawOverUnder,
       printedTotalVotes: null,
+      postTotalSumClosed: false,
       contestTotals: null,
       modeCheckedRows: 0,
       modeMismatchRows: 0,
@@ -2634,9 +2636,21 @@ export function parseCountyCanvassLines(
         const target = state.open ?? ensureOpen();
         if (target !== null) {
           target.printedTotalVotes = numeric.totalVote;
-          // Keep `state.open` alive so post-total WRITE-IN rows (e.g. Chippewa / Jackson)
-          // or Electionware Overvotes/Undervotes/Contest Totals attach before closing on the
-          // next contest heading.
+          const ballotSum = target.candidates
+            .filter((c) => !c.writeIn)
+            .reduce((sum, c) => sum + c.votes, 0);
+          const namedWiSum = target.candidates
+            .filter((c) => c.writeIn)
+            .reduce((sum, c) => sum + c.votes, 0);
+          const preTotalWi =
+            target.writeInTotalsLine > 0
+              ? target.writeInTotalsLine
+              : namedWiSum + target.unresolvedWriteIn;
+          if (ballotSum + preTotalWi === numeric.totalVote) {
+            target.postTotalSumClosed = true;
+          }
+          // Keep `state.open` alive so post-total WRITE-IN breakdown rows or Electionware
+          // Overvotes/Undervotes/Contest Totals attach cleanly without inflating the closed sum.
         }
         continue;
       }
@@ -2698,12 +2712,14 @@ export function parseCountyCanvassLines(
       }
 
       if (isWriteInTotals) {
+        if (target.postTotalSumClosed) continue;
         target.writeInTotalsLine += numeric.totalVote;
         recordRowModeVerification(target, numeric);
         continue;
       }
 
       if (isUnresolvedWriteIn) {
+        if (target.postTotalSumClosed) continue;
         target.unresolvedWriteIn += numeric.totalVote;
         recordRowModeVerification(target, numeric);
         continue;
@@ -2712,6 +2728,30 @@ export function parseCountyCanvassLines(
       if (namedWiRaw !== undefined) {
         const { name, partyText } = extractCandidateParty(namedWiRaw);
         if (name !== '') {
+          if (target.postTotalSumClosed) {
+            const existingNamedWi = target.candidates
+              .filter((c) => c.writeIn)
+              .reduce((sum, c) => sum + c.votes, 0);
+            const wiPool =
+              target.writeInTotalsLine > 0
+                ? target.writeInTotalsLine
+                : existingNamedWi + target.unresolvedWriteIn;
+            if (existingNamedWi + numeric.totalVote <= wiPool) {
+              target.candidates.push({
+                name,
+                partyText,
+                votes: numeric.totalVote,
+                writeIn: true,
+              });
+              if (target.writeInTotalsLine === 0) {
+                target.unresolvedWriteIn = Math.max(
+                  0,
+                  target.unresolvedWriteIn - numeric.totalVote,
+                );
+              }
+            }
+            continue;
+          }
           target.candidates.push({
             name,
             partyText,

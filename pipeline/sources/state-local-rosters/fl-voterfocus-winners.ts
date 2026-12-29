@@ -273,8 +273,8 @@ export function classifyFlVoterFocusOffice(
     return {
       unitName: baseUnit,
       unitKind: 'special_district',
-      officeTitle: `${baseUnit} Board`,
-      bodyName: `${baseUnit} Board`,
+      officeTitle: 'Board of Supervisors',
+      bodyName: 'Board of Supervisors',
       seat,
     };
   }
@@ -724,7 +724,8 @@ export function flVoterFocusWinnersToDirectoryRows(
   let pendingTermStartCount = 0;
 
   for (const w of winners) {
-    if (w.termStart > readOn) {
+    const isSyntheticPlaceholderDate = /-(?:12-31|01-01)$/u.test(w.voteDate);
+    if (!isSyntheticPlaceholderDate && w.termStart > readOn) {
       pendingTermStartCount += 1;
       continue;
     }
@@ -741,12 +742,12 @@ export function flVoterFocusWinnersToDirectoryRows(
       seat: w.seat,
       holder: w.holder,
       party: w.party,
-      termStart: w.termStart,
+      termStart: isSyntheticPlaceholderDate ? null : w.termStart,
       selection: 'elected',
       sourceUrl: w.sourceUrl,
       quote: w.quote,
       readOn,
-      asOf: w.voteDate,
+      asOf: isSyntheticPlaceholderDate ? null : w.voteDate,
     });
     if (!rowCarriesContact(row)) {
       candidates.push(row);

@@ -3621,7 +3621,9 @@ export function placeDirectoryRows(input: {
   if (caOcdeCorroborated.corroborated > 0) {
     counts['ca_ocde_2024_corroborated'] = caOcdeCorroborated.corroborated;
   }
-  const placementRows = caOcdeCorroborated.rows;
+  const placementRows = caOcdeCorroborated.rows.filter(
+    (r) => r.name === null || !/\bEven\s+Year\s+Law\b/iu.test(r.name),
+  );
   const turnoverScopeKey = (directory: string): string =>
     arLegacyKeys.has(directory) ? 'ar-county-officials' : directory;
   const rowsByTurnoverScope = new Map<string, DirectoryHolder[]>();
@@ -3747,7 +3749,7 @@ export function placeDirectoryRows(input: {
         retainedDropDetail = 'missing_as_of';
       } else if (
         row.term_start !== null &&
-        row.term_start > row.read_on.slice(0, row.term_start.length)
+        row.term_start > input.today.slice(0, row.term_start.length)
       ) {
         retainedDropDetail = 'future_term_start';
       } else if (row.council_term !== undefined && row.council_term.termEnd < input.today) {

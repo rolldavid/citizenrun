@@ -935,7 +935,16 @@ export function reconcileNjCountyWithWinners(input: {
 // ---------------------------------------------------------------------------
 
 /** Reads one of the five configured New Jersey county elected-officials directories. */
-export async function readNjCountyDirectory(
+export function readNjCountyDirectory(
+  _ctx: RunContext,
+  entry: CountyLocalDirectoryEntry,
+): Promise<DirectoryRead> {
+  // Deferred until town-heading parsers are verified against each county's multi-town layout.
+  return Promise.resolve({ kind: 'deferred', directory: entry.directory });
+}
+
+/** Networked reader implementation for New Jersey county directories (gated behind `readNjCountyDirectory`). */
+export async function readNjCountyDirectoryLive(
   ctx: RunContext,
   entry: CountyLocalDirectoryEntry,
 ): Promise<DirectoryRead> {
