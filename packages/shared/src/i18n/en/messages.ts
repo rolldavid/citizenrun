@@ -33,23 +33,6 @@ export const messages = {
     emptyTitle: 'No requests.',
     emptyBody: "Messages from people you don't follow show up here.",
   },
-  menu: {
-    open: 'Conversation options',
-    mute: 'Mute',
-    unmute: 'Unmute',
-    report: 'Report conversation',
-    delete: 'Delete conversation',
-  },
-  bubbleMenu: {
-    label: 'Message actions',
-    remove: 'Remove message',
-    report: 'Report message',
-  },
-  request: {
-    question: 'Accept this message request?',
-    accept: 'Accept',
-    decline: 'Decline',
-  },
   thread: {
     seen: 'Seen',
     newActive: 'This starts a conversation.',
@@ -60,33 +43,5 @@ export const messages = {
     announce: 'New message from {{name}}.',
     unverified: 'Not verified as a candidate.',
   },
-  stamp: {
-    today: 'Today, {{time}}',
-    yesterday: 'Yesterday, {{time}}',
-    date: '{{date}}, {{time}}',
-  },
-  bubble: {
-    failed: 'Not sent.',
-    blocked: 'This photo could not be sent.',
-    hidden: 'Hidden message',
-    labelYours: 'You, {{time}}: {{content}}',
-    labelTheirs: '{{name}}, {{time}}: {{content}}',
-  },
-  shared: { unavailable: 'No longer available.' },
-  photo: {
-    only: 'Messages can hold a photo, not a video.',
-    alt: 'Photo from {{name}}',
-    altYours: 'Your photo',
-  },
-  delete: {
-    title: 'Delete this conversation?',
-    body: 'It is removed for you only. The other person keeps their copy.',
-    confirm: 'Delete',
-  },
   helpOffer: { firstMessage: "I'd like to help with your campaign" },
-  remove: {
-    title: 'Remove this message?',
-    body: 'It is removed for both of you. A report filed within 14 days can still include it.',
-    confirm: 'Remove',
-  },
 } as const;

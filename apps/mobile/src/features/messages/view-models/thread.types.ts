@@ -27,7 +27,7 @@ export type ThreadMessage = {
 
 // SCR-messages-id
 export type ThreadToast =
-  | { seq: number; kind: 'photoOnly' } // messages:photo.only
+  | { seq: number; kind: 'photoOnly' } // a message holds a photo alone
   | {
       seq: number;
       kind: 'upload';

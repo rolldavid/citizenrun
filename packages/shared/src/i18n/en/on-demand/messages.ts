@@ -1,4 +1,4 @@
-// The words of the bar a message is written in. The app loads them with a thread.
+// The words of an open thread. The app loads them with what draws one.
 export const messages = {
   composer: {
     placeholder: 'Message',
@@ -35,4 +35,49 @@ export const messages = {
     removeFile: 'Remove file',
     removeShared: 'Remove shared item',
   },
+  menu: {
+    open: 'Conversation options',
+    mute: 'Mute',
+    unmute: 'Unmute',
+    report: 'Report conversation',
+    delete: 'Delete conversation',
+  },
+  bubbleMenu: {
+    label: 'Message actions',
+    remove: 'Remove message',
+    report: 'Report message',
+  },
+  request: {
+    question: 'Accept this message request?',
+    accept: 'Accept',
+    decline: 'Decline',
+  },
+  stamp: {
+    today: 'Today, {{time}}',
+    yesterday: 'Yesterday, {{time}}',
+    date: '{{date}}, {{time}}',
+  },
+  bubble: {
+    failed: 'Not sent.',
+    blocked: 'This photo could not be sent.',
+    hidden: 'Hidden message',
+    labelYours: 'You, {{time}}: {{content}}',
+    labelTheirs: '{{name}}, {{time}}: {{content}}',
+  },
+  photo: {
+    only: 'Messages can hold a photo, not a video.',
+    alt: 'Photo from {{name}}',
+    altYours: 'Your photo',
+  },
+  delete: {
+    title: 'Delete this conversation?',
+    body: 'It is removed for you only. The other person keeps their copy.',
+    confirm: 'Delete',
+  },
+  remove: {
+    title: 'Remove this message?',
+    body: 'It is removed for both of you. A report filed within 14 days can still include it.',
+    confirm: 'Remove',
+  },
+  shared: { unavailable: 'No longer available.' },
 } as const;
