@@ -95,7 +95,7 @@ const BODY_BY_KIND: Readonly<Record<BoardSizeUnitKind, string>> = Object.freeze(
   township:
     '(?:(?:town|township)\\s+)?(?:board of (?:trustees|supervisors|commissioners|select(?:men|persons|board))|select ?board|(?:town|township) (?:board|council|committee)|council|governing (?:body|board)|committee|board)',
   school_district:
-    '(?:(?:local |district |independent )?school (?:board|committee)(?: of (?:education|trustees|directors))?|board of (?:school )?(?:education|trustees|directors|control)|governing board|board)',
+    '(?:(?:local |district |independent |regional |union |consolidated |central |unified )?school (?:board|committee)(?: of (?:education|trustees|directors))?|board of (?:school )?(?:education|trustees|directors|control)|governing board|board)',
   special_district:
     "(?:board of (?:directors|trustees|(?:fire |water |park |port |utility |library )?commissioners|supervisors|managers|governors)|commission|governing (?:body|board)|(?:fire|library|water|park|district|utility|authority|cemetery|hospital)(?:'s)? board|board)",
 });
@@ -814,6 +814,225 @@ function combineHits(
   return { size, head, why };
 }
 
+const SCHOOL_DISTRICT_MODIFIERS: ReadonlySet<string> = new Set([
+  'the',
+  'our',
+  'your',
+  'current',
+  'regional',
+  'local',
+  'town',
+  'city',
+  'village',
+  'borough',
+  'township',
+  'county',
+  'of',
+  'joint',
+  'union',
+  'supervisory',
+  'superintendency',
+  'cooperative',
+  'public',
+  'district',
+  'school',
+  'schools',
+  'elementary',
+  'high',
+  'middle',
+  'unified',
+  'consolidated',
+  'central',
+  'independent',
+  'community',
+  'area',
+  'exempted',
+  'free',
+  'common',
+  'special',
+  'annual',
+  'board',
+  'committee',
+  'education',
+  'directors',
+  'trustees',
+  'members',
+]);
+
+const NAMED_SCHOOL_COMMITTEE_RE =
+  /\b([A-Z][A-Za-z.'-]+(?:[\s-][A-Z][A-Za-z.'-]+){0,4})\s+(?:(?:Regional|Union|Consolidated|Central|Unified|Local|Joint|Superintendency|Supervisory)\s+)*(?:School\s+(?:Committee|Board|District)|Board\s+of\s+(?:Education|School\s+Directors|Trustees))\b/g;
+
+function properSchoolTokens(text: string): string[] {
+  return text
+    .toLowerCase()
+    .replace(/[^a-z0-9\s-]/g, ' ')
+    .split(/[\s-]+/)
+    .filter((w) => w.length >= 2 && !SCHOOL_DISTRICT_MODIFIERS.has(w) && !/^\d+$/.test(w));
+}
+
+/**
+ * Returns true when `line` names a school committee, school board, or school district whose
+ * proper-noun prefix does not belong to `unitName` (for example a member town's local committee
+ * or a second regional district sharing the same website).
+ */
+export function isForeignSchoolCommitteeHeading(line: string, unitName: string): boolean {
+  const cleaned = line.replace(/^#{1,6}\s+/, '').trim();
+  if (cleaned === '' || cleaned.length > 140) return false;
+  const ownTokens = new Set(properSchoolTokens(unitName));
+  if (ownTokens.size === 0) return false;
+
+  const isRegionalHyphen = /\bregional\b/i.test(unitName) && /[A-Za-z]+-[A-Za-z]+/.test(unitName);
+  const hyphenSides = isRegionalHyphen
+    ? (unitName
+        .toLowerCase()
+        .match(/\b([a-z]{3,})-([a-z]{3,})\b/)
+        ?.slice(1, 3) ?? [])
+    : [];
+
+  NAMED_SCHOOL_COMMITTEE_RE.lastIndex = 0;
+  let match: RegExpExecArray | null;
+  let sawOwn = false;
+  let sawForeign = false;
+  while ((match = NAMED_SCHOOL_COMMITTEE_RE.exec(cleaned)) !== null) {
+    const prefix = match[1] ?? '';
+    const tokens = properSchoolTokens(prefix);
+    if (tokens.length === 0) continue;
+    const allOwn = tokens.every((t) => ownTokens.has(t));
+    if (!allOwn) {
+      sawForeign = true;
+      continue;
+    }
+    // For a multi-town hyphenated regional district (e.g. "Alpha-Beta Regional School District"),
+    // a heading for just one town ("Alpha School Committee" without "Regional" or "Beta") is a
+    // member town's committee, not the regional board.
+    if (
+      hyphenSides.length === 2 &&
+      !/\bregional\b/i.test(match[0]) &&
+      tokens.length === 1 &&
+      hyphenSides.includes(tokens[0] ?? '')
+    ) {
+      sawForeign = true;
+      continue;
+    }
+    sawOwn = true;
+  }
+  return sawForeign && !sawOwn;
+}
+
+/**
+ * Cuts page text to the section belonging to `unitName` when a page serves two school districts
+ * or committees. Stops at the first heading/line naming a second district once our own section
+ * has begun, and skips any leading section headed by a foreign district.
+ */
+export function sliceTextForSchoolDistrict(text: string, unitName: string): string {
+  if (unitName.trim() === '') return text;
+  const rawLines = text.split('\n');
+  const ownTokens = properSchoolTokens(unitName);
+  const matchesOwnDistrict = (line: string): boolean => {
+    if (ownTokens.length === 0) return false;
+    const lower = line.toLowerCase();
+    return ownTokens.every((t) => new RegExp(`\\b${escapeRegExp(t)}\\b`).test(lower));
+  };
+
+  let skippingForeign = false;
+  let sawOwnOrContent = false;
+  const kept: string[] = [];
+
+  for (const raw of rawLines) {
+    const trimmed = raw.trim();
+    const isShortHeading =
+      trimmed !== '' &&
+      (trimmed.startsWith('#') || (trimmed.length <= 100 && !/[.!?]$/.test(trimmed)));
+    if (isShortHeading && isForeignSchoolCommitteeHeading(trimmed, unitName)) {
+      if (sawOwnOrContent) {
+        break;
+      }
+      skippingForeign = true;
+      continue;
+    }
+    if (skippingForeign) {
+      if (isShortHeading && matchesOwnDistrict(trimmed)) {
+        skippingForeign = false;
+        sawOwnOrContent = true;
+        kept.push(raw);
+      }
+      continue;
+    }
+    if (trimmed !== '') {
+      if (matchesOwnDistrict(trimmed) || kept.length > 0) {
+        sawOwnOrContent = true;
+      }
+    }
+    kept.push(raw);
+  }
+  return kept.join('\n');
+}
+
+const COURT_BODY_RE =
+  '(?:(?:state|county|district|municipal|probate|superior|circuit|magistrate|justice|family|juvenile|city|town|village)\\s+)?court';
+const COURT_JUDGE_RE =
+  '(?:(?:state|county|district|municipal|probate|superior|circuit|magistrate|associate|full[- ]?time|elected|presiding|chief)\\s+)*judges?';
+
+const COURT_SIZE_PATTERNS: readonly (readonly [string, RegExp])[] = [
+  [
+    'court-of',
+    new RegExp(
+      `\\b${COURT_BODY_RE}\\b[^.;]{0,90}?\\b(?:${BE}\\s+(?:of\\s+)?|(?:has|have|includes?|totals|bench of)\\s+)${PRE}${N_SRC}\\s+${MOD}${COURT_JUDGE_RE}\\b`,
+      'gi',
+    ),
+  ],
+  ['court-n-judge', new RegExp(`\\b${N_SRC}[- ]+judge\\s+${COURT_BODY_RE}\\b`, 'gi')],
+  [
+    'court-there-are',
+    new RegExp(
+      `\\bthere\\s+(?:are|shall\\s+be)\\s+${PRE}${N_SRC}\\s+${MOD}${COURT_JUDGE_RE}\\b`,
+      'gi',
+    ),
+  ],
+  [
+    'court-n-serve',
+    new RegExp(
+      `\\b(?:the|our|all|with|elects?)\\s+${N_SRC}\\s+${MOD}${COURT_JUDGE_RE}\\b(?=[^.;]{0,60}\\b(?:serve|serving|elected|sit|preside|hear|on\\s+the\\s+bench)\\b|\\s*[.,])`,
+      'gi',
+    ),
+  ],
+];
+
+/** Extracts explicit judge-count statements from a local court page. */
+export function extractCourtSizeHits(text: string): BoardSizeHit[] {
+  const out: BoardSizeHit[] = [];
+  for (const s of splitSentences(text)) {
+    if (s.length > 600 || !HAS_NUM_RE.test(s)) continue;
+    if (
+      /\b(?:supreme court|court of appeals|appellate court|federal court|u\.?s\.? district court)\b/i.test(
+        s,
+      )
+    ) {
+      continue;
+    }
+    if (HIST.test(s) || PAST_YEARS_GUARD.test(s) || RANGE.test(s) || QUOR2.test(s)) continue;
+    for (const [patternName, rx] of COURT_SIZE_PATTERNS) {
+      rx.lastIndex = 0;
+      const match = rx.exec(s);
+      if (match === null) continue;
+      const n = extractMatchNumber(match);
+      if (n === null || n < 2 || n > 40) continue;
+      const start = match.index;
+      const end = start + match[0].length;
+      out.push({
+        pattern: patternName,
+        count: n,
+        head: 'tot',
+        heads: 0,
+        headLabel: '',
+        quote: s.slice(Math.max(0, start - 60), end + 80).trim(),
+      });
+      break;
+    }
+  }
+  return out;
+}
+
 function isBadPageForKind(kind: BoardSizeUnitKind, page: BoardSizePageInput): boolean {
   const pathPart = page.url.split('//').pop()?.split('/').slice(1).join(' ') ?? '';
   const combined = `${(page.title ?? '').slice(0, 70)} ${pathPart.replace(/[-_/%]/g, ' ')}`;
@@ -832,11 +1051,17 @@ export function readBoardSizeFromPages(input: {
   readonly best: BoardSizePageInput;
   readonly sides?: readonly BoardSizePageInput[];
   readonly unitName?: string;
+  readonly court?: boolean;
 }): BoardSizeResult {
-  const { kind, state, best, sides = [], unitName = '' } = input;
+  const { kind, state, best, sides = [], unitName = '', court = false } = input;
   const ownWords = (unitName.match(/[A-Za-z]{4,}/g) ?? []).filter(
     (w) => !['county', 'city', 'district', 'board'].includes(w.toLowerCase()),
   );
+
+  const prepareMain = (rawMain: string): string =>
+    kind === 'school_district' && unitName !== ''
+      ? sliceTextForSchoolDistrict(rawMain, unitName)
+      : rawMain;
 
   const sequence: readonly (readonly [BoardSizePageInput, 'best' | 'side'])[] = [
     [best, 'best'],
@@ -844,9 +1069,28 @@ export function readBoardSizeFromPages(input: {
   ];
 
   for (const [page, role] of sequence) {
-    if (isBadPageForKind(kind, page)) continue;
-    let hits = extractBoardSizeHits(kind, page.main, ownWords);
-    const numbered = extractNumberedSeats(kind, page.main, state);
+    if (!court && isBadPageForKind(kind, page)) continue;
+    const mainText = prepareMain(page.main);
+    if (court) {
+      const courtHits = extractCourtSizeHits(mainText);
+      const counts = new Set(courtHits.map((h) => h.count));
+      if (counts.size === 1) {
+        return {
+          size: [...counts][0] as number,
+          head: 'tot',
+          why: null,
+          hits: courtHits,
+          numbered: null,
+          role,
+        };
+      }
+      if (counts.size > 1) {
+        return { size: null, head: null, why: 'conflict', hits: courtHits, numbered: null, role };
+      }
+      continue;
+    }
+    let hits = extractBoardSizeHits(kind, mainText, ownWords);
+    const numbered = extractNumberedSeats(kind, mainText, state);
     if (role === 'side') {
       hits = hits.filter(
         (h) =>
@@ -860,9 +1104,13 @@ export function readBoardSizeFromPages(input: {
     }
   }
 
+  if (court) {
+    return { size: null, head: null, why: null, hits: [], numbered: null, role: null };
+  }
+
   const numberedMatches = [best, ...sides]
     .filter((p) => !isBadPageForKind(kind, p))
-    .map((p) => extractNumberedSeats(kind, p.main, state))
+    .map((p) => extractNumberedSeats(kind, prepareMain(p.main), state))
     .filter((n): n is NumberedSeatMatch => n !== null);
   const distinctCounts = new Set(numberedMatches.map((n) => n.count));
   if (numberedMatches.length > 0 && distinctCounts.size === 1) {

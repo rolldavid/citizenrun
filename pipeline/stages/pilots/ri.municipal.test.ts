@@ -308,7 +308,7 @@ describe('Rhode Island municipal family', () => {
     // next election after 2026-12-16 is 2028, with three seats up.
     expect(rows(BARRINGTON)).toEqual([
       ['Town Council member, Barrington town', 'township-board', 5, 4, false],
-      ['Town Moderator, Barrington town', 'township-officer', 1, null, false],
+      ['Town Moderator, Barrington town', 'township-officer', 1, 2, false],
     ]);
     const council = officeTitled(BARRINGTON, 'Town Council member, Barrington town');
     expect(dates(council.slug)).toEqual(PARTISAN);
@@ -317,14 +317,15 @@ describe('Rhode Island municipal family', () => {
 
   it('a general-law town gets its officers, and a nonpartisan council its own schedule', () => {
     // Scituate, the one town with no charter (§ 45-4-1): seven council members, clerk, treasurer,
-    // sergeant, moderator and director of public welfare, every even year.
+    // sergeant, moderator, director of public welfare, and board of assessment review.
     expect(rows(SCITUATE)).toEqual([
-      ['Director of Public Welfare, Scituate town', 'township-officer', 1, null, false],
-      ['Town Clerk, Scituate town', 'township-officer', 1, null, false],
-      ['Town Council member, Scituate town', 'township-board', 7, null, false],
-      ['Town Moderator, Scituate town', 'township-officer', 1, null, false],
-      ['Town Sergeant, Scituate town', 'township-officer', 1, null, false],
-      ['Town Treasurer, Scituate town', 'township-officer', 1, null, false],
+      ['Board of Assessment Review, Scituate town', 'township-officer', 3, 6, false],
+      ['Director of Public Welfare, Scituate town', 'township-officer', 1, 2, false],
+      ['Town Clerk, Scituate town', 'township-officer', 1, 2, false],
+      ['Town Council member, Scituate town', 'township-board', 7, 2, false],
+      ['Town Moderator, Scituate town', 'township-officer', 1, 2, false],
+      ['Town Sergeant, Scituate town', 'township-officer', 1, 2, false],
+      ['Town Treasurer, Scituate town', 'township-officer', 1, 2, false],
     ]);
     expect(dates(officeTitled(SCITUATE, 'Town Clerk, Scituate town').slug)).toEqual(PARTISAN);
     expect(rows(MIDDLETOWN)).toEqual([
@@ -335,16 +336,13 @@ describe('Rhode Island municipal family', () => {
     );
   });
 
-  it('a unit no entry places gets the council placeholder', () => {
-    // Portsmouth's council changed its terms between the elections read: the placeholder office
-    // of the town-council entry (PIPE-expand step 2), one seat with no act-on value.
+  it('Portsmouth elects a seven-member council at large every two years', () => {
     expect(rows(PORTSMOUTH)).toEqual([
-      ['Town Council, Portsmouth town', 'township-board', 1, null, true],
+      ['Town Council member, Portsmouth town', 'township-board', 7, 2, false],
     ]);
-    const council = officeTitled(PORTSMOUTH, 'Town Council, Portsmouth town');
-    expect(council.filing_fee_cents).toBeNull();
-    expect(council.signatures_required).toBeNull();
-    expect(dates(council.slug)).toEqual([]);
+    const council = officeTitled(PORTSMOUTH, 'Town Council member, Portsmouth town');
+    expect(council.placeholder).toBe(false);
+    expect(dates(council.slug)).toEqual(PARTISAN);
   });
 
   it('a party primary and an independent candidacy carry the June declaration and the papers', () => {
@@ -417,8 +415,8 @@ describe('Rhode Island municipal family', () => {
     }
     expect(counts).toEqual({ city: 8, township: 31 });
     expect(uncovered).toEqual([]);
-    // Every other unit has its own cited entries.
-    expect(onPlaceholderOnly.sort()).toEqual(['Portsmouth town', 'West Warwick town']);
+    // Every city and town now has its own cited council entries (no unit falls on the placeholder).
+    expect(onPlaceholderOnly.sort()).toEqual([]);
   });
 
   it('no computed date in a rules fixture', async () => {
@@ -521,23 +519,32 @@ const CLERK: PowerRow[] = [
 // expanded placeholder offices take none).
 const NO_POWERS = [
   'bristol-administrator',
+  'charlestown-planning-commission',
   'cumberland-fire-committee-at-large',
   'cumberland-fire-committee-district',
   'exeter-sergeant',
+  'exeter-treasurer',
   'exeter-zoning-inspector',
   'foster-sergeant',
+  'foster-tax-review-board',
   'glocester-human-services',
   'glocester-sergeant',
   'hopkinton-public-welfare',
   'hopkinton-sergeant',
   'lincoln-administrator',
+  'lincoln-water-commission',
+  'new-shoreham-housing-board',
   'new-shoreham-land-trust',
   'new-shoreham-sergeant',
+  'new-shoreham-tax-assessor',
   'north-smithfield-administrator',
+  'scituate-assessment-review-board',
   'scituate-public-welfare',
   'scituate-sergeant',
   'scituate-treasurer',
+  'tiverton-budget-committee',
   'tiverton-sergeant',
+  'tiverton-treasurer',
   'west-greenwich-sergeant',
 ];
 
@@ -682,7 +689,27 @@ describe('Rhode Island statute pass, municipal', () => {
       .map((o) => o.key)
       .sort();
     expect(bare).toEqual(NO_POWERS);
-    expect(municipalEntries()).toHaveLength(95);
+    expect(municipalEntries()).toHaveLength(108);
+    // Every non-placeholder municipal entry now carries a cited term length.
+    expect(
+      municipalEntries()
+        .filter((o) => o.placeholder !== true && o.term_years === null)
+        .map((o) => o.key),
+    ).toEqual([]);
+    // Updated charter terms: Warwick mayor (4 yr, 2024 cycle), Westerly council (4 yr staggered),
+    // Coventry council (2 yr), Johnston council (4 yr, 2022/2026 cycle).
+    expect([
+      mergedEntry('warwick-mayor').term_years?.value,
+      mergedEntry('warwick-mayor').schedule,
+    ]).toEqual([4, 'ri_muni_partisan_2024']);
+    expect(mergedEntry('westerly-council').term_years?.value).toBe(4);
+    expect(mergedEntry('westerly-council').stagger).toHaveLength(2);
+    expect(mergedEntry('coventry-council-district').term_years?.value).toBe(2);
+    expect(mergedEntry('coventry-council-at-large').term_years?.value).toBe(2);
+    expect([
+      mergedEntry('johnston-council').term_years?.value,
+      mergedEntry('johnston-council').schedule,
+    ]).toEqual([4, 'ri_muni_partisan_2022']);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {
@@ -761,10 +788,10 @@ describe('Rhode Island statute pass, municipal', () => {
         ],
       ]);
     }
-    // Portsmouth's council stands on the placeholder entry: its office has no powers.
-    const portsmouth = mergedOffice(PORTSMOUTH, 'Town Council, Portsmouth town');
-    expect(portsmouth.placeholder).toBe(true);
-    expect(powerRows(PORTSMOUTH, 'Town Council, Portsmouth town')).toEqual([]);
+    // Portsmouth's council now carries its statutory town-council powers.
+    const portsmouth = mergedOffice(PORTSMOUTH, 'Town Council member, Portsmouth town');
+    expect(portsmouth.placeholder).toBe(false);
+    expect(powerRows(PORTSMOUTH, 'Town Council member, Portsmouth town')).toHaveLength(4);
   });
 
   it('terms start as the law says', () => {
@@ -788,7 +815,7 @@ describe('Rhode Island statute pass, municipal', () => {
     const unruled = municipalEntries()
       .filter((o) => o.term_start === null)
       .map((o) => o.key);
-    expect(unruled).toHaveLength(93);
+    expect(unruled).toHaveLength(106);
     for (const key of ['cranston-mayor', 'scituate-council', 'scituate-clerk', 'town-council']) {
       expect(mergedEntry(key).term_start, key).toBeNull();
     }
@@ -809,6 +836,7 @@ describe('Rhode Island statute pass, municipal', () => {
         ])
         .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
     expect(officers(SCITUATE)).toEqual([
+      ['Board of Assessment Review, Scituate town', ''],
       ['Director of Public Welfare, Scituate town', ''],
       ['Town Clerk, Scituate town', 'election-administration 2'],
       ['Town Moderator, Scituate town', 'election-administration 1'],
@@ -816,8 +844,10 @@ describe('Rhode Island statute pass, municipal', () => {
       ['Town Treasurer, Scituate town', ''],
     ]);
     expect(officers(TIVERTON)).toEqual([
+      ['Budget Committee, Tiverton town', ''],
       ['Town Clerk, Tiverton town', 'election-administration 2'],
       ['Town Sergeant, Tiverton town', ''],
+      ['Town Treasurer, Tiverton town', ''],
     ]);
     for (const unit of [PROVIDENCE, CRANSTON, NORTH_PROVIDENCE, SCITUATE, TIVERTON, NEWPORT]) {
       expect(

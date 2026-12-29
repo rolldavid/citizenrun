@@ -324,6 +324,24 @@ function runPlan(
   return runPlanTemplate();
 }
 
+const MUNICIPAL_CANVASS = cite(
+  'W. Va. Code §§ 8-4-10, 8-5-9, 8-5-17, 3-6-9',
+  '3-6-9',
+  'Municipal canvass begins on the fifth day (Sundays excepted) after the election and terms begin on the first July 1 following the election (by law, not later than the first 1 July after the vote).',
+  '2016-01-01',
+);
+
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general') {
+    return null;
+  }
+  const year = Number(contest.date.slice(0, 4));
+  const julyFirstSameYear: IsoDate = `${String(year)}-07-01`;
+  const firstJulyAfter: IsoDate =
+    contest.date < julyFirstSameYear ? julyFirstSameYear : `${String(year + 1)}-07-01`;
+  return computed(firstJulyAfter, MUNICIPAL_CANVASS);
+}
+
 /** West Virginia's municipal family: city, town and village offices elected on locally set days. */
 export const wvMunicipalPart: StateRulesPart = {
   family: 'municipal',
@@ -332,7 +350,6 @@ export const wvMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...WV_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // No contest, so no canvass (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan,
 };

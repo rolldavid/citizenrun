@@ -20,6 +20,7 @@ import {
   nmResults,
   parseNmOfficialCsv,
   parseNmText,
+  stripOfficialTrailingCounty,
 } from './nm.ts';
 import { decodeText } from './read.ts';
 import { ResultsFormatError } from './types.ts';
@@ -173,11 +174,12 @@ describe('nm-sos-results search page and downloads', () => {
 
   it('lists the dates from 2018 on and downloads a date through the fetch layer', async () => {
     const page = await sample('search-page.html');
-    const local = await sample('download_search-2023-11-07.csv');
+    const primary = await sample('download_search-2024-06-04.csv');
     const { ctx, fetcher } = scriptedRun((url) => {
       if (url === NM_SEARCH_URL)
         return { kind: 'body', contentType: 'text/html', body: page.bytes };
-      if (url === local.url) return { kind: 'body', contentType: 'text/csv', body: local.bytes };
+      if (url === primary.url)
+        return { kind: 'body', contentType: 'text/csv', body: primary.bytes };
       return undefined;
     });
     expect(await nmResults.listDates(ctx)).toEqual([
@@ -191,20 +193,22 @@ describe('nm-sos-results search page and downloads', () => {
       '2022-06-07',
       '2022-11-08',
       '2023-11-07',
+      '2024-04-09',
       '2024-06-04',
       '2024-11-05',
       '2025-11-04',
+      '2026-03-03',
       '2026-06-02',
       '2026-11-03',
     ]);
-    const stored = await nmResults.fetchDate(ctx, LOCAL, null);
-    expect(stored).toMatchObject({ date: LOCAL, url: local.url });
+    const stored = await nmResults.fetchDate(ctx, PRIMARY, null);
+    expect(stored).toMatchObject({ date: PRIMARY, url: primary.url });
     // A date the database does not hold asks for nothing more.
     expect(await nmResults.fetchDate(ctx, '2023-11-08', null)).toBeNull();
     // The search page is read once per run.
     expect(fetcher.requests.map((r) => [r.mode, r.url])).toEqual([
       ['fetch', NM_SEARCH_URL],
-      ['download', local.url],
+      ['download', primary.url],
     ]);
   });
 
@@ -217,8 +221,71 @@ describe('nm-sos-results search page and downloads', () => {
       status: 'export',
       resolver: 'inventory',
       certifiedLabel: null,
-      parserVersion: 2,
+      parserVersion: 3,
     });
+  });
+
+  it('upgrades 2023-11-07, 2024-04-09, and 2026-03-03 to official CSVs, keeps prior copy if download fails, holds Rio Rancho 2026 runoff, and strips trailing county suffixes', async () => {
+    expect(NM_OFFICIAL_EIDS['2023-11-07']).toBe(2858);
+    expect(NM_OFFICIAL_EIDS['2024-04-09']).toBe(2877);
+    expect(NM_OFFICIAL_EIDS['2026-03-03']).toBe(2901);
+    expect(nmResults.expectedExportUrls?.('2023-11-07')).toEqual([nmOfficialCsvUrl(2858)]);
+    expect(nmResults.expectedExportUrls?.('2024-04-09')).toEqual([nmOfficialCsvUrl(2877)]);
+    expect(nmResults.expectedExportUrls?.('2026-03-03')).toEqual([nmOfficialCsvUrl(2901)]);
+    expect(nmResults.expectedExportUrls?.('2024-06-04')).toEqual([]);
+
+    // When official download fails and a prior stored copy exists, fetchDate returns null so the
+    // runner keeps the earlier copy without hitting the rate-limited database.
+    const previous = {
+      date: '2023-11-07',
+      objectKey: 'datasets/nm-sos-results-20231107/2026-12-01/export.csv',
+      url: nmDownloadUrl([29]),
+      sha256: 'b'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-01T00:00:00.000Z',
+    };
+    const { ctx: failingCtx, fetcher: failingFetcher } = scriptedRun(() => undefined);
+    expect(await nmResults.fetchDate(failingCtx, '2023-11-07', previous)).toBeNull();
+    expect(failingFetcher.requests.map((r) => [r.mode, r.url])).toEqual([
+      ['download', nmOfficialCsvUrl(2858)],
+    ]);
+
+    // Stripping official trailing county suffixes from RaceName.
+    expect(stripOfficialTrailingCounty('COUNTY CLERK - BERNALILLO - BERNALILLO')).toEqual({
+      raceName: 'COUNTY CLERK',
+      county: 'Bernalillo',
+    });
+    expect(stripOfficialTrailingCounty('MAGISTRATE JUDGE DIVISION 1 - CHAVES - CHAVES')).toEqual({
+      raceName: 'MAGISTRATE JUDGE DIVISION 1',
+      county: 'Chaves',
+    });
+    expect(stripOfficialTrailingCounty('CITY COUNCILOR DISTRICT 3 - SANDOVAL/BERNALILLO')).toEqual({
+      raceName: 'CITY COUNCILOR DISTRICT 3',
+      county: null,
+    });
+
+    // Rio Rancho Mayor 2026-03-03 with top candidate <= 50% sets holdWinner: true (went to April runoff).
+    const officialHeader =
+      'RaceID,RaceName,PartyCode,AreaType,AreaNum,OfficeSeqNo,BallotOrder,CandidateID,CandidateName,CurrentDateTime,VoteFor,CandidateVotes,CandidatePercentage,PrecinctsReporting';
+    const marchCsv = [
+      `\uFEFF${officialHeader}`,
+      '401,MAYOR - SANDOVAL,NON,City,CITY OF RIO RANCHO,1,1,4001,Alex Sample,03/10/2026,1,4500,45.0,100',
+      '401,MAYOR - SANDOVAL,NON,City,CITY OF RIO RANCHO,1,2,4002,Blair Sample,03/10/2026,1,3500,35.0,100',
+      '401,MAYOR - SANDOVAL,NON,City,CITY OF RIO RANCHO,1,3,4003,Casey Sample,03/10/2026,1,2000,20.0,100',
+      '402,CITY COUNCILOR DISTRICT 2 - SANDOVAL/BERNALILLO,NON,City,CITY OF RIO RANCHO,2,1,4004,Dana Sample,03/10/2026,1,1800,60.0,100',
+      '402,CITY COUNCILOR DISTRICT 2 - SANDOVAL/BERNALILLO,NON,City,CITY OF RIO RANCHO,2,2,4005,Ellis Sample,03/10/2026,1,1200,40.0,100',
+    ].join('\n');
+    const marchTallies = parseNmOfficialCsv(marchCsv, '2026-03-03');
+    const mayor = marchTallies.find((t) => t.contestName === 'MAYOR');
+    expect(mayor).toMatchObject({
+      contestName: 'MAYOR',
+      districtText: 'CITY OF RIO RANCHO',
+      electionLabel: 'Municipal Officer Election',
+      holdWinner: true,
+    });
+    const councilor = marchTallies.find((t) => t.contestName === 'CITY COUNCILOR DISTRICT 2');
+    expect(councilor?.holdWinner).toBeUndefined();
   });
 
   it('holds the 8 disputed November 2025 local contests when parsed from the earlier ElectionStats database CSV', () => {

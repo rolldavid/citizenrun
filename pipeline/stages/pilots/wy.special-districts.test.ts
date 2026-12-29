@@ -18,6 +18,7 @@ import { checkFragment } from '../../templates/fragments.ts';
 import type { OfficeEntry, StateTemplate } from '../../templates/schema.ts';
 import { fragmentTemplateForTest } from '../../templates/testing.ts';
 import { DerivedSidecarSchema } from '../../testing/saved-sample.ts';
+import { appliesTo } from '../expand/offices.ts';
 import { matchUnit } from '../expand/match.ts';
 import type { ExpandUnit } from '../expand/units.ts';
 import { loadReferenceIds, loadRelevanceDefaults } from '../shared/reference.ts';
@@ -205,7 +206,14 @@ describe('WY special-districts fragment', () => {
     ).toEqual([
       ['fire-protection-district', true, [['fire-district-board', null, 4]]],
       ['water-sewer-district', true, [['water-district-board', 5, 4]]],
-      ['hospital-district', true, [['hospital-district-board', 5, 4]]],
+      [
+        'hospital-district',
+        true,
+        [
+          ['hospital-district-board', 7, 4],
+          ['hospital-district-board', null, 4],
+        ],
+      ],
       ['conservation-district', true, [['soil-water-conservation-board', 5, 4]]],
       ['improvement-service-district', true, [['special-district-other', null, 4]]],
       ['joint-powers-board', false, []],
@@ -240,9 +248,24 @@ describe('WY special-districts fragment', () => {
         HOSPITAL,
         'South Big Horn Hospital District Board of Trustees',
         'hospital-district-board',
-        5,
+        1,
       ),
     );
+    const hospitalBlock = template.special_districts.find((b) => b.key === 'hospital-district');
+    const hospitalEntries = hospitalBlock?.offices ?? [];
+    for (const name of ['Powell Hospital District', 'West Park County Hospital District']) {
+      const matched = hospitalEntries.filter((e) => appliesTo(e, e.key, name, null));
+      expect(
+        matched.map((e) => [e.key, e.seats.count?.value ?? null]),
+        name,
+      ).toEqual([['park-county-hospital-district-trustees', 7]]);
+    }
+    const otherHospital = hospitalEntries.filter((e) =>
+      appliesTo(e, e.key, 'South Big Horn Hospital District', null),
+    );
+    expect(
+      otherHospital.map((e) => [e.key, e.seats.count?.value ?? null, e.legal_sizes?.value]),
+    ).toEqual([['hospital-district-trustees', null, [5, 7]]]);
     expect(offices(CONSERVATION)).toEqual(
       board(
         CONSERVATION,
@@ -466,6 +489,11 @@ const CITED: Record<string, Cited[]> = {
   ],
   // 35-2-404(a) the trustees govern the district; 35-2-414(c) a levy past three mills is the
   // trustees' vote and the voters'; 35-2-403(d) the board invests on an adviser's recommendation.
+  'park-county-hospital-district-trustees': [
+    ['public-hospital-governance', 3, '35', 'W.S. 35-2-404(a)'],
+    ['property-tax-levy', 2, '35', 'W.S. 35-2-414(c)'],
+    ['public-fund-investment', 2, '35', 'W.S. 35-2-403(d)'],
+  ],
   'hospital-district-trustees': [
     ['public-hospital-governance', 3, '35', 'W.S. 35-2-404(a)'],
     ['property-tax-levy', 2, '35', 'W.S. 35-2-414(c)'],

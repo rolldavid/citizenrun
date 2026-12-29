@@ -5,13 +5,15 @@ import { createRunContext } from '../../lib/runner.ts';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { currentVersionUrl, detailXmlUrl } from './clarity.ts';
+import { currentVersionUrl, detailXmlUrl, electionSettingsUrl } from './clarity.ts';
 import { ResultsFormatError } from './types.ts';
 import {
   SOURCE,
   WV_CERTIFIED_LABEL,
   WV_ELECTIONS,
+  isWvCountyChildExcludedContest,
   parseWvDetailXml,
+  parseWvSummaryJson,
   wvSettingsUrl,
   wvSiteUrl,
 } from './wv.ts';
@@ -164,9 +166,95 @@ describe('West Virginia official results reader', () => {
     expect(requests.map((r) => r.url)).toEqual([
       currentVersionUrl(site),
       detailXmlUrl(site, '345534'),
+      electionSettingsUrl(site, '345534'),
     ]);
     const raw = await bucket.getBytes(stored.objectKey);
     if (raw === null) throw new Error('expected raw archive bytes');
     expect((await SOURCE.parse(raw, '2024-05-14')).length).toBe(2);
+  });
+
+  it('filters statewide and House of Delegates contests out of county child summary.json while keeping county and board contests', () => {
+    expect(isWvCountyChildExcludedContest('House of Delegates - District 42')).toBe(true);
+    expect(isWvCountyChildExcludedContest('State Senator - 17th Senatorial District')).toBe(true);
+    expect(isWvCountyChildExcludedContest('Governor - REP')).toBe(true);
+    expect(isWvCountyChildExcludedContest('County Commissioner - REP')).toBe(false);
+    expect(isWvCountyChildExcludedContest('Board of Education')).toBe(false);
+    expect(isWvCountyChildExcludedContest('Magistrate - Division 2')).toBe(false);
+
+    const summaryRaw = Buffer.from(
+      JSON.stringify([
+        {
+          C: 'House of Delegates - District 42 - REP',
+          VF: '1',
+          CH: ['Alex Sample'],
+          P: ['REP'],
+          V: [1200],
+        },
+        {
+          C: 'Board of Education',
+          VF: '2',
+          CH: ['Blair Sample', 'Casey Sample'],
+          P: ['NON', 'NON'],
+          V: [2300, 1950],
+        },
+        {
+          C: 'County Commissioner - REP',
+          VF: '1',
+          CH: ['NO CANDIDATE FILED'],
+          P: ['REP'],
+          V: [0],
+        },
+      ]),
+    );
+    const rawTallies = parseWvSummaryJson(summaryRaw, 'Kanawha');
+    const aggregated = SOURCE.aggregateDateExports?.([
+      {
+        stored: {
+          date: '2024-05-14',
+          objectKey: 'datasets/wv-results-20240514/2026-12-23/county-kanawha-122786-summary.json',
+          url: 'https://results.enr.clarityelections.com/WV/Kanawha/122786/355999/json/en/summary.json',
+          sha256: 'a'.repeat(64),
+          etag: null,
+          lastModified: null,
+          fetchedAt: '2026-12-23T00:00:00.000Z',
+        },
+        tallies: rawTallies,
+        certifiedStated: true,
+      },
+    ]);
+    const tallies = aggregated?.[0]?.tallies ?? [];
+    expect(tallies).toEqual([
+      {
+        contestName: 'Board of Education',
+        jurisdictionText: 'Kanawha',
+        districtText: null,
+        partyText: null,
+        electionLabel: null,
+        magnitude: 2,
+        candidates: [
+          { name: 'Blair Sample', partyText: 'NON', votes: 2300, writeIn: false },
+          { name: 'Casey Sample', partyText: 'NON', votes: 1950, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'County Commissioner - REP',
+        jurisdictionText: 'Kanawha',
+        districtText: null,
+        partyText: 'REP',
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [],
+        writeInTotal: 0,
+      },
+    ]);
+    expect(
+      wvSettingsUrl(
+        'https://results.enr.clarityelections.com/WV/Kanawha/122786/355999/json/en/summary.json',
+      ),
+    ).toBe(
+      'https://results.enr.clarityelections.com/WV/Kanawha/122786/355999/json/en/electionsettings.json',
+    );
+    expect(SOURCE.severalPerDate).toBe(true);
   });
 });

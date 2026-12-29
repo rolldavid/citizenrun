@@ -14,6 +14,7 @@ import {
   SC_CERTIFIED_LABEL,
   SC_ELECTIONS,
   parseScDetailXml,
+  parseScSummaryJson,
   scChoiceName,
   scResults,
   scSettingsUrl,
@@ -114,7 +115,58 @@ describe('sc-results fetch', () => {
     expect(scSettingsUrl(EXPORT_URL)).toBe(
       'https://www.enr-scvotes.org/SC/115412/313728/json/en/electionsettings.json',
     );
+    expect(
+      scSettingsUrl('https://www.enr-scvotes.org/SC/Abbeville/115413/313486/json/en/summary.json'),
+    ).toBe('https://www.enr-scvotes.org/SC/Abbeville/115413/313486/json/en/electionsettings.json');
+    expect(scResults.severalPerDate).toBe(true);
     expect(await scResults.listDates({} as never)).toEqual(Object.keys(SC_ELECTIONS).sort());
+  });
+
+  it('parses county child summary.json with party-prefix stripping and county jurisdiction', () => {
+    const raw = Buffer.from(
+      JSON.stringify([
+        {
+          C: 'Town Council  Ware Shoals',
+          VF: '3',
+          CH: ['NON Alex Sample', 'REP Blair Sample'],
+          P: ['NON', 'REP'],
+          V: [120, 145],
+        },
+        {
+          C: 'County Council District 2 - REP',
+          VF: '1',
+          CH: ['REP Casey Sample'],
+          P: ['REP'],
+          V: [800],
+        },
+      ]),
+    );
+    const list = parseScSummaryJson(raw, 'Abbeville');
+    expect(list).toEqual([
+      {
+        contestName: 'County Council District 2',
+        jurisdictionText: 'Abbeville',
+        districtText: null,
+        partyText: 'REP',
+        electionLabel: null,
+        magnitude: 1,
+        candidates: [{ name: 'Casey Sample', partyText: 'REP', votes: 800, writeIn: false }],
+        writeInTotal: 0,
+      },
+      {
+        contestName: 'Town Council Ware Shoals',
+        jurisdictionText: 'Abbeville',
+        districtText: null,
+        partyText: null,
+        electionLabel: null,
+        magnitude: 3,
+        candidates: [
+          { name: 'Alex Sample', partyText: 'NON', votes: 120, writeIn: false },
+          { name: 'Blair Sample', partyText: 'REP', votes: 145, writeIn: false },
+        ],
+        writeInTotal: 0,
+      },
+    ]);
   });
 
   it('extracts trailing primary party codes and collapses doubled spaces in contest names', () => {

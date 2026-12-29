@@ -5275,6 +5275,13 @@
   found_on_read: 2026-12-23
 - state: NY
   county_fips: '36071'
+  election_date: 2025-11-04
+  kind: '2025 General Election'
+  site_url: https://app.enhancedvoting.com/results/public/orange-county-ny/elections/GE25
+  found_on: https://app.enhancedvoting.com/results/public/orange-county-ny
+  found_on_read: 2026-12-29
+- state: NY
+  county_fips: '36071'
   election_date: 2026-11-03
   kind: '2026 General Election'
   site_url: https://app.enhancedvoting.com/results/public/orange-county-ny/elections/GE2026

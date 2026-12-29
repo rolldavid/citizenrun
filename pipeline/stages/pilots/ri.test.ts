@@ -38,7 +38,6 @@ const TIVERTON = 'census:134388';
 const KINGSTON_WATER = 'census:134407';
 const NEWPORT_DEMOCRATS = 'party:RI:44005:democratic';
 const JUDGE = 'Judge of probate, Tiverton town';
-const WARWICK_SCHOOL = 'School Committee, Warwick School District';
 const PRIMARY_AND_GENERAL = [
   '2026-09-09 primary democratic',
   '2026-09-09 primary republican',
@@ -192,12 +191,38 @@ describe('Rhode Island merged template', () => {
   it('distinguishes nonpartisan school elections, unknown district seats and appointed boards', () => {
     const schools = family('schools');
     expect(rows(schools, WARWICK)).toEqual([
-      [WARWICK_SCHOOL, 'school-board', 1, true, 'tiger:unsd:4401110'],
+      [
+        'School Committee at large, Warwick School District',
+        'school-board',
+        2,
+        false,
+        'tiger:unsd:4401110',
+      ],
+      [
+        'School Committee, Warwick School District, District 1',
+        'school-board',
+        1,
+        false,
+        'parent_fallback:census:118574:district-1',
+      ],
+      [
+        'School Committee, Warwick School District, District 2',
+        'school-board',
+        1,
+        false,
+        'parent_fallback:census:118574:district-2',
+      ],
+      [
+        'School Committee, Warwick School District, District 3',
+        'school-board',
+        1,
+        false,
+        'parent_fallback:census:118574:district-3',
+      ],
     ]);
-    expect(datesOf(schools, WARWICK, WARWICK_SCHOOL)).toEqual([
-      '2026-11-03 general',
-      '2028-11-07 general',
-    ]);
+    expect(datesOf(schools, WARWICK, 'School Committee at large, Warwick School District')).toEqual(
+      ['2026-11-03 general', '2028-11-07 general'],
+    );
     const special = family('special-districts');
     expect(rows(special, KINGSTON_WATER)).toEqual([
       ['Kingston Water District', 'special-district-other', 1, true, 'county_approx:census:134407'],
@@ -314,8 +339,8 @@ it('places every active Rhode Island unit without inferring an election for an a
   }
   expect(counts).toEqual({
     city: { entry: 8 },
-    township: { entry: 29, 'placeholder entry': 2 },
-    school_district: { entry: 2, 'placeholder entry': 29, 'step 3 placeholder': 5 },
+    township: { entry: 31 },
+    school_district: { entry: 34, 'step 3 placeholder': 2 },
     special_district: { entry: 4, 'not elected': 36, 'step 3 placeholder': 45 },
   });
 });

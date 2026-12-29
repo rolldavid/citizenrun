@@ -440,10 +440,12 @@ describe('the register files', () => {
       'nm-sos-results',
       'nv-clark-results',
       'nv-sos-results',
+      'ny-greene-results',
       'ny-nyc-boe-results',
       'ny-otsego-results',
       'ny-sboe-results',
       'oh-boe-county-pdfs',
+      'oh-county-canvass',
       'oh-county-results',
       'oh-sos-results',
       'ok-sos-results',
@@ -864,8 +866,10 @@ describe('sourceHostRules', () => {
       'bondcountyil.gov',
       'candidate.texas-election.com',
       'clintonco.illinois.gov',
+      'cms2.revize.com',
       'columbiana.boe.ohio.gov',
       'countyelectionresults.nebraska.gov',
+      'crawfordcountyohioboe.gov',
       'ct.elstats.civera.com',
       'ct.elstats3.civera.com',
       'ctemspublic.tgstg.net',
@@ -905,6 +909,7 @@ describe('sourceHostRules', () => {
       'files.hawaii.gov',
       'fultoncountyilelections.gov',
       'gec.guam.gov',
+      'greenecountyny.gov',
       'hillsdalecounty.gov',
       'historical.elections.virginia.gov',
       'iroquoiscountyil.gov',
@@ -1006,6 +1011,7 @@ describe('sourceHostRules', () => {
       'www.unioncountyohio.gov',
       'www.votecnmi.gov.mp',
       'www.washakiecountywy.gov',
+      'www.williamscountyoh.gov',
       'www.wkyt.com',
       'www.wrangell.com',
     ]);
@@ -1280,6 +1286,18 @@ describe('UnitOverrideSchema', () => {
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '1571550' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse({ ...base, fips_place: '7155' }).success).toBe(false);
     expect(UnitOverrideSchema.safeParse(base).success).toBe(false);
+  });
+
+  it('accepts active: true alone and refuses active combined with exclude', () => {
+    const base = {
+      pid6: '170934',
+      reason: 'Official state and local records show an active town.',
+    };
+    expect(UnitOverrideSchema.safeParse({ ...base, active: true }).success).toBe(true);
+    expect(UnitOverrideSchema.safeParse({ ...base, active: false }).success).toBe(false);
+    expect(UnitOverrideSchema.safeParse({ ...base, active: true, exclude: true }).success).toBe(
+      false,
+    );
   });
 
   it('accepts fips_state reassignments and added units while refusing malformed combinations', () => {

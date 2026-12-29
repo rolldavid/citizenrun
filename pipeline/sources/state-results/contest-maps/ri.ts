@@ -32,16 +32,34 @@ const RI_TOWN_OFFICERS: ReadonlyMap<string, readonly [string, string]> = new Map
   ['moderator', ['township-officer', 'town moderator']],
   ['town clerk', ['township-officer', 'town clerk']],
   ['town treasurer', ['township-officer', 'town treasurer']],
+  ['treasurer', ['township-officer', 'town treasurer']],
   ['town sergeant', ['township-officer', 'town sergeant']],
   ['zoning inspector', ['township-officer', 'zoning inspector']],
   ['director of human services', ['township-officer', 'director of human services']],
   ['director of public welfare', ['township-officer', 'director of public welfare']],
+  ['tax board of review', ['township-officer', 'tax board of review']],
+  ['board of assessment review', ['township-officer', 'board of assessment review']],
+  ['budget committee', ['township-officer', 'budget committee']],
+  ['planning commission', ['township-officer', 'planning commission']],
+  ['tax assessor', ['township-officer', 'tax assessor']],
+  ['block island housing board', ['township-officer', 'block island housing board']],
   ['block island land trust', ['township-officer', 'block island land trust trustee']],
   ['block island land trust trustee', ['township-officer', 'block island land trust trustee']],
   ['first warden', ['township-board', 'first warden']],
   ['second warden', ['township-board', 'second warden']],
   ['judge of probate', ['trial-judge', 'judge of probate']],
   ['probate judge', ['trial-judge', 'judge of probate']],
+]);
+
+/** Town names that elect town-specific delegations on a regional school committee. */
+const RI_REGIONAL_SCHOOL_TOWNS: ReadonlyMap<string, readonly [string, string]> = new Map([
+  ['bristol', ['bristol-warren', 'bristol']],
+  ['warren', ['bristol-warren', 'warren']],
+  ['charlestown', ['chariho', 'charlestown']],
+  ['hopkinton', ['chariho', 'hopkinton']],
+  ['richmond', ['chariho', 'richmond']],
+  ['exeter', ['exeter-west greenwich', 'exeter']],
+  ['west greenwich', ['exeter-west greenwich', 'west greenwich']],
 ]);
 
 function pickOne(
@@ -110,20 +128,36 @@ function riSchoolDistrict(
   rawPlace: string,
   row: AllowedFilingRow,
   parse: ParseContext,
-): ContestJurisdiction | null {
+): { readonly unit: ContestJurisdiction; readonly regionalTown: string | null } | null {
   const strip = (value: string) =>
     placeBase(value)
-      .replace(/\s+(?:regional |public )?school (?:district|committee|department)$/u, '')
+      .replace(
+        /\s+(?:elementary|regional|public)\s+school\s+(?:district|committee|department)$/u,
+        '',
+      )
+      .replace(/\s+school\s+(?:district|committee|department)$/u, '')
       .trim();
   const wanted = strip(rawPlace);
   if (wanted === '') return null;
   if (row.jurisdiction_text !== null && strip(row.jurisdiction_text) !== wanted) {
     return null;
   }
+  const regional = RI_REGIONAL_SCHOOL_TOWNS.get(wanted);
+  if (regional !== undefined) {
+    const [regionalBase, townLabel] = regional;
+    const regMatches = parse.jurisdictions.filter(
+      (j) => j.kind === 'school_district' && strip(j.name) === regionalBase,
+    );
+    if (regMatches.length === 1 && regMatches[0] !== undefined) {
+      return { unit: regMatches[0], regionalTown: townLabel };
+    }
+  }
   const matches = parse.jurisdictions.filter(
     (j) => j.kind === 'school_district' && strip(j.name) === wanted,
   );
-  return matches.length === 1 ? (matches[0] ?? null) : null;
+  return matches.length === 1 && matches[0] !== undefined
+    ? { unit: matches[0], regionalTown: null }
+    : null;
 }
 
 function resolveMunicipal(
@@ -160,7 +194,9 @@ function resolveMunicipal(
     }
     return riMunicipality(candidate, row, parse, allowedKinds);
   };
-  const resolveSchool = (placeInTitle: string | undefined): ContestJurisdiction | null => {
+  const resolveSchool = (
+    placeInTitle: string | undefined,
+  ): { readonly unit: ContestJurisdiction; readonly regionalTown: string | null } | null => {
     const candidate =
       placeInTitle !== undefined && placeInTitle.trim() !== '' ? placeInTitle : fallbackPlace;
     if (candidate === null || candidate.trim() === '') return null;
@@ -168,7 +204,9 @@ function resolveMunicipal(
   };
 
   // Party committee contests are never municipal offices.
-  if (/\bcommittee\b/u.test(text) && !/\b(?:school|fire) committee\b/u.test(text)) return null;
+  if (/\bcommittee\b/u.test(text) && !/\b(?:school|fire|budget) committee\b/u.test(text)) {
+    return null;
+  }
 
   // Mayor: `Mayor City of Warwick`, `Mayor Town of Cumberland`, `Mayor Providence`, or bare `Mayor` with jurisdiction_text.
   const mayor = /^mayor(?: (?:(?:city|town) of )?(?<place>[a-z][a-z ]+))?$/u.exec(text);
@@ -318,23 +356,57 @@ function resolveMunicipal(
     );
   }
 
+  // Water Commissioner by district (e.g. `Lincoln: Water Commissioner District 1`,
+  // `Water Commissioner Lincoln District 5`).
+  const waterBare = /^water commissioner district 0*(?<num>\d{1,2})$/u.exec(text);
+  const waterWithPlace =
+    /^water commissioner (?:(?:town of )?(?<place>[a-z][a-z -]+?) )?district 0*(?<num>\d{1,2})$/u.exec(
+      text,
+    );
+  const water = waterBare ?? waterWithPlace;
+  if (water !== null) {
+    const unit = resolveUnit(water.groups?.['place'], ['township']);
+    if (unit === null) return null;
+    const num = String(Number(water.groups?.['num'] ?? '0'));
+    const expectedTitle = `water commissioner, ${normaliseOfficeText(unit.name)}, district ${num}`;
+    return pickOne(
+      parse.offices.filter(
+        (o) =>
+          o.jurisdictionKey === unit.key &&
+          o.officeTypeId === 'township-officer' &&
+          normaliseOfficeText(o.title) === expectedTitle,
+      ),
+      row,
+      parse,
+    );
+  }
+
   // School Committee / School Board (e.g. Providence School Board Region 1..5, Newport School Committee,
-  // hyphenated regional districts, or bare `School Committee [At-Large | - City Wide | Ward/District/Region N]`).
+  // hyphenated regional districts, or bare `[Regional|Chariho|Bristol/Warren Regional] School Committee [At-Large | - City Wide | Ward/District/Region N]`).
   const schoolBare =
-    /^school (?:committee|board)(?: member)?(?: (?<label>ward|district|region) 0*(?<num>\d{1,2})|(?: (?<atlarge>at[- ]large)| - (?<atlarge2>city[- ]?wide)| (?<atlarge3>city[- ]?wide)))?$/u.exec(
+    /^(?:(?:bristol\/?\s*warren\s+)?regional\s+|chariho\s+)?school (?:committee|board)(?: member)?(?: (?<label>ward|district|region) 0*(?<num>\d{1,2})|(?: (?<atlarge>at[- ]large)| - (?<atlarge2>city[- ]?wide)| (?<atlarge3>city[- ]?wide)))?$/u.exec(
       text,
     );
   const schoolWithPlace =
-    /^school (?:committee|board)(?: member)? (?:(?<label>ward|district|region) 0*(?<num>\d{1,2}) |(?<atlarge>at[- ]large) )?(?:(?:city|town) of )?(?<place>[a-z][a-z -]+?)(?: (?<label2>ward|district|region) 0*(?<num2>\d{1,2})| (?<atlarge2>at[- ]large))?$/u.exec(
+    /^(?:(?:bristol\/?\s*warren\s+)?regional\s+|chariho\s+)?school (?:committee|board)(?: member)? (?:(?<label>ward|district|region) 0*(?<num>\d{1,2}) |(?<atlarge>at[- ]large) )?(?:(?:city|town) of )?(?<place>[a-z][a-z -]+?)(?: (?<label2>ward|district|region) 0*(?<num2>\d{1,2})| (?<atlarge2>at[- ]large))?$/u.exec(
       text,
     );
   const school = schoolBare ?? schoolWithPlace;
   if (school !== null) {
-    const unit = resolveSchool(school.groups?.['place']);
-    if (unit === null) return null;
+    const resolved = resolveSchool(school.groups?.['place']);
+    if (resolved === null) return null;
+    const { unit, regionalTown } = resolved;
     const candidates = parse.offices.filter(
       (o) => !o.placeholder && o.jurisdictionKey === unit.key && o.officeTypeId === 'school-board',
     );
+    if (regionalTown !== null) {
+      const townSuffix = `, ${regionalTown}`;
+      return pickOne(
+        candidates.filter((o) => normaliseOfficeText(o.title).endsWith(townSuffix)),
+        row,
+        parse,
+      );
+    }
     const label = school.groups?.['label'] ?? school.groups?.['label2'] ?? '';
     const num = school.groups?.['num'] ?? school.groups?.['num2'] ?? '';
     if (label !== '' && num !== '') {

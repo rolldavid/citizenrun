@@ -332,14 +332,15 @@ describe('Wyoming municipal family', () => {
       ['2026-05-05', 'general'],
       ['2030-05-07', 'general'],
     ]);
-    // A mayor whose years no source gives, and a ward council with no per-ward split the template
-    // can state, have no generated election (D-923; PIPE-expand step 10).
+    // A mayor whose years no source gives has no generated election (D-923; PIPE-expand step 10).
     expect(electionsOf(run, officeTitled(MILLS, 'Mills town Mayor').slug)).toEqual([]);
     expect(electionsOf(run, officeTitled(GILLETTE, 'Gillette city Mayor').slug)).toEqual([]);
-    expect(electionsOf(run, officeTitled(CASPER, 'Casper city Council, Ward 1').slug)).toEqual([]);
-    expect(electionsOf(run, officeTitled(CHEYENNE, 'Cheyenne city Council, Ward 3').slug)).toEqual(
-      [],
-    );
+    // Multi-seat staggered ward councils (Casper, Cheyenne, Laramie: three seats per ward) vote on
+    // every regular municipal election with per-ward seats up open (elected in part).
+    expect(electionRows(CASPER, 'Casper city Council, Ward 1')).toEqual(both);
+    expect(officeTitled(CASPER, 'Casper city Council, Ward 1').seats_up_next).toBeNull();
+    expect(electionRows(CHEYENNE, 'Cheyenne city Council, Ward 3')).toEqual(both);
+    expect(officeTitled(CHEYENNE, 'Cheyenne city Council, Ward 3').seats_up_next).toBeNull();
   });
 
   it('terms start as the law says', () => {

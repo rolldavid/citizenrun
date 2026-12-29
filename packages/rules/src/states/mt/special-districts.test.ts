@@ -204,6 +204,26 @@ describe('MT special-district rules', () => {
     expect(where(TRUSTEE)).toBe('MCA 7-33-2106(5)');
     expect(where(DIRECTOR)).toBe('MCA 7-13-2241(1)');
     expect(where(RESORT)).toBe('MCA 7-6-1544(2)');
+    expect(
+      where({
+        ...TRUSTEE,
+        templateKey: 'hospital-district-board',
+        officeTypeId: 'hospital-district-board',
+      }),
+    ).toBe('MCA 7-34-2117(1)');
+  });
+
+  it('canvass closes within 14 days after the election (MCA 13-15-401(1))', () => {
+    expect(rules.certificationDate({ office: TRUSTEE, contest: may('2026-05-05') })).toMatchObject({
+      value: '2026-05-19',
+      citation: { citation: 'MCA 13-15-401(1)' },
+    });
+    expect(
+      rules.certificationDate({
+        office: SUPERVISOR,
+        contest: { date: '2026-11-03', kind: 'general', party: null },
+      })?.value,
+    ).toBe('2026-11-17');
   });
 
   it('an election the code may cancel by acclamation still has its contest', () => {
@@ -279,7 +299,7 @@ describe('MT special-district rules', () => {
         expect(rules.runPlan(officeTypeId, 'party_primary', on)).toBeNull();
       }
     }
-    expect(rules.runPlan('hospital-district-board', 'nonpartisan', '2026-01-05')).toBeNull();
+    expect(rules.runPlan('hospital-district-board', 'nonpartisan', '2026-01-05')).not.toBeNull();
     expect(rules.runPlan('fire-district-board', null, '2021-12-31')).toBeNull();
   });
 

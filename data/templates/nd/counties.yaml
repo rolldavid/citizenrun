@@ -112,6 +112,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
             quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
             citation: 'N.D.C.C. § 11-10-04(3)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -211,6 +212,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
             quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
             citation: 'N.D.C.C. § 11-10-04(3)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -273,6 +275,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
             quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
             citation: 'N.D.C.C. § 11-10-04(3)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -329,6 +332,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
             quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
             citation: 'N.D.C.C. § 11-10-04(3)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -393,6 +397,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
             quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
             citation: 'N.D.C.C. § 11-10-04(3)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -459,6 +464,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c15.pdf'
             quote: 'Except as otherwise specifically provided by state law, the sheriff must be a qualified elector in the county in which the sheriff is elected.'
             citation: 'N.D.C.C. § 11-15-01.1'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -520,6 +526,7 @@ government_types:
             source_url: 'https://ndlegis.gov/cencode/t11c10.pdf'
             quote: '3. A candidate for election to a county office must be, at the time of election, a qualified elector in the jurisdiction in which the candidate is to serve.'
             citation: 'N.D.C.C. § 11-10-04(3)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null

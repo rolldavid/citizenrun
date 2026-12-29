@@ -289,6 +289,169 @@ function mergeAdjacentRowGlyphs(
 }
 
 function groupHorizontalLinesPlain(items: readonly PdfGlyph[]): readonly string[] {
+
+function joinRowGlyphs(items: readonly PdfGlyph[]): string {
+  const sorted = [...items].sort((a, b) => a.x - b.x);
+  let text = '';
+  let prevEndX: number | null = null;
+  let prevText = '';
+  for (const item of sorted) {
+    if (text === '') {
+      text = item.text;
+    } else {
+      const gap = prevEndX === null ? Number.POSITIVE_INFINITY : item.x - prevEndX;
+      const numericContinuation =
+        gap <= 0.75 && /[0-9,.%]$/u.test(prevText) && /^[0-9,.%]/u.test(item.text);
+      const ligatureContinuation =
+        gap <= 0.75 && prevText === 'O' && /^fficial\b/iu.test(item.text);
+      text += numericContinuation || ligatureContinuation ? item.text : ` ${item.text}`;
+    }
+    prevEndX = item.width > 0 ? item.x + item.width : null;
+    prevText = item.text;
+  }
+  return text.replace(/\s+/gu, ' ').trim();
+}
+
+function formatGlyphRowsWithSovColumns(
+  rows: readonly { readonly y: number; readonly items: readonly PdfGlyph[] }[],
+): readonly string[] {
+  // Check whether this page bucket contains a Dominion Statement of Votes Cast table
+  // (a Precinct/Jurisdiction header row and a Total row with >= 2 spatially separated numeric cells).
+  const segmented = rows.map((row) => mergeAdjacentRowGlyphs(row.items, 10));
+  const hasSovHeaderRow = segmented.some(
+    (cells) => cells.length >= 2 && SOV_FIRST_COL_HEADER_RE.test(cells[0]?.text ?? ''),
+  );
+  const hasSovTotalRow = segmented.some(
+    (cells) =>
+      cells.length >= 3 &&
+      SOV_TOTAL_ROW_LABEL_RE.test(cells[0]?.text ?? '') &&
+      cells.slice(1).filter((c) => SOV_COUNT_OR_PCT_CELL_RE.test(c.text)).length >= 2,
+  );
+  if (!hasSovHeaderRow || !hasSovTotalRow) {
+    return rows.map((row) => joinRowGlyphs(row.items)).filter((line) => line !== '');
+  }
+
+  // Reconstruct Dominion SOVC blocks using numeric column x-anchors so multi-line wrapped
+  // candidate names in table headers align accurately with their vote columns.
+  const out: string[] = [];
+  let idx = 0;
+  while (idx < rows.length) {
+    const rowCells = segmented[idx] ?? [];
+    if (rowCells.length >= 2 && SOV_FIRST_COL_HEADER_RE.test(rowCells[0]?.text ?? '')) {
+      // Find the matching Total row below this header row.
+      let totalIdx = -1;
+      for (let j = idx + 1; j < rows.length; j += 1) {
+        const probe = segmented[j] ?? [];
+        if (probe.length >= 2 && SOV_FIRST_COL_HEADER_RE.test(probe[0]?.text ?? '')) break;
+        if (
+          probe.length >= 3 &&
+          SOV_TOTAL_ROW_LABEL_RE.test(probe[0]?.text ?? '') &&
+          probe.slice(1).filter((c) => SOV_COUNT_OR_PCT_CELL_RE.test(c.text)).length >= 2
+        ) {
+          totalIdx = j;
+          break;
+        }
+      }
+      if (totalIdx !== -1) {
+        const totalCells = segmented[totalIdx] ?? [];
+        const numericCols = totalCells.slice(1).map((c) => (c.x + c.endX) / 2);
+        const firstNumX = totalCells[1]?.x ?? 0;
+        const labelEndX = totalCells[0]?.endX ?? 0;
+        const labelSplitX =
+          labelEndX > 0 && firstNumX > labelEndX ? (labelEndX + firstNumX) / 2 : firstNumX - 8;
+
+        // Include up to 2 wrapped header rows immediately above the Precinct row when their
+        // glyphs sit strictly in the numeric columns (e.g. first name on row above last name).
+        let headerStartIdx = idx;
+        for (let up = 1; up <= 2 && idx - up >= 0; up += 1) {
+          const prevCells = segmented[idx - up] ?? [];
+          if (
+            prevCells.length >= 2 &&
+            prevCells.every(
+              (c) => c.x >= labelSplitX - 12 && !SOV_COUNT_OR_PCT_CELL_RE.test(c.text),
+            ) &&
+            out.length > 0
+          ) {
+            headerStartIdx = idx - up;
+            out.pop();
+          } else {
+            break;
+          }
+        }
+
+        // Also absorb any wrapped continuation header line directly below the Precinct row
+        // before the first numeric precinct row starts.
+        let headerEndIdx = idx;
+        while (headerEndIdx + 1 < totalIdx) {
+          const nextCells = segmented[headerEndIdx + 1] ?? [];
+          const hasNumbers = nextCells
+            .slice(1)
+            .some((c) => VOTE_INT_TOKEN.test(c.text) || PERCENT_TOKEN.test(c.text));
+          if (hasNumbers || nextCells.length === 0) break;
+          // Stop if this is a party sub-header row (let line parser handle party sub-headers cleanly).
+          const nonEmpty = nextCells.map((c) => c.text).filter((t) => t !== '');
+          if (nonEmpty.length > 0 && nonEmpty.every((t) => normalizePartyCode(t) !== null)) break;
+          headerEndIdx += 1;
+        }
+
+        const assignToCol = (cell: { readonly x: number; readonly endX: number }): number => {
+          const center = (cell.x + cell.endX) / 2;
+          if (cell.x < labelSplitX && center < firstNumX - 6) return 0;
+          let bestCol = 1;
+          let bestDist = Number.POSITIVE_INFINITY;
+          for (let c = 0; c < numericCols.length; c += 1) {
+            const anchor = numericCols[c] ?? 0;
+            const dist = Math.abs(center - anchor);
+            if (dist < bestDist) {
+              bestDist = dist;
+              bestCol = c + 1;
+            }
+          }
+          return bestCol;
+        };
+
+        const headerCols: string[] = Array.from({ length: numericCols.length + 1 }, () => '');
+        for (let h = headerStartIdx; h <= headerEndIdx; h += 1) {
+          for (const cell of segmented[h] ?? []) {
+            const colIdx = assignToCol(cell);
+            const existing = headerCols[colIdx] ?? '';
+            headerCols[colIdx] =
+              existing === ''
+                ? cell.text
+                : existing.endsWith('-')
+                  ? `${existing}${cell.text}`
+                  : `${existing} ${cell.text}`;
+          }
+        }
+        out.push(headerCols.map((c) => c.trim()).join('\t'));
+
+        for (let r = headerEndIdx + 1; r <= totalIdx; r += 1) {
+          const dataCols: string[] = Array.from({ length: numericCols.length + 1 }, () => '');
+          for (const cell of segmented[r] ?? []) {
+            const colIdx = assignToCol(cell);
+            const existing = dataCols[colIdx] ?? '';
+            dataCols[colIdx] = existing === '' ? cell.text : `${existing} ${cell.text}`;
+          }
+          out.push(dataCols.map((c) => c.trim()).join('\t'));
+        }
+        idx = totalIdx + 1;
+        continue;
+      }
+    }
+
+    const plain = [...(rows[idx]?.items ?? [])]
+      .sort((a, b) => a.x - b.x)
+      .map((item) => item.text)
+      .join(' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    if (plain !== '') out.push(plain);
+    idx += 1;
+  }
+  return out;
+}
+
+function groupColumnLines(items: readonly PdfGlyph[]): readonly string[] {
   const rows: { y: number; items: PdfGlyph[] }[] = [];
   for (const item of [...items].sort((a, b) => b.y - a.y || a.x - b.x)) {
     if (item.rotated) continue;
@@ -870,7 +1033,8 @@ export function evaluateCanvassCertification(
   text: string,
   options?: { readonly requireExplicitCertification?: boolean | undefined },
 ): CanvassCertificationCheck {
-  const sample = text.slice(0, 6000);
+  // Normalize PDF ligature splits such as "O fficial Results" produced when fi/ffi glyphs separate.
+  const sample = text.slice(0, 6000).replace(/\bO\s+fficial\b/giu, 'Official');
   const hasUnofficial = UNOFFICIAL_BANNER.test(sample);
   const hasPreliminary = PRELIMINARY_BANNER.test(sample);
   const hasElectionNight = ELECTION_NIGHT_BANNER.test(sample);
@@ -2703,10 +2867,342 @@ function parseDominionSovDocument(
   };
 }
 
+const CONTEST_OVERVIEW_MARKER_RE = /\bContest\s+Overview(?:\s+(?:Data|Report))?\b/iu;
+const CONTEST_OVERVIEW_REPORTED_RE = /^(?<place>.+?):\s*(?:EDs|Precincts)\s+reported\s*:/iu;
+const CONTEST_OVERVIEW_HEADER_RE =
+  /^(?<title>.+?)\s*\(\s*Vote\s+for\s+(?<count>\d{1,2})\s*\)\s*$/iu;
+const CONTEST_OVERVIEW_SKIP_RE =
+  /^(?:Contest\s+Overview(?:\s+(?:Data|Report))?|(?:Official|O\s+fficial)\s+Results|GE\d+\b.*|General\s+Election\s+20\d{2}|20\d{2}\s+Village|file:\/\/\/.*|https?:\/\/.*|\d+\/\d+|\d+\s+of(?:\s+\d+)?|\d+)$/iu;
+const CONTEST_OVERVIEW_META_RE =
+  /^(?:Ballots|Times\s+Cast|Undervotes|Overvotes|Double\s+Votes)\s*:/iu;
+const CONTEST_OVERVIEW_PARTY_SUBLINE_RE =
+  /^[A-Z]{2,5}\s+(?:\d{1,3}(?:,\d{3})*|\d+)(?:\s+\d{1,3}(?:\.\d+)?%)?$/u;
+const CONTEST_OVERVIEW_CAND_PARTY_RE =
+  /^(?<name>.+?)\s*\((?<parties>[A-Z0-9, ]+)\)\s+(?<votes>\d{1,3}(?:,\d{3})*|\d+)(?:\s+\d{1,3}(?:\.\d+)?%)?$/u;
+const CONTEST_OVERVIEW_CAND_PLAIN_RE =
+  /^(?<name>[A-Z][A-Za-zÀ-ÿ.' -]*[a-zÀ-ÿ][A-Za-zÀ-ÿ.' -]*)\s+(?<votes>\d{1,3}(?:,\d{3})*|\d+)(?:\s+\d{1,3}(?:\.\d+)?%)?$/u;
+const CONTEST_OVERVIEW_WRITEIN_RE =
+  /^Write-?in(?:\s+misc\.?)?\s+(?<votes>\d{1,3}(?:,\d{3})*|\d+)(?:\s+\d{1,3}(?:\.\d+)?%)?$/iu;
+const CONTEST_OVERVIEW_NAMED_WRITEIN_RE =
+  /^Write-?in:?\s+(?<name>[A-Z][A-Za-zÀ-ÿ.' -]*[a-zÀ-ÿ][A-Za-zÀ-ÿ.' -]*)\s+(?<votes>\d{1,3}(?:,\d{3})*|\d+)(?:\s+\d{1,3}(?:\.\d+)?%)?$/iu;
+const CONTEST_OVERVIEW_TOTAL_RE =
+  /^Total\s+(?<votes>\d{1,3}(?:,\d{3})*|\d+)(?:\s+\d{1,3}(?:\.\d+)?%)?$/iu;
+const CONTEST_OVERVIEW_BARE_TOTAL_RE = /^Total$/iu;
+const CONTEST_OVERVIEW_BARE_COUNT_RE =
+  /^(?<votes>\d{1,3}(?:,\d{3})*|\d+)(?:\s+\d{1,3}(?:\.\d+)?%)?$/u;
+
+const OVERVIEW_PARTY_MAP: Readonly<Record<string, string>> = {
+  DEM: 'DEM',
+  REP: 'REP',
+  CON: 'CON',
+  WOR: 'WFP',
+  WFP: 'WFP',
+  IND: 'IND',
+  LIB: 'LIB',
+  GRN: 'GRN',
+};
+
+function pickOverviewParty(partiesRaw: string): string | null {
+  const tokens = partiesRaw
+    .split(',')
+    .map((t) => t.trim().toUpperCase())
+    .filter((t) => t !== '');
+  if (tokens.includes('DEM')) return 'DEM';
+  if (tokens.includes('REP')) return 'REP';
+  for (const tok of tokens) {
+    const mapped = OVERVIEW_PARTY_MAP[tok];
+    if (mapped !== undefined) return mapped;
+  }
+  return null;
+}
+
+function hasContestOverviewLayout(lines: readonly string[]): boolean {
+  const hasMarker = lines.slice(0, 30).some((line) => CONTEST_OVERVIEW_MARKER_RE.test(line));
+  if (!hasMarker) return false;
+  return (
+    lines.some((line) => CONTEST_OVERVIEW_REPORTED_RE.test(line)) &&
+    lines.some((line) => CONTEST_OVERVIEW_HEADER_RE.test(line))
+  );
+}
+
+function parseContestOverviewDocument(
+  lines: readonly string[],
+  options: {
+    readonly sourceId: string;
+    readonly jurisdictionText: string | null;
+    readonly electionLabel: string | null;
+    readonly certification: CanvassCertificationCheck;
+    readonly skipQuestions: boolean;
+    readonly requirePrintedTotal: boolean;
+    readonly holdCityWithoutVoteFor: boolean;
+  },
+): CountyCanvassParseResult {
+  const {
+    sourceId,
+    jurisdictionText,
+    electionLabel,
+    certification,
+    skipQuestions,
+    requirePrintedTotal,
+    holdCityWithoutVoteFor,
+  } = options;
+
+  type OpenOverview = {
+    readonly rawTitle: string;
+    readonly magnitude: number;
+    place: string | null;
+    readonly candidates: {
+      readonly name: string;
+      readonly partyText: string | null;
+      readonly votes: number;
+      readonly writeIn: boolean;
+    }[];
+    writeInTotal: number;
+    printedTotalVotes: number | null;
+    awaitingTotal: boolean;
+  };
+
+  const contests: CanvassContestRecord[] = [];
+  const withheld: WithheldCanvassContest[] = [];
+  let skippedBallotQuestions = 0;
+  let open: OpenOverview | null = null;
+
+  const flush = (): void => {
+    if (open === null) return;
+    const current = open;
+    open = null;
+    if (current.candidates.length === 0 && current.writeInTotal === 0) return;
+
+    let fullTitle = current.rawTitle;
+    if (
+      current.place !== null &&
+      /^(?:Town|Village|City)\s+of\s+/iu.test(current.place) &&
+      !fullTitle.toLowerCase().includes(current.place.toLowerCase())
+    ) {
+      fullTitle = `${fullTitle} - ${current.place}`;
+    }
+
+    const flags = extractContestFlags(fullTitle);
+    if (skipQuestions) {
+      const ballotNames = current.candidates.map((c) => c.name.toUpperCase());
+      if (
+        BALLOT_MEASURE_TITLE_RE.test(fullTitle) ||
+        /\bproposals?\b/iu.test(fullTitle) ||
+        (ballotNames.length > 0 && ballotNames.every((name) => QUESTION_CHOICES.has(name)))
+      ) {
+        skippedBallotQuestions += 1;
+        return;
+      }
+    }
+
+    const acc = new ContestAccumulator(fullTitle, {
+      districtText: null,
+      partyText: null,
+      electionLabel,
+    });
+    for (const cand of current.candidates) {
+      acc.add({
+        choice: cand.name,
+        namedWriteIn: cand.writeIn ? cand.name : null,
+        partyText: cand.partyText,
+        votes: cand.votes,
+        place: jurisdictionText,
+        magnitude: current.magnitude,
+      });
+    }
+    acc.writeInTotal += current.writeInTotal;
+
+    const tally = acc.tally(sourceId, jurisdictionText);
+    const computedTotalVotes =
+      tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
+
+    if (current.printedTotalVotes !== null) {
+      if (computedTotalVotes === current.printedTotalVotes) {
+        contests.push({
+          tally,
+          flags,
+          printedTotalVotes: current.printedTotalVotes,
+          computedTotalVotes,
+          verification: 'verified',
+        });
+      } else {
+        withheld.push({
+          contestName: tally.contestName,
+          districtText: tally.districtText,
+          partyText: tally.partyText,
+          flags,
+          printedTotalVotes: current.printedTotalVotes,
+          computedTotalVotes,
+          delta: computedTotalVotes - current.printedTotalVotes,
+          verification: 'withheld_arithmetic_mismatch',
+          tally,
+        });
+      }
+    } else if (requirePrintedTotal) {
+      withheld.push({
+        contestName: tally.contestName,
+        districtText: tally.districtText,
+        partyText: tally.partyText,
+        flags,
+        printedTotalVotes: null,
+        computedTotalVotes,
+        delta: null,
+        verification: 'withheld_no_total',
+        tally,
+      });
+    } else {
+      contests.push({
+        tally,
+        flags,
+        printedTotalVotes: null,
+        computedTotalVotes,
+        verification: 'unverified_no_total',
+      });
+    }
+  };
+
+  for (const line of lines) {
+    if (open !== null && open.awaitingTotal) {
+      const bareCount = CONTEST_OVERVIEW_BARE_COUNT_RE.exec(line);
+      if (bareCount?.groups?.['votes'] !== undefined) {
+        open.printedTotalVotes = parseIntCount(bareCount.groups['votes']);
+        open.awaitingTotal = false;
+        flush();
+        continue;
+      }
+      open.awaitingTotal = false;
+    }
+    if (CONTEST_OVERVIEW_SKIP_RE.test(line)) continue;
+    const headerMatch = CONTEST_OVERVIEW_HEADER_RE.exec(line);
+    if (headerMatch?.groups?.['title'] !== undefined && headerMatch.groups['count'] !== undefined) {
+      flush();
+      const mag = Number(headerMatch.groups['count']);
+      if (Number.isSafeInteger(mag) && mag >= 1) {
+        open = {
+          rawTitle: headerMatch.groups['title'].trim(),
+          magnitude: mag,
+          place: null,
+          candidates: [],
+          writeInTotal: 0,
+          printedTotalVotes: null,
+          awaitingTotal: false,
+        };
+      }
+      continue;
+    }
+    if (open === null) continue;
+    const reported = CONTEST_OVERVIEW_REPORTED_RE.exec(line);
+    if (reported?.groups?.['place'] !== undefined) {
+      open.place = reported.groups['place'].trim();
+      continue;
+    }
+    if (CONTEST_OVERVIEW_META_RE.test(line)) continue;
+    if (CONTEST_OVERVIEW_BARE_TOTAL_RE.test(line)) {
+      open.awaitingTotal = true;
+      continue;
+    }
+    const totalMatch = CONTEST_OVERVIEW_TOTAL_RE.exec(line);
+    if (totalMatch?.groups?.['votes'] !== undefined) {
+      open.printedTotalVotes = parseIntCount(totalMatch.groups['votes']);
+      flush();
+      continue;
+    }
+    const writeInMatch = CONTEST_OVERVIEW_WRITEIN_RE.exec(line);
+    if (writeInMatch?.groups?.['votes'] !== undefined) {
+      open.writeInTotal += parseIntCount(writeInMatch.groups['votes']);
+      continue;
+    }
+    const namedWriteInMatch = CONTEST_OVERVIEW_NAMED_WRITEIN_RE.exec(line);
+    if (
+      namedWriteInMatch?.groups?.['name'] !== undefined &&
+      namedWriteInMatch.groups['votes'] !== undefined
+    ) {
+      const name = namedWriteInMatch.groups['name'].trim();
+      if (name !== '' && !/^misc\.?$/iu.test(name) && !isPageFurnitureName(name)) {
+        open.candidates.push({
+          name,
+          partyText: null,
+          votes: parseIntCount(namedWriteInMatch.groups['votes']),
+          writeIn: true,
+        });
+      }
+      continue;
+    }
+    if (CONTEST_OVERVIEW_PARTY_SUBLINE_RE.test(line)) continue;
+    const candParty = CONTEST_OVERVIEW_CAND_PARTY_RE.exec(line);
+    if (
+      candParty?.groups?.['name'] !== undefined &&
+      candParty.groups['parties'] !== undefined &&
+      candParty.groups['votes'] !== undefined
+    ) {
+      const name = candParty.groups['name'].trim();
+      if (name !== '' && !isPageFurnitureName(name)) {
+        open.candidates.push({
+          name,
+          partyText: pickOverviewParty(candParty.groups['parties']),
+          votes: parseIntCount(candParty.groups['votes']),
+          writeIn: false,
+        });
+      }
+      continue;
+    }
+    const candPlain = CONTEST_OVERVIEW_CAND_PLAIN_RE.exec(line);
+    if (candPlain?.groups?.['name'] !== undefined && candPlain.groups['votes'] !== undefined) {
+      const name = candPlain.groups['name'].trim();
+      if (name !== '' && !isPageFurnitureName(name) && !SKIP_NON_CANDIDATE_LABEL_RE.test(name)) {
+        open.candidates.push({
+          name,
+          partyText: null,
+          votes: parseIntCount(candPlain.groups['votes']),
+          writeIn: false,
+        });
+      }
+    }
+  }
+  flush();
+
+  const acceptedContests: CanvassContestRecord[] = [];
+  for (const record of contests) {
+    if (
+      holdCityWithoutVoteFor &&
+      record.tally.magnitude === null &&
+      isCityContestTitle(record.tally.contestName)
+    ) {
+      withheld.push({
+        contestName: record.tally.contestName,
+        districtText: record.tally.districtText,
+        partyText: record.tally.partyText,
+        flags: record.flags,
+        printedTotalVotes: record.printedTotalVotes,
+        computedTotalVotes: record.computedTotalVotes,
+        delta:
+          record.printedTotalVotes === null
+            ? null
+            : record.computedTotalVotes - record.printedTotalVotes,
+        verification: 'withheld_missing_vote_for',
+        tally: record.tally,
+      });
+      continue;
+    }
+    acceptedContests.push(record);
+  }
+
+  return {
+    vendor: 'dominion',
+    certification,
+    electionLabel,
+    tallies: sortTallies(acceptedContests.map((c) => c.tally)),
+    contests: acceptedContests,
+    withheld,
+    skippedBallotQuestions,
+  };
+}
+
 /**
- * Parses extracted lines from an ES&S Electionware, Dominion (summary or Statement of Votes Cast
- * table-header layout), or Hart county canvass PDF into CitizenRun `ContestTally` records with
- * arithmetic self-verification, city vote-for holding, and election-night guards.
+ * Parses extracted lines from an ES&S Electionware, Dominion (summary, Contest Overview, or
+ * Statement of Votes Cast table-header layout), or Hart county canvass PDF into CitizenRun
+ * `ContestTally` records with arithmetic self-verification, city vote-for holding, and
+ * election-night guards.
  */
 export function parseCountyCanvassLines(
   rawLines: readonly string[],
@@ -2744,6 +3240,18 @@ export function parseCountyCanvassLines(
       electionLabel,
       certification,
       skipQuestions,
+      holdCityWithoutVoteFor,
+    });
+  }
+
+  if (hasContestOverviewLayout(lines)) {
+    return parseContestOverviewDocument(lines, {
+      sourceId,
+      jurisdictionText,
+      electionLabel,
+      certification,
+      skipQuestions,
+      requirePrintedTotal: options?.requirePrintedTotal === true,
       holdCityWithoutVoteFor,
     });
   }

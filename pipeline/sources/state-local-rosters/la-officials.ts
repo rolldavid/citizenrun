@@ -24,6 +24,7 @@ import type { RunContext } from '../../lib/runner.ts';
 import { laResults } from '../state-results/la.ts';
 import { exportsByDate, listReadableExports, readDateTallies } from '../state-results/store.ts';
 import type { ContestTally } from '../state-results/types.ts';
+import { ordinal } from './al-ops-attorneys.ts';
 import {
   cleanRows,
   countsOf,
@@ -46,6 +47,9 @@ const EXPORT_BASE = 'https://voterportal.sos.la.gov/ElectedOfficials/Office/Expo
 
 /** Directory key shared with `la-mayors.ts` so autumn mayor winners route to the mayors directory. */
 export const LA_MUNICIPAL_MAYORS_KEY = 'la-sos-municipal-mayors' as const;
+
+/** Directory key shared with `la-ldaa-attorneys.ts` so autumn district attorney winners route to the LDAA directory. */
+export const LA_LDAA_ATTORNEYS_KEY = 'la-ldaa-attorneys' as const;
 
 export type LaOfficeCategory =
   | 'parish_executive'
@@ -1159,6 +1163,95 @@ type AutumnOfficeMapped = {
   readonly termEnd: string;
 };
 
+/** Second Monday of January for `year` as `YYYY-MM-DD`. */
+function secondMondayOfJanuary(year: number): string {
+  const jan1Dow = new Date(Date.UTC(year, 0, 1)).getUTCDay();
+  const firstMonday = 1 + ((1 - jan1Dow + 7) % 7);
+  const secondMonday = firstMonday + 7;
+  return `${String(year)}-01-${String(secondMonday).padStart(2, '0')}`;
+}
+
+/** Previous calendar day of an ISO `YYYY-MM-DD` date. */
+function previousIsoDay(iso: string): string {
+  const [y, m, d] = iso.split('-').map(Number);
+  const dt = new Date(Date.UTC(y ?? 2026, (m ?? 1) - 1, (d ?? 1) - 1));
+  return dt.toISOString().slice(0, 10);
+}
+
+/**
+ * Statutory six-year term dates for Louisiana District Attorneys elected in `electionYear`
+ * (La. Const. art. V, § 26; R.S. 16:1): begins the second Monday in January following the
+ * election and ends the day before the second Monday in January six years later.
+ */
+export function laDistrictAttorneyTermDates(electionYear: number): {
+  readonly termStart: string;
+  readonly termEnd: string;
+} {
+  const termStart = secondMondayOfJanuary(electionYear + 1);
+  const nextStart = secondMondayOfJanuary(electionYear + 7);
+  return { termStart, termEnd: previousIsoDay(nextStart) };
+}
+
+/**
+ * Extracts unanimous `termEnd` dates per normalized unit name (`unit.name.toLowerCase()`) from
+ * parsed LA SOS register rows. A unit whose register rows disagree on `termEnd` or carry no
+ * dated rows is omitted (never guessed).
+ */
+export function collectRegisterUnitTermEnds(
+  rows: readonly DirectoryRow[],
+): ReadonlyMap<string, string> {
+  const datesByUnit = new Map<string, Set<string>>();
+  for (const row of rows) {
+    if (row.termEnd === null) continue;
+    const key = row.unit.name.trim().toLowerCase();
+    const set = datesByUnit.get(key) ?? new Set<string>();
+    set.add(row.termEnd);
+    datesByUnit.set(key, set);
+  }
+  const out = new Map<string, string>();
+  for (const [key, set] of datesByUnit.entries()) {
+    if (set.size === 1) {
+      const only = [...set][0];
+      if (only !== undefined) out.set(key, only);
+    }
+  }
+  return out;
+}
+
+/**
+ * Streams the specified LA SOS Elected Officials office CSV exports in memory (`transientStream`)
+ * and returns each matching unit's unanimous register `ExpDate` (`YYYY-MM-DD`). All contact and
+ * demographic columns are discarded in memory by `parseLaOfficeCsv`. Returns an empty map if
+ * fetching fails so callers can degrade without guessing.
+ */
+export async function fetchLaRegisterUnitTermEnds(
+  ctx: RunContext,
+  officeIds: readonly string[],
+  filter?: (row: DirectoryRow) => boolean,
+): Promise<ReadonlyMap<string, string>> {
+  const fetcher = ctx.fetcher as Partial<RunContext['fetcher']> | undefined;
+  if (typeof fetcher?.stream !== 'function') return new Map();
+  const rows: DirectoryRow[] = [];
+  for (const officeId of officeIds) {
+    const endpoint = LA_OFFICE_ENDPOINTS.find((e) => e.officeId === officeId);
+    if (endpoint === undefined) continue;
+    try {
+      const fetched = await streamLaCsv(ctx, endpoint.url);
+      if (fetched.kind !== 'ok') continue;
+      // Include recently expired rows (pass baseline day '2020-01-01') so boards whose terms
+      // ended on 31 December still yield their true register end date after 1 January.
+      const parsed = parseLaOfficeCsv(endpoint, fetched.csv, '2020-01-01');
+      if (parsed === null) continue;
+      for (const row of parsed.rows) {
+        if (filter === undefined || filter(row)) rows.push(row);
+      }
+    } catch {
+      // Non-fatal: skip unreachable register endpoint cleanly.
+    }
+  }
+  return collectRegisterUnitTermEnds(rows);
+}
+
 function laAutumnTermDates(
   officeTitle: string,
   electionYear: number,
@@ -1166,10 +1259,7 @@ function laAutumnTermDates(
 ): { readonly termStart: string; readonly termEnd: string } {
   const startYear = electionYear + 1;
   if (/^District Attorney$/iu.test(officeTitle)) {
-    return {
-      termStart: `${String(startYear)}-01-11`,
-      termEnd: `${String(startYear + 6)}-01-10`,
-    };
+    return laDistrictAttorneyTermDates(electionYear);
   }
   if (
     /^(?:Justice of the Peace|Constable|City Judge|City Marshal|Clerk of City Court)$/iu.test(
@@ -1225,6 +1315,44 @@ function mapAutumnOffice(
         county: countyParish !== null ? `${countyParish} Parish` : null,
       },
       officeTitle: 'Mayor',
+      bodyName: null,
+      seat: null,
+      ...dates,
+    };
+  }
+
+  // District Attorneys -> route under `la-ldaa-attorneys` where canonical judicial-district title
+  // rules live, using the statutory second-Monday-of-January six-year term (La. Const. art. V, § 26).
+  if (/^District Attorney$/iu.test(title)) {
+    const dates = laDistrictAttorneyTermDates(electionYear);
+    const isOrleans =
+      /\borleans\b/iu.test(desc) ||
+      (parishRaw !== '' &&
+        parishRaw
+          .split(',')
+          .map((p) => canonicalLaParish(p))
+          .filter((p): p is string => p !== null)
+          .every((p) => p === 'Orleans') &&
+        /\borleans\b/iu.test(parishRaw));
+    if (isOrleans) {
+      return {
+        directory: LA_LDAA_ATTORNEYS_KEY,
+        unit: { state: 'LA', name: 'Orleans Parish', kind: 'county', county: null },
+        officeTitle: 'Orleans Parish District Attorney',
+        bodyName: null,
+        seat: null,
+        ...dates,
+      };
+    }
+    const distMatch = /\b(\d{1,2})(?:st|nd|rd|th)?\s+judicial\s+district\b/iu.exec(desc);
+    if (distMatch === null || !distMatch[1]) return null;
+    const distNum = Number(distMatch[1]);
+    if (!Number.isInteger(distNum) || distNum < 1 || distNum > 50) return null;
+    const unitName = `${ordinal(distNum)} Judicial District`;
+    return {
+      directory: LA_LDAA_ATTORNEYS_KEY,
+      unit: { state: 'LA', name: unitName, kind: 'special_district', county: null },
+      officeTitle: `District Attorney, ${unitName}`,
       bodyName: null,
       seat: null,
       ...dates,

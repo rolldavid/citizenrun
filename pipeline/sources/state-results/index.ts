@@ -119,10 +119,12 @@ import { SOURCE as nmSosResults } from './nm.ts';
 import { SOURCE as nvSosResults } from './nv.ts';
 import { nvClarkCountyResults } from './clark-county-nv.ts';
 import { SOURCE as nySboeResults } from './ny.ts';
+import { nyGreeneResults } from './ny-greene.ts';
 import { nyOtsegoResults } from './ny-otsego.ts';
 import { nycSource } from './nyc.ts';
 import { SOURCE as ohSosResults } from './oh.ts';
 import { ohCountyResults } from './oh-county-results.ts';
+import { ohCountyCanvassResults } from './oh-county-canvass.ts';
 import { SOURCE as okSosResults } from './ok.ts';
 import { SOURCE as orSosResults } from './or.ts';
 import { orCountyResults } from './or-county.ts';
@@ -239,8 +241,8 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   NJ: [njDosResults],
   NM: [nmSosResults],
   NV: [nvSosResults, nvClarkCountyResults],
-  NY: [nySboeResults, nycSource, nyOtsegoResults],
-  OH: [ohSosResults, ohCountyResults],
+  NY: [nySboeResults, nycSource, nyOtsegoResults, nyGreeneResults],
+  OH: [ohSosResults, ohCountyResults, ohCountyCanvassResults],
   OK: [okSosResults],
   OR: [orSosResults, orCountyResults],
   PA: [paDosResults],
@@ -1603,10 +1605,10 @@ async function runSource(
   const localToday = localDateTime(ctx.now, zone).date;
   const existing = await listReadableExports(ctx, source);
   let stored = newestByDate(existing);
-  // An interrupted collection can have one valid export and still lack dozens of
-  // other contests on the same day. Keep the valid files and resume only the gaps.
+  // An interrupted collection or a source upgrading to an official file URL can hold an earlier
+  // copy while still lacking expected export URLs for the day. Keep valid files and fetch gaps.
   const partial = new Set<string>();
-  if (source.severalPerDate === true && source.expectedExportUrls !== undefined) {
+  if (source.expectedExportUrls !== undefined) {
     for (const [day, files] of exportsByDate(existing)) {
       const saved = new Set(files.map((file) => file.url));
       if (source.expectedExportUrls(day).some((url) => !saved.has(url))) partial.add(day);

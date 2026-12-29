@@ -3014,7 +3014,15 @@ government_types:
     offices:
       - key: town-supervisor
         office_type: township-board
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            # Greene County towns that extended Supervisor to a four-year term under N.Y. Town Law
+            # § 24-a (verified across official 2019, 2023, and 2025 Greene County BOE results).
+            - census:170834 # Catskill town
+            - census:170837 # Jewett town
         title: '{jurisdiction} Supervisor'
         seats:
           arrangement: at_large
@@ -3079,6 +3087,81 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: town-supervisor-4yr
+        office_type: township-board
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            # Greene County towns with four-year Supervisor terms (N.Y. Town Law § 24-a;
+            # verified across official 2019, 2023, and 2025 Greene County BOE results).
+            - census:170834 # Catskill town
+            - census:170837 # Jewett town
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN60/
+            quote: In every town the supervisor and the town council members shall constitute the town board
+            citation: N.Y. Town Law § 60(1)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24-A/
+          quote: If the town board shall have adopted such a resolution and if a majority of the votes cast on any such proposition when submitted as herein provided shall be in the affirmative, the terms of office of those town officers included in such proposition and thereafter elected shall be for a period of four years.
+          citation: N.Y. Town Law § 24-a(1); Greene County BOE 2023 and 2025 official election results
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: 'The term of each elective officer shall begin on the first day of January next succeeding the election at which he was elected.'
+          citation: 'N.Y. Town Law § 24'
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers:
+          - power: 'zoning-land-use'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN261/'
+            quote: 'the town board is hereby empowered by local law or ordinance to regulate and restrict the height, number of stories and size of buildings and other structures, the percentage of lot that may be occupied, the size of yards, courts, and other open spaces, the density of population, and the location and use of buildings, structures and land for trade, industry, residence or other purposes'
+            citation: 'N.Y. Town Law § 261'
+          - power: 'public-fund-investment'
+            relevance: 3
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN64/'
+            quote: 'Shall have the general management and control of the finances of the town and shall designate in the manner provided by section ten of the general municipal law the depositaries in which the supervisor, town clerk, tax collector, tax receiver, and trustees of the freeholders and commonalty of a town shall deposit and secure all moneys coming into their hands by virtue of their offices.'
+            citation: 'N.Y. Town Law § 64(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23/'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: town-clerk
         office_type: township-officer
         applies_to:
@@ -3088,6 +3171,15 @@ government_types:
           exclude_unit_keys:
             # Ramapo town appoints its town clerk (town board page).
             - census:109689
+            # Greene County towns with four-year Town Clerk terms under N.Y. Town Law § 24-a.
+            - census:131358 # Athens town
+            - census:170833 # Cairo town
+            - census:170834 # Catskill town
+            - census:170835 # Durham town
+            - census:170837 # Jewett town
+            - census:170838 # Lexington town
+            - census:186679 # New Baltimore town
+            - census:170839 # Windham town
         title: '{jurisdiction} Clerk'
         seats:
           arrangement: at_large
@@ -3148,6 +3240,83 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: town-clerk-4yr
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            # Greene County towns with four-year Town Clerk terms (N.Y. Town Law § 24-a;
+            # verified across official 2019, 2023, and 2025 Greene County BOE results).
+            - census:131358 # Athens town
+            - census:170833 # Cairo town
+            - census:170834 # Catskill town
+            - census:170835 # Durham town
+            - census:170837 # Jewett town
+            - census:170838 # Lexington town
+            - census:186679 # New Baltimore town
+            - census:170839 # Windham town
+        title: '{jurisdiction} Clerk'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN20/
+            quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
+            citation: N.Y. Town Law § 20(1)(a), (b)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24-A/
+          quote: If the town board shall have adopted such a resolution and if a majority of the votes cast on any such proposition when submitted as herein provided shall be in the affirmative, the terms of office of those town officers included in such proposition and thereafter elected shall be for a period of four years.
+          citation: N.Y. Town Law § 24-a(1); Greene County BOE 2023 and 2025 official election results
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: 'The term of each elective officer shall begin on the first day of January next succeeding the election at which he was elected.'
+          citation: 'N.Y. Town Law § 24'
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers:
+          # Special town elections. Inspectors decide eligibility. The clerk records issuance.
+          - power: election-administration
+            relevance: 1
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN84-A/
+            quote: 'the town clerk shall make an appropriate entry on the list indicating that an absentee ballot has been applied for by, and issued to, the applicant.'
+            citation: 'N.Y. Town Law § 84-a(3), absentee ballot records for special town elections'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23/'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: town-highway-superintendent
         office_type: township-officer
         applies_to:
@@ -3160,6 +3329,15 @@ government_types:
             - census:170895
             - census:170896
             - census:131387
+            # Greene County towns with four-year Superintendent of Highways terms under N.Y. Town Law § 24-a.
+            - census:131358 # Athens town
+            - census:170833 # Cairo town
+            - census:170834 # Catskill town
+            - census:170835 # Durham town
+            - census:170837 # Jewett town
+            - census:186679 # New Baltimore town
+            - census:131360 # Prattsville town
+            - census:170839 # Windham town
         title: '{jurisdiction} Superintendent of Highways'
         seats:
           arrangement: at_large
@@ -3177,6 +3355,82 @@ government_types:
           source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
           quote: All elective officers other than town council members, town justices, receivers of taxes and assessors shall hold their respective offices for two years.
           citation: N.Y. Town Law § 24
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24/
+          quote: 'The term of each elective officer shall begin on the first day of January next succeeding the election at which he was elected.'
+          citation: 'N.Y. Town Law § 24'
+        schedule: ny_muni_town
+        track_set: ny_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.nysenate.gov/legislation/laws/ELN/6-110
+          quote: All other party nominations of candidates for offices to be filled at a general election, except as provided for herein, shall be made at the primary election.
+          citation: N.Y. Election Law § 6-110
+        powers:
+          - power: 'local-transport-funding'
+            relevance: 2
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/HAY284/'
+            quote: 'shall be expended for the repair and improvement of such highways, sluices, culverts, and bridges and walks, at such places and in such manner as may be agreed upon by the town board and the town superintendent of highways.'
+            citation: 'N.Y. Highway Law § 284'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/PBO3/'
+            quote: 'a resident of the political subdivision or municipal corporation of the state for which he or she shall be chosen'
+            citation: 'N.Y. Public Officers Law § 3(1)'
+          - kind: 'registered_voter'
+            value: 'elector of the town'
+            source_url: 'https://legislation.nysenate.gov/pdf/laws/TWN23/'
+            quote: 'Every elective officer of the town at the time of his election and throughout his term of office, shall be an elector of the town.'
+            citation: 'N.Y. Town Law § 23(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-highway-superintendent-4yr
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            # Greene County towns with four-year Superintendent of Highways terms (N.Y. Town Law
+            # § 24-a; verified across official 2019, 2023, and 2025 Greene County BOE results).
+            - census:131358 # Athens town
+            - census:170833 # Cairo town
+            - census:170834 # Catskill town
+            - census:170835 # Durham town
+            - census:170837 # Jewett town
+            - census:186679 # New Baltimore town
+            - census:131360 # Prattsville town
+            - census:170839 # Windham town
+        title: '{jurisdiction} Superintendent of Highways'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://legislation.nysenate.gov/pdf/laws/TWN20/
+            quote: The supervisor, justices of the peace, town council members, town clerk, town superintendent of highways, assessors and collector in every such town shall be elected.
+            citation: N.Y. Town Law § 20(1)(a), (b)
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://legislation.nysenate.gov/pdf/laws/TWN24-A/
+          quote: If the town board shall have adopted such a resolution and if a majority of the votes cast on any such proposition when submitted as herein provided shall be in the affirmative, the terms of office of those town officers included in such proposition and thereafter elected shall be for a period of four years.
+          citation: N.Y. Town Law § 24-a(1); Greene County BOE 2023 and 2025 official election results
         term_limit_terms: null
         term_start:
           value:

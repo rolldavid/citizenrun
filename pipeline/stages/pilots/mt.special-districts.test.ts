@@ -323,7 +323,7 @@ describe('Montana special districts', () => {
     ]);
     expect(unitOffices('195037')).toEqual([
       [
-        'Public Hospital District of Beaverhead County Board',
+        'Public Hospital District of Beaverhead County Board of Trustees',
         'hospital-district-board',
         1,
         false,
@@ -529,17 +529,21 @@ describe('Montana statute pass, special-district', () => {
       expect(termStartDate(water.term_start.value, 2026)).toBe('2026-06-01');
       expect(termStartDate(water.term_start.value, 2027)).toBe('2027-06-07');
     }
-    // Rural fire trustees begin on election day itself (MCA 7-33-2106(1)(d)); resort and
-    // conservation districts stay null.
+    // Rural fire trustees begin on election day itself (MCA 7-33-2106(1)(d)); resort, hospital,
+    // and conservation districts stay null.
     expect(entryOf('rural-fire-district').term_start?.value).toEqual({
       kind: 'days_after_election',
       days: 0,
       nth_weekday: null,
     });
     expect(entryOf('rural-fire-district').term_start?.citation).toBe('MCA 7-33-2106(1)(d)');
-    for (const key of ['resort-area-district', 'conservation-district']) {
+    for (const key of ['resort-area-district', 'conservation-district', 'hospital-district']) {
       expect(entryOf(key).term_start, key).toBeNull();
     }
+    const hospital = entryOf('hospital-district');
+    expect(hospital.legal_sizes?.value).toEqual([3, 5]);
+    expect(hospital.elected_in_part?.value).toBe(true);
+    expect(hospital.pay).toMatchObject({ kind: 'none', amount_cents: 0, period: 'year' });
   });
 
   it('school and district pay and ceilings', () => {

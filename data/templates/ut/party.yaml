@@ -63,6 +63,7 @@ party_committee:
       benefits: null
       eligibility:
         - kind: other
+          replaces_common: true
           value: the requirements the party's constitution or bylaws set for taking part in party processes
           source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html
           quote: (iii) a description of the requirements for participation in party processes;
@@ -106,6 +107,7 @@ party_committee:
       benefits: null
       eligibility:
         - kind: other
+          replaces_common: true
           value: the qualifications the party's constitution or bylaws set for each party officer
           source_url: https://le.utah.gov/xcode/Title20A/Chapter8/C20A-8-S401_2025050720250507.html
           quote: (i) a description of the position, selection process, qualifications, duties, and terms of each party officer and committees defined by constitution and bylaws;

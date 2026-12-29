@@ -222,7 +222,6 @@ describe('Nevada, the merged template', () => {
       ['county', 'justice-of-the-peace', 'justice-of-the-peace'],
       ['city', 'city-council', 'city-council'],
       ['city', 'municipal-judge', 'trial-judge'],
-      ['school-district', 'school-board-placeholder', 'school-board'],
     ]);
     // D-321's order; three blocks elect a board.
     expect(template.special_districts.map((s) => [s.key, s.elected.value])).toEqual([
@@ -390,16 +389,16 @@ describe('Nevada, the merged template', () => {
         `parent_fallback:${LAS_VEGAS}:ward-${String(n)}`,
       ]),
       ['Las Vegas city Mayor', 'mayor', 1, false, lasVegas],
-      ['Las Vegas city Municipal Judge', 'trial-judge', 1, true, lasVegas],
+      ['Las Vegas city Municipal Judge', 'trial-judge', 6, false, lasVegas],
     ]);
     const fallon = 'tiger:place:3224100';
     expect(rows(municipal, FALLON)).toEqual([
-      ['Fallon city Council', 'city-council', 1, true, fallon],
+      ['Fallon city Council', 'city-council', 3, false, fallon],
       ['Fallon city Mayor', 'mayor', 1, false, fallon],
       ['Fallon city Municipal Judge', 'trial-judge', 1, true, fallon],
     ]);
 
-    // Schools: Clark's seven trustee districts; Esmeralda's board on the placeholder entry.
+    // Schools: Clark's seven trustee districts; Esmeralda's five-member statutory board.
     const schools = capture('schools');
     expect(rows(schools, CLARK_SCHOOLS)).toEqual(
       ['A', 'B', 'C', 'D', 'E', 'F', 'G'].map((d): Row => [
@@ -414,8 +413,8 @@ describe('Nevada, the merged template', () => {
       [
         'Esmeralda County School District Board of Trustees',
         'school-board',
-        1,
-        true,
+        5,
+        false,
         'tiger:unsd:3200150',
       ],
     ]);
@@ -608,6 +607,10 @@ describe('Nevada, the merged template', () => {
       ...nonpartisan2030,
     ]);
     expect(elections(municipal, LAS_VEGAS, 'Las Vegas city Mayor')).toEqual(NONPARTISAN_2028);
+    expect(elections(municipal, LAS_VEGAS, 'Las Vegas city Municipal Judge')).toEqual([
+      ['2028-06-13', 'primary', null, []],
+      ['2028-11-07', 'general', null, []],
+    ]);
     // Fallon's council: the general city election of each even November with the March
     // declaration; the default Mayor's years are its own city's.
     expect(elections(municipal, FALLON, 'Fallon city Council')).toEqual([
@@ -773,8 +776,21 @@ describe('Nevada statute pass, merged', () => {
       ['property-tax-levy', 2, veto, NRS('266')],
       ['zoning-land-use', 2, veto, NRS('266')],
     ]);
-    // The council placeholder's list reaches no office (PIPE-expand step 2).
-    expect(powersOf(municipal, FALLON, 'Fallon city Council')).toEqual([]);
+    // Fallon's sized general-law city council carries its NRS 266 / 278 powers.
+    expect(powersOf(municipal, FALLON, 'Fallon city Council')).toEqual([
+      [
+        'property-tax-levy',
+        3,
+        'The city council shall annually, at the time prescribed by law for levying taxes for state and county purposes, levy a tax not exceeding 3 percent upon the assessed value of all real estate and personal property within the city made taxable by law',
+        NRS('266'),
+      ],
+      [
+        'zoning-land-use',
+        3,
+        'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.',
+        NRS('278'),
+      ],
+    ]);
   });
 
   it("schools: Clark's trustees, the State Board and the Regents", () => {
