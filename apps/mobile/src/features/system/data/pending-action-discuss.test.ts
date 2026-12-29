@@ -66,7 +66,7 @@ describe('a press on Discuss that waited for sign-in', () => {
     await pressed({ status: 'joined', roomId: OFFICE.id });
     await runPendingAction(fixtureMe(), client);
     expect(openDiscussion).toHaveBeenCalledTimes(1);
-    expect(openDiscussion).toHaveBeenCalledWith({
+    expect(openDiscussion.mock.calls[0]?.[0]).toEqual({
       kind: 'office',
       id: OFFICE.id,
       slug: OFFICE.slug,
@@ -85,6 +85,38 @@ describe('a press on Discuss that waited for sign-in', () => {
     // The chat's own page says that they left it, and has the way back.
     expect(routerCalls).toEqual([{ op: 'push', path: `/chats/discussion/${OFFICE.id}` }]);
   });
+
+  it.each([
+    ['joined', { status: 'joined', roomId: OFFICE.id }],
+    ['left before', { status: 'left_before', roomId: OFFICE.id }],
+    ['full', { status: 'full' }],
+  ] as const)(
+    'opens and says nothing over the page the person went to meanwhile (%s)',
+    async (_, outcome) => {
+      let answer: (outcome: DiscussModule.DiscussOutcome) => void = () => undefined;
+      openDiscussion.mockReturnValue(
+        new Promise<DiscussModule.DiscussOutcome>((resolve) => {
+          answer = resolve;
+        }),
+      );
+      askForAccount(ACTION);
+      setSessionPresence('present');
+      trackCurrentPath(PAGE);
+      const done = runPendingAction(fixtureMe(), client);
+      await vi.waitFor(() => {
+        expect(openDiscussion).toHaveBeenCalledTimes(1);
+      });
+      const options = openDiscussion.mock.calls[0]?.[1] as { isWanted?: () => boolean } | undefined;
+      expect(options?.isWanted?.()).toBe(true);
+      trackCurrentPath('/explore');
+      resetRouterMock();
+      expect(options?.isWanted?.()).toBe(false);
+      answer(outcome);
+      await done;
+      expect(routerCalls).toEqual([]);
+      expect(pendingActionResult()).toBeNull();
+    },
+  );
 
   it.each([
     ['full', 'group_full'],

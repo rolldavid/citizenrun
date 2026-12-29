@@ -98,13 +98,23 @@ async function subjectNow(action: DiscussAction): Promise<DiscussionSubject | Er
     : 'not_found';
 }
 
-/** Joins the chat that was asked for and opens it. A chat the person once left waits for their own press. */
-async function joinDiscussion(action: DiscussAction, client: QueryClient): Promise<PerformOutcome> {
+/**
+ * Joins the chat that was asked for and opens it over the page of the press. A chat the person once
+ * left waits for their own press. `isWanted` ends as they go to another page: nothing opens over that.
+ */
+async function joinDiscussion(
+  action: DiscussAction,
+  isWanted: () => boolean,
+  client: QueryClient,
+): Promise<PerformOutcome> {
   const subject = await subjectNow(action);
   if (typeof subject === 'string') {
     return { ok: false, code: subject };
   }
-  const outcome = await openDiscussion(subject);
+  const outcome = await openDiscussion(subject, { isWanted });
+  if (!isWanted() && outcome.status !== 'joined') {
+    return { ok: true, opens: null };
+  }
   switch (outcome.status) {
     case 'joined':
       void client.invalidateQueries();
@@ -143,6 +153,12 @@ async function sendHelp(userId: string, client: QueryClient): Promise<PerformOut
   };
 }
 
+/** Whether the person stands where the press left them: the page they were on the way to, or `from`. */
+function isOnPage(path: Href, from: string): boolean {
+  const here = currentPath();
+  return here === path || here === from;
+}
+
 /**
  * Asks about a Run on `path`, the page the person is on the way to, or on `from`, where they stood. An office they run for
  * already asks nothing: its plan opens.
@@ -163,9 +179,8 @@ async function askAboutRun(
   if (!isSameSession() || getSessionPresence() !== 'present') {
     return { ok: true, opens: null };
   }
-  // They went somewhere else meanwhile: nothing opens over that page, nor when they come back later.
-  const here = currentPath();
-  if (here !== path && here !== from) {
+  // Nothing opens over another page, nor when they come back later.
+  if (!isOnPage(path, from)) {
     return { ok: true, opens: null };
   }
   const office = read.value;
@@ -198,7 +213,7 @@ export async function perform(
     return openThread(action);
   }
   if (action.kind === 'discuss_office' || action.kind === 'discuss_person') {
-    return joinDiscussion(action, client);
+    return joinDiscussion(action, () => isOnPage(path, from), client);
   }
   if (action.kind === 'help') {
     return sendHelp(action.userId, client);
