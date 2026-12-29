@@ -103,6 +103,14 @@ ruleTester().run('message-body-module', testable(messageBodyModule), {
       filename: 'packages/db/src/room-body.ts',
       code: "import { sql } from 'drizzle-orm';\nexport const a = sql`select r.name, m.body from rooms r join room_messages m on m.room_id = r.id`;",
     },
+    {
+      filename: 'packages/db/src/room-body-review.ts',
+      code: "import { sql } from 'drizzle-orm';\nexport const a = sql`select m.body from room_messages m`;",
+    },
+    {
+      filename: 'packages/db/src/room-body-end.ts',
+      code: "import { sql } from 'drizzle-orm';\nexport const a = sql`select m.body from room_messages m`;",
+    },
     service(
       "import { roomMessages, rooms } from '@citizenrun/db';\ndb.select({ id: rooms.id, state: rooms.state }).from(rooms);\nsql`select status from room_messages where room_id = ${id}`;",
     ),

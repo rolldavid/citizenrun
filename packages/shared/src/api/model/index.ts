@@ -806,6 +806,8 @@ export * from './renameGroupBody.ts';
 export * from './renderedLine.ts';
 export * from './renderedLineTemplate.ts';
 export * from './renderedLineValues.ts';
+export * from './reportDiscussionBody.ts';
+export * from './reportDiscussionResponse.ts';
 export * from './reportInput.ts';
 export * from './reportInputTargetType.ts';
 export * from './reportReason.ts';

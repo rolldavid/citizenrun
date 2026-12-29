@@ -34,6 +34,8 @@ export const REPORT_INPUT_TARGET_TYPES = [
   'person',
   'declaration',
   'candidacy',
+  'room_message',
+  'room',
 ] as const;
 
 /** The body of `POST /v1/reports` (E-SAFE-01). */
@@ -47,6 +49,20 @@ export const ReportInputSchema = z
   .meta({ id: 'ReportInput' });
 
 export type ReportInput = z.infer<typeof ReportInputSchema>;
+
+/** The body of a report on a discussion from the page of its record, by anybody who is signed in. */
+export const ReportDiscussionBodySchema = z
+  .object({ reason: ReportReasonSchema, note: optionalText(LIMITS.reportNoteChars) })
+  .meta({ id: 'ReportDiscussionBody' });
+
+export type ReportDiscussionBody = z.infer<typeof ReportDiscussionBodySchema>;
+
+/** The one answer to it: whether there is such a room, or was reported before, is not said. */
+export const ReportDiscussionResponseSchema = z
+  .object({ received: z.literal(true) })
+  .meta({ id: 'ReportDiscussionResponse' });
+
+export type ReportDiscussionResponse = z.infer<typeof ReportDiscussionResponseSchema>;
 
 /** The answer of E-SAFE-01: the new report's id, or the existing one's on a repeat. */
 export const CreateReportResponseSchema = z

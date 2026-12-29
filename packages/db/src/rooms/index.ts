@@ -17,6 +17,7 @@ export {
 } from './state.ts';
 export type { RoomAtDoor, RoomForMember, ViewerChatState, ViewerDiscussion } from './state.ts';
 export * from './groups.ts';
+export * from './held.ts';
 export * from './inbox.ts';
 export * from './live.ts';
 export * from './send.ts';

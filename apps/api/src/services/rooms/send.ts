@@ -4,6 +4,7 @@ import {
   countDiscussionMessages,
   emitRoomChange,
   findSentRoomMessage,
+  flagRoomMessage,
   insertRoomMessage,
   lockRoom,
   people,
@@ -27,6 +28,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
+import type { KeywordListName } from '../moderation/text-gate.ts';
 import { roomTransaction } from './enter.ts';
 import { tellMessage } from './events.ts';
 import { openAsMember, refusalOf, slowModeEnd } from './member.ts';
@@ -105,14 +107,14 @@ async function isPublicRecord(
   return row?.open === true;
 }
 
-/** The checks of what is written, all before the room is locked. Returns how it is stored. */
+/** The checks of what is written, all before the room is locked. Returns the word list that holds it. */
 async function judge(
   deps: Deps,
   opened: OpenedRoom,
   sender: Sender,
   message: { body: string | null; replyToId: string | null; shared: RoomMessageInput['shared'] },
   now: Date,
-): Promise<'sent' | 'held'> {
+): Promise<KeywordListName | null> {
   const { facts } = opened;
   const { body, replyToId, shared } = message;
   const discussion = facts.kind === 'discussion';
@@ -149,7 +151,7 @@ async function judge(
     throw new ApiError('shared_item_unavailable');
   }
   // The word lists look at discussions only; a group is private to its members.
-  return discussion && body !== null && matchKeywordLists(body) !== null ? 'held' : 'sent';
+  return discussion && body !== null ? matchKeywordLists(body) : null;
 }
 
 /** The stored message as its author sees it. */
@@ -211,7 +213,8 @@ export async function sendRoomMessage(
   if (message.uploadId !== undefined) {
     throw new ApiError('attachment_not_allowed');
   }
-  const status = await judge(deps, opened, sender, { body, replyToId, shared }, now);
+  const heldBy = await judge(deps, opened, sender, { body, replyToId, shared }, now);
+  const status = heldBy === null ? 'sent' : 'held';
 
   const id = newId();
   let repeated: { id: string; same: boolean } | null;
@@ -228,6 +231,9 @@ export async function sendRoomMessage(
       requireMayWrite(facts, opened.standing, sendsOpen, epoch, now);
       await insertRoomMessage(tx, { ...content, id, epoch, status, now });
       await emitRoomChange(tx, roomId);
+      if (heldBy !== null) {
+        await flagRoomMessage(tx, { messageId: id, source: 'keyword', label: heldBy, now });
+      }
       if (status === 'sent') {
         await tellMessage(deps, tx, {
           roomId,
