@@ -1,10 +1,11 @@
 import { movedPath } from '@citizenrun/shared';
 
-import { dmPath } from '@/lib/chat-paths';
-
 // L-realtime-dispatch "Open thread" and PM-push-open-thread.
 
 export type LiveThread = { set(conversationId: string | null): void; get(): string | null };
+
+/** The address of a chat of any kind: the last part names it. */
+const CHAT = /^\/chats\/(?:dm|group|discussion)\/([^/?#]+)/;
 
 let open: string | null = null;
 
@@ -26,11 +27,11 @@ export const liveSocket: { follow(isOpen: () => boolean): void; isOpen(): boolea
   isOpen: () => socketOpen(),
 };
 
-/** The foreground push filter of PM-push-open-thread: false only for a push whose data.url opens the conversation on screen. */
+/** The foreground push filter of PM-push-open-thread: false only for a push whose data.url opens the chat on screen. */
 export function showWhileForeground(data: Readonly<Record<string, unknown>>): boolean {
   const current = liveThread.get();
   const url = data['url'];
   if (current === null || typeof url !== 'string') return true;
   // The server writes the old address, for the apps that know no other.
-  return (movedPath(url) ?? url) !== dmPath(current);
+  return CHAT.exec(movedPath(url) ?? url)?.[1] !== current;
 }
