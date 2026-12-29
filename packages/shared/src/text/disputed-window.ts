@@ -91,41 +91,46 @@ export function trackDispute(track: WindowTrack, conflict: WindowConflicts): Win
   return disputeOf(track, found(conflict, track.track));
 }
 
+/** The tracks of a few: who is not on the ballot, and who holds the seat. */
+const SIDE_TRACKS: readonly string[] = ['write_in', 'incumbent'];
+
 /**
- * What the sources differ on for an election's main dates, by the tracks that close on its main day:
- * a part is disputed where it is for every track that gives it. So a dispute about the write-in
- * deadline alone never takes the day of everybody else away. Without its tracks every entry counts.
+ * What the sources differ on for an election's main dates, by the tracks that give them. The write-in
+ * and the incumbent track count only where no other one gives the date: a dispute about them alone
+ * never takes the day of everybody else away, and their agreement never makes that day sure. Of the
+ * others one disputed track is enough. Without its tracks every entry counts.
  */
 export function headlineDispute(
   main: Window & { petitionDue?: string | null },
   tracks: readonly WindowTrack[],
   conflict: WindowConflicts,
 ): WindowDispute {
-  const closing = tracks.filter((track) => track.closesOn === main.closesOn);
+  const giving = (gives: (track: WindowTrack) => boolean): Found[] => {
+    const all = tracks.filter(gives);
+    const others = all.filter(({ track }) => !SIDE_TRACKS.includes(track));
+    return (others.length === 0 ? all : others).map(({ track }) => found(conflict, track));
+  };
+  const closing = giving((track) => track.closesOn === main.closesOn);
   if (closing.length === 0) {
-    return disputeOf(main, found(conflict, null));
+    const parts = found(conflict, null);
+    return disputeOf(main, { ...parts, closes: main.closesOn !== null && parts.closes });
   }
-  const every = (of: readonly WindowTrack[], isDisputed: (parts: Found) => boolean): boolean =>
-    of.length > 0 && of.every((track) => isDisputed(found(conflict, track.track)));
-  const own = closing.map((track) => found(conflict, track.track));
   const due = main.petitionDue ?? null;
   return disputeOf(main, {
-    closes: every(closing, (parts) => parts.closes),
-    // An hour goes with its day: one given for a disputed day alone is not sure either.
-    hour: every(
-      closing.filter((track) => track.closesTime === main.closesTime),
-      (parts) => parts.hour || parts.closes,
-    ),
-    opens: every(
-      closing.filter((track) => track.opensOn === main.opensOn),
-      (parts) => parts.opens,
-    ),
-    petition: every(
-      tracks.filter((track) => (track.petitionDue ?? null) === due),
+    // With no closing day on file there is none that the sources could differ from.
+    closes: main.closesOn !== null && closing.some((parts) => parts.closes),
+    // An hour goes with its day: one given for a disputed day is not sure either.
+    hour: giving(
+      (track) => track.closesOn === main.closesOn && track.closesTime === main.closesTime,
+    ).some((parts) => parts.hour || parts.closes),
+    opens: giving(
+      (track) => track.closesOn === main.closesOn && track.opensOn === main.opensOn,
+    ).some((parts) => parts.opens),
+    petition: giving((track) => (track.petitionDue ?? null) === due).some(
       (parts) => parts.petition,
     ),
-    days: own.flatMap(({ days }) => days),
-    hours: own.flatMap(({ hours }) => hours),
+    days: closing.flatMap(({ days }) => days),
+    hours: closing.flatMap(({ hours }) => hours),
   });
 }
 

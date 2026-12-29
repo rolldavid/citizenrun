@@ -73,12 +73,24 @@ describe('trackDispute', () => {
 describe('headlineDispute', () => {
   const closing = (kind: string) => conflict(kind, 'closes_on', '2027-03-01', '2027-03-05');
 
-  it('leaves the main day alone while one track that closes on it is sure of it', () => {
-    const tracks = [track('nonpartisan'), track('write_in')];
-    expect(headlineDispute(WINDOW, tracks, [closing('write_in')])).toEqual(CALM);
-    expect(
-      headlineDispute(WINDOW, tracks, [closing('write_in'), closing('nonpartisan')]).closes,
-    ).toEqual(DAYS);
+  it('goes by the ordinary tracks that close on the main day, whatever the side tracks say', () => {
+    for (const side of ['write_in', 'incumbent']) {
+      const tracks = [track('nonpartisan'), track(side)];
+      expect(headlineDispute(WINDOW, tracks, [closing(side)]), side).toEqual(CALM);
+      // The side track is sure of the day: that makes nobody else's day sure.
+      expect(headlineDispute(WINDOW, tracks, [closing('nonpartisan')]).closes, side).toEqual(DAYS);
+    }
+  });
+
+  it('is in dispute where one of several ordinary tracks is', () => {
+    const tracks = [track('party_primary'), track('independent')];
+    expect(headlineDispute(WINDOW, tracks, [closing('independent')]).closes).toEqual(DAYS);
+  });
+
+  it('goes by a side track where no other closes on that day', () => {
+    const tracks = [track('nonpartisan', { closesOn: '2027-02-01' }), track('write_in')];
+    expect(headlineDispute(WINDOW, tracks, [closing('write_in')]).closes).toEqual(DAYS);
+    expect(headlineDispute(WINDOW, tracks, [closing('nonpartisan')])).toEqual(CALM);
   });
 
   it('leaves it alone where the disputed track closes on another day', () => {
@@ -97,17 +109,21 @@ describe('headlineDispute', () => {
       headlineDispute(main, tracks, [conflict(kind, field, a, b)]);
     expect(of('nonpartisan', 'closes_time', '12:00', '17:00').hour).toBe(true);
     expect(of('incumbent', 'closes_time', '12:00', '17:00').hour).toBe(false);
-    expect(of('nonpartisan', 'opens_on', '2027-01-04', '2027-01-05').opens).toBe(false);
+    expect(of('nonpartisan', 'opens_on', '2027-01-04', '2027-01-05').opens).toBe(true);
+    expect(of('incumbent', 'opens_on', '2027-01-04', '2027-01-05').opens).toBe(false);
     expect(of('nonpartisan', 'petition_due', '2027-02-01', '2027-02-03').petition).toBe(true);
-    // The other track is sure of the day, but the hour was given for the disputed one alone.
+    // The hour goes with its day.
     expect(headlineDispute(main, tracks, [closing('nonpartisan')])).toMatchObject({
-      closes: null,
+      closes: DAYS,
       hour: true,
     });
   });
 
   it('counts every entry where the tracks are not known', () => {
     expect(headlineDispute(WINDOW, [], [closing('write_in')]).closes).toEqual(DAYS);
+    // No closing day is on file: that is not known, and not in dispute.
+    const none = { ...WINDOW, closesOn: null, closesTime: null };
+    expect(headlineDispute(none, [], [closing('nonpartisan')]).closes).toBeNull();
   });
 
   it('reads an election as it is sent', () => {
