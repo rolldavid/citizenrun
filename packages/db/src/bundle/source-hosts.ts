@@ -982,6 +982,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'georgiasheriffs.org',
   'germantown-tn.gov',
   'gfps.k12.mt.us',
+  'gilacountyaz.gov',
   'gilbertaz.gov',
   'gillespiegop.org',
   'gis.arkansas.gov',

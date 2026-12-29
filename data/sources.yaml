@@ -62895,9 +62895,10 @@
   robots_checked_on: 2026-12-24
   ci_status: unknown
   state: OK
-  notes: 'Opt-in non-scheduled adapter registered in OPT_IN_FILING_ADAPTERS only; never scheduled while host refuses automated HTTP requests.'
+  notes: 'Opt-in non-scheduled adapter registered in OPT_IN_FILING_ADAPTERS only; never scheduled while host refuses automated HTTP requests. Owner hand-save item: ok-filings-extract.'
   cadence: daily
   schedule: { none: 'Opt-in non-scheduled adapter; host refused plain HTTP client with 403.' }
+  owner_item: ok-filings-extract
 
 - id: id-soil-water
   kind: crawl_host
@@ -66079,7 +66080,59 @@
         checked_on: 2026-12-26,
       }
   fetch_class: adapter
-  notes: 'Reads active post-2026 governing board members across Mohave County school districts and WAVE #50; strips email column at read time, excludes vacant seats and class-of-2022 terms ending 2026-12-31, and keeps last-good active rows on fetch failure.'
+  notes: 'Reads active post-2026 governing board members across Mohave County school districts and WAVE #50, including the 2026 school district election cancellation PDF; strips email column at read time, excludes vacant seats and class-of-2022 terms ending 2026-12-31, and keeps last-good active rows on fetch failure.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-gila-school-boards
+  kind: crawl_host
+  name: 'Gila County School Superintendent — Governing Board Members'
+  publisher: 'Gila County School Superintendent'
+  url: https://www.gilacountyaz.gov/government/school_superintendent/special_elections_-_globe_usd.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public directory of Gila County school district, CVIT technical district, and Gila Community College governing board members published by the Gila County School Superintendent. No restrictive terms published; strips all private phone numbers, emails, and addresses at parse time and retains only name, district, and term-end year.'
+  licence_spdx: null
+  attribution: 'Gila County School Superintendent'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AZ
+  hosts: [www.gilacountyaz.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.gilacountyaz.gov/government/school_superintendent/special_elections_-_globe_usd.php',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads active post-2026 Gila County school, CVIT, and Gila Community College board members; strips private phones, emails, and addresses in memory at parse time and retains only name, district, and term-end year.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: az-greenlee-school-boards
+  kind: crawl_host
+  name: 'Greenlee County — School Boards Roster'
+  publisher: 'Greenlee County Elections / School Superintendent'
+  url: https://greenlee.az.gov/wp-content/uploads/2020/07/SCHOOL-BOARDS-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official public PDF listing Greenlee County school board members and next election year ("Must run in YYYY"). No restrictive terms published; excludes 2026-ending terms and non-active Eagle Elementary District 45.'
+  licence_spdx: null
+  attribution: 'Greenlee County Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AZ
+  hosts: [greenlee.az.gov]
+  robots_decisions:
+    - {
+        url: 'https://greenlee.az.gov/wp-content/uploads/2020/07/SCHOOL-BOARDS-1.pdf',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Reads active post-2026 Greenlee County school board members (Clifton, Duncan, Morenci, Blue) and next election years from the official county PDF; excludes expired 2026 terms and non-active Eagle Elementary.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

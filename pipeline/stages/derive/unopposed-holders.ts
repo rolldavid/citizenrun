@@ -181,7 +181,7 @@ function normalizePlaceName(raw: string): string {
       /\b(?:city\s+and\s+county\s+of|city\s+of|town\s+of|village\s+of|county\s+of|parish\s+of)\b/gu,
       ' ',
     )
-    .replace(/\b(?:city|town|village|borough|county|parish|municipality|township)\b$/u, '')
+    .replace(/(?:\s+(?:city|town|village|borough|county|parish|municipality|township))+$/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
 }
@@ -190,6 +190,7 @@ function normalizeCountyKey(raw: string | null | undefined): string {
   if (raw === null || raw === undefined) return '';
   return normalizeContestKey(raw)
     .replace(/\b(?:county|parish|borough)\b/gu, ' ')
+    .replace(/\ble\s+flore\b/gu, 'leflore')
     .replace(/\s+/gu, ' ')
     .trim();
 }
@@ -325,6 +326,24 @@ function stripJurisdictionFromTitle(title: string, jurisdiction: string | null):
   if (normJur === '') return normTitle;
   return normTitle
     .replace(new RegExp(`\\b${normJur.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\b`, 'gu'), ' ')
+    .replace(/\b(city|town|village|borough)\s+\1\b/gu, '$1')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+function officeSeatLess(office: BOffice, info: JurisdictionMatchInfo | undefined): boolean {
+  return (
+    !/\b(?:ward|district|seat|place|office|position)\b/iu.test(office.title) && info !== undefined
+  );
+}
+
+function canonicalOfficeRole(raw: string): string {
+  return raw
+    .replace(/\b(?:ward|district|seat|place|office|position)\s*(?:no\s*)?[a-z0-9]+\b/gu, ' ')
+    .replace(/\b(?:city|town)\s+council\s*(?:member|man|woman|person)?\b/gu, 'city council')
+    .replace(/\bcouncil\s*(?:member|man|woman|person|or)?\b/gu, 'city council')
+    .replace(/\btown\s+board\s+of\s+trustees\b/gu, 'board of trustees')
+    .replace(/\b(?:city|town)\s+(city council)\b/gu, '$1')
     .replace(/\s+/gu, ' ')
     .trim();
 }
@@ -358,7 +377,14 @@ function officeMatchesWinner(
     const normOfficeTitle = normalizeContestKey(office.title);
     const officeSeat = normalizeSeatToken(office.title);
     if (winSeat !== '' && !normOfficeTitle.includes(normalizeContestKey(winner.seat))) {
-      if (officeSeat === '' || !officeSeat.includes(winSeat)) return false;
+      const wholeCouncil =
+        office.office_type_id === 'city-council' && officeSeatLess(office, jurisdictionInfo);
+      if (
+        !(wholeCouncil && winner.state === 'OK') &&
+        (officeSeat === '' || !officeSeat.includes(winSeat))
+      ) {
+        return false;
+      }
     }
   }
 
@@ -405,6 +431,10 @@ function officeMatchesWinner(
     winner.jurisdiction ?? jurisdictionName ?? null,
   );
   if (strippedOffice !== '' && strippedOffice === strippedWinner) return true;
+
+  const canonicalOffice = canonicalOfficeRole(strippedOffice);
+  const canonicalWinner = canonicalOfficeRole(strippedWinner);
+  if (canonicalOffice !== '' && canonicalOffice === canonicalWinner) return true;
 
   // Match when the modeled office title carries the jurisdiction prefix/suffix around the winner's office title.
   if (
@@ -910,6 +940,7 @@ const OK_DISTRICT_NUM_RE = /(?:district|dist\.?)\s*(?:no\.?\s*|#\s*)?0?([1-9]\d?
 function formatOkCountyName(rawCounty: string): string {
   const trimmed = rawCounty.replace(/\s+county$/iu, '').trim();
   if (trimmed === '') return '';
+  if (/^le\s*flore$/iu.test(trimmed)) return 'Le Flore County';
   const titled = trimmed
     .split(/\s+/u)
     .map((part) => part.charAt(0).toUpperCase() + part.slice(1).toLowerCase())

@@ -95,8 +95,8 @@ export const AZ_DESTINY_COUNTY_IDS = Object.freeze({
 export const AZ_UNOPPOSED_BOARDS: DirectorySource = {
   key: SOURCE_IDS[0],
   state: 'AZ',
-  name: 'Arizona County Board of Supervisors — Cancelled Election & Unopposed Board Appointments (Yavapai, Navajo, Graham)',
-  publisher: 'Yavapai, Navajo, and Graham County Boards of Supervisors',
+  name: 'Arizona County Board of Supervisors — Cancelled Election & Unopposed Board Appointments (Yavapai, Navajo, Graham, Cochise, Yuma, Pinal)',
+  publisher: 'Yavapai, Navajo, Graham, Cochise, Yuma, and Pinal County Boards of Supervisors',
   url: AZ_UNOPPOSED_BOARDS_URL,
   hosts: [AZ_DESTINY_HOST],
   form: 'pdf',
@@ -118,7 +118,7 @@ export const AZ_UNOPPOSED_BOARDS: DirectorySource = {
     'selection',
   ],
   notes:
-    'Reads official Board of Supervisors election-cancellation resolutions and unopposed appointment packets for Yavapai, Navajo, and Graham counties via AgendaQuick. Strips personal contact details at read time, rejects write-in labels, excludes ended 2024 two-year seats, and holds overfilled district lists.',
+    'Reads official Board of Supervisors election-cancellation resolutions and unopposed appointment packets for Yavapai, Navajo, Graham, Cochise, Yuma, and Pinal counties via AgendaQuick. Strips personal contact details at read time, rejects write-in labels, excludes ended 2024 two-year seats, records fire board terms starting December 1 under A.R.S. 48-803(G), leaves unprinted sanitary/road/hospital term starts open, and holds overfilled district lists.',
 };
 
 const MAX_HTML_BYTES = 2_000_000;
@@ -342,6 +342,60 @@ export async function extractAzPdfLines(bytes: Uint8Array): Promise<string> {
       .filter((it) => typeof it.str === 'string' && it.str.trim() !== '')
       .map((it) => ({ x: it.x, y: it.y, text: it.str }));
 
+    // Detect Yuma two-column full-term vs 2-year-term grid by header coordinates so plain text
+    // never loses which column a candidate sits in.
+    const fullTermHeader = pageItems.find((it) =>
+      /\b(?:4[\s-]*year|6[\s-]*year|full)\s+term\b/iu.test(it.text),
+    );
+    const twoYearHeader = pageItems.find((it) => /\b2[\s-]*year\s+term\b/iu.test(it.text));
+    if (
+      fullTermHeader !== undefined &&
+      twoYearHeader !== undefined &&
+      twoYearHeader.x > fullTermHeader.x + 60
+    ) {
+      const splitFull = fullTermHeader.x - 15;
+      const splitTwo = (fullTermHeader.x + twoYearHeader.x) / 2;
+      const buckets: { y: number; items: { x: number; text: string }[] }[] = [];
+      for (const item of pageItems) {
+        const bucket = buckets.find((b) => Math.abs(b.y - item.y) <= 3);
+        if (bucket !== undefined) bucket.items.push({ x: item.x, text: item.text });
+        else buckets.push({ y: item.y, items: [{ x: item.x, text: item.text }] });
+      }
+      buckets.sort((a, b) => b.y - a.y);
+      for (const row of buckets) {
+        row.items.sort((a, b) => a.x - b.x);
+        if (Math.abs(row.y - fullTermHeader.y) <= 4) {
+          out.push(row.items.map((it) => it.text.trim()).join(' '));
+          continue;
+        }
+        const left = row.items
+          .filter((it) => it.x < splitFull)
+          .map((it) => it.text.trim())
+          .join(' ')
+          .trim();
+        const mid = row.items
+          .filter((it) => it.x >= splitFull && it.x < splitTwo)
+          .map((it) => it.text.trim())
+          .join(' ')
+          .trim();
+        const right = row.items
+          .filter((it) => it.x >= splitTwo)
+          .map((it) => it.text.trim())
+          .join(' ')
+          .trim();
+        if (mid === '' && right === '') {
+          if (left !== '') out.push(left);
+        } else {
+          const parts: string[] = [];
+          if (left !== '') parts.push(left);
+          if (mid !== '') parts.push(`[FULL] ${mid}`);
+          if (right !== '') parts.push(`[2-YEAR] ${right}`);
+          out.push(parts.join(' '));
+        }
+      }
+      continue;
+    }
+
     // Detect two-column bulleted Exhibit A layouts (independent bullets on x < 280 and x >= 280).
     const leftBullets = pageItems.filter(
       (it) => it.x < 280 && /^[•*·]/u.test(it.text.trim()),
@@ -371,19 +425,80 @@ type NormalizedAzUnit = {
   readonly seat: string | null;
 };
 
+const AZ_KEEP_UPPER_TOKENS = new Set([
+  'USD',
+  'ESD',
+  'UHSD',
+  'JUSD',
+  'SD',
+  'DWID',
+  'DWWID',
+  'WID',
+  'RIMD',
+  'REMD',
+  'CAP',
+  'JTED',
+  'CTED',
+  'CAVIT',
+  'CVIT',
+  'EVIT',
+  'GIFT',
+  'MICTED',
+  'NAVIT',
+  'NATIVE',
+  'STEDY',
+  'VACTE',
+  'WAVE',
+  'NPC',
+  'EAC',
+]);
+const AZ_MINOR_WORDS = new Set(['of', 'and', 'for', 'the', 'in', 'at', 'to']);
+
+function titleCaseAzUnitName(raw: string): string {
+  if (raw !== raw.toUpperCase() || !/[A-Z]/u.test(raw)) return raw;
+  return raw
+    .split(/\s+/u)
+    .map((tok, idx) => {
+      const stripped = tok.replace(/[(),]/gu, '');
+      if (AZ_KEEP_UPPER_TOKENS.has(stripped)) return tok;
+      if (tok === '&' || tok === '-') return tok;
+      const lower = tok.toLowerCase();
+      if (idx > 0 && AZ_MINOR_WORDS.has(lower)) return lower;
+      return tok
+        .split('-')
+        .map((part) => {
+          if (part === '') return part;
+          const pLower = part.toLowerCase();
+          if (pLower.startsWith('mc') && pLower.length > 2) {
+            return `Mc${pLower.charAt(2).toUpperCase()}${pLower.slice(3)}`;
+          }
+          return `${pLower.charAt(0).toUpperCase()}${pLower.slice(1)}`;
+        })
+        .join('-');
+    })
+    .join(' ');
+}
+
 /**
  * Normalizes an Arizona district heading from county Board of Supervisors resolutions or school
  * superintendent letters into a canonical unit name, kind, office title, body name, and seat.
+ * Strips trailing `Governing Board` (and any following seat text) so Pinal and county resolutions
+ * match modeled district units cleanly.
  */
 export function normalizeAzDistrictUnit(
   rawOffice: string,
   explicitSeat: string | null,
   county: string,
 ): NormalizedAzUnit {
-  const clean = words(rawOffice)
+  const withoutBoardTail = words(rawOffice)
+    .replace(/\s+Governing\s+Board\b.*$/iu, '')
+    .replace(/\s+Board\s+of\s+Directors\b.*$/iu, '')
+    .replace(/\bDUDDLYEVILLE\b/giu, 'Dudleyville')
+    .replace(/\bVIILLA\s+GRANDE\b/giu, 'Villa Grande')
     .replace(/\bDistric\s+t\b/giu, 'District')
     .replace(/\bDist\.?$/iu, 'District')
     .replace(/\bDist\.?\s+/giu, 'District ');
+  const clean = titleCaseAzUnitName(withoutBoardTail);
   const normalizedExplicitSeat =
     explicitSeat === null ? null : words(explicitSeat.replace(/\bDist\.?\s+/giu, 'District '));
 
@@ -421,8 +536,39 @@ export function normalizeAzDistrictUnit(
       seat: normalizedExplicitSeat ?? `District ${eacMatch[1]}`,
     };
   }
+  const cochiseCollegeMatch =
+    /^Cochise\s+(?:County\s+Community\s+)?College(?:\s+(?:District|Precinct)\s*#?\s*(\d+))?$/iu.exec(
+      clean,
+    );
+  if (cochiseCollegeMatch !== null) {
+    const rawSeat =
+      normalizedExplicitSeat ??
+      (cochiseCollegeMatch[1] !== undefined ? `Precinct ${cochiseCollegeMatch[1]}` : null);
+    const precinctSeat =
+      rawSeat !== null ? rawSeat.replace(/^District\s+(\d+)$/iu, 'Precinct $1') : null;
+    return {
+      unitName: 'Cochise County Community College District',
+      unitKind: 'school_district',
+      officeTitle: 'Governing Board Member',
+      bodyName: 'District Governing Board',
+      seat: precinctSeat,
+    };
+  }
+  if (/\b(?:Community\s+College|Arizona\s+Western\s+College)\b/iu.test(clean)) {
+    const seatMatch = /\s+(?:District|Precinct)\s*#?\s*(\d+)$/iu.exec(clean);
+    const baseCollege = words(clean.replace(/\s+(?:District|Precinct)\s*#?\s*\d+$/iu, ''));
+    return {
+      unitName: baseCollege,
+      unitKind: 'school_district',
+      officeTitle: 'Governing Board Member',
+      bodyName: 'District Governing Board',
+      seat:
+        normalizedExplicitSeat ??
+        (seatMatch?.[1] !== undefined ? `Precinct ${seatMatch[1]}` : null),
+    };
+  }
 
-  // Career & Technical Education Districts (CTEDs: MICTED, VACTE, NAVIT, NATIVE, GIFT)
+  // Career & Technical Education Districts (CTEDs: MICTED, VACTE, NAVIT, NATIVE, GIFT, CAVIT, CVIT, EVIT, STEDY, WAVE)
   const ctedPrefix = /^(MICTED|VACTE|NAVIT|NATIVE|GIFT)\s*(?:[-–—]\s*)?(.+)$/iu.exec(clean);
   if (ctedPrefix?.[1] !== undefined && ctedPrefix[2] !== undefined) {
     const code = ctedPrefix[1].toUpperCase();
@@ -439,14 +585,29 @@ export function normalizeAzDistrictUnit(
       unitKind: 'school_district',
       officeTitle: 'Governing Board Member',
       bodyName: 'Governing Board',
-      seat: explicitSeat ?? memberDistrict,
+      seat: normalizedExplicitSeat ?? memberDistrict,
+    };
+  }
+  if (
+    /\b(?:Institute\s+of\s+Technology|Technical\s+Education\s+District|Technology\s+District|Vocational\s+Education|JTED|CTED)\b/iu.test(
+      clean,
+    )
+  ) {
+    return {
+      unitName: words(clean),
+      unitKind: 'school_district',
+      officeTitle: 'Governing Board Member',
+      bodyName: 'Governing Board',
+      seat: normalizedExplicitSeat,
     };
   }
 
   // K-12 school districts (USD, ESD, JUSD, UHSD, SD, or known Yavapai school-letter short names)
   const schoolShortNames = new Set(['hillside', 'kirkland', 'seligman']);
   if (
-    /\b(?:JUSD|UHSD|USD|ESD|School\s+District|SD)\b/iu.test(clean) ||
+    /\b(?:JUSD|UHSD|USD|ESD|School\s+District|Unified|Elementary|Union\s+High|SD)\b/iu.test(
+      clean,
+    ) ||
     (county === 'Yavapai' && schoolShortNames.has(clean.toLowerCase()))
   ) {
     let expanded = clean
@@ -466,16 +627,18 @@ export function normalizeAzDistrictUnit(
       unitKind: 'school_district',
       officeTitle: 'Governing Board Member',
       bodyName: 'Governing Board',
-      seat: explicitSeat,
+      seat: normalizedExplicitSeat,
     };
   }
 
-  // Special districts (Fire, DWID, DWWID, Sanitary, Road, Hospital)
+  // Special districts (Fire, DWID, DWWID, Sanitary, Road, Hospital, Water, Pest)
   const specialName = clean
     .replace(/\bDWID$/u, 'Domestic Water Improvement District')
     .replace(/\bDWWID$/u, 'Domestic Wastewater Improvement District')
     .replace(/\bREMD$/u, 'Road Enhancement Maintenance District')
     .replace(/\bRIMD$/u, 'Road Improvement and Maintenance District')
+    .replace(/\bSunsites\/Pearce\b/iu, 'Sunsites-Pearce')
+    .replace(/\bRound\s+Valley\/Oxbow\s+Estates\b/iu, 'Round Valley-Oxbow Estates')
     .replace(/^Safford\s+Rural\s+Fire$/iu, 'Safford Rural Fire District')
     .replace(/^Misty\s+Mountain$/iu, 'Misty Mountain Domestic Water Improvement District')
     .replace(/^Heber\s+Overgaard\s+Sanitary\s+District$/iu, 'Heber-Overgaard Sanitary District')
@@ -486,15 +649,121 @@ export function normalizeAzDistrictUnit(
     unitKind: 'special_district',
     officeTitle: 'Board Member',
     bodyName: 'Board of Directors',
-    seat: explicitSeat,
+    seat: normalizedExplicitSeat,
   };
 }
 
-function computeTermDates(
+const AZ_MONTH_MAP: Readonly<Record<string, string>> = {
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+};
+
+function parseAzMonthDayYear(month: string, day: string, year: string): string | null {
+  const mm = AZ_MONTH_MAP[month.toLowerCase()];
+  if (mm === undefined) return null;
+  const iso = `${year}-${mm}-${day.padStart(2, '0')}`;
+  return IsoDateSchema.safeParse(iso).success ? iso : null;
+}
+
+/**
+ * Extracts explicit term start/end dates printed in a resolution (for sanitary, road, and hospital
+ * districts whose statutory start date depends on declaration unless explicitly printed).
+ */
+export function extractPrintedAzTermDates(rawText: string): {
+  readonly termStart: string | null;
+  readonly termEnd: string | null;
+} {
+  const flat = words(rawText.replace(/\n/gu, ' '));
+  const rangeRe =
+    /\b(?:terms?\s+(?:beginning|commencing|starting|from)|from)\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\s+(?:through|to|until|ending)\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/iu;
+  const rangeMatch = rangeRe.exec(flat);
+  if (
+    rangeMatch?.[1] &&
+    rangeMatch[2] &&
+    rangeMatch[3] &&
+    rangeMatch[4] &&
+    rangeMatch[5] &&
+    rangeMatch[6]
+  ) {
+    return {
+      termStart: parseAzMonthDayYear(rangeMatch[1], rangeMatch[2], rangeMatch[3]),
+      termEnd: parseAzMonthDayYear(rangeMatch[4], rangeMatch[5], rangeMatch[6]),
+    };
+  }
+  const startMatch =
+    /\b(?:terms?\s+(?:beginning|commencing|starting)|takes?\s+office\s+on)\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/iu.exec(
+      flat,
+    );
+  const endMatch =
+    /\b(?:terms?\s+(?:ending|expiring|through)|until)\s+(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(\d{4})\b/iu.exec(
+      flat,
+    );
+  return {
+    termStart:
+      startMatch?.[1] && startMatch[2] && startMatch[3]
+        ? parseAzMonthDayYear(startMatch[1], startMatch[2], startMatch[3])
+        : null,
+    termEnd:
+      endMatch?.[1] && endMatch[2] && endMatch[3]
+        ? parseAzMonthDayYear(endMatch[1], endMatch[2], endMatch[3])
+        : null,
+  };
+}
+
+/**
+ * Computes statutory Arizona board term start/end dates by district type:
+ * - Fire boards (A.R.S. § 48-803(G), § 48-852(E)): first day of the month next following election
+ *   (December 1 of the election year -> November 30, N years later). Never January 1.
+ * - Sanitary, road, and hospital boards: use the date printed on the paper; without one, leave
+ *   the date open (`null`).
+ * - School, CTED, and community college boards (A.R.S. §§ 15-424(B), 15-1441): January 1 next
+ *   following election -> December 31, N years later.
+ */
+export function computeTermDates(
   electionDate: string,
   termYears: number,
-): { readonly termStart: string; readonly termEnd: string } {
+  unit: Pick<NormalizedAzUnit, 'unitName' | 'unitKind'>,
+  printed: { readonly termStart: string | null; readonly termEnd: string | null } = {
+    termStart: null,
+    termEnd: null,
+  },
+): { readonly termStart: string | null; readonly termEnd: string | null } {
   const electionYear = Number(electionDate.slice(0, 4));
+  const electionMonth = Number(electionDate.slice(5, 7));
+
+  if (unit.unitKind === 'special_district' && /\bfire\b/iu.test(unit.unitName)) {
+    const startYear = electionMonth === 12 ? electionYear + 1 : electionYear;
+    const startMonth = electionMonth === 12 ? 1 : electionMonth + 1;
+    const startIso = `${String(startYear)}-${String(startMonth).padStart(2, '0')}-01`;
+    const endDate = new Date(Date.UTC(startYear + termYears, startMonth - 1, 0));
+    const endIso = endDate.toISOString().slice(0, 10);
+    return { termStart: startIso, termEnd: endIso };
+  }
+
+  if (
+    unit.unitKind === 'special_district' &&
+    /\b(?:sanitary|road|rimd|remd|hospital|health\s+care)\b/iu.test(unit.unitName)
+  ) {
+    const validPrintedStart =
+      printed.termStart !== null && printed.termStart >= electionDate ? printed.termStart : null;
+    const validPrintedEnd =
+      printed.termEnd !== null && printed.termEnd > electionDate ? printed.termEnd : null;
+    return {
+      termStart: validPrintedStart,
+      termEnd: validPrintedEnd,
+    };
+  }
+
   return {
     termStart: `${String(electionYear + 1)}-01-01`,
     termEnd: `${String(electionYear + termYears)}-12-31`,
@@ -534,6 +803,8 @@ export function azUnopposedRowsFromNotice(
     electionDate: meta.electionDate,
     sourceUrl: meta.sourceUrl,
   });
+  const printedDates = extractPrintedAzTermDates(rawText);
+  const electionYear = Number(meta.electionDate.slice(0, 4));
 
   const rows: DirectoryRow[] = [];
   let skippedExpired = 0;
@@ -560,14 +831,20 @@ export function azUnopposedRowsFromNotice(
       continue;
     }
 
+    const unit = normalizeAzDistrictUnit(winner.officeTitle, winner.seat, meta.county);
     const termYears = winner.termYears ?? meta.defaultTermYears ?? 4;
-    const { termStart, termEnd } = computeTermDates(meta.electionDate, termYears);
-    if (!isActiveTermEnd(termEnd, meta.readOn)) {
+    const { termStart, termEnd } = computeTermDates(
+      meta.electionDate,
+      termYears,
+      unit,
+      printedDates,
+    );
+    const expiryCheckDate = termEnd ?? `${String(electionYear + termYears)}-12-31`;
+    if (!isActiveTermEnd(expiryCheckDate, meta.readOn)) {
       skippedExpired += 1;
       continue;
     }
 
-    const unit = normalizeAzDistrictUnit(winner.officeTitle, winner.seat, meta.county);
     // Join/deduplicate by (county, body, seat, holder) so dual-board holders stay on both boards.
     const dedupKey = `${meta.county.toLowerCase()}|${unit.unitName.toLowerCase()}|${(unit.seat ?? '').toLowerCase()}|${holder.full.toLowerCase()}`;
     if (seen.has(dedupKey)) continue;
@@ -578,7 +855,9 @@ export function azUnopposedRowsFromNotice(
       unit.unitName,
       unit.seat === null ? unit.bodyName : `${unit.bodyName} (${unit.seat})`,
       holder.full,
-      `Appointed as if elected (${String(termYears)}-year term through ${termEnd})`,
+      termEnd !== null
+        ? `Appointed as if elected (${String(termYears)}-year term through ${termEnd})`
+        : `Appointed as if elected (${String(termYears)}-year term)`,
     ];
 
     rows.push(
@@ -615,7 +894,7 @@ export function azUnopposedRowsFromNotice(
 }
 
 export type AzAgendaPlanItem = {
-  readonly county: 'Yavapai' | 'Navajo' | 'Graham';
+  readonly county: 'Yavapai' | 'Navajo' | 'Graham' | 'Cochise' | 'Yuma' | 'Pinal';
   readonly clientId: string;
   readonly electionDate: string;
   readonly agendaSeq: string | null;
@@ -838,6 +1117,92 @@ export const AZ_UNOPPOSED_AGENDA_ITEMS: readonly AzAgendaPlanItem[] = [
     year: 2024,
     label: 'Graham 2024 Cancelable Special District Races',
   },
+
+  // Cochise County (id 26244): 2026 & 2024 school and special taxing district cancellations
+  {
+    county: 'Cochise',
+    clientId: AZ_DESTINY_COUNTY_IDS.Cochise,
+    electionDate: '2026-11-03',
+    agendaSeq: '3410',
+    itemSeq: '9732',
+    month: 8,
+    year: 2026,
+    label: 'Cochise 2026 Resolution 26-30 Cancelling School Board Elections',
+  },
+  {
+    county: 'Cochise',
+    clientId: AZ_DESTINY_COUNTY_IDS.Cochise,
+    electionDate: '2026-11-03',
+    agendaSeq: '3404',
+    itemSeq: '9692',
+    month: 8,
+    year: 2026,
+    label: 'Cochise 2026 Resolution 26-29 Cancelling Special Taxing District Elections',
+  },
+  {
+    county: 'Cochise',
+    clientId: AZ_DESTINY_COUNTY_IDS.Cochise,
+    electionDate: '2024-11-05',
+    agendaSeq: '2810',
+    itemSeq: '7913',
+    month: 9,
+    year: 2024,
+    label: 'Cochise 2024 Resolution 24-22 Cancelling Special District Elections',
+  },
+  {
+    county: 'Cochise',
+    clientId: AZ_DESTINY_COUNTY_IDS.Cochise,
+    electionDate: '2024-11-05',
+    agendaSeq: '2795',
+    itemSeq: '7879',
+    month: 8,
+    year: 2024,
+    label: 'Cochise 2024 Resolution 24-16 Cancelling School Board Elections',
+  },
+
+  // Yuma County (id 98622): 2026 & 2024 school, special district, and college cancellations
+  {
+    county: 'Yuma',
+    clientId: AZ_DESTINY_COUNTY_IDS.Yuma,
+    electionDate: '2026-11-03',
+    agendaSeq: '1736',
+    itemSeq: '14584',
+    month: 9,
+    year: 2026,
+    label: 'Yuma 2026 Cancelled School Board and Special District Elections',
+  },
+  {
+    county: 'Yuma',
+    clientId: AZ_DESTINY_COUNTY_IDS.Yuma,
+    electionDate: '2024-11-05',
+    agendaSeq: '1579',
+    itemSeq: '13176',
+    month: 9,
+    year: 2024,
+    label: 'Yuma 2024 Exhibit A Supplemental School Board Cancellations',
+  },
+  {
+    county: 'Yuma',
+    clientId: AZ_DESTINY_COUNTY_IDS.Yuma,
+    electionDate: '2024-11-05',
+    agendaSeq: '1576',
+    itemSeq: '13025',
+    month: 8,
+    year: 2024,
+    label: 'Yuma 2024 Exhibits A and B School and College Cancellations',
+  },
+
+  // Pinal County (id 74625): 2026 Resolution 082626-ED-01 (all boards)
+  {
+    county: 'Pinal',
+    clientId: AZ_DESTINY_COUNTY_IDS.Pinal,
+    electionDate: '2026-11-03',
+    agendaSeq: '233',
+    itemSeq: '2300',
+    month: 8,
+    year: 2026,
+    label: 'Pinal 2026 Resolution 082626-ED-01 Cancelling Political Subdivision Elections',
+  },
 ];
 
 /** Builds the canonical AgendaQuick agenda page URL (`dsp=ag`) for a county agenda `seq`. */
@@ -854,7 +1219,7 @@ function filterActiveSnapshotRows(
   rows: readonly DirectoryRow[],
   today: string,
 ): readonly DirectoryRow[] {
-  return rows.filter((row) => row.termEnd !== null && isActiveTermEnd(row.termEnd, today));
+  return rows.filter((row) => row.termEnd === null || isActiveTermEnd(row.termEnd, today));
 }
 
 async function loadLastGoodRows(

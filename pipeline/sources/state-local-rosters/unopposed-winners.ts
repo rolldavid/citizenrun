@@ -3031,6 +3031,446 @@ function parseGrahamCancellationLayouts(
   return null;
 }
 
+function parseCochiseSchoolResolutionLayout(
+  text: string,
+  meta: {
+    readonly jurisdiction: string | null;
+    readonly electionDate: string | null;
+    readonly statutoryBasis: string;
+    readonly sourceUrl: string;
+    readonly strippedPiiCount: number;
+  },
+): UnopposedEngineResult | null {
+  // Layout A (Cochise 2024/2026 school cancellation resolutions & Mohave 2026 school cancellations):
+  // District heading with `#N` / `No. N` (or Technology District), followed by `Last, First` or
+  // `First Last [\t 4 Year Term]` lines, and optional `N positions remain` / `No candidates` lines.
+  const hasDistrictNumberLine =
+    /^(?:[A-Z][A-Za-z .'-]+?\s+(?:Unified|Elementary|Union\s+High(?:\s+School)?|School|Technology)\s+(?:School\s+)?District(?:\s*(?:#|No\.?)\s*\d{1,3})?|[A-Z][A-Za-z .'-]+?\s+(?:USD|ESD|UHSD)\s*(?:#|No\.?)?\s*\d{1,3})\s*$/imu.test(
+      text,
+    );
+  const hasCochiseOrSchoolMarker =
+    /\b(?:Cochise\s+County|Resolution\s+2[46]-(?:16|30)|positions?\s+remain|seats?\s+remain|School\s+Board\s+Elections?)\b/iu.test(
+      text,
+    );
+  if (!hasDistrictNumberLine || !hasCochiseOrSchoolMarker) return null;
+
+  const entries = new Map<
+    string,
+    {
+      officeTitle: string;
+      seat: string | null;
+      candidates: { readonly name: string; readonly termYears: number | null }[];
+      vacancies: number;
+    }
+  >();
+
+  const ensureEntry = (district: string) => {
+    const cleanDist = words(
+      district
+        .replace(/\s*(?:#|No\.?)\s*\d{1,3}\s*$/iu, '')
+        .replace(/\bHS\b/gu, 'High School')
+        .replace(/:+$/u, ''),
+    );
+    const key = normalizeContestKey(cleanDist);
+    const existing = entries.get(key);
+    if (existing !== undefined) return existing;
+    const created = { officeTitle: cleanDist, seat: null, candidates: [], vacancies: 0 };
+    entries.set(key, created);
+    return created;
+  };
+
+  let currentDistrict: string | null = null;
+  let inOpenSection = false;
+
+  const districtHeaderRe =
+    /^(?<dist>[A-Za-z][A-Za-z .'-]{2,70}?(?:\s+(?:Unified|Elementary|Union\s+High(?:\s+School)?|High\s+School|Technology|Vocational\s+Education)\s+(?:School\s+)?District|\s+(?:USD|ESD|UHSD|HS\s+District))(?:\s*(?:#|No\.?)\s*\d{1,3})?)\s*:?$/iu;
+
+  const remainInlineRe =
+    /^(?<dist>.+?)\s*(?:[-–—:]|\s+)\s*(?<count>\d{1,2}|one|two|three|four|five)\s+(?:positions?|seats?)\s+(?:remain|open|vacant|unfilled)/iu;
+
+  for (const raw of text.split('\n')) {
+    const line = raw.trim();
+    if (line === '') continue;
+    const flat = words(line);
+    if (/^===\s*PAGE\b/iu.test(flat)) continue;
+    if (/^(?:PASSED|APPROVED|ATTEST|BOARD\s+OF\s+SUPERVISORS\s+OF\s+COCHISE)/iu.test(flat)) {
+      if (entries.size > 0 && /^PASSED|^APPROVED\s+AND\s+ADOPTED|^ATTEST/iu.test(flat)) break;
+      continue;
+    }
+    if (
+      /^(?:WHEREAS|NOW,?\s*THEREFORE|BE\s+IT\s+RESOLVED|A\s+RESOLUTION|RESOLUTION\s+NO\.|Page\s+\d+)/iu.test(
+        flat,
+      )
+    ) {
+      continue;
+    }
+    if (
+      /\b(?:positions?\s+remain|no\s+candidates?\s+filed|unfilled\s+positions?|vacancies?\s+remaining)\b/iu.test(
+        flat,
+      ) &&
+      !/\d/.test(flat) &&
+      !districtHeaderRe.test(flat)
+    ) {
+      inOpenSection = true;
+      currentDistrict = null;
+      continue;
+    }
+
+    // Inline remaining-positions line: `Bisbee Unified District #2 - 1 position remains` or `Apache Elementary District: 2 positions remain`
+    const remInline = remainInlineRe.exec(flat);
+    if (remInline?.groups?.['dist'] && remInline.groups['count']) {
+      const count = parseAzWordOrDigitCount(remInline.groups['count']);
+      if (count !== null && count > 0) {
+        const entry = ensureEntry(remInline.groups['dist']);
+        entry.vacancies += count;
+        currentDistrict = entry.officeTitle;
+        continue;
+      }
+    }
+
+    // Standalone remaining-positions line under current district: `2 positions remain` / `1 seat open`
+    const remSolo =
+      /^(?<count>\d{1,2}|one|two|three|four|five)\s+(?:positions?|seats?)\s+(?:remain|open|vacant|unfilled)/iu.exec(
+        flat,
+      );
+    if (remSolo?.groups?.['count'] && currentDistrict !== null) {
+      const count = parseAzWordOrDigitCount(remSolo.groups['count']);
+      if (count !== null && count > 0) {
+        const entry = ensureEntry(currentDistrict);
+        entry.vacancies += count;
+      }
+      continue;
+    }
+
+    // District heading line
+    const dMatch = districtHeaderRe.exec(flat);
+    if (dMatch?.groups?.['dist'] !== undefined) {
+      currentDistrict = dMatch.groups['dist'];
+      ensureEntry(currentDistrict);
+      continue;
+    }
+
+    if (currentDistrict === null) continue;
+
+    // No candidate / vacant line
+    if (/^(?:no\s+(?:candidates?|filings?|filers?)|vacant|vacancy|none)\b/iu.test(flat)) {
+      const entry = ensureEntry(currentDistrict);
+      entry.vacancies += 1;
+      continue;
+    }
+
+    if (inOpenSection) continue;
+
+    // Candidate line: optional trailing tab/space + `4 Year Term` / `2-Year Term`, optional `write in`
+    const termMatch = /(?:\t+|\s*[-–—]?\s*)(\d)\s*[-\s]?\s*(?:yr\.?|year)\s*term\s*$/iu.exec(line);
+    const termYears = termMatch?.[1] !== undefined ? Number(termMatch[1]) : 4;
+    const rawName = words(
+      line
+        .replace(/(?:\t+|\s*[-–—]?\s*)\d\s*[-\s]?\s*(?:yr\.?|year)\s*term\s*$/iu, '')
+        .replace(/\s*\(?\bwrite[\s-]*in\b\)?\s*$/iu, ''),
+    );
+    const cleaned = normalizeAzCandidateName(rawName);
+    if (cleaned !== null && holderName(cleaned) !== null) {
+      const entry = ensureEntry(currentDistrict);
+      entry.candidates.push({ name: cleaned, termYears });
+    }
+  }
+
+  if (entries.size === 0) return null;
+  const structured: AzStructuredEntry[] = [...entries.values()].map((e) => ({
+    officeTitle: e.officeTitle,
+    seat: e.seat,
+    magnitude: Math.max(1, e.candidates.length + e.vacancies),
+    strictMagnitude: false,
+    candidates: e.candidates,
+    explicitVacancies: e.vacancies,
+  }));
+  return emitAzStructuredEntries(structured, meta);
+}
+
+function parseCochiseDistrictResolutionLayout(
+  text: string,
+  meta: {
+    readonly jurisdiction: string | null;
+    readonly electionDate: string | null;
+    readonly statutoryBasis: string;
+    readonly sourceUrl: string;
+    readonly strippedPiiCount: number;
+  },
+): UnopposedEngineResult | null {
+  // Layout B (Cochise 2024 & 2026 special taxing district cancellation resolutions):
+  // Heading: `District Name (N Seats)` or `District Name (N)` or `District Name [N Seats]`,
+  // followed by one candidate name per line or `No Candidates Filed`.
+  const bracketHeaderRe =
+    /^(?<dist>[A-Za-z][A-Za-z0-9 .&/'-]{2,80}?)\s*[([]\s*(?<count>\d{1,2})(?:\s+(?:Seats?|Positions?|Members?|Open\s+Seats?))?\s*[)\]]\s*:?$/iu;
+
+  const lines = text.split('\n').map((l) => words(l));
+  const headerHits = lines.filter((l) => {
+    const m = bracketHeaderRe.exec(l);
+    return (
+      m?.groups?.['dist'] !== undefined &&
+      /\b(?:Fire|Water|Sanitary|Hospital|College|Road|RIMD|REMD|Irrigation|Flood|District|Precinct)\b/iu.test(
+        m.groups['dist'],
+      )
+    );
+  }).length;
+  if (headerHits === 0) return null;
+
+  const entries: {
+    officeTitle: string;
+    seat: string | null;
+    magnitude: number;
+    candidates: { readonly name: string; readonly termYears: number | null }[];
+    vacancies: number;
+  }[] = [];
+
+  let current: (typeof entries)[number] | null = null;
+
+  for (const flat of lines) {
+    if (flat === '' || /^===\s*PAGE\b/iu.test(flat)) continue;
+    if (/^(?:PASSED|APPROVED\s+AND\s+ADOPTED|ATTEST)/iu.test(flat) && entries.length > 0) {
+      break;
+    }
+    if (
+      /^(?:WHEREAS|NOW,?\s*THEREFORE|BE\s+IT\s+RESOLVED|A\s+RESOLUTION|RESOLUTION\s+NO\.|Page\s+\d+)/iu.test(
+        flat,
+      )
+    ) {
+      continue;
+    }
+
+    const hMatch = bracketHeaderRe.exec(flat);
+    if (
+      hMatch?.groups?.['dist'] !== undefined &&
+      hMatch.groups['count'] !== undefined &&
+      /\b(?:Fire|Water|Sanitary|Hospital|College|Road|RIMD|REMD|Irrigation|Flood|District|Precinct)\b/iu.test(
+        hMatch.groups['dist'],
+      )
+    ) {
+      const rawDist = words(hMatch.groups['dist']);
+      const mag = Number(hMatch.groups['count']);
+      const { officeTitle, seat } = splitOfficeAndSeat(rawDist);
+      current = {
+        officeTitle,
+        seat,
+        magnitude: mag,
+        candidates: [],
+        vacancies: 0,
+      };
+      entries.push(current);
+      continue;
+    }
+
+    if (current === null) continue;
+
+    if (
+      /^(?:no\s+(?:candidates?|filings?|filers?|one\s+filed)|none|vacant|vacancy)\b/iu.test(flat)
+    ) {
+      continue;
+    }
+
+    const inlineTerm = /\b(\d)\s*[-\s]?\s*(?:yr\.?|year)\s*term\b/iu.exec(flat);
+    const defaultYears = /\bCollege\b/iu.test(current.officeTitle) ? 6 : 4;
+    const termYears = inlineTerm?.[1] !== undefined ? Number(inlineTerm[1]) : defaultYears;
+    const withoutTerm = words(
+      flat
+        .replace(/\s*\(?\d\s*[-\s]?\s*(?:yr\.?|year)\s*term\)?\s*$/iu, '')
+        .replace(/\s*\(?\bwrite[\s-]*in\b\)?\s*$/iu, ''),
+    );
+    const cleaned = normalizeAzCandidateName(withoutTerm);
+    if (cleaned !== null && holderName(cleaned) !== null) {
+      current.candidates.push({ name: cleaned, termYears });
+    }
+  }
+
+  if (entries.length === 0) return null;
+  const structured: AzStructuredEntry[] = entries.map((e) => ({
+    officeTitle: e.officeTitle,
+    seat: e.seat,
+    magnitude: Math.max(e.magnitude, e.candidates.length),
+    strictMagnitude: e.magnitude > 0,
+    candidates: e.candidates,
+    explicitVacancies: Math.max(0, e.magnitude - e.candidates.length),
+  }));
+  return emitAzStructuredEntries(structured, meta);
+}
+
+function parseYumaGridLayout(
+  text: string,
+  meta: {
+    readonly jurisdiction: string | null;
+    readonly electionDate: string | null;
+    readonly statutoryBasis: string;
+    readonly sourceUrl: string;
+    readonly strippedPiiCount: number;
+  },
+): UnopposedEngineResult | null {
+  // Layout C (Yuma 2024 & 2026 two-column grid): left column = full term (4-year, or 6-year for
+  // Arizona Western College), right column = 2-year term. Supports explicit `[FULL]` / `[2-YEAR]`
+  // column tags emitted by `extractAzPdfLines` as well as tab-separated grid lines.
+  const hasYumaGridHeader =
+    /(?:full|4[\s-]*year|6[\s-]*year)\s+term.*2[\s-]*year\s+term/iu.test(text) ||
+    /\[2-YEAR\]/u.test(text);
+  if (!hasYumaGridHeader) return null;
+
+  const entries = new Map<
+    string,
+    {
+      officeTitle: string;
+      seat: string | null;
+      candidates: { readonly name: string; readonly termYears: number | null }[];
+      vacancies: number;
+    }
+  >();
+
+  const ensureEntry = (rawDist: string) => {
+    const cleanedDist = words(
+      rawDist
+        .replace(/\s*\(\d+\s*(?:seats?|positions?)\)\s*$/iu, '')
+        .replace(/\s*[-–—]\s*\d+\s*(?:seats?|positions?)\s*$/iu, '')
+        .replace(/\s*(?:#|No\.?)\s*\d{1,3}\s*$/iu, '')
+        .replace(/:+$/u, ''),
+    );
+    const { officeTitle, seat } = splitOfficeAndSeat(cleanedDist);
+    const key = `${normalizeContestKey(officeTitle)}::${normalizeContestKey(seat ?? '')}`;
+    const existing = entries.get(key);
+    if (existing !== undefined) return existing;
+    const created = { officeTitle, seat, candidates: [], vacancies: 0 };
+    entries.set(key, created);
+    return created;
+  };
+
+  let current: ReturnType<typeof ensureEntry> | null = null;
+  const distLineRe =
+    /\b(?:Elementary|Unified|Union\s+High|School\s+District|Technical\s+Education|College|Fire\s+District|Pest\s+Abatement|Water\s+District|Sanitary\s+District|Improvement\s+District|ESD|USD|UHSD|STEDY)\b/iu;
+
+  const pushCell = (
+    target: ReturnType<typeof ensureEntry>,
+    rawCell: string,
+    termYears: number,
+  ): void => {
+    const cell = words(rawCell);
+    if (cell === '' || /^[-–—]+$/u.test(cell) || /^n\/a$/iu.test(cell)) return;
+    const vacCount =
+      /^(?:no\s+(?:candidates?|filers?|filings?)\s*(?:[-–—:(]\s*(\d{1,2})\s*(?:seats?|positions?|open)?)?|(\d{1,2})\s*(?:seats?|positions?)\s*[-–—:]?\s*(?:no\s+(?:candidates?|filers?)|vacant|open)|vacant|vacancy|open\s+seat)/iu.exec(
+        cell,
+      );
+    if (vacCount !== null) {
+      const explicitN = vacCount[1] ?? vacCount[2];
+      target.vacancies += explicitN !== undefined ? Number(explicitN) : 1;
+      return;
+    }
+    const cleaned = normalizeAzCandidateName(cell.replace(/\s*\(?\bwrite[\s-]*in\b\)?\s*$/iu, ''));
+    if (cleaned !== null && holderName(cleaned) !== null) {
+      target.candidates.push({ name: cleaned, termYears });
+    }
+  };
+
+  for (const raw of text.split('\n')) {
+    const trimmed = raw.trim();
+    if (trimmed === '') continue;
+    const flat = words(trimmed);
+    if (
+      /^===\s*PAGE\b/iu.test(flat) ||
+      /(?:full|4[\s-]*year|6[\s-]*year)\s+term.*2[\s-]*year\s+term/iu.test(flat) ||
+      /^(?:District|School\s+District|Special\s+District)\s+(?:Full|4[\s-]*Year)/iu.test(flat) ||
+      /^(?:EXHIBIT\s+[AB]|YUMA\s+COUNTY|CANCELLATION\s+OF|GENERAL\s+ELECTION|Page\s+\d+)/iu.test(
+        flat,
+      )
+    ) {
+      continue;
+    }
+
+    // Explicit `[FULL]` / `[2-YEAR]` tagged row emitted by positioned PDF extractor or test fixture.
+    if (trimmed.includes('[FULL]') || trimmed.includes('[2-YEAR]')) {
+      const fullIdx = trimmed.indexOf('[FULL]');
+      const twoIdx = trimmed.indexOf('[2-YEAR]');
+      const leadEnd =
+        fullIdx >= 0 && twoIdx >= 0 ? Math.min(fullIdx, twoIdx) : fullIdx >= 0 ? fullIdx : twoIdx;
+      const lead = words(trimmed.slice(0, leadEnd));
+      if (lead !== '' && distLineRe.test(lead)) {
+        current = ensureEntry(lead);
+      }
+      if (current === null) continue;
+      const fullYears = /\bCollege\b/iu.test(current.officeTitle)
+        ? 6
+        : /\bPest\s+Abatement\b/iu.test(current.officeTitle)
+          ? 2
+          : 4;
+      if (fullIdx >= 0) {
+        const afterFull = trimmed.slice(fullIdx + '[FULL]'.length);
+        const fullCell =
+          twoIdx > fullIdx ? afterFull.slice(0, twoIdx - fullIdx - '[FULL]'.length) : afterFull;
+        pushCell(current, fullCell, fullYears);
+      }
+      if (twoIdx >= 0) {
+        const twoCell = trimmed.slice(twoIdx + '[2-YEAR]'.length);
+        pushCell(current, twoCell, 2);
+      }
+      continue;
+    }
+
+    // Tab-separated row: `District\tFullTermCandidate\tTwoYearCandidate` or `\tFullTerm\tTwoYear`
+    if (trimmed.includes('\t')) {
+      const cols = trimmed.split('\t').map((c) => words(c));
+      if (cols[0] !== undefined && cols[0] !== '' && distLineRe.test(cols[0])) {
+        current = ensureEntry(cols[0]);
+        const fullYears = /\bCollege\b/iu.test(current.officeTitle)
+          ? 6
+          : /\bPest\s+Abatement\b/iu.test(current.officeTitle)
+            ? 2
+            : 4;
+        if (cols[1] !== undefined) pushCell(current, cols[1], fullYears);
+        if (cols[2] !== undefined) pushCell(current, cols[2], 2);
+        continue;
+      }
+      if (current !== null) {
+        const fullYears = /\bCollege\b/iu.test(current.officeTitle)
+          ? 6
+          : /\bPest\s+Abatement\b/iu.test(current.officeTitle)
+            ? 2
+            : 4;
+        if (cols.length >= 2) {
+          pushCell(current, cols[0] ?? '', fullYears);
+          pushCell(current, cols[1] ?? '', 2);
+        }
+      }
+      continue;
+    }
+
+    // Standalone district heading line
+    if (distLineRe.test(flat)) {
+      current = ensureEntry(flat);
+      const seatHint =
+        /\((\d{1,2})\s*(?:seats?|positions?)[^)]*no\s+(?:candidates?|filers?)\)/iu.exec(flat);
+      if (seatHint?.[1] !== undefined) {
+        current.vacancies += Number(seatHint[1]);
+      }
+      continue;
+    }
+
+    if (current !== null) {
+      const fullYears = /\bCollege\b/iu.test(current.officeTitle)
+        ? 6
+        : /\bPest\s+Abatement\b/iu.test(current.officeTitle)
+          ? 2
+          : 4;
+      pushCell(current, flat, fullYears);
+    }
+  }
+
+  if (entries.size === 0) return null;
+  const structured: AzStructuredEntry[] = [...entries.values()].map((e) => ({
+    officeTitle: e.officeTitle,
+    seat: e.seat,
+    magnitude: Math.max(1, e.candidates.length + e.vacancies),
+    strictMagnitude: false,
+    candidates: e.candidates,
+    explicitVacancies: e.vacancies,
+  }));
+  return emitAzStructuredEntries(structured, meta);
+}
+
 function parseAzStructuredCancellation(
   scrubbedText: string,
   meta: {
@@ -3060,7 +3500,10 @@ function parseAzStructuredCancellation(
     parseNavajoSpecialDistrictExhibitA(azText, nextMeta) ??
     parseNavajoSchoolExhibitA(azText, nextMeta) ??
     parsePinalResolutionLayout(azText, nextMeta) ??
-    parseGrahamCancellationLayouts(azText, nextMeta)
+    parseGrahamCancellationLayouts(azText, nextMeta) ??
+    parseYumaGridLayout(azText, nextMeta) ??
+    parseCochiseDistrictResolutionLayout(azText, nextMeta) ??
+    parseCochiseSchoolResolutionLayout(azText, nextMeta)
   );
 }
 
