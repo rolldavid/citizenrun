@@ -460,3 +460,32 @@ export const SOURCE: StateResultsSource = {
 };
 
 export const paResults: StateResultsSource = SOURCE;
+
+export {
+  applyPaWriteInAwardsToTallies,
+  applyTieLotGuard,
+  diffBucksWriteInEditions,
+  hasUnresolvedVoteTie,
+  isZeroVoteTemplateShell,
+  mergePaContestSupplement,
+  normalizeBeaverPrecinct,
+  normalizeBucksPrecinct,
+  normalizeDauphinPrecinct,
+  normalizeNorthumberlandPrecinct,
+  normalizePaBoardRole,
+  parseBeaverTieLotNotice,
+  parseBucksWriteInAwards,
+  parseDauphinWriteInAwards,
+  parseNorthumberlandWriteInAwards,
+  reconcilePaWriteInAwards,
+} from './pa-writein-supplements.ts';
+export type {
+  PaBaseContestContender,
+  PaEditionDelta,
+  PaElectionBoardRole,
+  PaLotOutcome,
+  PaSupplementMergeResult,
+  PaTieLotContest,
+  PaWriteInAwardRecord,
+  PaWriteInAwardStatus,
+} from './pa-writein-supplements.ts';

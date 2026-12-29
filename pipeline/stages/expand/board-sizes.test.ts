@@ -4000,4 +4000,35 @@ describe('verified board sizes', () => {
     expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
     expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
+
+  it('loads Pokegama Township and Fredenberg Township five-seat supervisor boards from data/board-size-rules/mn-iron-range-townships.yaml', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const pokegama = file.sizes.find(
+      (r) =>
+        r.state === 'MN' && r.unit_key === 'census:129022' && r.office_type_id === 'township-board',
+    );
+    expect(pokegama).toMatchObject({
+      seats: 5,
+      basis: 'official_source',
+      arrangement: 'at_large',
+      grade: 'A',
+      replaces_default: true,
+    });
+    expect(file.sources[pokegama?.source ?? -1]?.url).toBe(
+      'https://pokegamatownship.gov/contact-us',
+    );
+
+    const fredenberg = file.sizes.find(
+      (r) =>
+        r.state === 'MN' && r.unit_key === 'census:168387' && r.office_type_id === 'township-board',
+    );
+    expect(fredenberg).toMatchObject({
+      seats: 5,
+      basis: 'official_source',
+      arrangement: 'at_large',
+      grade: 'A',
+      replaces_default: true,
+    });
+    expect(file.sources[fredenberg?.source ?? -1]?.url).toBe('https://fredenberg.org/board/');
+  });
 });
