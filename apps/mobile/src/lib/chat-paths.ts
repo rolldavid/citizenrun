@@ -25,7 +25,7 @@ export function dmSegmentOf(path: string): string | null {
 
 /** Whether `path` opens the chat with this id: a conversation, a group or a discussion. */
 export function opensChat(path: string, id: string): boolean {
-  return /^\/chats\/(dm|group|discussion)\/([^/]+)$/.exec(path)?.[2] === id;
+  return path.startsWith(CHATS_PATH) && path.endsWith(`/${id}`);
 }
 
 /** Who a conversation that does not exist yet is with. */
