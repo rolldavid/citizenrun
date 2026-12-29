@@ -217,6 +217,8 @@ function targetTypeOf(kind: ModerationReplayEntry['kind']): ModerationReplayEntr
     case 'comment_restored':
     case 'comment_deleted':
       return 'comment';
+    case 'message_removed':
+      return 'message';
     case 'room_message_removed':
     case 'room_message_restored':
       return 'room_message';

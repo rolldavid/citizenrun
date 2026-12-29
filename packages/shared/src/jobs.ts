@@ -196,6 +196,8 @@ export const ReplayKindSchema = z.enum([
   'comment_removed',
   'comment_restored',
   'comment_deleted',
+  // A direct message, by a legal hold; nothing restores it.
+  'message_removed',
   'user_suspended',
   'user_restored',
   'room_message_removed',
@@ -616,7 +618,7 @@ export const AiLedgerSyncPayloadSchema = Empty;
 export const ReplayLogPayloadSchema = z
   .object({
     kind: ReplayKindSchema,
-    // The post, comment, room message, room or user id; a sanction names the user.
+    // The post, comment, message, room message, room or user id; a sanction names the user.
     targetId: Id,
     // The admin_actions row written with the change; null for an automatic change.
     adminActionId: Id.nullable(),

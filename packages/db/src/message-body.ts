@@ -237,10 +237,18 @@ export async function markMessageBlocked(tx: Tx, messageId: string): Promise<{ c
   return { changed: rows.length > 0 };
 }
 
-/** E-MSG-06 and the admin removal: sets deleted_at; clears last_preview when it is the conversation's last message. */
-export async function removeMessage(tx: Tx, messageId: string): Promise<{ changed: boolean }> {
+/**
+ * E-MSG-06, the admin removal and a restore: sets deleted_at, to `at` when it was removed before; clears
+ * last_preview when it is the conversation's last message.
+ */
+export async function removeMessage(
+  tx: Tx,
+  messageId: string,
+  at?: Date,
+): Promise<{ changed: boolean }> {
+  const removedAt = at === undefined ? sql`now()` : sql`${at.toISOString()}::timestamptz`;
   const rows = await tx.execute<{ conversation_id: string }>(
-    sql`update messages set deleted_at = now()
+    sql`update messages set deleted_at = ${removedAt}
         where id = ${messageId}::uuid and deleted_at is null
         returning conversation_id`,
     'objects',

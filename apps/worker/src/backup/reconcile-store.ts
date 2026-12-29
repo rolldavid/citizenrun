@@ -7,6 +7,7 @@ import {
   postMedia,
   posts,
   recordSystemAdminAction,
+  removeMessage,
   sessions,
   users,
 } from '@citizenrun/db';
@@ -319,6 +320,20 @@ export function createReconcileStore(deps: {
     return 'applied';
   }
 
+  // A direct message a legal hold took: nobody is told again.
+  async function messageRemoved(tx: Tx, messageId: string, at: Date): Promise<ModerationOutcome> {
+    if ((await removeMessage(tx, messageId, at)).changed) {
+      await audit(tx, 'message', messageId);
+      return 'applied';
+    }
+    // index: messages_pkey
+    const there = await tx.execute(
+      sql`select 1 from messages where id = ${messageId}::uuid`,
+      'objects',
+    );
+    return there.length === 0 ? 'target_missing' : 'unchanged';
+  }
+
   async function userSuspended(
     tx: Tx,
     userId: string,
@@ -519,6 +534,10 @@ export function createReconcileStore(deps: {
             return entry.targetId === null
               ? 'target_missing'
               : commentDeleted(tx, entry.targetId, apply);
+          case 'message_removed':
+            return entry.targetId === null
+              ? 'target_missing'
+              : messageRemoved(tx, entry.targetId, at);
           case 'user_suspended':
             return userId === null ? 'target_missing' : userSuspended(tx, userId, at, entry, apply);
           case 'user_restored':

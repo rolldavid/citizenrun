@@ -79,6 +79,10 @@ describe('J-replay.log', () => {
         expected: { targetType: 'comment', targetId, userHash: null, reason: null },
       },
       {
+        payload: { kind: 'message_removed', targetId, adminActionId: actionId, reason: null },
+        expected: { targetType: 'message', targetId, userHash: null, reason: null },
+      },
+      {
         payload: {
           kind: 'user_suspended',
           targetId: user.id,
@@ -131,7 +135,7 @@ describe('J-replay.log', () => {
       });
       expect(text).not.toContain(user.id);
     }
-    expect(await listTestKeys('backups', 'replay/moderation/')).toHaveLength(8);
+    expect(await listTestKeys('backups', 'replay/moderation/')).toHaveLength(9);
   });
 
   it('a decision about a room says which, for whom by hash alone, and until when', async () => {

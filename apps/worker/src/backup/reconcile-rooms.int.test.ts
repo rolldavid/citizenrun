@@ -1,6 +1,7 @@
 import {
   adminActions,
   createEnqueue,
+  messages,
   roomMembers,
   roomMessages,
   rooms,
@@ -11,6 +12,8 @@ import {
   createTestBoss,
   getTestBucket,
   getTestDb,
+  insertConversation,
+  insertMessage,
   insertReport,
   insertRoom,
   insertRoomMessageRow,
@@ -20,7 +23,7 @@ import {
 } from '@citizenrun/db/testing';
 import { createLogger, newId } from '@citizenrun/shared';
 import { keyedHash, loadKeyRing } from '@citizenrun/shared/crypto';
-import { eq, sql } from 'drizzle-orm';
+import { and, eq, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { writeReplayEntry } from '../lib/replay.ts';
@@ -102,6 +105,49 @@ async function jobNames(): Promise<string[]> {
   const jobs = await db().execute<{ name: string }>(sql`select name from pgboss.job`, 'objects');
   return jobs.map(({ name }) => name);
 }
+
+describe('a restore of direct messages', () => {
+  it('takes away again what a legal hold took, and tells nobody', async () => {
+    const { id: conversationId, userA: senderId } = await insertConversation(db());
+    const kept = await insertMessage(db(), { conversationId, senderId });
+    const held = await insertMessage(db(), { conversationId, senderId });
+    const target = { targetType: 'message' as const };
+    const at = await write({ kind: 'message_removed', ...target, targetId: held.id });
+    await write({ kind: 'message_removed', ...target, targetId: newId() });
+    const state = async () => {
+      const rows = await db().execute<{ id: string; deletedAt: Date | null }>(
+        sql`select id, deleted_at as "deletedAt" from messages`,
+        'objects',
+      );
+      const [row] = await db().execute<{ preview: string | null }>(
+        sql`select last_preview as preview from conversations where id = ${conversationId}::uuid`,
+        'objects',
+      );
+      const removed = rows.filter(({ deletedAt }) => deletedAt !== null);
+      return { removed: removed.map(({ id }) => id), preview: row?.preview };
+    };
+
+    expect((await reconcile(false)).moderation).toMatchObject({ entries: 2, targetMissing: 1 });
+    expect(await state()).toEqual({ removed: [], preview: held.body });
+    expect((await reconcile()).moderation).toEqual({
+      entries: 2,
+      applied: 1,
+      unchanged: 0,
+      targetMissing: 1,
+    });
+    expect(await state()).toEqual({ removed: [held.id], preview: null });
+    // Its text goes when it would have gone without the restore.
+    expect(
+      await db().$count(
+        messages,
+        and(eq(messages.id, held.id), eq(messages.deletedAt, new Date(at))),
+      ),
+    ).toBe(1);
+    expect((await reconcile()).moderation).toMatchObject({ applied: 0, unchanged: 1 });
+    expect(await db().$count(messages, eq(messages.id, kept.id))).toBe(1);
+    expect(await jobNames()).toEqual([]);
+  });
+});
 
 describe('a restore of the rooms', () => {
   it('takes away again what the platform took away, and keeps what it gave back', async () => {

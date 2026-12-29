@@ -930,7 +930,8 @@ describe('J-legal.hold', () => {
     // No notice of any kind reaches the account.
     expect(await peekQueue('notify.event')).toEqual([]);
     const actionId = (await holdActions())[0]?.id ?? '';
-    expect(await replayJobs()).toEqual([
+    expect((await replayJobs()).sort((a, b) => a.kind.localeCompare(b.kind))).toEqual([
+      { kind: 'message_removed', targetId: message.id, adminActionId: actionId, reason: null },
       {
         kind: 'user_suspended',
         targetId: people.sender.id,

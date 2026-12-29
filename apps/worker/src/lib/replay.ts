@@ -22,7 +22,7 @@ export const ModerationReplayEntrySchema = z
   .object({
     v: z.literal(1),
     kind: ReplayKindSchema,
-    targetType: z.enum(['post', 'comment', 'user', 'room_message', 'room']),
+    targetType: z.enum(['post', 'comment', 'message', 'user', 'room_message', 'room']),
     targetId: z.uuid().nullable(),
     userHash: UserHash.nullable(),
     reason: SuspendedReasonSchema.nullable(),

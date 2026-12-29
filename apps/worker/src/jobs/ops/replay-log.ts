@@ -26,6 +26,8 @@ function targetTypeOf(kind: ReplayKind): ModerationReplayEntry['targetType'] {
     case 'comment_restored':
     case 'comment_deleted':
       return 'comment';
+    case 'message_removed':
+      return 'message';
     case 'user_suspended':
     case 'user_restored':
     case 'room_sanctioned':

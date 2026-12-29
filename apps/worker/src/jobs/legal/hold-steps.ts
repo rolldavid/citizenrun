@@ -66,13 +66,14 @@ export type HeldMessage = Pick<
 };
 
 /**
- * What step 2 found: the hold's user, and the post or comment it moved to `removed`, or the message of
- * a room it took away, if any.
+ * What step 2 found: the hold's user, and the post or comment it moved to `removed`, or the direct
+ * message or message of a room it took away, if any.
  */
 export type HoldRemoval = {
   userId: string | null;
   removedPostId: string | null;
   removedCommentId: string | null;
+  removedMessageId: string | null;
   removedRoomMessageId: string | null;
 };
 
@@ -108,6 +109,7 @@ const NOTHING_REMOVED: HoldRemoval = {
   userId: null,
   removedPostId: null,
   removedCommentId: null,
+  removedMessageId: null,
   removedRoomMessageId: null,
 };
 
@@ -308,7 +310,8 @@ export async function removeHeldMessage(
   const carried = (await readHeldAttachment(tx, { messageId })) ?? { keys: [], name: null };
   const own = [message.mediaKey, message.media?.thumb_key ?? null];
   return {
-    removal: { ...NOTHING_REMOVED, userId: message.senderId },
+    // Also when it was away already: a retry finds what the attempt before it took.
+    removal: { ...NOTHING_REMOVED, userId: message.senderId, removedMessageId: messageId },
     message: {
       body: message.body,
       uploadId: message.uploadId,
@@ -689,6 +692,13 @@ export async function recordHold(
     await enqueue(
       'replay.log',
       { kind: 'comment_removed', targetId: removal.removedCommentId, adminActionId, reason: null },
+      { tx },
+    );
+  }
+  if (removal.removedMessageId !== null) {
+    await enqueue(
+      'replay.log',
+      { kind: 'message_removed', targetId: removal.removedMessageId, adminActionId, reason: null },
       { tx },
     );
   }

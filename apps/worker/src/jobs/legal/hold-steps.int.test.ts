@@ -207,6 +207,7 @@ describe('collectHoldObjects and removeHoldTarget', () => {
       userId: post.authorId,
       removedPostId: null,
       removedCommentId: null,
+      removedMessageId: null,
       removedRoomMessageId: null,
     });
     const [stored] = await db.select().from(posts).where(eq(posts.id, post.id));
@@ -221,6 +222,7 @@ describe('collectHoldObjects and removeHoldTarget', () => {
       userId: null,
       removedPostId: null,
       removedCommentId: null,
+      removedMessageId: null,
       removedRoomMessageId: null,
     });
   });
@@ -282,6 +284,7 @@ describe('the order of the locks of a hold', () => {
             userId,
             removedPostId: null,
             removedCommentId: null,
+            removedMessageId: null,
             removedRoomMessageId: null,
           },
           snapshot: { user: null, identities: [], uploads: [], content: null },
