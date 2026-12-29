@@ -9,6 +9,12 @@ import type { StateCode } from '@citizenrun/shared';
 import { getDocumentProxy } from 'unpdf';
 import { appendAll } from '../../../lib/arrays.ts';
 import type { RunContext } from '../../../lib/runner.ts';
+import {
+  OK_FILINGS_SOURCE_ID,
+  OK_FILINGS_STATE,
+  extractOkSenateUnopposed,
+} from '../../../filings/adapters/ok-filings/adapter.ts';
+import { newestArchivedSnapshot } from '../../../filings/raw-snapshot.ts';
 import { NameIndex } from './common.ts';
 import type { AliasEntry, DumpNameLink, RosterMember } from './common.ts';
 import type { RawMembership } from '../../openstates-build.ts';
@@ -977,6 +983,17 @@ export const JAN_2027_SESSION_SOURCES: Readonly<
       },
     ],
   },
+  OK: {
+    state: 'OK',
+    termStart: '2026-11-18',
+    positionUnknownChambers: [],
+    endpoints: [
+      {
+        url: 'https://www.okhouse.gov/representatives',
+        parse: (body) => parseOkHouseIncomingMembers(body, '2026-11-18'),
+      },
+    ],
+  },
   SD: {
     state: 'SD',
     termStart: '2027-01-12',
@@ -1107,9 +1124,13 @@ export function selectIncomingSeatHolders(
  * fails or returns zero parsed members, so existing rosters are never cleared on error.
  */
 export async function loadIncomingSessionMembers(
-  ctx: Pick<RunContext, 'fetcher' | 'bucket' | 'log'>,
+  ctx: Pick<RunContext, 'fetcher' | 'bucket' | 'log'> & { readonly today?: string },
   state: StateCode,
 ): Promise<readonly IncomingMemberRecord[] | null> {
+  if (state === 'OK') {
+    const today = ctx.today ?? new Date().toISOString().slice(0, 10);
+    return loadOkIncomingMembers({ ...ctx, today });
+  }
   const spec = JAN_2027_SESSION_SOURCES[state];
   if (spec === undefined) return null;
   const collected: IncomingMemberRecord[] = [];
@@ -1734,4 +1755,242 @@ export async function loadWiIncomingMembers(
   }
 
   return [...assembly, ...senate];
+}
+
+// --- Oklahoma Legislature incoming members (House roster + Senate sole filers) ----------------
+
+/** Statutory start date for Oklahoma legislators elected in November 2026 (15th day after general election; Okla. Const. art. V, §§ 9A, 10A). */
+export const OK_TERM_START_2026 = '2026-11-18';
+export const OK_HOUSE_SEATS = 101;
+export const OK_SENATE_SEATS = 48;
+export const OK_HOUSE_MEMBERS_URL = 'https://www.okhouse.gov/representatives';
+
+const OK_MIN_HOUSE_COMPLETE = 95;
+const OK_SENATE_DISTRICT_RE = /(?:district|dist\.?)\s*(?:no\.?\s*|#\s*)?0?([1-9]\d?)\b/iu;
+
+export type OkHouseIncomingMember = IncomingMemberRecord & {
+  readonly portraitUrl: string | null;
+};
+
+function safeHttpsUrl(raw: unknown): string | null {
+  if (typeof raw !== 'string') return null;
+  const trimmed = raw.trim();
+  if (!trimmed.startsWith('https://')) return null;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === 'https:' ? parsed.href : null;
+  } catch {
+    return null;
+  }
+}
+
+/**
+ * Parses the Oklahoma House of Representatives `/representatives` Next.js `__NEXT_DATA__` payload
+ * (`props.pageProps.members.legislatureMembers`) into zero-PII incoming member records sorted by
+ * district (`1..101`), keeping only id, name, district, party, and optional HTTPS portrait URL.
+ */
+export function parseOkHouseIncomingMembers(
+  html: string,
+  termStart = OK_TERM_START_2026,
+): OkHouseIncomingMember[] {
+  const $ = load(stripBom(html));
+  const rawJson = $('script#__NEXT_DATA__').first().text().trim();
+  if (rawJson === '') return [];
+
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(rawJson) as unknown;
+  } catch {
+    return [];
+  }
+  if (!isObjectRecord(parsed)) return [];
+  const props = isObjectRecord(parsed['props']) ? parsed['props'] : null;
+  const pageProps =
+    props !== null && isObjectRecord(props['pageProps']) ? props['pageProps'] : null;
+  const membersWrap =
+    pageProps !== null && isObjectRecord(pageProps['members']) ? pageProps['members'] : null;
+  const list =
+    membersWrap !== null && Array.isArray(membersWrap['legislatureMembers'])
+      ? membersWrap['legislatureMembers']
+      : null;
+  if (list === null) return [];
+
+  const byDistrict = new Map<number, OkHouseIncomingMember>();
+  for (const item of list) {
+    if (!isObjectRecord(item)) continue;
+    const attrs = isObjectRecord(item['attributes']) ? item['attributes'] : item;
+
+    const first = squash(asText(attrs['firstName']));
+    const last = squash(asText(attrs['lastName']));
+    const suffix = squash(asText(attrs['suffix']));
+    if (first === '' || last === '') continue;
+    if (/^vacant$/iu.test(first) || /^vacant$/iu.test(last)) continue;
+
+    let districtNum: number | null = null;
+    const distField = attrs['district'];
+    if (typeof distField === 'number' || typeof distField === 'string') {
+      const n = Number(String(distField).trim());
+      if (Number.isInteger(n)) districtNum = n;
+    } else if (isObjectRecord(distField)) {
+      const distData = isObjectRecord(distField['data']) ? distField['data'] : null;
+      const distAttrs =
+        distData !== null && isObjectRecord(distData['attributes']) ? distData['attributes'] : null;
+      const rawNum = distAttrs?.['number'];
+      const n = typeof rawNum === 'number' ? rawNum : Number(asText(rawNum));
+      if (Number.isInteger(n)) districtNum = n;
+    }
+    if (districtNum === null || districtNum < 1 || districtNum > OK_HOUSE_SEATS) continue;
+
+    let partyRaw = '';
+    const partyField = attrs['party'];
+    if (typeof partyField === 'string') {
+      partyRaw = squash(partyField);
+    } else if (isObjectRecord(partyField)) {
+      const partyData = isObjectRecord(partyField['data']) ? partyField['data'] : null;
+      const partyAttrs =
+        partyData !== null && isObjectRecord(partyData['attributes'])
+          ? partyData['attributes']
+          : null;
+      partyRaw = squash(asText(partyAttrs?.['name']));
+    }
+
+    let portraitUrl: string | null = null;
+    const portraitField = attrs['portrait'];
+    if (typeof portraitField === 'string') {
+      portraitUrl = safeHttpsUrl(portraitField);
+    } else if (isObjectRecord(portraitField)) {
+      const pData = isObjectRecord(portraitField['data']) ? portraitField['data'] : null;
+      const pAttrs =
+        pData !== null && isObjectRecord(pData['attributes']) ? pData['attributes'] : null;
+      portraitUrl = safeHttpsUrl(pAttrs?.['url']);
+    }
+
+    const fullName = squash([first, last, suffix].filter((p) => p !== '').join(' '));
+    const givenToken = first.split(/\s+/u)[0] ?? first;
+    const rawId = item['id'];
+    const sourceId =
+      typeof rawId === 'number' || typeof rawId === 'string' ? squash(String(rawId)) || null : null;
+
+    if (!byDistrict.has(districtNum)) {
+      byDistrict.set(districtNum, {
+        chamber: 'lower',
+        sourceId,
+        name: fullName,
+        givenName: givenToken,
+        familyName: last,
+        district: String(districtNum),
+        party: normaliseParty(partyRaw),
+        start: termStart,
+        end: null,
+        portraitUrl,
+      });
+    }
+  }
+
+  return [...byDistrict.entries()].sort((a, b) => a[0] - b[0]).map(([, record]) => record);
+}
+
+/**
+ * Extracts sitting Oklahoma State Senate members settled as sole filers (`office_type = SEN`)
+ * from the state candidate filing extract (including unexpired terms such as Senate District 17),
+ * without requesting any blocked Senate website host.
+ */
+export function parseOkSenateSoleFilers(
+  filingsRaw: Uint8Array,
+  options: { readonly asOf: string; readonly termStart?: string },
+): IncomingMemberRecord[] {
+  const officials = extractOkSenateUnopposed(filingsRaw, { asOf: options.asOf });
+  const byDistrict = new Map<number, IncomingMemberRecord>();
+
+  for (const official of officials) {
+    const descMatch = OK_SENATE_DISTRICT_RE.exec(official.officeDescription);
+    const codeMatch = /^0?([1-9]\d?)$/u.exec(official.officeCode.trim());
+    const rawDistrict = descMatch?.[1] ?? codeMatch?.[1];
+    if (rawDistrict === undefined) continue;
+    const districtNum = Number(rawDistrict);
+    if (!Number.isInteger(districtNum) || districtNum < 1 || districtNum > OK_SENATE_SEATS) {
+      continue;
+    }
+
+    const parsedName = parseWiFiledName(official.candidateName);
+    if (parsedName === null) continue;
+
+    if (!byDistrict.has(districtNum)) {
+      byDistrict.set(districtNum, {
+        chamber: 'upper',
+        sourceId: `ok-sen-${String(districtNum)}`,
+        name: parsedName.name,
+        givenName: parsedName.givenName,
+        familyName: parsedName.familyName,
+        district: String(districtNum),
+        party: null,
+        start: options.termStart ?? official.expectedSeatingDate,
+        end: null,
+      });
+    }
+  }
+
+  return [...byDistrict.entries()].sort((a, b) => a[0] - b[0]).map(([, record]) => record);
+}
+
+/**
+ * Loads Oklahoma incoming legislators: reads all 101 House members from `okhouse.gov/representatives`
+ * (failing closed if the response is unavailable or incomplete) and appends any unopposed Senate
+ * (`SEN`) sole filers from the newest archived `ok-filings` snapshot in `ctx.bucket`.
+ * Never requests blocked Senate hosts.
+ */
+export async function loadOkIncomingMembers(
+  ctx: Pick<RunContext, 'fetcher' | 'bucket' | 'log' | 'today'>,
+  options?: { readonly termStart?: string; readonly filingsRaw?: Uint8Array },
+): Promise<readonly IncomingMemberRecord[] | null> {
+  const termStart = options?.termStart ?? OK_TERM_START_2026;
+  let houseMembers: OkHouseIncomingMember[] = [];
+  try {
+    const response = await ctx.fetcher.fetch({
+      url: OK_HOUSE_MEMBERS_URL,
+      class: 'adapter',
+      state: 'OK',
+    });
+    if (response.kind !== 'ok') {
+      ctx.log.warn('records.ok_house_fetch_failed', { kind: response.kind });
+      return null;
+    }
+    const bytes = await ctx.bucket.getBytes(response.cacheKey);
+    if (bytes === null) {
+      ctx.log.warn('records.ok_house_cache_missing', {});
+      return null;
+    }
+    houseMembers = parseOkHouseIncomingMembers(new TextDecoder('utf-8').decode(bytes), termStart);
+  } catch (error) {
+    ctx.log.warn('records.ok_house_fetch_error', {
+      error: error instanceof Error ? error.name : String(error),
+    });
+    return null;
+  }
+
+  if (houseMembers.length < OK_MIN_HOUSE_COMPLETE) {
+    ctx.log.warn('records.ok_house_incomplete', {
+      count: houseMembers.length,
+      minExpected: OK_MIN_HOUSE_COMPLETE,
+    });
+    return null;
+  }
+
+  let senateMembers: IncomingMemberRecord[] = [];
+  let filingsBytes = options?.filingsRaw ?? null;
+  if (filingsBytes === null && typeof ctx.bucket.list === 'function') {
+    const snapshot = await newestArchivedSnapshot(
+      ctx.bucket,
+      OK_FILINGS_STATE,
+      OK_FILINGS_SOURCE_ID,
+    );
+    if (snapshot !== null) {
+      filingsBytes = await ctx.bucket.getBytes(snapshot.bodyKey);
+    }
+  }
+  if (filingsBytes !== null) {
+    senateMembers = parseOkSenateSoleFilers(filingsBytes, { asOf: ctx.today, termStart });
+  }
+
+  return [...houseMembers, ...senateMembers];
 }

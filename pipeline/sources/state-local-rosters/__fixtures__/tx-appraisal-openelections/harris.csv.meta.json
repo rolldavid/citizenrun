@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__harris__precinct.csv",
+  "fetchedAt": "2026-12-27T09:45:51.809Z",
+  "sha256": "fc79bb79d9c6afec78d62e53cac8d7ad13f3fa2f91dd7bb06dea3f4dccb7a962",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "a3546e30dffa4f0e4a042b34658b6406193698c248f27cd4dcbd759e5419527b",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

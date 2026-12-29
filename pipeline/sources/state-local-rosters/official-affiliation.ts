@@ -90,6 +90,7 @@ const PUBLIC_PARTY_READERS: Readonly<Record<string, PartyLabelMap>> = {
   'mi-livingston-townships': DRIL_MAP,
   'mi-macomb-school-boards': DRIL_MAP,
   'mo-sos-county-officials': DRIL_MAP,
+  'ks-ike-lab-county-officers': DRIL_MAP,
   'ct-sots-town-clerks': CT_TOWN_MAP,
   'ct-sots-registrars': CT_TOWN_MAP,
   'wi-county-constitutional-officers': WI_BLUE_BOOK_MAP,

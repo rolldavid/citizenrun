@@ -6,21 +6,36 @@
 // elected Iowa townships and extract sitting Township Trustees (3-member or 5-member staggered
 // board under Iowa Code § 359.17) and Township Clerks.
 //
-// Key features:
-// - Resolves live version numbers via `current_ver.txt` (with pinned fallback versions) and
-//   enumerates all 99 county result URLs from `participatingcounties`.
+// Acquisition modes:
+// - Owner-saved snapshot in the owner-saves bucket (`ia-clarity-townships` in
+//   `data/owner-saves.yaml`) or a local snapshot/fixture directory (`opts.snapshotDir`), so cloud
+//   runners never fail when `electionresults.iowa.gov` answers with a 202/403 challenge.
+// - Live Clarity fetch (`current_ver.txt` -> `electionsettings.json` -> each county's
+//   `json/en/summary.json`), respecting `robots.txt` through `ctx.fetcher` and cleanly returning
+//   `refused`/`deferred`/`fetch_error` if challenged.
+//
+// Elected vs. appointed and term rules:
 // - Strictly keys every township by 5-digit Iowa county FIPS + canonical township name so
 //   namesake townships across counties (Washington, Center, Jackson, Union, etc.) never collide.
-// - Distinguishes elected townships (those with a trustee or clerk contest on the ballot) from
-//   appointed townships (Iowa Code § 39.22), including counties with no elected townships (such as
-//   Kossuth and Sioux) and townships that passed a 2024 Public Measure switching to appointment.
-// - Never guesses or fabricates any winner: ranks all choices including Write-in, skips cutoff
-//   ties, skips unnamed Write-in slots, drops expired 2024 vacancy terms once 2026 is present,
-//   holds ambiguous 2024 trustee cohorts when a 2026 vacancy replaced an unknown 2024 seat, and
-//   passes every emitted row through `cleanRows`.
+// - Never invents elected winners for townships without a contest, appointed counties (such as
+//   Kossuth, Osceola, Montgomery, Sioux), the 157 appointed townships in
+//   `data/ia-appointed-townships.yaml`, or townships that switched to appointment after 2024.
+// - Regular 4-year terms run Jan 2 -> Jan 1 under Iowa Code § 39.8 (`2025-01-02`..`2029-01-01` for
+//   2024 winners; `2027-01-02`..`2031-01-01` for 2026 winners).
+// - Vacancy / unexpired-term contests carry their exact shorter term end date (`2029-01-01` for a
+//   2026 vacancy filling the remainder of a 2024-2028 term; `2027-01-01` for a 2024 vacancy).
+// - Ranks all choices including Write-in, skips cutoff ties, skips unnamed write-in winners and
+//   zero-vote lines, holds ambiguous 2024 trustee cohorts when a 2026 vacancy replaced an unknown
+//   2024 seat, and passes every emitted row through `cleanRows`.
+import { readdir, readFile } from 'node:fs/promises';
+import { join } from 'node:path';
 import { IsoDateSchema } from '@citizenrun/shared';
 import { z } from 'zod';
+import { bucketKeys } from '../../lib/bucket.ts';
+import { isIowaAppointedTownship } from '../../lib/ia-appointed-townships.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { readOwnerSavesIndex } from '../../owner-saves/index-file.ts';
+import { extOf } from '../../owner-saves/match.ts';
 import {
   electionSettingsUrl,
   parseParticipatingCounties,
@@ -42,6 +57,7 @@ import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 export const SOURCE_IDS = ['ia-clarity-townships'] as const;
 
 export const IA_CLARITY_TOWNSHIP_BASE = 'https://electionresults.iowa.gov/IA/';
+export const IA_CLARITY_TOWNSHIPS_OWNER_SAVE_ID = 'ia-clarity-townships';
 
 export type IaClarityTownshipSite = {
   readonly electionDate: string;
@@ -65,6 +81,11 @@ export const IA_CLARITY_TOWNSHIP_SITES: readonly IaClarityTownshipSite[] = Objec
     siteUrl: `${IA_CLARITY_TOWNSHIP_BASE}127077/`,
   },
 ]);
+
+const ELECTION_DATE_BY_ID: Readonly<Record<string, string>> = Object.freeze({
+  '122322': '2024-11-05',
+  '127077': '2026-11-03',
+});
 
 export const IA_CLARITY_TOWNSHIPS: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -97,7 +118,7 @@ export const IA_CLARITY_TOWNSHIPS: DirectorySource = {
     'asOf',
   ],
   notes:
-    'Reads all 99 county Clarity summary.json files via participatingcounties for the 2024 (122322) and 2026 (127077) Iowa general elections to identify elected townships and sitting trustees and clerks.',
+    'Reads all 99 county Clarity summary.json files via participatingcounties (or owner-saved snapshots) for the 2024 (122322) and 2026 (127077) Iowa general elections to identify elected townships and sitting trustees and clerks.',
 };
 
 /** All 99 Iowa counties keyed by normalized lower-case name (without apostrophes/underscores). */
@@ -205,6 +226,7 @@ const IA_COUNTY_ENTRIES: readonly (readonly [fips: string, name: string])[] = Ob
 
 function normalizeCountyLookup(raw: string): string {
   return words(raw)
+    .replaceAll('%27', "'")
     .replaceAll('_', ' ')
     .replace(/\s+county$/iu, '')
     .replace(/['’]/gu, '')
@@ -237,11 +259,13 @@ const IA_TOWNSHIP_ALIASES: Readonly<Record<string, string>> = Object.freeze({
   '19105|scotch gove': 'Scotch Grove',
   '19117|ottercreek': 'Otter Creek',
   '19139|wapsinonic': 'Wapsinonoc',
+  '19163|allens grove': 'Allens Grove',
   '19185|southfork': 'South Fork',
   '19193|westfork': 'West Fork',
 });
 
 const MAX_BYTES = 5_000_000;
+const MAX_SNAPSHOT_BYTES = 50_000_000;
 
 const ClarityContestSchema = z.object({
   C: z.string().nullable().optional(),
@@ -255,13 +279,31 @@ const ClarityPayloadSchema = z.union([
   z.object({ Contests: z.array(ClarityContestSchema) }),
 ]);
 
+const SnapshotCycleSchema = z.object({
+  electionDate: IsoDateSchema,
+  county: z.string().min(1).max(120),
+  countyFips: z
+    .string()
+    .regex(/^19\d{3}$/u)
+    .nullable()
+    .optional(),
+  sourceUrl: z.url(),
+  payload: ClarityPayloadSchema,
+});
+
+const SnapshotBundleSchema = z.object({
+  version: z.literal(1),
+  cycles: z.array(SnapshotCycleSchema).min(1),
+});
+
 /**
  * Exact Clarity Iowa township officer contest title pattern covering Trustee(s), Clerk, Carroll
  * County staggered `2025 Term`/`2026 Term` headers, duplicate `Township Township` headers,
- * missing-space `West LancasterTownship`, typo `Tustee`, and `To Fill a Vacancy` contests.
+ * missing-space `West LancasterTownship`, typo `Tustee`, `2 Year Term` / `Unexpired Term`, and
+ * `To Fill (a|the) Vacancy` contests.
  */
 export const IA_TOWNSHIP_CONTEST_TITLE_RE =
-  /^(?<township>.+?)\s*(?:Township\s+Township|Township|Twp\.?)\s+(?<role>Trustees?|Tustee|Clerk)(?:\s+(?<termYear>20\d{2})\s+Term)?(?<vacancy>\s+To\s+Fill\s+(?:a\s+)?Vacancy)?$/iu;
+  /^(?<township>.+?)\s*(?:Township\s+Township|Township|Twp\.?)\s+(?<role>Trustees?|Tustee|Clerk)(?:\s+(?:(?<termYear>20\d{2})\s+Term|(?<termLen>[24])[- ]Year\s+Term|(?<unexpired>\(?Unexpired\s+Term\)?)))?(?<vacancy>\s*(?:[-\u2013\u2014]\s*)?To\s+Fill\s+(?:(?:a|the)\s+)?Vacancy)?$/iu;
 
 const IA_TOWNSHIP_PUBLIC_MEASURE_RE =
   /^(?<township>.+?)\s*(?:Township|Twp\.?)\s*[-\u2013\u2014]\s*Public\s+Measure\b/iu;
@@ -294,14 +336,17 @@ function canonicalTownshipName(rawTownship: string, countyFips: string | null): 
     .replace(/\s+(?:township|twp\.?)$/iu, '')
     .trim();
   if (countyFips !== null) {
-    const alias = IA_TOWNSHIP_ALIASES[`${countyFips}|${cleaned.toLowerCase()}`];
+    const normalizedKey = cleaned.replace(/['’]/gu, '').toLowerCase();
+    const alias =
+      IA_TOWNSHIP_ALIASES[`${countyFips}|${cleaned.toLowerCase()}`] ??
+      IA_TOWNSHIP_ALIASES[`${countyFips}|${normalizedKey}`];
     if (alias !== undefined) return alias;
   }
   return cleaned;
 }
 
 function townshipLookupKey(name: string): string {
-  return name.toLowerCase().replace(/\./gu, '').replace(/\s+/gu, ' ').trim();
+  return name.toLowerCase().replace(/['’]/gu, '').replace(/\./gu, '').replace(/\s+/gu, ' ').trim();
 }
 
 export type ParsedIaTownshipContestTitle = {
@@ -329,7 +374,9 @@ export function parseIaTownshipContestTitle(
 
   const roleText = (match.groups['role'] ?? '').toLowerCase();
   const role: 'trustee' | 'clerk' = roleText === 'clerk' ? 'clerk' : 'trustee';
-  const isVacancy = Boolean(match.groups['vacancy']);
+  const isShortTerm = match.groups['termLen'] === '2';
+  const isVacancy =
+    Boolean(match.groups['vacancy']) || Boolean(match.groups['unexpired']) || isShortTerm;
   const rawTermYear = match.groups['termYear'];
   const termStartYear = rawTermYear !== undefined ? Number(rawTermYear) : null;
 
@@ -362,13 +409,24 @@ function parseVotes(raw: number | string | undefined): number | null {
 
 /**
  * Statutory start date under Iowa Code § 39.8 ("the first day of January following the election
- * which is not a Sunday or legal holiday"). Accurate for every even-year general election from
- * 2020 through 2030 (Jan 2 is never Sunday in 2021, 2023, 2025, 2027, 2029, 2031).
+ * which is not a Sunday or legal holiday").
  */
-function iaTermStartDate(startYear: number): string {
+export function iaTermStartDate(startYear: number): string {
   const jan2 = new Date(Date.UTC(startYear, 0, 2));
   const day = jan2.getUTCDay() === 0 ? '03' : '02';
   return `${String(startYear)}-01-${day}`;
+}
+
+/**
+ * Exact term end date for a township vacancy / unexpired-term contest in an even-year general
+ * election: fills the 2-year remainder of the prior cycle's 4-year term (e.g., a 2026 vacancy
+ * fills the remainder of a 2024-2028 term ending `2029-01-01`; a 2024 vacancy ends `2027-01-01`).
+ */
+export function iaVacancyTermEnd(electionYear: number, termStartYear: number | null): string {
+  if (termStartYear !== null) {
+    return `${String(termStartYear + 4)}-01-01`;
+  }
+  return `${String(electionYear + 3)}-01-01`;
 }
 
 export type IaClarityCountyCycleInput = {
@@ -383,7 +441,7 @@ export type IaTownshipSummary = {
   readonly countyFips: string;
   readonly countyName: string;
   readonly townshipName: string;
-  readonly status: 'elected' | 'switched_to_appointed';
+  readonly status: 'elected' | 'switched_to_appointed' | 'appointed';
   readonly trusteeSeats2024: number;
   readonly trusteeSeats2026: number;
   readonly trusteeBodySize: number | null;
@@ -399,6 +457,7 @@ export type IaClarityTownshipParseResult = {
   readonly townships: readonly IaTownshipSummary[];
   readonly appointedCounties: readonly string[];
   readonly switchedToAppointedCount: number;
+  readonly skippedAppointedTownships: number;
   readonly droppedContact: number;
   readonly skippedTies: number;
   readonly skippedWriteInWins: number;
@@ -437,12 +496,8 @@ type TownshipBucket = {
 };
 
 /**
- * Parses county-scoped Iowa Clarity `summary.json` payloads across 2024 (`122322`) and 2026
- * (`127077`) into sitting Township Trustee and Township Clerk `DirectoryRow` entries.
- *
- * Every township is keyed strictly by `countyFips|normalizedTownshipName` so same-name townships
- * across different counties never cross-match. Counties with no township contests and townships
- * that switched to appointment after 2024 emit zero sitting elected rows.
+ * Parses one or more Iowa county Clarity `summary.json` payloads (2024 election `122322` and
+ * 2026 election `127077`) into sitting Township Trustee and Township Clerk `DirectoryRow` entries.
  */
 export function parseIaClarityTownshipCycles(
   cycles: readonly IaClarityCountyCycleInput[],
@@ -450,57 +505,56 @@ export function parseIaClarityTownshipCycles(
 ): IaClarityTownshipParseResult | null {
   if (!IsoDateSchema.safeParse(opts.readOn).success || cycles.length === 0) return null;
 
-  const countiesSeen = new Map<string, string>();
-  const countiesWithContests = new Set<string>();
-  const countiesWith2026 = new Set<string>();
-  const buckets = new Map<string, TownshipBucket>();
-  const passedMeasures2024 = new Set<string>();
-
   let skippedTies = 0;
   let skippedWriteInWins = 0;
   let validPayloads = 0;
 
+  const buckets = new Map<string, TownshipBucket>();
+  const countiesSeen = new Map<string, string>();
+  const countiesWith2026 = new Set<string>();
+  const countiesWithContests = new Set<string>();
+  const passedMeasures2024 = new Set<string>();
+
   for (const cycle of cycles) {
     if (!IsoDateSchema.safeParse(cycle.electionDate).success) continue;
     const resolvedCounty = resolveIaCounty(cycle.county);
-    const countyFips = cycle.countyFips ?? resolvedCounty?.fips ?? null;
-    const countyName = resolvedCounty?.name ?? words(cycle.county).replaceAll('_', ' ');
-    if (countyFips === null || !/^19\d{3}$/u.test(countyFips)) continue;
+    if (resolvedCounty === null) continue;
+    const countyFips = cycle.countyFips ?? resolvedCounty.fips;
+    if (!/^19\d{3}$/u.test(countyFips)) continue;
 
     const checked = ClarityPayloadSchema.safeParse(cycle.payload);
     if (!checked.success) continue;
     validPayloads += 1;
+    countiesSeen.set(countyFips, resolvedCounty.name);
 
     const electionYear = Number(cycle.electionDate.slice(0, 4));
-    countiesSeen.set(countyFips, countyName);
     if (electionYear >= 2026) countiesWith2026.add(countyFips);
 
     const contests = Array.isArray(checked.data) ? checked.data : checked.data.Contests;
-
     for (const contest of contests) {
       const title = words(contest.C ?? '');
-      if (title === '' || contest.CH.length !== contest.V.length) continue;
+      if (title === '') continue;
+      if (contest.CH.length !== contest.V.length) continue;
 
-      // Track passing 2024 Township Public Measures (switching township officers to appointed).
-      if (electionYear === 2024) {
-        const pmMatch = IA_TOWNSHIP_PUBLIC_MEASURE_RE.exec(title);
-        if (pmMatch?.groups) {
-          const pmTownship = canonicalTownshipName(pmMatch.groups['township'] ?? '', countyFips);
-          if (pmTownship !== '') {
-            let yesVotes = 0;
-            let noVotes = 0;
-            for (let i = 0; i < contest.CH.length; i += 1) {
-              const choice = words(contest.CH[i] ?? '').toLowerCase();
-              const votes = parseVotes(contest.V[i]) ?? 0;
-              if (choice === 'yes') yesVotes += votes;
-              else if (choice === 'no') noVotes += votes;
-            }
-            if (yesVotes > noVotes) {
-              passedMeasures2024.add(`${countyFips}|${townshipLookupKey(pmTownship)}`);
-            }
+      // Track 2024 township Public Measures switching officers to appointment.
+      const measureMatch = IA_TOWNSHIP_PUBLIC_MEASURE_RE.exec(title);
+      if (measureMatch !== null && electionYear === 2024) {
+        const rawTwp = words(measureMatch.groups?.['township'] ?? '');
+        const twp = canonicalTownshipName(rawTwp, countyFips);
+        if (twp !== '') {
+          let yesVotes = 0;
+          let noVotes = 0;
+          for (let i = 0; i < contest.CH.length; i += 1) {
+            const label = words(contest.CH[i] ?? '').toLowerCase();
+            const v = parseVotes(contest.V[i]) ?? 0;
+            if (label === 'yes') yesVotes += v;
+            else if (label === 'no') noVotes += v;
           }
-          continue;
+          if (yesVotes > noVotes) {
+            passedMeasures2024.add(`${countyFips}|${townshipLookupKey(twp)}`);
+          }
         }
+        continue;
       }
 
       const parsed = parseIaTownshipContestTitle(title, countyFips);
@@ -512,7 +566,7 @@ export function parseIaClarityTownshipCycles(
       if (bucket === undefined) {
         bucket = {
           countyFips,
-          countyName,
+          countyName: resolvedCounty.name,
           townshipName: parsed.townshipName,
           has2024Contest: false,
           has2026Contest: false,
@@ -529,7 +583,6 @@ export function parseIaClarityTownshipCycles(
         };
         buckets.set(bucketKey, bucket);
       } else if (electionYear >= 2026) {
-        // Prefer the latest ballot's canonical spelling when both cycles exist.
         bucket.townshipName = parsed.townshipName;
       }
 
@@ -603,15 +656,36 @@ export function parseIaClarityTownshipCycles(
   const townships: IaTownshipSummary[] = [];
   const unread: string[] = [];
   let switchedToAppointedCount = 0;
+  let skippedAppointedTownships = 0;
   let heldAmbiguousVacancyTrustees = 0;
 
   for (const [bucketKey, bucket] of [...buckets.entries()].sort((a, b) => byteOrder(a[0], b[0]))) {
+    // Authoritative appointed-township exclusion (Iowa Code § 39.22(1)): never emit elected
+    // winners for appointed counties or townships listed in `data/ia-appointed-townships.yaml`.
+    if (isIowaAppointedTownship(bucket.countyFips, bucket.townshipName)) {
+      skippedAppointedTownships += 1;
+      townships.push({
+        countyFips: bucket.countyFips,
+        countyName: bucket.countyName,
+        townshipName: bucket.townshipName,
+        status: 'appointed',
+        trusteeSeats2024: bucket.trusteeRegularSeats2024,
+        trusteeSeats2026: bucket.trusteeRegularSeats2026,
+        trusteeBodySize: null,
+        trusteeHolders: 0,
+        clerkSeats: 0,
+        clerkHolders: 0,
+        vacancyContests2024: bucket.trusteeVacancySeats2024 + bucket.clerkVacancySeats2024,
+        vacancyContests2026: bucket.trusteeVacancySeats2026 + bucket.clerkVacancySeats2026,
+      });
+      continue;
+    }
+
     bucket.passedPublicMeasure2024 = passedMeasures2024.has(bucketKey);
     const has2026ForCounty = countiesWith2026.has(bucket.countyFips);
 
-    // Townships that had contests in 2024 and zero contests in 2026 (verified across all 99 Iowa
-    // counties as the 42 townships whose 2024 Public Measure switched them to appointment) do not
-    // emit sitting elected rows once 2026 results are loaded.
+    // Townships that had contests in 2024 and zero contests in 2026 (including those whose 2024
+    // Public Measure switched them to appointment) emit zero elected rows once 2026 is loaded.
     if (has2026ForCounty && !bucket.has2026Contest) {
       switchedToAppointedCount += 1;
       townships.push({
@@ -720,7 +794,9 @@ export function parseIaClarityTownshipCycles(
 
       const startYear = w.termStartYear ?? w.electionYear + 1;
       const termStart = w.isVacancy ? null : iaTermStartDate(startYear);
-      const termEnd = w.isVacancy ? null : `${String(startYear + 4)}-01-01`;
+      const termEnd = w.isVacancy
+        ? iaVacancyTermEnd(w.electionYear, w.termStartYear)
+        : `${String(startYear + 4)}-01-01`;
 
       rawRows.push(
         directoryRow({
@@ -771,15 +847,18 @@ export function parseIaClarityTownshipCycles(
     if (bucket.clerkRegularSeats2024 > 0) clerkElectionYears.push(2024);
     if (bucket.clerkRegularSeats2026 > 0) clerkElectionYears.push(2026);
 
-    let clerkHolders = 0;
-    const [clerkWinner] = selectedClerks.sort(
+    selectedClerks.sort(
       (a, b) =>
         byteOrder(b.electionDate, a.electionDate) ||
+        Number(a.isVacancy) - Number(b.isVacancy) ||
         b.votes - a.votes ||
         byteOrder(a.winnerName, b.winnerName),
     );
-    if (clerkWinner !== undefined) {
-      const cleanedName = titleCaseName(clerkWinner.winnerName);
+
+    let clerkHolders = 0;
+    const topClerk = selectedClerks[0];
+    if (topClerk !== undefined) {
+      const cleanedName = titleCaseName(topClerk.winnerName);
       const holder = holderName(cleanedName);
       if (
         holder === null ||
@@ -787,14 +866,14 @@ export function parseIaClarityTownshipCycles(
         holder.last === null ||
         hasUnsafeComma(cleanedName, holder)
       ) {
-        unread.push(
-          `${bucket.countyName} | ${clerkWinner.contestTitle} | ${clerkWinner.winnerName}`,
-        );
+        unread.push(`${bucket.countyName} | ${topClerk.contestTitle} | ${topClerk.winnerName}`);
       } else {
         clerkHolders = 1;
-        const startYear = clerkWinner.termStartYear ?? clerkWinner.electionYear + 1;
-        const termStart = clerkWinner.isVacancy ? null : iaTermStartDate(startYear);
-        const termEnd = clerkWinner.isVacancy ? null : `${String(startYear + 4)}-01-01`;
+        const startYear = topClerk.termStartYear ?? topClerk.electionYear + 1;
+        const termStart = topClerk.isVacancy ? null : iaTermStartDate(startYear);
+        const termEnd = topClerk.isVacancy
+          ? iaVacancyTermEnd(topClerk.electionYear, topClerk.termStartYear)
+          : `${String(startYear + 4)}-01-01`;
 
         rawRows.push(
           directoryRow({
@@ -810,13 +889,13 @@ export function parseIaClarityTownshipCycles(
             selection: 'elected',
             electionMonth: 11,
             electionYears: clerkElectionYears,
-            bodySize: null,
-            sourceUrl: clerkWinner.sourceUrl,
+            bodySize: 1,
+            sourceUrl: topClerk.sourceUrl,
             quote: words(
-              `${bucket.countyName} County | ${clerkWinner.contestTitle} | ${clerkWinner.electionDate} | ${holder.full} (${String(clerkWinner.votes)} votes)`,
+              `${bucket.countyName} County | ${topClerk.contestTitle} | ${topClerk.electionDate} | ${holder.full} (${String(topClerk.votes)} votes)`,
             ),
             readOn: opts.readOn,
-            asOf: clerkWinner.electionDate,
+            asOf: topClerk.electionDate,
           }),
         );
       }
@@ -857,6 +936,7 @@ export function parseIaClarityTownshipCycles(
     townships,
     appointedCounties,
     switchedToAppointedCount,
+    skippedAppointedTownships,
     droppedContact: clean.droppedContact,
     skippedTies,
     skippedWriteInWins,
@@ -865,16 +945,176 @@ export function parseIaClarityTownshipCycles(
   };
 }
 
+const PER_COUNTY_FILE_RE = /^ia-clarity-(122322|127077)-([A-Za-z0-9_.'-]+)\.json$/iu;
+
 /**
- * Fetches live Iowa even-year Clarity `current_ver.txt`, `electionsettings.json`
- * (`participatingcounties`), and each county's `json/en/summary.json`, then parses all sitting
- * elected Township Trustees and Clerks into a `DirectoryRead`.
+ * Parses an owner-saved Iowa Clarity snapshot file — either a combined bundle
+ * (`{ version: 1, cycles: [...] }`) or an individual county `summary.json` named
+ * `ia-clarity-<122322|127077>-<County>.json`.
+ */
+export function parseIaClaritySnapshotBytes(
+  bytes: Uint8Array,
+  fileName: string,
+): readonly IaClarityCountyCycleInput[] {
+  if (bytes.byteLength === 0 || bytes.byteLength > MAX_SNAPSHOT_BYTES) return [];
+  let parsed: unknown;
+  try {
+    parsed = JSON.parse(Buffer.from(bytes).toString('utf8'));
+  } catch {
+    return [];
+  }
+  const bundle = SnapshotBundleSchema.safeParse(parsed);
+  if (bundle.success) {
+    return bundle.data.cycles.map((c) => ({
+      electionDate: c.electionDate,
+      county: c.county,
+      ...(c.countyFips === undefined ? {} : { countyFips: c.countyFips }),
+      payload: c.payload,
+      sourceUrl: c.sourceUrl,
+    }));
+  }
+  const perCounty = PER_COUNTY_FILE_RE.exec(fileName);
+  if (perCounty !== null) {
+    const electionId = perCounty[1] ?? '';
+    const rawCounty = perCounty[2] ?? '';
+    const electionDate = ELECTION_DATE_BY_ID[electionId];
+    const resolved = resolveIaCounty(rawCounty);
+    const checked = ClarityPayloadSchema.safeParse(parsed);
+    if (electionDate !== undefined && resolved !== null && checked.success) {
+      return [
+        {
+          electionDate,
+          county: resolved.name,
+          countyFips: resolved.fips,
+          payload: checked.data,
+          sourceUrl: `${IA_CLARITY_TOWNSHIP_BASE}${electionId}/`,
+        },
+      ];
+    }
+  }
+  return [];
+}
+
+/** Reads saved Iowa Clarity township snapshots from a local directory path. */
+export async function readIaClaritySnapshotDir(
+  snapshotDir: string,
+): Promise<readonly IaClarityCountyCycleInput[]> {
+  const entries = (await readdir(snapshotDir, { withFileTypes: true }))
+    .filter((entry) => entry.isFile() && entry.name.toLowerCase().endsWith('.json'))
+    .map((entry) => entry.name)
+    .sort(byteOrder);
+  const cycles: IaClarityCountyCycleInput[] = [];
+  for (const name of entries) {
+    const bytes = new Uint8Array(await readFile(join(snapshotDir, name)));
+    cycles.push(...parseIaClaritySnapshotBytes(bytes, name));
+  }
+  return cycles;
+}
+
+/** Loads saved Iowa Clarity township cycles from the owner-saves bucket index, if present. */
+export async function loadIaClarityOwnerSaveCycles(
+  ctx: RunContext,
+): Promise<readonly IaClarityCountyCycleInput[]> {
+  const index = await readOwnerSavesIndex(ctx);
+  if (index === null) return [];
+  const matching = index.saves
+    .filter((save) => save.item_id === IA_CLARITY_TOWNSHIPS_OWNER_SAVE_ID)
+    .sort((a, b) => byteOrder(b.saved_at, a.saved_at) || byteOrder(a.name, b.name));
+  if (matching.length === 0) return [];
+
+  const cycles: IaClarityCountyCycleInput[] = [];
+  const seenKey = new Set<string>();
+  for (const save of matching) {
+    const bytes = await ctx.bucket.getBytes(
+      bucketKeys.ownerSave(save.folder, save.save_id, extOf(save.name)),
+    );
+    if (bytes === null) continue;
+    for (const cycle of parseIaClaritySnapshotBytes(bytes, save.name)) {
+      const resolved = resolveIaCounty(cycle.county);
+      const key = `${cycle.electionDate}|${cycle.countyFips ?? resolved?.fips ?? cycle.county.toLowerCase()}`;
+      if (seenKey.has(key)) continue;
+      seenKey.add(key);
+      cycles.push(cycle);
+    }
+  }
+  return cycles;
+}
+
+export type ReadIaClarityTownshipsOptions = {
+  readonly sites?: readonly IaClarityTownshipSite[];
+  /** Optional local directory holding owner-saved snapshot JSON(s) for offline / cached runs. */
+  readonly snapshotDir?: string;
+  /** When true (default), check the owner-saves bucket before hitting `electionresults.iowa.gov`. */
+  readonly preferOwnerSave?: boolean;
+};
+
+/**
+ * Reads sitting elected Iowa Township Trustees and Clerks from:
+ * 1. `opts.snapshotDir` when supplied,
+ * 2. owner-saved snapshots in the bucket (`ia-clarity-townships`), when present and preferred, or
+ * 3. live Iowa even-year Clarity `current_ver.txt` -> `electionsettings.json`
+ *    (`participatingcounties`) -> each county's `json/en/summary.json`, cleanly returning
+ *    `refused`/`deferred`/`fetch_error` if the host challenges cloud runners.
  */
 export async function readIaClarityTownships(
   ctx: RunContext,
-  opts: { readonly sites?: readonly IaClarityTownshipSite[] } = {},
+  opts: ReadIaClarityTownshipsOptions = {},
 ): Promise<DirectoryRead> {
   const directory = IA_CLARITY_TOWNSHIPS.key;
+
+  if (opts.snapshotDir !== undefined) {
+    let snapshotCycles: readonly IaClarityCountyCycleInput[];
+    try {
+      snapshotCycles = await readIaClaritySnapshotDir(opts.snapshotDir);
+    } catch {
+      return { kind: 'not_found', directory, url: IA_CLARITY_TOWNSHIP_BASE };
+    }
+    if (snapshotCycles.length === 0) {
+      return { kind: 'format', directory, url: IA_CLARITY_TOWNSHIP_BASE };
+    }
+    const parsed = parseIaClarityTownshipCycles(snapshotCycles, { readOn: ctx.today });
+    if (parsed === null || parsed.rows.length === 0) {
+      return { kind: 'format', directory, url: IA_CLARITY_TOWNSHIP_BASE };
+    }
+    return {
+      kind: 'ok',
+      directory,
+      rows: parsed.rows,
+      counts: countsOf(
+        parsed.rows,
+        snapshotCycles.length,
+        parsed.droppedContact,
+        parsed.unread.length,
+      ),
+      refused: [],
+      failed: [],
+      unreadLines: parsed.unread,
+    };
+  }
+
+  if (opts.preferOwnerSave !== false) {
+    const savedCycles = await loadIaClarityOwnerSaveCycles(ctx);
+    if (savedCycles.length > 0) {
+      const parsed = parseIaClarityTownshipCycles(savedCycles, { readOn: ctx.today });
+      if (parsed !== null && parsed.rows.length > 0) {
+        return {
+          kind: 'ok',
+          directory,
+          rows: parsed.rows,
+          counts: countsOf(
+            parsed.rows,
+            savedCycles.length,
+            parsed.droppedContact,
+            parsed.unread.length,
+          ),
+          refused: [],
+          failed: [],
+          unreadLines: parsed.unread,
+        };
+      }
+    }
+  }
+
   const sites = opts.sites ?? IA_CLARITY_TOWNSHIP_SITES;
   const cycles: IaClarityCountyCycleInput[] = [];
   const refused: string[] = [];
@@ -891,6 +1131,9 @@ export async function readIaClarityTownships(
     if (verRes.kind === 'ok') {
       const candidate = words(Buffer.from(verRes.bytes).toString('utf8'));
       if (/^\d{1,12}$/u.test(candidate)) version = candidate;
+    } else if (verRes.kind === 'refused') {
+      refused.push(verRes.url);
+      continue;
     } else if (verRes.kind === 'deferred') {
       return readFailure(directory, verRes);
     }

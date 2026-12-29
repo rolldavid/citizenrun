@@ -12,7 +12,14 @@
 import { COMMISSIONER_FROM, withCommissioner } from './local-filing.ts';
 import { localNominationFee } from './local-fee.ts';
 import type { StateRulesPart } from '../../compose.ts';
-import { daysBefore, novemberElectionDay } from '../../dates.ts';
+import {
+  MONDAY,
+  TUESDAY,
+  daysBefore,
+  firstWeekdayAfter,
+  novemberElectionDay,
+  nthWeekdayOfMonth,
+} from '../../dates.ts';
 import type { RunPlanTemplate } from '../../run-plan.ts';
 import type {
   Citation,
@@ -31,13 +38,19 @@ const CODE = 'https://www.legis.iowa.gov/docs/code/';
 
 /** The regular city election of odd-numbered years (Iowa Code 376.1). */
 export const IA_MUNI_REGULAR = 'ia_muni_regular';
+/** Elected township officers at the general election in even-numbered years (Iowa Code 39.22(2)). */
+export const IA_MUNI_TOWNSHIP = 'ia_muni_township';
 /** Nomination petitions of a city that holds no primary (Iowa Code 376.4(1)(a)). */
 export const IA_MUNI_PETITION = 'ia_muni_petition';
+/** Nomination petitions of an elected township officer (Iowa Code 45.1(10), 45.4, 44.4(1)(a)). */
+export const IA_MUNI_TOWNSHIP_PETITION = 'ia_muni_township_petition';
 
 /** 2016 Acts, ch 1062 established these windows. The 2026 change kept the same dates. */
 const PETITION_FROM = '2016-07-01';
 /** 44.9(6) reads as below in Iowa Code 2019, 2021 and 2026. */
 const WITHDRAWAL_FROM = '2019-01-01';
+/** 2025 Acts, ch 123, § 31 (effective 1 July 2025) moved chapter 44/45 county/township petition deadlines to primary day. */
+const TOWNSHIP_ACTS_2025_FROM: IsoDate = '2025-07-01';
 
 const FIVE_PM: LocalTime = '17:00';
 const OPENS_DAYS = 71;
@@ -72,6 +85,12 @@ const REGULAR_ELECTION = cite(
   'A city shall hold a regular city election on the first Tuesday after the first Monday in November of each odd-numbered year.',
   '1975-07-01',
 );
+const TOWNSHIP_ELECTION = cite(
+  'Iowa Code §§ 39.1, 39.22(2)',
+  '39.1',
+  'The general election shall be held throughout the state on the first Tuesday after the first Monday in November of each even-numbered year.',
+  '1975-07-01',
+);
 
 function regularContests(year: number): readonly ContestOut[] {
   if (year % 2 === 0) {
@@ -88,6 +107,21 @@ function regularContests(year: number): readonly ContestOut[] {
   ];
 }
 
+function townshipContests(year: number): readonly ContestOut[] {
+  if (year % 2 !== 0) {
+    return [];
+  }
+  return [
+    {
+      date: novemberElectionDay(year),
+      kind: 'general',
+      party: null,
+      dateCitation: TOWNSHIP_ELECTION,
+      electsOutright: false,
+    },
+  ];
+}
+
 function contests(input: {
   readonly office: OfficeRef;
   readonly year: number;
@@ -95,6 +129,8 @@ function contests(input: {
   switch (input.office.schedule) {
     case IA_MUNI_REGULAR:
       return regularContests(input.year);
+    case IA_MUNI_TOWNSHIP:
+      return townshipContests(input.year);
     default:
       throw new RangeError(`ia municipal: unknown schedule ${input.office.schedule}`);
   }
@@ -172,6 +208,59 @@ function petitionTracks(contest: ContestRef): readonly TrackOut[] {
   ];
 }
 
+const TOWNSHIP_PETITION_WINDOW = cite(
+  'Iowa Code §§ 45.4, 44.4(1)(a)',
+  '44.4',
+  'Nominations made pursuant to this chapter and chapter 45 which are required to be filed in the office of the commissioner shall be filed in that office not more than ninety-two days nor later than 5:00 p.m. on the first Tuesday after the first Monday in June in each even-numbered year.',
+  TOWNSHIP_ACTS_2025_FROM,
+);
+const TOWNSHIP_SIGNATURES = cite(
+  'Iowa Code § 45.1(10)',
+  '45.1',
+  'Nominations for township officers may be made by nomination petitions signed by not less than ten eligible electors of the township.',
+  '2022-03-22',
+);
+const TOWNSHIP_WHERE = cite(
+  'Iowa Code § 47.2(1)',
+  '47.2',
+  '1. The county auditor of each county is designated as the county commissioner of elections in each county.',
+  '2022-01-01',
+);
+const TOWNSHIP_WITHDRAWAL = cite(
+  'Iowa Code §§ 45.4, 44.9(2)',
+  '44.9',
+  '2. In the office of the appropriate commissioner, at least seventy-four days before the date of the election, except as otherwise provided in subsection 6.',
+  TOWNSHIP_ACTS_2025_FROM,
+);
+
+function townshipPetitionTracks(contest: ContestRef): readonly TrackOut[] {
+  if (contest.kind !== 'general' || contest.date < TOWNSHIP_ACTS_2025_FROM) {
+    return [];
+  }
+  const year = Number(contest.date.slice(0, 4));
+  const primary = firstWeekdayAfter(nthWeekdayOfMonth(year, 6, MONDAY, 1), TUESDAY);
+  const opens = daysBefore(primary, 92);
+  const closes = computed(primary, TOWNSHIP_PETITION_WINDOW);
+  return [
+    {
+      track: 'nonpartisan',
+      opensOn: computed(opens, TOWNSHIP_PETITION_WINDOW),
+      closesOn: closes,
+      closesTime: computed(FIVE_PM, TOWNSHIP_PETITION_WINDOW),
+      petitionOpens: null,
+      petitionDue: closes,
+      fee: localNominationFee(opens),
+      signatures: computed({ kind: 'fixed', count: 10 }, TOWNSHIP_SIGNATURES),
+      alternatives: [],
+      whereToFile: computed(
+        'the county auditor, the county commissioner of elections',
+        TOWNSHIP_WHERE,
+      ),
+      withdrawalDeadline: computed(daysBefore(contest.date, 74), TOWNSHIP_WITHDRAWAL),
+    },
+  ];
+}
+
 // The window opens on a Monday from August 23 to 29 and closes on a Thursday from September 15 to
 // 21, days no holiday reaches, so no roll is applied.
 function filingTracks(input: {
@@ -181,6 +270,8 @@ function filingTracks(input: {
   switch (input.office.trackSet) {
     case IA_MUNI_PETITION:
       return petitionTracks(input.contest);
+    case IA_MUNI_TOWNSHIP_PETITION:
+      return townshipPetitionTracks(input.contest);
     default:
       throw new RangeError(`ia municipal: unknown track set ${input.office.trackSet}`);
   }
@@ -265,11 +356,11 @@ function runPlan(
   };
 }
 
-/** Iowa's municipal family: the regular city election and its nomination petitions. */
+/** Iowa's municipal family: regular city elections, elected townships, and their nomination petitions. */
 export const iaMunicipalPart: StateRulesPart = {
   family: 'municipal',
-  schedules: [IA_MUNI_REGULAR],
-  trackSets: [IA_MUNI_PETITION],
+  schedules: [IA_MUNI_REGULAR, IA_MUNI_TOWNSHIP],
+  trackSets: [IA_MUNI_PETITION, IA_MUNI_TOWNSHIP_PETITION],
   runPlanOfficeTypes: RUN_PLAN_OFFICE_TYPES,
   contests,
   filingTracks,

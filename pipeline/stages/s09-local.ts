@@ -318,6 +318,7 @@ import {
 import { mississippiSeats } from './local/mississippi.ts';
 import { MS_DIRECTORY, msCurrent } from '../sources/state-local-rosters/ms.ts';
 import { iowaSeats, iowaCountyConflicts } from './local/iowa.ts';
+import { resolveIowaTownshipPrecedence } from './local/iowa-townships.ts';
 import { njMayorSeats } from './local/nj-mayors.ts';
 import { SUSSEX_COMMITTEE, sussexPeriod } from '../sources/state-local-rosters/nj-sussex.ts';
 import { sussexSeats } from './local/nj-sussex.ts';
@@ -1234,6 +1235,10 @@ import {
   ksKsaSheriffTitle,
 } from '../sources/state-local-rosters/ks-ksa-sheriffs.ts';
 import {
+  KS_IKE_LAB_COUNTY_OFFICERS,
+  ksIkeLabCountyTitle,
+} from '../sources/state-local-rosters/ks-ike-lab-county-officers.ts';
+import {
   ID_ISA_SHERIFFS,
   idIsaSheriffTitle,
 } from '../sources/state-local-rosters/id-isa-sheriffs.ts';
@@ -1385,6 +1390,12 @@ import {
   WI_CIRCUIT_CLERKS_PDF,
   wiCircuitClerkPdfTitle,
 } from '../sources/state-local-rosters/wi-circuit-pdf.ts';
+import {
+  WI_CORONER_TERM_END,
+  WI_WCMEA_CORONERS,
+  inWiWcmeaCoronerScope,
+  wiWcmeaCoronerTitle,
+} from '../sources/state-local-rosters/wi-wcmea-coroners.ts';
 import {
   OPEN_DATA_WORKS_OFFICIALS,
   readOpenDataWorksOfficials,
@@ -2687,6 +2698,7 @@ const exactTitles = new Map<
   [SD_MANUAL.key, southDakotaOfficeTitle],
   [WI_CIRCUIT_CLERKS.key, wisconsinCircuitClerkTitle],
   [WI_CIRCUIT_CLERKS_PDF.key, wiCircuitClerkPdfTitle],
+  [WI_WCMEA_CORONERS.key, wiWcmeaCoronerTitle],
   [WI_COUNTY_OFFICERS.key, wiCountyTitle],
   [IL_CIRCUIT_CLERKS.key, illinoisClerkOfficeTitle],
   [SANGAMON_COMMITTEE.key, sangamonTitle],
@@ -2835,6 +2847,7 @@ const exactTitles = new Map<
   [IN_ICAA_ASSESSORS.key, inIcaaAssessorTitle],
   [SC_SCCA_CORONERS.key, scSccaCoronerTitle],
   [KS_KSA_SHERIFFS.key, ksKsaSheriffTitle],
+  [KS_IKE_LAB_COUNTY_OFFICERS.key, ksIkeLabCountyTitle],
   [WA_WAPA_PROSECUTORS.key, waWapaProsecutorTitle],
   [CA_SANDIEGO_COUNCIL.key, caSanDiegoCouncilTitle],
   [ID_ISA_SHERIFFS.key, idIsaSheriffTitle],
@@ -4020,6 +4033,22 @@ export function placeDirectoryRows(input: {
       }
       if (wiTurnover.status === 'held') {
         periodHeldEndedOn = wiTurnover.termEndedOn;
+      }
+    }
+    if (row.directory === WI_WCMEA_CORONERS.key) {
+      const coronerHold = heldForTermEnd(WI_CORONER_TERM_END);
+      const coronerInScope =
+        inWiWcmeaCoronerScope(row, input.today) ||
+        (coronerHold.status === 'held' &&
+          inWiWcmeaCoronerScope(row, input.today, { held: true })) ||
+        ((row.first_seen_on ?? row.as_of ?? row.read_on) > WI_CORONER_TERM_END &&
+          inWiWcmeaCoronerScope(row, input.today, { held: true }));
+      if (unit?.state !== 'WI' || unit.kind !== 'county' || !coronerInScope) {
+        noteDrop(row, 'directory_out_of_scope');
+        continue;
+      }
+      if (coronerHold.status === 'held') {
+        periodHeldEndedOn = coronerHold.termEndedOn;
       }
     }
     if (
@@ -6045,6 +6074,9 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   type ListMember = {
     readonly sourceKey: string;
     readonly nameKey: string;
+    readonly since?: string | null;
+    readonly termEnd?: string | null;
+    readonly termEndedOn?: string | null;
     readonly proof: FieldMetaRow | undefined;
   };
   type OfficeList = {
@@ -6113,7 +6145,14 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       row.office_key,
       listKeyOfPrior(row),
       authorityOfPrior(row.field_meta['person']?.source_url ?? null),
-      { sourceKey: row.source_key, nameKey: nk, proof: row.field_meta['person'] },
+      {
+        sourceKey: row.source_key,
+        nameKey: nk,
+        since: row.since,
+        termEnd: row.term_end,
+        termEndedOn: row.term_ended_on ?? null,
+        proof: row.field_meta['person'],
+      },
     );
   }
 
@@ -6382,6 +6421,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     TX_MONTGOMERY_TAX_DISTRICTS.key,
     'va-election-winners',
     AR_COUNTY_UNOPPOSED_NOTICES.key,
+    KS_IKE_LAB_COUNTY_OFFICERS.key,
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean =>
     holding.kind === 'directory' &&
@@ -6538,6 +6578,9 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
           recordListMember(holding.officeKey, listKey, listAuthority, {
             sourceKey: row.source_key,
             nameKey: key,
+            since: holding.since,
+            termEnd: holding.termEnd,
+            termEndedOn: holding.termEndedOn ?? null,
             proof: holding.proof,
           });
         }
@@ -6659,6 +6702,9 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       recordListMember(holding.officeKey, listKey, listAuthority, {
         sourceKey,
         nameKey: key,
+        since: holding.since,
+        termEnd: holding.termEnd,
+        termEndedOn: holding.termEndedOn ?? null,
         proof: holding.proof,
       });
     }
@@ -6708,6 +6754,124 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     let rejected = totalCurrent > seats;
     let keepOnlyNameKeys: Set<string> | null = null;
     if (rejected && !isPlaceholderBody) {
+      // Iowa township precedence between the 2024/2026 Clarity state result files
+      // (`ia-clarity-townships`) and official county pages: let an official county page printing
+      // an end year >= 2028 win over a 2024 state-file winner for the same seat, while ensuring
+      // stale county-page holders whose term ended `2027-01-01` never outrank fresh 2026
+      // state-file winners (`2027-01-02`..`2031-01-01`).
+      const iaTownshipResolution = resolveIowaTownshipPrecedence(seats, [
+        ...(officeLists.get(office)?.values() ?? []),
+      ]);
+      if (iaTownshipResolution !== null) {
+        resolvedClashOffices.add(office);
+        bump('roster_conflict_resolved');
+        const keptKeys = new Set<string>();
+        const disputedKeptKeys: string[] = [];
+        const droppedRows: BOfficeholder[] = [];
+        for (const row of currentRows) {
+          const nk = keyOf(row.person_key);
+          if (nk !== null && iaTownshipResolution.keptNames.has(nk)) {
+            keptKeys.add(row.source_key);
+            if (!iaTownshipResolution.corroboratedNames.has(nk)) {
+              disputedKeptKeys.push(row.source_key);
+            }
+          } else {
+            droppedRows.push(row);
+          }
+        }
+        for (const keptKey of keptKeys) {
+          const originalMeta = preConfirmMeta.get(keptKey);
+          if (originalMeta !== undefined) {
+            const keptRow = rows.get(keptKey);
+            if (keptRow !== undefined) {
+              rows.set(keptKey, {
+                ...keptRow,
+                field_meta: { ...keptRow.field_meta, person: originalMeta },
+              });
+            }
+            if (preConfirmHighBumped.has(keptKey)) {
+              counts['roster_high'] = Math.max(0, (counts['roster_high'] ?? 0) - 1);
+              preConfirmHighBumped.delete(keptKey);
+            }
+          }
+        }
+        const conflictEntries = droppedRows
+          .map((dropped) => {
+            const person = people.get(dropped.person_key);
+            const proof = dropped.field_meta['person'];
+            if (person === undefined || proof === undefined) return null;
+            return {
+              value: person.name.slice(0, 500),
+              source_url: proof.source_url,
+              quote: proof.quote,
+              checked_at: proof.checked_at,
+            };
+          })
+          .filter((entry): entry is NonNullable<typeof entry> => entry !== null)
+          .slice(0, 5);
+        if (conflictEntries.length > 0) {
+          const targetKeys =
+            disputedKeptKeys.length > 0 ? disputedKeptKeys : [...keptKeys].slice(0, 1);
+          for (const targetKey of targetKeys) {
+            const targetRow = rows.get(targetKey);
+            const personMeta = targetRow?.field_meta['person'];
+            if (targetRow === undefined || personMeta === undefined) continue;
+            const mergedConflicts = [...(personMeta.conflict ?? []), ...conflictEntries].slice(
+              0,
+              5,
+            );
+            const candidate: BOfficeholder = {
+              ...targetRow,
+              field_meta: {
+                ...targetRow.field_meta,
+                person: { ...personMeta, conflict: mergedConflicts },
+              },
+            };
+            if (BOfficeholderSchema.safeParse(candidate).success) {
+              rows.set(targetKey, candidate);
+            }
+          }
+        }
+        for (const [key, { kind }] of keys) {
+          const row = rows.get(key);
+          if (row === undefined) continue;
+          const rowRejected = !keptKeys.has(key);
+          const proof = row.field_meta['person'];
+          if (!retained.has(key) && proof?.source_url?.startsWith('https://') && proof.checked_at) {
+            attempts.push({
+              office,
+              method: ATTEMPT_METHOD[kind],
+              checked: proof.checked_at,
+              digest: evidenceDigest(office, row.person_key, proof.source_url, proof.checked_at),
+              rejected: rowRejected,
+            });
+          }
+          if (!rowRejected) continue;
+          rows.delete(key);
+          current.get(office)?.delete(key);
+          bump('roster_over_seats');
+          const person = people.get(row.person_key);
+          const url = row.field_meta['person']?.source_url;
+          if (person !== undefined && url !== undefined && url !== null) {
+            listed.push({
+              source: kind,
+              unit_key: null,
+              office_key: office,
+              name: person.name,
+              seat_label: row.seat_label,
+              reason: 'over_seats',
+              source_url: url,
+            });
+          }
+        }
+        for (const dropped of droppedRows) {
+          if (keys.has(dropped.source_key)) continue;
+          rows.delete(dropped.source_key);
+          current.get(office)?.delete(dropped.source_key);
+          bump('roster_over_seats');
+        }
+        continue;
+      }
       // Remove held past-term-end members only when non-held names fill all seats or carry the
       // same seat label as a held member. Otherwise keep the held board members (with their
       // ended mark) up to capacity and let the seat limit reject excess unlabeled additions.

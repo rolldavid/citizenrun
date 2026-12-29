@@ -1,0 +1,2589 @@
+{
+  "version": 1,
+  "dataset": "nces-ipeds-hd",
+  "edition": "2024",
+  "sourceUrl": "https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip",
+  "entries": [
+    {
+      "unit": "census:100315",
+      "state": "AZ",
+      "unitid": "105136",
+      "sector": 0,
+      "officialName": "Maricopa Community College System Office",
+      "alternateNames": [],
+      "website": "https://www.maricopa.edu/"
+    },
+    {
+      "unit": "census:100327",
+      "state": "AZ",
+      "unitid": "104346",
+      "sector": 4,
+      "officialName": "Central Arizona College",
+      "alternateNames": ["Pinal County Community College"],
+      "website": "https://www.centralaz.edu/"
+    },
+    {
+      "unit": "census:122817",
+      "state": "AZ",
+      "unitid": "105525",
+      "sector": 4,
+      "officialName": "Pima Community College",
+      "alternateNames": ["Pima County Community College District"],
+      "website": "https://www.pima.edu/"
+    },
+    {
+      "unit": "census:177940",
+      "state": "AZ",
+      "unitid": "104425",
+      "sector": 1,
+      "officialName": "Cochise County Community College District",
+      "alternateNames": ["Cochise College"],
+      "website": "https://www.cochise.edu/"
+    },
+    {
+      "unit": "census:177971",
+      "state": "AZ",
+      "unitid": "105349",
+      "sector": 1,
+      "officialName": "Northland Pioneer College",
+      "alternateNames": [],
+      "website": "https://www.npc.edu/"
+    },
+    {
+      "unit": "census:177994",
+      "state": "AZ",
+      "unitid": "106148",
+      "sector": 1,
+      "officialName": "Yavapai College",
+      "alternateNames": [],
+      "website": "https://www.yc.edu/"
+    },
+    {
+      "unit": "census:183741",
+      "state": "AZ",
+      "unitid": "104577",
+      "sector": 1,
+      "officialName": "Eastern Arizona College",
+      "alternateNames": [],
+      "website": "https://www.eac.edu/"
+    },
+    {
+      "unit": "census:191941",
+      "state": "AZ",
+      "unitid": "404426",
+      "sector": 4,
+      "officialName": "Coconino Community College",
+      "alternateNames": [],
+      "website": "https://www.coconino.edu/"
+    },
+    {
+      "unit": "census:209970",
+      "state": "AZ",
+      "unitid": "105206",
+      "sector": 4,
+      "officialName": "Mohave Community College",
+      "alternateNames": [],
+      "website": "https://www.mohave.edu/"
+    },
+    {
+      "unit": "census:209981",
+      "state": "AZ",
+      "unitid": "104160",
+      "sector": 4,
+      "officialName": "Arizona Western College",
+      "alternateNames": [
+        "AZ Western College",
+        "Yuma/LaPaz Community College District",
+        "Yuma/La Paz Counties Community College District"
+      ],
+      "website": "https://www.azwestern.edu/"
+    },
+    {
+      "unit": "census:101207",
+      "state": "CA",
+      "unitid": "120290",
+      "sector": 4,
+      "officialName": "Ohlone College",
+      "alternateNames": [],
+      "website": "https://www.ohlone.edu/"
+    },
+    {
+      "unit": "census:101216",
+      "state": "CA",
+      "unitid": "112817",
+      "sector": 0,
+      "officialName": "Contra Costa Community College District Office",
+      "alternateNames": ["Contra Costa CCD"],
+      "website": "https://www.4cd.edu/"
+    },
+    {
+      "unit": "census:101232",
+      "state": "CA",
+      "unitid": "121707",
+      "sector": 4,
+      "officialName": "College of the Redwoods",
+      "alternateNames": [],
+      "website": "https://www.redwoods.edu/"
+    },
+    {
+      "unit": "census:101248",
+      "state": "CA",
+      "unitid": "113980",
+      "sector": 4,
+      "officialName": "El Camino Community College District",
+      "alternateNames": [],
+      "website": "https://www.elcamino.edu/"
+    },
+    {
+      "unit": "census:101309",
+      "state": "CA",
+      "unitid": "122782",
+      "sector": 0,
+      "officialName": "San Mateo County Community College District Office",
+      "alternateNames": [],
+      "website": "https://www.smccd.edu/"
+    },
+    {
+      "unit": "census:123673",
+      "state": "CA",
+      "unitid": "111920",
+      "sector": 4,
+      "officialName": "Chabot College",
+      "alternateNames": [],
+      "website": null,
+      "memberCollege": true
+    },
+    {
+      "unit": "census:123675",
+      "state": "CA",
+      "unitid": "117195",
+      "sector": 4,
+      "officialName": "Lake Tahoe Community College",
+      "alternateNames": [],
+      "website": "https://www.ltcc.edu/"
+    },
+    {
+      "unit": "census:123679",
+      "state": "CA",
+      "unitid": "448637",
+      "sector": 0,
+      "officialName": "West Hills Community College District",
+      "alternateNames": [],
+      "website": "https://www.westhillscollege.com/"
+    },
+    {
+      "unit": "census:123682",
+      "state": "CA",
+      "unitid": "115861",
+      "sector": 4,
+      "officialName": "Imperial Valley College",
+      "alternateNames": [],
+      "website": "https://www.imperial.edu/"
+    },
+    {
+      "unit": "census:123683",
+      "state": "CA",
+      "unitid": "124113",
+      "sector": 1,
+      "officialName": "Taft College",
+      "alternateNames": [],
+      "website": "https://www.taftcollege.edu/"
+    },
+    {
+      "unit": "census:123690",
+      "state": "CA",
+      "unitid": "119067",
+      "sector": 4,
+      "officialName": "Monterey Peninsula College",
+      "alternateNames": [],
+      "website": "https://www.mpc.edu/"
+    },
+    {
+      "unit": "census:123692",
+      "state": "CA",
+      "unitid": "112376",
+      "sector": 0,
+      "officialName": "Coast Community College District Office",
+      "alternateNames": [],
+      "website": "https://www.cccd.edu/"
+    },
+    {
+      "unit": "census:123693",
+      "state": "CA",
+      "unitid": "432144",
+      "sector": 0,
+      "officialName": "South Orange County Community College District",
+      "alternateNames": [],
+      "website": "https://www.socccd.edu/"
+    },
+    {
+      "unit": "census:123696",
+      "state": "CA",
+      "unitid": "122320",
+      "sector": 0,
+      "officialName": "San Diego Community College District-District Office",
+      "alternateNames": [],
+      "website": "https://www.sdccd.edu/"
+    },
+    {
+      "unit": "census:123697",
+      "state": "CA",
+      "unitid": "122889",
+      "sector": 4,
+      "officialName": "Santa Barbara City College",
+      "alternateNames": [],
+      "website": "https://www.sbcc.edu/"
+    },
+    {
+      "unit": "census:123698",
+      "state": "CA",
+      "unitid": "125222",
+      "sector": 0,
+      "officialName": "West Valley Mission Community College District Office",
+      "alternateNames": [],
+      "website": "https://wvm.edu/"
+    },
+    {
+      "unit": "census:123701",
+      "state": "CA",
+      "unitid": "123013",
+      "sector": 4,
+      "officialName": "Santa Rosa Junior College",
+      "alternateNames": [],
+      "website": "https://www.santarosa.edu/"
+    },
+    {
+      "unit": "census:123705",
+      "state": "CA",
+      "unitid": "126119",
+      "sector": 4,
+      "officialName": "Yuba College",
+      "alternateNames": [],
+      "website": null,
+      "memberCollege": true
+    },
+    {
+      "unit": "census:137080",
+      "state": "CA",
+      "unitid": "118347",
+      "sector": 4,
+      "officialName": "College of Marin",
+      "alternateNames": [],
+      "website": "https://www.marin.edu/"
+    },
+    {
+      "unit": "census:137085",
+      "state": "CA",
+      "unitid": "122658",
+      "sector": 4,
+      "officialName": "San Joaquin Delta College",
+      "alternateNames": ["Delta College", "San Joaquin Delta Community College District"],
+      "website": "https://www.deltacollege.edu/"
+    },
+    {
+      "unit": "census:178131",
+      "state": "CA",
+      "unitid": "121178",
+      "sector": 0,
+      "officialName": "Peralta Community College System Office",
+      "alternateNames": [],
+      "website": "https://www.peralta.edu/"
+    },
+    {
+      "unit": "census:178140",
+      "state": "CA",
+      "unitid": "110246",
+      "sector": 4,
+      "officialName": "Butte College",
+      "alternateNames": [],
+      "website": "https://www.butte.edu/"
+    },
+    {
+      "unit": "census:178224",
+      "state": "CA",
+      "unitid": "117274",
+      "sector": 4,
+      "officialName": "Lassen Community College",
+      "alternateNames": [],
+      "website": "https://www.lassencollege.edu/"
+    },
+    {
+      "unit": "census:178241",
+      "state": "CA",
+      "unitid": "117681",
+      "sector": 0,
+      "officialName": "Los Angeles Community College District Office",
+      "alternateNames": [],
+      "website": "https://www.laccd.edu/"
+    },
+    {
+      "unit": "census:178244",
+      "state": "CA",
+      "unitid": "121044",
+      "sector": 4,
+      "officialName": "Pasadena City College",
+      "alternateNames": [],
+      "website": "https://pasadena.edu/"
+    },
+    {
+      "unit": "census:178258",
+      "state": "CA",
+      "unitid": "111887",
+      "sector": 4,
+      "officialName": "Cerritos College",
+      "alternateNames": [],
+      "website": "https://www.cerritos.edu/"
+    },
+    {
+      "unit": "census:178259",
+      "state": "CA",
+      "unitid": "112172",
+      "sector": 4,
+      "officialName": "Citrus College",
+      "alternateNames": [],
+      "website": "https://www.citruscollege.edu/"
+    },
+    {
+      "unit": "census:178260",
+      "state": "CA",
+      "unitid": "109350",
+      "sector": 1,
+      "officialName": "Antelope Valley Community College District",
+      "alternateNames": [],
+      "website": "https://www.avc.edu/"
+    },
+    {
+      "unit": "census:178262",
+      "state": "CA",
+      "unitid": "117645",
+      "sector": 4,
+      "officialName": "Long Beach City College",
+      "alternateNames": [],
+      "website": "https://www.lbcc.edu/"
+    },
+    {
+      "unit": "census:178263",
+      "state": "CA",
+      "unitid": "122977",
+      "sector": 1,
+      "officialName": "Santa Monica College",
+      "alternateNames": [],
+      "website": "https://www.smc.edu/"
+    },
+    {
+      "unit": "census:178297",
+      "state": "CA",
+      "unitid": "115393",
+      "sector": 4,
+      "officialName": "Hartnell College",
+      "alternateNames": [],
+      "website": "https://www.hartnell.edu/"
+    },
+    {
+      "unit": "census:178309",
+      "state": "CA",
+      "unitid": "120023",
+      "sector": 0,
+      "officialName": "North Orange County Community College District",
+      "alternateNames": [],
+      "website": "https://www.nocccd.edu/"
+    },
+    {
+      "unit": "census:178315",
+      "state": "CA",
+      "unitid": "438665",
+      "sector": 0,
+      "officialName": "Rancho Santiago Community College District Office",
+      "alternateNames": [],
+      "website": "https://www.rsccd.edu/"
+    },
+    {
+      "unit": "census:178325",
+      "state": "CA",
+      "unitid": "114433",
+      "sector": 1,
+      "officialName": "Feather River Community College District",
+      "alternateNames": ["Feather River College"],
+      "website": "https://www.frc.edu/"
+    },
+    {
+      "unit": "census:178332",
+      "state": "CA",
+      "unitid": "119216",
+      "sector": 4,
+      "officialName": "Mt San Jacinto Community College District",
+      "alternateNames": ["Mt. San Jacinto CCD"],
+      "website": "https://www.msjc.edu/"
+    },
+    {
+      "unit": "census:178333",
+      "state": "CA",
+      "unitid": "120953",
+      "sector": 4,
+      "officialName": "Palo Verde College",
+      "alternateNames": [],
+      "website": "https://www.paloverde.edu/"
+    },
+    {
+      "unit": "census:178341",
+      "state": "CA",
+      "unitid": "117900",
+      "sector": 0,
+      "officialName": "Los Rios Community College District Office",
+      "alternateNames": [],
+      "website": "https://www.losrios.edu/"
+    },
+    {
+      "unit": "census:178356",
+      "state": "CA",
+      "unitid": "109907",
+      "sector": 4,
+      "officialName": "Barstow Community College",
+      "alternateNames": [],
+      "website": "https://www.barstow.edu/"
+    },
+    {
+      "unit": "census:178366",
+      "state": "CA",
+      "unitid": "120971",
+      "sector": 4,
+      "officialName": "Palomar College",
+      "alternateNames": [],
+      "website": "https://www2.palomar.edu/"
+    },
+    {
+      "unit": "census:178373",
+      "state": "CA",
+      "unitid": "118912",
+      "sector": 1,
+      "officialName": "MiraCosta College",
+      "alternateNames": [],
+      "website": "https://www.miracosta.edu/"
+    },
+    {
+      "unit": "census:178374",
+      "state": "CA",
+      "unitid": "112190",
+      "sector": 4,
+      "officialName": "City College of San Francisco",
+      "alternateNames": [],
+      "website": "https://www.ccsf.edu/"
+    },
+    {
+      "unit": "census:178399",
+      "state": "CA",
+      "unitid": "108807",
+      "sector": 4,
+      "officialName": "Allan Hancock College",
+      "alternateNames": [],
+      "website": "https://www.hancockcollege.edu/"
+    },
+    {
+      "unit": "census:178412",
+      "state": "CA",
+      "unitid": "114938",
+      "sector": 4,
+      "officialName": "Gavilan College",
+      "alternateNames": [],
+      "website": "https://www.gavilan.edu/"
+    },
+    {
+      "unit": "census:178417",
+      "state": "CA",
+      "unitid": "110334",
+      "sector": 4,
+      "officialName": "Cabrillo College",
+      "alternateNames": [],
+      "website": "https://www.cabrillo.edu/"
+    },
+    {
+      "unit": "census:178433",
+      "state": "CA",
+      "unitid": "123484",
+      "sector": 4,
+      "officialName": "College of the Siskiyous",
+      "alternateNames": [],
+      "website": "https://www.siskiyous.edu/"
+    },
+    {
+      "unit": "census:178438",
+      "state": "CA",
+      "unitid": "123563",
+      "sector": 1,
+      "officialName": "Solano Community College",
+      "alternateNames": ["Solano College"],
+      "website": "https://welcome.solano.edu/"
+    },
+    {
+      "unit": "census:178453",
+      "state": "CA",
+      "unitid": "126100",
+      "sector": 0,
+      "officialName": "Yosemite Community College District Office",
+      "alternateNames": [],
+      "website": "https://www.yosemite.edu/"
+    },
+    {
+      "unit": "census:178486",
+      "state": "CA",
+      "unitid": "123217",
+      "sector": 4,
+      "officialName": "College of the Sequoias",
+      "alternateNames": [],
+      "website": "https://www.cos.edu/"
+    },
+    {
+      "unit": "census:178501",
+      "state": "CA",
+      "unitid": "125019",
+      "sector": 0,
+      "officialName": "Ventura County Community College System Office",
+      "alternateNames": ["Ventura County Community College District"],
+      "website": "https://www.vcccd.edu/"
+    },
+    {
+      "unit": "census:184547",
+      "state": "CA",
+      "unitid": "112686",
+      "sector": 4,
+      "officialName": "Compton College",
+      "alternateNames": [],
+      "website": "https://www.compton.edu/"
+    },
+    {
+      "unit": "census:184557",
+      "state": "CA",
+      "unitid": "125091",
+      "sector": 4,
+      "officialName": "Victor Valley College",
+      "alternateNames": [],
+      "website": "https://www.vvc.edu/"
+    },
+    {
+      "unit": "census:189722",
+      "state": "CA",
+      "unitid": "115001",
+      "sector": 4,
+      "officialName": "Glendale Community College",
+      "alternateNames": ["Glendale College"],
+      "website": "https://www.glendale.edu/"
+    },
+    {
+      "unit": "census:194288",
+      "state": "CA",
+      "unitid": "119164",
+      "sector": 4,
+      "officialName": "Mt San Antonio College",
+      "alternateNames": ["Mt. SAC"],
+      "website": "https://www.mtsac.edu/"
+    },
+    {
+      "unit": "census:201479",
+      "state": "CA",
+      "unitid": "111461",
+      "sector": 4,
+      "officialName": "College of the Canyons",
+      "alternateNames": [],
+      "website": "https://www.canyons.edu/"
+    },
+    {
+      "unit": "census:201480",
+      "state": "CA",
+      "unitid": "118684",
+      "sector": 4,
+      "officialName": "Mendocino College",
+      "alternateNames": [],
+      "website": "https://www.mendocino.edu/"
+    },
+    {
+      "unit": "census:201483",
+      "state": "CA",
+      "unitid": "123341",
+      "sector": 4,
+      "officialName": "Sierra College",
+      "alternateNames": ["Sierra Joint Community College District"],
+      "website": "https://www.sierracollege.edu/"
+    },
+    {
+      "unit": "census:201488",
+      "state": "CA",
+      "unitid": "428426",
+      "sector": 0,
+      "officialName": "San Bernardino Community College District",
+      "alternateNames": [],
+      "website": "https://www.sbccd.org/"
+    },
+    {
+      "unit": "census:201493",
+      "state": "CA",
+      "unitid": "114831",
+      "sector": 0,
+      "officialName": "Foothill-De Anza Community College District",
+      "alternateNames": [],
+      "website": "https://www.fhda.edu/"
+    },
+    {
+      "unit": "census:204106",
+      "state": "CA",
+      "unitid": "121886",
+      "sector": 1,
+      "officialName": "Rio Hondo College",
+      "alternateNames": [],
+      "website": "https://www.riohondo.edu/"
+    },
+    {
+      "unit": "census:204107",
+      "state": "CA",
+      "unitid": "118718",
+      "sector": 4,
+      "officialName": "Merced College",
+      "alternateNames": ["Merced Community College District"],
+      "website": "https://www.mccd.edu/"
+    },
+    {
+      "unit": "census:204108",
+      "state": "CA",
+      "unitid": "113573",
+      "sector": 4,
+      "officialName": "College of the Desert",
+      "alternateNames": ["Desert Community College District"],
+      "website": "https://www.collegeofthedesert.edu/"
+    },
+    {
+      "unit": "census:204110",
+      "state": "CA",
+      "unitid": "115287",
+      "sector": 0,
+      "officialName": "Grossmont-Cuyamaca Community College District",
+      "alternateNames": [],
+      "website": "https://www.gcccd.edu/"
+    },
+    {
+      "unit": "census:210022",
+      "state": "CA",
+      "unitid": "123925",
+      "sector": 0,
+      "officialName": "State Center Community College District",
+      "alternateNames": [],
+      "website": "https://www.scccd.edu/"
+    },
+    {
+      "unit": "census:210055",
+      "state": "CA",
+      "unitid": "119331",
+      "sector": 4,
+      "officialName": "Napa Valley College",
+      "alternateNames": [],
+      "website": "https://www.napavalley.edu/"
+    },
+    {
+      "unit": "census:210066",
+      "state": "CA",
+      "unitid": "121901",
+      "sector": 4,
+      "officialName": "Riverside City College",
+      "alternateNames": [],
+      "website": null,
+      "memberCollege": true
+    },
+    {
+      "unit": "census:210069",
+      "state": "CA",
+      "unitid": "111939",
+      "sector": 4,
+      "officialName": "Chaffey College",
+      "alternateNames": [],
+      "website": "https://www.chaffey.edu/"
+    },
+    {
+      "unit": "census:210079",
+      "state": "CA",
+      "unitid": "123800",
+      "sector": 4,
+      "officialName": "Southwestern College",
+      "alternateNames": ["Southwestern Community College District"],
+      "website": "https://www.swccd.edu/"
+    },
+    {
+      "unit": "census:210082",
+      "state": "CA",
+      "unitid": "113193",
+      "sector": 4,
+      "officialName": "Cuesta College",
+      "alternateNames": [],
+      "website": "https://www.cuesta.edu/"
+    },
+    {
+      "unit": "census:210092",
+      "state": "CA",
+      "unitid": "123299",
+      "sector": 1,
+      "officialName": "Shasta College",
+      "alternateNames": [],
+      "website": "https://www.shastacollege.edu/"
+    },
+    {
+      "unit": "census:212724",
+      "state": "CA",
+      "unitid": "122737",
+      "sector": 0,
+      "officialName": "San Jose-Evergreen Community College District",
+      "alternateNames": [],
+      "website": "https://www.sjeccd.edu/"
+    },
+    {
+      "unit": "census:217776",
+      "state": "CA",
+      "unitid": "395362",
+      "sector": 4,
+      "officialName": "Copper Mountain Community College",
+      "alternateNames": [],
+      "website": "https://www.cmccd.edu/"
+    },
+    {
+      "unit": "census:137088",
+      "state": "CO",
+      "unitid": "126711",
+      "sector": 1,
+      "officialName": "Colorado Mountain College",
+      "alternateNames": [],
+      "website": "https://coloradomtn.edu/"
+    },
+    {
+      "unit": "census:210136",
+      "state": "CO",
+      "unitid": "126207",
+      "sector": 1,
+      "officialName": "Aims Community College",
+      "alternateNames": [],
+      "website": "https://www.aims.edu/"
+    },
+    {
+      "unit": "census:104593",
+      "state": "IA",
+      "unitid": "154059",
+      "sector": 4,
+      "officialName": "North Iowa Area Community College",
+      "alternateNames": [],
+      "website": "https://www.niacc.edu/"
+    },
+    {
+      "unit": "census:104625",
+      "state": "IA",
+      "unitid": "153630",
+      "sector": 4,
+      "officialName": "Iowa Western Community College",
+      "alternateNames": [],
+      "website": "https://www.iwcc.edu/"
+    },
+    {
+      "unit": "census:104634",
+      "state": "IA",
+      "unitid": "154572",
+      "sector": 4,
+      "officialName": "Western Iowa Tech Community College",
+      "alternateNames": [],
+      "website": "https://www.witcc.edu/"
+    },
+    {
+      "unit": "census:126839",
+      "state": "IA",
+      "unitid": "153214",
+      "sector": 4,
+      "officialName": "Des Moines Area Community College",
+      "alternateNames": [],
+      "website": "https://www.dmacc.edu/"
+    },
+    {
+      "unit": "census:126841",
+      "state": "IA",
+      "unitid": "153472",
+      "sector": 4,
+      "officialName": "Indian Hills Community College",
+      "alternateNames": ["Indian Hills College"],
+      "website": "https://www.indianhills.edu/"
+    },
+    {
+      "unit": "census:126843",
+      "state": "IA",
+      "unitid": "154110",
+      "sector": 4,
+      "officialName": "Northeast Iowa Community College",
+      "alternateNames": [],
+      "website": "https://www.nicc.edu/"
+    },
+    {
+      "unit": "census:179370",
+      "state": "IA",
+      "unitid": "153445",
+      "sector": 4,
+      "officialName": "Hawkeye Community College",
+      "alternateNames": [],
+      "website": "https://www.hawkeyecollege.edu/"
+    },
+    {
+      "unit": "census:179409",
+      "state": "IA",
+      "unitid": "153533",
+      "sector": 4,
+      "officialName": "Iowa Lakes Community College",
+      "alternateNames": [],
+      "website": "https://www.iowalakes.edu/"
+    },
+    {
+      "unit": "census:179443",
+      "state": "IA",
+      "unitid": "153737",
+      "sector": 4,
+      "officialName": "Kirkwood Community College",
+      "alternateNames": [],
+      "website": "https://www.kirkwood.edu/"
+    },
+    {
+      "unit": "census:179461",
+      "state": "IA",
+      "unitid": "154129",
+      "sector": 4,
+      "officialName": "Northwest Iowa Community College",
+      "alternateNames": [],
+      "website": "https://www.nwicc.edu/"
+    },
+    {
+      "unit": "census:179483",
+      "state": "IA",
+      "unitid": "153311",
+      "sector": 4,
+      "officialName": "Eastern Iowa Community College District",
+      "alternateNames": ["Eastern Iowa Community Colleges"],
+      "website": "https://www.eicc.edu/"
+    },
+    {
+      "unit": "census:179500",
+      "state": "IA",
+      "unitid": "153524",
+      "sector": 4,
+      "officialName": "Iowa Central Community College",
+      "alternateNames": [],
+      "website": "https://www.iowacentral.edu/"
+    },
+    {
+      "unit": "census:210307",
+      "state": "IA",
+      "unitid": "154378",
+      "sector": 4,
+      "officialName": "Southeastern Community College",
+      "alternateNames": [],
+      "website": "https://www.scciowa.edu/"
+    },
+    {
+      "unit": "census:210323",
+      "state": "IA",
+      "unitid": "153296",
+      "sector": 4,
+      "officialName": "Iowa Valley Community College District",
+      "alternateNames": [],
+      "website": null
+    },
+    {
+      "unit": "census:210334",
+      "state": "IA",
+      "unitid": "154396",
+      "sector": 4,
+      "officialName": "Southwestern Community College",
+      "alternateNames": [],
+      "website": "https://www.swcciowa.edu/"
+    },
+    {
+      "unit": "census:124835",
+      "state": "ID",
+      "unitid": "142443",
+      "sector": 4,
+      "officialName": "North Idaho College",
+      "alternateNames": [],
+      "website": "https://www.nic.edu/"
+    },
+    {
+      "unit": "census:210191",
+      "state": "ID",
+      "unitid": "142559",
+      "sector": 1,
+      "officialName": "College of Southern Idaho",
+      "alternateNames": [],
+      "website": "https://www.csi.edu/"
+    },
+    {
+      "unit": "census:221412",
+      "state": "ID",
+      "unitid": "455114",
+      "sector": 4,
+      "officialName": "College of Western Idaho",
+      "alternateNames": [],
+      "website": "https://cwi.edu/"
+    },
+    {
+      "unit": "census:227777",
+      "state": "ID",
+      "unitid": "142179",
+      "sector": 4,
+      "officialName": "College of Eastern Idaho",
+      "alternateNames": [],
+      "website": "https://www.cei.edu/"
+    },
+    {
+      "unit": "census:103620",
+      "state": "IL",
+      "unitid": "149532",
+      "sector": 4,
+      "officialName": "Triton College",
+      "alternateNames": [],
+      "website": "https://www.triton.edu/"
+    },
+    {
+      "unit": "census:103622",
+      "state": "IL",
+      "unitid": "147800",
+      "sector": 4,
+      "officialName": "Oakton College",
+      "alternateNames": [],
+      "website": "https://www.oakton.edu/"
+    },
+    {
+      "unit": "census:103638",
+      "state": "IL",
+      "unitid": "148991",
+      "sector": 4,
+      "officialName": "Spoon River College",
+      "alternateNames": [],
+      "website": "https://www.src.edu/"
+    },
+    {
+      "unit": "census:103659",
+      "state": "IL",
+      "unitid": "146348",
+      "sector": 4,
+      "officialName": "Kankakee Community College",
+      "alternateNames": [],
+      "website": "https://www.kcc.edu/"
+    },
+    {
+      "unit": "census:103681",
+      "state": "IL",
+      "unitid": "147004",
+      "sector": 4,
+      "officialName": "McHenry County College",
+      "alternateNames": [],
+      "website": "https://www.mchenry.edu/"
+    },
+    {
+      "unit": "census:103685",
+      "state": "IL",
+      "unitid": "384342",
+      "sector": 4,
+      "officialName": "Heartland Community College",
+      "alternateNames": [],
+      "website": "https://www.heartland.edu/"
+    },
+    {
+      "unit": "census:103693",
+      "state": "IL",
+      "unitid": "146366",
+      "sector": 4,
+      "officialName": "Kaskaskia College",
+      "alternateNames": [],
+      "website": "https://www.kaskaskia.edu/"
+    },
+    {
+      "unit": "census:103722",
+      "state": "IL",
+      "unitid": "148821",
+      "sector": 4,
+      "officialName": "Shawnee Community College",
+      "alternateNames": [],
+      "website": "https://shawneecc.edu/"
+    },
+    {
+      "unit": "census:125948",
+      "state": "IL",
+      "unitid": "144944",
+      "sector": 4,
+      "officialName": "Elgin Community College",
+      "alternateNames": [],
+      "website": "https://www.elgin.edu/"
+    },
+    {
+      "unit": "census:125950",
+      "state": "IL",
+      "unitid": "143613",
+      "sector": 4,
+      "officialName": "Carl Sandburg College",
+      "alternateNames": [],
+      "website": "https://www.sandburg.edu/"
+    },
+    {
+      "unit": "census:125959",
+      "state": "IL",
+      "unitid": "146603",
+      "sector": 4,
+      "officialName": "Lewis and Clark Community College",
+      "alternateNames": [],
+      "website": "https://www.lc.edu/"
+    },
+    {
+      "unit": "census:125972",
+      "state": "IL",
+      "unitid": "146205",
+      "sector": 4,
+      "officialName": "John A Logan College",
+      "alternateNames": [],
+      "website": "https://www.jalc.edu/"
+    },
+    {
+      "unit": "census:137094",
+      "state": "IL",
+      "unitid": "148672",
+      "sector": 4,
+      "officialName": "Sauk Valley Community College",
+      "alternateNames": [],
+      "website": "https://www.svcc.edu/"
+    },
+    {
+      "unit": "census:137096",
+      "state": "IL",
+      "unitid": "144564",
+      "sector": 4,
+      "officialName": "Danville Area Community College",
+      "alternateNames": ["Danville Community College", "Danville Junior College"],
+      "website": "https://dacc.edu/"
+    },
+    {
+      "unit": "census:178759",
+      "state": "IL",
+      "unitid": "147916",
+      "sector": 4,
+      "officialName": "Parkland College",
+      "alternateNames": [],
+      "website": "https://www.parkland.edu/"
+    },
+    {
+      "unit": "census:178842",
+      "state": "IL",
+      "unitid": "149842",
+      "sector": 4,
+      "officialName": "William Rainey Harper College",
+      "alternateNames": ["Harper College"],
+      "website": "https://www.harpercollege.edu/index.php"
+    },
+    {
+      "unit": "census:178843",
+      "state": "IL",
+      "unitid": "147411",
+      "sector": 4,
+      "officialName": "Morton College",
+      "alternateNames": [],
+      "website": "https://www.morton.edu/"
+    },
+    {
+      "unit": "census:178844",
+      "state": "IL",
+      "unitid": "147378",
+      "sector": 4,
+      "officialName": "Moraine Valley Community College",
+      "alternateNames": ["Moraine Valley CC"],
+      "website": "https://www.morainevalley.edu/"
+    },
+    {
+      "unit": "census:178845",
+      "state": "IL",
+      "unitid": "149365",
+      "sector": 4,
+      "officialName": "South Suburban College",
+      "alternateNames": ["SSC Thornton Junior College", "Thornton Community College"],
+      "website": "https://www.ssc.edu/"
+    },
+    {
+      "unit": "census:178988",
+      "state": "IL",
+      "unitid": "146472",
+      "sector": 4,
+      "officialName": "College of Lake County",
+      "alternateNames": [],
+      "website": "https://www.clcillinois.edu/"
+    },
+    {
+      "unit": "census:179130",
+      "state": "IL",
+      "unitid": "443368",
+      "sector": 0,
+      "officialName": "Illinois Eastern Community College-System Office",
+      "alternateNames": ["Illinois Eastern Community Colleges"],
+      "website": "https://www.iecc.edu/"
+    },
+    {
+      "unit": "census:179136",
+      "state": "IL",
+      "unitid": "143279",
+      "sector": 4,
+      "officialName": "Black Hawk College",
+      "alternateNames": [],
+      "website": "https://www.bhc.edu/"
+    },
+    {
+      "unit": "census:179149",
+      "state": "IL",
+      "unitid": "143215",
+      "sector": 4,
+      "officialName": "Southwestern Illinois College",
+      "alternateNames": ["Belleville Area College"],
+      "website": "https://www.swic.edu/"
+    },
+    {
+      "unit": "census:179151",
+      "state": "IL",
+      "unitid": "148937",
+      "sector": 4,
+      "officialName": "Southeastern Illinois College",
+      "alternateNames": [],
+      "website": "https://www.sic.edu/"
+    },
+    {
+      "unit": "census:179178",
+      "state": "IL",
+      "unitid": "145682",
+      "sector": 4,
+      "officialName": "Illinois Central College",
+      "alternateNames": [],
+      "website": "https://icc.edu/"
+    },
+    {
+      "unit": "census:179227",
+      "state": "IL",
+      "unitid": "148380",
+      "sector": 4,
+      "officialName": "Rock Valley College",
+      "alternateNames": [],
+      "website": "https://www.rockvalleycollege.edu/"
+    },
+    {
+      "unit": "census:185216",
+      "state": "IL",
+      "unitid": "148256",
+      "sector": 4,
+      "officialName": "Rend Lake College",
+      "alternateNames": [],
+      "website": "https://www.rlc.edu/"
+    },
+    {
+      "unit": "census:185222",
+      "state": "IL",
+      "unitid": "146418",
+      "sector": 4,
+      "officialName": "Kishwaukee College",
+      "alternateNames": [],
+      "website": "https://www.kish.edu/"
+    },
+    {
+      "unit": "census:190095",
+      "state": "IL",
+      "unitid": "145831",
+      "sector": 4,
+      "officialName": "Illinois Valley Community College",
+      "alternateNames": [],
+      "website": "https://www.ivcc.edu/"
+    },
+    {
+      "unit": "census:191925",
+      "state": "IL",
+      "unitid": "148292",
+      "sector": 4,
+      "officialName": "Richland Community College",
+      "alternateNames": [],
+      "website": "https://www.richland.edu/"
+    },
+    {
+      "unit": "census:204403",
+      "state": "IL",
+      "unitid": "146278",
+      "sector": 4,
+      "officialName": "John Wood Community College",
+      "alternateNames": [],
+      "website": "https://www.jwcc.edu/"
+    },
+    {
+      "unit": "census:204405",
+      "state": "IL",
+      "unitid": "148007",
+      "sector": 4,
+      "officialName": "Prairie State College",
+      "alternateNames": [],
+      "website": "https://prairiestate.edu/"
+    },
+    {
+      "unit": "census:204406",
+      "state": "IL",
+      "unitid": "144865",
+      "sector": 4,
+      "officialName": "College of DuPage",
+      "alternateNames": [],
+      "website": "https://www.cod.edu/"
+    },
+    {
+      "unit": "census:204407",
+      "state": "IL",
+      "unitid": "146296",
+      "sector": 4,
+      "officialName": "Joliet Junior College",
+      "alternateNames": [],
+      "website": "https://www.jjc.edu/"
+    },
+    {
+      "unit": "census:210199",
+      "state": "IL",
+      "unitid": "146506",
+      "sector": 4,
+      "officialName": "Lake Land College",
+      "alternateNames": [],
+      "website": "https://www.lakelandcollege.edu/"
+    },
+    {
+      "unit": "census:210229",
+      "state": "IL",
+      "unitid": "149727",
+      "sector": 4,
+      "officialName": "Waubonsee Community College",
+      "alternateNames": [],
+      "website": "https://www.waubonsee.edu/"
+    },
+    {
+      "unit": "census:210255",
+      "state": "IL",
+      "unitid": "145521",
+      "sector": 4,
+      "officialName": "Highland Community College",
+      "alternateNames": [],
+      "website": "https://www.highland.edu/"
+    },
+    {
+      "unit": "census:105289",
+      "state": "KS",
+      "unitid": "155210",
+      "sector": 4,
+      "officialName": "Johnson County Community College",
+      "alternateNames": [],
+      "website": "https://www.jccc.edu/"
+    },
+    {
+      "unit": "census:105315",
+      "state": "KS",
+      "unitid": "155292",
+      "sector": 4,
+      "officialName": "Kansas City Kansas Community College",
+      "alternateNames": [],
+      "website": "https://www.kckcc.edu/"
+    },
+    {
+      "unit": "census:127533",
+      "state": "KS",
+      "unitid": "154642",
+      "sector": 4,
+      "officialName": "Allen County Community College",
+      "alternateNames": [],
+      "website": "https://www.allencc.edu/"
+    },
+    {
+      "unit": "census:127534",
+      "state": "KS",
+      "unitid": "155098",
+      "sector": 4,
+      "officialName": "Fort Scott Community College",
+      "alternateNames": ["Fort Scott JuCo", "Fort Scott Junior College", "Ft. Scott Jr. College"],
+      "website": "https://www.fortscott.edu/"
+    },
+    {
+      "unit": "census:127538",
+      "state": "KS",
+      "unitid": "154998",
+      "sector": 4,
+      "officialName": "Dodge City Community College",
+      "alternateNames": [],
+      "website": "https://dc3.edu/"
+    },
+    {
+      "unit": "census:127540",
+      "state": "KS",
+      "unitid": "155201",
+      "sector": 4,
+      "officialName": "Independence Community College",
+      "alternateNames": [],
+      "website": "https://www.indycc.edu/"
+    },
+    {
+      "unit": "census:137097",
+      "state": "KS",
+      "unitid": "155186",
+      "sector": 4,
+      "officialName": "Highland Community College",
+      "alternateNames": [],
+      "website": "https://www.highlandcc.edu/"
+    },
+    {
+      "unit": "census:179527",
+      "state": "KS",
+      "unitid": "154907",
+      "sector": 4,
+      "officialName": "Cloud County Community College",
+      "alternateNames": [],
+      "website": "https://www.cloud.edu/"
+    },
+    {
+      "unit": "census:179534",
+      "state": "KS",
+      "unitid": "154952",
+      "sector": 4,
+      "officialName": "Cowley County Community College",
+      "alternateNames": ["Cowley College"],
+      "website": "https://www.cowley.edu/"
+    },
+    {
+      "unit": "census:179547",
+      "state": "KS",
+      "unitid": "155104",
+      "sector": 4,
+      "officialName": "Garden City Community College",
+      "alternateNames": [],
+      "website": "https://www.gcccks.edu/"
+    },
+    {
+      "unit": "census:179593",
+      "state": "KS",
+      "unitid": "154925",
+      "sector": 4,
+      "officialName": "Coffeyville Community College",
+      "alternateNames": [],
+      "website": "https://www.coffeyville.edu/"
+    },
+    {
+      "unit": "census:179610",
+      "state": "KS",
+      "unitid": "155195",
+      "sector": 4,
+      "officialName": "Hutchinson Community College",
+      "alternateNames": [],
+      "website": "https://www.hutchcc.edu/"
+    },
+    {
+      "unit": "census:179634",
+      "state": "KS",
+      "unitid": "154934",
+      "sector": 4,
+      "officialName": "Colby Community College",
+      "alternateNames": [],
+      "website": "https://www.colbycc.edu/"
+    },
+    {
+      "unit": "census:185582",
+      "state": "KS",
+      "unitid": "155566",
+      "sector": 4,
+      "officialName": "Neosho County Community College",
+      "alternateNames": [],
+      "website": "https://www.neosho.edu/"
+    },
+    {
+      "unit": "census:185583",
+      "state": "KS",
+      "unitid": "155715",
+      "sector": 4,
+      "officialName": "Pratt Community College",
+      "alternateNames": [],
+      "website": "https://www.prattcc.edu/"
+    },
+    {
+      "unit": "census:190346",
+      "state": "KS",
+      "unitid": "155450",
+      "sector": 4,
+      "officialName": "Labette Community College",
+      "alternateNames": [],
+      "website": "https://www.labette.edu/"
+    },
+    {
+      "unit": "census:201825",
+      "state": "KS",
+      "unitid": "154697",
+      "sector": 4,
+      "officialName": "Barton County Community College",
+      "alternateNames": [],
+      "website": "https://www.bartonccc.edu/"
+    },
+    {
+      "unit": "census:204548",
+      "state": "KS",
+      "unitid": "155858",
+      "sector": 4,
+      "officialName": "Seward County Community College",
+      "alternateNames": [],
+      "website": "https://sccc.edu/"
+    },
+    {
+      "unit": "census:210341",
+      "state": "KS",
+      "unitid": "154800",
+      "sector": 4,
+      "officialName": "Butler Community College",
+      "alternateNames": ["Butler CC"],
+      "website": "https://www.butlercc.edu/"
+    },
+    {
+      "unit": "census:106660",
+      "state": "MI",
+      "unitid": "171155",
+      "sector": 4,
+      "officialName": "Mid Michigan College",
+      "alternateNames": [],
+      "website": "https://www.midmich.edu/"
+    },
+    {
+      "unit": "census:106662",
+      "state": "MI",
+      "unitid": "168883",
+      "sector": 4,
+      "officialName": "Bay de Noc Community College",
+      "alternateNames": ["Bay College"],
+      "website": "https://www.baycollege.edu/"
+    },
+    {
+      "unit": "census:106681",
+      "state": "MI",
+      "unitid": "170055",
+      "sector": 4,
+      "officialName": "Grand Rapids Community College",
+      "alternateNames": [],
+      "website": "https://www.grcc.edu/"
+    },
+    {
+      "unit": "census:106697",
+      "state": "MI",
+      "unitid": "171535",
+      "sector": 4,
+      "officialName": "Oakland Community College",
+      "alternateNames": [],
+      "website": "https://www.oaklandcc.edu/"
+    },
+    {
+      "unit": "census:128618",
+      "state": "MI",
+      "unitid": "170550",
+      "sector": 4,
+      "officialName": "Kellogg Community College",
+      "alternateNames": [],
+      "website": "https://www.kellogg.edu/"
+    },
+    {
+      "unit": "census:128626",
+      "state": "MI",
+      "unitid": "172671",
+      "sector": 4,
+      "officialName": "West Shore Community College",
+      "alternateNames": [],
+      "website": "https://www.westshore.edu/"
+    },
+    {
+      "unit": "census:128627",
+      "state": "MI",
+      "unitid": "171225",
+      "sector": 4,
+      "officialName": "Monroe County Community College",
+      "alternateNames": [],
+      "website": "https://www.monroeccc.edu/"
+    },
+    {
+      "unit": "census:128628",
+      "state": "MI",
+      "unitid": "171304",
+      "sector": 4,
+      "officialName": "Muskegon Community College",
+      "alternateNames": [],
+      "website": "https://www.muskegoncc.edu/"
+    },
+    {
+      "unit": "census:128631",
+      "state": "MI",
+      "unitid": "169974",
+      "sector": 4,
+      "officialName": "Glen Oaks Community College",
+      "alternateNames": [],
+      "website": "https://www.glenoaks.edu/"
+    },
+    {
+      "unit": "census:128633",
+      "state": "MI",
+      "unitid": "172617",
+      "sector": 4,
+      "officialName": "Washtenaw Community College",
+      "alternateNames": [],
+      "website": "https://www.wccnet.edu/"
+    },
+    {
+      "unit": "census:179804",
+      "state": "MI",
+      "unitid": "169521",
+      "sector": 4,
+      "officialName": "Delta College",
+      "alternateNames": [],
+      "website": "https://www.delta.edu/"
+    },
+    {
+      "unit": "census:179888",
+      "state": "MI",
+      "unitid": "170444",
+      "sector": 1,
+      "officialName": "Jackson College",
+      "alternateNames": [],
+      "website": "https://www.jccmi.edu/"
+    },
+    {
+      "unit": "census:179891",
+      "state": "MI",
+      "unitid": "170541",
+      "sector": 4,
+      "officialName": "Kalamazoo Valley Community College",
+      "alternateNames": [],
+      "website": "https://www.kvcc.edu/"
+    },
+    {
+      "unit": "census:179919",
+      "state": "MI",
+      "unitid": "170790",
+      "sector": 4,
+      "officialName": "Macomb Community College",
+      "alternateNames": [],
+      "website": "https://www.macomb.edu/"
+    },
+    {
+      "unit": "census:179966",
+      "state": "MI",
+      "unitid": "170587",
+      "sector": 4,
+      "officialName": "Kirtland Community College",
+      "alternateNames": [],
+      "website": "https://www.kirtland.edu/"
+    },
+    {
+      "unit": "census:179973",
+      "state": "MI",
+      "unitid": "172291",
+      "sector": 4,
+      "officialName": "St Clair County Community College",
+      "alternateNames": [],
+      "website": "https://www.sc4.edu/"
+    },
+    {
+      "unit": "census:180005",
+      "state": "MI",
+      "unitid": "172200",
+      "sector": 1,
+      "officialName": "Schoolcraft Community College District",
+      "alternateNames": ["Schoolcraft College"],
+      "website": "https://www.schoolcraft.edu/"
+    },
+    {
+      "unit": "census:180006",
+      "state": "MI",
+      "unitid": "172635",
+      "sector": 4,
+      "officialName": "Wayne County Community College District",
+      "alternateNames": [],
+      "website": "https://www.wcccd.edu/"
+    },
+    {
+      "unit": "census:185983",
+      "state": "MI",
+      "unitid": "172307",
+      "sector": 4,
+      "officialName": "Southwestern Michigan College",
+      "alternateNames": [],
+      "website": "https://www.swmich.edu/"
+    },
+    {
+      "unit": "census:185986",
+      "state": "MI",
+      "unitid": "171483",
+      "sector": 1,
+      "officialName": "Northwestern Michigan College",
+      "alternateNames": [],
+      "website": "https://www.nmc.edu/"
+    },
+    {
+      "unit": "census:201973",
+      "state": "MI",
+      "unitid": "171395",
+      "sector": 4,
+      "officialName": "North Central Michigan College",
+      "alternateNames": [],
+      "website": "https://www.ncmich.edu/"
+    },
+    {
+      "unit": "census:201974",
+      "state": "MI",
+      "unitid": "169992",
+      "sector": 4,
+      "officialName": "Gogebic Community College",
+      "alternateNames": [],
+      "website": "https://gogebic.edu/"
+    },
+    {
+      "unit": "census:204730",
+      "state": "MI",
+      "unitid": "170620",
+      "sector": 4,
+      "officialName": "Lake Michigan College",
+      "alternateNames": [],
+      "website": "https://www.lakemichigancollege.edu/"
+    },
+    {
+      "unit": "census:205738",
+      "state": "MI",
+      "unitid": "170657",
+      "sector": 4,
+      "officialName": "Lansing Community College",
+      "alternateNames": [],
+      "website": "https://www.lcc.edu/"
+    },
+    {
+      "unit": "census:210417",
+      "state": "MI",
+      "unitid": "168607",
+      "sector": 1,
+      "officialName": "Alpena Community College",
+      "alternateNames": [],
+      "website": "https://www.alpenacc.edu/"
+    },
+    {
+      "unit": "census:210423",
+      "state": "MI",
+      "unitid": "169275",
+      "sector": 4,
+      "officialName": "Mott Community College",
+      "alternateNames": ["Charles Stewart Mott Community College"],
+      "website": "https://www.mcc.edu/"
+    },
+    {
+      "unit": "census:210446",
+      "state": "MI",
+      "unitid": "171234",
+      "sector": 4,
+      "officialName": "Montcalm Community College",
+      "alternateNames": [],
+      "website": "https://www.montcalm.edu/"
+    },
+    {
+      "unit": "census:108080",
+      "state": "MO",
+      "unitid": "177135",
+      "sector": 4,
+      "officialName": "Crowder College",
+      "alternateNames": [],
+      "website": "https://www.crowder.edu/"
+    },
+    {
+      "unit": "census:129979",
+      "state": "MO",
+      "unitid": "179645",
+      "sector": 4,
+      "officialName": "Three Rivers College",
+      "alternateNames": [],
+      "website": "https://trcc.edu/"
+    },
+    {
+      "unit": "census:129980",
+      "state": "MO",
+      "unitid": "177250",
+      "sector": 4,
+      "officialName": "East Central College",
+      "alternateNames": [],
+      "website": "https://www.eastcentral.edu/"
+    },
+    {
+      "unit": "census:129982",
+      "state": "MO",
+      "unitid": "177472",
+      "sector": 1,
+      "officialName": "Ozarks Technical Community College",
+      "alternateNames": [],
+      "website": "https://www.otc.edu/"
+    },
+    {
+      "unit": "census:129988",
+      "state": "MO",
+      "unitid": "262031",
+      "sector": 4,
+      "officialName": "St Charles Community College",
+      "alternateNames": [],
+      "website": "https://www.stchas.edu/"
+    },
+    {
+      "unit": "census:137106",
+      "state": "MO",
+      "unitid": "179539",
+      "sector": 4,
+      "officialName": "State Fair Community College",
+      "alternateNames": [],
+      "website": "https://www.sfccmo.edu/"
+    },
+    {
+      "unit": "census:138952",
+      "state": "MO",
+      "unitid": "178448",
+      "sector": 4,
+      "officialName": "Moberly Area Community College",
+      "alternateNames": [],
+      "website": "https://www.macc.edu/"
+    },
+    {
+      "unit": "census:180486",
+      "state": "MO",
+      "unitid": "179308",
+      "sector": 1,
+      "officialName": "Saint Louis Community College",
+      "alternateNames": [],
+      "website": "https://www.stlcc.edu/"
+    },
+    {
+      "unit": "census:186330",
+      "state": "MO",
+      "unitid": "177676",
+      "sector": 4,
+      "officialName": "Jefferson College",
+      "alternateNames": [],
+      "website": "https://www.jeffco.edu/"
+    },
+    {
+      "unit": "census:194340",
+      "state": "MO",
+      "unitid": "179715",
+      "sector": 4,
+      "officialName": "North Central Missouri College",
+      "alternateNames": [],
+      "website": "https://www.ncmissouri.edu/"
+    },
+    {
+      "unit": "census:210523",
+      "state": "MO",
+      "unitid": "177995",
+      "sector": 4,
+      "officialName": "Metropolitan Community College-Kansas City",
+      "alternateNames": [],
+      "website": "https://www.mcckc.edu/"
+    },
+    {
+      "unit": "census:210548",
+      "state": "MO",
+      "unitid": "178217",
+      "sector": 4,
+      "officialName": "Mineral Area College",
+      "alternateNames": [],
+      "website": "https://mineralarea.edu/"
+    },
+    {
+      "unit": "census:139011",
+      "state": "MT",
+      "unitid": "180197",
+      "sector": 4,
+      "officialName": "Flathead Valley Community College",
+      "alternateNames": [],
+      "website": "https://www.fvcc.edu/"
+    },
+    {
+      "unit": "census:180547",
+      "state": "MT",
+      "unitid": "180151",
+      "sector": 4,
+      "officialName": "Dawson Community College",
+      "alternateNames": ["Dawson College", "Dawson Junior College"],
+      "website": "https://www.dawson.edu/"
+    },
+    {
+      "unit": "census:204883",
+      "state": "MT",
+      "unitid": "180373",
+      "sector": 4,
+      "officialName": "Miles Community College",
+      "alternateNames": [],
+      "website": "https://www.milescc.edu/"
+    },
+    {
+      "unit": "census:108812",
+      "state": "NE",
+      "unitid": "181303",
+      "sector": 4,
+      "officialName": "Metropolitan Community College Area",
+      "alternateNames": [],
+      "website": "https://www.mccneb.edu/"
+    },
+    {
+      "unit": "census:180697",
+      "state": "NE",
+      "unitid": "180902",
+      "sector": 4,
+      "officialName": "Central Community College",
+      "alternateNames": [],
+      "website": "https://www.cccneb.edu/"
+    },
+    {
+      "unit": "census:180957",
+      "state": "NE",
+      "unitid": "181640",
+      "sector": 4,
+      "officialName": "Southeast Community College Area",
+      "alternateNames": ["Southeast Community College"],
+      "website": "https://www.southeast.edu/"
+    },
+    {
+      "unit": "census:180965",
+      "state": "NE",
+      "unitid": "181312",
+      "sector": 4,
+      "officialName": "Mid-Plains Community College",
+      "alternateNames": [],
+      "website": "https://www.mpcc.edu/"
+    },
+    {
+      "unit": "census:180975",
+      "state": "NE",
+      "unitid": "181491",
+      "sector": 4,
+      "officialName": "Northeast Community College",
+      "alternateNames": [],
+      "website": "https://northeast.edu/"
+    },
+    {
+      "unit": "census:181063",
+      "state": "NE",
+      "unitid": "181817",
+      "sector": 4,
+      "officialName": "Western Nebraska Community College",
+      "alternateNames": [],
+      "website": "https://www.wncc.edu/"
+    },
+    {
+      "unit": "census:109455",
+      "state": "NM",
+      "unitid": "188100",
+      "sector": 4,
+      "officialName": "San Juan College",
+      "alternateNames": ["San Juan Community College"],
+      "website": "https://www.sanjuancollege.edu/"
+    },
+    {
+      "unit": "census:131187",
+      "state": "NM",
+      "unitid": "187532",
+      "sector": 4,
+      "officialName": "Central New Mexico Community College",
+      "alternateNames": [],
+      "website": "https://www.cnm.edu/"
+    },
+    {
+      "unit": "census:137111",
+      "state": "NM",
+      "unitid": "187903",
+      "sector": 4,
+      "officialName": "New Mexico Junior College",
+      "alternateNames": [],
+      "website": "https://www.nmjc.edu/"
+    },
+    {
+      "unit": "census:139353",
+      "state": "NM",
+      "unitid": "363633",
+      "sector": 4,
+      "officialName": "Luna Community College",
+      "alternateNames": [],
+      "website": "https://www.luna.edu/"
+    },
+    {
+      "unit": "census:111794",
+      "state": "OR",
+      "unitid": "210155",
+      "sector": 4,
+      "officialName": "Southwestern Oregon Community College",
+      "alternateNames": [],
+      "website": "https://www.socc.edu/"
+    },
+    {
+      "unit": "census:133437",
+      "state": "OR",
+      "unitid": "210234",
+      "sector": 4,
+      "officialName": "Treasure Valley Community College",
+      "alternateNames": [],
+      "website": "https://www.tvcc.cc/"
+    },
+    {
+      "unit": "census:133442",
+      "state": "OR",
+      "unitid": "209746",
+      "sector": 4,
+      "officialName": "Portland Community College",
+      "alternateNames": [],
+      "website": "https://www.pcc.edu/"
+    },
+    {
+      "unit": "census:133445",
+      "state": "OR",
+      "unitid": "208275",
+      "sector": 4,
+      "officialName": "Blue Mountain Community College",
+      "alternateNames": [],
+      "website": "https://www.bluecc.edu/"
+    },
+    {
+      "unit": "census:137123",
+      "state": "OR",
+      "unitid": "208406",
+      "sector": 4,
+      "officialName": "Clackamas Community College",
+      "alternateNames": [],
+      "website": "https://www.clackamas.edu/"
+    },
+    {
+      "unit": "census:139751",
+      "state": "OR",
+      "unitid": "423652",
+      "sector": 4,
+      "officialName": "Oregon Coast Community College",
+      "alternateNames": [],
+      "website": "https://www.oregoncoastcc.org/"
+    },
+    {
+      "unit": "census:182381",
+      "state": "OR",
+      "unitid": "208318",
+      "sector": 4,
+      "officialName": "Central Oregon Community College",
+      "alternateNames": [],
+      "website": "https://www.cocc.edu/"
+    },
+    {
+      "unit": "census:182384",
+      "state": "OR",
+      "unitid": "210270",
+      "sector": 4,
+      "officialName": "Umpqua Community College",
+      "alternateNames": [],
+      "website": "https://www.umpqua.edu/"
+    },
+    {
+      "unit": "census:182407",
+      "state": "OR",
+      "unitid": "209940",
+      "sector": 4,
+      "officialName": "Rogue Community College",
+      "alternateNames": [],
+      "website": "https://www.roguecc.edu/"
+    },
+    {
+      "unit": "census:182461",
+      "state": "OR",
+      "unitid": "420723",
+      "sector": 4,
+      "officialName": "Tillamook Bay Community College",
+      "alternateNames": [],
+      "website": "https://tillamookbaycc.edu/"
+    },
+    {
+      "unit": "census:191327",
+      "state": "OR",
+      "unitid": "208390",
+      "sector": 1,
+      "officialName": "Chemeketa Community College",
+      "alternateNames": [],
+      "website": "https://www.chemeketa.edu/"
+    },
+    {
+      "unit": "census:202467",
+      "state": "OR",
+      "unitid": "209250",
+      "sector": 1,
+      "officialName": "Mt Hood Community College",
+      "alternateNames": [],
+      "website": "https://www.mhcc.edu/"
+    },
+    {
+      "unit": "census:205253",
+      "state": "OR",
+      "unitid": "208415",
+      "sector": 4,
+      "officialName": "Clatsop Community College",
+      "alternateNames": [],
+      "website": "https://www.clatsopcc.edu/"
+    },
+    {
+      "unit": "census:205254",
+      "state": "OR",
+      "unitid": "428392",
+      "sector": 4,
+      "officialName": "Klamath Community College",
+      "alternateNames": [],
+      "website": "https://www.klamathcc.edu/"
+    },
+    {
+      "unit": "census:205743",
+      "state": "OR",
+      "unitid": "209074",
+      "sector": 4,
+      "officialName": "Linn-Benton Community College",
+      "alternateNames": [],
+      "website": "https://www.linnbenton.edu/"
+    },
+    {
+      "unit": "census:210858",
+      "state": "OR",
+      "unitid": "209038",
+      "sector": 1,
+      "officialName": "Lane Community College",
+      "alternateNames": [],
+      "website": "https://www.lanecc.edu/"
+    },
+    {
+      "unit": "census:210862",
+      "state": "OR",
+      "unitid": "420556",
+      "sector": 4,
+      "officialName": "Columbia Gorge Community College",
+      "alternateNames": [],
+      "website": "https://www.cgcc.edu/"
+    },
+    {
+      "unit": "census:114160",
+      "state": "TX",
+      "unitid": "223816",
+      "sector": 4,
+      "officialName": "Central Texas College",
+      "alternateNames": [],
+      "website": "https://www.ctcd.edu/"
+    },
+    {
+      "unit": "census:114168",
+      "state": "TX",
+      "unitid": "222567",
+      "sector": 1,
+      "officialName": "Alvin Community College",
+      "alternateNames": [],
+      "website": "https://www.alvincollege.edu/"
+    },
+    {
+      "unit": "census:114192",
+      "state": "TX",
+      "unitid": "224642",
+      "sector": 4,
+      "officialName": "El Paso Community College",
+      "alternateNames": [],
+      "website": "https://www.epcc.edu/"
+    },
+    {
+      "unit": "census:114247",
+      "state": "TX",
+      "unitid": "227146",
+      "sector": 1,
+      "officialName": "Navarro College",
+      "alternateNames": [],
+      "website": "https://www.navarrocollege.edu/"
+    },
+    {
+      "unit": "census:114258",
+      "state": "TX",
+      "unitid": "229355",
+      "sector": 1,
+      "officialName": "Tyler Junior College",
+      "alternateNames": [],
+      "website": "https://www.tjc.edu/"
+    },
+    {
+      "unit": "census:135774",
+      "state": "TX",
+      "unitid": "223320",
+      "sector": 4,
+      "officialName": "Coastal Bend College",
+      "alternateNames": [],
+      "website": "https://www.coastalbend.edu/"
+    },
+    {
+      "unit": "census:135779",
+      "state": "TX",
+      "unitid": "224110",
+      "sector": 4,
+      "officialName": "North Central Texas College",
+      "alternateNames": [
+        "North Central Texas Community College District",
+        "North Central Texas College District"
+      ],
+      "website": "https://www.nctc.edu/"
+    },
+    {
+      "unit": "census:135780",
+      "state": "TX",
+      "unitid": "227687",
+      "sector": 4,
+      "officialName": "Ranger College",
+      "alternateNames": [],
+      "website": "https://www.rangercollege.edu/"
+    },
+    {
+      "unit": "census:135782",
+      "state": "TX",
+      "unitid": "224961",
+      "sector": 1,
+      "officialName": "Galveston College",
+      "alternateNames": [],
+      "website": "https://www.gc.edu/"
+    },
+    {
+      "unit": "census:135785",
+      "state": "TX",
+      "unitid": "226204",
+      "sector": 4,
+      "officialName": "Lee College",
+      "alternateNames": [],
+      "website": "https://www.lee.edu/"
+    },
+    {
+      "unit": "census:135788",
+      "state": "TX",
+      "unitid": "224891",
+      "sector": 4,
+      "officialName": "Frank Phillips College",
+      "alternateNames": [],
+      "website": "https://www.fpctx.edu/"
+    },
+    {
+      "unit": "census:135792",
+      "state": "TX",
+      "unitid": "229799",
+      "sector": 1,
+      "officialName": "Weatherford College",
+      "alternateNames": [],
+      "website": "https://www.wc.edu/"
+    },
+    {
+      "unit": "census:135795",
+      "state": "TX",
+      "unitid": "228547",
+      "sector": 4,
+      "officialName": "Tarrant County College District",
+      "alternateNames": ["Tarrant County College"],
+      "website": "https://www.tccd.edu/"
+    },
+    {
+      "unit": "census:135798",
+      "state": "TX",
+      "unitid": "223427",
+      "sector": 4,
+      "officialName": "Blinn College District",
+      "alternateNames": [],
+      "website": "https://www.blinn.edu/"
+    },
+    {
+      "unit": "census:137128",
+      "state": "TX",
+      "unitid": "229540",
+      "sector": 4,
+      "officialName": "Victoria College",
+      "alternateNames": [],
+      "website": "https://www.victoriacollege.edu/"
+    },
+    {
+      "unit": "census:140570",
+      "state": "TX",
+      "unitid": "247834",
+      "sector": 1,
+      "officialName": "Collin County Community College District",
+      "alternateNames": [
+        "Collin County Community College",
+        "Colin County Community College District",
+        "Colin County Community College",
+        "Collin College",
+        "Colin College"
+      ],
+      "website": "https://www.collin.edu/"
+    },
+    {
+      "unit": "census:182840",
+      "state": "TX",
+      "unitid": "222822",
+      "sector": 4,
+      "officialName": "Angelina College",
+      "alternateNames": [],
+      "website": "https://www.angelina.edu/"
+    },
+    {
+      "unit": "census:182854",
+      "state": "TX",
+      "unitid": "222497",
+      "sector": 0,
+      "officialName": "Alamo Community College District Central Office",
+      "alternateNames": [],
+      "website": "https://alamo.edu/district/"
+    },
+    {
+      "unit": "census:182879",
+      "state": "TX",
+      "unitid": "227377",
+      "sector": 4,
+      "officialName": "Texas Southmost College",
+      "alternateNames": [],
+      "website": "https://www.tsc.edu/"
+    },
+    {
+      "unit": "census:182915",
+      "state": "TX",
+      "unitid": "224615",
+      "sector": 1,
+      "officialName": "Dallas College",
+      "alternateNames": [],
+      "website": "https://www.dallascollege.edu/pages/default.aspx"
+    },
+    {
+      "unit": "census:182924",
+      "state": "TX",
+      "unitid": "223922",
+      "sector": 4,
+      "officialName": "Clarendon College",
+      "alternateNames": [],
+      "website": "https://www.clarendoncollege.edu/"
+    },
+    {
+      "unit": "census:182964",
+      "state": "TX",
+      "unitid": "226019",
+      "sector": 4,
+      "officialName": "Kilgore College",
+      "alternateNames": [],
+      "website": "https://www.kilgore.edu/"
+    },
+    {
+      "unit": "census:182982",
+      "state": "TX",
+      "unitid": "227979",
+      "sector": 1,
+      "officialName": "San Jacinto Community College",
+      "alternateNames": ["San Jacinto College"],
+      "website": "https://www.sanjac.edu/"
+    },
+    {
+      "unit": "census:182983",
+      "state": "TX",
+      "unitid": "227182",
+      "sector": 1,
+      "officialName": "Lone Star College System",
+      "alternateNames": [],
+      "website": "https://www.lonestar.edu/"
+    },
+    {
+      "unit": "census:182998",
+      "state": "TX",
+      "unitid": "409315",
+      "sector": 1,
+      "officialName": "South Texas College",
+      "alternateNames": [],
+      "website": "https://www.southtexascollege.edu/"
+    },
+    {
+      "unit": "census:183007",
+      "state": "TX",
+      "unitid": "225520",
+      "sector": 4,
+      "officialName": "Howard College",
+      "alternateNames": ["Howard County Junior College"],
+      "website": "https://www.howardcollege.edu/"
+    },
+    {
+      "unit": "census:183063",
+      "state": "TX",
+      "unitid": "226578",
+      "sector": 4,
+      "officialName": "McLennan Community College",
+      "alternateNames": [],
+      "website": "https://www.mclennan.edu/"
+    },
+    {
+      "unit": "census:183086",
+      "state": "TX",
+      "unitid": "224350",
+      "sector": 1,
+      "officialName": "Del Mar College",
+      "alternateNames": [],
+      "website": "https://www.delmar.edu/"
+    },
+    {
+      "unit": "census:183096",
+      "state": "TX",
+      "unitid": "227386",
+      "sector": 4,
+      "officialName": "Panola College",
+      "alternateNames": [],
+      "website": "https://www.panola.edu/"
+    },
+    {
+      "unit": "census:183146",
+      "state": "TX",
+      "unitid": "227225",
+      "sector": 4,
+      "officialName": "Northeast Texas Community College",
+      "alternateNames": [],
+      "website": "https://www.ntcc.edu/"
+    },
+    {
+      "unit": "census:183157",
+      "state": "TX",
+      "unitid": "228316",
+      "sector": 4,
+      "officialName": "Southwest Texas College",
+      "alternateNames": [],
+      "website": "https://www.swtjc.edu/"
+    },
+    {
+      "unit": "census:183175",
+      "state": "TX",
+      "unitid": "229504",
+      "sector": 4,
+      "officialName": "Vernon College",
+      "alternateNames": ["Vernon Regional Junior College"],
+      "website": "https://www.vernoncollege.edu/"
+    },
+    {
+      "unit": "census:187787",
+      "state": "TX",
+      "unitid": "225423",
+      "sector": 1,
+      "officialName": "Houston Community College",
+      "alternateNames": [],
+      "website": "https://www.hccs.edu/"
+    },
+    {
+      "unit": "census:191708",
+      "state": "TX",
+      "unitid": "225308",
+      "sector": 1,
+      "officialName": "Trinity Valley Community College",
+      "alternateNames": [],
+      "website": "https://www.tvcc.edu/"
+    },
+    {
+      "unit": "census:191710",
+      "state": "TX",
+      "unitid": "222992",
+      "sector": 1,
+      "officialName": "Austin Community College District",
+      "alternateNames": [],
+      "website": "https://www.austincc.edu/"
+    },
+    {
+      "unit": "census:191931",
+      "state": "TX",
+      "unitid": "226408",
+      "sector": 1,
+      "officialName": "College of the Mainland",
+      "alternateNames": [],
+      "website": "https://www.com.edu/"
+    },
+    {
+      "unit": "census:205523",
+      "state": "TX",
+      "unitid": "223898",
+      "sector": 4,
+      "officialName": "Cisco College",
+      "alternateNames": [],
+      "website": "https://www.cisco.edu/"
+    },
+    {
+      "unit": "census:205525",
+      "state": "TX",
+      "unitid": "225070",
+      "sector": 1,
+      "officialName": "Grayson College",
+      "alternateNames": [],
+      "website": "https://grayson.edu/"
+    },
+    {
+      "unit": "census:205526",
+      "state": "TX",
+      "unitid": "225371",
+      "sector": 4,
+      "officialName": "Hill College",
+      "alternateNames": [],
+      "website": "https://www.hillcollege.edu/"
+    },
+    {
+      "unit": "census:205744",
+      "state": "TX",
+      "unitid": "229832",
+      "sector": 4,
+      "officialName": "Western Texas College",
+      "alternateNames": [],
+      "website": "https://www.wtc.edu/"
+    },
+    {
+      "unit": "census:210950",
+      "state": "TX",
+      "unitid": "228608",
+      "sector": 4,
+      "officialName": "Temple College",
+      "alternateNames": ["Temple Junior College"],
+      "website": "https://www.templejc.edu/"
+    },
+    {
+      "unit": "census:210953",
+      "state": "TX",
+      "unitid": "228699",
+      "sector": 4,
+      "officialName": "Texarkana College",
+      "alternateNames": [],
+      "website": "https://www.texarkanacollege.edu/"
+    },
+    {
+      "unit": "census:210955",
+      "state": "TX",
+      "unitid": "223506",
+      "sector": 1,
+      "officialName": "Brazosport College",
+      "alternateNames": [],
+      "website": "https://www.brazosport.edu/"
+    },
+    {
+      "unit": "census:210981",
+      "state": "TX",
+      "unitid": "227304",
+      "sector": 1,
+      "officialName": "Odessa College",
+      "alternateNames": [],
+      "website": "https://www.odessa.edu/"
+    },
+    {
+      "unit": "census:211011",
+      "state": "TX",
+      "unitid": "228158",
+      "sector": 4,
+      "officialName": "South Plains College",
+      "alternateNames": [],
+      "website": "https://www.southplainscollege.edu/"
+    },
+    {
+      "unit": "census:211039",
+      "state": "TX",
+      "unitid": "226806",
+      "sector": 1,
+      "officialName": "Midland College",
+      "alternateNames": [],
+      "website": "https://www.midland.edu/"
+    },
+    {
+      "unit": "census:211058",
+      "state": "TX",
+      "unitid": "222576",
+      "sector": 4,
+      "officialName": "Amarillo College",
+      "alternateNames": [],
+      "website": "https://www.actx.edu/"
+    },
+    {
+      "unit": "census:211076",
+      "state": "TX",
+      "unitid": "226134",
+      "sector": 1,
+      "officialName": "Laredo College",
+      "alternateNames": [],
+      "website": "https://www.laredo.edu/index.html"
+    },
+    {
+      "unit": "census:211077",
+      "state": "TX",
+      "unitid": "229841",
+      "sector": 4,
+      "officialName": "Wharton County Junior College",
+      "alternateNames": [],
+      "website": "https://www.wcjc.edu/"
+    },
+    {
+      "unit": "census:211465",
+      "state": "TX",
+      "unitid": "227401",
+      "sector": 4,
+      "officialName": "Paris Junior College",
+      "alternateNames": [],
+      "website": "https://www.parisjc.edu/"
+    },
+    {
+      "unit": "census:115591",
+      "state": "WY",
+      "unitid": "240666",
+      "sector": 4,
+      "officialName": "Northern Wyoming Community College District",
+      "alternateNames": ["Sheridan College"],
+      "website": "https://www.sheridan.edu/"
+    },
+    {
+      "unit": "census:137074",
+      "state": "WY",
+      "unitid": "240620",
+      "sector": 1,
+      "officialName": "Laramie County Community College",
+      "alternateNames": [],
+      "website": "https://www.lccc.wy.edu/"
+    },
+    {
+      "unit": "census:183628",
+      "state": "WY",
+      "unitid": "240657",
+      "sector": 1,
+      "officialName": "Northwest College",
+      "alternateNames": ["Northwest Community College"],
+      "website": "https://www.nwc.edu/"
+    },
+    {
+      "unit": "census:188113",
+      "state": "WY",
+      "unitid": "240514",
+      "sector": 1,
+      "officialName": "Central Wyoming College",
+      "alternateNames": ["Central Wyoming Community College"],
+      "website": "https://www.cwc.edu/"
+    },
+    {
+      "unit": "census:205737",
+      "state": "WY",
+      "unitid": "240693",
+      "sector": 1,
+      "officialName": "Western Wyoming Community College",
+      "alternateNames": ["Western Wyoming College"],
+      "website": "https://www.westernwyoming.edu/"
+    },
+    {
+      "unit": "census:211197",
+      "state": "WY",
+      "unitid": "240596",
+      "sector": 4,
+      "officialName": "Eastern Wyoming College",
+      "alternateNames": [],
+      "website": "https://ewc.wy.edu/"
+    },
+    {
+      "unit": "census:211198",
+      "state": "WY",
+      "unitid": "240505",
+      "sector": 4,
+      "officialName": "Casper College",
+      "alternateNames": [],
+      "website": "https://www.caspercollege.edu/"
+    },
+    {
+      "unit": "census:251630",
+      "state": "WY",
+      "unitid": "240666",
+      "sector": 4,
+      "officialName": "Gillette College",
+      "alternateNames": [],
+      "website": null
+    }
+  ]
+}

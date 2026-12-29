@@ -92,7 +92,7 @@ export const ClarityElectionSchema = z.strictObject({
 export type ClarityElection = z.infer<typeof ClarityElectionSchema>;
 
 /** `/<ST>/<election id>/` for a statewide site, `/<ST>/<County>/<election id>/` for a county site. */
-const SITE_PATH = /^\/([A-Z]{2})\/(?:([A-Za-z][A-Za-z0-9_.'%-]{0,60})\/)?(\d{1,9})\/$/u;
+const SITE_PATH = /^\/([A-Z]{2})\/(?:([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/)?(\d{1,9})\/$/u;
 
 function sitePath(siteUrl: string): RegExpExecArray | null {
   let url: URL;
@@ -129,17 +129,11 @@ export function clarityCountyFromUrl(url: string): string | null {
     return null;
   }
   if (!isClarityHost(parsed.hostname)) return null;
-  const match = /^\/[A-Z]{2}\/([A-Za-z][A-Za-z0-9_.'%-]{0,60})\/\d{1,9}(?:\/|$)/u.exec(
+  const match = /^\/[A-Z]{2}\/([A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60})\/\d{1,9}(?:\/|$)/u.exec(
     parsed.pathname,
   );
   if (match === null) return null;
-  let segment = match[1] ?? '';
-  try {
-    segment = decodeURIComponent(segment);
-  } catch {
-    return null;
-  }
-  const county = segment.replaceAll('_', ' ').trim();
+  const county = (match[1] ?? '').replaceAll('%27', "'").replaceAll('_', ' ').trim();
   return county === '' ? null : county;
 }
 
@@ -263,25 +257,32 @@ export function parseParticipatingCounties(
   if (!checked.success) {
     throw new ResultsFormatError(
       source,
-      'the electionsettings payload has no participatingcounties',
+      'the electionsettings payload has no participatingcounties list',
     );
   }
-  const seen = new Set<string>();
   const out: ClarityParticipatingCounty[] = [];
-  for (const item of checked.data.settings.electiondetails.participatingcounties) {
-    const parts = item.split('|');
+  const seen = new Set<string>();
+  for (const line of checked.data.settings.electiondetails.participatingcounties) {
+    const parts = line.split('|');
     const rawCounty = (parts[0] ?? '').trim();
     const electionId = (parts[1] ?? '').trim();
     const version = (parts[2] ?? '').trim();
-    const updatedAt = (parts[3] ?? '').trim() || null;
-    if (rawCounty === '' || !/^\d{1,12}$/u.test(electionId) || !/^\d{1,12}$/u.test(version)) {
+    const updatedRaw = (parts[3] ?? '').trim();
+    if (rawCounty === '' || !/^\d{1,9}$/u.test(electionId) || !/^\d{1,12}$/u.test(version)) {
       continue;
     }
-    const county = rawCounty.replaceAll('_', ' ').replace(/\s+/gu, ' ').trim();
+    const county = rawCounty.replaceAll('%27', "'").replaceAll('_', ' ').trim();
+    if (county === '') continue;
     const dedupeKey = `${county.toLowerCase()}|${electionId}`;
-    if (county === '' || seen.has(dedupeKey)) continue;
+    if (seen.has(dedupeKey)) continue;
     seen.add(dedupeKey);
-    out.push({ county, rawCounty, electionId, version, updatedAt });
+    out.push({
+      county,
+      rawCounty,
+      electionId,
+      version,
+      updatedAt: updatedRaw === '' ? null : updatedRaw,
+    });
   }
   out.sort((a, b) => a.county.localeCompare(b.county) || a.electionId.localeCompare(b.electionId));
   return out;
@@ -658,7 +659,7 @@ function stateOfCode(code: string | undefined): StateCode | null {
 
 /** `/<ST>/<County>/<election id>/<version>/(reports/detailxml.zip|json/.../summary.json|json/sum.json)`: a county site's stored export. */
 const COUNTY_EXPORT_PATH =
-  /^\/([A-Z]{2})\/[A-Za-z][A-Za-z0-9_.'%-]{0,60}\/\d{1,9}\/\d{1,12}\/(?:reports\/detailxml\.zip|json\/(?:en\/summary|sum)\.json)$/u;
+  /^\/([A-Z]{2})\/[A-Za-z](?:[A-Za-z0-9_.'-]|%27){0,60}\/\d{1,9}\/\d{1,12}\/(?:reports\/detailxml\.zip|json\/(?:en\/summary|sum)\.json)$/u;
 
 /** The state a stored county export's URL names (its site's path); null for any other URL. */
 export function clarityExportState(url: string): StateCode | null {

@@ -1,0 +1,11 @@
+{
+  "url": "https://prod-container.trueprodigyapi.com/public/meetingboardmembers",
+  "fetchedAt": "2026-12-27T10:12:33.100Z",
+  "sha256": "232dc67bea3e0a0455f5f273ce905ce13a229eaa871948b29cc783e7e9ebeb74",
+  "contentType": "application/json",
+  "originalSha256": "3aae53f18a946010187726d62ad1c19d88ac7c5f2363a0cc87e1271f068cb1ad",
+  "transformations": [
+    "redacted email, createdBy, and updatedBy fields from TrueProdigy Victoria meetingboardmembers response",
+    "formatted JSON with LF line endings"
+  ]
+}

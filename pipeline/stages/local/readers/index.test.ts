@@ -552,6 +552,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ks-ksde-school-boards',
     'ks-even-year-cities',
     'us-county-office-pages',
+    'ks-ike-lab-county-officers',
     ...countyLocalDirectoryReaders('KS').map(([key]) => key),
   ],
   KY: [
@@ -1049,6 +1050,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ok-40153-officials',
     'ok-tulsa-councilors',
     'ok-osde-school-websites',
+    'ok-school-boards',
     'ok-osde-board-presidents',
     'ok-caaok-assessors',
     'ok-ctao-treasurers',
@@ -1254,6 +1256,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'tx-dallas-tax-districts',
     'tx-montgomery-tax-districts',
     'tx-census-district-sites',
+    'tx-appraisal-directors',
+    'tx-appraisal-openelections',
     ...countyLocalDirectoryReaders('TX').map(([key]) => key),
   ],
   UT: [
@@ -1362,6 +1366,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'wi-wec-clerks',
     'wi-courts-circuit-clerks',
     'wi-courts-circuit-clerks-pdf',
+    'wi-wcmea-coroners',
     'us-county-office-pages',
     'wi-county-constitutional-officers',
     'wi-doj-county-sheriffs',

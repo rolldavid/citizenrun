@@ -1,0 +1,11 @@
+{
+  "url": "https://nces.ed.gov/ipeds/datacenter/data/HD2024.zip",
+  "fetchedAt": "2026-12-27T10:03:00.000Z",
+  "sha256": "60d3153fffc26d9bb58b647fdda73996b977f5638e49e4b10baeb6508a1162d6",
+  "contentType": "text/csv",
+  "originalSha256": "d98425c123d7c0e872aec6e83960dfb501884818bf17385c340790f3d1f28345",
+  "transformations": [
+    "Unzipped HD2024.csv from HD2024.zip and kept 15 representative institution rows",
+    "Redacted CHFNM, CHFTITLE, GENTELE, and ADDR columns to empty strings and normalized line endings to LF"
+  ]
+}

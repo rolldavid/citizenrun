@@ -56,6 +56,10 @@ import {
   readKsIkeLabPrecinctCommittee,
 } from '../../../sources/state-local-rosters/ks-ikelab-party.ts';
 import {
+  KS_IKE_LAB_COUNTY_OFFICERS,
+  readKsIkeLabCountyOfficers,
+} from '../../../sources/state-local-rosters/ks-ike-lab-county-officers.ts';
+import {
   KS_DOUGLAS_PRECINCT_COMMITTEE,
   readKsDouglasPrecinctCommittee,
   KS_LEAVENWORTH_PRECINCT_COMMITTEE,
@@ -152,6 +156,7 @@ export const READERS: readonly DirectoryReader[] = [
   [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
   [KS_EVEN_YEAR_CITIES_SOURCE.key, (ctx) => readKsEvenYearCities(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
+  [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
   ...countyLocalDirectoryReaders('KS'),
 ];
 

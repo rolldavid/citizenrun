@@ -165,6 +165,34 @@ export function unjoinedConnecticutTowns(
 }
 
 /**
+ * Iowa civil townships are not listed in the Census of Governments (they are subordinate county
+ * subdivisions), so their units and exact boundaries come from the TIGER COUSUB layer
+ * (`tiger:cousub:19<county3><cousub5>`). Independent cities and undefined subdivisions (`00000`)
+ * are excluded; only real civil townships (`* township`) are returned.
+ */
+export function iowaTownshipCousubs(
+  state: string,
+  cousubs: readonly { readonly geoid: string; readonly namelsad: string }[],
+  owners: ReadonlyMap<string, string>,
+): { readonly geoid: string; readonly namelsad: string }[] {
+  if (state !== 'IA') return [];
+  const townships: { readonly geoid: string; readonly namelsad: string }[] = [];
+  for (const feature of cousubs) {
+    if (
+      !/^19\d{8}$/.test(feature.geoid) ||
+      feature.geoid.endsWith('00000') ||
+      !/\btownship$/iu.test(feature.namelsad)
+    ) {
+      continue;
+    }
+    if (!owners.has(featureId({ layer: 'cousub', geoid: feature.geoid }))) {
+      townships.push({ geoid: feature.geoid, namelsad: feature.namelsad });
+    }
+  }
+  return townships;
+}
+
+/**
  * The PID6s whose override sets a place code (D-887) and which joined no feature with it: TIGER has
  * no such code for the unit, so the override is refused. Only the state's units are looked at.
  */

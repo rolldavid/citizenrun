@@ -56,6 +56,12 @@ export const MI_MUNI_VILLAGE = 'mi_muni_village';
 export const MI_MUNI_DETROIT = 'mi_muni_detroit';
 /** Warren's officers: the odd year primary and general of 2023 and every fourth year after it. */
 export const MI_MUNI_WARREN = 'mi_muni_warren';
+/** Odd-year home rule cities with two-year terms or staggered biennial cycles (MCL 168.642(1)(a)). */
+export const MI_MUNI_CITY_ODD_BIENNIAL = 'mi_muni_city_odd_biennial';
+/** Odd-year home rule cities on the 2023/2027 four-year cycle (MCL 168.642(1)(a)). */
+export const MI_MUNI_CITY_ODD_2023 = 'mi_muni_city_odd_2023';
+/** Odd-year home rule cities on the 2025/2029 four-year cycle (MCL 168.642(1)(a)). */
+export const MI_MUNI_CITY_ODD_2025 = 'mi_muni_city_odd_2025';
 /** Grand Rapids's offices of the presidential election cycle. */
 export const MI_MUNI_GR_PRESIDENTIAL = 'mi_muni_gr_presidential';
 /** Grand Rapids's offices of the governor election cycle. */
@@ -227,7 +233,16 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
     case MI_MUNI_DETROIT:
       return inCycle(year, 2013, 4) ? nonpartisanCycle(year, DETROIT_PRIMARY, DETROIT_GENERAL) : [];
     case MI_MUNI_WARREN:
+    case MI_MUNI_CITY_ODD_2023:
       return inCycle(year, 2023, 4)
+        ? nonpartisanCycle(year, ODD_YEAR_PRIMARY, ODD_YEAR_GENERAL)
+        : [];
+    case MI_MUNI_CITY_ODD_BIENNIAL:
+      return inCycle(year, 2023, 2)
+        ? nonpartisanCycle(year, ODD_YEAR_PRIMARY, ODD_YEAR_GENERAL)
+        : [];
+    case MI_MUNI_CITY_ODD_2025:
+      return inCycle(year, 2025, 4)
         ? nonpartisanCycle(year, ODD_YEAR_PRIMARY, ODD_YEAR_GENERAL)
         : [];
     case MI_MUNI_GR_PRESIDENTIAL:
@@ -679,6 +694,9 @@ export const miMunicipalPart: StateRulesPart = {
     MI_MUNI_VILLAGE,
     MI_MUNI_DETROIT,
     MI_MUNI_WARREN,
+    MI_MUNI_CITY_ODD_BIENNIAL,
+    MI_MUNI_CITY_ODD_2023,
+    MI_MUNI_CITY_ODD_2025,
     MI_MUNI_GR_PRESIDENTIAL,
     MI_MUNI_GR_GUBERNATORIAL,
     MI_MUNI_GR_BIENNIAL,

@@ -15,6 +15,7 @@ export const NO_HOLD_PAST_TERM_END: Readonly<Record<string, string>> = Object.fr
     'https://www.mohave.gov/departments/school-superintendent/documents/governing-board-members/',
   'az-lapaz-district-boards':
     'https://www.lapaz.gov/DocumentCenter/View/9352/SPECIAL-DIST-BOARD-MEMBERS--rev-9-2025',
+  'ks-ike-lab-county-officers': 'https://www.ike-lab.com/complete_elex_2024_gen_cotwp_list.html',
 });
 
 /** How many days a holder of this directory is kept past the end of the term. */

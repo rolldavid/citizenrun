@@ -149,12 +149,14 @@ const IA_TOWNSHIP_SPELLING_ALIASES: Readonly<Record<string, string>> = {
   'jones|scotch gove': 'scotch grove',
   'lucas|ottercreek': 'otter creek',
   'muscatine|wapsinonic': 'wapsinonoc',
+  'scott|allens grove': 'allens grove',
   'wayne|southfork': 'south fork',
   'woodbury|westfork': 'west fork',
 };
 
 function townshipBase(raw: string): string {
   return normaliseOfficeText(raw)
+    .replace(/['’]/gu, '')
     .replace(/\b(?:township|twp\.?)\b/gu, '')
     .replace(/\s+/gu, ' ')
     .trim();
@@ -162,7 +164,8 @@ function townshipBase(raw: string): string {
 
 /**
  * The one Iowa township inside `county` matching `raw`. Never cross-matches a namesake township
- * in another county: requires a resolved parent county and `unit.parentKey === county.key`.
+ * in another county: requires a resolved parent county and either `unit.parentKey === county.key`
+ * or a TIGER COUSUB key (`tiger:cousub:<countyFips>*`) matching the county's TIGER FIPS code.
  */
 function iaTownship(
   raw: string,
@@ -175,10 +178,15 @@ function iaTownship(
   if (base === '') return null;
   const cBase = countyBase(county.name);
   const canonical = IA_TOWNSHIP_SPELLING_ALIASES[`${cBase}|${base}`] ?? base;
+  const countyDistrict = parse.districts.find(
+    (d) => d.jurisdictionKey === county.key && /^tiger:county:(19\d{3})$/u.test(d.key),
+  );
+  const countyFips = countyDistrict?.key.slice('tiger:county:'.length) ?? null;
   const found = parse.jurisdictions.filter(
     (unit) =>
       unit.kind === 'township' &&
-      unit.parentKey === county.key &&
+      (unit.parentKey === county.key ||
+        (countyFips !== null && unit.key.startsWith(`tiger:cousub:${countyFips}`))) &&
       townshipBase(unit.name) === canonical,
   );
   return found.length === 1 ? (found[0] ?? null) : null;
@@ -684,7 +692,7 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
   {
     id: 'township-trustee',
     test: rx(
-      `(?<township>.+?)\\s*(?:township township|township|twp\\.?) (?:trustees?|tustee)(?: 20\\d{2} term)?${VACANCY_TAIL}${PARTY_TAIL}`,
+      `(?<township>.+?)\\s*(?:township township|township|twp\\.?) (?:trustees?|tustee)(?: (?:20\\d{2} term|\\d+ year term|\\(?unexpired term\\)?))?${VACANCY_TAIL}${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
       const township = iaTownship(group(m, 'township'), row, parse);
@@ -704,7 +712,7 @@ export const IA_RESULTS_CONTEST_RULES: readonly IaResultsContestRule[] = [
   {
     id: 'township-clerk',
     test: rx(
-      `(?<township>.+?)\\s*(?:township township|township|twp\\.?) clerk${VACANCY_TAIL}${PARTY_TAIL}`,
+      `(?<township>.+?)\\s*(?:township township|township|twp\\.?) clerk(?: (?:20\\d{2} term|\\d+ year term|\\(?unexpired term\\)?))?${VACANCY_TAIL}${PARTY_TAIL}`,
     ),
     resolve: (m, row, parse) => {
       const township = iaTownship(group(m, 'township'), row, parse);

@@ -1,0 +1,12 @@
+{
+  "url": "https://jcad.org/board-of-directors/",
+  "fetchedAt": "2026-12-27T09:45:47.967Z",
+  "sha256": "b8c971f7a1cc99e7a0977423fad9370d8044c0d768a8e99dcae563c0c5a30e66",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "e4347914d10a896908d94f1a73f9a93fc30925fe3f0cd6be834248066ef4def3",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}
