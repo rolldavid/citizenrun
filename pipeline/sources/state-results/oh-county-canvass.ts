@@ -230,7 +230,9 @@ const PARTY_SUFFIX_RE =
   /^(?<name>.+?)\s*\((?<party>D|R|I|L|G|NP|DEM|REP|IND|LIB|GRN|NON|Democrat(?:ic)?|Republican|Libertarian|Independent|Non-?Partisan)\)\*?$/iu;
 
 const SKIP_ELECTIONWARE_LINE_RE =
-  /^(?:summary\s+results\s+report(?:\s*-\s*group\s+detail)?|election\s+summary(?:\s+report|\s+with\s+groups)?\b|official\s+(?:results|summary|canvass|final|election\s+results)|certified\s+(?:official|final|canvass|results)|final\s+official|unofficial\s+(?:results|summary|canvass|election\s+results)|report\s+generated\s+with\s+electionware|page\s+\d+(?:\s+of\s+\d+)?|run\s+time|run\s+date|printed\s+on|canvass\s+date|registered\s+voters|ballots?\s+cast|voter\s+turnout|turnout|precincts?\s+(?:reporting|reported|counted|complete|partially\s+reported)|election\s+day\s+precincts\s+reporting|absentee\/\s*early\s+precincts\s+reporting|times\s+(?:cast|counted|blanked)|statistics|electionware|over\s*votes?\b|under\s*votes?\b|contest\s+totals?\b)/iu;
+  /^(?:summary\s+results\s+report(?:\s*-\s*group\s+detail)?|election\s+summary(?:\s+report|\s+with\s+groups)?\b|official\s+(?:results|summary|canvass|final|election\s+results)|certified\s+(?:official|final|canvass|results)|final\s+official|unofficial\s+(?:results|summary|canvass|election\s+results)|report\s+generated\s+with\s+electionware|page\s+\d+(?:\s+of\s+\d+)?|run\s+time|run\s+date|printed\s+on|canvass\s+date|registered\s+voters|ballots?\s+cast|voter\s+turnout|turnout|number\s+of\s+precincts\b|precincts?\s+(?:reporting|reported|counted|complete|partially\s+reported)|(?:\d+\s+of\s+\d+\s+|\d+\s+)precincts?\s+(?:reporting|reported|counted)\b|election\s+day\s+precincts\s+reporting|absentee\/\s*early\s+precincts\s+reporting|times\s+(?:cast|counted|blanked)|statistics|electionware|(?:over|under)\s*votes?\s*$|contest\s+totals?\b)/iu;
+
+const OVER_UNDER_RESIDUAL_RE = /^(?:over|under)\s*votes?:?\s+([\d,]+)/iu;
 
 const WRAPPED_GROUP_HEADER_RE =
   /^(?:(?:candidate|choice|party|total|vote\s*%|pct\.?|%|election|day|absentee|mail|in-person|provisional|early|voting|polled|polls)(?:\s+|$))+$/iu;
@@ -535,6 +537,7 @@ export function parseOhCanvassElectionwareLines(
   let writeInTotalsLine = 0;
   let unresolvedWriteInSum = 0;
   let printedTotal: number | null = null;
+  let residualVotes = 0;
 
   const reset = (): void => {
     currentTitle = null;
@@ -545,6 +548,7 @@ export function parseOhCanvassElectionwareLines(
     writeInTotalsLine = 0;
     unresolvedWriteInSum = 0;
     printedTotal = null;
+    residualVotes = 0;
   };
 
   const flush = (): void => {
@@ -607,7 +611,11 @@ export function parseOhCanvassElectionwareLines(
       return;
     }
 
-    if (printedTotal !== null && computedTotal !== printedTotal) {
+    if (
+      printedTotal !== null &&
+      computedTotal !== printedTotal &&
+      computedTotal + residualVotes !== printedTotal
+    ) {
       withheld.push({
         contestName: cleanTitle,
         reason: 'arithmetic_mismatch',
@@ -672,6 +680,11 @@ export function parseOhCanvassElectionwareLines(
   };
 
   for (const line of lines) {
+    const residualMatch = OVER_UNDER_RESIDUAL_RE.exec(line);
+    if (residualMatch?.[1] !== undefined && rawChoiceLabels.length > 0) {
+      residualVotes += Number(residualMatch[1].replaceAll(',', ''));
+      continue;
+    }
     if (
       SKIP_ELECTIONWARE_LINE_RE.test(line) ||
       WRAPPED_GROUP_HEADER_RE.test(line) ||
@@ -754,6 +767,17 @@ export function parseOhCanvassElectionwareLines(
     // Start of a new contest heading.
     if (rawChoiceLabels.length > 0 || writeInTotalsLine > 0 || unresolvedWriteInSum > 0) {
       flush();
+    }
+    // Vote For N already read and no candidate followed yet: keep the office title rather than
+    // replacing it with a table header or precinct reporting line.
+    if (
+      currentTitle !== null &&
+      currentMagnitude !== null &&
+      rawChoiceLabels.length === 0 &&
+      writeInTotalsLine === 0 &&
+      unresolvedWriteInSum === 0
+    ) {
+      continue;
     }
     if (line.length >= 3 && line.length <= 200 && !/^\d[\d,.\s%]*$/u.test(line)) {
       currentTitle = line;
