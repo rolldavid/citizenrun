@@ -46,8 +46,10 @@ function makePortalStreamFetcher(
       const outcome = await consume(Readable.from([bytes]), {
         status,
         contentType,
-        finalUrl: req.url,
-        headers: new Headers({ 'content-type': contentType }),
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
       });
       return {
         kind: 'streamed',

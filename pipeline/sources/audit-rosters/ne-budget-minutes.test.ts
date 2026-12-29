@@ -71,8 +71,10 @@ function makeStreamingFetcher(
       const outcome = await consume(Readable.from([bytes]), {
         status,
         contentType,
-        finalUrl: ans.finalUrl ?? req.url,
-        headers: new Headers({ 'content-type': contentType }),
+        etag: null,
+        lastModified: null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
       });
       return {
         kind: 'streamed',

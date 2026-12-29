@@ -242,6 +242,8 @@ describe('ny-greene-results', () => {
   it('resolves Greene town and village contest headings through NY contest-map rules', () => {
     const parseCtx: ParseContext = {
       state: 'NY',
+      today: '2026-12-27',
+      checkedAt: '2026-12-27T00:00:00.000Z',
       jurisdictions: [
         {
           key: 'census:170834',
@@ -253,6 +255,7 @@ describe('ny-greene-results', () => {
         { key: 'census:170841', kind: 'city', name: 'Athens village', parentKey: 'census:170831' },
         { key: 'census:170831', kind: 'county', name: 'Greene County', parentKey: null },
       ],
+      districts: [],
       offices: [
         {
           slug: 'ny-catskill-town-clerk',
@@ -301,24 +304,24 @@ describe('ny-greene-results', () => {
         },
       ],
       elections: [],
+      tracks: [],
+      officeholders: [],
     };
 
     const makeRow = (officeText: string, electionDate: string): AllowedFilingRow => ({
-      source_id: 'ny-greene-results',
-      state: 'NY',
-      election_date: electionDate,
-      election_type: 'general',
+      name: 'Alice Mercer',
+      first_name: 'Alice',
+      middle_name: null,
+      last_name: 'Mercer',
+      suffix: null,
       office_text: officeText,
       district_text: null,
       jurisdiction_text: 'Greene County',
-      county_fips: '36039',
-      candidate_name: 'Alice Mercer',
-      party_text: null,
-      incumbent: null,
+      party: null,
+      filed_on: null,
       status: 'on_ballot',
-      filed_date: null,
+      election_date: electionDate,
       source_url: 'https://greenecountyny.gov/wp-content/uploads/2025/12/Official-GE25.pdf',
-      raw_row: {},
     });
 
     expect(

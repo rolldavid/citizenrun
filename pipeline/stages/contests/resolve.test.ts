@@ -1640,7 +1640,7 @@ describe('resolveInventoryContest', () => {
         jurisdiction_key: 'census:900010',
         office_type_id: 'city-officer',
         title: 'Fixtureville city City Clerk',
-        district_key: null,
+        district_key: 'tiger:place:900010',
       },
       {
         slug: 'zz-fixtureville-city-treasurer',
@@ -1648,7 +1648,7 @@ describe('resolveInventoryContest', () => {
         jurisdiction_key: 'census:900010',
         office_type_id: 'city-officer',
         title: 'Fixtureville city City Treasurer',
-        district_key: null,
+        district_key: 'tiger:place:900010',
       },
     ];
     expect(
