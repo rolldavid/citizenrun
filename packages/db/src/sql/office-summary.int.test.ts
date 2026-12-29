@@ -163,6 +163,18 @@ describe('officeSummaryRows', () => {
     });
   });
 
+  it("an office with no zone of its own takes its state's, and the nation none", async () => {
+    const db = getTestDb();
+    const zoneOf = async (state: string, timezone: string | null): Promise<string | null> => {
+      const place = await insertJurisdiction(db, { state, timezone });
+      const office = await insertOffice(db, { jurisdictionId: place.id });
+      return (await rowFor(db, office.id)).jurisdictionTimezone;
+    };
+    expect(await zoneOf('HI', null)).toBe('Pacific/Honolulu');
+    expect(await zoneOf('TX', 'America/Denver')).toBe('America/Denver');
+    expect(await zoneOf('US', null)).toBeNull();
+  });
+
   it("chips put the viewer's issues first, then relevance, then issue order", async () => {
     const db = getTestDb();
     const ids = await issueIds(db);

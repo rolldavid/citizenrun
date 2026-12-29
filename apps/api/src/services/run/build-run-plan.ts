@@ -1,4 +1,4 @@
-import { formsForDeclaration } from '@citizenrun/db';
+import { formsForDeclaration, officeZoneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { addDays, runPlanTemplate, TRAINING_LINKS } from '@citizenrun/rules';
 import {
@@ -155,7 +155,7 @@ async function loadRunPlanOffice(
     sql`select o.id, o.state::text as state, o.office_type_id, o.partisan, o.signatures_required,
                o.filing_fee_cents, o.where_to_file, o.field_meta, o.eligibility, o.effort,
                o.votes_to_win, o.votes_low, o.votes_high, o.votes_estimated, o.decided_in,
-               j.timezone, j.ended_on::text as government_ends_on,
+               ${officeZoneSql('j')} as timezone, j.ended_on::text as government_ends_on,
                j.field_meta -> 'ended_on' as government_ends_meta,
                array(select to_jsonb(e) from (${electionOfficeRowsSql({ officeId, now })}) e) as election_office
         from offices o

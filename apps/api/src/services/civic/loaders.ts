@@ -1,8 +1,10 @@
 import {
   electionStandsAloneSql,
   officeSummaryRows,
+  officeZoneSql,
   personTakenDown,
   personToolsStateSql,
+  stateZoneSql,
   wholeElectorateSql,
 } from '@citizenrun/db';
 import type { Db, OfficeSummaryRow, Tx } from '@citizenrun/db';
@@ -1062,7 +1064,7 @@ export async function loadElectionViews(
                e.deadline_basis as "deadlineBasis",
                e.deadline_conflict as "deadlineConflict",
                e.field_meta -> 'election_date' as "electionDateMeta",
-               j.timezone,
+               ${officeZoneSql('j')} as timezone,
                (select count(*) from candidacies c
                 where c.election_id = e.id
                   and not ${personTakenDown(sql`c.person_id`)})::int as "candidatesCount",
@@ -1453,8 +1455,9 @@ export async function loadElectorContests(
                ec.source_url as "sourceUrl",
                ${isoInstant(sql`ec.checked_at`)} as "checkedAt",
                ec.field_meta as "fieldMeta",
-               (select sj.timezone from jurisdictions sj
-                 where sj.source_key = 'state:' || ec.state::text) as timezone
+               coalesce((select sj.timezone from jurisdictions sj
+                         where sj.source_key = 'state:' || ec.state::text),
+                        ${stateZoneSql(sql`ec.state`)}) as timezone
         from o
         join elector_contests ec on ec.office_id = o.id
         left join past p on p.office_id = o.id

@@ -19,4 +19,5 @@ export {
 } from './status-day.ts';
 export { statesTermEnd, termEndOf, termHasRun, termRunOut } from './term.ts';
 export { isValidTimeZone } from './zone.ts';
+export { STATE_TIME_ZONES } from './state-zone.ts';
 export { addBusinessDays } from './business-days.ts';
