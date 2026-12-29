@@ -14,6 +14,7 @@ import { apiHeaders, operationPath } from './helpers/api.ts';
 import { t } from './helpers/catalog.ts';
 import { freezeClock } from './helpers/clock.ts';
 import { readCode } from './helpers/mailbox.ts';
+import { waitForMapReady } from './helpers/map.ts';
 import { clientAddress, newRunId } from './helpers/run-id.ts';
 import { shot, steadyText } from './helpers/shot.ts';
 
@@ -289,7 +290,11 @@ test('a new person signs up and reaches Explore', async ({ context, page, baseUR
     await expect(page).toHaveURL(new URL('/explore', baseURL).href);
     await expect(page.locator(`[data-testid^="${explore.gridList}-"]`).first()).toBeVisible();
     elapsedMs = Date.now() - startedAt - toolingMs;
-    await untimed(() => shot(page, 'signup-explore'));
+    await untimed(async () => {
+      // A wide window has the map beside the list.
+      if (testInfo.project.name.startsWith('desktop')) await waitForMapReady(page);
+      await shot(page, 'signup-explore');
+    });
 
     const done = await signedInMe(page);
     expect(done.onboardingStep).toBe('done');

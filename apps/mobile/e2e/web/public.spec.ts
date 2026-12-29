@@ -11,6 +11,7 @@ import { closeAppBar } from './helpers/app-bar.ts';
 import { t } from './helpers/catalog.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
 import { expectNoCspViolations, watchCsp } from './helpers/csp.ts';
+import { waitForMapReady } from './helpers/map.ts';
 import { memberFor } from './helpers/messages.ts';
 import { anyNudge, boxOf, boxesIntersect, nudge, watchBeacons } from './helpers/nudges.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
@@ -214,6 +215,8 @@ test('the start', async ({ page }, testInfo) => {
   await expect(page.getByTestId(explore.searchField)).toBeVisible();
   await expect(page.getByTestId(appbar.close)).toBeVisible();
   await page.waitForLoadState('networkidle');
+  // A wide window has the map beside the list.
+  if (isDesktop(testInfo)) await waitForMapReady(page);
   await expectNoA11yViolations(page);
   await shot(page, 'start');
 });

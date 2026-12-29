@@ -9,12 +9,13 @@ import { apiHeaders, pathOf } from './helpers/api.ts';
 import { memberFor } from './helpers/messages.ts';
 import type { Member } from './helpers/messages.ts';
 import { readRecordFacts, setSampleVotes } from './helpers/record.ts';
+import { readSeedFacts } from './helpers/seed-facts.ts';
 import { shot } from './helpers/shot.ts';
 
-// The share window over a vote: it shows the vote's card, copies the link to its page and leads on to
-// a message that carries it.
+// The share window over a vote shows the vote's card and copies the link to its page; over an office it
+// also leads on to a message that carries the office.
 
-const { share, votes } = SELECTORS;
+const { office, share, votes } = SELECTORS;
 const SHARER = 'seed_user_05';
 /** How long the server may keep the switch it read before. */
 const SWITCH_WAIT_MS = 45_000;
@@ -41,7 +42,7 @@ async function votesAreShown(member: Member, personId: string): Promise<boolean>
   return PersonDetailSchema.parse(await answer.json()).trackRecord.votes.status === 'known';
 }
 
-test('a vote is shared as its link and in a message', async ({ browser }, testInfo) => {
+test('a vote is shared as its link', async ({ browser }, testInfo) => {
   test.setTimeout(180_000);
   const desktop = testInfo.project.name.startsWith('desktop');
   // The committed sample holds no records: the journey then makes the votes it shares.
@@ -108,6 +109,8 @@ test('a vote is shared as its link and in a message', async ({ browser }, testIn
     await expect(page.getByTestId(share.card)).toBeVisible();
     await expectNoA11yViolations(page);
     await shot(page, 'share-window');
+    // A message carries an office, a person or an account, never a vote.
+    await expect(page.getByTestId(share.message)).toHaveCount(0);
 
     // The link is the vote's own page, and the window goes once it is copied.
     await sharer.context.grantPermissions(['clipboard-read', 'clipboard-write']);
@@ -118,22 +121,26 @@ test('a vote is shared as its link and in a message', async ({ browser }, testIn
     expect(new URL(copied, page.url()).pathname).toMatch(
       new RegExp(`^/c/${person.slug}(/|$)`, 'u'),
     );
+  } finally {
+    if (seeded === null) setSampleVotes('off');
+    await sharer.context.close();
+  }
+});
 
-    // A message takes the vote with it: the next page asks who gets it.
-    if (desktop) {
-      await receipt.hover();
-      await page.getByTestId(votes.rowShare.id(at)).click();
-    } else {
-      await receipt.click();
-      await page.getByTestId(votes.detailShare.id('share')).click();
-    }
+test('an office is shared in a message', async ({ browser }) => {
+  const sharer = await memberFor(browser, SHARER);
+  try {
+    const { page } = sharer;
+    await page.goto(`/office/${readSeedFacts().officeWithDeadline}`);
+    await page.getByTestId(office.share).filter({ visible: true }).click();
+    await expect(page.getByTestId(share.card)).toBeVisible();
+    // The next page asks who gets it.
     await page.getByTestId(share.message).click();
     await expect(page).toHaveURL(
       (url) => url.pathname === '/chats' && url.searchParams.has('share'),
     );
     await expectNoA11yViolations(page);
   } finally {
-    if (seeded === null) setSampleVotes('off');
     await sharer.context.close();
   }
 });
