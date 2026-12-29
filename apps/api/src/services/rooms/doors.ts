@@ -1,11 +1,17 @@
-import { leaveDiscussion, readRoomAtDoor, readViewerDiscussions, subjectKey } from '@citizenrun/db';
+import {
+  leaveDiscussion,
+  leaveGroup,
+  readRoomAtDoor,
+  readViewerDiscussions,
+  subjectKey,
+} from '@citizenrun/db';
 import type { DiscussionSubjectRef, EnterResult } from '@citizenrun/db';
 import { ApiError, DISCUSS_LOCK_MS } from '@citizenrun/shared';
 import type { DiscussionDoor, LeftRoom } from '@citizenrun/shared';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { checkDailyLimit } from '../limits/daily-limits.ts';
-import { busyAnswer, enterAs, inRoom, isRoomBusy } from './enter.ts';
+import { enterAs, roomTransaction } from './enter.ts';
 import { roomSubject } from './subjects.ts';
 
 // Discuss, Rejoin and Leave. Opening a door creates nothing; only an explicit press joins, and a press
@@ -49,24 +55,20 @@ async function press(
   input: { viewer: RoomViewer; subject: DiscussionSubjectRef; rejoinEpoch?: number; now: Date },
 ): Promise<EnterResult> {
   const { viewer, ...rest } = input;
-  try {
-    const result = await enterAs(deps, {
-      ...rest,
-      userId: viewer.userId,
-      source: 'discuss',
-      lockMs: DISCUSS_LOCK_MS,
-    });
-    if (result === null) {
-      throw new ApiError('not_found');
-    }
-    // The account was suspended or given up while the request was on its way.
-    if (result.state === 'inactive') {
-      throw new ApiError('account_suspended');
-    }
-    return result;
-  } catch (error) {
-    throw isRoomBusy(error) ? busyAnswer() : error;
+  const result = await enterAs(deps, {
+    ...rest,
+    userId: viewer.userId,
+    source: 'discuss',
+    lockMs: DISCUSS_LOCK_MS,
+  });
+  if (result === null) {
+    throw new ApiError('not_found');
   }
+  // The account was suspended or given up while the request was on its way.
+  if (result.state === 'inactive') {
+    throw new ApiError('account_suspended');
+  }
+  return result;
 }
 
 /** Discuss: the door after the join. A person who left gets `left` and is asked first. */
@@ -98,7 +100,8 @@ export async function rejoinRoom(
     throw new ApiError('not_found');
   }
   const { member } = room;
-  const subject = { kind: room.subject.kind, id: member.viaSubjectId ?? room.subject.id };
+  // The room's own record, whatever the person came for: that one may have been parted from it since.
+  const { subject } = room;
   const before = await openDoor(deps, { viewerId: viewer.userId, subject, now });
   if (before.state === 'unavailable') {
     throw new ApiError('not_found');
@@ -124,19 +127,18 @@ export async function leaveRoom(
   deps: Deps,
   input: { userId: string; roomId: string; epoch: number; now: Date },
 ): Promise<LeftRoom> {
-  const { roomId } = input;
-  try {
-    const left = await inRoom(deps, `room:${roomId}`, DISCUSS_LOCK_MS, (tx) =>
-      leaveDiscussion(tx, input),
-    );
-    if (left.outcome === 'not_member') {
+  const { roomId, userId } = input;
+  const room = await readRoomAtDoor(deps.db, roomId, userId);
+  const leave = room?.kind === 'group' ? leaveGroup : leaveDiscussion;
+  const left = await roomTransaction(deps, DISCUSS_LOCK_MS, (tx) => leave(tx, input));
+  switch (left.outcome) {
+    case 'left':
+      return { state: 'left', epoch: left.epoch };
+    case 'not_member':
       throw new ApiError('not_found');
-    }
-    if (left.outcome === 'changed') {
+    case 'changed':
       throw new ApiError('membership_changed');
-    }
-    return { state: 'left', epoch: left.epoch };
-  } catch (error) {
-    throw isRoomBusy(error) ? busyAnswer() : error;
+    case 'owner_must_transfer':
+      throw new ApiError('owner_must_transfer');
   }
 }

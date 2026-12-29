@@ -168,6 +168,8 @@ export async function messageViewFor(
 /** The resulting conversation status and the state change a send makes. */
 export type SendPlan = {
   resulting: 'active' | 'request';
+  /** The conversation was made for this message. */
+  created: boolean;
   stateChange: null | { status: 'active' | 'request'; requestedBy: string; clearMemberId: string };
 };
 
@@ -182,25 +184,28 @@ export function planFromExisting(
 ): SendPlan {
   switch (effect) {
     case 'append_active':
-      return { resulting: 'active', stateChange: null };
+      return { resulting: 'active', created: false, stateChange: null };
     case 'append_request':
-      return { resulting: 'request', stateChange: null };
+      return { resulting: 'request', created: false, stateChange: null };
     case 'reset_to_request':
       // X-10, X-11: the recipient declined.
       return {
         resulting: 'request',
+        created: false,
         stateChange: { status: 'request', requestedBy: viewerId, clearMemberId: otherId },
       };
     case 'restart_active':
       // X-14: the viewer declined.
       return {
         resulting: 'active',
+        created: false,
         stateChange: { status: 'active', requestedBy: viewerId, clearMemberId: viewerId },
       };
     case 'restart_request':
       // X-15: the viewer declined.
       return {
         resulting: 'request',
+        created: false,
         stateChange: { status: 'request', requestedBy: viewerId, clearMemberId: viewerId },
       };
     default:
@@ -394,6 +399,14 @@ export async function runSendCore(
   const enqueue = enqueueOf(deps);
   if (uploadId !== null) {
     await enqueue('media.process.image', { target: 'message', messageId: id }, { tx });
+  }
+  if (plan.resulting === 'active' && (plan.created || plan.stateChange !== null)) {
+    // The conversation is active from this message on, which happens once.
+    await enqueue(
+      'notify.event',
+      { event: 'chat_started', conversationId, userId: otherId },
+      { tx },
+    );
   }
   if (status === 'sent' && plan.resulting === 'active') {
     await enqueue(

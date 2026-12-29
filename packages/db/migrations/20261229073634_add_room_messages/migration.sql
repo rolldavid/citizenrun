@@ -52,7 +52,8 @@ CREATE TABLE "room_messages" (
 	CONSTRAINT "room_messages_shared_pair_check" CHECK (("shared_type" is null) = ("shared_id" is null)),
 	CONSTRAINT "room_messages_status_check" CHECK ("status" in ('processing', 'sent', 'held', 'blocked')),
 	CONSTRAINT "room_messages_position_check" CHECK (("position" is null) = ("status" in ('processing', 'blocked')) and ("position" is null) = ("posted_at" is null)),
-	CONSTRAINT "room_messages_removed_check" CHECK ("removed_by" in ('author', 'group_admin', 'platform') and ("removed_by" is null) = ("deleted_at" is null))
+	CONSTRAINT "room_messages_removed_check" CHECK ("removed_by" in ('author', 'group_admin', 'platform') and ("removed_by" is null) = ("deleted_at" is null)),
+	CONSTRAINT "room_messages_sent_check" CHECK ("status" <> 'sent' or "sent_revision" is not null)
 );
 --> statement-breakpoint
 CREATE INDEX "chat_attachments_blocked" ON "chat_attachments" ("created_at") WHERE "state" = 'blocked' and "object_deleted_at" is null;--> statement-breakpoint

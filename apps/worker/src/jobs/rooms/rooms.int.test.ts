@@ -53,6 +53,16 @@ describe('rooms.sweep-joins', () => {
       expect(lines).not.toContain(id);
     }
 
+    // Each is told once that a follow of theirs added a discussion, by ids only.
+    const told = await getTestDb().execute<{ data: unknown }>(
+      sql`select data from pgboss.job where name = 'notify.event' order by data ->> 'userId'`,
+      'objects',
+    );
+    const joined = await getTestDb().select().from(roomMembers).orderBy(roomMembers.userId);
+    expect(told.map(({ data }) => data)).toEqual(
+      joined.map(({ userId, roomId }) => ({ event: 'discussion_added', userId, roomId })),
+    );
+
     captureLogs().clear();
     await runJob(roomsSweepJoins, {}, { clock });
     expect(logged('rooms.sweep_joins.done')).toEqual([]);

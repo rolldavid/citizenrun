@@ -180,6 +180,17 @@ function explicitParameters(
       { path: { id: target.discussionId }, query: {} },
       { path: { id: target.groupId }, query: {} },
     ],
+    // What is written in them and who is in the group; B is in neither.
+    ...Object.fromEntries(
+      ['listRoomMessages'].map((operation) => [
+        operation,
+        [target.discussionId, target.groupId].map((id) => ({ path: { id }, query: {} })),
+      ]),
+    ),
+    listRoomChanges: [target.discussionId, target.groupId].map((id) => ({
+      path: { id },
+      query: { after: '0' },
+    })),
     // B's own feed: its first page, built from B's follows and places.
     getFeed: [{ query: {} }],
     // B's own suggestions, the right column's three and the longest list.

@@ -127,6 +127,9 @@ export type * from './schemas/messages.ts';
 // The rooms' shapes, as types only.
 export type * from './schemas/discussions.ts';
 export type * from './schemas/rooms.ts';
+export type * from './schemas/room-messages.ts';
+export type * from './schemas/chats.ts';
+export type * from './schemas/groups.ts';
 export { MESSAGE_BODY_MAX_CODE_POINTS } from './messages/constants.ts';
 // The feed's shapes as types, and its constants: the card models of `@citizenrun/cards` read both.
 export type * from './schemas/feed.ts';

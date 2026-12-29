@@ -15,5 +15,7 @@ export interface RoomSubject {
   photo: Media | null;
   /** @nullable */
   photoCredit: string | null;
+  /** @nullable */
+  officeTypeId: string | null;
   standing: RoomSubjectStanding;
 }

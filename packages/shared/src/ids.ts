@@ -1,4 +1,4 @@
-import { v4, v7 } from 'uuid';
+import { v4, v5, v7 } from 'uuid';
 
 /** A new version 7 uuid: sorts by creation time to the millisecond (D-063, D-239). */
 export function newId(): string {
@@ -11,6 +11,14 @@ export function newId(): string {
  */
 export function newDiscussionId(): string {
   return v4();
+}
+
+/** Names the ids of groups among all ids made from a name. */
+const GROUP_IDS = 'b6a3f0f2-6c1e-4d55-9c0a-7f1f3a5f2d10';
+
+/** The id of the group one person makes with one key: a repeated request finds its group again. */
+export function groupIdOf(userId: string, createKey: string): string {
+  return v5(`${userId}:${createKey}`.toLowerCase(), GROUP_IDS);
 }
 
 /** The time a version 7 uuid was made at, in milliseconds: its first 48 bits. */

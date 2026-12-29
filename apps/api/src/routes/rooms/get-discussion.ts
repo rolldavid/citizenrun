@@ -37,6 +37,10 @@ export const getDiscussionRoute = defineRoute({
       description: 'Too many requests, or the daily limit is reached.',
       content: ERROR_RESPONSE,
     },
+    503: {
+      description: 'The rooms are busy; `Retry-After` says when to try again.',
+      content: ERROR_RESPONSE,
+    },
   },
   meta: { auth: 'onboarded', rateLimit: 'rooms.read' },
   errors: [
@@ -47,6 +51,7 @@ export const getDiscussionRoute = defineRoute({
     'not_found',
     'upgrade_required',
     'rate_limited',
+    'unavailable',
   ],
 });
 

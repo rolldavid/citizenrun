@@ -406,6 +406,14 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
   z
     .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
     .strict(),
+  // The chats, by ids only. Membership, block and message are looked at again before anything is told.
+  // A direct conversation became active, with its first message or by the accepted request.
+  z.object({ event: z.literal('chat_started'), conversationId: Id, userId: Id }).strict(),
+  // A follow brought the discussion of its record.
+  z.object({ event: z.literal('discussion_added'), userId: Id, roomId: Id }).strict(),
+  z.object({ event: z.literal('group_invited'), invitationId: Id }).strict(),
+  z.object({ event: z.literal('room_reply'), messageId: Id }).strict(),
+  z.object({ event: z.literal('group_active'), roomId: Id }).strict(),
 ]);
 export type NotifyEvent = z.infer<typeof NotifyEventSchema>;
 

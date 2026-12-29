@@ -1,6 +1,7 @@
 import { displayPersonName } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
+import { readRoomNames } from '../room-body.ts';
 import { readDiscussionRecords, subjectKey } from './subjects.ts';
 import type { DiscussionSubjectRef } from './subjects.ts';
 import { readDiscussionCards } from './state.ts';
@@ -18,7 +19,7 @@ export type ExportRoom = {
 
 type Row = {
   kind: ExportRoom['kind'];
-  name: string | null;
+  id: string;
   hidden: boolean;
   subjectKind: DiscussionSubjectRef['kind'] | null;
   subjectId: string | null;
@@ -36,7 +37,7 @@ export async function readRoomsOfUser(
 ): Promise<ExportRoom[]> {
   // index: room_members_user, room_members_ended, rooms_pkey
   const rows = await db.execute<Row>(
-    sql`select r.kind, r.name, r.state = 'hidden' as hidden, r.subject_kind as "subjectKind",
+    sql`select r.id, r.kind, r.state = 'hidden' as hidden, r.subject_kind as "subjectKind",
                r.subject_id as "subjectId", m.role, m.joined_at::text as "joinedAt",
                m.ended_at::text as "leftAt", m.muted
         from room_members m join rooms r on r.id = m.room_id
@@ -50,6 +51,10 @@ export async function readRoomsOfUser(
       : { kind: row.subjectKind, id: row.subjectId };
   const subjects = rows.map(subjectOf).filter((subject) => subject !== null);
   const records = await readDiscussionRecords(db, subjects, now);
+  const names = await readRoomNames(
+    db,
+    rows.filter((row) => row.kind === 'group').map((row) => row.id),
+  );
   const cards = await readDiscussionCards(
     db,
     [...records.values()].filter((record) => record.standing !== 'gone'),
@@ -66,7 +71,7 @@ export async function readRoomsOfUser(
           : card.name;
     return {
       kind: row.kind,
-      title: row.hidden ? null : row.kind === 'group' ? row.name : recordName,
+      title: row.hidden ? null : row.kind === 'group' ? (names.get(row.id) ?? null) : recordName,
       role: row.role,
       joinedAt: new Date(row.joinedAt),
       leftAt: row.leftAt === null ? null : new Date(row.leftAt),

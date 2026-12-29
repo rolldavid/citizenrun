@@ -198,7 +198,11 @@ export async function startConversation(
           }
         }
         if (created) {
-          plan = { resulting: pair.status === 'active' ? 'active' : 'request', stateChange: null };
+          plan = {
+            resulting: pair.status === 'active' ? 'active' : 'request',
+            created: true,
+            stateChange: null,
+          };
         } else {
           // A request that waited on the lock behind its own twin answers as the repeat.
           await assertNotWrittenMeanwhile(tx, message.id);

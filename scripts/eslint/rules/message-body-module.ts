@@ -15,17 +15,47 @@ import {
 } from '../ast.ts';
 import type { AstNode, Listener } from '../ast.ts';
 
-type Table = 'messages' | 'conversations' | 'reports';
+type Table =
+  | 'messages'
+  | 'conversations'
+  | 'reports'
+  | 'roomMessages'
+  | 'rooms'
+  | 'roomInvitations'
+  | 'chatAttachments';
 
 /** The guarded column of each table, as its TypeScript property. */
 const GUARDED_PROPERTY: Readonly<Record<Table, string>> = {
   messages: 'body',
   conversations: 'lastPreview',
   reports: 'context',
+  roomMessages: 'body',
+  rooms: 'name',
+  roomInvitations: 'groupName',
+  chatAttachments: 'name',
 };
 
-const TABLES = new Set<string>(['messages', 'conversations', 'reports']);
-const MODULE_PATH = '/packages/db/src/message-body.ts';
+/** The guarded column of each table in SQL text, where the name of the column alone does not tell. */
+const GUARDED_SQL: readonly { table: Table; name: string; column: RegExp }[] = [
+  { table: 'messages', name: 'messages', column: /\bbody\b/i },
+  { table: 'reports', name: 'reports', column: /\bcontext\b/i },
+  { table: 'roomMessages', name: 'room_messages', column: /\bbody\b/i },
+  { table: 'rooms', name: 'rooms', column: /\bname\b/i },
+  { table: 'chatAttachments', name: 'chat_attachments', column: /\bname\b/i },
+];
+
+/** Tables whose whole row holds the text; a report's row is read as a whole. */
+const TEXT_TABLES = new Set<Table | null>([
+  'messages',
+  'conversations',
+  'roomMessages',
+  'rooms',
+  'roomInvitations',
+  'chatAttachments',
+]);
+
+const TABLES = new Set<string>(Object.keys(GUARDED_PROPERTY));
+const MODULE_PATHS = ['/packages/db/src/message-body.ts', '/packages/db/src/room-body.ts'];
 const TEST_FILE = /\.(test|int\.test|media\.test)\.tsx?$/;
 const WRITE_CALLS = new Set(['values', 'set', 'onConflictDoUpdate']);
 const SELECT_CALLS = new Set(['select', 'selectDistinct']);
@@ -72,7 +102,8 @@ function staticText(node: AstNode | null): string | null {
 
 /**
  * INV-44 (D-488, D-606): `messages.body`, `conversations.last_preview` and `reports.context` are read
- * and written only in packages/db/src/message-body.ts. Test files are skipped; every other file,
+ * and written only in packages/db/src/message-body.ts, and the text of rooms, their messages,
+ * invitations and attachments only there and in packages/db/src/room-body.ts. Test files are skipped; every other file,
  * the testing helpers and factories among them, is checked.
  */
 export const messageBodyModule: Rule.RuleModule = {
@@ -80,18 +111,18 @@ export const messageBodyModule: Rule.RuleModule = {
     type: 'problem',
     docs: {
       description:
-        'Rejects any reference to messages.body, conversations.last_preview or reports.context outside the message-body module.',
+        'Rejects any reference to the text of messages, rooms, invitations, attachments and reports outside the two body modules.',
     },
     schema: [],
     messages: {
       outsideModule:
-        'Message text columns are read and written only in packages/db/src/message-body.ts (INV-44); call its function instead.',
+        'Message text columns are read and written only in packages/db/src/message-body.ts and room-body.ts (INV-44); call a function of theirs instead.',
     },
   },
   create(context) {
     const normalised = context.filename.replace(/\\/g, '/');
     const path = normalised.startsWith('/') ? normalised : `/${normalised}`;
-    if (path.endsWith(MODULE_PATH) || TEST_FILE.test(path)) {
+    if (MODULE_PATHS.some((module) => path.endsWith(module)) || TEST_FILE.test(path)) {
       return {};
     }
     const inDbPackage = path.includes('/packages/db/');
@@ -289,7 +320,7 @@ export const messageBodyModule: Rule.RuleModule = {
           const member = calledMember(parent);
           if (member !== null && READ_CALLS.has(member)) {
             const table = tableOf(firstArgument(parent));
-            if (table === 'messages' || table === 'conversations') {
+            if (TEXT_TABLES.has(table)) {
               return true;
             }
           }
@@ -311,14 +342,13 @@ export const messageBodyModule: Rule.RuleModule = {
       }
       const expressions =
         template.type === 'TemplateLiteral' ? children(template, 'expressions') : [];
-      const names = (table: Table): boolean =>
-        new RegExp(`\\b${table}\\b`, 'i').test(source) ||
-        expressions.some((expression) => mentions(expression, table));
-      if (
-        /\blast_preview\b/i.test(source) ||
-        (/\bbody\b/i.test(source) && names('messages')) ||
-        (/\bcontext\b/i.test(source) && names('reports'))
-      ) {
+      const guarded = GUARDED_SQL.some(
+        ({ table, name, column }) =>
+          column.test(source) &&
+          (new RegExp(`\\b${name}\\b`, 'i').test(source) ||
+            expressions.some((expression) => mentions(expression, table))),
+      );
+      if (/\b(?:last_preview|group_name)\b/i.test(source) || guarded) {
         report(context, node, 'outsideModule');
       }
     }
@@ -401,7 +431,7 @@ export const messageBodyModule: Rule.RuleModule = {
         }
         if (member === 'returning' && args.length === 0) {
           const table = chainTarget(node, CHANGE_CALLS);
-          if (table === 'messages' || table === 'conversations') {
+          if (TEXT_TABLES.has(table)) {
             report(context, node, 'outsideModule');
           }
           return;
@@ -409,7 +439,7 @@ export const messageBodyModule: Rule.RuleModule = {
         const callee = unwrap(child(node, 'callee'));
         if (nameOf(callee) === 'getTableColumns') {
           const table = tableOf(args[0] ?? null);
-          if (table === 'messages' || table === 'conversations') {
+          if (TEXT_TABLES.has(table)) {
             report(context, node, 'outsideModule');
           }
           return;

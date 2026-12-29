@@ -1,7 +1,14 @@
 import { DISCUSSIONS_PER_PERSON } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
-import { readDiscussionRecords, readRecordRooms, subjectKey, uuidArray } from './subjects.ts';
+import { standingPerson } from '../sql/taken-down.ts';
+import {
+  readDiscussionRecords,
+  readRecordIds,
+  readRecordRooms,
+  subjectKey,
+  uuidArray,
+} from './subjects.ts';
 import type { DiscussionRecord, DiscussionSubjectRef, RecordRoom } from './subjects.ts';
 
 // What one person's own state in a discussion is, for a page of its record and for the list of what
@@ -30,13 +37,16 @@ type OwnRow = {
   roomId: string;
   status: 'active' | 'left' | 'removed' | null;
   epoch: number | null;
-  banned: boolean;
+  /** Of a person's room: the page that stands now for the one the viewer came for. */
+  cameFor: string | null;
 };
 
 function stateOf(input: {
   record: DiscussionRecord;
   room: RecordRoom | undefined;
   own: OwnRow | undefined;
+  /** The viewer came for a record that has been parted from this one: for them the room is frozen. */
+  parted: boolean;
   bannedAny: boolean;
   waiting: boolean;
   joinsOpen: boolean;
@@ -46,11 +56,15 @@ function stateOf(input: {
   if (record.standing === 'gone' || room?.state === 'hidden' || input.bannedAny) {
     return 'unavailable';
   }
-  if (own?.status === 'active') {
+  if (own?.status === 'active' && !input.parted) {
     return 'joined';
   }
   if (record.standing === 'ended' || room?.state === 'archived') {
     return 'closed';
+  }
+  if (own?.status === 'active') {
+    // Discuss makes this record the one they came for.
+    return 'none';
   }
   if (own?.status === 'left') {
     return 'left';
@@ -87,22 +101,26 @@ export async function readViewerDiscussions(
     return result;
   }
   const rooms = await readRecordRooms(db, [...records.values()]);
-  const all = [...rooms.values()].flat();
-  // index: room_members_pkey, room_sanctions_one
+  const ids = await readRecordIds(db, [...records.values()]);
+  const first = [...rooms.values()].flatMap(([room]) => (room === undefined ? [] : [room.id]));
+  // index: room_members_pkey, people_pkey
   const own = await db.execute<OwnRow>(
     sql`select r.id as "roomId", m.status, m.epoch,
-               exists (select 1 from room_sanctions s
-                       where s.room_id = r.id and s.user_id = ${viewerId}::uuid and s.kind = 'ban'
-                         and s.lifted_at is null) as banned
-        from unnest(${uuidArray(all.map((room) => room.id))}) as r (id)
+               case when m.status = 'active' then ${standingPerson(sql`m.via_subject_id`)} end
+                 as "cameFor"
+        from unnest(${uuidArray(first)}) as r (id)
         left join room_members m on m.room_id = r.id and m.user_id = ${viewerId}::uuid`,
     'objects',
   );
   const ownOf = new Map(own.map((row) => [row.roomId, row]));
-  // index: room_join_intents_pkey, room_members_user
-  const [facts] = await db.execute<{ waiting: string[]; atLimit: boolean }>(
+  // index: room_join_intents_pkey, room_sanctions_user, room_members_user
+  const [facts] = await db.execute<{ waiting: string[]; barred: string[]; atLimit: boolean }>(
     sql`select array(select i.subject_kind || ':' || i.subject_id from room_join_intents i
                      where i.user_id = ${viewerId}::uuid) as waiting,
+               array(select sr.subject_kind || ':' || sr.subject_id
+                     from room_sanctions s join rooms sr on sr.id = s.room_id
+                     where s.user_id = ${viewerId}::uuid and s.kind = 'ban' and s.lifted_at is null
+                       and sr.subject_id is not null) as barred,
                (select count(*) from (
                   select 1 from room_members c join rooms cr on cr.id = c.room_id
                   where c.user_id = ${viewerId}::uuid and c.status = 'active'
@@ -112,25 +130,32 @@ export async function readViewerDiscussions(
     'objects',
   );
   const waiting = new Set(facts?.waiting ?? []);
+  const barred = new Set(facts?.barred ?? []);
   for (const subject of subjects) {
     const key = subjectKey(subject);
     const record = records.get(key);
     if (record === undefined) {
       continue;
     }
-    const family = rooms.get(subjectKey(record)) ?? [];
-    const room = family[0];
+    const room = rooms.get(subjectKey(record))?.[0];
     const mine = room === undefined ? undefined : ownOf.get(room.id);
     const state = stateOf({
       record,
       room,
       own: mine,
-      bannedAny: family.some(({ id }) => ownOf.get(id)?.banned === true),
+      parted: record.kind === 'person' && mine?.cameFor !== record.id,
+      bannedAny: (ids.get(subjectKey(record)) ?? []).some((id) =>
+        barred.has(subjectKey({ kind: record.kind, id })),
+      ),
       waiting: waiting.has(key) || waiting.has(subjectKey(record)),
       joinsOpen,
       atLimit: facts?.atLimit === true,
     });
-    const known = state !== 'unavailable' && mine !== undefined && mine.status !== null;
+    const known =
+      state !== 'unavailable' &&
+      mine !== undefined &&
+      mine.status !== null &&
+      !(mine.status === 'active' && state !== 'joined');
     result.set(key, {
       record,
       state,
@@ -202,9 +227,13 @@ type CardRow = {
   slug: string;
   name: string;
   place: string | null;
+  officeTypeId: string | null;
 };
 
-/** The public name, page name and place of each record, by its key. A person's place is their office's. */
+/**
+ * The public name, page name, place and type of office of each record, by its key. A person's place
+ * and type are those of the office they hold, or else ran for last.
+ */
 export async function readDiscussionCards(
   db: Db | Tx,
   records: readonly DiscussionSubjectRef[],
@@ -213,12 +242,15 @@ export async function readDiscussionCards(
   const people = records.filter((record) => record.kind === 'person').map(({ id }) => id);
   // index: offices_pkey, people_pkey, officeholders_person, candidacies_person
   const rows = await db.execute<CardRow>(
-    sql`select 'office' as kind, o.id, o.slug, o.title as name, j.name as place
+    sql`select 'office' as kind, o.id, o.slug, o.title as name, j.name as place,
+               o.office_type_id as "officeTypeId"
         from offices o join jurisdictions j on j.id = o.jurisdiction_id
         where o.id = any(${uuidArray(offices)})
         union all
-        select 'person', p.id, p.slug, p.name,
-               (select pj.name from (
+        select 'person', p.id, p.slug, p.name, post.place, post.type
+        from people p
+        left join lateral (
+               select pj.name as place, po.office_type_id as type from (
                   select h.office_id, 0 as part, h.since as day from officeholders h
                   where h.person_id = p.id and h.until is null
                   union all
@@ -228,72 +260,51 @@ export async function readDiscussionCards(
                 ) as held
                 join offices po on po.id = held.office_id
                 join jurisdictions pj on pj.id = po.jurisdiction_id
-                order by held.part, held.day desc nulls last, held.office_id limit 1)
-        from people p where p.id = any(${uuidArray(people)})`,
+                order by held.part, held.day desc nulls last, held.office_id limit 1) post on true
+        where p.id = any(${uuidArray(people)})`,
     'objects',
   );
   return new Map(
     rows.map((row) => [
       subjectKey({ kind: row.kind, id: row.id }),
-      { slug: row.slug, name: row.name, place: row.place },
+      { slug: row.slug, name: row.name, place: row.place, officeTypeId: row.officeTypeId },
     ]),
   );
 }
 
-/** What a member's view of a room shows beside its subject. */
+/** What a member's view of a room shows of their own membership. */
 export type RoomForMember = {
-  title: string | null;
-  role: 'owner' | 'admin' | 'member';
   muted: boolean;
   lastReadPosition: number;
   latestPosition: number;
-  revision: number;
-  activeCount: number;
-  /** A sanction that keeps the member from writing, with its end if it has one. */
-  restricted: { until: Date | null } | null;
 };
 
-/** The room as one active member of it sees it; null for anybody else. */
+/** The own marks of one active member; null for anybody else. */
 export async function readRoomForMember(
   db: Db | Tx,
   roomId: string,
   userId: string,
-  now: Date,
 ): Promise<RoomForMember | null> {
-  // index: rooms_pkey, room_seats_pkey, room_members_pkey, room_sanctions_one
-  const [row] = await db.execute<
-    Omit<RoomForMember, 'restricted' | 'lastReadPosition' | 'latestPosition' | 'revision'> & {
-      lastReadPosition: string;
-      latestPosition: string;
-      revision: string;
-      restricted: boolean;
-      until: string | null;
-    }
-  >(
-    sql`select r.name as title, m.role, m.muted, m.last_read_position::int8 as "lastReadPosition",
-               greatest(coalesce(r.last_position, 0), m.history_floor)::int8 as "latestPosition",
-               r.revision, s.active_count as "activeCount", x.id is not null as restricted,
-               to_char(x.until at time zone 'UTC', 'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as until
+  // index: rooms_pkey, room_members_pkey
+  const [row] = await db.execute<{
+    muted: boolean;
+    lastReadPosition: string;
+    latestPosition: string;
+  }>(
+    sql`select m.muted, m.last_read_position as "lastReadPosition",
+               greatest(coalesce(r.last_position, 0), m.history_floor) as "latestPosition"
         from room_members m
         join rooms r on r.id = m.room_id
-        join room_seats s on s.room_id = r.id
-        left join room_sanctions x on x.room_id = m.room_id and x.user_id = m.user_id
-          and x.kind = 'read_only' and x.lifted_at is null
-          and (x.until is null or x.until > ${now.toISOString()}::timestamptz)
         where m.room_id = ${roomId}::uuid and m.user_id = ${userId}::uuid and m.status = 'active'`,
     'objects',
   );
-  if (row === undefined) {
-    return null;
-  }
-  const { restricted, until, ...rest } = row;
-  return {
-    ...rest,
-    lastReadPosition: Number(row.lastReadPosition),
-    latestPosition: Number(row.latestPosition),
-    revision: Number(row.revision),
-    restricted: restricted ? { until: until === null ? null : new Date(until) } : null,
-  };
+  return row === undefined
+    ? null
+    : {
+        muted: row.muted,
+        lastReadPosition: Number(row.lastReadPosition),
+        latestPosition: Number(row.latestPosition),
+      };
 }
 
 /** Whether `room` is the one that stands for the record this member came for. */
