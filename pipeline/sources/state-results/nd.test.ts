@@ -26,8 +26,10 @@ import {
   ND_LIVE_DEPS,
   ND_RESULTS_COLUMNS,
   createNdResults,
+  isNdJuneFinalContest,
   ndArea,
   ndCertifiedLabel,
+  ndContestElectionLabel,
   ndElectionLabel,
   ndExportPageUrl,
   ndPageElection,
@@ -41,7 +43,9 @@ import type { ContestTally } from './types.ts';
 
 const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/nd');
 const CSV = 'all-contests-2022-11-08-cut.csv';
+const CSV_JUNE_2024 = 'all-contests-2024-06-11-cut.csv';
 const PAGE = 'export-2022-11-08-cut.html';
+const PAGE_JUNE_2024 = 'export-2024-06-11-cut.html';
 const PAGE_URL = 'https://results.sos.nd.gov/ResultsExport.aspx?eid=vxUYQ0lrpP4.';
 
 function bytes(file: string): Uint8Array {
@@ -132,8 +136,8 @@ describe('nd-results parse', () => {
         t.candidates.length,
       ]),
     ).toEqual([
-      ['Council Member', null, 'Primary', 2, 2],
-      ['Council Member', null, 'Primary', 1, 1],
+      ['Council Member', null, 'General', 2, 2],
+      ['Council Member', null, 'General', 1, 1],
       ['State Senator', 'REP', 'Primary', 1, 1],
       ['State Senator', 'DEM', 'Primary', 1, 1],
     ]);
@@ -142,6 +146,115 @@ describe('nd-results parse', () => {
     expect(general.map((t) => [t.partyText, t.electionLabel, t.candidates.length])).toEqual([
       [null, 'General', 2],
     ]);
+  });
+
+  it('classifies June 2024 city, park, school, municipal judge, and Southwest Water contests as General and keeps county/court/legislative/Garrison rows Primary', async () => {
+    expect(isNdJuneFinalContest('Council Member', 'NON')).toBe(true);
+    expect(isNdJuneFinalContest('Commissioner', 'NON')).toBe(true);
+    expect(isNdJuneFinalContest('Commission President', 'NON')).toBe(true);
+    expect(isNdJuneFinalContest('Alderperson Unexpired 2-Year Term', 'NON')).toBe(true);
+    expect(isNdJuneFinalContest('Park Board Member', 'NON')).toBe(true);
+    expect(isNdJuneFinalContest('Park Board Commissioner', 'NON')).toBe(true);
+    expect(isNdJuneFinalContest('School Board Member', 'NON')).toBe(true);
+    expect(isNdJuneFinalContest('Director, Southwest Water Authority', 'NON')).toBe(true);
+    expect(isNdJuneFinalContest('Municipal Judge', 'NON')).toBe(true);
+
+    // County, judicial, legislative, statewide, and Garrison Diversion contests stay Primary in June.
+    expect(isNdJuneFinalContest('County Commissioner', 'NON')).toBe(false);
+    expect(isNdJuneFinalContest('County Sheriff Unexpired 2-Year Term', 'NON')).toBe(false);
+    expect(
+      isNdJuneFinalContest('Judge of the District Court No. 6 Unexpired 2-Year Term', 'NON'),
+    ).toBe(false);
+    expect(isNdJuneFinalContest('Director, Garrison Diversion Conservancy', 'NON')).toBe(false);
+    expect(isNdJuneFinalContest('Public Service Commissioner', 'REP')).toBe(false);
+    expect(isNdJuneFinalContest('State Senator', 'DEM')).toBe(false);
+    expect(isNdJuneFinalContest('Publication of School Board Minutes', '')).toBe(false);
+    expect(ndContestElectionLabel('2024-06-11', 'Park Board Member', 'NON')).toBe('General');
+    expect(ndContestElectionLabel('2024-06-11', 'County Commissioner', 'NON')).toBe('Primary');
+    expect(ndContestElectionLabel('2024-11-05', 'County Commissioner', 'NON')).toBe('General');
+
+    const list = await ndResults.parse(bytes(CSV_JUNE_2024), '2024-06-11');
+    expect(list.length).toBeGreaterThanOrEqual(20);
+    // Final June local contests carry electionLabel 'General' with exact VoteFor magnitudes.
+    expect(contest(list, 'Council Member', 'Bottineau')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 4,
+    });
+    expect(contest(list, 'Commissioner', 'Fargo')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 2,
+    });
+    expect(contest(list, 'Commissioner', 'Valley City')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 2,
+    });
+    expect(contest(list, 'Commission President', 'Underwood')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 1,
+    });
+    expect(contest(list, 'Alderperson', 'Springbrook')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 1,
+    });
+    expect(contest(list, 'Park Board Member', 'Arnegard Park')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 2,
+    });
+    expect(contest(list, 'Park Board Commissioner', 'Dickinson Park')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 2,
+    });
+    expect(contest(list, 'School Board Member', 'West Fargo School Dist #6')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 3,
+    });
+    expect(contest(list, 'School Board Member', 'Yellowstone SD#14')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 2,
+    });
+    expect(contest(list, 'Director, Southwest Water Authority', 'Oliver')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 1,
+    });
+    expect(contest(list, 'Director, Southwest Water Authority', 'Dickinson')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 1,
+    });
+    expect(contest(list, 'Mayor', 'Stanton')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 1,
+    });
+    expect(contest(list, 'Municipal Judge', 'Fargo')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 1,
+    });
+
+    // Primary nominee-only contests keep electionLabel 'Primary'.
+    expect(contest(list, 'County Commissioner', 'Cass')).toMatchObject({
+      electionLabel: 'Primary',
+      districtText: 'District 1',
+    });
+    expect(contest(list, 'County Sheriff Unexpired 2-Year Term', 'Cavalier')).toMatchObject({
+      electionLabel: 'Primary',
+    });
+    expect(
+      contest(list, 'Judge of the District Court No. 6 Unexpired 2-Year Term', 'East Central'),
+    ).toMatchObject({
+      electionLabel: 'Primary',
+    });
+    expect(contest(list, 'Director, Garrison Diversion Conservancy', 'Burleigh')).toMatchObject({
+      electionLabel: 'Primary',
+    });
+
+    // June 2024 HTML export page carries both the hidden date and Official 2024 Primary heading.
+    expect(ndPageElection(decodeText(bytes(PAGE_JUNE_2024)))).toEqual({
+      type: 'Primary',
+      date: '2024-06-11',
+    });
+    expect(carriesCertifiedLabel(bytes(PAGE_JUNE_2024), ndCertifiedLabel('2024-06-11') ?? '')).toBe(
+      true,
+    );
+    expect(ndResults.backfillListedDates).toBe(true);
   });
 
   it('reads an area as a district and a place', () => {

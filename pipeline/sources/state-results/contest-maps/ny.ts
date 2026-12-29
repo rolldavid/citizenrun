@@ -784,9 +784,10 @@ export const NY_RESULTS_CONTEST_RULES: readonly NyResultsContestRule[] = [
   {
     id: 'county-row-and-court',
     test: rx(
-      String.raw`(?:county )?(?<role>district attorney|family court judge|surrogate court judge|county court judge|court judge|county judge|executive|comptroller|sheriff|clerk|treasurer|surrogate)(?: (?:for|of) (?<county2>[a-z .]+))?|(?<county1>[a-z .]+?) (?:county )?(?<role2>district attorney|family court judge|surrogate court judge|county court judge|court judge|county judge|executive|comptroller|sheriff|clerk|treasurer|surrogate)`,
+      String.raw`(?:(?:county )?(?<role>district attorney|family court judge|surrogate court judge|county court judge|court judge|county judge|executive|comptroller|sheriff|clerk|treasurer|surrogate)(?: (?:for|of) (?<county2>[a-z .]+))?|(?<county1>[a-z .]+?) (?:county )?(?<role2>district attorney|family court judge|surrogate court judge|county court judge|court judge|county judge|executive|comptroller|sheriff|clerk|treasurer|surrogate))`,
     ),
     resolve: (m, row, parse) => {
+      if (/\b(?:town|village|city)\b/iu.test(normaliseOfficeText(row.office_text))) return null;
       const county = nyCounty(m.groups?.['county1'] || m.groups?.['county2'] || '', row, parse);
       const role = COUNTY_ROLES[m.groups?.['role'] || m.groups?.['role2'] || ''];
       if (county === null || role === undefined) return null;

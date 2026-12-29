@@ -158,8 +158,9 @@ describe('Vermont municipal family', () => {
     expect([...new Set(named.map((o) => o.track_set))].sort()).toEqual(
       [...vtMunicipalPart.trackSets].sort(),
     );
-    // 99 entries: 15 city entries and 7 town officers in 7 Australian and 5 floor groups.
-    expect(named).toHaveLength(99);
+    // 102 entries: 15 city entries, 7 town officers in 7 Australian and 5 floor groups, and 3
+    // Barre Town charter entries (selectboard, clerk, and moderator).
+    expect(named).toHaveLength(102);
   });
 
   it('a town on the default method', () => {
@@ -232,7 +233,7 @@ describe('Vermont municipal family', () => {
       });
     }
     const entries = fragment.template.government_types.find((t) => t.key === 'town')?.offices ?? [];
-    expect(entries.filter((o) => o.powers.length > 0)).toHaveLength(60);
+    expect(entries.filter((o) => o.powers.length > 0)).toHaveLength(63);
     for (const { key, powers } of entries) {
       if (key.startsWith('town-selectboard-')) {
         expect(powers[1]?.quote).toContain('except as to their own pay');
@@ -376,19 +377,31 @@ describe('Vermont municipal family', () => {
           appliesTo(e, `offices.${String(i)}`, unit.name, unit.POPULATION),
       );
       if (unit.kind === 'township') {
-        // Each of the seven officers exactly once: the town's method groups never overlap.
-        expect(
-          entries.map((e) => e.key.replace(/-(australian|floor)-\d+$/, '')).sort(),
-          unit.name,
-        ).toEqual([
-          'town-auditors',
-          'town-clerk',
-          'town-first-constable',
-          'town-listers',
-          'town-moderator',
-          'town-selectboard',
-          'town-treasurer',
-        ]);
+        if (unit.name === 'Barre town') {
+          // Barre Town's charter elects only Selectboard (5), Clerk, and Moderator in May.
+          expect(entries.map((e) => e.key).sort(), unit.name).toEqual([
+            'barre-town-clerk',
+            'barre-town-moderator',
+            'barre-town-selectboard',
+          ]);
+          const selectboard = entries.find((e) => e.key === 'barre-town-selectboard');
+          expect(selectboard?.seats.count?.value).toBe(5);
+          expect(selectboard?.schedule).toBe('vt_muni_barre_town_may');
+        } else {
+          // Each of the seven officers exactly once: the town's method groups never overlap.
+          expect(
+            entries.map((e) => e.key.replace(/-(australian|floor)-\d+$/, '')).sort(),
+            unit.name,
+          ).toEqual([
+            'town-auditors',
+            'town-clerk',
+            'town-first-constable',
+            'town-listers',
+            'town-moderator',
+            'town-selectboard',
+            'town-treasurer',
+          ]);
+        }
       } else if (entries.length === 0) {
         placeholderCities.push(unit.name);
       }
@@ -820,5 +833,44 @@ describe('Vermont statute pass, municipal', () => {
     for (const entry of officers) {
       expect(entry.pay, entry.key).toEqual({ local: true });
     }
+  });
+
+  it('Barre Town charter elects only a five-member selectboard, clerk, and moderator in May', () => {
+    const townType = fragment.template.government_types.find((t) => t.key === 'town');
+    const matching = (townType?.offices ?? []).filter((entry, j) =>
+      appliesTo(entry, `government_types.1.offices.${String(j)}`, 'Barre town', 7923),
+    );
+    expect(
+      matching.map((entry) => [
+        entry.key,
+        entry.seats.count?.value ?? null,
+        entry.body_size?.value ?? null,
+        entry.schedule,
+        entry.track_set,
+      ]),
+    ).toEqual([
+      ['barre-town-selectboard', 5, 5, 'vt_muni_barre_town_may', 'vt_muni_australian'],
+      ['barre-town-clerk', 1, null, 'vt_muni_barre_town_may', 'vt_muni_australian'],
+      ['barre-town-moderator', 1, null, 'vt_muni_barre_town_may', 'vt_muni_australian'],
+    ]);
+    const contests2027 = vtRules.contests({
+      office: {
+        state: 'VT',
+        templateKey: 'barre-town-selectboard',
+        officeTypeId: 'township-board',
+        jurisdictionKind: 'township',
+        countyGeoid: '50023',
+        schedule: 'vt_muni_barre_town_may',
+        trackSet: 'vt_muni_australian',
+        partisan: false,
+        staggerGroup: null,
+        termYears: 3,
+        payAnnualCents: null,
+        population: null,
+        derivedCycle: null,
+      },
+      year: 2027,
+    });
+    expect(contests2027.map((c) => [c.date, c.kind])).toEqual([['2027-05-11', 'general']]);
   });
 });

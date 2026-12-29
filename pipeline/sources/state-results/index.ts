@@ -85,6 +85,7 @@ import { CLARITY_SOURCE as iaClarityResults, SOURCE as iaSosResults } from './ia
 import { SOURCE as idResults } from './id.ts';
 import { ilCountyPdfResults } from './il-county-pdfs.ts';
 import { ilElectionStatsResults } from './il-electionstats.ts';
+import { ilKaneResults } from './il-kane.ts';
 import { ilLibertyTxtResults } from './il-liberty-txt.ts';
 import { ilPlatinumResults, ilRegionalEnrResults } from './il-regional-enr.ts';
 import { SOURCE as ilSbeResults } from './il.ts';
@@ -111,6 +112,7 @@ import { MT_SOURCES } from './mt.ts';
 import { ncEnrs } from './nc.ts';
 import { ndEnrResults } from './nd-enr.ts';
 import { ndResults } from './nd.ts';
+import { SOURCE as neCanvassBookResults } from './ne-canvass-book.ts';
 import { SOURCE as neSosResults } from './ne.ts';
 import { neCountyResults } from './ne-county-results.ts';
 import { SOURCE as nhSosResults } from './nh.ts';
@@ -223,6 +225,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
     ilLibertyTxtResults,
     ilCountyPdfResults,
     ilPlatinumResults,
+    ilKaneResults,
   ],
   IN: [inResults],
   KS: [ksSosResults, ksLocalResults, ksOpenElectionsCountyResults],
@@ -238,7 +241,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   MT: MT_SOURCES,
   NC: [ncEnrs],
   ND: [ndResults, ndEnrResults],
-  NE: [neSosResults, neCountyResults],
+  NE: [neSosResults, neCanvassBookResults, neCountyResults],
   NH: [nhSosResults],
   NJ: [njDosResults],
   NM: [nmSosResults],
@@ -1214,7 +1217,8 @@ function rowsOfDate(input: {
       kind: contest.kind,
       party: contest.party,
       magnitude,
-      officeSeats: office?.seats,
+      officeSeats:
+        input.facts.seatCountKnown.get(contest.officeSlug) === false ? null : office?.seats,
       electionKey: contest.electionKey,
       turnoutClass,
       certified,
@@ -1621,6 +1625,14 @@ async function runSource(
     for (const [day, files] of exportsByDate(existing)) {
       const saved = new Set(files.map((file) => file.url));
       if (source.expectedExportUrls(day).some((url) => !saved.has(url))) partial.add(day);
+    }
+  }
+  if (source.severalPerDate === true && source.expectedSitePrefixes !== undefined) {
+    for (const [day, files] of exportsByDate(existing)) {
+      const expected = await source.expectedSitePrefixes(day);
+      if (expected.some((prefix) => !files.some((file) => file.url.startsWith(prefix)))) {
+        partial.add(day);
+      }
     }
   }
   let failures = 0;

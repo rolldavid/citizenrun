@@ -130,9 +130,10 @@ const TOWN_ELECTIONS = [
   '2029-03-13 general',
 ];
 
-/** The six officers RSA 669:15 and 31:22 make elective in every town. */
+/** The six officers RSA 669:15 and 31:22 make elective in every town, plus RSA 202-A:6 library trustees for towns with a public municipal library. */
 function townRows(name: string, selectmen: number): Row[] {
   const out: Row[] = [
+    [`Library trustee, ${name}`, 'township-officer', 1, false],
     [`Selectman, ${name}`, 'township-board', selectmen, false],
     [`Supervisor of the checklist, ${name}`, 'township-officer', 3, false],
     [`Town clerk, ${name}`, 'township-officer', 1, false],
@@ -167,9 +168,9 @@ describe('New Hampshire municipal family', () => {
     expect([...new Set(named.map((o) => o.track_set))].sort()).toEqual(
       [...nhMunicipalPart.trackSets].sort(),
     );
-    // 9 city entries; 20 town entries: 6 default, 5 official-ballot officers, Wilton's and
-    // Goffstown's boards and Salem's 7.
-    expect(named).toHaveLength(29);
+    // 9 city entries; 22 town entries: 6 default, 5 official-ballot officers, Wilton's and
+    // Goffstown's boards, Salem's 7, and 2 municipal library trustee entries (floor and ballot).
+    expect(named).toHaveLength(31);
   });
 
   it('grounds each town power in the officer’s own duties across both ballot systems', () => {
@@ -184,6 +185,7 @@ describe('New Hampshire municipal family', () => {
         return [title, actual.sort()];
       });
       expect(Object.fromEntries(powers)).toEqual({
+        'Library trustee': [],
         [key === GOFFSTOWN ? 'Select Board member' : 'Selectman']: [
           ['public-fund-investment', 2, '41-9.htm'],
         ],
@@ -636,12 +638,16 @@ describe('New Hampshire statute pass, municipal', () => {
     ).toBe(
       'The City Council shall by Ordinance regulate the reporting of contributions to, and expenditures by, a candidate or political committee made for the purpose of influencing the election of any candidate for the office of Mayor, Councilor-at-large or Ward Councilor, or any person or committee for the purpose of influencing the passage of any ballot or referendum question.',
     );
-    // Every entry of the family carries statute powers except Salem's library trustees.
+    // Every entry of the family carries statute powers except the three library-trustee entries.
     const bare = municipalEntries()
       .filter((o) => o.powers.length === 0)
       .map((o) => o.key);
-    expect(bare).toEqual(['salem-library-trustees']);
-    expect(municipalEntries()).toHaveLength(29);
+    expect(bare).toEqual([
+      'salem-library-trustees',
+      'town-library-trustees-floor',
+      'town-library-trustees-ballot',
+    ]);
+    expect(municipalEntries()).toHaveLength(31);
   });
 
   it('defaults are replaced only where the statute speaks', async () => {
@@ -745,6 +751,7 @@ describe('New Hampshire statute pass, municipal', () => {
         ])
         .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1));
     expect(officers(BOW)).toEqual([
+      ['Library trustee, Bow town', 1, ''],
       ['Supervisor of the checklist, Bow town', 3, 'election-administration 3'],
       ['Town clerk, Bow town', 1, 'election-administration 2'],
       ['Town moderator, Bow town', 1, 'election-administration 3, poll-worker-appointments 2'],

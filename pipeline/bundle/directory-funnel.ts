@@ -115,6 +115,9 @@ export type StateHolderDrop = {
   readonly current: number;
   readonly dropped: number;
   readonly drop_percent: number;
+  readonly term_ended_dropped?: number;
+  readonly unexplained_dropped?: number;
+  readonly unexplained_drop_percent?: number;
 };
 
 export type PreviousStateHolderUnavailableReason =
@@ -130,6 +133,8 @@ export type PreviousStateHolderCountsResult =
       readonly status: 'ok';
       readonly version: string;
       readonly counts: ReadonlyMap<string, number>;
+      readonly termEndedByState?: ReadonlyMap<string, number>;
+      readonly termEndedKeysByState?: ReadonlyMap<string, ReadonlySet<string>>;
     }
   | {
       readonly status: 'unavailable';
@@ -137,10 +142,10 @@ export type PreviousStateHolderCountsResult =
       readonly version?: string;
     };
 
-/** Non-blocking manifest check surfaced when a state drops past the overnight alarm threshold. */
+/** Structured manifest check surfaced when a state drops past the overnight alarm threshold. */
 export type StateHolderDropAlarmCheck = {
   readonly name: string;
-  readonly passed: true;
+  readonly passed: boolean;
   readonly detail: string;
 };
 
@@ -421,21 +426,29 @@ function toCountMap(
 /**
  * Detects states whose landed current officeholders fell by strictly more than `minDropPercent`
  * (default 1%) and at least `minDropCount` (default 10) people compared to `previousByState`,
- * excluding any state marked with an expected turnover. Runs strictly per state so national
+ * excluding any state marked with an expected turnover. When `termEndedDroppedByState` is
+ * supplied, seats whose printed term has ended are counted apart from unexplained losses and only
+ * unexplained losses are evaluated against the threshold. Runs strictly per state so national
  * growth never masks a single-state regression.
  */
 export function detectStateHolderDrops(input: {
   readonly currentByState: ReadonlyMap<string, number> | Readonly<Record<string, number>>;
   readonly previousByState: ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
+  readonly termEndedDroppedByState?:
+    ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
   readonly expectedTurnoverStates?: ReadonlySet<string>;
   readonly minDropPercent?: number;
   readonly minDropCount?: number;
+  readonly strictMinCount?: boolean;
 }): readonly StateHolderDrop[] {
   if (input.previousByState === null) return [];
   const minPercent = input.minDropPercent ?? STATE_HOLDER_DROP_MIN_PERCENT;
   const minCount = input.minDropCount ?? STATE_HOLDER_DROP_MIN_COUNT;
+  const strictMinCount = input.strictMinCount ?? false;
   const currentEntries = toCountMap(input.currentByState);
   const previousEntries = toCountMap(input.previousByState);
+  const termEndedEntries =
+    input.termEndedDroppedByState != null ? toCountMap(input.termEndedDroppedByState) : null;
 
   const drops: StateHolderDrop[] = [];
   for (const [state, previous] of previousEntries) {
@@ -443,18 +456,36 @@ export function detectStateHolderDrops(input: {
     if (input.expectedTurnoverStates?.has(state) === true) continue;
     const current = currentEntries.get(state) ?? 0;
     const dropped = previous - current;
-    if (dropped < minCount) continue;
-    if (dropped * 100 <= previous * minPercent) continue;
+    if (dropped <= 0) continue;
+    const termEndedDropped =
+      termEndedEntries === null
+        ? 0
+        : Math.min(dropped, Math.max(0, termEndedEntries.get(state) ?? 0));
+    const unexplainedDropped = Math.max(0, dropped - termEndedDropped);
+    if (strictMinCount ? unexplainedDropped <= minCount : unexplainedDropped < minCount) continue;
+    if (unexplainedDropped * 100 <= previous * minPercent) continue;
     const dropPercent = Math.round((dropped / previous) * 10_000) / 100;
+    const unexplainedDropPercent = Math.round((unexplainedDropped / previous) * 10_000) / 100;
     drops.push({
       state,
       previous,
       current,
       dropped,
       drop_percent: dropPercent,
+      ...(termEndedEntries === null
+        ? {}
+        : {
+            term_ended_dropped: termEndedDropped,
+            unexplained_dropped: unexplainedDropped,
+            unexplained_drop_percent: unexplainedDropPercent,
+          }),
     });
   }
-  return drops.sort((a, b) => b.dropped - a.dropped || byteOrder(a.state, b.state));
+  return drops.sort(
+    (a, b) =>
+      (b.unexplained_dropped ?? b.dropped) - (a.unexplained_dropped ?? a.dropped) ||
+      byteOrder(a.state, b.state),
+  );
 }
 
 /**
@@ -465,9 +496,12 @@ export function detectStateHolderDrops(input: {
 export function detectStateHolderDropAlarms(input: {
   readonly currentByState: ReadonlyMap<string, number> | Readonly<Record<string, number>>;
   readonly previousByState: ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
+  readonly termEndedDroppedByState?:
+    ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
   readonly expectedTurnoverStates?: ReadonlySet<string>;
   readonly minDropPercent?: number;
   readonly minDropCount?: number;
+  readonly strictMinCount?: boolean;
 }): readonly StateHolderDrop[] {
   return detectStateHolderDrops({
     ...input,
@@ -476,21 +510,112 @@ export function detectStateHolderDropAlarms(input: {
 }
 
 /**
- * Builds non-blocking structured alarm checks for states exceeding the overnight holder drop
+ * True when automatic per-state fallback on unexplained holder drops is active.
+ * Warn-only through January (when many elected terms rightly turn over), switching on February 1.
+ */
+export function holderDropFallbackActive(today: string): boolean {
+  const year = Number(today.slice(0, 4));
+  const month = Number(today.slice(5, 7));
+  if (!Number.isInteger(year) || !Number.isInteger(month)) return false;
+  return year >= 2027 && month >= 2;
+}
+
+export type UnexplainedHolderDropFallbackPlan = {
+  readonly active: boolean;
+  readonly drops: readonly StateHolderDrop[];
+  readonly termEndedDroppedByState: ReadonlyMap<string, number>;
+  readonly fallbackStates: ReadonlyMap<string, readonly string[]>;
+};
+
+/**
+ * Evaluates each state's fresh current officeholders against the previous accepted edition,
+ * counting seats whose printed `term_end < today` separately from unexplained losses.
+ * When `active` is true and a state has an unexplained loss of strictly more than 5% and strictly
+ * more than 10 named seats (and is not in `expectedTurnoverStates`), marks that state for
+ * per-state fallback.
+ */
+export function detectUnexplainedHolderDropFallbacks(input: {
+  readonly states: readonly Pick<BundleStateFunnelInput, 'state' | 'officeholders'>[];
+  readonly previousHolders: PreviousStateHolderCountsResult | null;
+  readonly today: string;
+  readonly expectedTurnoverStates?: ReadonlySet<string>;
+  readonly enforceFallback?: boolean;
+}): UnexplainedHolderDropFallbackPlan {
+  const active = input.enforceFallback ?? holderDropFallbackActive(input.today);
+  const termEndedDroppedByState = new Map<string, number>();
+  if (input.previousHolders === null || input.previousHolders.status !== 'ok') {
+    return { active, drops: [], termEndedDroppedByState, fallbackStates: new Map() };
+  }
+
+  const currentByState = new Map<string, number>();
+  for (const entry of input.states) {
+    const currentKeys = new Set<string>();
+    for (const holder of entry.officeholders) {
+      if (holder.until !== null) continue;
+      currentKeys.add(`${holder.office_key}|${holder.person_key}`);
+    }
+    currentByState.set(entry.state, currentKeys.size);
+
+    const prevEndedKeys = input.previousHolders.termEndedKeysByState?.get(entry.state);
+    if (prevEndedKeys !== undefined && prevEndedKeys.size > 0) {
+      let endedAbsent = 0;
+      for (const key of prevEndedKeys) {
+        if (!currentKeys.has(key)) endedAbsent += 1;
+      }
+      termEndedDroppedByState.set(entry.state, endedAbsent);
+    } else {
+      const prevEndedCount = input.previousHolders.termEndedByState?.get(entry.state) ?? 0;
+      if (prevEndedCount > 0) {
+        termEndedDroppedByState.set(entry.state, prevEndedCount);
+      }
+    }
+  }
+
+  const drops = detectStateHolderDropAlarms({
+    currentByState,
+    previousByState: input.previousHolders.counts,
+    termEndedDroppedByState,
+    ...(input.expectedTurnoverStates !== undefined
+      ? { expectedTurnoverStates: input.expectedTurnoverStates }
+      : {}),
+    minDropPercent: STATE_HOLDER_DROP_ALARM_PERCENT,
+    minDropCount: STATE_HOLDER_DROP_MIN_COUNT,
+    strictMinCount: true,
+  });
+
+  const fallbackStates = new Map<string, readonly string[]>();
+  if (active) {
+    for (const drop of drops) {
+      fallbackStates.set(drop.state, [`holder_drop:${drop.state}`]);
+    }
+  }
+  return { active, drops, termEndedDroppedByState, fallbackStates };
+}
+
+/**
+ * Builds structured alarm checks for states exceeding the overnight holder drop
  * alarm threshold (>5% drop vs. the previous accepted edition).
  */
 export function stateHolderDropAlarmChecks(
   summary: Pick<BundleDirectoryFunnelSummary, 'stateDropAlarms' | 'baselineVersion'>,
+  opts: { readonly failUnresolved?: boolean } = {},
 ): readonly StateHolderDropAlarmCheck[] {
+  const passed = !(opts.failUnresolved ?? false);
   return summary.stateDropAlarms.map((drop) => ({
     name: `state_holder_drop_alarm:${drop.state}`,
-    passed: true as const,
+    passed,
     detail: [
-      'warning',
+      passed ? 'warning' : 'failed',
       `previous=${String(drop.previous)}`,
       `current=${String(drop.current)}`,
       `dropped=${String(drop.dropped)}`,
       `drop_percent=${String(drop.drop_percent)}`,
+      ...(drop.term_ended_dropped !== undefined
+        ? [`term_ended_dropped=${String(drop.term_ended_dropped)}`]
+        : []),
+      ...(drop.unexplained_dropped !== undefined
+        ? [`unexplained_dropped=${String(drop.unexplained_dropped)}`]
+        : []),
       ...(summary.baselineVersion !== null ? [`baseline_version=${summary.baselineVersion}`] : []),
     ].join(' '),
   }));
@@ -512,6 +637,8 @@ export function summarizeBundleDirectoryFunnel(input: {
   readonly rampDroppedOffices?: ReadonlySet<string>;
   readonly previousHolders?: PreviousStateHolderCountsResult | null;
   readonly previousHoldersByState?:
+    ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
+  readonly termEndedDroppedByState?:
     ReadonlyMap<string, number> | Readonly<Record<string, number>> | null;
   readonly expectedTurnoverStates?: ReadonlySet<string>;
   readonly minDropPercent?: number;
@@ -590,6 +717,9 @@ export function summarizeBundleDirectoryFunnel(input: {
   const stateDrops = detectStateHolderDrops({
     currentByState: currentHoldersByState,
     previousByState,
+    ...(input.termEndedDroppedByState !== undefined
+      ? { termEndedDroppedByState: input.termEndedDroppedByState }
+      : {}),
     ...(input.expectedTurnoverStates !== undefined
       ? { expectedTurnoverStates: input.expectedTurnoverStates }
       : {}),
@@ -599,6 +729,9 @@ export function summarizeBundleDirectoryFunnel(input: {
   const stateDropAlarms = detectStateHolderDropAlarms({
     currentByState: currentHoldersByState,
     previousByState,
+    ...(input.termEndedDroppedByState !== undefined
+      ? { termEndedDroppedByState: input.termEndedDroppedByState }
+      : {}),
     ...(input.expectedTurnoverStates !== undefined
       ? { expectedTurnoverStates: input.expectedTurnoverStates }
       : {}),
@@ -693,18 +826,23 @@ const PublishedHolderStateSchema = z.looseObject({
   office_key: z.string(),
   person_key: z.string(),
   until: z.string().nullable(),
+  term_end: z.string().nullable().optional(),
+  term_ended_on: z.string().nullable().optional(),
 });
 
 /**
  * Reads per-state current officeholder counts from the accepted full bundle reported by
- * `currentLoads`, never from an unaccepted published pointer. Returns an explicit unavailable
- * reason whenever a comparison cannot be made so callers can log why.
+ * `currentLoads`, never from an unaccepted published pointer. When `today` is supplied, also
+ * records which active holders in that baseline have a printed `term_end < today` so planned
+ * term-end turnover is counted separately from unexplained holder losses. Returns an explicit
+ * unavailable reason whenever a comparison cannot be made so callers can log why.
  */
 export async function previousStateHolderCounts(
   ctx: Pick<RunContext, 'bucket'>,
   opts: {
     readonly loads?: LoadStatusResult | null;
     readonly clock?: () => Date;
+    readonly today?: string;
   } = {},
 ): Promise<PreviousStateHolderCountsResult> {
   let activeVersion: string | undefined;
@@ -778,6 +916,8 @@ export async function previousStateHolderCounts(
     }
 
     const distinctByState = new Map<string, Set<string>>();
+    const termEndedKeysByState = new Map<string, Set<string>>();
+    const today = opts.today;
     for (const entry of holderFiles) {
       const bytes = await readVerified(entry);
       if (bytes === null) {
@@ -790,9 +930,19 @@ export async function previousStateHolderCounts(
         if (row.until !== null) continue;
         const state = officeState.get(row.office_key);
         if (state === undefined) continue;
+        const holderKey = `${row.office_key}|${row.person_key}`;
         const set = distinctByState.get(state) ?? new Set<string>();
-        set.add(`${row.office_key}|${row.person_key}`);
+        set.add(holderKey);
         distinctByState.set(state, set);
+        if (today !== undefined) {
+          const termEnd = row.term_end ?? null;
+          const endedOn = row.term_ended_on ?? null;
+          if ((termEnd !== null && termEnd < today) || (endedOn !== null && endedOn < today)) {
+            const endedSet = termEndedKeysByState.get(state) ?? new Set<string>();
+            endedSet.add(holderKey);
+            termEndedKeysByState.set(state, endedSet);
+          }
+        }
       }
     }
 
@@ -800,7 +950,16 @@ export async function previousStateHolderCounts(
     for (const [state, set] of distinctByState) {
       counts.set(state, set.size);
     }
-    return { status: 'ok', version: manifest.version, counts };
+    const termEndedByState = new Map<string, number>();
+    for (const [state, set] of termEndedKeysByState) {
+      termEndedByState.set(state, set.size);
+    }
+    return {
+      status: 'ok',
+      version: manifest.version,
+      counts,
+      ...(today !== undefined ? { termEndedByState, termEndedKeysByState } : {}),
+    };
   } catch {
     return {
       status: 'unavailable',

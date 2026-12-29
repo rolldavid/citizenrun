@@ -3698,7 +3698,143 @@ export function parseMiMaresaPages(
   return finishParse(ctx);
 }
 
-// --- 20. Menominee County MI 2025 County Directory PDF ---
+// --- 20. Charlevoix-Emmet ISD (Char-Em ISD) Educational Directory PDF ---
+
+const CHAREM_DISTRICT_NAMES: Readonly<Record<string, { name: string; county: string }>> = {
+  '05035': { name: 'Central Lake Public Schools', county: 'Antrim' },
+  '05065': { name: 'Ellsworth Community School', county: 'Antrim' },
+  '15010': { name: 'Beaver Island Community School', county: 'Charlevoix' },
+  '15020': { name: 'Boyne City Public Schools', county: 'Charlevoix' },
+  '15030': { name: 'Boyne Falls Public School District', county: 'Charlevoix' },
+  '15050': { name: 'Charlevoix Public Schools', county: 'Charlevoix' },
+  '15060': { name: 'East Jordan Public Schools', county: 'Charlevoix' },
+  '24030': { name: 'Alanson Public Schools', county: 'Emmet' },
+  '24040': { name: 'Pellston Public Schools', county: 'Emmet' },
+  '24070': { name: 'Public Schools of Petoskey', county: 'Emmet' },
+  '24020': { name: 'Harbor Springs School District', county: 'Emmet' },
+};
+
+const CHAREM_COUNTY_BY_PREFIX: Readonly<Record<string, string>> = {
+  '05': 'Antrim',
+  '15': 'Charlevoix',
+  '24': 'Emmet',
+};
+
+export function parseMiCharemIsdPages(
+  pages: readonly (readonly PdfLine[])[],
+  entry: CountyLocalDirectoryEntry,
+  sourceUrl: string,
+  readOn: string,
+): MiWiBookParseResult {
+  const ctx = makeEmitContext(entry, sourceUrl, readOn, entry.edition_date ?? '2025-10');
+
+  for (const page of pages) {
+    const lines = page.map(fullLineText).filter(Boolean);
+    if (lines.length === 0) continue;
+
+    // Constituent public K-12 school districts carry a 5-digit Michigan district code (`05xxx`, `15xxx`, `24xxx`)
+    // followed by `K-12`. Skip the appointed ISD board and Concord Academy charter schools.
+    let codeIdx = -1;
+    let code = '';
+    for (let i = 0; i < Math.min(lines.length, 10); i += 1) {
+      const m = /^((?:05|15|24)\d{3})\s+K-12\b/iu.exec(lines[i] ?? '');
+      if (m?.[1]) {
+        codeIdx = i;
+        code = m[1];
+        break;
+      }
+    }
+    if (codeIdx === -1) continue;
+
+    const known = CHAREM_DISTRICT_NAMES[code];
+    const county = known?.county ?? CHAREM_COUNTY_BY_PREFIX[code.slice(0, 2)] ?? entry.county;
+    let districtName = known?.name ?? '';
+    if (districtName === '') {
+      const headingParts = lines
+        .slice(0, codeIdx)
+        .filter((ln) => /^[A-Z][A-Z\s'-]+$/u.test(ln) && !/^—/.test(ln));
+      districtName = normalizeSchoolDistrictName(headingParts.join(' '));
+    }
+    if (districtName === '') continue;
+
+    let inBoard = false;
+    let inTrustees = false;
+    for (const line of lines.slice(codeIdx + 1)) {
+      if (/^Board\s+of\s+Education$/iu.test(line)) {
+        inBoard = true;
+        inTrustees = false;
+        continue;
+      }
+      if (!inBoard) continue;
+
+      const dotted = /^([^.…]+?)\s*[.…]{3,}\s*(.+)$/u.exec(line);
+      if (dotted?.[1] && dotted[2]) {
+        const officeLabel = words(dotted[1]);
+        const boardRole =
+          /^(President|(?:(?:1st|2nd)\s+)?Vice[-\s]President|Secretary|Treasurer|Trustees?)$/iu.exec(
+            officeLabel,
+          );
+        if (!boardRole?.[1]) {
+          // Non-board staff line (`Superintendent`, `Administrative Assistant`, etc.) closes the board block.
+          inBoard = false;
+          inTrustees = false;
+          continue;
+        }
+        const isTrustee = /^Trustees?$/iu.test(boardRole[1]);
+        inTrustees = isTrustee;
+        const role = isTrustee ? null : normalizeCase(boardRole[1].replace(/-/gu, ' '));
+        const namePart = dotted[2].replace(/,.*$/u, '').replace(/\s+\d{1,5}\s+.*$/u, '');
+        const holder = parsePersonName(namePart);
+        if (holder !== null) {
+          emitRow(ctx, {
+            unitName: districtName,
+            unitKind: 'school_district',
+            county,
+            officeTitle: 'Board Member',
+            bodyName: 'Board of Education',
+            role,
+            holder,
+          });
+        }
+        continue;
+      }
+
+      if (inTrustees) {
+        if (
+          /\b(?:superintendent|principal|director|coordinator|counselor|secretary|assistant|elementary|middle|high\s+school|academy|business\s+manager|transportation|athletic)\b/iu.test(
+            line,
+          ) ||
+          /^\d|@|\(\d{3}\)|\d{3}[-.]\d{3}/u.test(line)
+        ) {
+          inBoard = false;
+          inTrustees = false;
+          continue;
+        }
+        const namePart = line.replace(/,.*$/u, '').trim();
+        const holder = parsePersonName(namePart);
+        if (holder !== null) {
+          emitRow(ctx, {
+            unitName: districtName,
+            unitKind: 'school_district',
+            county,
+            officeTitle: 'Board Member',
+            bodyName: 'Board of Education',
+            role: null,
+            holder,
+          });
+        }
+      }
+    }
+  }
+
+  return finishParse(ctx);
+}
+
+// ============================================================================
+// NETWORKED DISPATCHER FOR `shape: 'mi_wi_county_book'`
+// ============================================================================
+
+// --- 21. Menominee County MI 2025 County Directory PDF ---
 
 function splitTrailingParty(raw: string): {
   readonly name: string;
@@ -4137,6 +4273,9 @@ export async function readMiWiCountyBook(
         break;
       case 'mi-maresa-school-boards':
         result = parseMiMaresaPages(pages, entry, fetched.finalUrl, readOn);
+        break;
+      case 'mi-charemisd-school-boards':
+        result = parseMiCharemIsdPages(pages, entry, fetched.finalUrl, readOn);
         break;
       case 'mi-menominee-directory':
         result = parseMiMenomineeBookPages(pages, entry, fetched.finalUrl, readOn);

@@ -12,6 +12,7 @@ import {
   isHeldByMiSchoolTurnover,
   isHeldByWiSpringTurnover,
   parseMiAntrimBookPages,
+  parseMiCharemIsdPages,
   parseMiChippewaEupPages,
   parseMiEmmetHtml,
   parseMiHoughtonPages,
@@ -836,6 +837,53 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
     );
     expect(mAfter.rows).toHaveLength(0);
     expect(mAfter.heldTurnoverRows).toBe(2);
+
+    const charem = entryFor('mi-charemisd-school-boards');
+    const charemPages: PdfLine[][] = [
+      // Appointed ISD page has no 5-digit K-12 code -> skipped
+      [
+        pdfLine([[40, 'CHARLEVOIX-EMMET INTERMEDIATE SCHOOL DISTRICT']]),
+        pdfLine([[40, 'Board of Education']]),
+        pdfLine([[40, 'President ............................ Avery Pine']]),
+      ],
+      // Constituent K-12 district (Alanson, Emmet County 24030)
+      [
+        pdfLine([[40, 'ALANSON PUBLIC SCHOOLS']]),
+        pdfLine([[40, '24030 K-12']]),
+        pdfLine([[40, '123 Main St, Alanson 49706']]),
+        pdfLine([[40, 'Board of Education']]),
+        pdfLine([[40, 'President ............................ Blake Cedar']]),
+        pdfLine([[40, 'Vice President ....................... Casey Birch']]),
+        pdfLine([[40, 'Secretary ............................ Dana Maple']]),
+        pdfLine([[40, 'Treasurer ............................ Emery Oak']]),
+        pdfLine([[40, 'Trustees ............................. Finley Spruce']]),
+        pdfLine([[240, 'Glenn Willow']]),
+        pdfLine([[40, 'Superintendent/K-12 Principal ........ Harper Alder']]),
+      ],
+    ];
+    const cBefore = parseMiCharemIsdPages(
+      charemPages,
+      charem,
+      charem.edition_link.direct_url,
+      '2026-12-27',
+    );
+    expect(cBefore.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(cBefore.rows.map((r) => [r.unit.county, r.unit.name, r.role, r.holder?.full])).toEqual([
+      ['Emmet', 'Alanson Public Schools', 'President', 'Blake Cedar'],
+      ['Emmet', 'Alanson Public Schools', 'Vice President', 'Casey Birch'],
+      ['Emmet', 'Alanson Public Schools', 'Secretary', 'Dana Maple'],
+      ['Emmet', 'Alanson Public Schools', 'Treasurer', 'Emery Oak'],
+      ['Emmet', 'Alanson Public Schools', null, 'Finley Spruce'],
+      ['Emmet', 'Alanson Public Schools', null, 'Glenn Willow'],
+    ]);
+    const cAfter = parseMiCharemIsdPages(
+      charemPages,
+      charem,
+      charem.edition_link.direct_url,
+      '2027-01-01',
+    );
+    expect(cAfter.rows).toHaveLength(0);
+    expect(cAfter.heldTurnoverRows).toBe(6);
   });
 
   it('preserves names starting with Ph or containing Hall and handles Muskegon Clerk/Treasurer', () => {

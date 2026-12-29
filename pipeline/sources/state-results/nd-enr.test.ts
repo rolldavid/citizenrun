@@ -207,12 +207,82 @@ describe('nd-enr-results parse', () => {
       candidates: [],
       writeInTotal: 43,
     });
-    // Enderlin lies in Ransom and Cass counties: one contest, its parts summed.
+    // Enderlin lies in Ransom and Cass counties: one contest, its parts summed, and final in June.
     const mayor = contest(list, 'Mayor', 'Enderlin');
+    expect(mayor.electionLabel).toBe('General');
     expect(mayor.candidates.map((c) => [c.name, c.votes])).toEqual([['Deon Maasjo', 150]]);
     expect(mayor.writeInTotal).toBe(8);
-    // A nonpartisan contest of the primary is no party's.
-    expect(contest(list, 'County Sheriff', 'Cass').partyText).toBeNull();
+    // A nonpartisan county contest of the primary stays Primary and has no party.
+    expect(contest(list, 'County Sheriff', 'Cass')).toMatchObject({
+      partyText: null,
+      electionLabel: 'Primary',
+    });
+  });
+
+  it('reads live June 2026 city, park, school, and water finals with multi-county sums and exact IsWinner magnitudes while keeping nominees Primary', () => {
+    const raw = new Uint8Array(readFileSync(join(DIR, 'full-election-2026-06-09-local-cut.json')));
+    expect(carriesCertifiedLabel(raw, ND_ENR_CERTIFIED_LABEL)).toBe(true);
+    expect(ndEnrResults.backfillListedDates).toBe(true);
+    const list = parseNdEnrJson(raw, PRIMARY);
+
+    // Multi-county cities and park districts sum cleanly across both county slices.
+    const wiltonPres = contest(list, 'Commission President', 'Wilton');
+    expect(wiltonPres).toMatchObject({ electionLabel: 'General', magnitude: 1 });
+    expect(wiltonPres.candidates.find((c) => c.name === 'Dustin Clausen')).toMatchObject({
+      votes: 83,
+      isWinner: true,
+    });
+    const wiltonComm = contest(list, 'Commissioner', 'Wilton');
+    expect(wiltonComm).toMatchObject({ electionLabel: 'General', magnitude: 2 });
+    expect(wiltonComm.candidates.filter((c) => c.isWinner).map((c) => c.name)).toEqual([
+      'James Tooke',
+      'Mike Schmit',
+    ]);
+    const enderlinPark = contest(list, 'Park Board Member', 'Enderlin Park');
+    expect(enderlinPark).toMatchObject({ electionLabel: 'General', magnitude: 2 });
+    expect(enderlinPark.candidates.filter((c) => c.isWinner)).toHaveLength(2);
+    const lehrCouncil = contest(list, 'Council Member', 'Lehr');
+    expect(lehrCouncil).toMatchObject({ electionLabel: 'General', magnitude: 2 });
+
+    // Multi-seat city commissions, park boards, school boards, and Southwest Water Authority.
+    expect(contest(list, 'Commissioner', 'Fargo')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 2,
+    });
+    expect(contest(list, 'Park Board Commissioner', 'Fargo Park')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 3,
+    });
+    expect(contest(list, 'School Board Member', 'West Fargo School Dist #6')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 4,
+    });
+    expect(contest(list, 'School Board Member', 'Yellowstone SD#14')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 2,
+    });
+    expect(contest(list, 'Director, Southwest Water Authority', 'Morton')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 1,
+    });
+    expect(contest(list, 'Director, Southwest Water Authority', 'Mandan')).toMatchObject({
+      electionLabel: 'General',
+      magnitude: 1,
+    });
+
+    // Primary nominee-only contests (including unexpired statewide/judicial) stay Primary.
+    expect(contest(list, 'County Sheriff', 'McKenzie').electionLabel).toBe('Primary');
+    expect(
+      contest(list, 'Judge of the District Court No. 2 Unexpired 4-Year Term', 'Northeast Central')
+        .electionLabel,
+    ).toBe('Primary');
+    expect(
+      contest(list, 'Superintendent of Public Instruction Unexpired 2-Year Term', null)
+        .electionLabel,
+    ).toBe('Primary');
+    expect(
+      contest(list, 'Director, Garrison Diversion Conservancy', 'Richland').electionLabel,
+    ).toBe('Primary');
   });
 
   it('a body of another shape is a format error', () => {

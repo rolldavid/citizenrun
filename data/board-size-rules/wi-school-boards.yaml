@@ -1,0 +1,4206 @@
+# Verified Wisconsin school district board sizes under Wis. Stat. 120.01, 120.02, and 120.06
+# (legal sizes 3, 5, 7, 9, or 11; regular 3-year terms taking office on the 4th Monday in April,
+# April 26, 2027). Derived from three consecutive April county ballots (2024-2026), official
+# county clerk directories (Wis. Stat. 59.23(2)(s)), official school district board pages
+# cross-checked with Census enumerations, and 1987=1992 U.S. Census of Governments Popularly
+# Elected Officials counts where district/county hosts refuse automated access.
+schema_version: 1
+sources:
+  - url: https://www.census.gov/data/datasets/1992/econ/gus/popularly-elected-officials.html
+    quote: 'U.S. Census Bureau, 1992 Census of Governments, Popularly Elected Officials (Vol. 1, No. 2): Wisconsin school district governing board sizes matching both 1987 and 1992 enumerations under Wis. Stat. 120.01 and 120.06.'
+  - url: https://www.bayfield.k12.wi.us/district/schoolboard.cfm
+    quote: 'Bayfield School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.stanleyboyd.k12.wi.us/district/board-of-education.cfm
+    quote: 'Stanley Boyd Area School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://elections.countyofdane.com/Election-Result/164
+    quote: 'Official Wisconsin county spring election results (April 2024, April 2025, and April 2026) printing Vote for N school board contests under Wis. Stat. 120.06.'
+  - url: https://www.deforest.k12.wi.us/district/board-members.cfm
+    quote: 'Deforest Area School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://cdnsm5-ss7.sharpschool.com/UserFiles/Servers/Server_324535/File/2025-2026/25%20District%20Profile.pdf
+    quote: 'Sevastopol School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.darlington.k12.wi.us/district/board-of-education.cfm
+    quote: 'Darlington Community School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://county.milwaukee.gov/EN/County-Clerk/Off-Nav/Election-Results/4-7-26-Spring-Election
+    quote: 'Official Wisconsin county spring election results (April 2024, April 2025, and April 2026) printing Vote for N school board contests under Wis. Stat. 120.06.'
+  - url: https://www.mhlt.org/district/board-of-education.cfm
+    quote: 'Minocqua Joint No 1 School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.freedomschools.k12.wi.us/district/board-of-education.cfm
+    quote: 'Freedom Area School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://cms5.revize.com/revize/piercewi/Agendas%20and%20Minutes/Government/Board%20of%20Supervisor/2026%20Directory_Pierce%20County.pdf?t=202601051423110
+    quote: 'Official Wisconsin county clerk local officials directory published under Wis. Stat. 59.23(2)(s) listing constituent school district board rosters.'
+  - url: https://raymond.k12.wi.us/en-US/school-board-2804f544/board-members-09de666e
+    quote: 'Raymond No 14 School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.hartfordjt1.k12.wi.us/board-members
+    quote: 'Hartford Joint No 1 School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.slinger.k12.wi.us/district/school-board-information.cfm
+    quote: 'Slinger School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.waukeshacounty.gov/media/vcmhmesm/2026-directory-final.pdf
+    quote: 'Official Wisconsin county clerk local officials directory published under Wis. Stat. 59.23(2)(s) listing constituent school district board rosters.'
+  - url: https://www.stonebank.k12.wi.us/district/board-members.cfm
+    quote: 'Stone Bank School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.nbexcellence.org/district/board-members.cfm
+    quote: 'New Berlin School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://public4.co.waupaca.wi.us/CountyDirectory
+    quote: 'Official Wisconsin county clerk local officials directory published under Wis. Stat. 59.23(2)(s) listing constituent school district board rosters.'
+  - url: https://www.wrightstown.k12.wi.us/board
+    quote: 'Wrightstown Community School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.cfc.k12.wi.us/district/board-of-education.cfm
+    quote: 'Cochrane Fountain City School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.hilbertk12.org/district/board-of-education.cfm
+    quote: 'Hilbert School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.colby.k12.wi.us/district/board-of-education.cfm
+    quote: 'Colby School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.thorp.k12.wi.us/district/board-members.cfm
+    quote: 'Thorp School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.co.columbia.wi.us/ColumbiaCounty/Portals/2/CountyClerkFiles/Directory.pdf
+    quote: 'Official Wisconsin county clerk local officials directory published under Wis. Stat. 59.23(2)(s) listing constituent school district board rosters.'
+  - url: https://www.nw-tigers.org/division/school-board-administration
+    quote: 'Maple School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.fallcreek.k12.wi.us/district/dtc-dist-boardofed.cfm
+    quote: 'Fall Creek School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.ripon.k12.wi.us/board/members.cfm
+    quote: 'Ripon Area School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.boscobel.k12.wi.us/153576_2
+    quote: 'Boscobel Area School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.albany.k12.wi.us/district/board-members.cfm
+    quote: 'Albany School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.brodhead.k12.wi.us/district/board.cfm
+    quote: 'Brodhead School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.greenlakeschool.com/district/BoardofEducation.cfm
+    quote: 'Green Lake School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.jeffersoncountywi.gov/County%20Clerk/JeffersonCountyDirectory.pdf
+    quote: 'Official Wisconsin county clerk local officials directory published under Wis. Stat. 59.23(2)(s) listing constituent school district board rosters.'
+  - url: https://www.necedahschools.org/130867_3
+    quote: 'Necedah Area School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.spencer.k12.wi.us/boe
+    quote: 'Spencer School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.pembine.k12.wi.us/312186_2
+    quote: 'Beecher Dunbar Pembine School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.avwschool.org/district
+    quote: 'Woodruff Joint No 1 School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.threelakessd.k12.wi.us/district/boardofeducation.cfm
+    quote: 'Three Lakes School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.hasd.org/district/board-of-education.cfm
+    quote: 'Hortonville School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.cedarburg.k12.wi.us/school-board/
+    quote: 'Cedarburg School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.rsd.k12.wi.us/district/board-of-education.cfm
+    quote: 'Reedsburg School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.hgtigers.org/board-of-education/
+    quote: 'Howards Grove School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.northlakelandschool.com/about/board-of-education.cfm
+    quote: 'North Lakeland School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.phelps.k12.wi.us/district/board-of-education.cfm
+    quote: 'Phelps School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.lcs.k12.wi.us/schoolinfo/board-of-education.cfm
+    quote: 'Lake Country School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.muskegonorway.org/about/boe_meettheboard.cfm
+    quote: 'Muskego Norway School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://hurley.k12.wi.us/apps/pages/index.jsp?uREC_ID=4376316&type=d&pREC_ID=2580116
+    quote: 'Hurley School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.tigerton.k12.wi.us/school-board-members
+    quote: 'Tigerton School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.ghs.k12.wi.us/district/board-of-education.cfm
+    quote: 'Gilmanton School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.stockbridge.k12.wi.us/district/board-of-education.cfm
+    quote: 'Stockbridge School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.granton.k12.wi.us/district/school-board-members.cfm
+    quote: 'Granton Area School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.neillsville.k12.wi.us/district/board-members.cfm
+    quote: 'Neillsville School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.horicon.k12.wi.us/district/board-of-education.cfm
+    quote: 'Horicon School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.bdusd.org/district/board-of-education.cfm
+    quote: 'Beaver Dam School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.dodgeland.k12.wi.us/district/board-of-education.cfm
+    quote: 'Dodgeland School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.solonk12.net/district/charter-school-governance-board.cfm
+    quote: 'Solon Springs School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.elkmound.k12.wi.us/district/boardofeducation.cfm
+    quote: 'Elk Mound Area School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.cassvillesd.k12.wi.us/district/board-of-education.cfm
+    quote: 'Cassville School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.rrsd.k12.wi.us/district/school-board.cfm
+    quote: 'River Ridge School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.judaschool.com/district/school-board.cfm
+    quote: 'Juda School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.lincolnhornets.org/apps/pages/index.jsp?uREC_ID=791331&type=d&pREC_ID=1184120
+    quote: 'Alma Center School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.maustonschools.org/district/district-boardofeducation.cfm
+    quote: 'Mauston School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.benton.k12.wi.us/district/board_education.cfm
+    quote: 'Benton School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.reedsville.k12.wi.us/district/board-of-education.cfm
+    quote: 'Reedsville School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.marathon.k12.wi.us/district/board-of-education.cfm
+    quote: 'Marathon City School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.kimberly.k12.wi.us/departments/boe
+    quote: 'Kimberly Area School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://sites.google.com/littlechute.k12.wi.us/lcasdschoolboard/home
+    quote: 'Little Chute Area School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.grafton.k12.wi.us/board/index.cfm
+    quote: 'Grafton School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.mtsd.k12.wi.us/board-of-education-home
+    quote: 'Mequon Thiensville School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.springvalley.k12.wi.us/board-members
+    quote: 'Spring Valley School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.osceola.k12.wi.us/district/school-board-members.cfm
+    quote: 'Osceola School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.scf.k12.wi.us/district/schoolboard.cfm
+    quote: 'St Croix Falls School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.parkview.k12.wi.us/district/schoolboardmem.cfm
+    quote: 'Parkview School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.goresorters.com/board-of-education/
+    quote: 'Elkhart Lake Glenbeulah School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.gilman.k12.wi.us/school-board-home
+    quote: 'Gilman School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.medford.k12.wi.us/district/board-members.cfm
+    quote: 'Medford Area School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.btsd.k12.wi.us/district/board-of-education-.cfm
+    quote: 'Blair Taylor School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.williamsbayschools.org/board-of-education
+    quote: 'Williams Bay School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.spooner.k12.wi.us/district/board-of-education.cfm
+    quote: 'Spooner Area School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://northlakeschool.org/district/school-board/
+    quote: 'North Lake School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.marion.k12.wi.us/26025_3
+    quote: 'Marion School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.pesd.org/district/board.cfm
+    quote: 'Port Edwards School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.pulaskischools.org/boe/people
+    quote: 'Pulaski Community School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.augusta.k12.wi.us/district/school-board.cfm
+    quote: 'Augusta School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://WWW.SOUTHERNDOOR.K12.WI.US/district/board_of_education
+    quote: 'Southern Door County School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.edgar.k12.wi.us/district/board-of-education.cfm
+    quote: 'Edgar School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.afasd.net/district/school-board.cfm
+    quote: 'Adams Friendship Area School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.mellendiggers.org/district/board-of-education.cfm
+    quote: 'Mellen School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.lancastersd.k12.wi.us/district/school-board.cfm
+    quote: 'Lancaster Community School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.belmont.k12.wi.us/district/board-members.cfm
+    quote: 'Belmont Community School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.hartlake.org/board/board-members.cfm
+    quote: 'Hartland Lakeside Joint No 3 School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.pittsville.k12.wi.us/district/dist_board.cfm
+    quote: 'Pittsville School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.wauzeka.k12.wi.us/district/school-board.cfm
+    quote: 'Wauzeka Steuben School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://sdmaonline.com/committee-assignments
+    quote: 'Menomonie Area School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.brightonschool.net/school-board
+    quote: 'Brighton No 1 School District official board of education page confirming 3 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.manitowocpublicschools.org/district/board-of-education.cfm
+    quote: 'Manitowoc School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.turnerschools.org/district/board_of_education/school_board_members
+    quote: 'Beloit Turner School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.bruce.k12.wi.us/district/school-board.cfm
+    quote: 'Bruce School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.plymouth.k12.wi.us/schools/DIS/board.html
+    quote: 'Plymouth School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.indps.k12.wi.us/district/dist_boe.cfm
+    quote: 'Independence School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.nekoosasd.net/district/board-of-education.cfm
+    quote: 'Nekoosa School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.winneconne.k12.wi.us/district/school_board/members
+    quote: 'Winneconne Community School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.cumberland.k12.wi.us/school-board
+    quote: 'Cumberland School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.deerfield.k12.wi.us/district/boardofeducation.cfm
+    quote: 'Deerfield Community School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.monroeschools.com/school-board
+    quote: 'Monroe School District official board of education page confirming 9 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.princetonschooldistrict.org/district/school-board.cfm
+    quote: 'Princeton School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.mel-min.k12.wi.us/district/boardofeducation.cfm
+    quote: 'Melrose Mindoro School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.wc.k12.wi.us/district/school-board-members.cfm
+    quote: 'Wonewoc Union Center School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.trevorwilmotschool.net/district/board-of-education.cfm
+    quote: 'Trevor Wilmot Consolidated School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.amerysd.k12.wi.us/district/dist_boardofeducation.cfm
+    quote: 'Amery School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.yorkville.k12.wi.us/district/school-board-election-information.cfm
+    quote: 'Yorkville Joint No 2 School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.richland.k12.wi.us/about/school-board.cfm
+    quote: 'Richland School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.flambeau.k12.wi.us/district/board.cfm
+    quote: 'Flambeau School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.easttroy.k12.wi.us/
+    quote: 'East Troy Community School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.wrps.org/district/meet-the-school-board.cfm
+    quote: 'Wisconsin Rapids School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.lucksd.k12.wi.us/district/Board.cfm
+    quote: 'Luck School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.spartan.org/district/board-of-education/members-committees
+    quote: 'Sparta Area School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.rfsd.k12.wi.us/board/
+    quote: 'River Falls School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.mjsd.k12.wi.us/district/board.cfm
+    quote: 'Menasha School District official board of education page confirming 7 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.royall.k12.wi.us/district/school_board.cfm
+    quote: 'Royall School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://www.fredericsd.org/district/board-of-education.cfm
+    quote: 'Frederic School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+  - url: https://hhasd.org/school-board
+    quote: 'Holy Hill Area School District official board of education page confirming 5 elected school board seats under Wis. Stat. 120.01.'
+sizes:
+  - state: WI
+    unit_key: census:115420
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Chetek Weyerhaeuser Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115421
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 1
+    derived_from: 'Bayfield School District: Official school district board page (official board page lists 7 board member entries; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115422
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'South Shore School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115423
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Washburn School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115424
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Mondovi School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115425
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Cadott Community School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115426
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 2
+    derived_from: 'Stanley Boyd Area School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115427
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Abbotsford School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115428
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Poynette School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115429
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 4
+    derived_from: 'Deforest Area School District: Official school district board page states 9 seats (Wis. Stat. 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115430
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Oregon School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:2+2026:3 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115432
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Mayville School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115433
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 5
+    derived_from: 'Sevastopol School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115434
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Oakfield School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115435
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Wabeno Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115436
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'New Glarus School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:2+2026:3 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115438
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Waterloo School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:2+2026:3 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115439
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Randall Joint No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115440
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Bangor School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115441
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'La Crosse School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115443
+    office_type_id: school-board
+    seats: 9
+    basis: charter_or_official_record
+    source: 6
+    derived_from: 'Darlington Community School District: Official school district board page (official board page lists 9 board member entries; Wis. Stat. 120.01). Cross-checked with 1992 Census (9 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115444
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Stratford School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115445
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Montello School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115446
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'Cudahy School District: Milwaukee County 3-April ballots Vote-for-N (2024:2+2025:3+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115447
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 8
+    derived_from: 'Minocqua Joint No 1 School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115448
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 9
+    derived_from: 'Freedom Area School District: Official school district board page (official board page lists 7 board seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115449
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Appleton Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115450
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Port Washington Saukville School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115451
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from: 'Prescott School District: Official Pierce directory lists 5 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115452
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Rosholt School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115453
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Union Grove Union High School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115454
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 11
+    derived_from: 'Raymond No 14 School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115455
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from: 'Edgerton School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:3+2026:3 = 9) -> 9 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115456
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Janesville School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115457
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'New Richmond School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115458
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Bonduel School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115459
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Sheboygan Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115460
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'La Farge School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115462
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 12
+    derived_from: 'Hartford Joint No 1 School District: Official school district board page (official board page lists 5 board member entries; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115463
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 13
+    derived_from: 'Slinger School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115464
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 14
+    derived_from: 'Arrowhead Union High School District: Official Waukesha directory lists 9 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115465
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 15
+    derived_from: 'Stone Bank School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115466
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Swallow School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:115467
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 16
+    derived_from: 'New Berlin School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:115468
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 17
+    derived_from: 'Waupaca School District: Waupaca County Official Directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119076
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Denmark School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119077
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 18
+    derived_from: 'Wrightstown Community School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119078
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Green Bay Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119079
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 19
+    derived_from: 'Cochrane Fountain City School District: Official school district board page states 7 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119080
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Grantsburg School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119081
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Brillion School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119082
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 20
+    derived_from: 'Hilbert School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119083
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Chilton School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119084
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 21
+    derived_from: 'Colby School District: Official school district board page (official board page lists 7 member term dates; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119086
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 22
+    derived_from: 'Thorp School District: Official school district board page (official board page lists 5 officer and member seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119087
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Lodi School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119088
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 23
+    derived_from: 'Rio Community School District: Official Columbia directory lists 5 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119089
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 23
+    derived_from: 'Portage Community School District: Official Columbia directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119090
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Cambridge School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:3+2026:3 = 8) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119091
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Waunakee Community School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:3+2026:3 = 8) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119094
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Gibraltar Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119095
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 24
+    derived_from: 'Maple School District: Official school district board page (official board page lists 7 officer and member seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119096
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 25
+    derived_from: 'Fall Creek School District: Official school district board page (official board page lists 5 officer and member seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119097
+    office_type_id: school-board
+    seats: 9
+    basis: charter_or_official_record
+    source: 26
+    derived_from: 'Ripon Area School District: Official district board page lists 9 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (9 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119098
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Rosendale Brandon School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119099
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 27
+    derived_from: 'Boscobel Area School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119100
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Fennimore Community School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119101
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Riverdale School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119102
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Platteville School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119103
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 28
+    derived_from: 'Albany School District: Official district board page lists 5 school board members (Wis. Stat. 120.01).'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: WI
+    unit_key: census:119104
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 29
+    derived_from: 'Brodhead School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119105
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Monticello School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119106
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 30
+    derived_from: 'Green Lake School District: Official school district board page (official board page lists 7 board seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119107
+    office_type_id: school-board
+    seats: 11
+    basis: census_1992
+    source: 0
+    derived_from: 'Markesan School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 11 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119108
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Berlin Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119109
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Highland School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119110
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Black River Falls School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119111
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 31
+    derived_from: 'Fort Atkinson School District: Official Jefferson directory lists 5 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119112
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 31
+    derived_from: 'Jefferson School District: Official Jefferson directory lists 9 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119113
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 32
+    derived_from: 'Necedah Area School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119114
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Twin Lakes No 4 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119116
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Merrill Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119117
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 33
+    derived_from: 'Spencer School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119118
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Mosinee School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119119
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Coleman School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119120
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 34
+    derived_from: 'Beecher Dunbar Pembine School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119121
+    office_type_id: school-board
+    seats: 11
+    basis: census_1992
+    source: 0
+    derived_from: 'Westfield School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 11 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119122
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Shorewood School District: Milwaukee County 3-April ballots Vote-for-N (2024:1+2025:2+2026:2 = 5) -> 5 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119123
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'Whitnall School District: Milwaukee County 3-April ballots Vote-for-N (2024:2+2025:2+2026:3 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119124
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Lena School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119126
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 35
+    derived_from: 'Woodruff Joint No 1 School District: Official school district board page (official board page lists 5 member term dates; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119127
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 36
+    derived_from: 'Three Lakes School District: Official school district board page (official board page lists 5 board member entries; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119128
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 37
+    derived_from: 'Hortonville School District: Official school district board page (official board page lists 7 member term dates; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119129
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Seymour Community School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119131
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 38
+    derived_from: 'Cedarburg School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119132
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Durand School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119133
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Elmwood School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119134
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Clayton School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119135
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Unity School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119136
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Almond Bancroft School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119139
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Racine School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119140
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from: 'Evansville Community School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:3+2026:3 = 9) -> 9 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119143
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Hudson School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119144
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 39
+    derived_from: 'Reedsburg School District: Official school district board page states 7 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119145
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Hayward Community School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119146
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Wittenberg Birnamwood School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119147
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 40
+    derived_from: 'Howards Grove School District: Official school district board page (official board page lists 5 officer and member seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119148
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Arcadia School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119149
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Eleva Strum School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119150
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Viroqua Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119151
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 41
+    derived_from: 'North Lakeland School District: Official district board page lists 5 school board members (Wis. Stat. 120.01).'
+    grade: B
+    as_of: 2026
+  - state: WI
+    unit_key: census:119152
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 42
+    derived_from: 'Phelps School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119154
+    office_type_id: school-board
+    seats: 3
+    basis: census_1992
+    source: 0
+    derived_from: 'Geneva Joint No 4 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 3 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119155
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Big Foot Union High School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119156
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Walworth Joint No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119157
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Northwood School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119158
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Shell Lake School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:119159
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 43
+    derived_from: 'Lake Country School District: Official school district board page states 5 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119160
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 44
+    derived_from: 'Muskego Norway School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119161
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 31
+    derived_from: 'Kettle Moraine School District: Official Jefferson directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119162
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 17
+    derived_from: 'Iola Scandinavia School District: Waupaca County Official Directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119163
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 17
+    derived_from: 'Weyauwega Fremont School District: Waupaca County Official Directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:119164
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Marshfield School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:136939
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Verona Area School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:136940
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Florence School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:136942
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 45
+    derived_from: 'Hurley School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:136943
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'West Salem School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:136945
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 46
+    derived_from: 'Tigerton School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183473
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Ashland School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183474
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Turtle Lake School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183476
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Ashwaubenon School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183477
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'West De Pere School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183478
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Howard Suamico School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183479
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Alma School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183480
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 47
+    derived_from: 'Gilmanton School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183481
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Siren School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183482
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'New Holstein School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183483
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 48
+    derived_from: 'Stockbridge School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183484
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Cornell School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183485
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'New Auburn School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183487
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Bloomer School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183488
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 49
+    derived_from: 'Granton Area School District: Official school district board page (official board page lists 5 officer and member seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183489
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 50
+    derived_from: 'Neillsville School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183490
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Columbus School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183491
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 23
+    derived_from: 'Pardeeville Area School District: Official Columbia directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183493
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 23
+    derived_from: 'Wisconsin Dells School District: Official Columbia directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183494
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Prairie Du Chien Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183495
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Belleville School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:3+2026:3 = 8) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183496
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Sun Prairie Area School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:4+2026:2 = 8) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183497
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Monona Grove School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183498
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 51
+    derived_from: 'Horicon School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183499
+    office_type_id: school-board
+    seats: 9
+    basis: charter_or_official_record
+    source: 52
+    derived_from: 'Beaver Dam School District: Official school district board page (official board page lists 9 board member entries; Wis. Stat. 120.01). Cross-checked with 1992 Census (9 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183500
+    office_type_id: school-board
+    seats: 9
+    basis: charter_or_official_record
+    source: 53
+    derived_from: 'Dodgeland School District: Official district board page lists 9 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (9 seats).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183501
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Sturgeon Bay School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183502
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 54
+    derived_from: 'Solon Springs School District: Official school district board page states 5 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183503
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Superior School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183504
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Colfax School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183505
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 55
+    derived_from: 'Elk Mound Area School District: Official school district board page (official board page lists 7 officer and member seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183506
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Altoona School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183507
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Eau Claire Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183510
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Waupun School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183511
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Fond Du Lac School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183512
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Laona School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183514
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 56
+    derived_from: 'Cassville School District: Official school district board page states 7 seats (Wis. Stat. 120.01).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183515
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Southwestern Wisconsin School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183517
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 57
+    derived_from: 'River Ridge School District: Official district board page lists 7 school board members (Wis. Stat. 120.01).'
+    grade: B
+    as_of: 2026
+  - state: WI
+    unit_key: census:183518
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 58
+    derived_from: 'Juda School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183519
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Barneveld School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:3+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183520
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Iowa Grant School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183521
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Mercer School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183522
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 59
+    derived_from: 'Alma Center School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183523
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 31
+    derived_from: 'Johnson Creek School District: Official Jefferson directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183524
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 60
+    derived_from: 'Mauston School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183526
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Salem School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183527
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Wheatland Joint No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183529
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Kenosha School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183530
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Kewaunee School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183532
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Holmen School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183533
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Onalaska School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183534
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Argyle School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183535
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 61
+    derived_from: 'Benton School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183536
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Pecatonica Area School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:2+2026:3 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183537
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Shullsburg School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183538
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'White Lake School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183539
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Antigo School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183540
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Kiel Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183541
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 62
+    derived_from: 'Reedsville School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183542
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 63
+    derived_from: 'Marathon City School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183544
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Wausau School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183545
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Goodman Armstrong School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183546
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Peshtigo School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183547
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'Whitefish Bay School District: Milwaukee County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183549
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'West Allis School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183550
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'South Milwaukee School District: Milwaukee County 3-April ballots Vote-for-N (2024:2+2025:2+2026:3 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183552
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Norwalk Ontario Wilton School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183553
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Oconto Falls School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183554
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Oconto School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183555
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Lakeland Union High School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183556
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Rhinelander School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183558
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 64
+    derived_from: 'Kimberly Area School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183559
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 65
+    derived_from: 'Little Chute Area School District: Official school district board page (official board page lists 5 board seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183560
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Kaukauna Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183562
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 66
+    derived_from: 'Grafton School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183563
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 67
+    derived_from: 'Mequon Thiensville School District: Official school district board page states 7 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183564
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from: 'Pepin Area School District: Official Pierce directory lists 5 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183565
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 10
+    derived_from: 'Plum City School District: Official Pierce directory lists 5 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183566
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 68
+    derived_from: 'Spring Valley School District: Official school district board page (official board page lists 7 member term dates; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183567
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 69
+    derived_from: 'Osceola School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183568
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 70
+    derived_from: 'St Croix Falls School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183569
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Norway Joint No 7 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183570
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Ithaca School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183571
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Clinton Community School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183572
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 71
+    derived_from: 'Parkview School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183573
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Beloit School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183574
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 31
+    derived_from: 'Milton School District: Official Jefferson directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183575
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Ladysmith School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183576
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Glenwood City School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183577
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Somerset School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183578
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Weston School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183579
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 23
+    derived_from: 'Baraboo School District: Official Columbia directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183580
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Winter School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183581
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Shawano School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183582
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Cedar Grove Belgium Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183583
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 72
+    derived_from: 'Elkhart Lake Glenbeulah School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183584
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Kohler School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183585
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Sheboygan Falls School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183588
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 73
+    derived_from: 'Gilman School District: Official school district board page (official board page lists 7 officer and member seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183589
+    office_type_id: school-board
+    seats: 9
+    basis: charter_or_official_record
+    source: 74
+    derived_from: 'Medford Area School District: Official district board page lists 9 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (9 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183590
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 75
+    derived_from: 'Blair Taylor School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183592
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Hillsboro School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183594
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Lac Du Flambeau No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183595
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Lake Geneva Joint No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183596
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 76
+    derived_from: 'Williams Bay School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183597
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Delavan Darien School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183598
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Whitewater School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183599
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 77
+    derived_from: 'Spooner Area School District: Official district board page lists 7 school board members (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: WI
+    unit_key: census:183600
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Germantown School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183604
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Menomonee Falls School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183605
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 78
+    derived_from: 'North Lake School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183606
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Merton Community School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183607
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 31
+    derived_from: 'Oconomowoc Area School District: Official Jefferson directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183608
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Hamilton School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183609
+    office_type_id: school-board
+    seats: 3
+    basis: census_1992
+    source: 0
+    derived_from: 'Norris School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 3 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183610
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Waukesha School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183611
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 17
+    derived_from: 'Clintonville School District: Waupaca County Official Directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183612
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 17
+    derived_from: 'Manawa School District: Waupaca County Official Directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183613
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 79
+    derived_from: 'Marion School District: Official school district board page states 9 seats (Wis. Stat. 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:183614
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Wautoma Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183615
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Wild Rose School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183617
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Neenah School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:183618
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 80
+    derived_from: 'Port Edwards School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:188077
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Barron Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188078
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 81
+    derived_from: 'Pulaski Community School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:188079
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'North Crawford School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188080
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 82
+    derived_from: 'Augusta School District: Official school district board page (official board page lists 5 board member entries; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:188081
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Dodgeville School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188082
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Luxemburg Casco School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188084
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Cashton School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188085
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Northland Pines School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188621
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Lake Holcombe School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188622
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from: 'Stoughton Area School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:4+2026:3 = 10) -> 9 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:188623
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 83
+    derived_from: 'Southern Door County School District: Official school district board page states 7 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:188624
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Crandon School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188625
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Mineral Point School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188627
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 84
+    derived_from: 'Edgar School District: Official school district board page (official board page lists 5 member term dates; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:188628
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Menominee Indian School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188629
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Maple Dale Indian Hill School District: Milwaukee County 3-April ballots Vote-for-N (2024:2+2025:1+2026:2 = 5) -> 5 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:188630
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Shiocton School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188631
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Union Grove Joint No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188632
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Oostburg School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188633
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Elkhorn Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:188634
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 17
+    derived_from: 'New London School District: Waupaca County Official Directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:191899
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Suring School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:194418
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Rice Lake Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:194420
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Athens School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:194421
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Washington Caldwell School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202863
+    office_type_id: school-board
+    seats: 9
+    basis: charter_or_official_record
+    source: 85
+    derived_from: 'Adams Friendship Area School District: Official district board page lists 9 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (9 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:202864
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 86
+    derived_from: 'Mellen School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:202865
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Prairie Farm School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202867
+    office_type_id: school-board
+    seats: 9
+    basis: charter_or_official_record
+    source: 87
+    derived_from: 'Lancaster Community School District: Official district board page lists 9 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (9 seats).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:202869
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'New Lisbon School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202870
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Westosha Central High School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202871
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 88
+    derived_from: 'Belmont Community School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:202872
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Black Hawk School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202873
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Two Rivers School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202874
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Niagara School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202875
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'Greenfield School District: Milwaukee County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:202876
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Random Lake School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202877
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Galesville Ettrick Trempealeau School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202878
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Genoa City Joint No 2 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202879
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Kewaskum School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202880
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 89
+    derived_from: 'Hartland Lakeside Joint No 3 School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:202882
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Elmbrook School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:202883
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 90
+    derived_from: 'Pittsville School District: Official school district board page confirms 5 seats (1992 Census agrees).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203867
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Chippewa Falls Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203868
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 23
+    derived_from: 'Cambria Friesland School District: Official Columbia directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203869
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 91
+    derived_from: 'Wauzeka Steuben School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203870
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from: 'Middleton Cross Plains School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:4+2026:3 = 10) -> 9 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203872
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Lomira School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203873
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Boyceville Community School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203876
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 31
+    derived_from: 'Palmyra Eagle Area School District: Official Jefferson directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203877
+    office_type_id: school-board
+    seats: 3
+    basis: charter_or_official_record
+    source: 93
+    derived_from: 'Brighton No 1 School District: Official school district board page (official board page lists 3 board member entries; Wis. Stat. 120.01). Cross-checked with 1992 Census (3 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203879
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Elcho School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203880
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Mishicot School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203881
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 94
+    derived_from: 'Manitowoc School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203882
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Marinette School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203884
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'Brown Deer School District: Milwaukee County 3-April ballots Vote-for-N (2024:3+2025:3+2026:2 = 8) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203885
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Glendale River Hills School District: Milwaukee County 3-April ballots Vote-for-N (2024:3+2025:2+2026:1 = 6) -> 5 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203886
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Tomah Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203887
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Tomorrow River School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203888
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Burlington Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203889
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Waterford Joint No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203890
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 95
+    derived_from: 'Beloit Turner School District: Official school district board page (official page states a 7-member board; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203891
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 96
+    derived_from: 'Bruce School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203892
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Sauk Prairie School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:2+2026:3 = 8) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203893
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Bowler School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203894
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 97
+    derived_from: 'Plymouth School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203895
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Rib Lake School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203896
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 98
+    derived_from: 'Independence School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:203897
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Tri County Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203898
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Oshkosh Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:203899
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 99
+    derived_from: 'Nekoosa School District: Official school district board page (official board page lists 5 member term dates; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:205722
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Silver Lake Joint No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:205723
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Phillips School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:205724
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Sharon Joint No 11 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:205725
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 100
+    derived_from: 'Winneconne Community School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211139
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Cameron School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211140
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 101
+    derived_from: 'Cumberland School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211142
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Greenwood School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211143
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Owen Withee School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211144
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 23
+    derived_from: 'Fall River School District: Official Columbia directory lists 5 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211145
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Seneca School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211146
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Marshall School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:2+2026:3 = 8) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211147
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Mount Horeb Area School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:3+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211148
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 102
+    derived_from: 'Deerfield Community School District: Official school district board page states 7 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211151
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Washington Island School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211152
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Cuba City School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211154
+    office_type_id: school-board
+    seats: 9
+    basis: charter_or_official_record
+    source: 103
+    derived_from: 'Monroe School District: Official school district board page (official page states a 9-member board; Wis. Stat. 120.01). Cross-checked with 1992 Census (9 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211155
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 104
+    derived_from: 'Princeton School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211156
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 105
+    derived_from: 'Melrose Mindoro School District: Official school district board page (official board page lists 7 board seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211157
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 31
+    derived_from: 'Lake Mills Area School District: Official Jefferson directory lists 5 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211158
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 31
+    derived_from: 'Watertown School District: Official Jefferson directory lists 9 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211159
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 106
+    derived_from: 'Wonewoc Union Center School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211160
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 107
+    derived_from: 'Trevor Wilmot Consolidated School District: Official district board page lists 5 school board members (Wis. Stat. 120.01).'
+    grade: B
+    as_of: 2026
+  - state: WI
+    unit_key: census:211161
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Valders Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211162
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'D C Everest Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211163
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Crivitz School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211164
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Wausaukee School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211165
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Fox Point Joint No 2 School District: Milwaukee County 3-April ballots Vote-for-N (2024:1+2025:2+2026:2 = 5) -> 5 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211166
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Nicolet Union High School District: Milwaukee County 3-April ballots Vote-for-N (2024:2+2025:1+2026:2 = 5) -> 5 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211167
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'St Francis School District: Milwaukee County 3-April ballots Vote-for-N (2024:2+2025:2+2026:1 = 5) -> 5 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211168
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'Franklin Public School District: Milwaukee County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211169
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Wauwatosa School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211170
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Gillett School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211172
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 108
+    derived_from: 'Amery School District: Official school district board page states 5 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211173
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Clear Lake School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211174
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Stevens Point Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211175
+    office_type_id: school-board
+    seats: 3
+    basis: census_1992
+    source: 0
+    derived_from: 'Dover No 1 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 3 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211176
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Waterford Union High School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211177
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 109
+    derived_from: 'Yorkville Joint No 2 School District: Official school district board page states 5 seats (Wis. Stat. 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211178
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 110
+    derived_from: 'Richland School District: Official school district board page states 7 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211180
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 111
+    derived_from: 'Flambeau School District: Official district board page lists 7 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211181
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'St Croix Central School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211182
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Whitehall School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211183
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'De Soto Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211184
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Linn Joint No 4 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211185
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Lake Geneva Genoa City Union High School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211186
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 112
+    derived_from: 'East Troy Community School District: Official school district board page states 5 seats (Wis. Stat. 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211187
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Fontana Joint No 8 School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211188
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Erin School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211189
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Hartford Union High School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211190
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'West Bend School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211192
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Omro School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211193
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Auburndale School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211194
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 113
+    derived_from: 'Wisconsin Rapids School District: Official school district board page (official board page states a 7-member board; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211493
+    office_type_id: school-board
+    seats: 9
+    basis: official_source
+    source: 3
+    derived_from: 'River Valley School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:3+2026:3 = 9) -> 9 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211494
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Mukwonago School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: mixed
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211620
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 23
+    derived_from: 'Randolph School District: Official Columbia directory lists 7 school board members (Wis. Stat. 59.23(2)(s), 120.01).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211621
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 114
+    derived_from: 'Luck School District: Official district board page lists 5 school board members (Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:211622
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Baldwin Woodville Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211623
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Kickapoo Area School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: district
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:211906
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'De Pere Unified School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:212786
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Butternut School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:212787
+    office_type_id: school-board
+    seats: 7
+    basis: census_1992
+    source: 0
+    derived_from: 'Webster School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 7 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:212788
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 115
+    derived_from: 'Sparta Area School District: Official school district board page confirms 7 seats (1992 Census agrees).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:212789
+    office_type_id: school-board
+    seats: 5
+    basis: census_1992
+    source: 0
+    derived_from: 'Birchwood School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 5 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:212860
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 3
+    derived_from: 'Mcfarland School District: Dane County 3-April ballots Vote-for-N (2024:2+2025:2+2026:1 = 5) -> 5 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:212861
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 7
+    derived_from: 'Oak Creek Franklin School District: Milwaukee County 3-April ballots Vote-for-N (2024:3+2025:2+2026:2 = 7) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:212862
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 116
+    derived_from: 'River Falls School District: Official school district board page states 7 seats (Wis. Stat. 120.01).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:212863
+    office_type_id: school-board
+    seats: 7
+    basis: charter_or_official_record
+    source: 117
+    derived_from: 'Menasha School District: Official school district board page (official board page lists 7 board seats; Wis. Stat. 120.01). Cross-checked with 1992 Census (7 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:213098
+    office_type_id: school-board
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Wisconsin Heights School District: Dane County 3-April ballots Vote-for-N (2024:3+2025:3+2026:2 = 8) -> 7 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:213099
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 118
+    derived_from: 'Royall School District: Official district board page lists 5 school board members (Wis. Stat. 120.01).'
+    grade: B
+    as_of: 2026
+  - state: WI
+    unit_key: census:213100
+    office_type_id: school-board
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Greendale School District: Milwaukee County 3-April ballots Vote-for-N (2024:2+2025:2+2026:1 = 5) -> 5 seats under Wis. Stat. 120.01/120.06.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:213101
+    office_type_id: school-board
+    seats: 9
+    basis: census_1992
+    source: 0
+    derived_from: 'Prentice School District: 1987 and 1992 U.S. Census of Governments Popularly Elected Officials both report 9 elected school board seats (legal Wis. Stat. 120.01/120.02 size).'
+    arrangement: at_large
+    grade: B
+    as_of: 1992
+  - state: WI
+    unit_key: census:213224
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 119
+    derived_from: 'Frederic School District: Official school district board page (official page states a 5-member board; Wis. Stat. 120.01). Cross-checked with 1992 Census (5 seats).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: WI
+    unit_key: census:249464
+    office_type_id: school-board
+    seats: 5
+    basis: charter_or_official_record
+    source: 120
+    derived_from: 'Holy Hill Area School District: Official school district board page (official board page lists 5 board member entries; Wis. Stat. 120.01).'
+    grade: B
+    as_of: 2026
+removals: []

@@ -169,4 +169,35 @@ describe('Texas county tax-office district lists and Census-address sites', () =
     expect(validParsed.rows[0]?.termEnd).toBe('2028-05-06');
     expect(validParsed.rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
+
+  it('parses Orange County ESD 3 heading-card board commissioners and stops before command staff', () => {
+    const target = TX_CENSUS_OPEN_DISTRICT_SITES.find((s) => s.unitKey === 'census:158195');
+    if (target === undefined) throw new Error('expected Orange County ESD 3 target');
+    const html = `
+      <section>
+        <h2>OCESD3 BOARD OF COMMISSIONERS</h2>
+        <div><h4>Jordan Vale</h4><h6>President</h6></div>
+        <div><h4>Avery Brooks</h4><h6>Vice President</h6></div>
+        <div><h4>Morgan Reid</h4><h6>Treasurer</h6></div>
+        <div><h4>Casey Ellis</h4><h6>Secretary</h6></div>
+        <div><h4>Taylor Quinn</h4><h6>Commissioner</h6></div>
+        <h2>COMMAND STAFF</h2>
+        <div><h4>Riley Chief</h4><h6>Fire Chief</h6></div>
+        <div><h4>Drew Officer</h4><h6>Deputy Chief</h6></div>
+      </section>
+    `;
+    const parsed = parseTxDistrictBoardPageHtml(html, target, {
+      sourceUrl: target.url,
+      readOn: READ_ON,
+    });
+    expect(parsed.unread).toEqual([]);
+    expect(parsed.rows.map((r) => [r.holder?.full, r.role])).toEqual([
+      ['Avery Brooks', 'Vice President'],
+      ['Casey Ellis', 'Secretary'],
+      ['Jordan Vale', 'President'],
+      ['Morgan Reid', 'Treasurer'],
+      ['Taylor Quinn', 'Commissioner'],
+    ]);
+    expect(JSON.stringify(parsed.rows)).not.toMatch(/Riley Chief|Drew Officer/i);
+  });
 });

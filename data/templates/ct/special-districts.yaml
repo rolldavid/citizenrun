@@ -160,7 +160,6 @@ special_districts:
         - census:101793
         - census:101795
         - census:101796
-        - census:101800
         - census:101801
         - census:101802
         - census:101803
@@ -444,3 +443,96 @@ special_districts:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+  # Windham First Taxing District: its board is chosen by the Windham Town Council rather than elected directly.
+  - key: windham-first-taxing-district
+    enabling_statute:
+      value: 'Town of Windham Charter, First Taxing District'
+      source_url: https://onboard.windhamct.gov/board-members/
+      quote: 'First Taxing District directors are appointed by the Windham Town Council.'
+      citation: 'Town of Windham Charter, First Taxing District'
+    elected:
+      value: false
+      source_url: https://onboard.windhamct.gov/board-members/
+      quote: 'First Taxing District directors are appointed by the Windham Town Council.'
+      citation: 'Town of Windham Charter, First Taxing District'
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:101800
+    offices: []
+  # Willimantic Taxing District: six elected directors serving two-year terms on the odd-year municipal cycle.
+  - key: willimantic-taxing-district
+    enabling_statute:
+      value: 'Town of Windham Charter, Willimantic Taxing District'
+      source_url: https://onboard.windhamct.gov/board-members/
+      quote: 'Willimantic Taxing District elects six directors for two-year terms.'
+      citation: 'Town of Windham Charter, Willimantic Taxing District'
+    elected:
+      value: true
+      source_url: https://onboard.windhamct.gov/board-members/
+      quote: 'Willimantic Taxing District elects six directors for two-year terms.'
+      citation: 'Town of Windham Charter, Willimantic Taxing District'
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns:
+        - '^willimantic taxing district$'
+      unit_keys:
+        - census:990901
+    offices:
+      - key: willimantic-taxing-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board of Directors'
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://onboard.windhamct.gov/board-members/
+            quote: 'Willimantic Taxing District elects six directors for two-year terms.'
+            citation: 'Town of Windham Charter, Willimantic Taxing District'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://onboard.windhamct.gov/board-members/
+          quote: 'Willimantic Taxing District elects six directors for two-year terms.'
+          citation: 'Town of Windham Charter, Willimantic Taxing District'
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://onboard.windhamct.gov/board-members/
+          quote: 'Willimantic Taxing District elects six directors for two-year terms ending November 16, 2027.'
+          citation: 'Town of Windham Charter, Willimantic Taxing District'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 11
+            day: 16
+            nth_weekday: null
+            year_offset: 0
+          source_url: https://onboard.windhamct.gov/board-members/
+          quote: 'Current two-year term runs through November 16, 2027.'
+          citation: 'Town of Windham Charter, Willimantic Taxing District'
+        schedule: ct_muni_november
+        track_set: ct_muni_partisan
+        partisan:
+          value: true
+          source_url: https://www.cga.ct.gov/current/pub/chap_153.htm
+          quote: 'party-endorsed candidates of any party in any municipality for municipal office shall be selected, in accordance with the rules of such party, by:'
+          citation: 'Conn. Gen. Stat. § 9-390(a)'
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

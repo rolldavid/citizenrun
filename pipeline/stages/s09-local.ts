@@ -1656,6 +1656,11 @@ import type {
 } from './local/directory-match.ts';
 import { coloradoDistrictSites } from './local/co-district-sites.ts';
 import { coloradoNotices } from './local/co-notices.ts';
+import { OR_ODA_SWCD } from '../sources/state-local-rosters/or-swcd.ts';
+import { OR_ODA_SWCD_DIRECTORS } from '../sources/state-local-rosters/or-oda-swcd-directors.ts';
+import { TX_TEA_SCHOOL_BOARDS } from '../sources/state-local-rosters/tx-tea-school-boards.ts';
+import { CT_SOTS_REGISTER } from '../sources/state-local-rosters/ct-sots-register.ts';
+import { ONBOARDGOV_KEY } from '../sources/onboardgov.ts';
 import { CO_DISTRICT_SITES_SOURCE } from '../sources/state-local-rosters/co-district-sites.ts';
 import { CO_NOTICE_INDEX, CO_NOTICE_SOURCE } from '../sources/state-local-rosters/co-notices.ts';
 import { marylandSchoolHoldings } from './local/md-schools.ts';
@@ -2762,6 +2767,36 @@ export type DirectoryPlacement = {
 
 // A county directory includes elected officers who do not sit on its governing board.
 // Require the complete office title on one existing, single-seat office in that jurisdiction.
+/**
+ * In Connecticut, town OnBoardGOV portals (`onboardgov`) publish live appointed/elected rosters
+ * with term start dates while the State Register (`ct-sots-register`) lags behind recent resignations
+ * and elections. When both cover the same office, drop `ct-sots-register` holdings for that office
+ * so the town portal wins cleanly without creating over-seat clashes with departed members.
+ */
+export function preferOnBoardOverCtRegister<
+  T extends {
+    readonly kind: string;
+    readonly officeKey: string;
+    readonly directory?: string | null;
+  },
+>(holdings: readonly T[]): T[] {
+  const onboardOffices = new Set<string>();
+  for (const h of holdings) {
+    if (h.kind === 'directory' && h.directory === ONBOARDGOV_KEY) {
+      onboardOffices.add(h.officeKey);
+    }
+  }
+  if (onboardOffices.size === 0) return [...holdings];
+  return holdings.filter(
+    (h) =>
+      !(
+        h.kind === 'directory' &&
+        h.directory === CT_SOTS_REGISTER.key &&
+        onboardOffices.has(h.officeKey)
+      ),
+  );
+}
+
 const exactTitles = new Map<
   string,
   (unitName: string, role: string, seat: string | null) => string | null
@@ -2824,7 +2859,6 @@ const exactTitles = new Map<
   [NM_COUNTY_CLERKS.key, newMexicoClerkTitle],
   [WY_COUNTY_CLERKS.key, wyomingClerkTitle],
   [KS_COUNTY_CLERKS.key, kansasCountyClerkTitle],
-  [OR_BLUEBOOK_COUNTIES.key, oregonBlueBookTitle],
   [ND_COURTS_OFFICERS.key, northDakotaCourtOfficerTitle],
   [ND_COUNTY_AUDITORS.key, ndCountyAuditorTitle],
   [VT_CLERKS_TREASURERS.key, vtClerkTreasurerTitle],
@@ -2963,7 +2997,6 @@ const exactTitles = new Map<
   [ME_MPA_DISTRICT_ATTORNEYS.key, meMpaDistrictAttorneyTitle],
   [OK_SEB_COUNTY_OFFICERS.key, okSebCountyOfficerTitle],
   [MD_MSA_COURT_OFFICERS.key, mdMsaCourtOfficerTitle],
-  [OH_CCAO_COUNTY_OFFICIALS.key, ohCcaoCountyOfficialTitle],
   [HI_HONOLULU_COUNCIL.key, hiHonoluluCouncilTitle],
   [HI_HONOLULU_CLERK.key, hiHonoluluClerkTitle],
   [HI_MAUI_COUNCIL.key, hiMauiCouncilTitle],
@@ -3067,6 +3100,8 @@ const fallbackExactTitles = new Map<
   [MN_MINNEAPOLIS_COUNCIL.key, mnMinneapolisTitle],
   [OK_OKC_COUNCIL.key, okOkcTitle],
   [OH_BOE_LOOKUP.key, (unitName, role) => ohioBoeOfficerTitle(unitName, role)],
+  [OH_CCAO_COUNTY_OFFICIALS.key, ohCcaoCountyOfficialTitle],
+  [OR_BLUEBOOK_COUNTIES.key, oregonBlueBookTitle],
   [MUNIBIT_DIRECTORY_KEY, munibitOfficeTitle],
 ]);
 
@@ -3735,7 +3770,12 @@ export function placeDirectoryRows(input: {
       }
     }
   }
+  const hasOrSwcdArcGisRows = placementRows.some(
+    (r) => r.directory === OR_ODA_SWCD_DIRECTORS.key && r.name !== null,
+  );
   for (const row of placementRows) {
+    // Do not combine both Oregon ODA SWCD lists when the primary ArcGIS directors list has rows.
+    if (hasOrSwcdArcGisRows && row.directory === OR_ODA_SWCD.key && row.name !== null) continue;
     // These registers are supplemental only after all current sources.
     if (
       isCtBook(row.directory) ||
@@ -7130,6 +7170,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
   type PresidingOfficerKind =
     'mayor' | 'village_president' | 'bare_president' | 'vice_mayor' | 'council_president';
   const presidingKindByRow = new Map<string, PresidingOfficerKind>();
+  const txTeaAssistantSecretaryRows = new Set<string>();
   const PRESIDING_DISQUALIFIER_RE =
     /\b(?:former|past|ex-?|retired|emerit(?:us|a)|assistant|asst\.?|elect|acting|interim)\b/iu;
   const VICE_MAYOR_RE = /\b(?:vice|deputy)[-\s]+mayor\b/iu;
@@ -7198,6 +7239,14 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     return null;
   };
   const notePresidingKind = (sourceKey: string, holding: RosterHolding): void => {
+    if (
+      holding.directory === TX_TEA_SCHOOL_BOARDS.key &&
+      holding.role !== undefined &&
+      holding.role !== null &&
+      /^board\s+assistant\s+secretary$/iu.test(holding.role.trim())
+    ) {
+      txTeaAssistantSecretaryRows.add(sourceKey);
+    }
     const kind = presidingOfficerKind(holding);
     if (kind === null) return;
     if (kind === 'mayor' || !presidingKindByRow.has(sourceKey)) {
@@ -8541,6 +8590,32 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
       }
     }
     if (rejected && !isPlaceholderBody && seats >= 2) {
+      // Texas TEA AskTED occasionally prints a non-voting Board Assistant Secretary alongside all
+      // `seats` elected trustees (e.g. 8 names for 7 seats). Drop that row only when the board has
+      // exactly `seats + 1` rows and exactly one `Board Assistant Secretary`; boards where the
+      // assistant secretary fits within `seats` are never touched.
+      const liveRows = currentOn(office);
+      if (liveRows.length === seats + 1) {
+        const assistantSecretaries = liveRows.filter((row) =>
+          txTeaAssistantSecretaryRows.has(row.source_key),
+        );
+        const extra = assistantSecretaries.length === 1 ? assistantSecretaries[0] : undefined;
+        if (extra !== undefined) {
+          rejected = false;
+          keepOnlyNameKeys = new Set(
+            liveRows
+              .filter((row) => row.source_key !== extra.source_key)
+              .map((row) => keyOf(office, row.person_key))
+              .filter((nk): nk is string => nk !== null),
+          );
+          if (!keys.has(extra.source_key)) {
+            rows.delete(extra.source_key);
+            current.get(office)?.delete(extra.source_key);
+          }
+        }
+      }
+    }
+    if (rejected && !isPlaceholderBody && seats >= 2) {
       // Seat-by-seat resolution by later first day (`since`): when multiple rows compete for the
       // same single-seat normalized seat label and every competing seat carries distinct `since`
       // dates, keep the holder with the strictly later first day on each seat independently rather
@@ -9271,10 +9346,21 @@ export function buildRecentTermStarts(input: {
     const resultKey = `${office.slug}|${evaluated.electionDate}`;
     const winners = winnersByOfficeDate.get(resultKey);
     const losers = losersByOfficeDate.get(resultKey);
+    const isMiJanSchoolHandover =
+      office.slug.startsWith('mi-') &&
+      (office.office_type_id === 'school-board' ||
+        office.office_type_id === 'community-college-board') &&
+      evaluated.termStartsOn.endsWith('-01-01');
     recentTermStarts.set(office.slug, {
       electionDate: evaluated.electionDate,
       termStartsOn: evaluated.termStartsOn,
       enforcedOn: evaluated.enforcedOn,
+      ...(isMiJanSchoolHandover
+        ? {
+            changeAfter: `${evaluated.termStartsOn.slice(0, 4)}-01-11`,
+            requirePostMeetingChangeOrTerm: true,
+          }
+        : {}),
       ...(winners !== undefined && winners.size > 0 ? { certifiedWinners: [...winners] } : {}),
       ...(losers !== undefined && losers.size > 0 ? { certifiedLosers: [...losers] } : {}),
     });
@@ -12248,19 +12334,20 @@ async function runRosters(
     GA_GMA_CITIES.key,
     WI_TYPE_A_SPRING_NOTICES.key,
   ]);
+  const stateHoldings = state === 'CT' ? preferOnBoardOverCtRegister(holdings) : holdings;
   const wyBudgetResolved =
-    state === 'WY' ? preferWyBudgetFormHoldings(holdings, COUNTY_LOCAL_DIRECTORY_KEYS) : null;
+    state === 'WY' ? preferWyBudgetFormHoldings(stateHoldings, COUNTY_LOCAL_DIRECTORY_KEYS) : null;
   if (wyBudgetResolved !== null && wyBudgetResolved.dropped > 0) {
     counts['wy_county_list_superseded_by_budget_form'] = wyBudgetResolved.dropped;
   }
   const baseHoldings =
     state === 'WA'
-      ? waElectionFallback(holdings, officeholders, input.vacancies)
+      ? waElectionFallback(stateHoldings, officeholders, input.vacancies)
       : txResolvedHoldings !== null
         ? txResolvedHoldings
         : wyBudgetResolved !== null
           ? wyBudgetResolved.holdings
-          : holdings;
+          : stateHoldings;
   let mergeHoldings = leagueFallback(
     baseHoldings,
     officeholders,
@@ -13050,7 +13137,15 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
     const dueReaders = (DIRECTORY_READERS[state] ?? []).filter(
       ([directory]) => !skip.has(directory) && !isSourceDeferredByEditionDate(directory, ctx.today),
     );
-    const reads: DirectoryRead[] = await runHostPool(dueReaders, {
+    const deferredOrSwcdFallback =
+      state === 'OR' && dueReaders.some(([directory]) => directory === OR_ODA_SWCD_DIRECTORS.key)
+        ? dueReaders.find(([directory]) => directory === OR_ODA_SWCD.key)
+        : undefined;
+    const primaryReaders =
+      deferredOrSwcdFallback === undefined
+        ? dueReaders
+        : dueReaders.filter(([directory]) => directory !== OR_ODA_SWCD.key);
+    const reads: DirectoryRead[] = await runHostPool(primaryReaders, {
       maxInFlight: LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
       hostOf: ([directory]) => directoryHostKey(directory, sourceHosts),
       run: async ([directory, read]) => {
@@ -13067,6 +13162,27 @@ export const LOCAL_ROSTERS: LocalRosterDeps = {
         }
       },
     });
+    if (deferredOrSwcdFallback !== undefined) {
+      const hasPrimarySwcdRows = reads.some(
+        (r) =>
+          r.directory === OR_ODA_SWCD_DIRECTORS.key &&
+          r.kind === 'ok' &&
+          r.rows.some((row) => row.holder !== null),
+      );
+      if (!hasPrimarySwcdRows) {
+        const [directory, read] = deferredOrSwcdFallback;
+        try {
+          reads.push(await read(ctx, browser, units));
+        } catch (error) {
+          ctx.log.warn('local.directory_failed', {
+            state,
+            directory,
+            errorClass: errorClassOf(error),
+          });
+          reads.push({ kind: 'failed' as const, directory });
+        }
+      }
+    }
     if (
       state === 'KY' &&
       !reads.some((r) => r.directory === kySources[2].key && r.kind === 'refused')

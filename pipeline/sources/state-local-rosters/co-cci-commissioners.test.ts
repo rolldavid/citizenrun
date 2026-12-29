@@ -108,4 +108,52 @@ describe('co-cci-commissioners', () => {
     expect(holder).not.toBeNull();
     expect(holder?.as_of).toBe('2026-09-15');
   });
+
+  it('matches center-to-center so Arapahoe keeps 5 commissioners and Elbert keeps 3, and holds overfull counties', () => {
+    // Realistic relative map geometry: ARAPAHOE heading centered at x=566, y=397 with five
+    // commissioners beneath it whose wider lines start near ELBERT's x=503, y=360 (so left-edge
+    // distance pulls the bottom two toward ELBERT, while center-to-center keeps all 5 under
+    // ARAPAHOE and all 3 under ELBERT).
+    const page: PdfItem[] = [
+      { str: '2026 COLORADO COUNTY COMMISSIONERS', x: 260, y: 588, width: 180 },
+      { str: 'ARAPAHOE', x: 547, y: 397, width: 37 }, // centerX = 565.5
+      { str: 'Avery Park', x: 542, y: 386, width: 47 }, // centerX = 565.5
+      { str: 'Jordan Cole', x: 540, y: 376, width: 51 }, // centerX = 565.5
+      { str: 'Morgan Hale', x: 539, y: 366, width: 53 }, // centerX = 565.5
+      { str: 'Devon Ortiz-Bell', x: 525, y: 356, width: 81 }, // left x=525 closer to ELBERT(503) than ARAPAHOE(547), centerX = 565.5
+      { str: 'Casey Lin-Vance', x: 526, y: 346, width: 79 }, // left x=526 closer to ELBERT(503) than ARAPAHOE(547), centerX = 565.5
+      { str: 'ELBERT', x: 503, y: 360, width: 24 }, // centerX = 515
+      { str: 'Quinn Grant', x: 495, y: 349, width: 40 }, // centerX = 515
+      { str: 'Riley Brooks', x: 493, y: 339, width: 44 }, // centerX = 515
+      { str: 'Taylor West', x: 495, y: 329, width: 40 }, // centerX = 515
+    ];
+
+    const parsed = parseCoCciCommissioners([page], {
+      sourceUrl: CO_CCI_COMMISSIONERS_URL,
+      readOn: '2026-12-28',
+    });
+    expect(parsed).not.toBeNull();
+    const arapahoe = (parsed?.rows ?? []).filter((r) => r.unit.name === 'Arapahoe County');
+    const elbert = (parsed?.rows ?? []).filter((r) => r.unit.name === 'Elbert County');
+    expect(arapahoe).toHaveLength(5);
+    expect(elbert).toHaveLength(3);
+
+    // A three-seat county that receives four names does not fit its seats and is held as a whole.
+    const overfullPage: PdfItem[] = [
+      { str: '2026 COLORADO COUNTY COMMISSIONERS', x: 260, y: 588, width: 180 },
+      { str: 'ELBERT', x: 504, y: 344, width: 52 },
+      { str: 'Quinn Grant', x: 510, y: 334, width: 40 },
+      { str: 'Riley Brooks', x: 508, y: 324, width: 44 },
+      { str: 'Taylor West', x: 510, y: 314, width: 40 },
+      { str: 'Parker Stone', x: 509, y: 304, width: 42 },
+      { str: 'BACA', x: 700, y: 81, width: 28 },
+      { str: 'Morgan Ellis', x: 694, y: 71, width: 40 },
+    ];
+    const overfull = parseCoCciCommissioners([overfullPage], {
+      sourceUrl: CO_CCI_COMMISSIONERS_URL,
+      readOn: '2026-12-28',
+    });
+    expect(overfull?.rows.map((r) => r.unit.name)).toEqual(['Baca County']);
+    expect(overfull?.unread).toBe(4);
+  });
 });

@@ -23,7 +23,11 @@ import { fixtureOffice, runStateRulesSuite } from '../testing/check-fixtures.ts'
 import { partRulesForTest } from '../testing/part.ts';
 import type { ContestRef, OfficeRef, RulesFixture, TrackKind, TrackOut } from '../types.ts';
 import { nhRules } from './nh.ts';
-import { nhCountiesPart } from './nh/counties.ts';
+import {
+  nhCountiesPart,
+  nhCountyCommissionerTermYears,
+  nhCountyCommissionerTermYearsForOffice,
+} from './nh/counties.ts';
 import { nhCourtsPart } from './nh/courts.ts';
 import { nhHolidays } from './nh/holidays.ts';
 import { nhMunicipalPart } from './nh/municipal.ts';
@@ -356,5 +360,70 @@ describe('New Hampshire composed rules', () => {
       }
       expect(templates).toBeGreaterThan(10);
     });
+  });
+
+  it('computes 2-year and 4-year rotating county commissioner terms for all 8 rotating counties', () => {
+    // RSA 653:1, VI(b) and (d)-(j): in each even year, two of three districts are elected
+    // (one for 4 years, one for 2 years), while the third continues its prior 4-year term.
+    const expected2026: Readonly<
+      Record<string, readonly [number | null, number | null, number | null]>
+    > = {
+      belknap: [4, 2, null],
+      carroll: [null, 4, 2],
+      cheshire: [4, 2, null],
+      coos: [2, null, 4],
+      grafton: [2, null, 4],
+      merrimack: [4, 2, null],
+      rockingham: [2, null, 4],
+      sullivan: [4, 2, null],
+    };
+    for (const [county, [d1, d2, d3]] of Object.entries(expected2026)) {
+      expect(
+        nhCountyCommissionerTermYears(`${county}-commissioner-district-1`, 2026),
+        `${county} d1`,
+      ).toBe(d1);
+      expect(
+        nhCountyCommissionerTermYears(`${county}-commissioner-district-2`, 2026),
+        `${county} d2`,
+      ).toBe(d2);
+      expect(
+        nhCountyCommissionerTermYears(`${county}-commissioner-district-3`, 2026),
+        `${county} d3`,
+      ).toBe(d3);
+      // The seat skipped in 2026 must have won a 4-year term in 2024.
+      const skipped = [d1, d2, d3].indexOf(null) + 1;
+      expect(
+        nhCountyCommissionerTermYears(
+          `nh-${county}-county-commissioner-district-${String(skipped)}`,
+          2024,
+        ),
+        `${county} 2024 4yr`,
+      ).toBe(4);
+    }
+    expect(
+      nhCountyCommissionerTermYearsForOffice(
+        {
+          state: 'NH',
+          officeTypeId: 'county-commission',
+          slug: 'nh-rockingham-county-commissioner-district-3',
+          title: 'Rockingham County Commissioner, District 3',
+        },
+        2026,
+        null,
+      ),
+    ).toBe(4);
+    // Hillsborough and Strafford keep their 2-year fallback.
+    expect(
+      nhCountyCommissionerTermYearsForOffice(
+        {
+          state: 'NH',
+          officeTypeId: 'county-commission',
+          slug: 'nh-hillsborough-county-commissioners',
+          title: 'Hillsborough County Commissioners',
+        },
+        2026,
+        2,
+      ),
+    ).toBe(2);
   });
 });

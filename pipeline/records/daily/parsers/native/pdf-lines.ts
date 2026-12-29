@@ -72,24 +72,35 @@ export async function pdfItemPages(
 ): Promise<{ readonly pages: number; readonly pageTexts: readonly string[] }> {
   // The reader may take over the buffer it is given, so it gets a copy.
   const pdf = await getDocumentProxy(new Uint8Array(bytes), { verbosity: 0 });
-  const wanted = opts.pages ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
-  const pageTexts: string[] = [];
-  for (const number of wanted) {
-    if (number < 1 || number > pdf.numPages) continue;
-    const page = await pdf.getPage(number);
-    const content = await page.getTextContent();
-    const items: Item[] = [];
-    for (const item of content.items) {
-      if (!('str' in item)) continue;
-      const text = item.str.replace(/\s+/gu, ' ').trim();
-      if (text === '') continue;
-      const transform = item.transform as readonly number[];
-      const width = 'width' in item && typeof item.width === 'number' ? item.width : 0;
-      items.push({ x: transform[4] ?? 0, y: transform[5] ?? 0, width, text });
+  try {
+    const wanted = opts.pages ?? Array.from({ length: pdf.numPages }, (_, i) => i + 1);
+    const pageTexts: string[] = [];
+    for (const number of wanted) {
+      if (number < 1 || number > pdf.numPages) continue;
+      const page = await pdf.getPage(number);
+      const content = await page.getTextContent();
+      const items: Item[] = [];
+      for (const item of content.items) {
+        if (!('str' in item)) continue;
+        const text = item.str.replace(/\s+/gu, ' ').trim();
+        if (text === '') continue;
+        const transform = item.transform as readonly number[];
+        const width = 'width' in item && typeof item.width === 'number' ? item.width : 0;
+        items.push({ x: transform[4] ?? 0, y: transform[5] ?? 0, width, text });
+      }
+      pageTexts.push(buildPdfItemLines(items, opts.joinGapPts).join('\n'));
     }
-    pageTexts.push(buildPdfItemLines(items, opts.joinGapPts).join('\n'));
+    return { pages: pdf.numPages, pageTexts };
+  } finally {
+    const destroyable = pdf as { destroy?: () => Promise<unknown> };
+    if (typeof destroyable.destroy === 'function') {
+      try {
+        await destroyable.destroy();
+      } catch {
+        // Ignore teardown errors from an already-failed PDF document.
+      }
+    }
   }
-  return { pages: pdf.numPages, pageTexts };
 }
 
 /** The PDF's pages (all, or those listed, counted from 1) as tab-separated item lines. */

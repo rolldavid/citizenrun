@@ -45,6 +45,12 @@ const ballots = {
       kind: 'general_runoff',
     },
     {
+      date: '2025-12-02',
+      label: '2025 December Special Election',
+      id: 'dec2025',
+      kind: 'general_runoff',
+    },
+    {
       date: '2026-05-19',
       label: 'Primary Election - May 19, 2026',
       id: 'may2026',
@@ -417,6 +423,7 @@ function cleanEnhancedTitle(raw: string): string {
   return raw
     .replace(/<br\s*\/?>/giu, ' ')
     .replace(/^for\s+/iu, '')
+    .replace(/\s*[-–—]\s*$/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
 }
@@ -688,7 +695,10 @@ export function resolveEnhancedCounty(
         electionKey: calendar[0].key,
       };
     }
-    const kind = kindFromLabel(tally.electionLabel) ?? ballot.kind;
+    const kind =
+      ballot.kind === 'general_runoff'
+        ? ballot.kind
+        : (kindFromLabel(tally.electionLabel) ?? ballot.kind);
     return { officeSlug: localSlug, kind, party: null, electionKey: null };
   }
   if (!match?.[1] && !committee) {
