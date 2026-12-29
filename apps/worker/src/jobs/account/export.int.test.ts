@@ -136,6 +136,7 @@ describe('J-account.export', () => {
       'recordReportsFiled',
       'repliesWritten',
       'reportsFiled',
+      'roomMessages',
       'rooms',
       'signInMethods',
     ]);
@@ -193,6 +194,10 @@ describe('J-account.export', () => {
         { ...own, kind: 'discussion', title: null, role: 'member', leftAt: at },
         { ...own, kind: 'group', title: 'Fixture group one', role: 'owner', leftAt: null },
       ]),
+    );
+    // Their own two messages, and nothing of the one they took back or of the other user's.
+    expect(file.roomMessages.map(({ id }) => id).sort()).toEqual(
+      [kind.rooms.answerId, kind.rooms.groupMessageId].sort(),
     );
     expect(file.repliesWritten[0]?.body).toContain(marker());
     expect(lines('account.exported')).toEqual([

@@ -16,6 +16,7 @@ export {
   readViewerDiscussions,
 } from './state.ts';
 export type { RoomAtDoor, RoomForMember, ViewerChatState, ViewerDiscussion } from './state.ts';
+export * from './attachment-end.ts';
 export * from './attachments.ts';
 export * from './authors.ts';
 export * from './groups.ts';

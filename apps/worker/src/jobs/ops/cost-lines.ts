@@ -1,4 +1,10 @@
-import { dayPeriod, monthPeriod, usageCounters } from '@citizenrun/db';
+import {
+  dayPeriod,
+  monthPeriod,
+  readLargestAttachmentAccount,
+  sumAttachmentBytes,
+  usageCounters,
+} from '@citizenrun/db';
 import type { UsageCounterName } from '@citizenrun/db';
 import { SIGNIN_EMAIL_ALERT_AT, uuidFloor } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
@@ -22,6 +28,10 @@ export const GEO_CAP_ALERT_SHARE = 0.8; // J-cost.check geocoding, geocoding_day
 export const AI_WORKER_ALERT_SHARE = 0.8; // J-cost.check
 /** The tile line alerts above 50,000 uncached builds a day. */
 export const TILE_BUILDS_DAILY_MAX = 50_000; // J-cost.check tile_builds
+/** The chat line alerts above 200 GB of photos, videos and files in chats. */
+export const CHAT_STORAGE_MAX_BYTES = 200 * BYTES_PER_GB; // J-cost.check chat_storage
+/** The chat account line alerts above 2 GB of them from one account. */
+export const CHAT_ACCOUNT_STORAGE_MAX_BYTES = 2 * BYTES_PER_GB; // J-cost.check chat_account_storage
 /** The upload line multiplies a day's bytes by this many days. */
 const UPLOAD_GROWTH_DAYS_A_MONTH = 30; // J-cost.check upload_growth
 
@@ -38,11 +48,15 @@ export type CostLineResult = {
     | 'geocoding'
     | 'geocoding_day'
     | 'tile_builds'
+    | 'chat_storage'
+    | 'chat_account_storage'
     | 'ai_worker';
   value: number;
   projected: number;
   threshold: number;
   over: boolean;
+  /** What else the alert names: an id or a number. */
+  more?: Readonly<Record<string, string | number>>;
 };
 
 /**
@@ -358,6 +372,40 @@ export const aiWorkerCostLine: CostLine = {
   },
 };
 
+/** The `chat_storage` line: the bytes of every attachment of the chats. */
+export const chatStorageCostLine: CostLine = {
+  line: 'chat_storage',
+  async compute(ctx) {
+    const bytes = await sumAttachmentBytes(ctx.db);
+    return {
+      line: 'chat_storage',
+      value: bytes,
+      projected: bytes,
+      threshold: CHAT_STORAGE_MAX_BYTES,
+      over: bytes > CHAT_STORAGE_MAX_BYTES,
+    };
+  },
+};
+
+/** The `chat_account_storage` line: the account whose attachments take the most, by its id. */
+export const chatAccountStorageCostLine: CostLine = {
+  line: 'chat_account_storage',
+  async compute(ctx) {
+    const largest = await readLargestAttachmentAccount(ctx.db, CHAT_ACCOUNT_STORAGE_MAX_BYTES);
+    const bytes = largest?.bytes ?? 0;
+    return {
+      line: 'chat_account_storage',
+      value: bytes,
+      projected: bytes,
+      threshold: CHAT_ACCOUNT_STORAGE_MAX_BYTES,
+      over: bytes > CHAT_ACCOUNT_STORAGE_MAX_BYTES,
+      ...(largest === null
+        ? {}
+        : { more: { userId: largest.userId, accounts: largest.accountsOver } }),
+    };
+  },
+};
+
 /** Every cost line J-cost.check reads. */
 export const COST_LINES: readonly CostLine[] = [
   storageLine,
@@ -369,4 +417,6 @@ export const COST_LINES: readonly CostLine[] = [
   geocodingDayCostLine,
   tileBuildsCostLine,
   aiWorkerCostLine,
+  chatStorageCostLine,
+  chatAccountStorageCostLine,
 ];

@@ -1508,6 +1508,7 @@ export async function everyKindRooms(build: EveryKindBuild): Promise<void> {
     ...wrote,
     roomId: discussion,
     senderId: other.id,
+    body: 'Fixture words of the other one',
   });
   const mine = { ...wrote, senderId: user.id };
   const answer = await insertRoomMessageRow(db, {

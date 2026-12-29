@@ -656,6 +656,31 @@ export async function clearRemovedMessageContent(tx: Tx, ids: readonly string[])
   );
 }
 
+/**
+ * J-cleanup.retention: the rows, with the name of a file, of refused attachments whose message was
+ * removed before `removedBefore` and holds nothing any more, so that the rule above does not find it.
+ */
+export async function clearRefusedAttachments(
+  tx: Tx,
+  args: { removedBefore: Date; held: readonly string[]; limit: number },
+): Promise<number> {
+  // Read once a night over what was refused. index: messages_pkey, legal_holds_target
+  return countOf(
+    tx,
+    sql`delete from chat_attachments where id in (
+          select a.id from chat_attachments a join messages m on m.id = a.message_id
+          where a.state = 'blocked' and a.object_deleted_at is not null
+            and m.deleted_at < ${instantParam(args.removedBefore)}
+            and m.body is null and m.media_key is null
+            and m.id <> all(${idArray(args.held)})
+            and not exists (select 1 from legal_holds h
+                            where h.status = 'active' and h.target_type = 'message'
+                              and h.target_id = m.id)
+          limit ${args.limit})
+        returning 1`,
+  );
+}
+
 /** J-cleanup.retention rule H8: after the objects of blocked photos are deleted, media_key and media set to null on those rows. */
 export async function clearBlockedMessageMedia(tx: Tx, ids: readonly string[]): Promise<number> {
   if (ids.length === 0) {

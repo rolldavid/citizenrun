@@ -317,6 +317,27 @@ describe('renderOpsAlert', () => {
       "The worker's AI spend this month (UTC) is $2.15, projected at $6.45 for the month, over " +
         'the threshold of $6.40.',
     );
+    expect(
+      body({
+        line: 'chat_storage',
+        value: 201_500_000_000,
+        projected: 201_500_000_000,
+        threshold: 200_000_000_000,
+      }),
+    ).toBe('The photos, videos and files of chats take 201.5 GB, over the threshold of 200 GB.');
+    expect(
+      body({
+        line: 'chat_account_storage',
+        value: 2_250_000_000,
+        projected: 2_250_000_000,
+        threshold: 2_000_000_000,
+        userId: 'fixture-id',
+        accounts: 3,
+      }),
+    ).toBe(
+      'The photos, videos and files that account fixture-id sent in chats take 2.25 GB, over the ' +
+        'threshold of 2 GB for one account. Accounts over it: 3.',
+    );
   });
 
   it('every cost line has a body with its units', () => {

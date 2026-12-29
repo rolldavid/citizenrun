@@ -49,6 +49,7 @@ export {
 export {
   attachReportContext,
   clearBlockedMessageMedia,
+  clearRefusedAttachments,
   clearRemovedMessageContent,
   clearReportContexts,
   clearSharedUserMessages,

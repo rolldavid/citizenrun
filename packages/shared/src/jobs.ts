@@ -556,7 +556,7 @@ export const JOB_PAYLOADS = {
   // skipDeferral: D-492.
   'account.delete': z.object({ userId: Id, skipDeferral: z.boolean().default(false) }).strict(),
   'account.export': z.object({ exportId: Id }).strict(),
-  'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly']) }).strict(),
+  'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly', 'weekly']) }).strict(),
   'uploads.cleanup': z.discriminatedUnion('scope', [
     z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),

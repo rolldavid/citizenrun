@@ -763,6 +763,7 @@ describe('the queue registry', () => {
         ['S-cost.check', '50 9 * * *', 'once'],
         ['S-cleanup.retention.hourly', '5 * * * *', 'skip'],
         ['S-cleanup.retention.nightly', '15 7 * * *', 'once'],
+        ['S-cleanup.retention.weekly', '45 8 * * 0', 'once'],
         ['S-bundle.poll', '*/5 * * * *', 'skip'],
         ['S-db.size-check', '25 * * * *', 'skip'],
         ['S-field-reports.export', '30 5 * * *', 'once'],
@@ -1046,6 +1047,14 @@ describe('the account job queues and schedules', () => {
           timezone: 'UTC',
           missed: 'once',
           singletonKey: 'nightly',
+        },
+        {
+          cron: '45 8 * * 0',
+          data: { scope: 'weekly' },
+          key: 'weekly',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: 'weekly',
         },
       ]);
       // The two moderation-clock schedules share a queue, so each has its key as its singleton.

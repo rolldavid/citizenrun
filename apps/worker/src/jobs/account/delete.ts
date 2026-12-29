@@ -16,6 +16,8 @@ import {
   postTags,
   posts,
   rateLimits,
+  readConversationAttachmentKeys,
+  refuseWaitingInConversations,
   releaseMemberships,
   reservedHandles,
   roomInvitations,
@@ -36,13 +38,14 @@ import {
   incomingUserPrefix,
   postPrefix,
 } from '@citizenrun/shared/storage';
-import { and, asc, eq, gte, inArray, isNull, lt, or, sql } from 'drizzle-orm';
+import { and, asc, eq, gte, lt, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { listKeys } from '../../lib/bucket-ops.ts';
 import { renderEmail, toEmailMessage } from '../../lib/email/render.ts';
 import type { EmailContacts, NotificationsT } from '../../lib/email/render.ts';
 import { MEDIA_DELETE_BATCH, deleteMediaObjects } from '../../lib/media-delete.ts';
+import { markOriginalsDeleted } from '../../lib/media/originals.ts';
 import { writeReplayEntry } from '../../lib/replay.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts';
@@ -636,8 +639,9 @@ async function deleteObjects(
   return objects;
 }
 
-// Step 6: every photo of every conversation the user is in, the other member's included, since
-// the conversation goes for both; then the originals still stored for those photos, which reach
+// Step 6: every photo, video and file of every conversation the user is in, the other member's
+// included, since the conversation goes for both; what a job is still looking at is refused first,
+// so that it leaves nothing behind. Then the originals still stored for those photos, which reach
 // the other member's unfinished or blocked photo under their own `incoming/` prefix that no
 // retention rule finds once the messages cascade. The conversation ids
 // are read before any bucket call and before step 9's cascade; the uploads are marked in a short
@@ -660,7 +664,14 @@ async function deleteConversationObjects(
   if (conversationIds.length === 0) {
     return 0;
   }
-  let objects = 0;
+  await ctx.db.transaction((tx) =>
+    refuseWaitingInConversations(tx, { conversationIds, keep: hold?.messageIds ?? [] }),
+  );
+  const carried = await readConversationAttachmentKeys(ctx.db, conversationIds);
+  let objects = await deleteAccountKeys(
+    ctx,
+    carried.filter((key) => !kept.has(key)),
+  );
   for (const conversationId of conversationIds) {
     objects += await deleteAccountPrefix(ctx, conversationMediaPrefix(conversationId), (key) =>
       kept.has(key),
@@ -685,13 +696,11 @@ async function deleteConversationObjects(
     ctx,
     originals.map((row) => row.key),
   );
-  const ids = originals.map((row) => row.id);
-  await ctx.db.transaction(async (tx) => {
-    await tx
-      .update(uploads)
-      .set({ objectDeletedAt: ctx.now() })
-      .where(and(inArray(uploads.id, ids), isNull(uploads.objectDeletedAt)));
-  });
+  await markOriginalsDeleted(
+    ctx.db,
+    originals.map((row) => row.id),
+    ctx.now(),
+  );
   return objects;
 }
 
@@ -740,6 +749,11 @@ async function endRoomMessages(
     objects += await deleteAccountKeys(
       ctx,
       next.messages.flatMap((message) => message.objectKeys),
+    );
+    await markOriginalsDeleted(
+      ctx.db,
+      next.messages.flatMap((message) => message.uploadIds),
+      ctx.now(),
     );
     messages += await ctx.db.transaction((tx) =>
       endOwnRoomMessages(tx, {
