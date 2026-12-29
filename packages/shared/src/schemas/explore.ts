@@ -92,7 +92,7 @@ export const ListOfficesQuerySchema = z
     deadlineWithin: z.coerce.number().int().min(1).max(DEADLINE_WITHIN_MAX_DAYS).optional(),
     minImpact: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
     minEase: z.coerce.number().int().min(0).max(SCORE_MAX).optional(),
-    /** Only offices whose seat up next is known to be open (`OfficeSummary.openSeat` not null). */
+    /** Only offices whose seat up next a source says is vacant (`OfficeSummary.openSeat` 'vacant'). */
     openSeat: BooleanText.optional(),
     /** Only offices whose next vote (`OfficeSummary.nextVote`) is today or within this many days. */
     voteWithin: z.coerce.number().int().min(1).max(VOTE_WITHIN_MAX_DAYS).optional(),

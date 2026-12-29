@@ -1085,7 +1085,7 @@ export type OfficeListFilters = {
   minImpact?: number | null;
   /** `ease` at least this; absent is no filter. */
   minEase?: number | null;
-  /** Only offices whose seat is known to be open at this moment (openSeatSql); absent is no filter. */
+  /** Only offices whose seat a source says is open at this moment (openOfficeIdsSql); absent is no filter. */
   openAt?: Date | null;
   /** Only offices whose next vote is within `days` days of `now`, on their own day; absent is no filter. */
   voteWithin?: { now: Date; days: number } | null;

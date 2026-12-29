@@ -522,9 +522,7 @@ function sectionsOf(
             label={labels.openSeat}
             choices={OPEN_STEPS.map(({ id, value }) => ({
               id,
-              label: value
-                ? t('explore:filterOption.openSeatLikely')
-                : t('explore:filterOption.any'),
+              label: value ? t('explore:filterOption.openSeatOnly') : t('explore:filterOption.any'),
             }))}
             selectedId={stepIdOf(OPEN_STEPS, filters.openSeat)}
             onSelect={(id) => {
