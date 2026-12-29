@@ -131,7 +131,6 @@ describe('Hawaii Maui County Council adapter', () => {
       officeTypeId: 'county-commission',
       seats: 1,
       label: null,
-      jurisdictionDistrictLabel: false,
     }));
     const records = new Map<string, { title: string; placeholder: boolean }>(
       members.map(([slug, , , seat]) => [
@@ -145,7 +144,7 @@ describe('Hawaii Maui County Council adapter', () => {
     ).toBe('Maui County Council Member, Wailuku-Waihee-Waikapu Residency Seat');
 
     const placed = placeDirectoryRows({
-      rows: read.rows.map(directoryHolderOf),
+      rows: read.rows.map(directoryHolderOf).filter((r) => r !== null),
       units: [unit],
       offices,
       records,

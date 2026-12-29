@@ -75,8 +75,6 @@ export type UnopposedWinnerRecord = {
   readonly sourceFormat: UnopposedSourceFormat;
   readonly statutoryBasis: string | null;
   readonly sourceUrl: string;
-  /** Optional term length in years when explicitly stated in a cancellation order or letter. */
-  readonly termYears?: number | null;
   /** Strictly PII-free provenance quote summarizing the public ballot record. */
   readonly quote: string;
 };
@@ -363,7 +361,6 @@ function buildWinnerRecord(input: {
   readonly sourceFormat: UnopposedSourceFormat;
   readonly statutoryBasis: string | null;
   readonly sourceUrl: string;
-  readonly termYears?: number | null;
 }): UnopposedWinnerRecord | null {
   const safeOffice = words(input.officeTitle);
   const safeCounty =

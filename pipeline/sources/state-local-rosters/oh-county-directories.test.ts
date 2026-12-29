@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { meetingClassesOf } from '../../crawlers/parsers/bodies/sentences.ts';
 import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import { countyLocalDirectories, countyLocalDirectoryReaders } from './county-local-directories.ts';
 import {
@@ -37,7 +38,7 @@ import {
 import { rowCarriesContact, withoutContact, type DirectoryRow } from './types.ts';
 
 function pdfLine(y: number, ...items: [number, string][]): PdfLine {
-  return items.map(([x, str]) => ({ x, y, str }));
+  return items.map(([x, str]) => ({ x, y, str, width: str.length * 6 }));
 }
 
 function assertCleanRows(rows: readonly DirectoryRow[]): void {
@@ -788,18 +789,22 @@ describe('readOhCountyDirectory freshness and turnover guards', () => {
   it('holds Brown County pre-November 2025 edition and enforces 2028-01-01 turnover hold', async () => {
     const brown = countyLocalDirectories('OH').find((e) => e.county === 'Brown');
     expect(brown).toBeDefined();
+    const bucket = createMemoryBucket();
     const ctx = fixtureContext({
+      bucket,
       now: new Date('2026-12-27T12:00:00Z'),
-      fetcher: fakeFetcher({}),
+      fetcher: fakeFetcher(bucket, {}),
     });
     const held = await readOhCountyDirectory(ctx, brown as CountyLocalDirectoryEntry);
     expect(held.kind).toBe('format');
 
     const scioto = countyLocalDirectories('OH').find((e) => e.county === 'Scioto');
     expect(scioto).toBeDefined();
+    const postBucket = createMemoryBucket();
     const postTurnoverCtx = fixtureContext({
+      bucket: postBucket,
       now: new Date('2028-01-02T12:00:00Z'),
-      fetcher: fakeFetcher({}),
+      fetcher: fakeFetcher(postBucket, {}),
     });
     const turnoverHeld = await readOhCountyDirectory(
       postTurnoverCtx,

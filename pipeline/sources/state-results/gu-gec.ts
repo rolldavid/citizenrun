@@ -114,7 +114,7 @@ function parseIntCell(raw: string | undefined): number {
 export async function parseGuGecResultsCsv(
   csvText: string,
 ): Promise<readonly GuContestResult[] | null> {
-  const rows: string[][] = [];
+  const rows: (readonly string[])[] = [];
   for await (const { record } of readDelimited(Readable.from([Buffer.from(csvText, 'utf8')]), {
     delimiter: ',',
     header: false,

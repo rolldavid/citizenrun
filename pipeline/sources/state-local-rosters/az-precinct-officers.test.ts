@@ -200,12 +200,14 @@ describe('az-precinct-officers', () => {
     const pimaOffices = [
       {
         slug: 'az-justice-of-the-peace-pima-county',
+        jurisdictionKey: 'census:040190',
         officeTypeId: 'justice-of-the-peace',
         seats: 1,
         label: null,
       },
       {
         slug: 'az-constable-pima-county',
+        jurisdictionKey: 'census:040190',
         officeTypeId: 'county-row-other',
         seats: 1,
         label: null,

@@ -36,7 +36,7 @@ export const HI_OHA_TRUSTEES: DirectorySource = {
   url: HI_OHA_TRUSTEES_URL,
   hosts: ['www.oha.org'],
   form: 'html',
-  cadence: 'daily',
+  cadence: 'weekly',
   terms: {
     decision: 'no_terms_found',
     url: null,

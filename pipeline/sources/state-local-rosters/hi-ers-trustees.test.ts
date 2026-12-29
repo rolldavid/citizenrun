@@ -95,7 +95,6 @@ describe('Hawaii ERS member-elected Board of Trustees adapter', () => {
         officeTypeId: 'pension-board',
         seats: 4,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
     ];
     const records = new Map<string, { title: string; placeholder: boolean }>([
@@ -103,7 +102,7 @@ describe('Hawaii ERS member-elected Board of Trustees adapter', () => {
     ]);
 
     const placed = placeDirectoryRows({
-      rows: read.rows.map(directoryHolderOf),
+      rows: read.rows.map(directoryHolderOf).filter((r) => r !== null),
       units: [stateUnit],
       offices,
       records,

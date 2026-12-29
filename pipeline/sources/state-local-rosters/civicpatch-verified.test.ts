@@ -505,7 +505,6 @@ describe('CivicPatch official-page verification and proof rules', () => {
           website: 'https://albanynh.org/selectmen/rick-hiland',
         },
       ],
-      today: '2026-12-27',
     });
 
     const miHolders = merged.officeholders.filter((h) => h.office_key === 'mi-example-council');

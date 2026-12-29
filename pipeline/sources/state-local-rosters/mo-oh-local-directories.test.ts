@@ -1,6 +1,7 @@
 import { deflateRawSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import { countyLocalDirectories, countyLocalDirectoryReaders } from './county-local-directories.ts';
 import {
@@ -39,7 +40,7 @@ import {
 import { rowCarriesContact, withoutContact, type DirectoryRow } from './types.ts';
 
 function pdfLine(y: number, ...items: [number, string][]): PdfLine {
-  return items.map(([x, str]) => ({ x, y, str }));
+  return items.map(([x, str]) => ({ x, y, str, width: str.length * 6 }));
 }
 
 function assertCleanRows(rows: readonly DirectoryRow[]): void {
@@ -403,9 +404,11 @@ describe('Ohio 5 additional county parsers (Mahoning, Morrow, Ottawa, Sandusky, 
     );
     expect(sandusky).toBeDefined();
     if (sandusky === undefined) return;
+    const bucket = createMemoryBucket();
     const ctx = fixtureContext({
+      bucket,
       now: new Date('2028-01-02T00:00:00Z'),
-      fetcher: fakeFetcher({}),
+      fetcher: fakeFetcher(bucket, {}),
     });
     const res = await readOhCountyDirectory(ctx, sandusky);
     expect(res.kind).toBe('format');
@@ -779,9 +782,11 @@ describe('Missouri township, regional municipal, school, and special district pa
     expect(andrew).toBeDefined();
     if (andrew === undefined) return;
     expect(andrew.turnover_hold_on).toBe(MO_APRIL_2027_ELECTION);
+    const bucket = createMemoryBucket();
     const ctx = fixtureContext({
+      bucket,
       now: new Date('2027-04-06T00:00:00Z'),
-      fetcher: fakeFetcher({}),
+      fetcher: fakeFetcher(bucket, {}),
     });
     const res = await readMoLocalDirectory(ctx, andrew);
     expect(res.kind).toBe('format');

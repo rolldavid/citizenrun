@@ -41,7 +41,7 @@ import { rowCarriesContact } from './types.ts';
 import type { PdfItem } from './va.ts';
 
 function item(x: number, y: number, str: string, width = str.length * 6): PdfItem {
-  return { str, x, y, width, height: 10 };
+  return { str, x, y, width };
 }
 
 function makeCtx(

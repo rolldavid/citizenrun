@@ -1087,6 +1087,7 @@ describe('federal elections and Congress pay', () => {
         suffix: null,
         fullName: `Fixture ${t.code}`,
         nickname: null,
+        url: null,
         wikipediaTitle: null,
       };
       const termsRow: CongressMember = {

@@ -318,9 +318,9 @@ function dedupeFlRows(rows: readonly DirectoryRow[]): DirectoryRow[] {
     const key = [
       row.unit.name.toLowerCase(),
       row.unit.kind,
-      row.officeTitle.toLowerCase(),
+      (row.officeTitle ?? '').toLowerCase(),
       (row.seat ?? '').toLowerCase(),
-      row.holder.full.toLowerCase(),
+      (row.holder?.full ?? '').toLowerCase(),
     ].join('|');
     if (seen.has(key)) continue;
     seen.add(key);
@@ -558,7 +558,7 @@ function joinPdfItems(items: readonly { readonly str: string; readonly x: number
 }
 
 export function parseBrowardLeaguePdf(
-  pages: readonly PdfLine[][],
+  pages: readonly (readonly PdfLine[])[],
   ctx: FlParseContext,
 ): DirectoryRow[] {
   const rows: DirectoryRow[] = [];
@@ -1208,7 +1208,7 @@ export function parseSeminoleOfficialsHtml(html: string, ctx: FlParseContext): D
 // --- 7. Gadsden County (`CITY-OFFICIALS-1.pdf` + `federal-state-local-officials/`) ---
 
 export function parseGadsdenCityPdf(
-  pages: readonly PdfLine[][],
+  pages: readonly (readonly PdfLine[])[],
   ctx: FlParseContext,
 ): DirectoryRow[] {
   const rows: DirectoryRow[] = [];
@@ -1511,7 +1511,7 @@ export function parsePutnamHtml(html: string, ctx: FlParseContext): DirectoryRow
 // --- 10. Indian River County SOE 4-Column Guide PDF ---
 
 export function parseIndianRiverPdf(
-  pages: readonly PdfLine[][],
+  pages: readonly (readonly PdfLine[])[],
   ctx: FlParseContext,
 ): DirectoryRow[] {
   const page2 = pages[1];
@@ -2557,7 +2557,7 @@ export function parseFlPhotoCardPageHtml(
 
 // --- 17. Citrus County SOE 3-Column PDF (`Elected-Officials-and-Polling-Locations`) ---
 
-export function parseCitrusPdf(pages: readonly PdfLine[][], ctx: FlParseContext): DirectoryRow[] {
+export function parseCitrusPdf(pages: readonly (readonly PdfLine[])[], ctx: FlParseContext): DirectoryRow[] {
   const page1 = pages[0];
   if (page1 === undefined) return [];
   const rows: DirectoryRow[] = [];

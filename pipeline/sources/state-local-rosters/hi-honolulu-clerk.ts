@@ -37,7 +37,7 @@ export const HI_HONOLULU_CLERK: DirectorySource = {
   url: HI_HONOLULU_CLERK_COUNCIL_URL,
   hosts: ['www.honolulu.gov'],
   form: 'html',
-  cadence: 'daily',
+  cadence: 'weekly',
   terms: {
     decision: 'allow',
     url: 'https://www.honolulu.gov/policy',

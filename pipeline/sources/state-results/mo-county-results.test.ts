@@ -1,5 +1,6 @@
 import type { BOffice, BOfficeholder, BPerson, BResult } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { holder, office, person, result } from '../../bundle/testing/rows.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../filings/types.ts';
 import { deriveHolders } from '../../stages/derive/holders.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
@@ -432,30 +433,18 @@ describe('Missouri county election results registry, scan parser, and direct sou
       slug: string,
       title: string,
       officeTypeId: BOffice['office_type_id'],
-    ): BOffice => ({
-      slug,
-      title,
-      jurisdiction_key: 'census:168723',
-      district_key: 'census:168723',
-      office_type_id: officeTypeId,
-      seats: 1,
-      term_years: 4,
-      term_limit_terms: null,
-      partisan: true,
-      election_schedule: 'mo_county_midterm',
-      placeholder: false,
-      seat_count_known: true,
-      pay: null,
-      pay_range: null,
-      benefits: null,
-      powers: [],
-      eligibility: [],
-      job_restrictions: [],
-      wikidata_position: null,
-      roster_url: null,
-      source_key: slug,
-      checked_at: '2026-12-26T00:00:00.000Z',
-    });
+    ): BOffice =>
+      office(slug, {
+        title,
+        jurisdiction_key: 'census:168723',
+        district_key: 'census:168723',
+        office_type_id: officeTypeId,
+        seats: 1,
+        term_years: 4,
+        partisan: true,
+        placeholder: false,
+        seat_count_known: true,
+      });
 
     const offices: readonly BOffice[] = [
       makeOffice('mo-adair-presiding', 'Adair County Presiding Commissioner', 'county-commission'),
@@ -480,16 +469,12 @@ describe('Missouri county election results registry, scan parser, and direct sou
       ['mo-franklin-presiding', jan1Rule],
     ]);
 
-    const makePerson = (key: string, name: string): BPerson => ({
-      source_key: key,
-      name,
-      party: 'republican',
-      photo_url: null,
-      websites: [],
-      email: null,
-      phone: null,
-      origin: { datasets: ['mo-recorders'], checked_at: '2026-10-01T00:00:00.000Z' },
-    });
+    const makePerson = (key: string, name: string): BPerson =>
+      person(key, {
+        name,
+        party: 'republican',
+        origin: { created_by: 'bundle', key, datasets: ['mo-recorders'] },
+      });
 
     const stalePeople = new Map<string, BPerson>([
       ['person:prior-presiding', makePerson('person:prior-presiding', 'Prior Presiding')],
@@ -502,16 +487,13 @@ describe('Missouri county election results registry, scan parser, and direct sou
       officeKey: string,
       personKey: string,
       termEnd: string,
-    ): BOfficeholder => ({
-      source_key: `roster:${officeKey}`,
-      office_key: officeKey,
-      person_key: personKey,
-      party: 'republican',
-      term_start: '2023-01-01',
-      term_end: termEnd,
-      seat_label: null,
-      checked_at: '2026-10-01T00:00:00.000Z',
-    });
+    ): BOfficeholder =>
+      holder(officeKey, personKey, {
+        source_key: `roster:${officeKey}`,
+        since: '2023-01-01',
+        term_end: termEnd,
+        seat_label: null,
+      });
 
     const staleHolders: readonly BOfficeholder[] = [
       makeStaleHolder('mo-adair-presiding', 'person:prior-presiding', '2026-12-31'),
@@ -520,37 +502,31 @@ describe('Missouri county election results registry, scan parser, and direct sou
       makeStaleHolder('mo-franklin-presiding', 'person:prior-franklin', '2026-12-31'),
     ];
 
-    const makeResult = (officeKey: string, winnerName: string, certified: boolean): BResult => ({
-      source_key: `mo-county-results:${officeKey}:2026-11-03`,
-      office_key: officeKey,
-      election_key: `${officeKey}|2026-11-03|general|`,
-      election_date: '2026-11-03',
-      kind: 'general',
-      party: null,
-      certified,
-      total_votes: 8500,
-      turnout_class: null,
-      candidates: [
-        {
-          name: winnerName,
-          party: 'republican',
-          votes: 6200,
-          pct: 72.94,
-          winner: true,
-          write_in: false,
-        },
-        {
-          name: 'Runner Up',
-          party: 'democratic',
-          votes: 2300,
-          pct: 27.06,
-          winner: false,
-          write_in: false,
-        },
-      ],
-      source_url: 'https://example.test/official-2026.pdf',
-      checked_at: '2026-11-20T12:00:00.000Z',
-    });
+    const makeResult = (officeKey: string, winnerName: string, certified: boolean): BResult =>
+      result(officeKey, '2026-11-03', {
+        source_key: `mo-county-results:${officeKey}:2026-11-03`,
+        kind: 'general',
+        party: null,
+        certified,
+        total_votes: 8500,
+        turnout_class: 'midterm_general',
+        candidates: [
+          {
+            name: winnerName,
+            party: 'republican',
+            votes: 6200,
+            winner: true,
+          },
+          {
+            name: 'Runner Up',
+            party: 'democratic',
+            votes: 2300,
+            winner: false,
+          },
+        ],
+        source_url: 'https://example.test/official-2026.pdf',
+        checked_at: '2026-11-20T12:00:00.000Z',
+      });
 
     const results: readonly BResult[] = [
       makeResult('mo-adair-presiding', 'Mark Shahan', true),

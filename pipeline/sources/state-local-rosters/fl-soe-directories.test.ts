@@ -164,7 +164,7 @@ describe('FL county and league directory parsers', () => {
       </table>
     `;
     const rows = parsePalmBeachLeagueHtml(html, mkCtx('fl-palm-beach-league-cities', 'Palm Beach'));
-    expect(rows.map((r) => `${r.unit.name}|${s(r.officeTitle)}|${r.holder.full}`)).toEqual([
+    expect(rows.map((r) => `${r.unit.name}|${s(r.officeTitle)}|${r.holder?.full}`)).toEqual([
       'City of Atlantis|Mayor|Keller Lanahan',
       'City of Atlantis|Vice Mayor|Guy Motzer',
       'City of Atlantis|Councilor|Michael LaCoursiere',
@@ -191,7 +191,7 @@ describe('FL county and league directory parsers', () => {
     ];
     const rows = parseBrowardLeaguePdf(pages, mkCtx('fl-broward-league-cities', 'Broward'));
     expect(
-      rows.map((r) => `${r.unit.name}|${s(r.officeTitle)}|${s(r.seat)}|${r.holder.full}`),
+      rows.map((r) => `${r.unit.name}|${s(r.officeTitle)}|${s(r.seat)}|${r.holder?.full}`),
     ).toEqual([
       'City of Coconut Creek|Mayor|District A|Alex Carter',
       'City of Coconut Creek|Commissioner|District C|Dana Brooks',
@@ -207,7 +207,7 @@ describe('FL county and league directory parsers', () => {
       <details><summary>Soil &amp; Water</summary><div class="oc-officials__section"><ul class="oc-officials__list"><li class="oc-officials__record"><strong class="oc-officials__name">Quinnie Perez</strong><span class="oc-officials__seat">Supervisor · District 1</span><dl class="oc-officials__facts"><div><dt>Next election:</dt><dd>2030</dd></div></dl></li></ul></div></details>
     `;
     const rows = parseOrangeOfficialsHtml(html, mkCtx('fl-orange-local-directory', 'Orange'));
-    expect(rows.map((r) => `${r.unit.name}|${r.holder.full}`)).toEqual([
+    expect(rows.map((r) => `${r.unit.name}|${r.holder?.full}`)).toEqual([
       'City of Apopka|Nick Nesta',
       'Orange Soil and Water Conservation District|Quinnie Perez',
     ]);
@@ -238,7 +238,7 @@ describe('FL county and league directory parsers', () => {
     expect(munRows[0]?.unit.name).toBe('City of DeLand');
     expect(munRows[0]?.officeTitle).toBe('Commissioner');
     expect(munRows[0]?.role).toBe('Vice Mayor');
-    expect(ctyRows.map((r) => `${r.unit.name}|${r.holder.full}`)).toEqual([
+    expect(ctyRows.map((r) => `${r.unit.name}|${r.holder?.full}`)).toEqual([
       'West Volusia Hospital Authority|Roger Accardi',
       'Indigo Community Development District|John McCarthy',
     ]);
@@ -256,7 +256,7 @@ describe('FL county and league directory parsers', () => {
       <p>Mayor</p><p>Gene Brown</p><p>Four-Year Term Expires: November 2028</p>
     </main>`;
     const rows = parseManateeOfficialsHtml(html, mkCtx('fl-manatee-local-directory', 'Manatee'));
-    expect(rows.map((r) => `${r.unit.name}|${r.holder.full}|${s(r.termEnd)}`)).toEqual([
+    expect(rows.map((r) => `${r.unit.name}|${r.holder?.full}|${s(r.termEnd)}`)).toEqual([
       'East Manatee Fire Rescue District|Garry Lawson|2028-11',
       'City of Bradenton|Gene Brown|2028-11',
     ]);
@@ -271,7 +271,7 @@ describe('FL county and league directory parsers', () => {
     </main>`;
     expect(
       parseSeminoleOfficialsHtml(semHtml, mkCtx('fl-seminole-local-directory', 'Seminole')).map(
-        (r) => `${r.unit.name}|${r.holder.full}`,
+        (r) => `${r.unit.name}|${r.holder?.full}`,
       ),
     ).toEqual([
       'Seminole Soil and Water Conservation District|Peggy Green',
@@ -287,7 +287,7 @@ describe('FL county and league directory parsers', () => {
     </main>`;
     expect(
       parseEscambiaOfficialsHtml(escHtml, mkCtx('fl-escambia-local-directory', 'Escambia')).map(
-        (r) => `${r.unit.name}|${r.holder.full}|${s(r.party)}`,
+        (r) => `${r.unit.name}|${r.holder?.full}|${s(r.party)}`,
       ),
     ).toEqual(['Emerald Coast Utilities Authority|Vicki Campbell|Republican']);
 
@@ -299,7 +299,7 @@ describe('FL county and league directory parsers', () => {
     `;
     expect(
       parsePutnamHtml(putHtml, mkCtx('fl-putnam-local-directory', 'Putnam')).map(
-        (r) => `${r.unit.name}|${s(r.seat)}|${r.holder.full}`,
+        (r) => `${r.unit.name}|${s(r.seat)}|${r.holder?.full}`,
       ),
     ).toEqual(['City of Palatka|Group 1|Annie Henderson Davis']);
   });
@@ -318,7 +318,7 @@ describe('FL county and league directory parsers', () => {
     const pdfRows = parseGadsdenCityPdf(pages, mkCtx('fl-gadsden-local-directory', 'Gadsden'));
     expect(pdfRows).toHaveLength(1);
     const first = pdfRows[0];
-    expect(first?.holder.full).toBe('Morgan Ellis');
+    expect(first?.holder?.full).toBe('Morgan Ellis');
     expect(first !== undefined && !rowCarriesContact(first)).toBe(true);
     expect(first?.quote).not.toContain('Main St');
 
@@ -326,7 +326,7 @@ describe('FL county and league directory parsers', () => {
       '<main><p>SCHOOL BOARD MEMBER DISTRICT 1</p><p>Cathy Johnson (NON)</p></main>',
       mkCtx('fl-gadsden-local-directory', 'Gadsden'),
     );
-    expect(schRows.map((r) => `${s(r.seat)}|${r.holder.full}`)).toEqual([
+    expect(schRows.map((r) => `${s(r.seat)}|${r.holder?.full}`)).toEqual([
       'District 1|Cathy Johnson',
     ]);
   });
@@ -347,7 +347,7 @@ describe('FL county and league directory parsers', () => {
       pages,
       mkCtx('fl-indian-river-local-directory', 'Indian River'),
     );
-    expect(rows.map((r) => `${r.unit.name}|${r.holder.full}|${s(r.termEnd)}`)).toEqual([
+    expect(rows.map((r) => `${r.unit.name}|${r.holder?.full}|${s(r.termEnd)}`)).toEqual([
       'Indian River County Hospital District|Allen Jones|2028',
       'City of Fellsmere|Ben Baker|2027',
     ]);
@@ -373,7 +373,7 @@ describe('FL county and league directory parsers', () => {
       paras,
       mkCtx('fl-hendry-local-directory', 'Hendry'),
     );
-    expect(spdRows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder.full}`)).toEqual([
+    expect(spdRows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder?.full}`)).toEqual([
       'Hendry County Hospital Authority|District 1|Cathy Rodriguez',
       'Port LaBelle Community Development District|Seat 3|Tina De La Rosa',
       'Central County Water Control District|Seat 2|Jordan Morales Jr',
@@ -390,7 +390,7 @@ describe('FL county and league directory parsers', () => {
       ],
       mkCtx('fl-hendry-local-directory', 'Hendry'),
     );
-    expect(cityRows.map((r) => `${r.unit.name}|${r.holder.full}`)).toEqual([
+    expect(cityRows.map((r) => `${r.unit.name}|${r.holder?.full}`)).toEqual([
       'City of LaBelle|Vince Ross',
       'City of Clewiston|Jimmy Pittman',
     ]);
@@ -399,7 +399,7 @@ describe('FL county and league directory parsers', () => {
       ['SCHOOL BOARD, MEMBERS', 'District #1 - Dwayne E. Brown Term 2024-2028'],
       mkCtx('fl-hendry-local-directory', 'Hendry'),
     );
-    expect(ctyRows.map((r) => `${s(r.seat)}|${r.holder.full}`)).toEqual([
+    expect(ctyRows.map((r) => `${s(r.seat)}|${r.holder?.full}`)).toEqual([
       'District 1|Dwayne E. Brown',
     ]);
   });
@@ -412,7 +412,7 @@ describe('FL county and league directory parsers', () => {
       </table>`,
       mkCtx('fl-bradford-local-directory', 'Bradford'),
     );
-    expect(bradRows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder.full}`)).toEqual([
+    expect(bradRows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder?.full}`)).toEqual([
       'City of Starke|District 1|Sam Parker',
     ]);
 
@@ -420,7 +420,7 @@ describe('FL county and league directory parsers', () => {
       `<main><h2>Suwannee Water &amp; Sewer Board</h2><p>Seat 1 – VacantSeat 2 – Hoyt J, Lamb, JR</p></main>`,
       mkCtx('fl-dixie-local-directory', 'Dixie'),
     );
-    expect(dixRows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder.full}`)).toEqual([
+    expect(dixRows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder?.full}`)).toEqual([
       'Suwannee Water and Sewer District|Seat 2|Hoyt J, Lamb, Jr.',
     ]);
 
@@ -428,7 +428,7 @@ describe('FL county and league directory parsers', () => {
       `<main><p>CITY OF AVON PARK</p><p>MAYOR GARRETT ANDERSON</p><p>COUNCIL MEMBERS&nbsp;</p><p>JIM BARNARD (Deputy Mayor)</p></main>`,
       mkCtx('fl-highlands-local-directory', 'Highlands'),
     );
-    expect(hiCity.map((r) => `${s(r.officeTitle)}|${r.holder.full}`)).toEqual([
+    expect(hiCity.map((r) => `${s(r.officeTitle)}|${r.holder?.full}`)).toEqual([
       'Mayor|Garrett Anderson',
       'Council Member|Jim Barnard',
     ]);
@@ -436,7 +436,7 @@ describe('FL county and league directory parsers', () => {
       `<main><p>SCHOOL BOARD MEMBERS</p><p>DISTRICT 1:</p><p>ISAAC DURRANCE</p></main>`,
       mkCtx('fl-highlands-local-directory', 'Highlands'),
     );
-    expect(hiSch.map((r) => `${s(r.seat)}|${r.holder.full}`)).toEqual([
+    expect(hiSch.map((r) => `${s(r.seat)}|${r.holder?.full}`)).toEqual([
       'District 1|Isaac Durrance',
     ]);
 
@@ -444,14 +444,14 @@ describe('FL county and league directory parsers', () => {
       `<main><p>B</p><p>City of Trenton</p><p>Brittany Mills (City Manager)</p><p>Council (City of Fanning Springs)</p><p>Barry Cannon</p></main>`,
       mkCtx('fl-gilchrist-local-directory', 'Gilchrist'),
     );
-    expect(gilCity.map((r) => `${r.unit.name}|${r.holder.full}`)).toEqual([
+    expect(gilCity.map((r) => `${r.unit.name}|${r.holder?.full}`)).toEqual([
       'City of Fanning Springs|Barry Cannon',
     ]);
     const gilLoc = parseGilchristLocalHtml(
       `<main><p>D</p><p>SCHOOL BOARD</p><p>District 1, David Biddle</p><p>SOIL &amp; WATER Conservation District</p><p>District 1, Jeff Reed</p></main>`,
       mkCtx('fl-gilchrist-local-directory', 'Gilchrist'),
     );
-    expect(gilLoc.map((r) => `${r.unit.name}|${r.holder.full}`)).toEqual([
+    expect(gilLoc.map((r) => `${r.unit.name}|${r.holder?.full}`)).toEqual([
       'Gilchrist County School District|David Biddle',
       'Gilchrist Soil and Water Conservation District|Jeff Reed',
     ]);
@@ -476,7 +476,7 @@ describe('FL county and league directory parsers', () => {
       ],
       mkCtx('fl-citrus-local-directory', 'Citrus'),
     );
-    expect(citRows.map((r) => `${r.unit.name}|${r.holder.full}`)).toEqual([
+    expect(citRows.map((r) => `${r.unit.name}|${r.holder?.full}`)).toEqual([
       'Citrus County School District|Robin Carter',
       'Homosassa Special Water District|Casey Brooks',
     ]);
@@ -491,7 +491,7 @@ describe('FL county and league directory parsers', () => {
       </main>`,
       mkCtx('fl-brevard-special-districts', 'Brevard'),
     );
-    expect(brevRows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder.full}`)).toEqual([
+    expect(brevRows.map((r) => `${r.unit.name}|${s(r.seat)}|${r.holder?.full}`)).toEqual([
       'Canaveral Port Authority|District 1|Stan Retz',
       'Sebastian Inlet District|Seat 4|David Barney',
     ]);
@@ -500,7 +500,7 @@ describe('FL county and league directory parsers', () => {
       `<main><p>City Elected Officials</p><p>Mayor- Kai Fornes</p><p>City Commissioners:</p><p>Adriane Elliot</p><p>City Clerk: Deborah Guillotte</p></main>`,
       mkCtx('fl-franklin-local-directory', 'Franklin'),
     );
-    expect(frankRows.map((r) => `${r.unit.name}|${s(r.officeTitle)}|${r.holder.full}`)).toEqual([
+    expect(frankRows.map((r) => `${r.unit.name}|${s(r.officeTitle)}|${r.holder?.full}`)).toEqual([
       'City of Apalachicola|Mayor|Kai Fornes',
       'City of Apalachicola|City Commissioner|Adriane Elliot',
     ]);
@@ -511,7 +511,7 @@ describe('FL county and league directory parsers', () => {
       'Town of Lee',
       'town',
     );
-    expect(madRows.map((r) => `${s(r.officeTitle)}|${r.holder.full}`)).toEqual([
+    expect(madRows.map((r) => `${s(r.officeTitle)}|${r.holder?.full}`)).toEqual([
       'Mayor|James Ruzicka',
       'Council Member|Joyce Bethea',
     ]);
@@ -525,7 +525,7 @@ describe('FL county and league directory parsers', () => {
       mkCtx('fl-gulf-local-directory', 'Gulf'),
       { allowedSections: 'cities' },
     );
-    expect(gulfRows.map((r) => `${r.unit.name}|${r.holder.full}`)).toEqual([
+    expect(gulfRows.map((r) => `${r.unit.name}|${r.holder?.full}`)).toEqual([
       'City of Port St. Joe|Rex Buzzett',
     ]);
 
@@ -533,7 +533,7 @@ describe('FL county and league directory parsers', () => {
       `<main><p>Mayor Melissa Hendrix, Seat 4</p><p>Commissioner Joe Stephenson, Seat 1</p></main>`,
       mkCtx('fl-union-local-directory', 'Union'),
     );
-    expect(lbRows.map((r) => `${s(r.seat)}|${s(r.role)}|${r.holder.full}`)).toEqual([
+    expect(lbRows.map((r) => `${s(r.seat)}|${s(r.role)}|${r.holder?.full}`)).toEqual([
       'Seat 4|Mayor|Melissa Hendrix',
       'Seat 1|null|Joe Stephenson',
     ]);
@@ -543,7 +543,7 @@ describe('FL county and league directory parsers', () => {
       mkCtx('fl-leon-school-board', 'Leon'),
       'Leon County Schools',
     );
-    expect(leonRows.map((r) => `${s(r.seat)}|${s(r.role)}|${r.holder.full}`)).toEqual([
+    expect(leonRows.map((r) => `${s(r.seat)}|${s(r.role)}|${r.holder?.full}`)).toEqual([
       'District 1|Vice Chair|Alva Swafford Smith',
     ]);
 
@@ -552,7 +552,7 @@ describe('FL county and league directory parsers', () => {
       mkCtx('fl-liberty-school-board', 'Liberty'),
       'Liberty County School District',
     );
-    expect(libRows.map((r) => `${s(r.seat)}|${s(r.role)}|${r.holder.full}`)).toEqual([
+    expect(libRows.map((r) => `${s(r.seat)}|${s(r.role)}|${r.holder?.full}`)).toEqual([
       'District 1|Chair|Mason Kever',
     ]);
 
@@ -561,7 +561,7 @@ describe('FL county and league directory parsers', () => {
       mkCtx('fl-lafayette-school-board', 'Lafayette'),
       'Lafayette County School District',
     );
-    expect(lafRows.map((r) => `${s(r.seat)}|${r.holder.full}`)).toEqual([
+    expect(lafRows.map((r) => `${s(r.seat)}|${r.holder?.full}`)).toEqual([
       'District 1|Darren Driver',
     ]);
 
@@ -570,7 +570,7 @@ describe('FL county and league directory parsers', () => {
       mkCtx('fl-holmes-school-board', 'Holmes'),
       'Holmes District School Board',
     );
-    expect(holmesRows.map((r) => `${s(r.seat)}|${s(r.role)}|${r.holder.full}`)).toEqual([
+    expect(holmesRows.map((r) => `${s(r.seat)}|${s(r.role)}|${r.holder?.full}`)).toEqual([
       'District 3|Chair|Avery Brooks',
     ]);
   });
@@ -610,7 +610,7 @@ describe('FL county and league directory parsers', () => {
     expect(read.kind).toBe('ok');
     if (read.kind === 'ok') {
       expect(read.rows).toHaveLength(1);
-      expect(read.rows[0]?.holder.full).toBe('Andy Thomson');
+      expect(read.rows[0]?.holder?.full).toBe('Andy Thomson');
       expect(read.counts.droppedContact).toBe(0);
     }
   });

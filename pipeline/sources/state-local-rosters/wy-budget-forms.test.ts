@@ -44,7 +44,7 @@ import {
 const FIXTURES_DIR = join(import.meta.dirname, '__fixtures__');
 
 function line(y: number, cells: readonly (readonly [number, string])[]): PdfLine {
-  return cells.map(([x, str]) => ({ x, y, str }));
+  return cells.map(([x, str]) => ({ x, y, str, width: str.length * 6 }));
 }
 
 function makeDriveFolderHtml(
@@ -602,19 +602,29 @@ describe('Wyoming Department of Audit special-district budget forms', () => {
           new Error('fetch() must not be called; reader must use transient streaming'),
         );
       },
+      download() {
+        return Promise.reject(new Error('download() must not be called'));
+      },
       async stream(req, consume) {
         seenUrls.push(req.url);
         const body = responses.get(req.url);
         if (body === undefined) {
-          return { kind: 'error', status: 404, attempts: 1 };
+          return { kind: 'http', status: 404, retryAfter: null };
         }
-        await consume(Readable.from([Buffer.from(body, 'utf8')]));
+        const buf = Buffer.from(body, 'utf8');
+        await consume(Readable.from([buf]), {
+          status: 200,
+          contentType: 'text/html',
+          contentLength: buf.byteLength,
+          etag: null,
+          lastModified: null,
+        });
         return {
           kind: 'streamed',
           status: 200,
           finalUrl: req.url,
           contentType: 'text/html',
-          bytes: Buffer.byteLength(body),
+          bytes: buf.byteLength,
           aborted: false,
         };
       },

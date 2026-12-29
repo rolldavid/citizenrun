@@ -345,7 +345,7 @@ export function finalizeOhioRows(rows: readonly DirectoryRow[]): DirectoryRow[] 
     const key = [
       row.unit.name.toLowerCase(),
       row.unit.kind,
-      row.officeTitle.toLowerCase(),
+      (row.officeTitle ?? '').toLowerCase(),
       row.holder?.full.toLowerCase() ?? '',
     ].join('|');
     if (seen.has(key)) continue;
@@ -357,13 +357,13 @@ export function finalizeOhioRows(rows: readonly DirectoryRow[]): DirectoryRow[] 
   const twpCounts = new Map<string, number>();
   for (const row of deduped) {
     if (row.unit.kind !== 'township') continue;
-    const key = `${row.unit.name.toLowerCase()}|${row.officeTitle.toLowerCase()}`;
+    const key = `${row.unit.name.toLowerCase()}|${(row.officeTitle ?? '').toLowerCase()}`;
     twpCounts.set(key, (twpCounts.get(key) ?? 0) + 1);
   }
 
   return deduped.filter((row) => {
     if (row.unit.kind !== 'township') return true;
-    const key = `${row.unit.name.toLowerCase()}|${row.officeTitle.toLowerCase()}`;
+    const key = `${row.unit.name.toLowerCase()}|${(row.officeTitle ?? '').toLowerCase()}`;
     const count = twpCounts.get(key) ?? 0;
     if (row.officeTitle === 'Trustee' && count > OH_TOWNSHIP_MAX_TRUSTEES) return false;
     if (row.officeTitle === 'Fiscal Officer' && count > OH_TOWNSHIP_MAX_FISCAL_OFFICERS)

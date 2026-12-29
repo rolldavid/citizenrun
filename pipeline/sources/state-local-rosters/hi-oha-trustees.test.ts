@@ -111,7 +111,6 @@ describe('Office of Hawaiian Affairs Board of Trustees adapter', () => {
         officeTypeId: 'statewide-executive-other',
         seats: 1,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'hi-oha-kauai',
@@ -119,7 +118,6 @@ describe('Office of Hawaiian Affairs Board of Trustees adapter', () => {
         officeTypeId: 'statewide-executive-other',
         seats: 1,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'hi-oha-maui',
@@ -127,7 +125,6 @@ describe('Office of Hawaiian Affairs Board of Trustees adapter', () => {
         officeTypeId: 'statewide-executive-other',
         seats: 1,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'hi-oha-molokai',
@@ -135,7 +132,6 @@ describe('Office of Hawaiian Affairs Board of Trustees adapter', () => {
         officeTypeId: 'statewide-executive-other',
         seats: 1,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'hi-oha-oahu',
@@ -143,7 +139,6 @@ describe('Office of Hawaiian Affairs Board of Trustees adapter', () => {
         officeTypeId: 'statewide-executive-other',
         seats: 1,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'hi-oha-at-large-3',
@@ -151,7 +146,6 @@ describe('Office of Hawaiian Affairs Board of Trustees adapter', () => {
         officeTypeId: 'statewide-executive-other',
         seats: 3,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'hi-oha-at-large-1',
@@ -159,7 +153,6 @@ describe('Office of Hawaiian Affairs Board of Trustees adapter', () => {
         officeTypeId: 'statewide-executive-other',
         seats: 1,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
     ];
     const records = new Map<string, { title: string; placeholder: boolean }>([
@@ -194,7 +187,7 @@ describe('Office of Hawaiian Affairs Board of Trustees adapter', () => {
     ]);
 
     const placed = placeDirectoryRows({
-      rows: read.rows.map(directoryHolderOf),
+      rows: read.rows.map(directoryHolderOf).filter((r) => r !== null),
       units: [stateUnit],
       offices,
       records,

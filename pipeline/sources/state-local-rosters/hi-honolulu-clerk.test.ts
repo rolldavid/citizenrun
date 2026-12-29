@@ -136,7 +136,6 @@ describe('Honolulu Office of the City Clerk registers adapter', () => {
         officeTypeId: 'mayor',
         seats: 1,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
       {
         slug: 'hi-honolulu-prosecutor',
@@ -144,7 +143,6 @@ describe('Honolulu Office of the City Clerk registers adapter', () => {
         officeTypeId: 'district-attorney',
         seats: 1,
         label: null,
-        jurisdictionDistrictLabel: false,
       },
       ...romans.map((roman) => ({
         slug: `hi-honolulu-council-${roman.toLowerCase()}`,
@@ -152,7 +150,6 @@ describe('Honolulu Office of the City Clerk registers adapter', () => {
         officeTypeId: 'city-council',
         seats: 1,
         label: `District ${roman}`,
-        jurisdictionDistrictLabel: false,
       })),
     ];
 
@@ -175,7 +172,7 @@ describe('Honolulu Office of the City Clerk registers adapter', () => {
     ]);
 
     const placed = placeDirectoryRows({
-      rows: read.rows.map(directoryHolderOf),
+      rows: read.rows.map(directoryHolderOf).filter((r) => r !== null),
       units: [unit],
       offices,
       records,
