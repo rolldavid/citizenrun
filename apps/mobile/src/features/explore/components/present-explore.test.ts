@@ -115,6 +115,18 @@ describe('presentResultsHead', () => {
     expect(headOf(exploreVisitor.data)).toBe('Offices across the country');
   });
 
+  it("never says the country over a person's own offices", () => {
+    // The account may be a step behind the list, either way.
+    const own = MIXED.grid.items.map((item) => ({ ...item, phase: 'mine' as const }));
+    const data = { ...MIXED, total: null, hasLocation: false };
+    expect(headOf({ ...data, grid: { ...MIXED.grid, items: own } })).toBe(
+      'Offices in your districts',
+    );
+    expect(headOf({ ...data, grid: { ...MIXED.grid, items: [] } })).toBe(
+      'Offices across the country',
+    );
+  });
+
   it('names the place chosen on the map', () => {
     expect(headOf(FILTERED, 'Fixture County')).toBe('Offices in Fixture County');
   });

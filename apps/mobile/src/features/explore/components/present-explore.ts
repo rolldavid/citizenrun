@@ -72,8 +72,9 @@ function stateName(data: ExploreReadyData, t: TFunction): string | null {
 function scopeOf(data: ExploreReadyData): ExploreScope {
   const { filters, grid, hasLocation } = data;
   if (filters.scope !== null) return filters.scope;
-  if (!hasLocation || grid.isStandIn) return 'nation';
-  return grid.items[0]?.phase ?? 'mine';
+  // What the list holds says it: the account may still be without the location, or already without it.
+  const begins = grid.isStandIn ? 'nation' : grid.items[0]?.phase;
+  return begins ?? (hasLocation ? 'mine' : 'nation');
 }
 
 /** What stands between a heading and its count. */
