@@ -12140,6 +12140,9 @@
               },
               "filingDeadline": {
                 "$ref": "#/components/schemas/FieldMeta"
+              },
+              "noDate": {
+                "$ref": "#/components/schemas/FieldMeta"
               }
             }
           },
@@ -13266,6 +13269,40 @@
             },
             "minItems": 1
           },
+          "noDate": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "reason": {
+                "type": "string",
+                "enum": [
+                  "set_locally",
+                  "window",
+                  "year_unknown",
+                  "part_unknown"
+                ]
+              },
+              "from": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              },
+              "to": {
+                "type": [
+                  "string",
+                  "null"
+                ]
+              }
+            },
+            "required": [
+              "reason",
+              "from",
+              "to"
+            ]
+          },
           "incomingWinners": {
             "type": [
               "object",
@@ -13702,6 +13739,7 @@
           "pastHolders",
           "holdersNotKnown",
           "unnamedSeats",
+          "noDate",
           "incomingWinners",
           "lastBallot",
           "payYears",

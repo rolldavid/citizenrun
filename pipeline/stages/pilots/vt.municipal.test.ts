@@ -264,9 +264,22 @@ describe('Vermont municipal family', () => {
       ['Village treasurer, Bellows Falls village', 'city-officer', 1, false],
       ['Village trustee, Bellows Falls village', 'city-council', 5, false],
     ]);
-    // The village's bylaws set its meeting day (24 V.S.A. § 1305): no election is computed.
-    for (const office of officesOf(run, BELLOWS_FALLS)) {
-      expect(electionsOf(run, office.slug), office.title).toEqual([]);
+    // Its charter holds the annual meeting on the third Tuesday in May (24 V.S.A. App. ch. 207 § 4)
+    // and elects every officer there but the collector of taxes, whom the trustees appoint (§ 5(b)).
+    for (const { slug, title } of officesOf(run, BELLOWS_FALLS)) {
+      expect(electionDates(BELLOWS_FALLS, title), title).toEqual(
+        title.startsWith('Village collector')
+          ? []
+          : [
+              '2026-05-19 general',
+              '2027-05-18 general',
+              '2028-05-16 general',
+              '2029-05-15 general',
+            ],
+      );
+      for (const election of electionsOf(run, slug)) {
+        expect(tracksOf(run, election.source_key), title).toEqual([]);
+      }
     }
   });
 

@@ -434,6 +434,7 @@ describe('OfficeScreenView', () => {
     const reasons = [
       ['officeClosed', 'Filing closed'],
       ['officeNoElection', 'No date yet'],
+      ['officeNoDateWindow', 'No date yet'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
       ['officeEnded', 'Government ended'],
@@ -2666,6 +2667,21 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.notice-successor')).toBeNull();
   });
 
+  it('an office whose law leaves the day open says when in the year, and opens the law', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeNoDateWindow);
+      const hero = screen.getByTestId('office.hero').textContent;
+      expect(hero).toContain('Yearly election, usually in January or\u00a0February');
+      expect(hero).not.toContain('Election not known');
+      const notice = screen.getByTestId('office.notice-no-election');
+      expect(notice.textContent).toContain('This election is held once a year');
+      fireEvent.click(within(notice).getByTestId('office.source-link-no-date'));
+      const sheet = screen.getByTestId('office.sources-sheet');
+      expect(sheet.textContent).toContain('shall be held in the month of January or February');
+    }
+  });
+
   it('a party seat filled at a caucus has no deadline', () => {
     setViewport(...COMPACT);
     draw(fixtures.officePartySelection);
@@ -2675,7 +2691,7 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.source-link-filing-1')).toBeTruthy();
     // It has no election day, so none is looked for.
     expect(screen.queryByTestId('office.notice-no-election')).toBeNull();
-    expect(screen.getByTestId('office.hero').textContent).not.toContain('not known yet');
+    expect(screen.getByTestId('office.hero').textContent).not.toContain('not known');
   });
 
   it('single-issue mode makes the chips a choice', () => {
@@ -5140,7 +5156,9 @@ describe('an office with little on file', () => {
         'office.notice-placeholder',
       ]);
       // The line of the hero still says that the election is not known.
-      expect(screen.getByTestId('office.hero').textContent).toContain('Election not known yet');
+      expect(screen.getByTestId('office.hero').textContent).toContain(
+        'Election not known\u00a0yet',
+      );
     }
   });
 
