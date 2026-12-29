@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest';
-import { isCountLine, nobodyElseRan, resultPeople } from './result-people.ts';
+import {
+  UNLISTED_VOTES_IN_DOUBT_BP,
+  isCountLine,
+  lastRacesBearOut,
+  nobodyElseRan,
+  resultPeople,
+  scoredContested,
+  soleRunOf,
+} from './result-people.ts';
 
 const line = (name: string, votes: number, winner = false, party: string | null = null) => ({
   name,
@@ -127,6 +135,89 @@ describe('nobodyElseRan', () => {
   it('not where the race was contested, or it is not known', () => {
     expect(nobodyElseRan(alone(900, { contested: true }))).toBe(false);
     expect(nobodyElseRan(alone(900, { contested: null }))).toBe(false);
+  });
+});
+
+/** One listed winner of `listed` votes, in a race on file as uncontested in which `total` were cast. */
+const listedOf = (listed: number, total: number | null, more: object = {}) => ({
+  contested: false,
+  totalVotes: total,
+  winnerVotes: listed,
+  candidates: [line('ALMA REYES', listed, true)],
+  ...more,
+});
+
+describe('soleRunOf', () => {
+  it('says that nobody else ran only where the votes bear it out', () => {
+    expect(soleRunOf(listedOf(900, 900))).toBe('nobody_else');
+    expect(soleRunOf(listedOf(900, 901))).toBe('none_listed');
+    expect(soleRunOf(listedOf(900, 900, { contested: true }))).toBeNull();
+    expect(soleRunOf(listedOf(900, 900, { contested: null }))).toBeNull();
+  });
+
+  it('takes the verdict of an answer without names, and none from an older answer', () => {
+    expect(soleRunOf({ contested: false, nobodyElseRan: true })).toBe('nobody_else');
+    expect(soleRunOf({ contested: false, nobodyElseRan: false })).toBe('none_listed');
+    expect(soleRunOf({ contested: true, nobodyElseRan: false })).toBeNull();
+    const older = { contested: false } as Parameters<typeof soleRunOf>[0];
+    expect(soleRunOf(older)).toBe('none_listed');
+  });
+});
+
+describe('scoredContested', () => {
+  it('counts a race as one without an opponent while fewer than a tenth of the votes went elsewhere', () => {
+    expect(UNLISTED_VOTES_IN_DOUBT_BP).toBe(1_000);
+    expect(scoredContested(listedOf(1_000, 1_000))).toBe(false);
+    expect(scoredContested(listedOf(901, 1_000))).toBe(false);
+    expect(scoredContested(listedOf(900, 1_000))).toBeNull();
+    expect(scoredContested(listedOf(300, 1_000))).toBeNull();
+    // A line of write-ins names nobody.
+    const writeIns = [line('ALMA REYES', 880, true), line('Write-ins', 120)];
+    expect(scoredContested(listedOf(880, 1_000, { candidates: writeIns }))).toBeNull();
+    // Two seats and two names, and a list that is over the total.
+    const two = [line('ALMA REYES', 500, true), line('WREN TATE', 450, true)];
+    expect(scoredContested(listedOf(450, 1_000, { candidates: two }))).toBe(false);
+    expect(scoredContested(listedOf(1_200, 1_000))).toBe(false);
+  });
+
+  it('goes by the winner without the names, and is as on file with no votes counted', () => {
+    expect(scoredContested(listedOf(950, 1_000, { candidates: null }))).toBe(false);
+    expect(scoredContested(listedOf(800, 1_000, { candidates: null }))).toBeNull();
+    expect(scoredContested(listedOf(950, 1_000, { candidates: [] }))).toBe(false);
+    // Votes of nobody in particular.
+    expect(scoredContested(listedOf(0, 1_000, { candidates: null, winnerVotes: null }))).toBeNull();
+    expect(scoredContested(listedOf(0, 0))).toBe(false);
+    expect(scoredContested(listedOf(900, null))).toBe(false);
+  });
+
+  it('leaves a contested race and one not known as they are', () => {
+    expect(scoredContested(listedOf(300, 1_000, { contested: true }))).toBe(true);
+    expect(scoredContested(listedOf(1_000, 1_000, { contested: null }))).toBeNull();
+  });
+});
+
+describe('lastRacesBearOut', () => {
+  const race = (electionDate: string, total: number, more: object = {}) => ({
+    ...listedOf(900, total),
+    electionDate,
+    kind: 'general' as const,
+    party: null,
+    ...more,
+  });
+
+  it('asks the two newest days of each kind of vote, and needs one race that speaks', () => {
+    expect(lastRacesBearOut([race('2024-11-05', 900), race('2020-11-03', 900)])).toBe(true);
+    expect(lastRacesBearOut([race('2024-11-05', 900), race('2020-11-03', 940)])).toBe(false);
+    // An older one says nothing of the last two, nor does one that was contested.
+    const old = race('2016-11-08', 940);
+    expect(lastRacesBearOut([old, race('2024-11-05', 900), race('2020-11-03', 900)])).toBe(true);
+    const fought = race('2020-11-03', 2_000, { contested: true });
+    expect(lastRacesBearOut([race('2024-11-05', 900), fought])).toBe(true);
+    // The primaries are days of their own.
+    const primary = race('2016-03-01', 940, { kind: 'primary', party: 'democratic' });
+    expect(lastRacesBearOut([race('2024-11-05', 900), primary])).toBe(false);
+    expect(lastRacesBearOut([fought])).toBe(false);
+    expect(lastRacesBearOut([])).toBe(false);
   });
 });
 

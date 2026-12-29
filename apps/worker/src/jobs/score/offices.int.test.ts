@@ -465,12 +465,41 @@ describe('J-score.offices, a holder whose term ended', () => {
     const spec = e3Spec(days);
     return {
       ...spec,
-      results: (spec.results ?? []).map((result) => ({ ...result, contested: false })),
+      // One name each, with every vote.
+      results: (spec.results ?? []).map((result) => ({
+        ...result,
+        contested: false,
+        totalVotes: 1_000,
+        winnerVotes: 1_000,
+      })),
       holders: (spec.holders ?? []).flatMap((holder) =>
         holders.map((over) => ({ ...holder, since: days.daysAgo(4_018), ...over })),
       ),
     };
   }
+
+  it('a race counts as one without an opponent until a tenth of its votes went to names not listed', async () => {
+    const db = getTestDb();
+    const clock = new FakeClock();
+    const days = daysFrom(clock);
+    const spec = entrenchedSpec(days, [{}]);
+    const withVotesFor = async (winnerVotes: number) => {
+      const [newest, ...older] = spec.results ?? [];
+      if (newest === undefined) {
+        throw new Error('The fixture has a result.');
+      }
+      const results = [{ ...newest, winnerVotes }, ...older];
+      return (await insertScoredOffice(db, { ...spec, results })).officeId;
+    };
+    const [few, tenth] = [await withVotesFor(901), await withVotesFor(900)];
+    await runJob(scoreOffices, NIGHTLY, { clock });
+    const [counted, doubted] = [await storedScores(few), await storedScores(tenth)];
+    expect(row(counted, 'uncontested')).toMatchObject({ known: true, value: 1 });
+    expect(counted.entrenched).toBe(true);
+    expect(row(doubted, 'uncontested')).toMatchObject({ known: false, value: null });
+    expect(doubted.entrenched).toBeNull();
+    expect(doubted.ease).not.toBeNull();
+  });
 
   it('one seat: known through the last day, then not known, and never an open seat', async () => {
     const db = getTestDb();

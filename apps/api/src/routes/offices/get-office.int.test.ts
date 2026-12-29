@@ -806,6 +806,7 @@ describe('GET /v1/offices/:idOrSlug scores', () => {
       winnerVotes,
       marginVotes,
       contested: true,
+      hadOpponent: true,
       certified: true,
       sourceUrl: `https://example.test/fixture-result-${electionDate}`,
       checkedAt: E3_CHECKED_AT,
