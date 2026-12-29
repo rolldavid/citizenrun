@@ -469,9 +469,9 @@ describe('ks-party-rosters (sitting county clerk rosters + KS Dem county chairs)
           : fakePdf;
         const status = await consume(Readable.from([payload]), {
           status: 200,
-          finalUrl: req.url,
           contentType: req.url.includes('thomascountyks.gov') ? 'text/html' : 'application/pdf',
           contentLength: payload.byteLength,
+          contentRange: null,
           etag: null,
           lastModified: null,
         });
@@ -479,7 +479,6 @@ describe('ks-party-rosters (sitting county clerk rosters + KS Dem county chairs)
           kind: 'streamed',
           status: 200,
           finalUrl: req.url,
-          contentType: req.url.includes('thomascountyks.gov') ? 'text/html' : 'application/pdf',
           bytes: payload.byteLength,
           aborted: status === 'abort',
         };
