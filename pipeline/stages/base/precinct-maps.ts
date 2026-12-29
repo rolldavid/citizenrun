@@ -1,12 +1,15 @@
 // Generic official/reviewed precinct map layer reader driven by `data/precinct-maps.yaml`.
 // Supports ArcGIS FeatureServer paginated GeoJSON (Michigan 2026, Indiana 2026, etc.) and
-// guarantees clean replacement of legacy 2020 `tiger:vtd:` districts for every covered county.
+// compressed national GeoJSON compilations (Idaho 2024, Ohio 2024), guaranteeing clean replacement
+// of legacy 2020 `tiger:vtd:` districts for every covered county.
 import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
 import type { PrecinctMapEntry } from '../../lib/data-files-precinct-maps.ts';
 import type { RunContext } from '../../lib/runner.ts';
 import { ensureDatasetFile, openDatasetFile } from '../../sources/dataset.ts';
 import {
   completeStatePrecinctMap,
+  encodePrecinctCode,
   precinctMapDistrictName,
   statePrecinctKey,
 } from '../../sources/precinct-keys.ts';
@@ -20,6 +23,9 @@ import { GEOJSON } from './wards.ts';
 
 const MAX_ARCGIS_PAGES = 30;
 const MAX_ARCGIS_PAGE_BYTES = 50_000_000;
+const MAX_GEOJSON_GZ_BYTES = 100_000_000;
+const GEOJSON_GZ_CONTENT =
+  /^(application\/(x-)?gzip|application\/octet-stream|application\/((vnd\.)?geo\+)?json|text\/plain)\b/i;
 
 function byteOrder(a: string, b: string): number {
   return Buffer.compare(Buffer.from(a), Buffer.from(b));
@@ -125,8 +131,25 @@ export function extractPrecinctIdentifier(
   }
   const county = resolvePrecinctCountyGeoid(entry, rawCounty);
   if (county === null) return null;
-  const code = String(rawCode).trim();
-  const label = normalizeLabel(rawLabel);
+  let code = String(rawCode).trim();
+  let label = normalizeLabel(rawLabel);
+  if (entry.geoid_label_delimiter !== undefined) {
+    const prefix = `${county}${entry.geoid_label_delimiter}`;
+    if (entry.label_field === entry.county_field) {
+      if (!label.startsWith(prefix)) return null;
+      label = normalizeLabel(label.slice(prefix.length));
+    }
+    if (entry.key_field === entry.county_field) {
+      if (!code.startsWith(prefix)) return null;
+      const encoded = encodePrecinctCode(code.slice(prefix.length));
+      if (encoded === null) return null;
+      code = encoded;
+    }
+  }
+  if (entry.strip_leading_zeros === true) {
+    code = code.replace(/^0+(?=[1-9A-Za-z])/u, '') || '0';
+    label = label.replace(/^0+(?=[1-9A-Za-z])/u, '') || '0';
+  }
   if (code === '' || label === '') return null;
   const key = statePrecinctKey(entry.state, county, code);
   if (key === null) return null;
@@ -144,6 +167,8 @@ export async function buildPrecinctMapLayer(
   mask: MultiPolygonCoords,
 ): Promise<VotingDistrictLayer> {
   const mergedFeatures: unknown[] = [];
+  let nullGeometries = 0;
+  const allowedNulls = entry.allow_null_geometries ?? 0;
   for (const collection of collections) {
     if (
       typeof collection !== 'object' ||
@@ -152,7 +177,23 @@ export async function buildPrecinctMapLayer(
     ) {
       throw new Error(`Invalid ${entry.state} precinct GeoJSON page`);
     }
-    mergedFeatures.push(...((collection as Record<string, unknown>)['features'] as unknown[]));
+    for (const feature of (collection as Record<string, unknown>)['features'] as unknown[]) {
+      if (
+        allowedNulls > 0 &&
+        typeof feature === 'object' &&
+        feature !== null &&
+        (feature as Record<string, unknown>)['geometry'] === null
+      ) {
+        nullGeometries += 1;
+        continue;
+      }
+      mergedFeatures.push(feature);
+    }
+  }
+  if (nullGeometries > allowedNulls) {
+    throw new Error(
+      `Invalid ${entry.state} precinct inventory: ${String(nullGeometries)} null geometries exceed allowed ${String(allowedNulls)}`,
+    );
   }
   const combined = { type: 'FeatureCollection', features: mergedFeatures };
   const raw = featuresFromGeoJson(combined, {
@@ -289,15 +330,44 @@ function hasExceededTransferLimit(json: Record<string, unknown>): boolean {
   );
 }
 
-/** Fetches a paginated ArcGIS FeatureServer precinct layer into the dataset store and validates it. */
+/** Fetches an ArcGIS FeatureServer or compressed GeoJSON precinct layer into the dataset store and validates it. */
 export async function readPrecinctMapLayer(
   ctx: RunContext,
   entry: PrecinctMapEntry,
   mask: MultiPolygonCoords,
 ): Promise<VotingDistrictLayer> {
+  if (entry.format === 'geojson_gz') {
+    const file = await ensureDatasetFile(ctx, {
+      dataset: entry.dataset,
+      edition: entry.edition,
+      url: entry.url,
+      sourceUrl: entry.source_url,
+      file: `${entry.state.toLowerCase()}-precincts.geojson.gz`,
+      maxBytes: MAX_GEOJSON_GZ_BYTES,
+      class: 'api',
+      expectContentType: GEOJSON_GZ_CONTENT,
+    });
+    if (!('key' in file)) {
+      throw new Error(`${entry.state} precinct map archive unavailable`);
+    }
+    const chunks: Buffer[] = [];
+    for await (const chunk of await openDatasetFile(ctx, file.key)) {
+      chunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
+    }
+    const compressed = Buffer.concat(chunks);
+    if (entry.sha256 !== undefined) {
+      const digest = createHash('sha256').update(compressed).digest('hex');
+      if (digest !== entry.sha256) {
+        throw new Error(`${entry.state} precinct map changed; review before switching maps`);
+      }
+    }
+    const text = gunzipSync(compressed).toString('utf8');
+    const parsed: unknown = JSON.parse(text);
+    return buildPrecinctMapLayer(entry, [parsed], mask);
+  }
   if (entry.format !== 'arcgis_geojson') {
     throw new Error(
-      `Unsupported precinct map format ${entry.format} for ${entry.state} in ArcGIS reader`,
+      `Unsupported precinct map format ${entry.format} for ${entry.state} in precinct map reader`,
     );
   }
   const pageSize = entry.max_record_count ?? 2000;

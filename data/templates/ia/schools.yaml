@@ -291,6 +291,340 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Nine-director community college boards (eight merged areas, one director elected per
+      # director district under Iowa Code 260C.11, verified in the Iowa Secretary of State
+      # Community College Director Districts layer).
+      - key: 'community-college-board-nine-districts'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^(Eastern Iowa Community College|Hawkeye Community College|Indian Hills Community College|Iowa Central Community College|Iowa Western Community College|North Iowa Area Community College|Northeast Iowa (?:Cmnty|Community) College District|Western Iowa Tech(?:nical)? Community College)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 9
+            source_url: 'https://services.arcgis.com/vPD5PVLI6sfkZ5E4/arcgis/rest/services/CC_DD2023/FeatureServer/0/query?where=1%3D1&outFields=CCDISTNAME,DISTRICT&returnGeometry=false&f=json'
+            quote: 'Iowa Community College Director Districts (CC_DD2023): nine director districts (Districts 1 through 9), one director elected per district under Iowa Code § 260C.11.'
+            citation: 'Iowa Code § 260C.11(1)–(2); Iowa Community College Director Districts (CC_DD2023)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 9
+          source_url: 'https://services.arcgis.com/vPD5PVLI6sfkZ5E4/arcgis/rest/services/CC_DD2023/FeatureServer/0/query?where=1%3D1&outFields=CCDISTNAME,DISTRICT&returnGeometry=false&f=json'
+          quote: 'Iowa Community College Director Districts (CC_DD2023): nine director districts (Districts 1 through 9), one director elected per district under Iowa Code § 260C.11.'
+          citation: 'Iowa Code § 260C.11(1)–(2); Iowa Community College Director Districts (CC_DD2023)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+          quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
+          citation: 'Iowa Code § 260C.11(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://www.legis.iowa.gov/docs/code/260C.pdf
+          quote: commences at the organizational meeting
+          citation: Iowa Code 260C.11(1)
+        schedule: 'ia_school_regular'
+        track_set: 'ia_school_college'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
+          quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
+          citation: 'Iowa Code § 49.104(1)(e)'
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Establish policy and make rules, not inconsistent with law and administrative rules, regulations, and policies of the state board, for its own government and that of the administrative, teaching, and other personnel, and the students of the college, and aid in the enforcement of such laws, rules, and regulations.'
+            citation: 'Iowa Code § 260C.14(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Annually, the board of directors may certify for levy a tax on taxable property in the merged area at a rate not exceeding three cents per thousand dollars of assessed valuation for equipment replacement for the community college.'
+            citation: 'Iowa Code § 260C.28(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Set the salary of the area superintendent. In setting the salary, the board shall consider the salaries of administrators of educational institutions in the merged area and the enrollment of the community college.'
+            citation: 'Iowa Code § 260C.14(8)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the director district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Members of the board shall be residents of the district from which elected.'
+            citation: 'Iowa Code § 260C.11(1)'
+          - kind: 'other'
+            value: 'not a member of a local school board or of an area education agency board'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'A member shall not serve on the board of directors who is a member of a board of directors of a local school district or a member of an area education agency board.'
+            citation: 'Iowa Code § 260C.11(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Eight-director community college board (Southwestern Community College).
+      - key: 'community-college-board-eight-districts'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Southwestern Community College$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 8
+            source_url: 'https://www.swcciowa.edu/about/general-college-information/board-of-directors'
+            quote: 'Southwestern Community College is governed by an eight-member, publicly-elected board of directors.'
+            citation: 'Southwestern Community College Board of Directors; Iowa Community College Director Districts (CC_DD2023, Districts 1–8)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 8
+          source_url: 'https://www.swcciowa.edu/about/general-college-information/board-of-directors'
+          quote: 'Southwestern Community College is governed by an eight-member, publicly-elected board of directors.'
+          citation: 'Southwestern Community College Board of Directors; Iowa Community College Director Districts (CC_DD2023, Districts 1–8)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+          quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
+          citation: 'Iowa Code § 260C.11(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://www.legis.iowa.gov/docs/code/260C.pdf
+          quote: commences at the organizational meeting
+          citation: Iowa Code 260C.11(1)
+        schedule: 'ia_school_regular'
+        track_set: 'ia_school_college'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
+          quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
+          citation: 'Iowa Code § 49.104(1)(e)'
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Establish policy and make rules, not inconsistent with law and administrative rules, regulations, and policies of the state board, for its own government and that of the administrative, teaching, and other personnel, and the students of the college, and aid in the enforcement of such laws, rules, and regulations.'
+            citation: 'Iowa Code § 260C.14(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Annually, the board of directors may certify for levy a tax on taxable property in the merged area at a rate not exceeding three cents per thousand dollars of assessed valuation for equipment replacement for the community college.'
+            citation: 'Iowa Code § 260C.28(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Set the salary of the area superintendent. In setting the salary, the board shall consider the salaries of administrators of educational institutions in the merged area and the enrollment of the community college.'
+            citation: 'Iowa Code § 260C.14(8)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the director district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Members of the board shall be residents of the district from which elected.'
+            citation: 'Iowa Code § 260C.11(1)'
+          - kind: 'other'
+            value: 'not a member of a local school board or of an area education agency board'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'A member shall not serve on the board of directors who is a member of a board of directors of a local school district or a member of an area education agency board.'
+            citation: 'Iowa Code § 260C.11(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Seven-director community college boards (Iowa Lakes, Iowa Valley, and Northwest Iowa).
+      - key: 'community-college-board-seven-districts'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^(Iowa Lakes Community College|Iowa Valley Community College District|Northwest Iowa Community College)$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://services.arcgis.com/vPD5PVLI6sfkZ5E4/arcgis/rest/services/CC_DD2023/FeatureServer/0/query?where=1%3D1&outFields=CCDISTNAME,DISTRICT&returnGeometry=false&f=json'
+            quote: 'Iowa Community College Director Districts (CC_DD2023): seven director districts (Districts 1 through 7), one director elected per district under Iowa Code § 260C.11.'
+            citation: 'Iowa Code § 260C.11(1)–(2); Iowa Community College Director Districts (CC_DD2023)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 7
+          source_url: 'https://services.arcgis.com/vPD5PVLI6sfkZ5E4/arcgis/rest/services/CC_DD2023/FeatureServer/0/query?where=1%3D1&outFields=CCDISTNAME,DISTRICT&returnGeometry=false&f=json'
+          quote: 'Iowa Community College Director Districts (CC_DD2023): seven director districts (Districts 1 through 7), one director elected per district under Iowa Code § 260C.11.'
+          citation: 'Iowa Code § 260C.11(1)–(2); Iowa Community College Director Districts (CC_DD2023)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+          quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
+          citation: 'Iowa Code § 260C.11(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://www.legis.iowa.gov/docs/code/260C.pdf
+          quote: commences at the organizational meeting
+          citation: Iowa Code 260C.11(1)
+        schedule: 'ia_school_regular'
+        track_set: 'ia_school_college'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
+          quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
+          citation: 'Iowa Code § 49.104(1)(e)'
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Establish policy and make rules, not inconsistent with law and administrative rules, regulations, and policies of the state board, for its own government and that of the administrative, teaching, and other personnel, and the students of the college, and aid in the enforcement of such laws, rules, and regulations.'
+            citation: 'Iowa Code § 260C.14(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Annually, the board of directors may certify for levy a tax on taxable property in the merged area at a rate not exceeding three cents per thousand dollars of assessed valuation for equipment replacement for the community college.'
+            citation: 'Iowa Code § 260C.28(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Set the salary of the area superintendent. In setting the salary, the board shall consider the salaries of administrators of educational institutions in the merged area and the enrollment of the community college.'
+            citation: 'Iowa Code § 260C.14(8)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the director district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Members of the board shall be residents of the district from which elected.'
+            citation: 'Iowa Code § 260C.11(1)'
+          - kind: 'other'
+            value: 'not a member of a local school board or of an area education agency board'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'A member shall not serve on the board of directors who is a member of a board of directors of a local school district or a member of an area education agency board.'
+            citation: 'Iowa Code § 260C.11(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Five-director community college board (Southeastern Community College).
+      - key: 'community-college-board-five-districts'
+        office_type: 'community-college-board'
+        applies_to:
+          name_pattern: '^Southeastern Community College$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://www.scciowa.edu/meet/about/leadership/board-of-trustees/'
+            quote: 'Southeastern Community College is governed by a five-member Board of Trustees elected from and by the citizens of five separate director districts.'
+            citation: 'Southeastern Community College Board of Trustees; Iowa Community College Director Districts (CC_DD2023, Districts 1–5)'
+          label_pattern: 'District {n}'
+        body_size:
+          value: 5
+          source_url: 'https://www.scciowa.edu/meet/about/leadership/board-of-trustees/'
+          quote: 'Southeastern Community College is governed by a five-member Board of Trustees elected from and by the citizens of five separate director districts.'
+          citation: 'Southeastern Community College Board of Trustees; Iowa Community College Director Districts (CC_DD2023, Districts 1–5)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+          quote: 'The term of a member of the board of directors is four years and commences at the organizational meeting.'
+          citation: 'Iowa Code § 260C.11(1)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: window
+            not_before:
+              kind: days_after_election
+              days: 0
+            not_after:
+              kind: days_after_election
+              days: 45
+          source_url: https://www.legis.iowa.gov/docs/code/260C.pdf
+          quote: commences at the organizational meeting
+          citation: Iowa Code 260C.11(1)
+        schedule: 'ia_school_regular'
+        track_set: 'ia_school_college'
+        partisan:
+          value: false
+          source_url: 'https://www.legis.iowa.gov/docs/code/49.pdf'
+          quote: 'any other nonpartisan candidate in a city or school election, appearing on the ballot of the election in progress'
+          citation: 'Iowa Code § 49.104(1)(e)'
+        powers:
+          - power: 'school-governance'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Establish policy and make rules, not inconsistent with law and administrative rules, regulations, and policies of the state board, for its own government and that of the administrative, teaching, and other personnel, and the students of the college, and aid in the enforcement of such laws, rules, and regulations.'
+            citation: 'Iowa Code § 260C.14(5)'
+          - power: 'property-tax-levy'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Annually, the board of directors may certify for levy a tax on taxable property in the merged area at a rate not exceeding three cents per thousand dollars of assessed valuation for equipment replacement for the community college.'
+            citation: 'Iowa Code § 260C.28(1)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Set the salary of the area superintendent. In setting the salary, the board shall consider the salaries of administrators of educational institutions in the merged area and the enrollment of the community college.'
+            citation: 'Iowa Code § 260C.14(8)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'a resident of the director district'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'Members of the board shall be residents of the district from which elected.'
+            citation: 'Iowa Code § 260C.11(1)'
+          - kind: 'other'
+            value: 'not a member of a local school board or of an area education agency board'
+            source_url: 'https://www.legis.iowa.gov/docs/code/260C.pdf'
+            quote: 'A member shall not serve on the board of directors who is a member of a board of directors of a local school district or a member of an area education agency board.'
+            citation: 'Iowa Code § 260C.11(1)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       # Each merged area sets its own number of director districts, five to nine (260C.11(2),
       # 260C.13(1)): a merged area no source read sizes gets this entry's office.
       - key: 'community-college-board-placeholder'

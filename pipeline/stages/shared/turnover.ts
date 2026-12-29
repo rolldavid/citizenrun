@@ -137,7 +137,10 @@ export type TurnoverDecision =
       readonly status: 'current';
       readonly reason: 'post_turnover_evidence' | 'before_turnover' | 'within_review_window';
     }
-  | { readonly status: 'superseded_by_winner'; readonly reason: 'stale_unchanged_page' }
+  | {
+      readonly status: 'superseded_by_winner';
+      readonly reason: 'stale_unchanged_page' | 'stale_printed_date';
+    }
   | { readonly status: 'conflict_uncompared'; readonly reason: 'missing_baseline_snapshot' }
   | {
       readonly status: 'hold_statutory';
@@ -285,10 +288,13 @@ export function evaluateTurnoverFreshness(input: TurnoverInput): TurnoverDecisio
 
   // Past term start with stale or undated evidence.
   if (hasCertifiedWinner) {
-    if (!hasBaselineComparison) {
-      return { status: 'conflict_uncompared', reason: 'missing_baseline_snapshot' };
+    if (hasBaselineComparison) {
+      return { status: 'superseded_by_winner', reason: 'stale_unchanged_page' };
     }
-    return { status: 'superseded_by_winner', reason: 'stale_unchanged_page' };
+    if (evidenceDate !== null && evidenceDate < termStartedOn) {
+      return { status: 'superseded_by_winner', reason: 'stale_printed_date' };
+    }
+    return { status: 'conflict_uncompared', reason: 'missing_baseline_snapshot' };
   }
 
   // Statutory holdover applies only when law continues the incumbent until a successor qualifies

@@ -27,12 +27,15 @@ import type { BodyOffice } from './bodies.ts';
 import type { DirectoryOfficeRecord } from './directory-match.ts';
 import {
   actionableDirectoryTelemetry,
+  aliasLearnerSplit,
   canonicalRowOfficerFamily,
   classifyDirectoryRole,
   directoryPlaceKey,
   effectiveDirectorySeat,
+  isNumberedPrecinctBatch,
   isPartyChairTitle,
   isTownSupervisorTitle,
+  learnPrecinctPlaceAliases,
   matchCanonicalRowOfficer,
   matchCombinedClerkTreasurerOffices,
   matchCountySeatOffice,
@@ -44,6 +47,7 @@ import {
   normalizePartyTitle,
   schoolDistrictFallbackKey,
   schoolDistrictKey,
+  schoolDistrictMunicipalSuffixKey,
   townshipBodyOfficeTypes,
   unsizedMultiSeatOfficerLimit,
 } from './directory-match.ts';
@@ -7370,5 +7374,1428 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         records,
       }),
     ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'fl-sarasota-rep-128' });
+  });
+
+  it('matches Kansas Unified School Districts by unique 3-digit USD number when state and Census names differ', () => {
+    const ksSchoolUnits = [
+      {
+        source_key: 'census:127541',
+        kind: 'school_district' as const,
+        name: 'ERIE-ST PAUL UNIFIED SCHOOL DISTRICT 101',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:179605',
+        kind: 'school_district' as const,
+        name: 'RAWLINGS COUNTY UNIFIED SCHOOL DISTRICT 105',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:201835',
+        kind: 'school_district' as const,
+        name: 'WAKEENEY UNIFIED SCHOOL DISTRICT 208',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:105286',
+        kind: 'school_district' as const,
+        name: 'ANTHONY HARPER UNIFIED SCHOOL DISTRICT 361',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:116664',
+        kind: 'school_district' as const,
+        name: 'YATES CENTER UNIFIED SCHOOL DISTRICT 366',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:116625',
+        kind: 'school_district' as const,
+        name: 'LINDSBORG UNIFIED SCHOOL DISTRICT 400',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:179566',
+        kind: 'school_district' as const,
+        name: 'GARDNER-EDGERTON-ANTIOCH SCHOOL DISTRICT 231',
+        state: 'KS',
+      },
+      {
+        source_key: 'census:179600',
+        kind: 'school_district' as const,
+        name: 'JOHNSON COUNTY COMMUNITY COLLEGE',
+        state: 'KS',
+      },
+    ];
+
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Erie-Galesburg Unified School District 101', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:127541');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Rawlins County Unified School District 105', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:179605');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Trego County Unified School District 208', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:201835');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Gardner Edgerton Unified School District 231', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:179566');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Chaparral Schools Unified School District 361',
+          unit_kind: 'school_district',
+        },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:105286');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Woodson Unified School District 366', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:116664');
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Smoky Valley Unified School District 400', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBe('census:116625');
+    // Unmatched USD number must still return null (never binds to a community college or wrong district).
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Unknown Unified School District 999', unit_kind: 'school_district' },
+        ksSchoolUnits,
+      ),
+    ).toBeNull();
+    // Non-Kansas school districts must not use the Kansas USD number fallback.
+    expect(
+      matchDirectoryUnit(
+        { unit_name: 'Alpha Unified School District 101', unit_kind: 'school_district' },
+        [
+          {
+            source_key: 'census:999101',
+            kind: 'school_district',
+            name: 'BETA UNIFIED SCHOOL DISTRICT 101',
+            state: 'NE',
+          },
+        ],
+      ),
+    ).toBeNull();
+  });
+
+  it('matches Idaho 2024 precincts first (Ada renumbering, Twin Falls, Latah, Gem, Bonner, numbered rural counties) without false positives', () => {
+    const adaDem: DirectoryUnitRef = {
+      source_key: 'party:ID:16001:democratic',
+      kind: 'party',
+      name: 'Ada County Democratic Party',
+      state: 'ID',
+    };
+    const twinFallsRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16083:republican',
+      kind: 'party',
+      name: 'Twin Falls County Republican Party',
+      state: 'ID',
+    };
+    const latahDem: DirectoryUnitRef = {
+      source_key: 'party:ID:16057:democratic',
+      kind: 'party',
+      name: 'Latah County Democratic Party',
+      state: 'ID',
+    };
+    const gemRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16045:republican',
+      kind: 'party',
+      name: 'Gem County Republican Party',
+      state: 'ID',
+    };
+    const bonnerRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16017:republican',
+      kind: 'party',
+      name: 'Bonner County Republican Party',
+      state: 'ID',
+    };
+    const powerRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16077:republican',
+      kind: 'party',
+      name: 'Power County Republican Party',
+      state: 'ID',
+    };
+    const nezPerceDem: DirectoryUnitRef = {
+      source_key: 'party:ID:16069:democratic',
+      kind: 'party',
+      name: 'Nez Perce County Democratic Party',
+      state: 'ID',
+    };
+    const bearLakeRep: DirectoryUnitRef = {
+      source_key: 'party:ID:16007:republican',
+      kind: 'party',
+      name: 'Bear Lake County Republican Party',
+      state: 'ID',
+    };
+
+    const rawOffices = [
+      // Ada: both 2024 precinct:ID:16001:1401 AND legacy 2020 tiger:vtd:16001011401 present; 2024 MUST win first!
+      rowOffice('id-ada-2024-1401', {
+        jurisdiction_key: adaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16001:1401',
+        title: 'Ada County Democratic Party Precinct Committeeman, Precinct 1401',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-ada-2020-1401', {
+        jurisdiction_key: adaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:16001011401',
+        title: 'Ada County Democratic Party Precinct Committeeman, Precinct 1401',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-ada-2024-1001', {
+        jurisdiction_key: adaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16001:1001',
+        title: 'Ada County Democratic Party Precinct Committeeman, Precinct 1001',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Twin Falls 2024 short codes
+      rowOffice('id-tf-tf01', {
+        jurisdiction_key: twinFallsRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16083:TF01',
+        title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct TF01',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-tf-tf02', {
+        jurisdiction_key: twinFallsRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16083:TF02',
+        title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct TF02',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-tf-b1', {
+        jurisdiction_key: twinFallsRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16083:B1',
+        title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct B1',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-tf-ca', {
+        jurisdiction_key: twinFallsRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16083:CA',
+        title: 'Twin Falls County Republican Party Precinct Committeeman, Precinct CA',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Latah 2024 codes
+      rowOffice('id-latah-01-moscow', {
+        jurisdiction_key: latahDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16057:01_MOSCOW',
+        title: 'Latah County Democratic Party Precinct Committeeman, Precinct 01 MOSCOW',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-latah-22-harvard', {
+        jurisdiction_key: latahDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16057:22_HARVARD',
+        title: 'Latah County Democratic Party Precinct Committeeman, Precinct 22 HARVARD',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-latah-31-cora', {
+        jurisdiction_key: latahDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16057:31_CORA',
+        title: 'Latah County Democratic Party Precinct Committeeman, Precinct 31 CORA',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Gem County 2024 labels with minor spelling differences
+      rowOffice('id-gem-03', {
+        jurisdiction_key: gemRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16045:03_BUTTERVIEW',
+        title: 'Gem County Republican Party Precinct Committeeman, Precinct 03 BUTTERVIEW',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-gem-06', {
+        jurisdiction_key: gemRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16045:06_EMMERSON',
+        title: 'Gem County Republican Party Precinct Committeeman, Precinct 06 EMMERSON',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-gem-12', {
+        jurisdiction_key: gemRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16045:12_SWEET_MOUNTOUR',
+        title: 'Gem County Republican Party Precinct Committeeman, Precinct 12 SWEET/MOUNTOUR',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Bonner 2024 labels
+      rowOffice('id-bonner-clag', {
+        jurisdiction_key: bonnerRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16017:CLAG',
+        title: 'Bonner County Republican Party Precinct Committeeman, Precinct CLAG',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-bonner-wpr', {
+        jurisdiction_key: bonnerRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16017:WEST_PRIEST_RIVER',
+        title: 'Bonner County Republican Party Precinct Committeeman, Precinct WEST PRIEST RIVER',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      // Power / Nez Perce / Bear Lake pure-numeric 2024 codes
+      rowOffice('id-power-001', {
+        jurisdiction_key: powerRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16077:001',
+        title: 'Power County Republican Party Precinct Committeeman, Precinct 001',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-np-31', {
+        jurisdiction_key: nezPerceDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16069:31',
+        title: 'Nez Perce County Democratic Party Precinct Committeeman, Precinct 31',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('id-bl-01', {
+        jurisdiction_key: bearLakeRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:ID:16007:01',
+        title: 'Bear Lake County Republican Party Precinct Committeeman, Precinct 01',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const forUnit = (uk: string) =>
+      rawOffices.filter((o) => o.jurisdiction_key === uk).map(bodyOfficeOf);
+
+    // Ada: 2024 precinct wins ahead of overlapping 2020 VTD!
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 1401',
+        unitName: adaDem.name,
+        unitOffices: forUnit(adaDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-ada-2024-1401', seat: 'Precinct 1401' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 1001',
+        unitName: adaDem.name,
+        unitOffices: forUnit(adaDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-ada-2024-1001', seat: 'Precinct 1001' });
+
+    // Twin Falls explicit alias table; disagreeing numbers never match.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Twin Falls 1',
+        unitName: twinFallsRep.name,
+        unitOffices: forUnit(twinFallsRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-tf-tf01', seat: 'Precinct Twin Falls 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Buhl 1',
+        unitName: twinFallsRep.name,
+        unitOffices: forUnit(twinFallsRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-tf-b1', seat: 'Precinct Buhl 1' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Castleford',
+        unitName: twinFallsRep.name,
+        unitOffices: forUnit(twinFallsRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-tf-ca', seat: 'Precinct Castleford' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Twin Falls 3',
+        unitName: twinFallsRep.name,
+        unitOffices: forUnit(twinFallsRep.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Latah explicit alias table; MOS22 MUST NOT match 22 HARVARD.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct MOS01',
+        unitName: latahDem.name,
+        unitOffices: forUnit(latahDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-latah-01-moscow', seat: 'Precinct MOS01' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct COR31',
+        unitName: latahDem.name,
+        unitOffices: forUnit(latahDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-latah-31-cora', seat: 'Precinct COR31' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct MOS22',
+        unitName: latahDem.name,
+        unitOffices: forUnit(latahDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+
+    // Gem, Bonner, and Power
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 03-Butteview',
+        unitName: gemRep.name,
+        unitOffices: forUnit(gemRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-gem-03', seat: 'Precinct 03-Butteview' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 06-Emerson',
+        unitName: gemRep.name,
+        unitOffices: forUnit(gemRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-gem-06', seat: 'Precinct 06-Emerson' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 12-Sweet',
+        unitName: gemRep.name,
+        unitOffices: forUnit(gemRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-gem-12', seat: 'Precinct 12-Sweet' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Clagstone',
+        unitName: bonnerRep.name,
+        unitOffices: forUnit(bonnerRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-bonner-clag', seat: 'Precinct Clagstone' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct West Priest River Valley',
+        unitName: bonnerRep.name,
+        unitOffices: forUnit(bonnerRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-bonner-wpr', seat: 'Precinct West Priest River Valley' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct First',
+        unitName: powerRep.name,
+        unitOffices: forUnit(powerRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'id-power-001', seat: 'Precinct First' });
+
+    // County-wide numbered batch (Nez Perce) vs mixed unnumbered rural county (Bear Lake).
+    expect(isNumberedPrecinctBatch(['Precinct Culdesac 31', 'Precinct Gifford 30'])).toBe(true);
+    expect(
+      isNumberedPrecinctBatch(['Precinct Bailey Creek', 'Precinct Bern', 'Precinct Montpelier #1']),
+    ).toBe(false);
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Culdesac 31',
+        unitName: nezPerceDem.name,
+        unitOffices: forUnit(nezPerceDem.source_key),
+        records,
+        allowTrailingNumericMatch: true,
+      }),
+    ).toEqual({ slug: 'id-np-31', seat: 'Precinct Culdesac 31' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct Montpelier #1',
+        unitName: bearLakeRep.name,
+        unitOffices: forUnit(bearLakeRep.source_key),
+        records,
+        allowTrailingNumericMatch: false,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+  });
+
+  it('matches Ohio 2024 precincts with party-word stripping, runs alias learner strictly last, and reports failed precinct labels', () => {
+    expect(aliasLearnerSplit('BAZ B')).toEqual({ place: 'BAZ', code: 'B' });
+    expect(aliasLearnerSplit('BAZETTA TWP B')).toEqual({ place: 'BAZETTA', code: 'B' });
+    expect(aliasLearnerSplit('Republican Central Committee - KET 1-A')).toEqual({
+      place: 'KET',
+      code: '1-A',
+    });
+
+    const trumbullAliases = learnPrecinctPlaceAliases(
+      ['BAZ B', 'BAZ C', 'GIR 1A', 'HUB 2C', 'HUB A', 'BLOOMF'],
+      [
+        'BAZETTA TWP B',
+        'BAZETTA TWP C',
+        'GIRARD CITY 1A',
+        'HUBBARD CITY 2C',
+        'HUBBARD TWP A',
+        'BLOOMFIELD TWP',
+      ],
+    );
+    expect(trumbullAliases.get('BAZ')).toBe('BAZETTA');
+    expect(trumbullAliases.get('GIR')).toBe('GIRARD');
+    expect(trumbullAliases.get('HUB')).toBe('HUBBARD');
+    expect(trumbullAliases.get('BLOOMF')).toBe('BLOOMFIELD');
+
+    const trumbullDem: BJurisdiction = {
+      source_key: 'party:OH:39155:democratic',
+      kind: 'party',
+      name: 'Trumbull County Democratic Party',
+      state: 'OH',
+      census_id: null,
+      parent_key: null,
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: null,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const ottawaDem: BJurisdiction = {
+      ...trumbullDem,
+      source_key: 'party:OH:39123:democratic',
+      name: 'Ottawa County Democratic Party',
+    };
+    const sanduskyRep: BJurisdiction = {
+      ...trumbullDem,
+      source_key: 'party:OH:39143:republican',
+      name: 'Sandusky County Republican Party',
+    };
+    const cuyahogaDem: BJurisdiction = {
+      ...trumbullDem,
+      source_key: 'party:OH:39035:democratic',
+      name: 'Cuyahoga County Democratic Party',
+    };
+
+    const rawOffices = [
+      rowOffice('oh-trumbull-baz-b', {
+        jurisdiction_key: trumbullDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39155:BAZETTA_TWP_B',
+        title:
+          'Trumbull County Democratic Party County Central Committee Member, Precinct BAZETTA TWP B',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-trumbull-baz-c', {
+        jurisdiction_key: trumbullDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39155:BAZETTA_TWP_C',
+        title:
+          'Trumbull County Democratic Party County Central Committee Member, Precinct BAZETTA TWP C',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-trumbull-hub-2c', {
+        jurisdiction_key: trumbullDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39155:HUBBARD_CITY_2C',
+        title:
+          'Trumbull County Democratic Party County Central Committee Member, Precinct HUBBARD CITY 2C',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-trumbull-hub-a', {
+        jurisdiction_key: trumbullDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39155:HUBBARD_TWP_A',
+        title:
+          'Trumbull County Democratic Party County Central Committee Member, Precinct HUBBARD TWP A',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-ottawa-danbury-1', {
+        jurisdiction_key: ottawaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39123:DANBURY_1_MARBLEHEAD',
+        title:
+          'Ottawa County Democratic Party County Central Committee Member, Precinct DANBURY 1 (MARBLEHEAD)',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-sandusky-gibsonburg-a', {
+        jurisdiction_key: sanduskyRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39143:GIBSONBURG_A',
+        title:
+          'Sandusky County Republican Party County Central Committee Member, Precinct GIBSONBURG A',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('oh-cuyahoga-warrensville-5a', {
+        jurisdiction_key: cuyahogaDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:OH:39035:WARRENSVILLE_HTS_-05-A',
+        title:
+          'Cuyahoga County Democratic Party County Central Committee Member, Precinct WARRENSVILLE HTS -05-A',
+        seats: 1,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const offices = rawOffices.map(bodyOfficeOf);
+
+    const placed = placeDirectoryRows({
+      rows: [
+        holderFrom({
+          directory: 'oh-trumbull-central-committee',
+          unit: { state: 'OH', kind: null, name: trumbullDem.name, county: 'Trumbull County' },
+          officeTitle: 'Member of County Central Committee',
+          seat: 'BAZ B',
+          holder: syntheticHolder('Avery Trumbull', 'Avery', 'Trumbull'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.co.trumbull.oh.gov/test',
+          quote: 'BAZ B … Avery Trumbull',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-trumbull-central-committee',
+          unit: { state: 'OH', kind: null, name: trumbullDem.name, county: 'Trumbull County' },
+          officeTitle: 'Member of County Central Committee',
+          seat: 'HUB 2C',
+          holder: syntheticHolder('Morgan Hubbard', 'Morgan', 'Hubbard'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.co.trumbull.oh.gov/test',
+          quote: 'HUB 2C … Morgan Hubbard',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-trumbull-central-committee',
+          unit: { state: 'OH', kind: null, name: trumbullDem.name, county: 'Trumbull County' },
+          officeTitle: 'Member of County Central Committee',
+          seat: 'HUB A',
+          holder: syntheticHolder('Casey Twp', 'Casey', 'Twp'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.co.trumbull.oh.gov/test',
+          quote: 'HUB A … Casey Twp',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-trumbull-central-committee',
+          unit: { state: 'OH', kind: null, name: trumbullDem.name, county: 'Trumbull County' },
+          officeTitle: 'Member of County Central Committee',
+          seat: 'BAZ Z',
+          holder: syntheticHolder('Quinn Unmatched', 'Quinn', 'Unmatched'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.co.trumbull.oh.gov/test',
+          quote: 'BAZ Z … Quinn Unmatched',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-ottawa-central-committee',
+          unit: { state: 'OH', kind: null, name: ottawaDem.name, county: 'Ottawa County' },
+          officeTitle: 'County Central Committee Member',
+          seat: 'Democratic Central Committee - Danbury 1',
+          holder: syntheticHolder('Jordan Ottawa', 'Jordan', 'Ottawa'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://boe.ottawa.oh.gov/test',
+          quote: 'Danbury 1 … Jordan Ottawa',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-sandusky-central-committee',
+          unit: { state: 'OH', kind: null, name: sanduskyRep.name, county: 'Sandusky County' },
+          officeTitle: 'County Central Committee Member',
+          seat: '(Write-In) Gibsonburg Vill A',
+          holder: syntheticHolder('Taylor Sandusky', 'Taylor', 'Sandusky'),
+          party: 'republican',
+          selection: 'elected',
+          sourceUrl: 'https://sanduskycountyoh.gov/test',
+          quote: 'Gibsonburg Vill A … Taylor Sandusky',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'oh-cuyahoga-democratic-central-committee',
+          unit: { state: 'OH', kind: null, name: cuyahogaDem.name, county: 'Cuyahoga County' },
+          officeTitle: 'Democratic County Central Committee Member',
+          seat: 'Warrensville Heights-05-A',
+          holder: syntheticHolder('Riley Cuyahoga', 'Riley', 'Cuyahoga'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://app.enhancedvoting.com/test',
+          quote: 'Warrensville Heights-05-A … Riley Cuyahoga',
+          readOn: TODAY,
+        }),
+      ],
+      units: [trumbullDem, ottawaDem, sanduskyRep, cuyahogaDem],
+      offices,
+      records,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['oh-trumbull-baz-b', 'Avery Trumbull'],
+      ['oh-trumbull-hub-2c', 'Morgan Hubbard'],
+      ['oh-trumbull-hub-a', 'Casey Twp'],
+      ['oh-ottawa-danbury-1', 'Jordan Ottawa'],
+      ['oh-sandusky-gibsonburg-a', 'Taylor Sandusky'],
+      ['oh-cuyahoga-warrensville-5a', 'Riley Cuyahoga'],
+    ]);
+    // Run report explicitly counts precinct labels that still fail (`BAZ Z`).
+    expect(placed.counts['precinct_label_failed']).toBe(1);
+    const trumbullTel = placed.telemetry.find(
+      (t) => t.directory === 'oh-trumbull-central-committee',
+    );
+    expect(trumbullTel?.failedPrecinctLabels).toBe(1);
+    expect(trumbullTel?.topUnmatchedSeats).toEqual([{ value: 'BAZ Z', count: 1 }]);
+  });
+
+  it('matches Kansas Wyandotte short codes, Sedgwick ELVIS codes, and Johnson ward-0 VTD labels', () => {
+    const wyandotteDem: BJurisdiction = {
+      source_key: 'party:KS:20209:democratic',
+      kind: 'party',
+      name: 'Wyandotte County Democratic Party',
+      state: 'KS',
+      census_id: null,
+      parent_key: 'county:20209',
+      population: null,
+      website: null,
+      timezone: null,
+      budget_cents: null,
+      budget_year: null,
+      census_active: null,
+      label_lng: null,
+      label_lat: null,
+      field_meta: {},
+    };
+    const sedgwickRep: BJurisdiction = {
+      ...wyandotteDem,
+      source_key: 'party:KS:20173:republican',
+      name: 'Sedgwick County Republican Party',
+      parent_key: 'county:20173',
+    };
+    const johnsonRep: BJurisdiction = {
+      ...wyandotteDem,
+      source_key: 'party:KS:20091:republican',
+      name: 'Johnson County Republican Party',
+      parent_key: 'county:20091',
+    };
+
+    const rawOffices = [
+      rowOffice('ks-wy-bs01-01', {
+        jurisdiction_key: wyandotteDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20209000010',
+        title:
+          'Wyandotte County Democratic Party Precinct Committee Member, Precinct Bonner Springs Ward 1 Precinct 1',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-wy-ed02-01', {
+        jurisdiction_key: wyandotteDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20209000020',
+        title:
+          'Wyandotte County Democratic Party Precinct Committee Member, Precinct Edwardsville Precinct 2',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-wy-dw01-01', {
+        jurisdiction_key: wyandotteDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20209000030',
+        title:
+          'Wyandotte County Democratic Party Precinct Committee Member, Precinct Delaware Township 1',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-wy-kc14-16', {
+        jurisdiction_key: wyandotteDem.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20209000040',
+        title:
+          'Wyandotte County Democratic Party Precinct Committee Member, Precinct Kansas City Ward 14 Precinct 16',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-sg-db346', {
+        jurisdiction_key: sedgwickRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:KS:20173:DB346',
+        title: 'Sedgwick County Republican Party Precinct Committee Member, Precinct DB346',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-sg-101', {
+        jurisdiction_key: sedgwickRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'precinct:KS:20173:101',
+        title: 'Sedgwick County Republican Party Precinct Committee Member, Precinct 101',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+      rowOffice('ks-jo-aubry-06', {
+        jurisdiction_key: johnsonRep.source_key,
+        office_type_id: 'party-precinct-committee',
+        district_key: 'tiger:vtd:20091000010',
+        title:
+          'Johnson County Republican Party Precinct Committee Member, Precinct Aubry Township 0-06 Voting District',
+        seats: 2,
+        partisan: true,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const offices = rawOffices.map(bodyOfficeOf);
+
+    const placed = placeDirectoryRows({
+      rows: [
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeewoman',
+          seat: 'BS01-01',
+          holder: syntheticHolder('Avery Bonner', 'Avery', 'Bonner'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'BS01-01 … Avery Bonner',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'ED02-01',
+          holder: syntheticHolder('Morgan Edwards', 'Morgan', 'Edwards'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'ED02-01 … Morgan Edwards',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'DW01-01',
+          holder: syntheticHolder('Casey Delaware', 'Casey', 'Delaware'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'DW01-01 … Casey Delaware',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeewoman',
+          seat: 'KC14-16',
+          holder: syntheticHolder('Jordan Kansas', 'Jordan', 'Kansas'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'KC14-16 … Jordan Kansas',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-wyandotte-precinct-committee',
+          unit: { state: 'KS', kind: null, name: wyandotteDem.name, county: 'Wyandotte County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'KC14-17',
+          holder: syntheticHolder('Quinn Split', 'Quinn', 'Split'),
+          party: 'democratic',
+          selection: 'elected',
+          sourceUrl: 'https://www.wycovotes.org/test.pdf',
+          quote: 'KC14-17 … Quinn Split',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-sedgwick-precinct-committee',
+          unit: { state: 'KS', kind: null, name: sedgwickRep.name, county: 'Sedgwick County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'KS173000DB346',
+          holder: syntheticHolder('Taylor Derby', 'Taylor', 'Derby'),
+          party: 'republican',
+          selection: 'elected',
+          sourceUrl: 'https://www.sedgwickcounty.org/test.pdf',
+          quote: 'KS173000DB346 … Taylor Derby',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-sedgwick-precinct-committee',
+          unit: { state: 'KS', kind: null, name: sedgwickRep.name, county: 'Sedgwick County' },
+          officeTitle: 'Precinct Committeewoman',
+          seat: 'Precinct 101',
+          holder: syntheticHolder('Riley Wichita', 'Riley', 'Wichita'),
+          party: 'republican',
+          selection: 'elected',
+          sourceUrl: 'https://www.sedgwickcounty.org/test.pdf',
+          quote: 'Precinct 101 … Riley Wichita',
+          readOn: TODAY,
+        }),
+        holderFrom({
+          directory: 'ks-johnson-precinct-committee',
+          unit: { state: 'KS', kind: null, name: johnsonRep.name, county: 'Johnson County' },
+          officeTitle: 'Precinct Committeeman',
+          seat: 'Aubry Township Precinct 06',
+          holder: syntheticHolder('Parker Aubry', 'Parker', 'Aubry'),
+          party: 'republican',
+          selection: 'elected',
+          sourceUrl: 'https://results.jocoelection.org/test',
+          quote: 'Aubry Township Precinct 06 … Parker Aubry',
+          readOn: TODAY,
+        }),
+      ],
+      units: [wyandotteDem, sedgwickRep, johnsonRep],
+      offices,
+      records,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    // Wyandotte short codes and Johnson ward-0 labels match their exact 2020 VTD offices
+    // (held as precinct_vtd_unverified on 2020 boundaries), while post-2020 split KC14-17 fails closed.
+    const forUnit = (key: string) => offices.filter((o) => o.jurisdictionKey === key);
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeewoman',
+        seat: 'BS01-01',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-wy-bs01-01' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'ED02-01',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-wy-ed02-01' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'DW01-01',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-wy-dw01-01' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeewoman',
+        seat: 'KC14-16',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-wy-kc14-16' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'KC14-17',
+        unitName: wyandotteDem.name,
+        unitOffices: forUnit(wyandotteDem.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'seat_unknown' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Aubry Township Precinct 06',
+        unitName: johnsonRep.name,
+        unitOffices: forUnit(johnsonRep.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'ks-jo-aubry-06' });
+
+    // Sedgwick uses its current 2026 official precinct map (precinct:KS:20173:*) so rows seat directly.
+    expect(placed.holdings.map((h) => [h.officeKey, h.name])).toEqual([
+      ['ks-sg-db346', 'Taylor Derby'],
+      ['ks-sg-101', 'Riley Wichita'],
+    ]);
+    expect(placed.counts['precinct_vtd_unverified']).toBe(5);
+    expect(placed.counts['precinct_label_failed']).toBe(1);
+  });
+
+  it('matches Connecticut elected town board families and routes selectmen vs council on dual-body towns', () => {
+    const townUnit = 'census:161508';
+    const boards = [
+      rowOffice('ct-pz', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Planning and zoning commission member, Andover town',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('ct-zba', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Zoning board of appeals member, Andover town',
+        seats: 5,
+        placeholder: false,
+      }),
+      rowOffice('ct-lib', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Library board member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+      rowOffice('ct-pf', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Police and fire commission member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+      rowOffice('ct-sw', {
+        jurisdiction_key: townUnit,
+        office_type_id: 'township-officer',
+        title: 'Sewer and water commission member, Andover town',
+        seats: 6,
+        placeholder: false,
+      }),
+    ];
+    const records = new Map(
+      boards.map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
+    );
+    const unitOffices = boards.map(bodyOfficeOf);
+
+    for (const [officeTitle, expectedSlug] of [
+      ['Planning and Zoning Commission Member', 'ct-pz'],
+      ['Zoning Board of Appeals Member', 'ct-zba'],
+      ['Library Board Member', 'ct-lib'],
+      ['Police and Fire Commission Member', 'ct-pf'],
+      ['Sewer and Water Commission Member', 'ct-sw'],
+    ] as const) {
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle,
+          seat: null,
+          unitName: 'Andover town',
+          unitOffices,
+          records,
+        }),
+        officeTitle,
+      ).toEqual({ slug: expectedSlug, seat: null });
+    }
+
+    // Dual-body CT towns (e.g., New Canaan, East Hartford) route Selectman / First Selectman to
+    // township-board and Council Member to city-council.
+    const dualOffices = [{ officeTypeId: 'township-board' }, { officeTypeId: 'city-council' }];
+    expect(townshipBodyOfficeTypes(dualOffices, 'Council Member')).toEqual(['city-council']);
+    expect(townshipBodyOfficeTypes(dualOffices, 'First Selectman')).toEqual(['township-board']);
+    expect(townshipBodyOfficeTypes(dualOffices, 'Selectman')).toEqual(['township-board']);
+  });
+
+  it('matches same-county school districts by stripping only trailing municipal suffixes while never stripping county or crossing conflicting classes', () => {
+    expect(schoolDistrictMunicipalSuffixKey('Belleville Town School District')).toEqual({
+      key: 'belleville',
+      suffixes: new Set(['town']),
+    });
+    expect(schoolDistrictMunicipalSuffixKey('Allendale Borough School District')).toEqual({
+      key: 'allendale',
+      suffixes: new Set(['borough']),
+    });
+    expect(schoolDistrictMunicipalSuffixKey('Cherry Hill Township School District')).toEqual({
+      key: 'cherry hill',
+      suffixes: new Set(['township']),
+    });
+    expect(schoolDistrictMunicipalSuffixKey('Ridgewood Village School District')).toEqual({
+      key: 'ridgewood',
+      suffixes: new Set(['village']),
+    });
+    expect(schoolDistrictMunicipalSuffixKey('Orange City Township School District')).toEqual({
+      key: 'orange',
+      suffixes: new Set(['city', 'township']),
+    });
+    expect(schoolDistrictMunicipalSuffixKey('City of Orange School District')).toEqual({
+      key: 'orange',
+      suffixes: new Set(['city']),
+    });
+    // Never strip `county` or `parish`, and never strip a leading place word.
+    expect(schoolDistrictMunicipalSuffixKey('Atlantic County School District')).toEqual({
+      key: '',
+      suffixes: new Set(),
+    });
+    expect(schoolDistrictMunicipalSuffixKey('Washington County School District')).toEqual({
+      key: '',
+      suffixes: new Set(),
+    });
+    expect(schoolDistrictMunicipalSuffixKey('City View Independent School District')).toEqual({
+      key: 'city view',
+      suffixes: new Set(),
+    });
+
+    const units: readonly DirectoryUnitRef[] = [
+      { source_key: 'census:34001', kind: 'county', name: 'Atlantic County', state: 'NJ' },
+      { source_key: 'census:34003', kind: 'county', name: 'Bergen County', state: 'NJ' },
+      { source_key: 'census:34007', kind: 'county', name: 'Camden County', state: 'NJ' },
+      { source_key: 'census:34013', kind: 'county', name: 'Essex County', state: 'NJ' },
+      { source_key: 'census:34015', kind: 'county', name: 'Gloucester County', state: 'NJ' },
+      { source_key: 'census:34017', kind: 'county', name: 'Hudson County', state: 'NJ' },
+      { source_key: 'census:34025', kind: 'county', name: 'Monmouth County', state: 'NJ' },
+      {
+        source_key: 'census:210616',
+        kind: 'school_district',
+        name: 'Belleville Town School District',
+        state: 'NJ',
+        county: 'Essex County',
+      },
+      {
+        source_key: 'census:160427',
+        kind: 'school_district',
+        name: 'Orange City Township School District',
+        state: 'NJ',
+        county: 'Essex County',
+      },
+      {
+        source_key: 'census:203431',
+        kind: 'school_district',
+        name: 'Allendale Borough School District',
+        state: 'NJ',
+        county: 'Bergen County',
+      },
+      {
+        source_key: 'census:203433',
+        kind: 'school_district',
+        name: 'Garfield City School District',
+        state: 'NJ',
+        county: 'Bergen County',
+      },
+      {
+        source_key: 'census:181251',
+        kind: 'school_district',
+        name: 'Ridgewood Village School District',
+        state: 'NJ',
+        county: 'Bergen County',
+      },
+      {
+        source_key: 'census:181279',
+        kind: 'school_district',
+        name: 'Cherry Hill Township School District',
+        state: 'NJ',
+        county: 'Camden County',
+      },
+      {
+        source_key: 'census:121415',
+        kind: 'school_district',
+        name: 'West New York Town School District',
+        state: 'NJ',
+        county: 'Hudson County',
+      },
+      {
+        source_key: 'census:181223',
+        kind: 'school_district',
+        name: 'Atlantic City School District',
+        state: 'NJ',
+        county: 'Atlantic County',
+      },
+      {
+        source_key: 'census:181300',
+        kind: 'school_district',
+        name: 'Harrison Township School District',
+        state: 'NJ',
+        county: 'Gloucester County',
+      },
+      // Same-county pair sharing base name (`Berlin Borough` + `Berlin Township`).
+      {
+        source_key: 'census:181265',
+        kind: 'school_district',
+        name: 'Berlin Borough School District',
+        state: 'NJ',
+        county: 'Camden County',
+      },
+      {
+        source_key: 'census:181266',
+        kind: 'school_district',
+        name: 'Berlin Township School District',
+        state: 'NJ',
+        county: 'Camden County',
+      },
+      // Regional vs municipal pair in the same county (`Freehold Regional` without `Freehold Borough`).
+      {
+        source_key: 'census:181340',
+        kind: 'school_district',
+        name: 'Freehold Regional School District',
+        state: 'NJ',
+        county: 'Monmouth County',
+      },
+    ];
+
+    // All 5 municipal-type suffixes match uniquely when both sides give the same county.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Belleville Public School District',
+          unit_kind: 'school_district',
+          unit_county: 'Essex',
+        },
+        units,
+      ),
+    ).toBe('census:210616');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Allendale Public School District',
+          unit_kind: 'school_district',
+          unit_county: 'Bergen',
+        },
+        units,
+      ),
+    ).toBe('census:203431');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Cherry Hill School District',
+          unit_kind: 'school_district',
+          unit_county: 'Camden',
+        },
+        units,
+      ),
+    ).toBe('census:181279');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Ridgewood Public School District',
+          unit_kind: 'school_district',
+          unit_county: 'Bergen',
+        },
+        units,
+      ),
+    ).toBe('census:181251');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Orange School District',
+          unit_kind: 'school_district',
+          unit_county: 'Essex',
+        },
+        units,
+      ),
+    ).toBe('census:160427');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'City of Orange School District',
+          unit_kind: 'school_district',
+          unit_county: 'Essex',
+        },
+        units,
+      ),
+    ).toBe('census:160427');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'West New York School District',
+          unit_kind: 'school_district',
+          unit_county: 'Hudson',
+        },
+        units,
+      ),
+    ).toBe('census:121415');
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Garfield School District',
+          unit_kind: 'school_district',
+          unit_county: 'Bergen',
+        },
+        units,
+      ),
+    ).toBe('census:203433');
+
+    // Never strip `county` — `Atlantic County School District` must never land on `Atlantic City`.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Atlantic County School District',
+          unit_kind: 'school_district',
+          unit_county: 'Atlantic',
+        },
+        units,
+      ),
+    ).toBeNull();
+
+    // Ambiguous same-county stem (`Berlin School District`) is refused.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Berlin School District',
+          unit_kind: 'school_district',
+          unit_county: 'Camden',
+        },
+        units,
+      ),
+    ).toBeNull();
+
+    // Conflicting municipal suffixes (`Berlin Borough` when only `Berlin Township` exists) are refused.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Berlin Borough School District',
+          unit_kind: 'school_district',
+          unit_county: 'Camden',
+        },
+        units.filter((u) => u.source_key !== 'census:181265'),
+      ),
+    ).toBeNull();
+
+    // Never cross between a municipal district and a regional district when the municipal unit is absent.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Freehold Borough School District',
+          unit_kind: 'school_district',
+          unit_county: 'Monmouth',
+        },
+        units,
+      ),
+    ).toBeNull();
+
+    // Never match across counties (even adjacent counties) via municipal-suffix stripping.
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Belleville Public School District',
+          unit_kind: 'school_district',
+          unit_county: 'Bergen',
+        },
+        units,
+      ),
+    ).toBeNull();
+    expect(
+      matchDirectoryUnit(
+        {
+          unit_name: 'Harrison School District',
+          unit_kind: 'school_district',
+          unit_county: 'Hudson',
+        },
+        units,
+      ),
+    ).toBeNull();
   });
 });

@@ -67,6 +67,8 @@ export const HolderRowSchema = z.strictObject({
   quote: text(2000),
   evidence_kind: z.enum(['page', 'scanned']),
   checked_at: IsoInstantSchema,
+  // The extraction model that read this row; absent on rows written before the field existed.
+  model: z.string().min(1).max(100).optional(),
   // The holder's seat and term end where the same page states them (`holder_seat`,
   // `holder_term_end`), each with the quote that names the holder; absent when not stated. The
   // term end is as written: `YYYY-MM-DD`, or `YYYY-MM` when the page gives no day.

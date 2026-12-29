@@ -732,13 +732,20 @@ const EXCLUDED_NON_ELECTED_ROLE_RE =
  */
 export function unglueNoticeText(raw: string): string {
   const step1 = raw.replace(
-    /(?<=[a-z.])(?=(?:Office|Incumbent|Village|Town|Mayor|Trustee|President|Alder|Supervisor|Clerk|Treasurer|Board|Open|Municipal))/gu,
+    /(?<=[a-z.:)])(?=(?:Office|Incumbent|Village|Town|City|School|Mayor|Trustee|President|Alder|Supervisor|Clerk|Treasurer|Assessor|Constable|Board|Open|Municipal|District|Council|Chair|Member|Director|Commissioner|Ward|Seat|Area|At-Large))/gu,
     ' ',
   );
-  return step1.replace(
-    /(Trustee|President|Mayor|Chairperson|Chairman|Supervisor|Clerk|Treasurer|Judge|Incumbent|Member)(?=[A-Z])/gu,
+  const step2 = step1.replace(
+    /(Trustee|President|Mayor|Chairperson|Chairman|Chairwoman|Chair|Supervisors?|Alderperson|Alderman|Alderwoman|Councilmember|Councilperson|Clerk|Treasurer|Assessor|Constable|Judge|Incumbents?|Members?|Directors?|Commissioners?|Large|Position|Vacant)(?=[A-Z][a-z]|\d)/gu,
     '$1 ',
   );
+  const step3 = step2.replace(
+    /(\b(?:seat|ward|district|dist\.?|area|zone|position|pos\.?|supervisor|trustee|alder(?:man|woman|person)?|member)\s*(?:no\.?\s*)?#?\s*\d+)(?=[A-Z][a-z])/giu,
+    '$1 ',
+  );
+  return step3
+    .replace(/(?<=\b20\d{2})(?=[A-Z][a-z])/gu, ' ')
+    .replace(/(?<=[a-z])(?=\d+\s*[-\s]?year\b)/giu, ' ');
 }
 
 /**
@@ -746,8 +753,8 @@ export function unglueNoticeText(raw: string): string {
  * place such notices on a city, village, or town of the same name.
  */
 export function isSchoolBoardNotice(text: string): boolean {
-  return /school\s+(?:board|district)\s+election|election\s+of\s+school|SCHOOL\s+BOARD/iu.test(
-    text.slice(0, 700),
+  return /\b(?:school\s+(?:board|district)\s+election|election\s+of\s+school|school\s+board|school\s+district\s+of\b|(?:unified|area|community|joint|union\s+high|high|grade|consolidated)\s+school\s+district|area\s+schools\b|union\s+high\s+school\b|board\s+of\s+education\b|120\.06\s*\(|school\s+district\s+clerk\b|member\s+of\s+(?:the\s+)?school\s+board)\b/iu.test(
+    text.slice(0, 1500),
   );
 }
 
@@ -1754,19 +1761,33 @@ const WI_OFFICE_RE =
   /(?:(?:Town|Township|Village|City|County|School|Municipal|Common|District|Board|Council|Sanitary|Education|of)\s+)*(?:Chair(?:person|man|woman)?|Supervisors?|Trustees?|President|Mayor|Alder(?:person|man|woman|men)?s?|Council\s?(?:person|member|man|woman|or)s?|Clerk(?:\s?\/?\s?Treasurer)?|Treasurer|Assessor|Constable|Municipal\s+Judge|Judge|(?:School\s+)?Board\s+Mem(?:bers?)?|Members?|Commissioners?|Directors?|Comptroller)/giu;
 
 const WI_STOP_WORDS: ReadonlySet<string> = new Set(
-  `town village city april march february january december november tuesday monday sunday wednesday thursday friday saturday board term terms school district districts office offices incumbent incumbents notice election elections wisconsin county state street road hall ward wards public highway avenue all seat seats at large year years yr number no numbered expires expiring expire expiration position positions area zone branch court the vacant appointed lane drive name two one three four five six seven circuit education justice supreme appeals spring party legal of and for to in is are on by with rural regular unexpired full listed will begin beginning begins ending held currently there this that which candidates candidate individuals who person persons up if each member supervisor trustee clerk treasurer north south east west joint unified i ii iii iv v below above as following unless otherwise stated indicated whose have submitted non candidacy forms caucus between description or from length ce o citywide date papers filed updated posted given done dated photo id division motor vehicles acceptable additional information general requirements ballot placement nomination declaration campaign finance registration statement primary timeline event important due dates polling place hours vote my related news skip main content menu search home`.split(
+  `town village city succeed present april march february january december november tuesday monday sunday wednesday thursday friday saturday board term terms school district districts office offices incumbent incumbents notice election elections wisconsin county state street road hall ward wards public highway avenue all seat seats at large year years yr number no numbered expires expiring expire expiration position positions area zone branch court the vacant appointed lane drive name two one three four five six seven circuit education justice supreme appeals spring party legal of and for to in is are on by with rural regular unexpired full listed will begin beginning begins ending held currently there this that which candidates candidate individuals who person persons up if each member supervisor trustee clerk treasurer north south east west joint unified i ii iii iv v below above as following unless otherwise stated indicated whose have submitted non candidacy forms caucus between description or from length ce o citywide date papers filed updated posted given done dated photo id division motor vehicles acceptable additional information general requirements ballot placement nomination declaration campaign finance registration statement primary timeline event important due dates polling place hours vote my related news skip main content menu search home further hereby`.split(
     ' ',
   ),
 );
 
 const WI_UNIT_STOP_WORDS: ReadonlySet<string> = new Set(
-  'april on in will notice spring november the at wisconsin county dated tuesday this clerk of school board election for february january december monday state submitted pub st parcel is type town village city that offices office voters electors residents'.split(
+  'april on in will notice spring november the at wisconsin county dated tuesday this clerk of school board election for february january december monday state submitted pub st parcel is type town village city that offices office voters electors residents details held be to members s high'.split(
     ' ',
   ),
 );
 
 const WI_UNIT_RE =
-  /\b((?:TOWN|VILLAGE|CITY) OF ((?:[A-Z][\w.'-]+)(?: [A-Z][\w.'-]+){0,2})|SCHOOL DISTRICT OF ((?:[A-Z][\w.'-]+ ?){1,4})|((?:[A-Z][a-zA-Z.'-]+ ){1,5})(?:SCHOOL|SCHOOLS) DISTRICTS?(?!\s+of\b))\b/giu;
+  /\b((?:TOWN|VILLAGE|CITY) OF ((?:[A-Z][\w.'-]+)(?: [A-Z][\w.'-]+){0,3})|SCHOOL DISTRICT OF (?:THE )?((?:[A-Z][\w.'-]+ ?){1,5})|((?:[A-Z][a-zA-Z0-9.'#-]+ ){1,6})(?:(?:AREA|COMMUNITY|UNIFIED|UNION HIGH|CONSOLIDATED GRADE|GRADE|HIGH|JOINT(?: #?\d+)?) )?(?:SCHOOL|SCHOOLS) DISTRICTS?(?!\s+of\b)|((?:[A-Z][a-zA-Z0-9.'#-]+ ){1,4})(?:AREA SCHOOLS|UNION HIGH SCHOOL))\b/giu;
+
+const WI_STATEWIDE_OR_COUNTY_RE =
+  /\btowns,\s*villages,\s*cities,\s*wards,?\s+and\s+election\s+districts\s+of\s+the\s+(?:State\s+of\s+Wisconsin|County\s+of\s+[A-Z])/iu;
+
+const WI_ISSUER_MUNI_RE =
+  /\b(?:election\s+(?:is\s+to\s+be|will\s+be|to\s+be)\s+held\s+in\s+the\s+)(Town|Village|City)\s+of\s+([A-Z][A-Za-z'.-]+(?:[ \t]+[A-Za-z'.-]+){0,3})/iu;
+
+const WI_ISSUER_SCHOOL_RE =
+  /\b(?:election\s+(?:is\s+to\s+be|will\s+be|to\s+be)\s+(?:held|filed)\s+in\s+the\s+)(?:School\s+District\s+of\s+(?:the\s+)?([A-Z][A-Za-z0-9'.-]+(?:[ \t]+[A-Za-z0-9'.-]+){0,4})|([A-Z][A-Za-z0-9'.#-]+(?:[ \t]+[A-Za-z0-9'.#-]+){0,5})\s+School\s+District)/iu;
+
+const WI_NOTICE_START_RE =
+  /(?:TYPE\s*A\s+NOTICE|NOTICE\s+OF\s+(?:SPRING|SCHOOL\s+BOARD)\s+ELECTION|NOTICE\s+OF\s+ELECTION)/giu;
+
+const WI_VACANT_TOKEN_RE = /\b(?:vacant|vacancy|open\s+(?:position|seat)|unfilled)\b/giu;
 
 const WI_END_RE =
   /FURTHER GIVEN|If a primary|first day to circulate|DONE in|Dated(?:\s+this|\s*:)|Prepared\s+by|Notice\s+given|This\s+notice\s+given|Posted\s+by|Updated\s*:|Office\s+Terms|A description of|Additional\s+Information|Acceptable\s+Photo\s+ID|General\s+Information|Requirements\s+for\s+Ballot|Election\s+Timeline|Candidate\s+Filing\s+Updates|Polling\s+Place|Other\s+Resources|Related\s+News|Meet\s+Our\s+Staff|Filing\s+Location|Nomination\s+papers\b|WNAXLP|NOTICE (?:OF|IS|TOWN|VILLAGE|CITY|HEREBY)|foregoing|For Candidates|Caucus for|(?:who have|have) submitted non|Voters may|candidates (?:who )?receiv|individuals who receive|The caucus|Incumbents not|If\s+you\s+(?:are\s+interested|have\s+any\s+questions)|please\s+(?:feel\s+free\s+to\s+)?(?:call|contact)|\/s\/|____+/iu;
@@ -1828,6 +1849,8 @@ export type WisconsinTypeASeat = {
   readonly vacant: boolean;
   /** Term-end date for the sitting incumbent (`YYYY-MM-DD`, e.g. `2027-04-20`, `2027-04-26`, `2027-05-01`). */
   readonly termEndDate: IsoDate | null;
+  /** Statutory or printed term end date (e.g. `2027-04-20` municipal, `2027-04-26` school). */
+  readonly termEnd: IsoDate | null;
   /** Term length in years when printed on the notice. */
   readonly termYears: number | null;
   /** True when an inline noncandidacy filing on the same notice names this incumbent. */
@@ -1868,11 +1891,18 @@ export type WisconsinNoncandidacyNotice = {
 
 export type WisconsinTypeANotice = {
   readonly unit: WisconsinTypeAUnit | null;
+  /** True only when the issuing local unit was unambiguously identified (never guessed). */
+  readonly unitSure: boolean;
+  /** True only when the issuing local unit was unambiguously identified (never guessed). */
+  readonly unitSure: boolean;
   readonly isSchoolNotice: boolean;
   readonly incumbents: readonly string[];
+  readonly vacantCount: number;
   readonly officeCount: number;
   readonly hasCaucusMention: boolean;
   readonly caucusDate: string | null;
+  /** Statutory or printed term end date (e.g. `2027-04-20` municipal, `2027-04-26` school). */
+  readonly termEnd: IsoDate | null;
   /** Wisconsin Type A notices list print-time incumbents; load only into empty seats. */
   readonly printTimeIncumbents: true;
   readonly termEndMonth: '04';
@@ -1993,14 +2023,12 @@ function isWisconsinSchoolNoticeText(text: string): boolean {
   if (
     /\b(?:notice\s+of\s+(?:20\d{2}\s+)?school\s+board\s+election|20\d{2}\s+school\s+board\s+election|school\s+board\s+election\s*:|election\s+of\s+school\s+board|incumbent\s+school\s+board\s+member)/iu.test(
       head,
-    )
+    ) ||
+    isSchoolBoardNotice(head)
   ) {
     return true;
   }
-  if (/\b(?:city|village|town)\s+of\s+[A-Z]/iu.test(head)) {
-    return false;
-  }
-  return isSchoolBoardNotice(head);
+  return false;
 }
 
 function extractWisconsinDates(
@@ -2097,51 +2125,175 @@ function toTitleCase(value: string): string {
     .join(' ');
 }
 
-function parseWisconsinUnit(prefixText: string, schoolOnly: boolean): WisconsinTypeAUnit | null {
-  let bestMuni: WisconsinTypeAUnit | null = null;
-  let bestSchool: WisconsinTypeAUnit | null = null;
-  for (const m of prefixText.matchAll(WI_UNIT_RE)) {
-    const whole = m[1] ?? '';
-    const muniKind = /^(town|village|city)/iu.exec(whole);
-    const kindWord = muniKind?.[1];
-    if (kindWord !== undefined && m[2]) {
-      if (schoolOnly) continue;
-      const wordsOut: string[] = [];
-      for (const word of m[2].split(/\s+/u)) {
-        if (wordsOut.length > 0 && WI_UNIT_STOP_WORDS.has(word.toLowerCase())) break;
-        wordsOut.push(word);
-      }
-      if (wordsOut.length > 0 && !['on', 'in', 'the'].includes((wordsOut[0] ?? '').toLowerCase())) {
-        bestMuni = {
-          kind: kindWord.toLowerCase() as 'town' | 'village' | 'city',
-          name: toTitleCase(wordsOut.join(' ')),
+function cleanWiMuniName(raw: string): string | null {
+  const tokens = raw.trim().split(/\s+/u).filter(Boolean);
+  const kept: string[] = [];
+  for (let i = 0; i < tokens.length; i += 1) {
+    const rawTok = tokens[i] ?? '';
+    const hasHardPunct = /[,;:]$/u.test(rawTok);
+    const word = rawTok.replace(/[,;:]+$/u, '');
+    const lower = word.replace(/\.+$/u, '').toLowerCase();
+    if (kept.length > 0 && WI_UNIT_STOP_WORDS.has(lower)) break;
+    // Drop trailing county word when followed immediately by "County"
+    const nextLower = (tokens[i + 1] ?? '').replace(/[.,;:]+$/u, '').toLowerCase();
+    if (kept.length > 0 && nextLower === 'county') break;
+    kept.push(word.replace(/\.+$/u, (m) => (lower === 'st' ? m : '')));
+    if (hasHardPunct) break;
+  }
+  if (kept.length === 0 || ['on', 'in', 'the'].includes((kept[0] ?? '').toLowerCase())) {
+    return null;
+  }
+  return toTitleCase(kept.join(' '));
+}
+
+function cleanWiSchoolName(raw: string, walkBackward: boolean): string | null {
+  const tokens = raw.trim().split(/\s+/u).filter(Boolean);
+  const iter = walkBackward ? [...tokens].reverse() : tokens;
+  const kept: string[] = [];
+  for (const rawTok of iter) {
+    const hasHardPunct = /[,;:]$/u.test(rawTok);
+    const tok = rawTok.replace(/[,;:]+$/u, '');
+    const lower = tok.replace(/\.+$/u, '').toLowerCase();
+    if (!tok) break;
+    if (!walkBackward && kept.length === 0 && lower === 'the') continue;
+    // Allow leading "Wisconsin" (Wisconsin Dells, Wisconsin Rapids) and "St." (St. Croix Falls).
+    const allowAtStart =
+      !walkBackward && kept.length === 0 && (lower === 'wisconsin' || lower === 'st');
+    if (
+      !allowAtStart &&
+      lower !== 'area' &&
+      lower !== 'high' &&
+      (WI_UNIT_STOP_WORDS.has(lower) ||
+        [
+          'the',
+          'held',
+          'be',
+          'to',
+          'notice',
+          'district',
+          'members',
+          's',
+          'board',
+          'education',
+          'qualified',
+          'electors',
+          'filed',
+        ].includes(lower))
+    ) {
+      break;
+    }
+    kept.push(tok.replace(/\.+$/u, (m) => (lower === 'st' ? m : '')));
+    if (!walkBackward && hasHardPunct) break;
+  }
+  if (walkBackward) kept.reverse();
+  const stripped = kept
+    .join(' ')
+    .replace(/\s+(?:School|Schools)\s+District$/iu, '')
+    .trim();
+  if (stripped === '' || /^(?:the|area|high|unified|joint|wisconsin)$/iu.test(stripped))
+    return null;
+  return toTitleCase(stripped);
+}
+
+function parseWisconsinUnit(
+  headerText: string,
+  localPrefixOrSchoolOnly: string | boolean,
+  schoolOnlyArg?: boolean,
+): WisconsinTypeAUnit | null {
+  const localPrefix = typeof localPrefixOrSchoolOnly === 'string' ? localPrefixOrSchoolOnly : '';
+  const schoolOnly =
+    typeof localPrefixOrSchoolOnly === 'boolean'
+      ? localPrefixOrSchoolOnly
+      : (schoolOnlyArg ?? false);
+  if (WI_STATEWIDE_OR_COUNTY_RE.test(headerText) && !schoolOnly) {
+    return null;
+  }
+
+  // First check the explicit Wis. Stat. 10.01(2)(a) issuer clause ("election to be held in the ...").
+  const issuerScope = `${headerText}\n${localPrefix}`;
+  if (schoolOnly) {
+    const schoolIssuer = WI_ISSUER_SCHOOL_RE.exec(issuerScope);
+    if (schoolIssuer !== null) {
+      const name = schoolIssuer[1]
+        ? cleanWiSchoolName(schoolIssuer[1], false)
+        : schoolIssuer[2]
+          ? cleanWiSchoolName(schoolIssuer[2], true)
+          : null;
+      if (name !== null) return { kind: 'school', name };
+    }
+  } else {
+    const muniIssuer = WI_ISSUER_MUNI_RE.exec(issuerScope);
+    if (muniIssuer?.[1] !== undefined && muniIssuer[2] !== undefined) {
+      const name = cleanWiMuniName(muniIssuer[2]);
+      if (name !== null) {
+        return {
+          kind: muniIssuer[1].toLowerCase() as 'town' | 'village' | 'city',
+          name,
         };
-      }
-    } else if (m[3] || m[4]) {
-      const tokens = (m[3] ?? m[4] ?? '').trim().split(/\s+/u).filter(Boolean);
-      const iter = m[3] ? tokens : [...tokens].reverse();
-      const kept: string[] = [];
-      for (const tok of iter) {
-        const lower = tok.toLowerCase();
-        if (
-          lower !== 'area' &&
-          lower !== 'community' &&
-          lower !== 'unified' &&
-          (WI_UNIT_STOP_WORDS.has(lower) ||
-            ['the', 'held', 'be', 'to', 'notice', 'district', 'members', 's'].includes(lower))
-        ) {
-          break;
-        }
-        kept.push(tok);
-      }
-      if (!m[3]) kept.reverse();
-      const cleaned = kept.map((w) => w.replace(/[.,;:]+$/u, '')).filter(Boolean);
-      if (cleaned.length > 0) {
-        bestSchool = { kind: 'school', name: toTitleCase(cleaned.join(' ')) };
       }
     }
   }
-  return schoolOnly ? bestSchool : (bestMuni ?? bestSchool);
+
+  // Scan the notice header first (then localPrefix if nothing found in header).
+  const scanUnits = (text: string): WisconsinTypeAUnit[] => {
+    const found: WisconsinTypeAUnit[] = [];
+    const seen = new Set<string>();
+    for (const m of text.matchAll(WI_UNIT_RE)) {
+      const whole = m[1] ?? '';
+      const muniKind = /^(town|village|city)\b/iu.exec(whole);
+      const kindWord = muniKind?.[1];
+      if (kindWord !== undefined && m[2]) {
+        if (schoolOnly) continue;
+        const name = cleanWiMuniName(m[2]);
+        if (name !== null) {
+          const key = `${kindWord.toLowerCase()}:${name.toLowerCase()}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            found.push({
+              kind: kindWord.toLowerCase() as 'town' | 'village' | 'city',
+              name,
+            });
+          }
+        }
+      } else if (m[3] || m[4] || m[5]) {
+        const name = m[3]
+          ? cleanWiSchoolName(m[3], false)
+          : cleanWiSchoolName(m[4] ?? m[5] ?? '', true);
+        if (name !== null) {
+          const key = `school:${name.toLowerCase()}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            found.push({ kind: 'school', name });
+          }
+        }
+      }
+    }
+    return found;
+  };
+
+  const headerMatches = scanUnits(headerText);
+  if (schoolOnly) {
+    const schools = headerMatches.filter((u) => u.kind === 'school');
+    if (schools.length === 1 && schools[0] !== undefined) return schools[0];
+    if (schools.length > 1 && schools[0] !== undefined) return schools[0];
+    const localSchools = scanUnits(localPrefix).filter((u) => u.kind === 'school');
+    return localSchools[0] ?? null;
+  }
+
+  // If the header mentions a school district, never fall back to a municipality of the same name.
+  if (headerMatches.some((u) => u.kind === 'school')) {
+    return null;
+  }
+  if (headerMatches.length === 1 && headerMatches[0] !== undefined) {
+    return headerMatches[0];
+  }
+  // Multiple distinct municipalities in the header with no explicit issuer clause -> ambiguous.
+  if (headerMatches.length > 1) {
+    return null;
+  }
+  const localMatches = scanUnits(localPrefix);
+  if (localMatches.some((u) => u.kind === 'school')) return null;
+  return localMatches.length === 1 ? (localMatches[0] ?? null) : null;
 }
 
 const WI_CLERK_CREDENTIAL_RE = /\b(?:CMC|WCMC|MMC|WCPC)\b/u;
@@ -2744,12 +2896,36 @@ function parseTypeASeatsFromSection(
 
 function extractWisconsinNamesFromBody(body: string): readonly string[] {
   const unglued = unglueNoticeText(body);
-  const replaced = unglued
+  // Strip municipal/geographic representation clauses on the same line (using horizontal spaces
+  // only so a candidate printed on the next line is never eaten), and turn line breaks into `|`.
+  const withoutPlaces = unglued
+    .replace(
+      /\b(?:City|Village|Town|Towns|County)[ \t]+of[ \t]+(?:St\.[ \t]+)?[A-Z][A-Za-z'.-]+(?:[ \t]+(?:du|de|la|[A-Z][A-Za-z'.-]+)){0,2}/giu,
+      ' | ',
+    )
+    .replace(/\b[A-Z][A-Za-z'.-]+[ \t]+County\b/giu, ' | ')
+    .replace(/\r?\n+/gu, ' | ')
     .replace(/\b(?:Incumbents?|Office)\b/giu, ' | ')
     .replace(WI_OFFICE_RE, ' | ');
 
   const out: string[] = [];
   let run: string[] = [];
+  const pushCandidate = (tokens: readonly string[]): void => {
+    if (
+      tokens.length >= 2 &&
+      tokens.length <= 5 &&
+      tokens.filter((tok) => tok.replace(/\.$/u, '').length > 1).length >= 2
+    ) {
+      const candidate = tokens.join(' ');
+      if (
+        !looksPersonal(candidate) &&
+        !hasOrganisationWord(candidate) &&
+        !out.includes(candidate)
+      ) {
+        out.push(candidate);
+      }
+    }
+  };
   const flush = (): void => {
     const clean = run
       .map((tok, idx, arr) =>
@@ -2758,20 +2934,22 @@ function extractWisconsinNamesFromBody(body: string): readonly string[] {
           : tok,
       )
       .filter(Boolean);
-    if (
-      clean.length >= 2 &&
-      clean.length <= 5 &&
-      clean.filter((tok) => tok.replace(/\.$/u, '').length > 1).length >= 2
-    ) {
-      const candidate = clean.join(' ');
-      if (!looksPersonal(candidate) && !out.includes(candidate)) {
-        out.push(candidate);
+    // When two two-word names were printed side-by-side on one line (e.g. "Melanie Benson Nancy Dieck"),
+    // split evenly into pairs rather than merging them into one 4-word non-name.
+    const nonInitials = clean.filter(
+      (t) => !/^(?:[A-Z]\.|Jr\.?|Sr\.?|Van|De|La|Mac|Mc|St\.)$/iu.test(t),
+    );
+    if (clean.length >= 4 && clean.length % 2 === 0 && nonInitials.length === clean.length) {
+      for (let i = 0; i < clean.length; i += 2) {
+        pushCandidate(clean.slice(i, i + 2));
       }
+    } else {
+      pushCandidate(clean);
     }
     run = [];
   };
 
-  for (const m of replaced.matchAll(WI_TOK_RE)) {
+  for (const m of withoutPlaces.matchAll(WI_TOK_RE)) {
     const tok = m[0];
     const cleanLower = tok.toLowerCase().replace(/\.$/u, '');
     if (tok === '|' || WI_STOP_WORDS.has(cleanLower) || !/^[A-Z]/.test(tok)) {
@@ -3139,72 +3317,40 @@ export function extractWisconsinTypeANotices(
   const linePreservedRe = /(?:present|current)\s+incum-?\s?bents?/giu;
   const matches = [...cleanLinesText.matchAll(linePreservedRe)];
 
-  // Check if multiple "present incumbent" matches belong to the SAME single-unit notice
-  // (e.g. City of Oshkosh with separate COUNCIL MEMBERS and MAYOR blocks under one unit header)
-  const distinctUnits = new Set<string>();
-  for (const m of matches) {
-    const prefix = cleanLinesText.slice(Math.max(0, m.index - 700), m.index);
-    const schoolFlag = isSchoolBoardNotice(prefix + cleanLinesText.slice(m.index, m.index + 300));
-    const unit = parseWisconsinUnit(prefix, schoolFlag);
-    if (unit !== null) {
-      distinctUnits.add(`${unit.kind}:${unit.name.toLowerCase()}`);
-    }
-  }
-
-  if (matches.length > 1 && distinctUnits.size <= 1) {
-    // Single-unit notice with multiple office sections (e.g. Oshkosh)
-    const firstIdx = matches[0]?.index ?? 0;
-    const prefix = cleanLinesText.slice(Math.max(0, firstIdx - 700), firstIdx);
-    const tail = cleanLinesText.slice(Math.max(0, firstIdx - 200));
-    const schoolFlag =
-      isWisconsinSchoolNoticeText(cleanLinesText) || options.fallbackUnit?.kind === 'school';
-    const unit =
-      parseWisconsinUnit(prefix, schoolFlag) ??
-      parseWisconsinUnit(cleanLinesText.slice(0, 1200), schoolFlag) ??
-      options.fallbackUnit ??
-      null;
-    const dates = extractWisconsinDates(plainLines, schoolFlag);
-    const defaultTermYears = parseTermYears(plainLines);
-    const body = trimWisconsinNoticeTail(tail);
-    const rawSeats = parseTypeASeatsFromSection(
-      body,
-      unit?.kind ?? (schoolFlag ? 'school' : null),
-      schoolFlag,
-      dates.termEndDate,
-      dates.judgeTermEndDate,
-      defaultTermYears,
-      dates.judgeTermYears,
-    );
-    const seats = attachInlineNoncandidacyFlags(rawSeats, inlineNoncandFilings);
-    const incumbents = seats
-      .map((s) => s.incumbent)
-      .filter((name): name is string => name !== null);
-    const hasCaucusMention = /\bcaucus\b/iu.test(cleanLinesText);
-    const caucusDate = CAUCUS_HELD_ON_RE.exec(cleanLinesText)?.[1]?.trim() ?? null;
-    if (seats.length > 0 || incumbents.length > 0) {
-      out.push({
-        unit,
-        isSchoolNotice: schoolFlag,
-        incumbents,
-        officeCount: seats.length,
-        hasCaucusMention,
-        caucusDate,
-        printTimeIncumbents: true,
-        termEndMonth: '04',
-        electionDate: dates.electionDate,
-        termEndDate: dates.termEndDate,
-        seats,
-        noncandidacyFilings: inlineNoncandFilings,
-        piiTokensStripped: scrubbed.strippedCount,
-      });
-      return out;
+  const noticeStarts: number[] = [0];
+  for (const startMatch of cleanLinesText.matchAll(WI_NOTICE_START_RE)) {
+    const pos = startMatch.index;
+    const prev = noticeStarts[noticeStarts.length - 1] ?? 0;
+    if (pos - prev > 350) {
+      noticeStarts.push(pos);
     }
   }
 
   if (matches.length > 0) {
+    type NoticeAcc = {
+      readonly noticeStart: number;
+      readonly unit: WisconsinTypeAUnit | null;
+      readonly isSchoolNotice: boolean;
+      readonly seats: WisconsinTypeASeat[];
+      readonly incumbents: string[];
+      vacantCount: number;
+      officeCount: number;
+      hasCaucusMention: boolean;
+      caucusDate: string | null;
+      electionDate: IsoDate | null;
+      termEndDate: IsoDate | null;
+    };
+    const byNoticeStart = new Map<number, NoticeAcc>();
+
     for (const m of matches) {
       const idx = m.index;
-      const prefix = cleanLinesText.slice(Math.max(0, idx - 700), idx);
+      let noticeStart = 0;
+      for (const sPos of noticeStarts) {
+        if (sPos <= idx) noticeStart = sPos;
+        else break;
+      }
+      const headerSlice = cleanLinesText.slice(noticeStart, Math.min(idx, noticeStart + 1400));
+      const prefix = cleanLinesText.slice(Math.max(noticeStart, idx - 700), idx);
       const suffix = cleanLinesText.slice(idx + m[0].length, idx + m[0].length + 2200);
       const around = prefix.slice(-160) + suffix.slice(0, 200);
       if (
@@ -3215,11 +3361,13 @@ export function extractWisconsinTypeANotices(
       }
       const endMatch = WI_END_RE.exec(suffix.slice(25));
       const body = endMatch !== null ? suffix.slice(0, 25 + endMatch.index) : suffix.slice(0, 1200);
-      const windowText = prefix + suffix.slice(0, 300);
       const schoolFlag =
-        isWisconsinSchoolNoticeText(windowText) || options.fallbackUnit?.kind === 'school';
-      const unit = parseWisconsinUnit(prefix, schoolFlag) ?? options.fallbackUnit ?? null;
-      const fullSlice = prefix + suffix;
+        isWisconsinSchoolNoticeText(headerSlice) ||
+        isSchoolBoardNotice(prefix + suffix.slice(0, 300)) ||
+        options.fallbackUnit?.kind === 'school';
+      const unit =
+        parseWisconsinUnit(headerSlice, prefix, schoolFlag) ?? options.fallbackUnit ?? null;
+      const fullSlice = headerSlice + ' ' + prefix + ' ' + suffix;
       const dates = extractWisconsinDates(fullSlice, schoolFlag);
       const defaultTermYears = parseTermYears(fullSlice);
       const rawSeats = parseTypeASeatsFromSection(
@@ -3232,11 +3380,22 @@ export function extractWisconsinTypeANotices(
         dates.judgeTermYears,
       );
       const seats = attachInlineNoncandidacyFlags(rawSeats, inlineNoncandFilings);
-      const incumbents =
-        seats.length > 0
-          ? seats.map((s) => s.incumbent).filter((name): name is string => name !== null)
-          : extractWisconsinNamesFromBody(body);
-      if (seats.length === 0 && incumbents.length === 0) {
+      const seatIncumbents = seats
+        .map((seat) => seat.incumbent)
+        .filter((name): name is string => name !== null);
+      const bodyNames = extractWisconsinNamesFromBody(body);
+      const incumbents: string[] =
+        bodyNames.length > seatIncumbents.length ? [...bodyNames] : [...seatIncumbents];
+      for (const name of bodyNames.length > seatIncumbents.length ? seatIncumbents : bodyNames) {
+        if (!incumbents.includes(name)) {
+          incumbents.push(name);
+        }
+      }
+      const vacantCount = Math.max(
+        seats.filter((seat) => seat.vacant).length,
+        [...body.matchAll(WI_VACANT_TOKEN_RE)].length,
+      );
+      if (seats.length === 0 && incumbents.length === 0 && vacantCount === 0) {
         continue;
       }
       const officeCount = seats.length > 0 ? seats.length : [...body.matchAll(WI_OFFICE_RE)].length;
@@ -3244,18 +3403,63 @@ export function extractWisconsinTypeANotices(
       const hasCaucusMention = /\bcaucus\b/iu.test(caucusWindow);
       const caucusDate = CAUCUS_HELD_ON_RE.exec(caucusWindow)?.[1]?.trim() ?? null;
 
+      const existing = byNoticeStart.get(noticeStart);
+      if (existing !== undefined) {
+        for (const seat of seats) {
+          const dupSeat = existing.seats.some(
+            (e) =>
+              e.office === seat.office &&
+              e.seatLabel === seat.seatLabel &&
+              e.incumbent === seat.incumbent,
+          );
+          if (!dupSeat) existing.seats.push(seat);
+        }
+        for (const name of incumbents) {
+          if (!existing.incumbents.includes(name)) existing.incumbents.push(name);
+        }
+        existing.vacantCount = Math.max(existing.vacantCount, vacantCount);
+        existing.officeCount += officeCount;
+        if (hasCaucusMention) existing.hasCaucusMention = true;
+        if (existing.caucusDate === null && caucusDate !== null) existing.caucusDate = caucusDate;
+        if (existing.electionDate === null && dates.electionDate !== null) {
+          existing.electionDate = dates.electionDate;
+        }
+        if (existing.termEndDate === null && dates.termEndDate !== null) {
+          existing.termEndDate = dates.termEndDate;
+        }
+      } else {
+        byNoticeStart.set(noticeStart, {
+          noticeStart,
+          unit,
+          isSchoolNotice: schoolFlag,
+          seats: [...seats],
+          incumbents: [...incumbents],
+          vacantCount,
+          officeCount,
+          hasCaucusMention,
+          caucusDate,
+          electionDate: dates.electionDate,
+          termEndDate: dates.termEndDate,
+        });
+      }
+    }
+
+    for (const acc of byNoticeStart.values()) {
       out.push({
-        unit,
-        isSchoolNotice: schoolFlag,
-        incumbents,
-        officeCount,
-        hasCaucusMention,
-        caucusDate,
+        unit: acc.unit,
+        unitSure: acc.unit !== null,
+        isSchoolNotice: acc.isSchoolNotice,
+        incumbents: acc.incumbents,
+        vacantCount: acc.vacantCount,
+        officeCount: acc.officeCount,
+        hasCaucusMention: acc.hasCaucusMention,
+        caucusDate: acc.caucusDate,
         printTimeIncumbents: true,
         termEndMonth: '04',
-        electionDate: dates.electionDate,
-        termEndDate: dates.termEndDate,
-        seats,
+        electionDate: acc.electionDate,
+        termEndDate: acc.termEndDate,
+        termEnd: acc.termEndDate,
+        seats: acc.seats,
         noncandidacyFilings: inlineNoncandFilings,
         piiTokensStripped: scrubbed.strippedCount,
       });
@@ -3303,8 +3507,10 @@ export function extractWisconsinTypeANotices(
       const caucusDate = CAUCUS_HELD_ON_RE.exec(cleanLinesText)?.[1]?.trim() ?? null;
       out.push({
         unit,
+        unitSure: unit !== null,
         isSchoolNotice: schoolFlag,
         incumbents,
+        vacantCount: seats.filter((s) => s.vacant).length,
         officeCount: seats.length,
         hasCaucusMention,
         caucusDate,
@@ -3312,6 +3518,7 @@ export function extractWisconsinTypeANotices(
         termEndMonth: '04',
         electionDate: dates.electionDate,
         termEndDate: dates.termEndDate,
+        termEnd: dates.termEndDate,
         seats,
         noncandidacyFilings: inlineNoncandFilings,
         piiTokensStripped: scrubbed.strippedCount,
@@ -3351,7 +3558,15 @@ export function extractWisconsinSpringNotice(
 function extractTypeAIncumbentsPass(cleanedBody: string): ExtractionPassOutput {
   const notices = extractWisconsinTypeANotices(cleanedBody);
   const candidates: RawExtractionCandidate[] = [];
+  const preRejected: RejectedCandidateEntry[] = [];
   for (const item of notices) {
+    // Never place a Wisconsin Type A incumbent without an unambiguous local unit.
+    if (!item.unitSure || item.unit === null) {
+      for (const fullName of item.incumbents) {
+        preRejected.push({ rawText: fullName, reason: 'invalid_name' });
+      }
+      continue;
+    }
     if (item.seats.length > 0) {
       for (const seat of item.seats) {
         if (seat.vacant || seat.incumbent === null) continue;
@@ -3378,7 +3593,7 @@ function extractTypeAIncumbentsPass(cleanedBody: string): ExtractionPassOutput {
       });
     }
   }
-  return { candidates, preRejected: [] };
+  return { candidates, preRejected };
 }
 
 // --- New York Fire Districts, New York Villages, Georgia Fees, Vacancies -------------------------
@@ -5357,3 +5572,948 @@ export function extractMnPaperTownNoticeClerks(
     held,
   };
 }
+
+// --- Missouri & Arkansas County Election Notice Board-Member Extractor ---------------------------
+
+export const COLUMN_TRUNCATION_LIMIT = 8950;
+
+export type CountyElectionNoticeScope = 'county' | 'municipal' | 'township' | 'district' | 'state';
+
+export type CountyElectionNoticeInput = {
+  readonly state: 'MO' | 'AR';
+  readonly county: string | null;
+  readonly title?: string | null;
+  readonly body: string;
+  readonly publishedDate?: IsoDate | null;
+  readonly electionDate?: IsoDate | null;
+  readonly asOfDate?: IsoDate | null;
+  readonly sourceUrl?: string | null;
+  /** Set true when the feed text was cut at the 9,000-character limit. */
+  readonly textTruncated?: boolean;
+  /** When true (default), Arkansas extraction keeps county/municipal/township/district offices only. */
+  readonly localOnly?: boolean;
+};
+
+export type CountyElectionNoticeHolder = {
+  readonly state: 'MO' | 'AR';
+  readonly county: string | null;
+  readonly entityName: string;
+  readonly scope: CountyElectionNoticeScope;
+  readonly office: string;
+  readonly seat: string | null;
+  readonly name: string;
+  readonly first: string;
+  readonly middle: string | null;
+  readonly last: string;
+  readonly party: string | null;
+  readonly voteFor: number;
+  readonly candidateCount: number;
+  readonly termYears: number | null;
+  readonly electionDate: IsoDate | null;
+  readonly termEnd: IsoDate | null;
+  readonly sourceUrl: string | null;
+  readonly quote: string;
+};
+
+export type CountyElectionNoticeHeldReason =
+  | 'contested'
+  | 'truncated_final_contest'
+  | 'mixed_column_ambiguous'
+  | 'missing_office_or_vote_for'
+  | 'term_ended'
+  | 'no_candidates_filed';
+
+export type CountyElectionNoticeHeld = {
+  readonly entityName: string | null;
+  readonly office: string | null;
+  readonly reason: CountyElectionNoticeHeldReason;
+  readonly detail: string;
+};
+
+export type CountyElectionNoticeResult = {
+  readonly holders: readonly CountyElectionNoticeHolder[];
+  readonly held: readonly CountyElectionNoticeHeld[];
+  readonly textTruncated: boolean;
+  readonly truncatedFinalContestDropped: boolean;
+  readonly strippedPiiCount: number;
+};
+
+const WORD_TO_COUNT: Readonly<Record<string, number>> = Object.freeze({
+  one: 1,
+  two: 2,
+  three: 3,
+  four: 4,
+  five: 5,
+  six: 6,
+  seven: 7,
+});
+
+const MONTH_NAME_TO_NUM: Readonly<Record<string, string>> = Object.freeze({
+  january: '01',
+  february: '02',
+  march: '03',
+  april: '04',
+  may: '05',
+  june: '06',
+  july: '07',
+  august: '08',
+  september: '09',
+  october: '10',
+  november: '11',
+  december: '12',
+});
+
+function parseElectionDateFromText(text: string): IsoDate | null {
+  const m =
+    /\b(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20\d{2})\b/iu.exec(
+      text.slice(0, 1200),
+    );
+  if (m?.[1] === undefined || m[2] === undefined || m[3] === undefined) return null;
+  const month = MONTH_NAME_TO_NUM[m[1].toLowerCase()];
+  if (month === undefined) return null;
+  const iso = `${m[3]}-${month}-${String(Number(m[2])).padStart(2, '0')}`;
+  return isValidIsoDate(iso) ? iso : null;
+}
+
+/** First Tuesday after the first Monday in April (Mo. Rev. Stat. 115.121). */
+function moAprilMunicipalElectionDate(year: number): IsoDate {
+  const apr1 = new Date(Date.UTC(year, 3, 1));
+  const firstMonday = 1 + ((8 - apr1.getUTCDay()) % 7);
+  const electionDay = firstMonday + 1;
+  return `${String(year)}-04-${String(electionDay).padStart(2, '0')}`;
+}
+
+function computeMoTermEnd(electionDate: IsoDate | null, termYears: number | null): IsoDate | null {
+  if (electionDate === null || termYears === null || termYears < 1 || termYears > 6) return null;
+  const year = Number(electionDate.slice(0, 4));
+  if (!Number.isInteger(year)) return null;
+  return moAprilMunicipalElectionDate(year + termYears);
+}
+
+function normalizePersonDisplay(raw: string): string {
+  const cleaned = raw
+    .replace(/[“”"]/gu, '"')
+    .replace(/\([^)]*\)/gu, ' ')
+    .replace(/"[^"]*"/gu, ' ')
+    .replace(/'[^']*'/gu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (cleaned === '') return '';
+  const isAllCaps = cleaned === cleaned.toUpperCase() && /[A-Z]/.test(cleaned);
+  if (!isAllCaps) return cleaned;
+  return cleaned
+    .split(/\s+/u)
+    .map((tok) => {
+      if (/^(?:II|III|IV|V)$/u.test(tok)) return tok;
+      if (/^(?:JR|SR)\.?$/u.test(tok)) {
+        return tok.charAt(0).toUpperCase() + tok.slice(1).toLowerCase();
+      }
+      if (/^MC[A-Z]{2,}$/u.test(tok)) {
+        return `Mc${tok.charAt(2).toUpperCase()}${tok.slice(3).toLowerCase()}`;
+      }
+      if (/^O'[A-Z]+$/u.test(tok)) {
+        return `O'${tok.charAt(2).toUpperCase()}${tok.slice(3).toLowerCase()}`;
+      }
+      if (tok.includes('-')) {
+        return tok
+          .split('-')
+          .map((p) => (p ? p.charAt(0).toUpperCase() + p.slice(1).toLowerCase() : ''))
+          .join('-');
+      }
+      return tok.charAt(0).toUpperCase() + tok.slice(1).toLowerCase();
+    })
+    .join(' ');
+}
+
+function parseVoteForCount(raw: string): number | null {
+  const cleaned = raw.trim().toLowerCase();
+  if (WORD_TO_COUNT[cleaned] !== undefined) return WORD_TO_COUNT[cleaned];
+  if (/^\d{1,2}$/.test(cleaned)) {
+    const n = Number(cleaned);
+    return n >= 1 && n <= 15 ? n : null;
+  }
+  return null;
+}
+
+function parseCountyNoticeTermYears(raw: string): number | null {
+  const m = /\b(one|two|three|four|five|six|[1-6])[-\s]+year\s+term\b/iu.exec(raw);
+  if (m?.[1] === undefined) return null;
+  const lower = m[1].toLowerCase();
+  return WORD_TO_COUNT[lower] ?? Number(lower);
+}
+
+const MO_ENTITY_HEADER_RE =
+  /\b((?:CITY|TOWN|VILLAGE)\s+OF\s+(?!\b(?:CITY|TOWN|VILLAGE)\s+OF\b)[A-Z][A-Za-z'.-]+(?:[ \t]+(?!\b(?:CITY|TOWN|VILLAGE)\s+OF\b)[A-Za-z'.-]+){0,3}|[A-Z][A-Za-z0-9'.&-]+(?:[ \t]+[A-Za-z0-9'.&-]+){0,4}[ \t]+(?:(?:R-[IVX\d]+|C-\d+|REORGANIZED)[ \t]+)?(?:SCHOOL|FIRE\s+PROTECTION|PUBLIC\s+WATER\s+SUPPLY|WATER\s+SUPPLY|WATER|SPECIAL\s+ROAD|ROAD|NURSING\s+HOME|AMBULANCE|HOSPITAL)\s+DISTRICT(?:\s+(?:NO\.?|#)\s*\d+)?|[A-Z][A-Za-z'.-]+(?:[ \t]+[A-Za-z'.-]+){0,2}[ \t]+TOWNSHIP)\b/gu;
+
+const MO_VOTE_FOR_RE = /\(?\bVOTE\s+FOR\s+(ONE|TWO|THREE|FOUR|FIVE|SIX|SEVEN|\d{1,2})\b\)?/iu;
+
+const MO_OFFICE_HEADING_RE =
+  /\b(?:MAYOR|ALDER(?:MAN|WOMAN|PERSON)|COUNCIL\s*(?:MEMBER|MAN|WOMAN|PERSON)?|TRUSTEE|DIRECTOR|BOARD\s+MEMBER|BOARD\s+OF\s+EDUCATION|COMMISSIONER|COLLECTOR|TREASURER|CLERK|MARSHAL|ASSESSOR|SUPERVISOR|ROAD\s+COMMISSIONER)\b/iu;
+
+const MO_BALLOT_MEASURE_RE =
+  /^(?:QUESTION|PROPOSITION|ISSUE|AMENDMENT|SPECIAL\s+SCHOOL\s+LEVY|SHALL\s+THE\b|YES\s+NO$|O?YES$|O?NO$)/iu;
+
+const MO_NON_CANDIDATE_LINE_RE =
+  /^(?:WRITE[\s-]*IN|NONE|NO\s+CANDIDATES?\s+FILED|SAMPLE\s+BALLOT|OFFICIAL\s+BALLOT|NOTICE\s+OF\s+ELECTION|GENERAL\s+MUNICIPAL\s+ELECTION|PUBLISHED\s+IN|PAGE\s*:?\s*\d+|POLLING\s+PLACES?|ABSENTEE|VOTER|INSTRUCTIONS?)/iu;
+
+function classifyMoEntityScope(entity: string): CountyElectionNoticeScope {
+  if (/^(?:CITY|TOWN|VILLAGE)\s+OF\b/iu.test(entity)) return 'municipal';
+  if (/\bTOWNSHIP\b/iu.test(entity)) return 'township';
+  return 'district';
+}
+
+function cleanMoEntityName(raw: string): string {
+  const cleaned = raw
+    .replace(
+      /\s+(?:TUESDAY|WEDNESDAY|MONDAY|THURSDAY|FRIDAY|APRIL|NOVEMBER|GENERAL|MUNICIPAL|ELECTION|MISSOURI|SAMPLE|BALLOT)\b.*$/iu,
+      '',
+    )
+    .replace(/\s+FOR\s+.*$/iu, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (/^(?:GENERAL|MUNICIPAL|SPECIAL|ELECTION|COUNTY|STATE|OFFICIAL|SAMPLE)$/iu.test(cleaned)) {
+    return '';
+  }
+  return cleaned;
+}
+
+function splitMoCandidateChunk(rawLine: string): readonly string[] {
+  const withoutWriteIn = rawLine
+    .replace(/\bWRITE[\s-]*IN\b/giu, ' ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (withoutWriteIn === '' || MO_NON_CANDIDATE_LINE_RE.test(withoutWriteIn)) return [];
+  if (
+    /\b(?:SHALL|TAX|LEVY|BONDS?|POLLS|HOURS|PRECINCT|TOWNSHIP|LIBRARY|HALL|CHURCH|BASEMENT|STREET|AVENUE|HIGHWAY|PUBLISHED|MISSOURI|COUNTY)\b/iu.test(
+      withoutWriteIn,
+    )
+  ) {
+    return [];
+  }
+  const normalized = normalizePersonDisplay(withoutWriteIn);
+  if (normalized === '' || looksPersonal(normalized) || hasOrganisationWord(normalized)) return [];
+  const tokens = normalized.split(/\s+/u).filter(Boolean);
+  if (tokens.length < 2) return [];
+  // Detect multiple ALL-CAPS/Title-Case candidate names concatenated onto one line
+  // (e.g. "SCOTTY MCMASTERS BOB HEADLEY" or "SHARI WILLIAMS FRAZIER WILL KRAUS") so a
+  // multi-candidate contested line can never be mistaken for one unopposed candidate.
+  const nonInitialTokens = tokens.filter((t) => !/^(?:[A-Z]\.|Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(t));
+  if (nonInitialTokens.length >= 4) {
+    const splitNames: string[] = [];
+    for (let i = 0; i + 1 < nonInitialTokens.length; i += 2) {
+      const pair = `${nonInitialTokens[i] ?? ''} ${nonInitialTokens[i + 1] ?? ''}`.trim();
+      if (isExplicitFullName(pair)) splitNames.push(pair);
+    }
+    if (splitNames.length >= 2) return splitNames;
+  }
+  return isExplicitFullName(normalized) ? [normalized] : [];
+}
+
+function extractMoCountyElectionHolders(
+  input: CountyElectionNoticeInput,
+  cleanedBody: string,
+  textTruncated: boolean,
+  strippedPiiCount: number,
+): CountyElectionNoticeResult {
+  const electionDate = input.electionDate ?? parseElectionDateFromText(cleanedBody);
+  const holders: CountyElectionNoticeHolder[] = [];
+  const held: CountyElectionNoticeHeld[] = [];
+
+  type PendingContest = {
+    readonly entityName: string;
+    readonly scope: CountyElectionNoticeScope;
+    readonly office: string;
+    readonly seat: string | null;
+    readonly voteFor: number;
+    readonly termYears: number | null;
+    readonly candidates: string[];
+    sawNoCandidatesFiled: boolean;
+  };
+
+  const completedContests: PendingContest[] = [];
+  let currentEntity: string | null = null;
+  let entityAmbiguous = false;
+  let pendingOfficeLines: string[] = [];
+  let activeContest: PendingContest | null = null;
+  let inBallotMeasure = false;
+
+  const closeContest = (): void => {
+    if (activeContest !== null) {
+      completedContests.push(activeContest);
+      activeContest = null;
+    }
+  };
+
+  // Expand lines where multiple entities or inline "OFFICE (VOTE FOR ONE) NAME WRITE-IN" appear.
+  const rawLines = cleanedBody
+    .split('\n')
+    .map((l) => l.replace(/\s+/gu, ' ').trim())
+    .filter((l) => l !== '');
+
+  for (const line of rawLines) {
+    if (MO_BALLOT_MEASURE_RE.test(line)) {
+      closeContest();
+      pendingOfficeLines = [];
+      inBallotMeasure = true;
+      continue;
+    }
+
+    // Handle inline entity + office + Vote For (e.g. "CITY OF BUNCETON FOR CITY COUNCILMAN (VOTE FOR TWO)")
+    const inlineEntityVote =
+      /^((?:CITY|TOWN|VILLAGE)\s+OF\s+[A-Z][A-Za-z'.-]+(?:[ \t]+[A-Za-z'.-]+){0,2})\s+(FOR\s+.+)$/iu.exec(
+        line,
+      );
+    let workingLine = line;
+    if (inlineEntityVote?.[1] !== undefined && inlineEntityVote[2] !== undefined) {
+      const cleanedEnt = cleanMoEntityName(inlineEntityVote[1]);
+      if (cleanedEnt.length >= 6) {
+        closeContest();
+        currentEntity = cleanedEnt;
+        entityAmbiguous = false;
+        inBallotMeasure = false;
+        pendingOfficeLines = [];
+        workingLine = inlineEntityVote[2].trim();
+      }
+    }
+
+    // Check for entity header(s) on this line.
+    const entityMatches = [...workingLine.matchAll(MO_ENTITY_HEADER_RE)]
+      .map((m) => cleanMoEntityName(m[1] ?? ''))
+      .filter((e) => e.length >= 6 && !/\bPOLLING\b|\bHALL\b|\bLIBRARY\b|\bCHURCH\b/iu.test(e));
+
+    // Ignore polling-place directory lines containing addresses or "Township ... Township" lists.
+    const looksLikePollingOrPrecinctList =
+      /\b(?:COMMUNITY\s+HALL|CITY\s+HALL|PUBLIC\s+LIBRARY|COURTHOUSE|BAPTIST\s+CHURCH|COMMUNITY\s+CENTER|POLLING\s+PLACES?)\b/iu.test(
+        workingLine,
+      ) ||
+      (entityMatches.length >= 2 &&
+        entityMatches.every((e) => /\bTOWNSHIP\b/iu.test(e)) &&
+        !MO_OFFICE_HEADING_RE.test(workingLine));
+
+    if (
+      entityMatches.length > 0 &&
+      !looksLikePollingOrPrecinctList &&
+      !MO_VOTE_FOR_RE.test(workingLine)
+    ) {
+      const uniqueEntities = [...new Set(entityMatches.map((e) => e.toUpperCase()))];
+      const lineWithoutEntities = workingLine
+        .replace(MO_ENTITY_HEADER_RE, '')
+        .replace(
+          /(?:TUESDAY|MONDAY|WEDNESDAY|APRIL|NOVEMBER|\d{1,2},?\s*20\d{2}|GENERAL\s+MUNICIPAL\s+ELECTION|SPECIAL\s+ELECTION)/giu,
+          '',
+        )
+        .replace(/[^A-Za-z]/gu, '');
+
+      if (lineWithoutEntities.length <= 12) {
+        closeContest();
+        pendingOfficeLines = [];
+        inBallotMeasure = false;
+        if (uniqueEntities.length > 1) {
+          // Mixed-column layout (e.g. Laclede and Linneus running together): refuse to guess.
+          currentEntity = entityMatches.join(' / ');
+          entityAmbiguous = true;
+          held.push({
+            entityName: currentEntity,
+            office: null,
+            reason: 'mixed_column_ambiguous',
+            detail: 'Multiple municipal/district headers share one line (mixed columns).',
+          });
+        } else {
+          const nextEntity = entityMatches[0] ?? null;
+          // If the previous entity had zero contests before another entity immediately appeared on
+          // the very next header line (no ballot measure in between), flag mixed columns only when
+          // candidates later mix; otherwise cleanly switch to the new entity.
+          currentEntity = nextEntity;
+          entityAmbiguous = false;
+        }
+        continue;
+      }
+    }
+
+    if (currentEntity === null) continue;
+    if (entityAmbiguous) continue;
+
+    // Detect "Vote For N" (either on its own line or inline with office and/or candidate)
+    const voteForMatch = MO_VOTE_FOR_RE.exec(workingLine);
+    if (voteForMatch !== null) {
+      inBallotMeasure = false;
+      closeContest();
+      const voteFor = parseVoteForCount(voteForMatch[1] ?? '');
+      const rawBeforeVoteFor = workingLine.slice(0, voteForMatch.index).trim();
+      const beforeVoteFor = rawBeforeVoteFor.split(/\.\s+/u).at(-1)?.trim() ?? '';
+      const afterVoteFor = workingLine.slice(voteForMatch.index + voteForMatch[0].length).trim();
+
+      const headerParts = [...pendingOfficeLines, ...(beforeVoteFor !== '' ? [beforeVoteFor] : [])];
+      pendingOfficeLines = [];
+      const combinedHeader = headerParts
+        .join(' ')
+        .replace(/^FOR\s+/iu, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+
+      if (voteFor === null || combinedHeader === '' || !MO_OFFICE_HEADING_RE.test(combinedHeader)) {
+        held.push({
+          entityName: currentEntity,
+          office: combinedHeader || null,
+          reason: 'missing_office_or_vote_for',
+          detail: 'Contest header missing recognized office title between entity and candidate.',
+        });
+        continue;
+      }
+
+      const termYears = parseCountyNoticeTermYears(combinedHeader);
+      const seatMatch =
+        /\b((?:WARD|DISTRICT|DIST\.?|SEAT|POSITION|POS\.?|SUBDISTRICT|AREA|ZONE)\s*(?:NO\.?\s*)?(?:[IVX]{1,4}|\d+[A-Za-z]?)|AT[-\s]LARGE)\b/iu.exec(
+          combinedHeader,
+        );
+      const cleanOffice = combinedHeader
+        .replace(/\b(?:ONE|TWO|THREE|FOUR|FIVE|SIX|[1-6])[-\s]+YEAR\s+TERM\b/giu, '')
+        .replace(/\bUNEXPIRED\s+TERM\b/giu, '')
+        .replace(/\s*[-–—:]\s*$/u, '')
+        .replace(/\s+/gu, ' ')
+        .trim();
+
+      activeContest = {
+        entityName: currentEntity,
+        scope: classifyMoEntityScope(currentEntity),
+        office: cleanOffice,
+        seat: seatMatch?.[1]?.trim() ?? null,
+        voteFor,
+        termYears,
+        candidates: [],
+        sawNoCandidatesFiled: false,
+      };
+
+      if (afterVoteFor !== '') {
+        if (/\bNO\s+CANDIDATES?\s+FILED\b/iu.test(afterVoteFor)) {
+          activeContest.sawNoCandidatesFiled = true;
+        } else {
+          for (const cand of splitMoCandidateChunk(afterVoteFor)) {
+            if (!activeContest.candidates.includes(cand)) activeContest.candidates.push(cand);
+          }
+        }
+      }
+      continue;
+    }
+
+    if (inBallotMeasure) continue;
+
+    // Office heading line preceding "Vote For N"
+    if (
+      (MO_OFFICE_HEADING_RE.test(workingLine) || /^FOR\s+/iu.test(workingLine)) &&
+      workingLine.length <= 120 &&
+      !/\b(?:notice\s+is\s+hereby|polls\s+will|official\s+ballot|certified\s+to)\b/iu.test(
+        workingLine,
+      )
+    ) {
+      if (activeContest !== null) {
+        closeContest();
+      }
+      pendingOfficeLines.push(workingLine);
+      continue;
+    }
+
+    if (activeContest !== null) {
+      if (/\bNO\s+CANDIDATES?\s+FILED\b/iu.test(line)) {
+        activeContest.sawNoCandidatesFiled = true;
+        continue;
+      }
+      if (/^WRITE[\s-]*IN$/iu.test(line)) {
+        continue;
+      }
+      if (MO_NON_CANDIDATE_LINE_RE.test(line)) {
+        closeContest();
+        continue;
+      }
+      const cands = splitMoCandidateChunk(line);
+      for (const cand of cands) {
+        if (!activeContest.candidates.includes(cand)) activeContest.candidates.push(cand);
+      }
+    }
+  }
+  closeContest();
+
+  // Critical truncation guard: when the Column feed cut the notice at 9,000 chars, ALWAYS drop
+  // the final contest so a contested race cut after candidate #1 never looks unopposed!
+  let truncatedFinalContestDropped = false;
+  let evaluableContests = completedContests;
+  if (textTruncated && completedContests.length > 0) {
+    const dropped = completedContests[completedContests.length - 1];
+    evaluableContests = completedContests.slice(0, -1);
+    truncatedFinalContestDropped = true;
+    if (dropped !== undefined) {
+      held.push({
+        entityName: dropped.entityName,
+        office: dropped.office,
+        reason: 'truncated_final_contest',
+        detail:
+          'Final contest dropped because notice hit the 9,000-character feed truncation limit.',
+      });
+    }
+  }
+
+  for (const contest of evaluableContests) {
+    if (contest.candidates.length === 0) {
+      held.push({
+        entityName: contest.entityName,
+        office: contest.office,
+        reason: 'no_candidates_filed',
+        detail: contest.sawNoCandidatesFiled
+          ? 'No candidates filed for this contest.'
+          : 'No named candidates found under Vote For line.',
+      });
+      continue;
+    }
+    if (contest.candidates.length > contest.voteFor) {
+      held.push({
+        entityName: contest.entityName,
+        office: contest.office,
+        reason: 'contested',
+        detail: `${String(contest.candidates.length)} candidates exceed Vote For ${String(contest.voteFor)}.`,
+      });
+      continue;
+    }
+    const termEnd = computeMoTermEnd(electionDate, contest.termYears);
+    if (
+      input.asOfDate !== undefined &&
+      input.asOfDate !== null &&
+      termEnd !== null &&
+      termEnd < input.asOfDate
+    ) {
+      held.push({
+        entityName: contest.entityName,
+        office: contest.office,
+        reason: 'term_ended',
+        detail: `Term ended on ${termEnd} before asOfDate ${input.asOfDate}.`,
+      });
+      continue;
+    }
+    for (const name of contest.candidates) {
+      const parts = parseName(name, 'first_last');
+      if (!parts.first || !parts.last) continue;
+      holders.push({
+        state: 'MO',
+        county: input.county,
+        entityName: contest.entityName,
+        scope: contest.scope,
+        office: contest.office,
+        seat: contest.seat,
+        name,
+        first: parts.first,
+        middle: parts.middle ?? null,
+        last: parts.last,
+        party: null,
+        voteFor: contest.voteFor,
+        candidateCount: contest.candidates.length,
+        termYears: contest.termYears,
+        electionDate,
+        termEnd,
+        sourceUrl: input.sourceUrl ?? null,
+        quote: `${contest.entityName} | ${contest.office} (Vote For ${String(contest.voteFor)}) | ${name}`,
+      });
+    }
+  }
+
+  return {
+    holders,
+    held,
+    textTruncated,
+    truncatedFinalContestDropped,
+    strippedPiiCount,
+  };
+}
+
+const AR_STATE_OFFICE_RE =
+  /^(?:U\.?S\.?\s+(?:SENATE|CONGRESS)|FEDERAL|STATE\s+(?:GOVERNOR|TREASURER|AUDITOR|SENATE|REPRESENTATIVE)|GOVERNOR|LIEUTENANT\s+GOVERNOR|ATTORNEY\s+GENERAL|SECRETARY\s+OF\s+STATE|AUDITOR\s+OF\s+STATE|COMMISSIONER\s+OF\s+STATE\s+LANDS)\b/iu;
+
+const AR_PARTY_TAIL_RE = /,?\s*\(\s*(DEM|REP|IND|LIB|GRN|D|R|I|L)\s*\)\s*$/iu;
+
+const AR_TITLE_PREFIX_RE =
+  /^(?:Mayor|Council(?:man|woman|member|person)|Alder(?:man|woman|person)|Senator|Representative|Circuit\s+Clerk|County\s+Judge|Sheriff|Clerk|Treasurer|Assessor|Collector|Coroner|Surveyor|Constable|Justice\s+of\s+the\s+Peace)\s+/iu;
+
+const AR_UNOPPOSED_STOP_RE =
+  /\b(?:BALLOT\s+ISSUES|STATEWIDE\s+BALLOT|SPECIAL\s+ELECTION|ELECTION\s+COMMISSIONERS|YOU\s+MAY\s+VIEW\s+YOUR\s+BALLOT|SAMPLE\s+BALLOTS\s+WILL|PAID\s+FOR\s+BY|THIS\s+LEGAL\s+PUBLISHED|VIEWING\s+YOUR\s+BALLOT)\b/iu;
+
+function classifyArScope(groupOrOffice: string): CountyElectionNoticeScope {
+  if (AR_STATE_OFFICE_RE.test(groupOrOffice)) return 'state';
+  if (/\b(?:CITY\s+COUNCIL|CITY\s+OF|TOWN\s+OF|MAYOR|ALDERMAN|RECORDER)\b/iu.test(groupOrOffice)) {
+    return 'municipal';
+  }
+  if (/\b(?:CONSTABLE|TOWNSHIP)\b/iu.test(groupOrOffice)) return 'township';
+  if (/\b(?:LEVEE|SCHOOL|FIRE|WATER|DRAINAGE|DISTRICT\s+COMMISSIONER)\b/iu.test(groupOrOffice)) {
+    return 'district';
+  }
+  return 'county';
+}
+
+function cleanArCandidateAndParty(
+  raw: string,
+): { readonly name: string; readonly party: string | null } | null {
+  let text = raw.replace(/\.+$/u, '').trim();
+  let party: string | null = null;
+  const partyMatch = AR_PARTY_TAIL_RE.exec(text);
+  if (partyMatch?.[1] !== undefined) {
+    party = partyMatch[1].toUpperCase();
+    text = text.slice(0, partyMatch.index).trim();
+  }
+  text = text.replace(AR_TITLE_PREFIX_RE, '').trim();
+  const normalized = normalizePersonDisplay(text);
+  if (
+    normalized === '' ||
+    looksPersonal(normalized) ||
+    hasOrganisationWord(normalized) ||
+    !isExplicitFullName(normalized)
+  ) {
+    return null;
+  }
+  return { name: normalized, party };
+}
+
+function extractArCountyElectionHolders(
+  input: CountyElectionNoticeInput,
+  cleanedBody: string,
+  textTruncated: boolean,
+  strippedPiiCount: number,
+): CountyElectionNoticeResult {
+  const localOnly = input.localOnly !== false;
+  const electionDate = input.electionDate ?? parseElectionDateFromText(cleanedBody);
+  const countyLabel = input.county
+    ? `${input.county.replace(/\s+County$/iu, '')} County`
+    : 'County';
+  const holders: CountyElectionNoticeHolder[] = [];
+  const held: CountyElectionNoticeHeld[] = [];
+
+  const parsedEntries: {
+    readonly entityName: string;
+    readonly scope: CountyElectionNoticeScope;
+    readonly office: string;
+    readonly seat: string | null;
+    readonly name: string;
+    readonly party: string | null;
+  }[] = [];
+
+  // Format 1 (Chicot-style): explicit "UNOPPOSED CANDIDATES" section with "Group: Seat - Name (PARTY); ..."
+  const unopposedHeading = /\bUNOPPOSED\s+CANDIDATES\b/iu.exec(cleanedBody);
+  if (unopposedHeading !== null) {
+    const after = cleanedBody.slice(unopposedHeading.index + unopposedHeading[0].length);
+    const stop = AR_UNOPPOSED_STOP_RE.exec(after);
+    const section = (stop !== null ? after.slice(0, stop.index) : after).trim();
+
+    for (const rawLine of section.split('\n')) {
+      const line = rawLine.trim();
+      if (line === '' || /^All\s+Unopposed\s+Candidates$/iu.test(line)) continue;
+      const colonIdx = line.indexOf(':');
+      if (colonIdx <= 0 || colonIdx > 60) continue;
+      const group = line.slice(0, colonIdx).trim();
+      const rest = line.slice(colonIdx + 1).trim();
+      if (group === '' || rest === '') continue;
+
+      for (const item of rest.split(';')) {
+        const piece = item.trim().replace(/\.+$/u, '');
+        if (piece === '') continue;
+        const dashMatch = /^(.+?)\s+[-–—]\s+(.+)$/u.exec(piece);
+        if (dashMatch?.[1] === undefined || dashMatch[2] === undefined) continue;
+        const rolePart = dashMatch[1].trim();
+        const cand = cleanArCandidateAndParty(dashMatch[2]);
+        if (cand === null) continue;
+
+        let entityName = countyLabel;
+        let office = `${group} ${rolePart}`.trim();
+        let seat: string | null = null;
+        if (/^County$/iu.test(group)) {
+          office = `County ${rolePart}`;
+        } else if (/^Justice\s+of\s+the\s+Peace$/iu.test(group)) {
+          office = 'Justice of the Peace';
+          seat = rolePart;
+        } else if (/^Other$/iu.test(group)) {
+          office = rolePart;
+          const seatM = /,\s*(.+)$/u.exec(rolePart);
+          if (seatM?.[1]) seat = seatM[1].trim();
+        } else if (/\bCity\s+Council$/iu.test(group)) {
+          entityName = group.replace(/\s+City\s+Council$/iu, '').trim();
+          office = 'City Council';
+          seat = rolePart;
+        }
+        const scope = classifyArScope(`${group} ${rolePart}`);
+        if (localOnly && scope === 'state') continue;
+        parsedEntries.push({
+          entityName,
+          scope,
+          office,
+          seat,
+          name: cand.name,
+          party: cand.party,
+        });
+      }
+    }
+  }
+
+  // Format 2 (Van Buren-style): inline "UNOPPOSED <Office> <Name> [(Party)] * <Office> <Name> ..."
+  if (parsedEntries.length === 0 && /\bUNOPPOSED\b/iu.test(cleanedBody)) {
+    const firstLocalUnopposed =
+      /\bUNOPPOSED\s+(?:CIRCUIT\s+CLERK|CITY\s+OF|TOWN\s+OF|COUNTY\s+JUDGE|JUSTICE\s+OF\s+THE\s+PEACE)/iu.exec(
+        cleanedBody,
+      );
+    const startIdx = firstLocalUnopposed?.index ?? /\bUNOPPOSED\b/iu.exec(cleanedBody)?.index ?? -1;
+    if (startIdx >= 0) {
+      const tail = cleanedBody.slice(startIdx);
+      const stop = AR_UNOPPOSED_STOP_RE.exec(tail);
+      const section = (stop !== null ? tail.slice(0, stop.index) : tail).replace(/\s+/gu, ' ');
+
+      // Split on explicit `UNOPPOSED ` markers or `*` delimiters ONLY inside unopposed runs
+      // (stop if a contested section heading like `MUNICIPAL` appears before the municipal unopposed run).
+      const segments = section
+        .split(/\s*\*\s*|\s+(?=UNOPPOSED\s+)/iu)
+        .map((s) => s.trim())
+        .filter(Boolean);
+
+      let inUnopposedRun = false;
+      const officeSplitRe =
+        /^(?:UNOPPOSED\s+)?((?:CITY|TOWN)\s+OF\s+[A-Z][A-Za-z'. -]+?\s+(?:MAYOR|ALDERMAN\s+POSITION\s+\d+|RECORDER)|[A-Z][A-Za-z'. -]+?\s+City\s+Council\s+(?:Ward\s+\d+\s+)?(?:Pos(?:ition)?\.?\s+\d+|Ward\s+\d+)|County\s+(?:Judge|Sheriff|Clerk|Treasurer|Assessor|Collector|Coroner|Surveyor)|Circuit\s+Clerk|Justice\s+of\s+the\s+Peace\s+District\s+\d+|Constable\s+[A-Z][A-Za-z'. -]+?\s+Township)\s+(.+)$/iu;
+
+      for (const seg of segments) {
+        if (/^UNOPPOSED\b/iu.test(seg)) {
+          inUnopposedRun = true;
+        }
+        // A contested block starts if we hit a non-UNOPPOSED race header like "JUSTICE OF THE PEACE DISTRICT 9 ... MUNICIPAL ..."
+        if (/\bMUNICIPAL\b/iu.test(seg) && !/^UNOPPOSED\b/iu.test(seg)) {
+          inUnopposedRun = false;
+          continue;
+        }
+        if (!inUnopposedRun) continue;
+        const m = officeSplitRe.exec(seg);
+        if (m?.[1] === undefined || m[2] === undefined) continue;
+        const rawOffice = m[1].trim();
+        const cand = cleanArCandidateAndParty(m[2]);
+        if (cand === null) continue;
+        const scope = classifyArScope(rawOffice);
+        if (localOnly && scope === 'state') continue;
+
+        let entityName = countyLabel;
+        const muniM =
+          /^(?:CITY|TOWN)\s+OF\s+([A-Z][A-Za-z'. -]+?)\s+(?:MAYOR|ALDERMAN|RECORDER)/iu.exec(
+            rawOffice,
+          );
+        const councilM = /^([A-Z][A-Za-z'. -]+?)\s+City\s+Council\b/iu.exec(rawOffice);
+        if (muniM?.[1]) entityName = toTitleCase(muniM[1].trim());
+        else if (councilM?.[1]) entityName = toTitleCase(councilM[1].trim());
+
+        const seatM =
+          /\b((?:Ward\s+\d+\s*,?\s*)?(?:Pos(?:ition)?\.?\s+\d+|District\s+\d+|Ward\s+\d+)|[A-Z][A-Za-z'. -]+?\s+Township)\b/iu.exec(
+            rawOffice,
+          );
+        parsedEntries.push({
+          entityName,
+          scope,
+          office: rawOffice,
+          seat: seatM?.[1]?.trim() ?? null,
+          name: cand.name,
+          party: cand.party,
+        });
+      }
+    }
+  }
+
+  let truncatedFinalContestDropped = false;
+  let evaluable = parsedEntries;
+  if (textTruncated && parsedEntries.length > 0) {
+    const dropped = parsedEntries[parsedEntries.length - 1];
+    evaluable = parsedEntries.slice(0, -1);
+    truncatedFinalContestDropped = true;
+    if (dropped !== undefined) {
+      held.push({
+        entityName: dropped.entityName,
+        office: dropped.office,
+        reason: 'truncated_final_contest',
+        detail: 'Final unopposed entry dropped because notice hit the 9,000-character feed limit.',
+      });
+    }
+  }
+
+  for (const item of evaluable) {
+    const parts = parseName(item.name, 'first_last');
+    if (!parts.first || !parts.last) continue;
+    holders.push({
+      state: 'AR',
+      county: input.county,
+      entityName: item.entityName,
+      scope: item.scope,
+      office: item.office,
+      seat: item.seat,
+      name: item.name,
+      first: parts.first,
+      middle: parts.middle ?? null,
+      last: parts.last,
+      party: item.party,
+      voteFor: 1,
+      candidateCount: 1,
+      termYears: null,
+      electionDate,
+      termEnd: null,
+      sourceUrl: input.sourceUrl ?? null,
+      quote: `${item.entityName} | ${item.office} (Unopposed) | ${item.name}`,
+    });
+  }
+
+  return {
+    holders,
+    held,
+    textTruncated,
+    truncatedFinalContestDropped,
+    strippedPiiCount,
+  };
+}
+
+/**
+ * Extracts sitting/unopposed board members from Missouri and Arkansas county election notices
+ * published in the Column public-notice feed.
+ *
+ * Enforces:
+ * - Names <= seats (`Vote For N`) rule in Missouri sample ballots, requiring an explicit office
+ *   and `Vote For` header between entity and candidate names.
+ * - Mixed-column guard preventing neighboring municipalities printed side-by-side from swapping
+ *   candidates.
+ * - Arkansas `UNOPPOSED` section scoping so contested ballot races are never seated.
+ * - Column 9,000-character truncation guard: drops the trailing partial contest when truncated so
+ *   a cut contested race can never appear unopposed.
+ */
+export function extractCountyElectionNoticeHolders(
+  input: CountyElectionNoticeInput,
+): CountyElectionNoticeResult {
+  const rawTrimmed = input.body.trim();
+  const textTruncated =
+    input.textTruncated === true || rawTrimmed.length >= COLUMN_TRUNCATION_LIMIT;
+  const safeBody = textTruncated ? trimTruncatedTail(rawTrimmed) : rawTrimmed;
+  const scrubbed = stripNoticePii(unglueNoticeText(safeBody));
+
+  if (input.state === 'MO') {
+    return extractMoCountyElectionHolders(
+      input,
+      scrubbed.cleaned,
+      textTruncated,
+      scrubbed.strippedCount,
+    );
+  }
+  return extractArCountyElectionHolders(
+    input,
+    scrubbed.cleaned,
+    textTruncated,
+    scrubbed.strippedCount,
+  );
+}
+
+function trimTruncatedTail(text: string): string {
+  // Drop any incomplete trailing line/sentence cut mid-token at the 9,000-char Column boundary.
+  const lastNewline = text.lastIndexOf('\n');
+  if (lastNewline > text.length * 0.6) {
+    return text.slice(0, lastNewline).trimEnd();
+  }
+  const lastSentence = Math.max(text.lastIndexOf('. '), text.lastIndexOf('; '));
+  if (lastSentence > text.length * 0.6) {
+    return text.slice(0, lastSentence + 1).trimEnd();
+  }
+  const lastSpace = text.lastIndexOf(' ');
+  return lastSpace > 0 ? text.slice(0, lastSpace).trimEnd() : '';
+}
+
+// --- Pennsylvania Elected Tax Collector Appointment-Fill Vacancy Extractor -----------------------
+
+export type PaTaxCollectorVacancyStatus = 'confirmed_appointed_vacancy' | 'needs_confirmation';
+
+export type PaTaxCollectorVacancyNotice = {
+  readonly state: 'PA';
+  readonly municipality: string | null;
+  readonly county: string | null;
+  readonly office: 'Tax Collector';
+  readonly status: PaTaxCollectorVacancyStatus;
+  readonly publishedDate: IsoDate | null;
+  readonly sourceUrl: string | null;
+  readonly quote: string;
+};
+
+const PA_TAX_COLLECTOR_PHRASE_RE = /\btax\s+collector\b/iu;
+const PA_DELINQUENT_COLLECTOR_FIRM_RE =
+  /\b(?:delinquent\s+(?:real\s+estate\s+)?tax\s+collector|delinquent\s+tax\s+collection|tax\s+claim\s+bureau|berkheimer|keystone\s+collections|jordan\s+tax|portnoff|collection\s+agency|llc|inc\.|corp\.)\b/iu;
+const PA_TAX_ORDINANCE_NOISE_RE =
+  /\b(?:tax\s+(?:levy\s+)?ordinance|real\s+estate\s+tax\s+rate|millage\s+rate|earned\s+income\s+tax|local\s+services\s+tax|per\s+capita\s+tax|proposed\s+budget|adoption\s+of\s+(?:the\s+)?(?:20\d{2}\s+)?budget)\b/iu;
+const PA_VACANCY_APPLICATION_SIGNAL_RE =
+  /\b(?:applications?|resum[eé]s?|letters?\s+of\s+interest|appoint(?:ed|ment|ing)?|vacan(?:cy|t)|unexpired\s+term|resign(?:ed|ation)?)\b/iu;
+const PA_EXPLICIT_ELECTED_APPOINTMENT_RE =
+  /\b(?:elected\s+(?:office\s+of\s+)?tax\s+collector[^.]{0,120}(?:appoint(?:ed|ment)|vacan(?:cy|t)|resign)|vacan(?:cy|t)[^.]{0,100}(?:elected\s+)?tax\s+collector|fill\s+(?:a\s+|the\s+)?vacan(?:cy|t)[^.]{0,80}tax\s+collector|tax\s+collector[^.]{0,100}(?:unexpired\s+term|filled\s+by\s+appointment|now\s+appointed|appointed\s+to\s+fill))\b/iu;
+const PA_MUNI_NAME_RE =
+  /\b([A-Z][A-Za-z'.-]+(?:[ \t]+[A-Z][A-Za-z'.-]+){0,3}[ \t]+(?:Township|Borough|City))\b/u;
+
+/**
+ * Classifies a Pennsylvania public notice mentioning "tax collector" to detect elected municipal
+ * tax collector offices being filled by appointment. Rejects tax levy ordinances and delinquent
+ * tax collector firms, marks notices that explicitly state an elected vacancy/appointment as
+ * `confirmed_appointed_vacancy`, and holds routine annual application calls as
+ * `needs_confirmation` until minutes or county records confirm an elected vacancy.
+ */
+export function extractPaTaxCollectorVacancyNotice(
+  title: string,
+  rawBody: string,
+  meta?: {
+    readonly county?: string | null;
+    readonly publishedDate?: IsoDate | null;
+    readonly url?: string | null;
+  },
+): PaTaxCollectorVacancyNotice | null {
+  const combined = stripNoticePii(`${title}\n${rawBody}`).cleaned;
+  if (!PA_TAX_COLLECTOR_PHRASE_RE.test(combined)) return null;
+  if (!PA_VACANCY_APPLICATION_SIGNAL_RE.test(combined)) return null;
+  if (PA_DELINQUENT_COLLECTOR_FIRM_RE.test(combined)) return null;
+
+  const isConfirmed = PA_EXPLICIT_ELECTED_APPOINTMENT_RE.test(combined);
+  if (!isConfirmed && PA_TAX_ORDINANCE_NOISE_RE.test(combined)) return null;
+
+  const muniMatch = PA_MUNI_NAME_RE.exec(combined);
+  const municipality = muniMatch?.[1]?.trim() ?? null;
+  const county = meta?.county?.trim() || null;
+  const publishedDate =
+    meta?.publishedDate && isValidIsoDate(meta.publishedDate) ? meta.publishedDate : null;
+
+  return {
+    state: 'PA',
+    municipality,
+    county,
+    office: 'Tax Collector',
+    status: isConfirmed ? 'confirmed_appointed_vacancy' : 'needs_confirmation',
+    publishedDate,
+    sourceUrl: meta?.url?.trim() || null,
+    quote: combined.replace(/\s+/gu, ' ').trim().slice(0, 320),
+  };
+}
+
+/**
+ * Verified Pennsylvania elected tax collector appointment-fill watch records from Public Notice PA:
+ * - Lackawannock Township (Mercer County): confirmed elected Tax Collector office being filled by
+ *   appointment (notice published December 17-23, 2026).
+ * - Doylestown Township (Bucks County): held as `needs_confirmation` because the notice requests
+ *   2027 applications without explicitly stating an elected post is vacant.
+ */
+export const VERIFIED_PA_TAX_COLLECTOR_APPOINTMENT_MARKS: readonly PaTaxCollectorVacancyNotice[] =
+  Object.freeze([
+    {
+      state: 'PA',
+      municipality: 'Lackawannock Township',
+      county: 'Mercer',
+      office: 'Tax Collector',
+      status: 'confirmed_appointed_vacancy',
+      publishedDate: '2026-12-23',
+      sourceUrl: 'https://www.publicnoticepa.com/',
+      quote:
+        'Lackawannock Township (Mercer County) notice stating that the elected office of Tax Collector is being filled by appointment (published December 17-23, 2026).',
+    },
+    {
+      state: 'PA',
+      municipality: 'Doylestown Township',
+      county: 'Bucks',
+      office: 'Tax Collector',
+      status: 'needs_confirmation',
+      publishedDate: '2026-12-23',
+      sourceUrl: 'https://www.publicnoticepa.com/',
+      quote:
+        'Doylestown Township (Bucks County) notice requesting Tax Collector applications for 2027 without stating an elected seat vacancy; held pending confirmation from minutes or county records.',
+    },
+  ]);

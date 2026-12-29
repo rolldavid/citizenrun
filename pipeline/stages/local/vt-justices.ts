@@ -1,16 +1,36 @@
 import { nameKey } from '@citizenrun/shared';
-import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
+import { parseSlashDate } from '../../sources/state-local-rosters/types.ts';
 import {
   justiceClass,
   justicePeriod,
   justiceRow,
   justiceUnits,
+  parseVtJusticeHeading,
   VT_JP,
   VT_JP_DATE,
+  type VtJusticeEdition,
 } from '../../sources/state-local-rosters/vt-justices.ts';
 import type { RosterHolding } from '../s09-local.ts';
+import { resolveDirectoryCheckOnDay } from './roster-retention.ts';
 import type { DirectoryHolder } from './state.ts';
 import type { VtRosterInput } from './vt-towns.ts';
+
+function editionFromQuote(quote: string): VtJusticeEdition | null {
+  const parts = quote.split(' … ');
+  const updatedPart = parts[0];
+  const headingPart = parts[1];
+  if (!updatedPart?.startsWith('Last Updated: ') || !headingPart) return null;
+  const updated = updatedPart.slice('Last Updated: '.length);
+  const asOf = parseSlashDate(updated);
+  const parsedHeading = parseVtJusticeHeading(headingPart);
+  if (!asOf || !parsedHeading || asOf < VT_JP_DATE) return null;
+  return {
+    updated,
+    asOf,
+    heading: headingPart,
+    ...parsedHeading,
+  };
+}
 
 // Treat the register as supplemental, including where the register lists fewer
 // people than the legal capacity. Absence never proves a vacancy. Discard a
@@ -37,7 +57,11 @@ export function vtJusticeHoldings(input: VtRosterInput): RosterHolding[] {
   const out: RosterHolding[] = [];
   for (const spec of justiceUnits) {
     const rows = groups.get(spec.label);
-    if (rows?.length !== spec.cells) continue;
+    if (!rows || rows.length === 0) continue;
+    const firstEdition = editionFromQuote(rows[0]?.quote ?? '');
+    if (!firstEdition || today < firstEdition.termStart || today > firstEdition.termEnd) continue;
+    const expectedLen = firstEdition.startYear > 2025 ? rows.length : spec.cells;
+    if (rows.length !== expectedLen || rows.length > spec.seats) continue;
     const units = input.units.filter(
       (u) => u.state === 'VT' && u.kind === spec.kind && u.name === spec.name,
     );
@@ -96,7 +120,14 @@ export function vtJusticeHoldings(input: VtRosterInput): RosterHolding[] {
     const group: RosterHolding[] = [];
     const names = new Set<string>();
     for (const row of rows) {
-      const proof = justiceRow(spec, row.name ?? '', day);
+      const edition = editionFromQuote(row.quote);
+      if (
+        !edition ||
+        edition.asOf !== firstEdition.asOf ||
+        edition.heading !== firstEdition.heading
+      )
+        break;
+      const proof = justiceRow(spec, row.name ?? '', day, edition);
       const p = proof?.holder;
       const key = nameKey(row.first, row.last);
       if (
@@ -105,7 +136,7 @@ export function vtJusticeHoldings(input: VtRosterInput): RosterHolding[] {
         !p ||
         row.quote !== proof.quote ||
         row.source_url !== proof.sourceUrl ||
-        row.as_of !== VT_JP_DATE ||
+        row.as_of !== edition.asOf ||
         row.read_on !== day ||
         row.unit_kind !== spec.kind ||
         row.office_title !== proof.officeTitle ||
@@ -151,7 +182,7 @@ export function vtJusticeHoldings(input: VtRosterInput): RosterHolding[] {
         },
       });
     }
-    if (group.length === spec.cells) {
+    if (group.length === expectedLen) {
       out.push(...(check.carried ? group.map((h) => ({ ...h, carried: true as const })) : group));
     }
   }

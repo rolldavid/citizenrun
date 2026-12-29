@@ -212,6 +212,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/
 - National Center for Education Statistics, Integrated Postsecondary Education Data System: https://nces.ed.gov/
 - Broward County Supervisor of Elections and Broward County GIS, 2024 Voter Precincts: https://bcgishub.broward.org/
+- The New York Times, 2024 Presidential Precinct Map (Idaho precinct labels and boundaries): https://int.nyt.com/
+- The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries): https://int.nyt.com/
+- Montana State Library, Administrative Boundaries Framework (Voting Precincts): https://services.arcgis.com/
+- Sedgwick County GIS (Election Precincts): https://services7.arcgis.com/
 
 ## Sources
 
@@ -361,6 +365,10 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries](https://gisdata.in.gov/)
 - [National Center for Education Statistics, Integrated Postsecondary Education Data System](https://nces.ed.gov/)
 - [Broward County Supervisor of Elections and Broward County GIS, 2024 Voter Precincts](https://bcgishub.broward.org/)
+- [The New York Times, 2024 Presidential Precinct Map (Idaho precinct labels and boundaries)](https://int.nyt.com/)
+- [The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries)](https://int.nyt.com/)
+- [Montana State Library, Administrative Boundaries Framework (Voting Precincts)](https://services.arcgis.com/)
+- [Sedgwick County GIS (Election Precincts)](https://services7.arcgis.com/)
 
 ## Government websites
 

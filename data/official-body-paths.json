@@ -17,6 +17,15 @@
     ],
     [
       "AZ",
+      "census:100276",
+      "special_district",
+      "Harquahala Valley Fire District",
+      "https://www.hfdaz.org/fire-districts-governing-board",
+      "2026-12-27",
+      "harquahala valley fire district"
+    ],
+    [
+      "AZ",
       "census:100303",
       "school_district",
       "Concho Elementary District",
@@ -52,6 +61,15 @@
     ],
     [
       "AZ",
+      "census:177940",
+      "school_district",
+      "Cochise County Community College District",
+      "https://www.cochise.edu/administration/governance/index.html",
+      "2026-12-27",
+      "cochise college"
+    ],
+    [
+      "AZ",
       "census:177947",
       "school_district",
       "Glendale Union High School District",
@@ -83,7 +101,9 @@
       "census:183741",
       "school_district",
       "Graham County Community College Dist (eastern Arizona College)",
-      "https://eac.edu/about/district-governing-board/"
+      "https://eac.edu/about/district-governing-board/",
+      "2026-12-27",
+      "graham county community college district"
     ],
     [
       "AZ",
@@ -91,6 +111,15 @@
       "school_district",
       "Willcox Unified District",
       "https://www.wusd13.org/governing-board"
+    ],
+    [
+      "AZ",
+      "census:198327",
+      "school_district",
+      "Santa Cruz Co Provisional Community College District (nogales)",
+      "https://santacruzcenter.org/governing-board/",
+      "2026-12-27",
+      "santa cruz county provisional community college district"
     ],
     [
       "AZ",
@@ -533,7 +562,9 @@
       "census:123701",
       "school_district",
       "Sonoma County Junior College District",
-      "https://trustees.santarosa.edu/Trustees"
+      "https://trustees.santarosa.edu/Trustees",
+      "2026-12-27",
+      "santa rosa junior college"
     ],
     [
       "CA",
@@ -563,6 +594,24 @@
       "school_district",
       "Petaluma City Schools",
       "https://petalumacityschools.org/our-district/board-of-education"
+    ],
+    [
+      "CA",
+      "census:142823",
+      "special_district",
+      "San Bernardino Mountains Comm Hospital District",
+      "https://www.mchcares.com/about/board-of-directors/",
+      "2026-12-27",
+      "mountains community hospital"
+    ],
+    [
+      "CA",
+      "census:142913",
+      "special_district",
+      "North San Joaquin Water Cons Dist",
+      "https://www.nsjwcd.com/board-of-directors",
+      "2026-12-27",
+      "north san joaquin water conservation district"
     ],
     [
       "CA",
@@ -871,7 +920,9 @@
       "census:178140",
       "school_district",
       "Butte-glenn Community College District",
-      "https://www.butte.edu/about/leadership/board-of-trustees/"
+      "https://www.butte.edu/about/leadership/board-of-trustees/",
+      "2026-12-27",
+      "butte college"
     ],
     [
       "CA",
@@ -1018,7 +1069,9 @@
       "census:178373",
       "school_district",
       "Mira Costa Community College District",
-      "https://www.miracosta.edu/office-of-the-president/board-of-trustees/index.html"
+      "https://www.miracosta.edu/office-of-the-president/board-of-trustees/index.html",
+      "2026-12-27",
+      "mira costa community college district"
     ],
     [
       "CA",
@@ -1248,6 +1301,15 @@
     ],
     [
       "CA",
+      "census:184557",
+      "school_district",
+      "Victor Valley Community College District",
+      "https://www.vvc.edu/board-trustees",
+      "2026-12-27",
+      "victor valley college"
+    ],
+    [
+      "CA",
       "census:188148",
       "school_district",
       "Washington Unified School District",
@@ -1368,7 +1430,9 @@
       "census:201480",
       "school_district",
       "Mendocino-lake Community College District",
-      "https://www.mendocino.edu/board"
+      "https://www.mendocino.edu/board",
+      "2026-12-27",
+      "mendocino college"
     ],
     [
       "CA",
@@ -1383,6 +1447,15 @@
       "school_district",
       "Las Lomitas Elementary School District",
       "https://www.llesd.org/Board/Our-Board/"
+    ],
+    [
+      "CA",
+      "census:201493",
+      "school_district",
+      "Foothill De Anza Community College District",
+      "https://www.fhda.edu/_about-us/_board/board-member-profiles.html",
+      "2026-12-27",
+      "foothill de anza community college district"
     ],
     [
       "CA",
@@ -1589,7 +1662,9 @@
       "census:210069",
       "school_district",
       "Chaffey Community College District",
-      "https://www.chaffey.edu/leadership/governingboard.php"
+      "https://www.chaffey.edu/leadership/governingboard.php",
+      "2026-12-27",
+      "chaffey college"
     ],
     [
       "CA",
@@ -1600,10 +1675,21 @@
     ],
     [
       "CA",
+      "census:210079",
+      "school_district",
+      "Southwestern Community College District",
+      "https://www.swccd.edu/about-swc/leadership/governing-board/governing-board-members.aspx",
+      "2026-12-27",
+      "southwestern college"
+    ],
+    [
+      "CA",
       "census:210082",
       "school_district",
       "San Luis Obispo County Community College District",
-      "https://www.cuesta.edu/about/boardtrustees/index.html"
+      "https://www.cuesta.edu/about/boardtrustees/index.html",
+      "2026-12-27",
+      "san luis obispo county community college district"
     ],
     [
       "CA",
@@ -1632,6 +1718,15 @@
       "school_district",
       "Shasta Union High School District",
       "https://www.suhsd.net/Board/"
+    ],
+    [
+      "CA",
+      "census:210092",
+      "school_district",
+      "Shasta-tehama-trinty Joint Community College District",
+      "https://www.shastacollege.edu/about/leadership-organization/board-of-trustees/district-maps-trustee-areas/",
+      "2026-12-27",
+      "shasta college"
     ],
     [
       "CA",
@@ -1980,6 +2075,15 @@
     ],
     [
       "IA",
+      "census:104634",
+      "school_district",
+      "Western Iowa Technical Community College",
+      "https://www.witcc.edu/about/board/",
+      "2026-12-27",
+      "western iowa tech community college"
+    ],
+    [
+      "IA",
       "census:126561",
       "city",
       "Garrison city",
@@ -2000,6 +2104,15 @@
       "city",
       "Callender city",
       "https://cityofcallenderiowa.com/MayorandCouncil.aspx"
+    ],
+    [
+      "IA",
+      "census:126843",
+      "school_district",
+      "Northeast Iowa Cmnty College District",
+      "https://www.nicc.edu/about/administration/board-of-trustees/",
+      "2026-12-27",
+      "northeast iowa community college"
     ],
     [
       "IA",
@@ -2301,6 +2414,15 @@
     ],
     [
       "IL",
+      "census:103681",
+      "school_district",
+      "McHenry County College",
+      "https://www.mchenry.edu/board/boardoftrustees.html",
+      "2026-12-27",
+      "mchenry county college"
+    ],
+    [
+      "IL",
       "census:116194",
       "school_district",
       "Niles Elementary School District 71",
@@ -2445,6 +2567,24 @@
       "school_district",
       "Neoga Community Unit School District 3",
       "https://www.neoga.k12.il.us/board-of-education-home"
+    ],
+    [
+      "IL",
+      "census:125950",
+      "school_district",
+      "Carl Sandburg College",
+      "https://www.sandburg.edu/about/administration/board-of-trustees.html",
+      "2026-12-27",
+      "carl sandburg college"
+    ],
+    [
+      "IL",
+      "census:137094",
+      "school_district",
+      "Sauk Valley Community College",
+      "https://www.svcc.edu/about/board-of-trustees/index.html",
+      "2026-12-27",
+      "sauk valley community college"
     ],
     [
       "IL",
@@ -2757,10 +2897,37 @@
     ],
     [
       "IL",
+      "census:178842",
+      "school_district",
+      "William Rainey Harper College",
+      "https://www.harpercollege.edu/leadership/board/",
+      "2026-12-27",
+      "harper college"
+    ],
+    [
+      "IL",
+      "census:178843",
+      "school_district",
+      "Morton College",
+      "https://www.morton.edu/board-of-trustees",
+      "2026-12-27",
+      "morton college"
+    ],
+    [
+      "IL",
       "census:178937",
       "school_district",
       "Farrington Community Consolidated School District 99",
       "https://www.farrington99.net/board-of-education/"
+    ],
+    [
+      "IL",
+      "census:178988",
+      "school_district",
+      "College of Lake County",
+      "https://www.clcillinois.edu/aboutclc/board-of-trustees",
+      "2026-12-27",
+      "college of lake county"
     ],
     [
       "IL",
@@ -2824,6 +2991,15 @@
       "school_district",
       "Carbon Cliff-Barstow School District 36",
       "https://www.ccb36.com/schoolboardmembers"
+    ],
+    [
+      "IL",
+      "census:191925",
+      "school_district",
+      "Richland Community College",
+      "https://www.richland.edu/about-richland/board-of-trustees/",
+      "2026-12-27",
+      "richland community college"
     ],
     [
       "IL",
@@ -3063,6 +3239,78 @@
       "city",
       "Roachdale town",
       "https://www.townofroachdale.org/town-council"
+    ],
+    [
+      "KS",
+      "census:127534",
+      "school_district",
+      "Fort Scott Community Junior College District",
+      "https://fortscott.edu/about/trustees-board/",
+      "2026-12-27",
+      "fort scott community college"
+    ],
+    [
+      "KS",
+      "census:127540",
+      "school_district",
+      "Independence Community College District",
+      "https://www.indycc.edu/about-us/leadership/board-of-trustees.html",
+      "2026-12-27",
+      "independence community college"
+    ],
+    [
+      "KS",
+      "census:179527",
+      "school_district",
+      "Cloud County Community College District",
+      "https://www.cloud.edu/about/board-of-trustees/",
+      "2026-12-27",
+      "cloud county community college"
+    ],
+    [
+      "KS",
+      "census:179534",
+      "school_district",
+      "Cowley County Community Junior College District",
+      "https://www.cowley.edu/about/administration/board/index.html",
+      "2026-12-27",
+      "cowley county community college"
+    ],
+    [
+      "KS",
+      "census:179547",
+      "school_district",
+      "Garden City Community College District",
+      "https://www.gcccks.edu/about/board-of-trustees.html",
+      "2026-12-27",
+      "garden city community college"
+    ],
+    [
+      "KS",
+      "census:179610",
+      "school_district",
+      "Hutchinson Community Junior College District",
+      "https://www.hutchcc.edu/board-of-trustees",
+      "2026-12-27",
+      "hutchinson community college"
+    ],
+    [
+      "KS",
+      "census:179634",
+      "school_district",
+      "Colby Community Junior College District",
+      "https://www.colbycc.edu/about/board-of-trustees/index.html",
+      "2026-12-27",
+      "colby community college"
+    ],
+    [
+      "KS",
+      "census:185582",
+      "school_district",
+      "Neosho County Community College",
+      "https://www.neosho.edu/Prospective-Students/Welcome-to-NCCC/Board-of-Trustees",
+      "2026-12-27",
+      "neosho county community college"
     ],
     [
       "MA",
@@ -6817,6 +7065,33 @@
     ],
     [
       "MO",
+      "census:129979",
+      "school_district",
+      "Three Rivers Cmty College",
+      "https://trcc.edu/about/our-people/board-of-trustees/",
+      "2026-12-27",
+      "three rivers college"
+    ],
+    [
+      "MO",
+      "census:129988",
+      "school_district",
+      "St. Charles County Cmty College",
+      "https://www.stchas.edu/who-we-are/leadership/board.php",
+      "2026-12-27",
+      "st charles community college"
+    ],
+    [
+      "MO",
+      "census:137106",
+      "school_district",
+      "State Fair Cmty College",
+      "https://www.sfccmo.edu/about/board-of-trustees/",
+      "2026-12-27",
+      "state fair community college"
+    ],
+    [
+      "MO",
       "census:150530",
       "special_district",
       "Union Fire Protection District",
@@ -7293,6 +7568,15 @@
     ],
     [
       "MO",
+      "census:210523",
+      "school_district",
+      "Metropolitan Community Colleges",
+      "https://mcckc.edu/leadership/board.aspx",
+      "2026-12-27",
+      "metropolitan community college"
+    ],
+    [
+      "MO",
       "census:210524",
       "school_district",
       "Sarcoxie School District R 2",
@@ -7359,7 +7643,9 @@
       "census:139011",
       "school_district",
       "Flathead Valley Cmnty College",
-      "https://www.fvcc.edu/about/board-administration/administration"
+      "https://www.fvcc.edu/about/board-administration/administration",
+      "2026-12-27",
+      "flathead valley community college"
     ],
     [
       "MT",
@@ -7451,6 +7737,24 @@
       "city",
       "Williamston town",
       "https://townofwilliamston.com/government/town_commissioners/index.php"
+    ],
+    [
+      "NE",
+      "census:180957",
+      "school_district",
+      "Southeast Community College Area",
+      "https://www.southeast.edu/about/leadership-and-governance/board-of-governors.php",
+      "2026-12-27",
+      "southeast community college"
+    ],
+    [
+      "NE",
+      "census:180965",
+      "school_district",
+      "Mid-Plains Community College Area",
+      "https://www.mpcc.edu/about/board-of-governors.php",
+      "2026-12-27",
+      "mid plains community college"
     ],
     [
       "NH",
@@ -11107,7 +11411,9 @@
       "census:133442",
       "school_district",
       "Portland Cmty College",
-      "https://www.pcc.edu/board/members/"
+      "https://www.pcc.edu/board/members/",
+      "2026-12-27",
+      "portland community college"
     ],
     [
       "OR",
@@ -11199,6 +11505,24 @@
       "The Dalles city",
       "https://www.thedalles.gov/government/city_council/index.php"
     ],
+    [
+      "OR",
+      "census:182381",
+      "school_district",
+      "Central Oregon Cmty College",
+      "https://cocc.edu/about/board-of-directors/meet-the-cocc-board",
+      "2026-12-27",
+      "central oregon community college"
+    ],
+    [
+      "OR",
+      "census:182384",
+      "school_district",
+      "Umpqua Cmty College",
+      "https://umpqua.edu/about/governance-operations/governance/board-of-education/",
+      "2026-12-27",
+      "umpqua community college"
+    ],
     ["OR", "census:184237", "city", "Heppner city", "https://cityofheppner.org/city-council/"],
     [
       "OR",
@@ -11235,6 +11559,15 @@
       "Medford city",
       "https://www.medfordoregon.gov/Government/Mayor-City-Council"
     ],
+    [
+      "OR",
+      "census:191327",
+      "school_district",
+      "Chemeketa Cmty College",
+      "https://www.chemeketa.edu/about/administration/board-of-education/",
+      "2026-12-27",
+      "chemeketa community college"
+    ],
     ["OR", "census:193960", "city", "Bend city", "https://bendoregon.gov/city-council/"],
     [
       "OR",
@@ -11264,15 +11597,19 @@
       "OR",
       "census:205254",
       "school_district",
-      "Klamath Comm College District",
-      "https://www.klamathcc.edu/en-US/about/board-of-education/"
+      "Klamath Community College District",
+      "https://www.klamathcc.edu/en-US/about/board-of-education/",
+      "2026-12-27",
+      "klamath community college"
     ],
     [
       "OR",
       "census:205743",
       "school_district",
-      "Linn-benton Cmty College",
-      "https://www.linnbenton.edu/about/board/index.php"
+      "Linn-Benton Cmty College",
+      "https://www.linnbenton.edu/about/board/index.php",
+      "2026-12-27",
+      "linn benton community college"
     ],
     [
       "OR",
@@ -11504,6 +11841,15 @@
       "city",
       "Clinton city",
       "https://www.cityofclintonsc.com/1200/Mayor-and-Council"
+    ],
+    [
+      "SC",
+      "census:245807",
+      "special_district",
+      "Kershaw Co and Lee Co Regional Water Authority",
+      "https://www.cassattwater.com/board-members",
+      "2026-12-27",
+      "kershaw county and lee county regional water authority"
     ],
     [
       "TN",
@@ -12464,6 +12810,15 @@
     ["WA", "census:187887", "city", "Sumner city", "https://sumnerwa.gov/council"],
     [
       "WA",
+      "census:191787",
+      "special_district",
+      "Okanogan County Public Hospital District 4",
+      "https://www.nvhospital.org/board-members",
+      "2026-12-27",
+      "north valley hospital"
+    ],
+    [
+      "WA",
       "census:194187",
       "city",
       "Des Moines city",
@@ -12501,6 +12856,24 @@
     ["WA", "census:205586", "city", "Rock Island city", "https://www.rockislandwa.gov/citycouncil"],
     ["WA", "census:205587", "city", "Soap Lake city", "https://www.soaplakewa.gov/city-council"],
     ["WA", "census:205597", "city", "Monroe city", "https://www.monroewa.gov/66/City-Council"],
+    [
+      "WA",
+      "census:207323",
+      "special_district",
+      "Clallam County Hospital District 1",
+      "https://www.forkshospital.org/board-information/",
+      "2026-12-27",
+      "forks community hospital"
+    ],
+    [
+      "WA",
+      "census:207376",
+      "special_district",
+      "Whitman County Public Hospital District 1A",
+      "https://www.pullmanregional.org/about-us/hospital-board",
+      "2026-12-27",
+      "pullman regional hospital"
+    ],
     [
       "WA",
       "census:209718",

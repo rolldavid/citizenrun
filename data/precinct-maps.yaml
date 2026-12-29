@@ -80,3 +80,101 @@
     layer (358 precincts, keyed by four-character code such as A003 and X018). Replaces 2020 Census
     VTDs in Broward County (12011) in the same run while other Florida counties retain their
     existing districts until reviewed.
+
+- state: ID
+  state_fips: '16'
+  dataset: id-nyt-2024-precincts
+  edition: '2024-11-05'
+  map_year: 2024
+  format: geojson_gz
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.geojson.gz
+  source_url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/ID-precincts-with-results.csv.gz
+  key_field: GEOID
+  county_field: GEOID
+  county_fips_mode: prefix5
+  label_field: GEOID
+  geoid_label_delimiter: '-'
+  expected_count: 971
+  expected_counties: 44
+  replaces_2020_vtd: true
+  checked_on: '2026-12-27'
+  notes: >-
+    2024 national precinct compilation for Idaho (971 precincts across all 44 counties, matching
+    ID-precincts-with-results.csv.gz 1-to-1). Replaces 2020 Census VTDs in Idaho so renumbered
+    counties (notably Ada County, 197 precincts) match current 2024/2026 precinct labels first.
+
+- state: OH
+  state_fips: '39'
+  dataset: oh-nyt-2024-precincts
+  edition: '2024-11-05'
+  map_year: 2024
+  format: geojson_gz
+  url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz
+  source_url: https://int.nyt.com/newsgraphics/elections/map-data/2024/national/OH-precincts-with-results.geojson.gz
+  key_field: GEOID
+  county_field: GEOID
+  county_fips_mode: prefix5
+  label_field: GEOID
+  geoid_label_delimiter: '-'
+  expected_count: 8876
+  expected_counties: 88
+  allow_null_geometries: 1
+  replaces_2020_vtd: true
+  checked_on: '2026-12-27'
+  notes: >-
+    2024 national precinct compilation for Ohio (8,876 polygon precincts across all 88 counties;
+    1 additional feature 39113-RIVERSIDE-C carries null geometry in the upstream file and is skipped).
+    Replaces 2020 Census VTDs in Ohio in the same run; Franklin County keeps its county-level
+    township/ward central committee template entry.
+
+- state: MT
+  state_fips: '30'
+  dataset: mt-msl-precincts
+  edition: '2026-10-20'
+  map_year: 2026
+  format: arcgis_geojson
+  url: https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19
+  source_url: https://services.arcgis.com/qnjIrwR8z5Izc0ij/arcgis/rest/services/Montana_Administrative_Boundaries_Framework/FeatureServer/19
+  key_field: NUMBER
+  county_field: COUNTYFP20
+  county_fips_mode: 3digit
+  label_field: NUMBER
+  strip_leading_zeros: true
+  short_label_field: NAME
+  object_id_field: OBJECTID
+  expected_count: 728
+  expected_counties: 56
+  replaces_2020_vtd: true
+  max_record_count: 2000
+  last_edit_ms: 1792507057846
+  checked_on: '2026-12-27'
+  notes: >-
+    Montana State Library Administrative Boundaries Framework Voting Precincts layer (728 precincts
+    across all 56 counties, matched on COUNTYFP20 and NUMBER with leading zeros stripped). Replaces
+    all 2020 Census VTDs in Montana in the same run.
+
+- state: KS
+  state_fips: '20'
+  dataset: ks-sedgwick-precincts
+  edition: '2026-12-18'
+  map_year: 2026
+  format: arcgis_geojson
+  url: https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6
+  source_url: https://services7.arcgis.com/McLat6HlPl45bNBv/arcgis/rest/services/Sedgwick_County_Voter_Districts/FeatureServer/6
+  key_field: Precinct
+  county_field: Precinct
+  county_fips_mode: fixed
+  label_field: Precinct
+  object_id_field: OBJECTID
+  expected_count: 541
+  expected_counties: 1
+  counties:
+    - '20173'
+  replaces_2020_vtd: true
+  max_record_count: 2000
+  last_edit_ms: 1797605431400
+  checked_on: '2026-12-27'
+  notes: >-
+    Sedgwick County GIS Election Precincts layer (541 precincts in Sedgwick County, edited December
+    18, 2026). Replaces 2020 Census VTDs in Sedgwick County (20173) cleanly while the remaining 104
+    Kansas counties retain their 2020 Census VTD boundaries.

@@ -47,14 +47,43 @@ function streamFetcher(
 }
 
 describe('New Jersey School Ethics Commission directory reader', () => {
-  it('excludes charters, vocational/special-services, and appointed Type I districts', () => {
+  it('excludes charters, vocational/special-services, and true appointed Type I districts while accepting elected Type II city boards', () => {
     expect(isExcludedNjSchoolDistrict('Meadowbrook Charter School')).toBe(true);
     expect(isExcludedNjSchoolDistrict('Bergen County Vocational Technical Schools')).toBe(true);
     expect(isExcludedNjSchoolDistrict('Burlington County Special Services')).toBe(true);
-    expect(isExcludedNjSchoolDistrict('Trenton City')).toBe(true);
-    expect(isExcludedNjSchoolDistrict('New Brunswick Public Schools')).toBe(true);
-    expect(isExcludedNjSchoolDistrict('Westfield School District')).toBe(false);
-    expect(isExcludedNjSchoolDistrict('Cherry Hill Township')).toBe(false);
+    // True mayoral-appointed Type I districts stay excluded.
+    expect(isExcludedNjSchoolDistrict('East Orange')).toBe(true);
+    expect(isExcludedNjSchoolDistrict('East Orange City School District')).toBe(true);
+    expect(isExcludedNjSchoolDistrict('Harrison')).toBe(true);
+    expect(isExcludedNjSchoolDistrict('Harrison Town')).toBe(true);
+    expect(isExcludedNjSchoolDistrict('Harrison Public Schools')).toBe(true);
+    expect(isExcludedNjSchoolDistrict('Union City')).toBe(true);
+    expect(isExcludedNjSchoolDistrict('Union City School District')).toBe(true);
+    // Elected Type II city boards (previously over-excluded) and Harrison/Union townships are accepted.
+    for (const elected of [
+      'Atlantic City',
+      'Atlantic City School District',
+      'Garfield',
+      'Garfield City',
+      'New Brunswick',
+      'New Brunswick Public Schools',
+      'Orange',
+      'City of Orange',
+      'Orange Township',
+      'Plainfield',
+      'Plainfield City',
+      'Trenton',
+      'Trenton City',
+      'West New York',
+      'West New York Town',
+      'Harrison Township School District',
+      'South Harrison Township School District',
+      'Union Township School District',
+      'Westfield School District',
+      'Cherry Hill Township',
+    ]) {
+      expect(isExcludedNjSchoolDistrict(elected), elected).toBe(false);
+    }
   });
 
   it('keeps only the newest year and exact Board Member positions while stripping PII and holding oversized boards', () => {
@@ -300,5 +329,111 @@ describe('New Jersey School Ethics Commission directory reader', () => {
       1,
     );
     expect(JSON.stringify(jan5.unread)).not.toContain('Blake Bennett');
+  });
+
+  it('seats 9-member boards for elected Type II city districts, holds overfull 10-filer Atlantic City, and skips appointed Type I districts', async () => {
+    const nineMembers = [
+      'Avery Adams',
+      'Blake Bennett',
+      'Casey Clark',
+      'Devon Diaz',
+      'Elena Evans',
+      'Frank Foster',
+      'Grace Grant',
+      'Harper Hayes',
+      'Indigo Irving',
+    ].map((fullName) => ({ filingYear: 2026, position: 'Board Member', fullName }));
+
+    const tenMembers = [
+      ...nineMembers,
+      { filingYear: 2026, position: 'Board Member', fullName: 'Jordan Jones' },
+    ];
+
+    const bucket = createMemoryBucket();
+    const seenUrls: string[] = [];
+    const responses: Record<string, { body: string }> = {
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/county/01/districts`]: {
+        body: JSON.stringify([{ districtCode: '0110', districtName: 'Atlantic City' }]),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/county/03/districts`]: {
+        body: JSON.stringify([{ districtCode: '1700', districtName: 'Garfield' }]),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/county/13/districts`]: {
+        body: JSON.stringify([
+          { districtCode: '1210', districtName: 'East Orange' },
+          { districtCode: '3880', districtName: 'Orange Board of Education' },
+        ]),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/county/17/districts`]: {
+        body: JSON.stringify([
+          { districtCode: '2060', districtName: 'Harrison Town' },
+          { districtCode: '5240', districtName: 'Union City' },
+          { districtCode: '5670', districtName: 'West New York' },
+        ]),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/county/21/districts`]: {
+        body: JSON.stringify([{ districtCode: '5210', districtName: 'Trenton' }]),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/county/23/districts`]: {
+        body: JSON.stringify([{ districtCode: '3530', districtName: 'New Brunswick' }]),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/county/39/districts`]: {
+        body: JSON.stringify([{ districtCode: '4160', districtName: 'Plainfield' }]),
+      },
+      // Atlantic City prints 10 filers for a 9-seat board -> held completely (0 rows).
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=0110`]: {
+        body: JSON.stringify(tenMembers),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=1700`]: {
+        body: JSON.stringify(nineMembers),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=3880`]: {
+        body: JSON.stringify(nineMembers),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5670`]: {
+        body: JSON.stringify(nineMembers),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5210`]: {
+        body: JSON.stringify(nineMembers),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=3530`]: {
+        body: JSON.stringify(nineMembers),
+      },
+      [`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=4160`]: {
+        body: JSON.stringify(nineMembers),
+      },
+    };
+
+    const fetcher = streamFetcher(bucket, responses, seenUrls);
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date('2026-12-27T12:00:00Z') });
+    const res = await readNjDoeSchoolEthics(ctx, {
+      countyCodes: ['01', '03', '13', '17', '21', '23', '39'],
+    });
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+
+    // 6 freed city districts with 9 members each = 54 rows; Atlantic City (10 > 9) is held.
+    expect(res.rows).toHaveLength(54);
+    const countsByUnit = new Map<string, number>();
+    for (const row of res.rows) {
+      countsByUnit.set(row.unit.name, (countsByUnit.get(row.unit.name) ?? 0) + 1);
+    }
+    expect(countsByUnit).toEqual(
+      new Map([
+        ['Garfield School District', 9],
+        ['Orange School District', 9],
+        ['West New York School District', 9],
+        ['Trenton School District', 9],
+        ['New Brunswick School District', 9],
+        ['Plainfield School District', 9],
+      ]),
+    );
+    expect(res.unreadLines.some((line) => line.includes('0110') && line.includes('10 > 9'))).toBe(
+      true,
+    );
+    // Appointed Type I districts (East Orange 1210, Harrison Town 2060, Union City 5240) are never fetched.
+    expect(seenUrls).not.toContain(`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=1210`);
+    expect(seenUrls).not.toContain(`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=2060`);
+    expect(seenUrls).not.toContain(`${NJ_SCHOOL_ETHICS_API_BASE}/filings?districtCode=5240`);
   });
 });

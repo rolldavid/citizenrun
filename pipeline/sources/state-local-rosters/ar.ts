@@ -3,6 +3,7 @@
 // Use both. A circuit clerk is a different office from a county clerk.
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import { evaluateRosterTurnover } from '../../stages/local/roster-retention.ts';
 import {
   cleanRows,
   countsOf,
@@ -111,14 +112,30 @@ export const AR_COUNTY_TERM_END = '2026-12-31';
 export function arPeriod(day: string) {
   return day >= '2026-12-20';
 }
-/** Active term window plus the 60-day post-term-end hold window for undated listings. */
-export function arHoldPeriod(day: string, holdDays = 60): boolean {
-  if (day < '2026-12-20') return false;
-  if (day <= AR_COUNTY_TERM_END) return true;
-  const elapsed =
-    (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${AR_COUNTY_TERM_END}T00:00:00.000Z`)) /
-    86_400_000;
-  return Number.isFinite(elapsed) && elapsed >= 0 && elapsed <= holdDays;
+/**
+ * Per-row active term window plus the 60-day post-term-end hold window for undated listings.
+ * Newly observed, result-confirmed, or refreshed-list rows remain active past day 60.
+ */
+export function arHoldPeriod(
+  day: string,
+  holdDays = 60,
+  row?: {
+    readonly firstSeenOn?: string | null;
+    readonly readOn?: string | null;
+    readonly confirmedByResult?: boolean;
+    readonly contradictedByResult?: boolean;
+    readonly listRefreshedAfterTermEnd?: boolean;
+  },
+): boolean {
+  if (!arPeriod(day)) return false;
+  return (
+    evaluateRosterTurnover({
+      termEnd: AR_COUNTY_TERM_END,
+      today: day,
+      holdDays,
+      ...(row !== undefined ? row : {}),
+    }).status !== 'expired'
+  );
 }
 export function arOfficer(value: string) {
   if (

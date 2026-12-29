@@ -2946,4 +2946,161 @@ describe('Congress turnover and partial-board election end-to-end assembly', () 
       'Dee Elder',
     ]);
   });
+
+  it('keeps a 2026 appointee across Dec 31, Jan 2, Jan 4, and Jan 6 even when the Dec 31 baseline copy exists and page text changes, while still replacing a 2022 incumbent with a 2026 winner on Jan 4', () => {
+    const appointedSeat = office('zz-county-recorder', { seats: 1, term_years: 4 });
+    const turnoverSeat = office('zz-county-auditor', { seats: 1, term_years: 4 });
+    const unknownBoard = office('zz-board-unknown-size', {
+      seats: 1,
+      seat_count_known: false,
+      placeholder: false,
+    });
+
+    const appointee = person('roster:zz:appointee', {
+      name: 'Jordan Appointee',
+      first_name: 'Jordan',
+      last_name: 'Appointee',
+    });
+    const old2024Winner = person('result:zz-county-recorder:alex-2024', {
+      name: 'Alex Departed',
+      first_name: 'Alex',
+      last_name: 'Departed',
+    });
+    const outgoing2022 = person('roster:zz:outgoing', {
+      name: 'Morgan Outgoing',
+      first_name: 'Morgan',
+      last_name: 'Outgoing',
+    });
+    const winner2026 = person('result:zz-county-auditor:riley-2026', {
+      name: 'Riley Newcomer',
+      first_name: 'Riley',
+      last_name: 'Newcomer',
+    });
+    const boardMembers = [1, 2, 3, 4, 5, 6].map((n) =>
+      person(`roster:zz:member-${String(n)}`, {
+        name: `Sam Member${String(n)}`,
+        first_name: 'Sam',
+        last_name: `Member${String(n)}`,
+      }),
+    );
+    const boardWinner2026 = person('result:zz-board-unknown-size:casey-2026', {
+      name: 'Casey Newmember',
+      first_name: 'Casey',
+      last_name: 'Newmember',
+    });
+
+    const runDay = (day: string) => {
+      const checkedAt = `${day}T12:00:00.000Z`;
+      const appointeeHolder = holder(appointedSeat.slug, appointee.source_key, {
+        since: null,
+        term_end: null,
+        field_meta: { person: proof({ checked_at: checkedAt }) },
+      });
+      const outgoingHolder = holder(turnoverSeat.slug, outgoing2022.source_key, {
+        since: null,
+        term_end: null,
+        field_meta: { person: proof({ checked_at: checkedAt }) },
+      });
+      const boardHolders = boardMembers.map((m) =>
+        holder(unknownBoard.slug, m.source_key, {
+          since: null,
+          term_end: null,
+          field_meta: { person: proof({ checked_at: checkedAt }) },
+        }),
+      );
+
+      const derived2024Winner = holder(appointedSeat.slug, old2024Winner.source_key, {
+        since: '2025-01-01',
+        term_end: '2029-01-01',
+      });
+      const derived2026Auditor = holder(turnoverSeat.slug, winner2026.source_key, {
+        since: '2027-01-04',
+        term_end: '2031-01-06',
+      });
+      const derived2026Board = holder(unknownBoard.slug, boardWinner2026.source_key, {
+        since: '2027-01-04',
+        term_end: '2031-01-06',
+      });
+
+      const out = assemble(
+        inputs({
+          ...stateInputs({
+            state: 'ZZ',
+            expand: { offices: [appointedSeat, turnoverSeat, unknownBoard] },
+          }),
+          local: {
+            meta: stageMeta('s09-local', 'ZZ'),
+            people: [appointee, outgoing2022, ...boardMembers],
+            person_aliases: [],
+            officeholders: [appointeeHolder, outgoingHolder, ...boardHolders],
+            facts: [],
+            assets: [],
+          },
+          derive: {
+            meta: stageMeta('s10-derive', 'ZZ'),
+            people: [old2024Winner, winner2026, boardWinner2026],
+            person_aliases: [],
+            officeholders: [derived2024Winner, derived2026Auditor, derived2026Board],
+            facts: [],
+            turnover_evidence: [
+              {
+                target_key: appointeeHolder.source_key,
+                office_key: appointedSeat.slug,
+                printed_date: null,
+                text_changed_on: null,
+                baseline_text_hash: 'sha256:dec31-hash',
+                current_text_hash:
+                  day >= '2027-01-04' ? 'sha256:jan-changed-hash' : 'sha256:dec31-hash',
+                baseline_captured_on: '2026-12-31',
+                baseline_holder_names: ['Jordan Appointee'],
+              },
+              {
+                target_key: outgoingHolder.source_key,
+                office_key: turnoverSeat.slug,
+                printed_date: null,
+                text_changed_on: null,
+                baseline_text_hash: 'sha256:dec31-auditor',
+                current_text_hash: 'sha256:dec31-auditor',
+                baseline_captured_on: '2026-12-31',
+                baseline_holder_names: ['Morgan Outgoing'],
+              },
+              {
+                target_key: unknownBoard.slug,
+                office_key: unknownBoard.slug,
+                printed_date: null,
+                text_changed_on: null,
+                baseline_text_hash: 'sha256:dec31-board',
+                current_text_hash: 'sha256:dec31-board',
+                baseline_captured_on: '2026-12-31',
+                baseline_holder_names: boardMembers.map((m) => m.name),
+              },
+            ],
+          },
+        }),
+        day,
+      );
+      return out.states[0]?.rows.officeholders ?? [];
+    };
+
+    for (const day of ['2026-12-31', '2027-01-02', '2027-01-04', '2027-01-06']) {
+      const rows = runDay(day);
+      // 2026 appointee NEVER replaced by the departed 2024 winner.
+      expect(
+        rows.filter((h) => h.office_key === appointedSeat.slug).map((h) => h.person_key),
+        `appointee on ${day}`,
+      ).toEqual([appointee.source_key]);
+
+      // 2022 incumbent stays before Jan 4 and is replaced by 2026 winner on Jan 4 and Jan 6.
+      expect(
+        rows.filter((h) => h.office_key === turnoverSeat.slug).map((h) => h.person_key),
+        `turnover on ${day}`,
+      ).toEqual([day >= '2027-01-04' ? winner2026.source_key : outgoing2022.source_key]);
+
+      // Unknown-size board keeps all 6 sitting members on every day.
+      expect(
+        rows.filter((h) => h.office_key === unknownBoard.slug).map((h) => h.person_key),
+        `unknown-size board on ${day}`,
+      ).toEqual(boardMembers.map((m) => m.source_key));
+    }
+  });
 });

@@ -4358,6 +4358,16 @@ statewide:
         quote: The candidate shall be elected upon receiving a majority of the votes on the question.
         citation: Cal. Const. art. VI, § 16(d)(1)
       comparison: more_than
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+      quote: 'Their terms are 12 years beginning the Monday after January 1 following their election'
+      citation: 'Cal. Const. art. VI, sec. 16(a)'
     schedule: ca_statewide_general
     track_set: ca_judicial
     partisan:
@@ -4432,6 +4442,16 @@ statewide:
         quote: The candidate shall be elected upon receiving a majority of the votes on the question.
         citation: Cal. Const. art. VI, § 16(d)(1)
       comparison: more_than
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+      quote: 'Their terms are 12 years beginning the Monday after January 1 following their election'
+      citation: 'Cal. Const. art. VI, sec. 16(a)'
     schedule: ca_statewide_general
     track_set: ca_judicial
     partisan:
@@ -4502,6 +4522,16 @@ statewide:
         quote: The candidate shall be elected upon receiving a majority of the votes on the question.
         citation: Cal. Const. art. VI, § 16(d)(1)
       comparison: more_than
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+      quote: 'Their terms are 12 years beginning the Monday after January 1 following their election'
+      citation: 'Cal. Const. art. VI, sec. 16(a)'
     schedule: ca_statewide_general
     track_set: ca_judicial
     partisan:
@@ -4572,6 +4602,16 @@ statewide:
         quote: The candidate shall be elected upon receiving a majority of the votes on the question.
         citation: Cal. Const. art. VI, § 16(d)(1)
       comparison: more_than
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+      quote: 'Their terms are 12 years beginning the Monday after January 1 following their election'
+      citation: 'Cal. Const. art. VI, sec. 16(a)'
     schedule: ca_statewide_general
     track_set: ca_judicial
     partisan:
@@ -4642,6 +4682,16 @@ statewide:
         quote: The candidate shall be elected upon receiving a majority of the votes on the question.
         citation: Cal. Const. art. VI, § 16(d)(1)
       comparison: more_than
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+      quote: 'Their terms are 12 years beginning the Monday after January 1 following their election'
+      citation: 'Cal. Const. art. VI, sec. 16(a)'
     schedule: ca_statewide_general
     track_set: ca_judicial
     partisan:
@@ -4712,6 +4762,16 @@ statewide:
         quote: The candidate shall be elected upon receiving a majority of the votes on the question.
         citation: Cal. Const. art. VI, § 16(d)(1)
       comparison: more_than
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+      quote: 'Their terms are 12 years beginning the Monday after January 1 following their election'
+      citation: 'Cal. Const. art. VI, sec. 16(a)'
     schedule: ca_statewide_general
     track_set: ca_judicial
     partisan:
@@ -4782,6 +4842,16 @@ statewide:
         quote: The candidate shall be elected upon receiving a majority of the votes on the question.
         citation: Cal. Const. art. VI, § 16(d)(1)
       comparison: more_than
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+      quote: 'Their terms are 12 years beginning the Monday after January 1 following their election'
+      citation: 'Cal. Const. art. VI, sec. 16(a)'
     schedule: ca_statewide_general
     track_set: ca_judicial
     partisan:
@@ -4845,6 +4915,16 @@ statewide:
       quote: (c)Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.
       citation: Cal. Const. art. VI, § 16(c)
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 2
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%2016.&article=VI'
+      quote: 'Terms of judges of superior courts are six years beginning the Monday after January 1 following their election.'
+      citation: 'Cal. Const. art. VI, sec. 16(c)'
     schedule: ca_judicial
     track_set: ca_superior_court
     partisan:

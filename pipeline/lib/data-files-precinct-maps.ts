@@ -40,12 +40,15 @@ export const PrecinctMapEntrySchema = z
     county_field: FieldNameSchema.optional(),
     county_fips_mode: z.enum(COUNTY_FIPS_MODES),
     label_field: FieldNameSchema,
+    geoid_label_delimiter: z.string().min(1).max(4).optional(),
+    strip_leading_zeros: z.boolean().optional(),
     short_label_field: FieldNameSchema.optional(),
     object_id_field: FieldNameSchema.optional(),
     ward_field: FieldNameSchema.optional(),
     precinct_field: FieldNameSchema.optional(),
     expected_count: z.int().min(1).max(50_000),
     expected_counties: z.int().min(1).max(300),
+    allow_null_geometries: z.int().min(0).max(50).optional(),
     counties: z.array(CountyGeoidSchema).min(1).max(300).optional(),
     replaces_2020_vtd: z.boolean(),
     max_record_count: z.int().min(100).max(50_000).optional(),
@@ -111,6 +114,13 @@ export const PrecinctMapEntrySchema = z
         code: 'custom',
         path: ['max_record_count'],
         message: 'arcgis_geojson entries must specify max_record_count for pagination',
+      });
+    }
+    if (entry.county_fips_mode === 'fixed' && entry.counties?.length !== 1) {
+      ctx.addIssue({
+        code: 'custom',
+        path: ['counties'],
+        message: 'county_fips_mode fixed requires exactly one county GEOID in counties',
       });
     }
   });

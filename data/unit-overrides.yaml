@@ -35,6 +35,11 @@
   county_area_name: Clarendon
   school_level_description: 03 - ELEMENTARY AND SECONDARY
   reason: Clarendon County School District consolidated the former Clarendon districts into a nine-member countywide district under South Carolina Act 234 of 2024 (S. 738).
+# Alaska school district consolidation: Tanana City School District closed effective July 1, 2024
+# and became part of the Yukon-Koyukuk School District.
+- pid6: '100232'
+  exclude: true
+  reason: On July 1, 2024 the former Tanana City School District became part of the Yukon-Koyukuk School District (Alaska DCRA School Districts and REAAs layer and NCES CCD 2024-25).
 
 # Indiana township dissolutions and mergers under Ind. Code § 36-1.5.
 - pid6: '164024'

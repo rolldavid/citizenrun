@@ -552,6 +552,16 @@ statewide:
       quote: '(a)(1) The terms of office of the commissioners shall be for four years;'
       citation: 'Ala. Code § 37-1-3(a)(1), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -604,6 +614,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -656,6 +676,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -712,6 +742,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -773,6 +813,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -834,6 +884,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -895,6 +955,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -956,6 +1026,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -1017,6 +1097,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:
@@ -1078,6 +1168,16 @@ statewide:
       quote: '(c) All commissioners who are elected after June 1, 2026, shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
       citation: 'Ala. Code § 37-1-3(c), as amended by Act 2026 (HB475)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 14
+        weekday: mon
+        year_offset: 1
+      source_url: 'https://alison.legislature.state.al.us/files/pdf/SearchableInstruments/2026RS/HB475-enr.pdf'
+      quote: 'shall serve terms of six years that begin on the first Monday after the second Tuesday in January following the general election.'
+      citation: 'Ala. Code 37-1-3(c)'
     schedule: 'al_psc'
     track_set: 'al_partisan'
     partisan:

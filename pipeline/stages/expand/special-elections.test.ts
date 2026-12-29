@@ -13,9 +13,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified special elections and dated city votes', () => {
-  it('loads all 160 verified elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
+  it('loads all 163 verified elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(160);
+    expect(entries).toHaveLength(163);
 
     const byState = new Map<string, number>();
     const byKind = new Map<string, number>();
@@ -37,7 +37,7 @@ describe('verified special elections and dated city votes', () => {
       CA: 40,
       CO: 28,
       DC: 2,
-      FL: 5,
+      FL: 8,
       LA: 7,
       MA: 3,
       ME: 1,
@@ -57,7 +57,7 @@ describe('verified special elections and dated city votes', () => {
     expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
       general: 66,
       primary: 11,
-      special: 83,
+      special: 86,
     });
   });
 
@@ -361,16 +361,54 @@ describe('verified special elections and dated city votes', () => {
       jurisdiction_kind: 'city',
       district_key: 'ward:1232700:seat-4',
     });
+    const minneolaSeat4 = officeRef('fl-minneola-city-council-seat-4', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:161651',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:1245950:seat-4',
+    });
+    const dundeeSeat3 = officeRef('fl-dundee-town-commission-seat-3', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:161621',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:1218550:seat-3',
+    });
+    const wilfordSeat1 = officeRef('fl-wilford-preserve-cdd-seat-1', {
+      office_type_id: 'special-district-other',
+      jurisdiction_key: 'census:169999',
+      jurisdiction_kind: 'special_district',
+      district_key: 'ward:1299999:seat-1',
+    });
     const flBuilt = buildSpecialElections({
       state: 'FL',
       entries,
-      refs: [howeySeat4],
-      offices: [{ slug: howeySeat4.slug, title: 'Howey-in-the-Hills Town Council, Seat 4' }],
-      units: [{ key: 'census:161644', name: 'Howey-in-the-Hills town', kind: 'city' }],
+      refs: [howeySeat4, minneolaSeat4, dundeeSeat3, wilfordSeat1],
+      offices: [
+        { slug: howeySeat4.slug, title: 'Howey-in-the-Hills Town Council, Seat 4' },
+        { slug: minneolaSeat4.slug, title: 'Minneola City Council, Seat 4' },
+        { slug: dundeeSeat3.slug, title: 'Dundee Town Commission, Seat 3' },
+        {
+          slug: wilfordSeat1.slug,
+          title: 'Wilford Preserve Community Development District, Seat 1',
+        },
+      ],
+      units: [
+        { key: 'census:161644', name: 'Howey-in-the-Hills town', kind: 'city' },
+        { key: 'census:161651', name: 'Minneola city', kind: 'city' },
+        { key: 'census:161621', name: 'Dundee town', kind: 'city' },
+        {
+          key: 'census:169999',
+          name: 'Wilford Preserve Community Development District',
+          kind: 'special_district',
+        },
+      ],
       existingElections: [],
     });
     expect(flBuilt.elections.map((e) => [e.office_key, e.election_date])).toEqual([
       ['fl-howey-in-the-hills-town-council-seat-4', '2027-02-16'],
+      ['fl-minneola-city-council-seat-4', '2027-01-12'],
+      ['fl-dundee-town-commission-seat-3', '2027-03-09'],
+      ['fl-wilford-preserve-cdd-seat-1', '2027-02-09'],
     ]);
     const flTracks = buildSpecialFilingTracks({
       state: 'FL',
@@ -378,8 +416,31 @@ describe('verified special elections and dated city votes', () => {
       elections: flBuilt.elections,
       existingTrackKeys: new Set(),
     });
-    expect(flTracks.tracks.map((t) => [t.opens_on, t.closes_on, t.closes_time])).toEqual([
-      ['2027-01-04', '2027-01-08', '12:00'],
+    expect(
+      flTracks.tracks.map((t) => [
+        t.election_key,
+        t.opens_on,
+        t.closes_on,
+        t.closes_time,
+        t.signatures,
+      ]),
+    ).toEqual([
+      [
+        'fl-howey-in-the-hills-town-council-seat-4|2027-02-16|special|',
+        '2027-01-04',
+        '2027-01-08',
+        '12:00',
+        25,
+      ],
+      ['fl-minneola-city-council-seat-4|2027-01-12|special|', null, null, null, null],
+      ['fl-dundee-town-commission-seat-3|2027-03-09|special|', null, null, null, null],
+      [
+        'fl-wilford-preserve-cdd-seat-1|2027-02-09|special|',
+        '2026-12-28',
+        '2026-12-30',
+        '12:00',
+        null,
+      ],
     ]);
 
     const stPaulW2 = officeRef('mn-st-paul-council-ward-2', {

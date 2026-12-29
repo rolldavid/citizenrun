@@ -322,4 +322,42 @@ describe('turnover freshness and undated-page hold', () => {
       }),
     ).toEqual({ status: 'current', reason: 'within_review_window' });
   });
+
+  it('lets a certified winner supersede a roster with a printed date before term start even without a baseline snapshot', () => {
+    const preTermPrinted = effectiveEvidenceDate({
+      printedDate: '2026-12-15',
+      baselineTextHash: null,
+      currentTextHash: null,
+    });
+    expect(preTermPrinted).toEqual({
+      effectiveDate: '2026-12-15',
+      hasBaselineComparison: false,
+      textUnchangedFromBaseline: false,
+    });
+    expect(
+      evaluateTurnoverFreshness({
+        today: '2027-01-05',
+        termStartedOn: '2027-01-04',
+        evidenceDate: preTermPrinted.effectiveDate,
+        hasBaselineComparison: preTermPrinted.hasBaselineComparison,
+        hasCertifiedWinner: true,
+      }),
+    ).toEqual({ status: 'superseded_by_winner', reason: 'stale_printed_date' });
+
+    // A printed date on or after term start still keeps the sourced holder current.
+    const postTermPrinted = effectiveEvidenceDate({
+      printedDate: '2027-01-04',
+      baselineTextHash: null,
+      currentTextHash: null,
+    });
+    expect(
+      evaluateTurnoverFreshness({
+        today: '2027-01-05',
+        termStartedOn: '2027-01-04',
+        evidenceDate: postTermPrinted.effectiveDate,
+        hasBaselineComparison: postTermPrinted.hasBaselineComparison,
+        hasCertifiedWinner: true,
+      }),
+    ).toEqual({ status: 'current', reason: 'post_turnover_evidence' });
+  });
 });

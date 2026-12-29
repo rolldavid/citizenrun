@@ -78,7 +78,17 @@ describe('ia-clarity-results', () => {
     });
     const { ctx, fetcher } = tableContext({});
     expect(await CLARITY_SOURCE.listDates(ctx)).toEqual(
-      expect.arrayContaining(['2024-11-05', '2026-11-03', '2026-12-15']),
+      expect.arrayContaining([
+        '2019-11-05',
+        '2020-11-03',
+        '2021-11-02',
+        '2022-11-08',
+        '2023-11-07',
+        '2024-11-05',
+        '2025-11-04',
+        '2026-11-03',
+        '2026-12-15',
+      ]),
     );
     expect(fetcher.calls).toEqual([]);
     const entry = (await loadSources()).find((s) => s.id === 'ia-clarity-results');
@@ -195,20 +205,238 @@ describe('ia-clarity-results', () => {
 });
 
 describe('ia county clarity-enr extension councils and hospital trustees', () => {
-  it('registers all 99 Iowa counties for 2024 and 2026 in CLARITY_COUNTY_STATES', async () => {
+  it('registers all 99 Iowa counties for 2020, 2022, 2024, and 2026 in CLARITY_COUNTY_STATES', async () => {
     expect(CLARITY_COUNTY_STATES).toContain('IA');
     const all = await loadClarityElections();
     const iaCounty = all.filter((e) => e.state === 'IA' && e.county_fips !== null);
-    expect(iaCounty).toHaveLength(198);
+    expect(iaCounty).toHaveLength(396);
     expect(new Set(iaCounty.map((e) => e.county_fips)).size).toBe(99);
     expect([...new Set(iaCounty.map((e) => e.election_date))].sort()).toEqual([
+      '2020-11-03',
+      '2022-11-08',
       '2024-11-05',
       '2026-11-03',
     ]);
     expect(iaCounty.filter((e) => e.county_fips === '19141').map((e) => e.site_url)).toEqual([
+      "https://electionresults.iowa.gov/IA/O'Brien/106350/",
+      "https://electionresults.iowa.gov/IA/O'Brien/115712/",
       "https://electionresults.iowa.gov/IA/O'Brien/122393/",
       "https://electionresults.iowa.gov/IA/O'Brien/127148/",
     ]);
+  });
+
+  it('keeps historical 2019 and 2021 Iowa city-school winners as history only and never seats expired winners or unnamed write-ins', async () => {
+    const stAnsgarKey = 'census:193318';
+    const ackleyKey = 'census:190010';
+    const stAnsgarMayor = 'ia-st-ansgar-city-mayor';
+    const ackleyMayor = 'ia-ackley-city-mayor';
+    const ackleyCouncil = 'ia-ackley-city-council';
+
+    const parseContext: ParseContext = {
+      state: 'IA',
+      today: '2026-12-27',
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:IA', name: 'Iowa', kind: 'state', parentKey: null },
+        { key: stAnsgarKey, name: 'St. Ansgar city', kind: 'city', parentKey: 'state:IA' },
+        { key: ackleyKey, name: 'Ackley city', kind: 'city', parentKey: 'state:IA' },
+      ],
+      districts: [
+        { key: 'tiger:place:1969735', jurisdictionKey: stAnsgarKey, name: 'St. Ansgar city' },
+        { key: 'tiger:place:1900190', jurisdictionKey: ackleyKey, name: 'Ackley city' },
+      ],
+      offices: [
+        {
+          slug: stAnsgarMayor,
+          title: 'St. Ansgar city Mayor',
+          officeTypeId: 'mayor',
+          districtKey: 'tiger:place:1969735',
+          jurisdictionKey: stAnsgarKey,
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: ackleyMayor,
+          title: 'Ackley city Mayor',
+          officeTypeId: 'mayor',
+          districtKey: 'tiger:place:1900190',
+          jurisdictionKey: ackleyKey,
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: ackleyCouncil,
+          title: 'Ackley city Council',
+          officeTypeId: 'city-council',
+          districtKey: 'tiger:place:1900190',
+          jurisdictionKey: ackleyKey,
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+
+    const { ctx } = tableContext({}, '2026-12-27T12:00:00.000Z');
+    const putStatewideSummary = async (
+      date: string,
+      id: string,
+      ver: string,
+      contests: readonly unknown[],
+    ) => {
+      const bytes = new Uint8Array(Buffer.from(JSON.stringify(contests), 'utf8'));
+      const key = exportKey(CLARITY_SOURCE, date, '2026-12-27', `${id}-summary.json`);
+      const written = await ctx.bucket.putBytes(key, bytes, 'application/json');
+      await ctx.bucket.putJson(
+        `${key}.json`,
+        {
+          url: `https://results.enr.clarityelections.com/IA/${id}/${ver}/json/en/summary.json`,
+          fetched_at: '2026-12-27T12:00:00.000Z',
+          sha256: written.sha256,
+          etag: null,
+          last_modified: null,
+          bytes: written.bytes,
+        },
+        ExportSidecarSchema,
+      );
+    };
+
+    // 2019: expired regular winner + write-in beats named candidate + zero-vote contest.
+    await putStatewideSummary('2019-11-05', '98379', '235794', [
+      {
+        C: 'City of St. Ansgar - Mayor',
+        VF: 1,
+        CH: ['Alice History', 'Write-in'],
+        V: [186, 2],
+      },
+      {
+        C: 'City of Ackley - Mayor',
+        VF: 1,
+        CH: ['Eve Loser', 'Write-in'],
+        V: [40, 95],
+      },
+      {
+        C: 'City of Ackley - City Council At-Large',
+        VF: 2,
+        CH: ['Frank Zero', 'Grace Zero', 'Write-in'],
+        V: [0, 0, 0],
+      },
+    ]);
+    // 2021: expired regular winner + named council winners.
+    await putStatewideSummary('2021-11-02', '111395', '284644', [
+      {
+        C: 'City of St. Ansgar - Mayor',
+        VF: 1,
+        CH: ['Bob Prior', 'Runner Up', 'Write-in'],
+        V: [186, 23, 2],
+      },
+      {
+        C: 'City of Ackley - City Council At-Large',
+        VF: 2,
+        CH: ['Henry Old', 'Irene Old', 'Write-in'],
+        V: [210, 195, 4],
+      },
+    ]);
+    // 2025: current regular winner for St. Ansgar Mayor (term 2026-01-02 -> 2028-01-03).
+    await putStatewideSummary('2025-11-04', '124196', '366738', [
+      {
+        C: 'City of St. Ansgar - Mayor',
+        VF: 1,
+        CH: ['Carol Current', 'Dana Challenger', 'Write-in'],
+        V: [240, 110, 3],
+      },
+    ]);
+
+    const outcome = await runStateResults(ctx, 'IA', {
+      parseContext,
+      certificationByElectionKey: new Map(),
+      inventory: { rules: [], units: [], offices: [] },
+      archivedCertification: ({ date }) => `${date.slice(0, 4)}-11-20`,
+      sources: [CLARITY_SOURCE],
+    });
+
+    // Historical rows preserve election dates; unnamed write-in and zero-vote contests emit no winners.
+    const stAnsgarRows = outcome.rows.filter((r) => r.office_key === stAnsgarMayor);
+    expect(stAnsgarRows.map((r) => r.election_date)).toEqual([
+      '2019-11-05',
+      '2021-11-02',
+      '2025-11-04',
+    ]);
+    const ackleyMayor2019 = outcome.rows.find(
+      (r) => r.office_key === ackleyMayor && r.election_date === '2019-11-05',
+    );
+    expect(ackleyMayor2019?.candidates?.filter((c) => c.winner) ?? []).toEqual([]);
+    const ackleyCouncil2019 = outcome.rows.find(
+      (r) => r.office_key === ackleyCouncil && r.election_date === '2019-11-05',
+    );
+    expect(ackleyCouncil2019?.candidates?.filter((c) => c.winner) ?? []).toEqual([]);
+
+    const rollJan2 = {
+      kind: 'roll' as const,
+      month: 1,
+      day: 1,
+      skip: 'sunday_or_holiday' as const,
+      year_offset: 1,
+    };
+    const bOffices = parseContext.offices.map((o) =>
+      BOfficeSchema.parse({
+        source_key: o.slug,
+        slug: o.slug,
+        jurisdiction_key: o.jurisdictionKey,
+        district_key: o.districtKey,
+        office_type_id: o.officeTypeId,
+        title: o.title,
+        seats: o.seats ?? 1,
+        body_size: o.seats ?? 1,
+        seats_up_next: null,
+        vacant_seats_up_next: null,
+        term_years: 2,
+        term_limit_terms: null,
+        partisan: false,
+        party_selection: null,
+        electorate: null,
+        pay_kind: 'none',
+        pay_amount_cents: 0,
+        pay_period: 'year',
+        pay_annual_cents: 0,
+        pay_max_cents: null,
+        pay_max_period: null,
+        pay_change_note: null,
+        benefits: [],
+        hours_per_week: null,
+        full_time: null,
+        meeting_times: [],
+        fits_day_job: null,
+        filing_fee_cents: null,
+        signatures_required: null,
+        where_to_file: null,
+        eligibility: [],
+        placeholder: false,
+        field_meta: {},
+      }),
+    );
+    const derived = deriveHolders({
+      today: '2026-12-27',
+      state: 'IA',
+      offices: bOffices,
+      termStarts: new Map(bOffices.map((o) => [o.slug, rollJan2])),
+      results: outcome.rows,
+      resultsCheckedAt: '2026-12-27T12:00:00.000Z',
+      datasetOf: () => 'ia-clarity-results',
+      holders: [],
+      people: new Map(),
+    });
+
+    // Only the active 2025 winner is seated; expired 2019 and 2021 winners are NEVER seated.
+    const seatedNames = derived.officeholders.map((h) => ({
+      office: h.office_key,
+      name: derived.people.find((p) => p.source_key === h.person_key)?.name,
+    }));
+    expect(seatedNames).toEqual([{ office: stAnsgarMayor, name: 'Carol Current' }]);
+    expect(derived.officeholders.filter((h) => h.office_key === ackleyCouncil)).toEqual([]);
+    expect(derived.officeholders.filter((h) => h.office_key === ackleyMayor)).toEqual([]);
   });
 
   it('keeps regular and vacancy contests apart and stacks 7 hospital trustees and 9 extension seats without double-counting sourced rosters', async () => {
@@ -485,6 +713,8 @@ describe('ia county clarity-enr extension councils and hospital trustees', () =>
         .every((e) => e.takes_office_on === '2027-01-02'),
     ).toBe(true);
     expect(beforeHandover.officeholders.filter((h) => h.office_key === adairHosp)).toHaveLength(3);
+    // Adair extension holds its 2024 cohort when an unlabeled 2026 vacancy does not identify who left.
+    expect(beforeHandover.officeholders.filter((h) => h.office_key === adairExt)).toEqual([]);
 
     // On 2027-01-04: Adair and Greene each seat 7 hospital trustees; Greene extension seats 9;
     // Adair extension seats its 5 regular 2026 winners (2027-01-02 -> 2031-01-02) while holding

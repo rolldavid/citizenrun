@@ -2437,6 +2437,7 @@ export const SpecialElectionEntrySchema = z
     primary_date: CalendarDateSchema.nullable().default(null),
     party: PartySchema.nullable().default(null),
     elects_outright: z.boolean().default(true),
+    vacant: z.boolean().optional(),
     term_end: CalendarDateSchema.nullable().default(null),
     seats: z.int().min(1).max(100).nullable().default(null),
     target: SpecialElectionTargetSchema,

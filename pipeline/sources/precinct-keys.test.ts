@@ -2,11 +2,18 @@ import { describe, expect, it } from 'vitest';
 import { district } from '../bundle/testing/rows.ts';
 import { vtdCounty, vtdName20 } from '../stages/expand/precincts.ts';
 import {
+  KS_SEDGWICK_MAP,
+  MT_MAP,
   completeStatePrecinctMap,
   FL_BROWARD_MAP,
   floridaBrowardPrecinct,
+  encodePrecinctCode,
+  idahoPrecinct,
   indianaPrecinct,
+  kansasPrecinct,
   michiganPrecinct,
+  montanaPrecinct,
+  ohioPrecinct,
   parseStatePrecinctKey,
   precinctDistrictKey,
   precinctMapDistrictName,
@@ -146,10 +153,65 @@ describe('precinct-keys (shared state precinct key scheme)', () => {
     expect(statePrecinctKey('IN', '26001', 'P1')).toBeNull();
     expect(parseStatePrecinctKey('precinct:FL:12000:A003')).toBeNull();
     expect(parseStatePrecinctKey('precinct:OH:39049:bad code')).toBeNull();
+    // Idaho (odd 001..087) and Ohio (odd 001..175) county validation and safe code encoding.
+    expect(idahoPrecinct('precinct:ID:16001:2209')).toEqual({
+      state: 'ID',
+      county: '16001',
+      code: '2209',
+    });
+    expect(idahoPrecinct('precinct:ID:16002:2209')).toBeNull();
+    expect(idahoPrecinct('precinct:ID:16089:2209')).toBeNull();
+    expect(ohioPrecinct('precinct:OH:39155:BAZETTA_TWP_B')).toEqual({
+      state: 'OH',
+      county: '39155',
+      code: 'BAZETTA_TWP_B',
+    });
+    expect(ohioPrecinct('precinct:OH:39002:BAZETTA_TWP_B')).toBeNull();
+    expect(ohioPrecinct('precinct:OH:39177:BAZETTA_TWP_B')).toBeNull();
+    expect(encodePrecinctCode('01 MOSCOW')).toBe('01_MOSCOW');
+    expect(encodePrecinctCode('BAY 1 (PCS)')).toBe('BAY_1_PCS');
+    expect(encodePrecinctCode('   ')).toBeNull();
     // Preserves existing strict validators for WA/OR/TX/NY.
     expect(parseStatePrecinctKey('precinct:WA:53063:INVALID')).toBeNull();
     expect(parseStatePrecinctKey('precinct:NY:36061:01000')).toBeNull();
     expect(parseStatePrecinctKey('precinct:OR:41051:9999')).toBeNull();
+
+    // Validates Montana 2026 precinct keys (56 odd county FIPS 30001..30111).
+    expect(MT_MAP.count).toBe(728);
+    expect(MT_MAP.counties).toBe(56);
+    expect(statePrecinctKey('MT', '30093', '12.10N')).toBe('precinct:MT:30093:12.10N');
+    expect(montanaPrecinct('precinct:MT:30029:7')).toEqual({
+      state: 'MT',
+      county: '30029',
+      code: '7',
+    });
+    expect(parseStatePrecinctKey('precinct:MT:30093:12.2')).toEqual({
+      state: 'MT',
+      county: '30093',
+      code: '12.2',
+    });
+    expect(montanaPrecinct('precinct:MT:30002:7')).toBeNull();
+    expect(montanaPrecinct('precinct:MT:30113:7')).toBeNull();
+    expect(statePrecinctKey('MT', '30094', '1.1')).toBeNull();
+
+    // Validates Kansas 2026 Sedgwick precinct keys (105 odd county FIPS 20001..20209).
+    expect(KS_SEDGWICK_MAP.count).toBe(541);
+    expect(KS_SEDGWICK_MAP.expectedCounties).toBe(1);
+    expect(KS_SEDGWICK_MAP.counties).toEqual(['20173']);
+    expect(statePrecinctKey('KS', '20173', 'DB346')).toBe('precinct:KS:20173:DB346');
+    expect(kansasPrecinct('precinct:KS:20173:101')).toEqual({
+      state: 'KS',
+      county: '20173',
+      code: '101',
+    });
+    expect(parseStatePrecinctKey('precinct:KS:20173:AT01')).toEqual({
+      state: 'KS',
+      county: '20173',
+      code: 'AT01',
+    });
+    expect(kansasPrecinct('precinct:KS:20174:101')).toBeNull();
+    expect(kansasPrecinct('precinct:KS:20211:101')).toBeNull();
+    expect(statePrecinctKey('KS', '20174', '101')).toBeNull();
   });
 
   it('formats and extracts precinct map labels across map years', () => {

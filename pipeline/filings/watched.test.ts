@@ -26,6 +26,7 @@ function event(overrides: Partial<ChangeEvent> = {}): ChangeEvent {
     kind: 'changed',
     previous_change_sha256: 'a'.repeat(64),
     change_sha256: 'b'.repeat(64),
+    previous_text_sha256: 'd'.repeat(64),
     text_sha256: 'c'.repeat(64),
     observed_at: '2026-12-02T04:30:00.000Z',
     previous_checked_at: '2026-12-01T04:30:00.000Z',

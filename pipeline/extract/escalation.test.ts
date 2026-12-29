@@ -4,12 +4,16 @@ import {
   ESCALATION_MAX_TOKENS,
   ESCALATION_MODEL,
   ESCALATION_MONTHLY_BUDGET_USD,
+  LedgerObjectSchema,
+  ProviderError,
   costMicroUsd,
+  createAiPool,
   dayState,
   monthState,
   reservationMicroUsd,
   shareMicroUsd,
 } from '@citizenrun/ai';
+import type { AiBatchItem, LedgerObject } from '@citizenrun/ai';
 import { describe, expect, it } from 'vitest';
 import { fixturePdf } from '../__fixtures__/s06/zz-pdf.ts';
 import { cacheRaw } from '../crawlers/discover.fixtures.ts';
@@ -26,13 +30,14 @@ import {
   escalationReasonAfterHaiku,
   escalationReasonForEntry,
   firstOfNextMonthUtc,
+  hasOfficerNames,
   isDenseTableText,
   isLikelyRosterPage,
   nextUtcDay,
 } from './escalation.ts';
 import { readFindings } from './findings-file.ts';
 import { forecastQueue, forecastReport, runForecast } from './forecast.ts';
-import { readLedgerObjects, readStopped } from './ledger.ts';
+import { readLedgerObjects, readStopped, writeLedgerObject, writeStopped } from './ledger.ts';
 import { customIdFor } from './prompts.ts';
 import { FIXTURE_NOW, fixtureContext, fixtureEntry, storedEntry } from './queue.fixtures.ts';
 import { readQueue, writeQueue } from './queue.ts';
@@ -281,25 +286,34 @@ describe('Opus escalation submit, caps, collect, and forecast', () => {
     });
   });
 
-  it('enforces the daily Opus ceiling without stopping Haiku pages and defers overflow to tomorrow', async () => {
+  it('enforces the daily Opus ceiling without stopping Haiku pages and keeps open-cap overflow ready for the next hourly run', async () => {
     const bucket = createMemoryBucket();
     const haikuEntry = await storedEntry(bucket, 'Clean Haiku council salary page.', {
       urgency_days: 3,
     });
-    const opus1 = await storedEntry(bucket, 'Hard roster page one.', {
+    const opus1 = await storedEntry(bucket, 'Mayor: Jane Sample\nDistrict 1', {
       urgency_days: 1,
       escalate: 'empty_roster',
     });
-    const opus2 = await storedEntry(bucket, 'Hard roster page two.', {
+    const opus2 = await storedEntry(bucket, 'Council Member: Robert Chen, District 2', {
       urgency_days: 2,
       escalate: 'grounding_failed',
     });
     await writeQueue(bucket, [opus1, opus2, haikuEntry]);
 
     // Each Opus entry reserves ~42,000 micro-USD ($0.042). Set daily cap to $0.06 so opus1 fits
-    // and opus2 defers cleanly to tomorrow while haikuEntry still submits.
+    // and opus2 stays ready (no next-day deferral) for the next hourly run after opus1 settles.
     const ai = new FakeAi({ now: () => FIXTURE_NOW });
-    ai.script(customIdFor(opus1), { kind: 'findings', findings: [] });
+    ai.script(customIdFor(opus1), {
+      kind: 'findings',
+      findings: [],
+      usage: { inputTokens: 1000, outputTokens: 100 },
+    });
+    ai.script(customIdFor(opus2), {
+      kind: 'findings',
+      findings: [],
+      usage: { inputTokens: 1000, outputTokens: 100 },
+    });
     ai.script(customIdFor(haikuEntry), { kind: 'findings', findings: [] });
 
     const report = await runSubmit(fixtureContext(bucket), {
@@ -307,28 +321,55 @@ describe('Opus escalation submit, caps, collect, and forecast', () => {
       budgetUsd: 500,
       purpose: 'extract',
       escalationDailyBudgetUsd: 0.06,
-      escalationMonthlyBudgetUsd: 150,
+      escalationMonthlyBudgetUsd: 60,
     });
     expect(report.reserved).toBe(2);
     expect(report.stopped).toBeNull();
     expect(await readStopped(bucket, MONTH)).toBeNull();
 
-    // opus2 stayed in the queue deferred to the next UTC day.
+    // opus2 stayed in the queue without a next-day not_before so hourly submit picks it up once
+    // open reservations settle at real cost.
     const remaining = await readQueue(bucket);
     expect(remaining).toHaveLength(1);
     expect(remaining[0]).toMatchObject({
       text_sha256: opus2.text_sha256,
       escalate: 'grounding_failed',
-      not_before: '2026-11-21',
+      has_names: true,
     });
+    expect(remaining[0]?.not_before).toBeUndefined();
 
     // Ledger confirms zero daily overspend.
     const objects = await readLedgerObjects(bucket, MONTH);
     const dayEsc = dayState(objects, '2026-11-20', 'escalation');
     expect(dayEsc.reservedMicroUsd).toBeLessThanOrEqual(shareMicroUsd(0.06));
+
+    // Once collect settles opus1 at actual cost (~$0.003), the next hourly run on the SAME UTC
+    // day submits opus2 without waiting until tomorrow.
+    ai.endAllBatches();
+    await runCollect(fixtureContext(bucket, { now: COLLECT_NOW, runId: 'col-day-1' }), {
+      ai,
+      budgetUsd: 500,
+      rebuildStates: () => Promise.resolve(),
+    });
+    const hourlyReport = await runSubmit(
+      fixtureContext(bucket, {
+        now: new Date('2026-11-20T18:47:00.000Z'),
+        runId: 'hourly-day-1',
+      }),
+      {
+        ai,
+        budgetUsd: 500,
+        purpose: 'extract',
+        hourly: true,
+        escalationDailyBudgetUsd: 0.06,
+        escalationMonthlyBudgetUsd: 60,
+      },
+    );
+    expect(hourlyReport.reserved).toBe(1);
+    expect(await readQueue(bucket)).toEqual([]);
   });
 
-  it('enforces the monthly $150 Opus ceiling and defers overflow to the next month without overspend', async () => {
+  it('enforces the monthly $60 Opus ceiling and defers overflow to the next month without overspend', async () => {
     const bucket = createMemoryBucket();
     const opusEntry = await storedEntry(bucket, 'Hard page when monthly cap is exhausted.', {
       urgency_days: 1,
@@ -381,7 +422,7 @@ describe('Opus escalation submit, caps, collect, and forecast', () => {
       ai,
       budgetUsd: 0.01,
       purpose: 'extract',
-      escalationMonthlyBudgetUsd: 150,
+      escalationMonthlyBudgetUsd: 60,
       escalationDailyBudgetUsd: 5,
     });
     expect(report.reserved).toBe(1);
@@ -512,7 +553,7 @@ describe('Opus escalation submit, caps, collect, and forecast', () => {
     });
     const report = forecastReport(forecast);
     expect(report.escalation).toMatchObject({
-      monthlyBudgetUsd: '150.00',
+      monthlyBudgetUsd: '60.00',
       dailyBudgetUsd: '5.00',
     });
 
@@ -521,7 +562,281 @@ describe('Opus escalation submit, caps, collect, and forecast', () => {
     expect(live.escalation.entries).toBe(1);
     expect(live.escalation.worstCaseMicroUsd).toBe(expectedHard);
     const status = escalationBudgetStatus([], FIXTURE_NOW);
-    expect(status.monthlyRemainingMicroUsd).toBe(shareMicroUsd(150));
+    expect(status.monthlyRemainingMicroUsd).toBe(shareMicroUsd(60));
     expect(status.dailyRemainingMicroUsd).toBe(shareMicroUsd(5));
+  });
+});
+
+describe('budget safety, crash recovery, and name-bearing prioritization', () => {
+  it('detects pages containing officer or person names while rejecting empty navigation/boilerplate pages', () => {
+    expect(hasOfficerNames('Council Member: Jane Sample, District 1\nTerm ends 2028-12-31.')).toBe(
+      true,
+    );
+    expect(hasOfficerNames('Robert Chen, President\nMaria Garcia, Vice President')).toBe(true);
+    expect(hasOfficerNames('District 1\tAlice Rivera\t2028-12-31')).toBe(true);
+    expect(
+      hasOfficerNames(
+        'City Council\nMeetings are held on the first Monday at City Hall.\nContact Us | Agendas and Minutes | Public Notice',
+      ),
+    ).toBe(false);
+    expect(hasOfficerNames('Board of Supervisors\nVacancy - District 1\nNo members listed.')).toBe(
+      false,
+    );
+  });
+
+  it('sorts pages with detected names strictly ahead of empty pages during submit before reserving budget', async () => {
+    const bucket = createMemoryBucket();
+    const emptyPage = await storedEntry(
+      bucket,
+      'City Council\nMeetings are held every first Monday at City Hall.\nContact Us | Public Notice',
+      { urgency_days: 1, population: 500_000, escalate: 'empty_roster' },
+    );
+    const namedPage = await storedEntry(
+      bucket,
+      'City Council Roster\nMayor: Jane Sample\nCouncilmember: Robert Chen, District 2',
+      { urgency_days: 10, population: 5_000, escalate: 'empty_roster' },
+    );
+    // Neither entry has precomputed has_names; submit detects names from page text and puts the
+    // named page first under a cap that only fits one escalated page.
+    await writeQueue(bucket, [emptyPage, namedPage]);
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(namedPage), { kind: 'findings', findings: [] });
+    ai.script(customIdFor(emptyPage), { kind: 'findings', findings: [] });
+
+    const report = await runSubmit(fixtureContext(bucket), {
+      ai,
+      budgetUsd: 500,
+      purpose: 'extract',
+      escalationDailyBudgetUsd: 0.06,
+      escalationMonthlyBudgetUsd: 60,
+    });
+    expect(report.reserved).toBe(1);
+    expect(ai.requests.map((r) => r.key)).toEqual([customIdFor(namedPage)]);
+    const remaining = await readQueue(bucket);
+    expect(remaining).toHaveLength(1);
+    expect(remaining[0]).toMatchObject({
+      text_sha256: emptyPage.text_sha256,
+      has_names: false,
+    });
+  });
+
+  it('refuses the next page when settled + open batch cost reaches $5/day or $60/month', async () => {
+    const bucket = createMemoryBucket();
+    const nextOpus = await storedEntry(bucket, 'Mayor: Jane Sample, City of Fixture', {
+      urgency_days: 1,
+      escalate: 'empty_roster',
+    });
+    await writeQueue(bucket, [nextOpus]);
+
+    // Seed $2.00 settled + $2.98 open = $4.98 on today's escalation line (settled alone is only $2).
+    const dailySeed: LedgerObject = LedgerObjectSchema.parse({
+      run_id: 'day-seed-1',
+      workflow: 'ai-submit',
+      created_at: '2026-11-20T08:00:00.000Z',
+      entries: [
+        {
+          kind: 'reserve',
+          reservation_id: '01900000-0000-7000-8000-000000000101',
+          custom_id: '0000000000000000000000000000000000000101A',
+          batch_id: 'msgbatch_settled_1',
+          micro_usd: shareMicroUsd(2.0),
+          line: 'escalation',
+          model: ESCALATION_MODEL,
+        },
+        {
+          kind: 'settle',
+          reservation_id: '01900000-0000-7000-8000-000000000101',
+          micro_usd: shareMicroUsd(2.0),
+          input_tokens: 100,
+          output_tokens: 10,
+          cache_read_tokens: 0,
+          cache_write_tokens: 0,
+          line: 'escalation',
+          model: ESCALATION_MODEL,
+        },
+        {
+          kind: 'reserve',
+          reservation_id: '01900000-0000-7000-8000-000000000102',
+          custom_id: '0000000000000000000000000000000000000102A',
+          batch_id: 'msgbatch_open_1',
+          micro_usd: shareMicroUsd(2.98),
+          line: 'escalation',
+          model: ESCALATION_MODEL,
+        },
+      ],
+    });
+    await writeLedgerObject(bucket, MONTH, dailySeed);
+
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(nextOpus), { kind: 'findings', findings: [] });
+    const dayReport = await runSubmit(fixtureContext(bucket, { runId: 'day-cap-check' }), {
+      ai,
+      budgetUsd: 400,
+      purpose: 'extract',
+    });
+    expect(dayReport.reserved).toBe(0);
+    expect(ai.batches).toEqual([]);
+    // Still ready for the next run of the same day because open reservations pushed it over $5.
+    const afterDay = await readQueue(bucket);
+    expect(afterDay[0]?.not_before).toBeUndefined();
+
+    // Now test $60/mo limit with settled ($40) + open ($19.98) = $59.98 on an earlier UTC day
+    // (so daily spend on 2026-11-20 is $0, isolating the monthly $60 settled + open check).
+    const monthBucket = createMemoryBucket();
+    const monthOpus = await storedEntry(monthBucket, 'Mayor: Jane Sample, City of Fixture', {
+      urgency_days: 1,
+      escalate: 'empty_roster',
+    });
+    await writeQueue(monthBucket, [monthOpus]);
+    const monthSeed: LedgerObject = LedgerObjectSchema.parse({
+      run_id: 'month-seed-1',
+      workflow: 'ai-submit',
+      created_at: '2026-11-10T08:00:00.000Z',
+      entries: [
+        {
+          kind: 'reserve',
+          reservation_id: '01900000-0000-7000-8000-000000000201',
+          custom_id: '0000000000000000000000000000000000000201A',
+          batch_id: 'msgbatch_month_settled',
+          micro_usd: shareMicroUsd(40.0),
+          line: 'escalation',
+          model: ESCALATION_MODEL,
+        },
+        {
+          kind: 'settle',
+          reservation_id: '01900000-0000-7000-8000-000000000201',
+          micro_usd: shareMicroUsd(40.0),
+          input_tokens: 100,
+          output_tokens: 10,
+          cache_read_tokens: 0,
+          cache_write_tokens: 0,
+          line: 'escalation',
+          model: ESCALATION_MODEL,
+        },
+        {
+          kind: 'reserve',
+          reservation_id: '01900000-0000-7000-8000-000000000202',
+          custom_id: '0000000000000000000000000000000000000202A',
+          batch_id: 'msgbatch_month_open',
+          micro_usd: shareMicroUsd(19.98),
+          line: 'escalation',
+          model: ESCALATION_MODEL,
+        },
+      ],
+    });
+    await writeLedgerObject(monthBucket, MONTH, monthSeed);
+
+    const monthAi = new FakeAi({ now: () => FIXTURE_NOW });
+    monthAi.script(customIdFor(monthOpus), { kind: 'findings', findings: [] });
+    const monthReport = await runSubmit(fixtureContext(monthBucket, { runId: 'month-cap-check' }), {
+      ai: monthAi,
+      budgetUsd: 400,
+      purpose: 'extract',
+    });
+    expect(monthReport.reserved).toBe(0);
+    expect(monthAi.batches).toEqual([]);
+  });
+
+  it('holds worst-case ledger reservation on crash right after createBatch and prevents double-paying on the next run', async () => {
+    const bucket = createMemoryBucket();
+    const entry = await storedEntry(bucket, 'Mayor: Jane Sample, City of Fixture', {
+      urgency_days: 1,
+      escalate: 'empty_roster',
+    });
+    await writeQueue(bucket, [entry]);
+
+    let createCalls = 0;
+    let sawPreBookingBeforeSend = false;
+    class CrashAfterCreateAi extends FakeAi {
+      override async createBatch(items: readonly AiBatchItem[]) {
+        createCalls += 1;
+        const preObjects = await readLedgerObjects(bucket, MONTH);
+        sawPreBookingBeforeSend = monthState(preObjects, 'escalation').reservedMicroUsd > 0;
+        const created = await super.createBatch(items);
+        if (createCalls === 1) {
+          // Simulate a crash/timeout right after the provider created the batch.
+          throw new ProviderError(null, true, null);
+        }
+        return created;
+      }
+    }
+    const innerAi = new CrashAfterCreateAi({ now: () => FIXTURE_NOW });
+    innerAi.script(customIdFor(entry), {
+      kind: 'findings',
+      findings: [{ field: 'o1.holder_name', value: 'Jane Sample', quote: 'Mayor: Jane Sample' }],
+      usage: { inputTokens: 1000, outputTokens: 100 },
+    });
+    const pool = createAiPool({
+      slots: [{ slot: 1, client: innerAi }],
+      now: () => FIXTURE_NOW,
+    });
+
+    const first = await runSubmit(fixtureContext(bucket, { runId: 'crash-1' }), {
+      ai: pool,
+      budgetUsd: 400,
+      purpose: 'extract',
+    });
+    expect(sawPreBookingBeforeSend).toBe(true);
+    expect(first.exitCode).toBe(1);
+    expect(createCalls).toBe(1);
+
+    // Ledger ALREADY holds the worst-case reservation on the escalation line after the crash.
+    const afterCrash = await readLedgerObjects(bucket, MONTH);
+    const reservedAfterCrash = monthState(afterCrash, 'escalation').reservedMicroUsd;
+    expect(reservedAfterCrash).toBeGreaterThan(0);
+
+    // Next submit run sees the pending manifest in flight and does NOT submit or pay twice.
+    const second = await runSubmit(fixtureContext(bucket, { runId: 'resume-1' }), {
+      ai: pool,
+      budgetUsd: 400,
+      purpose: 'extract',
+    });
+    expect(second).toMatchObject({ reserved: 0, batches: [], exitCode: 0 });
+    expect(createCalls).toBe(1);
+
+    // Collect adopts the orphan batch, settles the pre-booking at actual cost, and clears the queue.
+    innerAi.endAllBatches();
+    const collected = await runCollect(
+      fixtureContext(bucket, { now: COLLECT_NOW, runId: 'collect-crash' }),
+      {
+        ai: pool,
+        budgetUsd: 400,
+        rebuildStates: () => Promise.resolve(),
+      },
+    );
+    expect(collected).toMatchObject({ adopted: 1, ended: 1, exitCode: 0 });
+    const afterCollect = await readLedgerObjects(bucket, MONTH);
+    expect(monthState(afterCollect, 'escalation').reservedMicroUsd).toBe(0);
+    expect(monthState(afterCollect, 'escalation').settledMicroUsd).toBeGreaterThan(0);
+    expect(await readQueue(bucket)).toEqual([]);
+
+    // A third submit sends nothing.
+    const third = await runSubmit(fixtureContext(bucket, { runId: 'resume-2' }), {
+      ai: pool,
+      budgetUsd: 400,
+      purpose: 'extract',
+    });
+    expect(third).toMatchObject({ reserved: 0, batches: [], exitCode: 0 });
+    expect(createCalls).toBe(1);
+  });
+
+  it('clears a stale share_exhausted stop file when the monthly budget limit is raised', async () => {
+    const bucket = createMemoryBucket();
+    const entry = await storedEntry(bucket, 'Council members are paid $52,941 per year.', {
+      urgency_days: 1,
+    });
+    await writeQueue(bucket, [entry]);
+    await writeStopped(bucket, MONTH, 'share_exhausted', FIXTURE_NOW);
+
+    const ai = new FakeAi({ now: () => FIXTURE_NOW });
+    ai.script(customIdFor(entry), { kind: 'findings', findings: [] });
+
+    const report = await runSubmit(fixtureContext(bucket, { runId: 'raised-limit' }), {
+      ai,
+      budgetUsd: 350,
+      purpose: 'extract',
+    });
+    expect(report).toMatchObject({ reserved: 1, stopped: null, exitCode: 0 });
+    expect(await readStopped(bucket, MONTH)).toBeNull();
   });
 });

@@ -335,14 +335,15 @@ function resolveMiLocalOffice(row: AllowedFilingRow, parse: ParseContext): strin
     return null;
   }
 
-  // Township offices: forward ("CHARTER TOWNSHIP OF CANTON TRUSTEE") and reversed ("SUPERVISOR CANTON TOWNSHIP")
+  // Township offices: forward ("CHARTER TOWNSHIP OF CANTON TRUSTEE", "CANTON TWP. CLERK") and
+  // reversed ("SUPERVISOR CANTON TOWNSHIP", "TOWNSHIP CLERK FOR BERRIEN TWP")
   const twpPrefix =
-    /^(?:(?:charter )?township of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+) (?:charter )?township) (?:township )?(?<role>supervisor|clerk|treasurer|trustees?)$/u.exec(
+    /^(?:(?:charter )?(?:township|twp\.?) of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+) (?:charter )?(?:township|twp\.?)) (?:(?:township|twp\.?) )?(?<role>supervisor|clerk|treasurer|trustees?)$/u.exec(
       stripped,
     );
   const twpReversed =
     twpPrefix === null
-      ? /^(?:township )?(?<role>supervisor|clerk|treasurer|trustees?)(?: for)? (?:(?:charter )?township of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+) (?:charter )?township)$/u.exec(
+      ? /^(?:(?:township|twp\.?) )?(?<role>supervisor|clerk|treasurer|trustees?)(?: for)? (?:(?:charter )?(?:township|twp\.?) of (?<unit1>[a-z .'-]+)|(?<unit2>[a-z .'-]+) (?:charter )?(?:township|twp\.?))$/u.exec(
           stripped,
         )
       : null;

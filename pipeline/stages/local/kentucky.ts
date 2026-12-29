@@ -1,6 +1,12 @@
 import { namesShareKey, type BJurisdiction, type BOffice, type BResult } from '@citizenrun/shared';
 import { namedAmong } from '../derive/moved-seats.ts';
-import { evaluateRosterTurnover, isRosterReadKept } from './roster-retention.ts';
+import {
+  evaluateRosterTurnover,
+  isDirectoryListRefreshedAfter,
+  isRosterReadKept,
+  matchCertifiedWinnerForTermEnd,
+  type CertifiedWinnersByOffice,
+} from './roster-retention.ts';
 import { listedNameParts } from './same-on-list.ts';
 import {
   KY_COUNTY_TERM_END,
@@ -185,6 +191,8 @@ export function kentuckySeats(input: {
     Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key'>>
   >;
   readonly kyCertifiedNov2026Winners?: KyCertifiedNov2026Winners;
+  readonly certifiedWinners?: CertifiedWinnersByOffice;
+  readonly editionChangedOn?: Readonly<Record<string, string>>;
 }) {
   const result = new Map<DirectoryHolder, { unit: string; slug: string }>();
   if (!input.refs || !input.records || !kyPeriod(input.today)) return result;
@@ -202,23 +210,31 @@ export function kentuckySeats(input: {
     refs.set(id, refs.has(id) ? null : ref);
   }
   const unique = new Map<string, DirectoryHolder | null>();
+  const rowsByDir = new Map<string, DirectoryHolder[]>();
   for (const r of input.rows) {
     if (!sources.has(r.directory)) continue;
+    const list = rowsByDir.get(r.directory) ?? [];
+    list.push(r);
+    rowsByDir.set(r.directory, list);
     const id = r.directory + '|' + r.unit_name;
     unique.set(id, unique.has(id) ? null : r);
+  }
+  const refreshedByDir = new Map<string, boolean>();
+  for (const [dir, dirRows] of rowsByDir) {
+    refreshedByDir.set(
+      dir,
+      isDirectoryListRefreshedAfter({
+        termEnd: KY_COUNTY_TERM_END,
+        today: input.today,
+        rows: dirRows,
+        editionChangedOn: input.editionChangedOn?.[dir],
+      }),
+    );
   }
   for (const row of unique.values()) {
     if (!row?.name || !row.office_title) continue;
     const source = sources.get(row.directory);
     if (!source) continue;
-    if (
-      evaluateRosterTurnover({
-        termEnd: KY_COUNTY_TERM_END,
-        today: input.today,
-        asOf: row.as_of ?? null,
-      }).status === 'expired'
-    )
-      continue;
     const fact = kyFact(source, row.quote.split(' … '), row.source_url, row.read_on);
     if (
       !fact ||
@@ -261,11 +277,11 @@ export function kentuckySeats(input: {
       continue;
     const office = input.records.get(ref.slug);
     if (
-      office &&
-      !office.placeholder &&
-      office.title.toLowerCase() === fact.county.replace(/County$/u, source.title).toLowerCase() &&
-      office.district_key === boundary &&
-      kyKacoRowAcceptedAfterTurnover({
+      !office ||
+      office.placeholder ||
+      office.title.toLowerCase() !== fact.county.replace(/County$/u, source.title).toLowerCase() ||
+      office.district_key !== boundary ||
+      !kyKacoRowAcceptedAfterTurnover({
         today: input.today,
         officeSlug: ref.slug,
         officeTitle: row.office_title,
@@ -278,7 +294,27 @@ export function kentuckySeats(input: {
         certifiedNov2026Winners: input.kyCertifiedNov2026Winners,
       })
     )
-      result.set(row, { unit, slug: ref.slug });
+      continue;
+    const certMatch = matchCertifiedWinnerForTermEnd({
+      officeKey: ref.slug,
+      termEnd: KY_COUNTY_TERM_END,
+      holder: { first: row.first, middle: row.middle, last: row.last, suffix: row.suffix },
+      certifiedWinners: input.certifiedWinners,
+    });
+    if (
+      evaluateRosterTurnover({
+        termEnd: KY_COUNTY_TERM_END,
+        today: input.today,
+        asOf: row.as_of ?? null,
+        firstSeenOn: row.first_seen_on ?? null,
+        readOn: row.read_on,
+        confirmedByResult: certMatch === 'confirmed',
+        contradictedByResult: certMatch === 'contradicted',
+        listRefreshedAfterTermEnd: refreshedByDir.get(row.directory) ?? false,
+      }).status === 'expired'
+    )
+      continue;
+    result.set(row, { unit, slug: ref.slug });
   }
   return result;
 }

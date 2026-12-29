@@ -1,0 +1,1498 @@
+{
+  "data": [
+    {
+      "Polysub": {
+        "rec_no": 4398,
+        "polysub_key": "19-004-0001",
+        "polysub_name": "Audrain County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Mexico",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65630,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-02-13T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4399,
+        "polysub_key": "19-005-0001",
+        "polysub_name": "Barry County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Cassville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 64954,
+        "period": 2,
+        "report_period_type": "YEAR",
+        "filed_date": "2025-12-30T00:00:00",
+        "report_date": "2025-06-30T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4400,
+        "polysub_key": "19-017-0001",
+        "polysub_name": "Carroll County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Carrollton",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65226,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-01-16T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4734,
+        "polysub_key": "19-019-0001",
+        "polysub_name": "Cass County EMS Board",
+        "official": "",
+        "address": "",
+        "city": "Harrisonville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67707,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-30T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4401,
+        "polysub_key": "19-021-0001",
+        "polysub_name": "Chariton County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Keytesville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67266,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-23T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4402,
+        "polysub_key": "19-022-0001",
+        "polysub_name": "Christian County EMS Board",
+        "official": "",
+        "address": "",
+        "city": "Ozark",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66351,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-04-14T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4403,
+        "polysub_key": "19-028-0001",
+        "polysub_name": "Crawford County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Steelville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65496,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-02-04T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4404,
+        "polysub_key": "19-029-0001",
+        "polysub_name": "Dade County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Greenfield",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66512,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-04-28T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4405,
+        "polysub_key": "19-031-0001",
+        "polysub_name": "Daviess County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Gallatin",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66805,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-26T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4406,
+        "polysub_key": "19-037-0001",
+        "polysub_name": "Gasconade County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Rosebud",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67913,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-07-16T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4407,
+        "polysub_key": "19-038-0001",
+        "polysub_name": "Gentry County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Albany",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66982,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-08T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4408,
+        "polysub_key": "19-039-0001",
+        "polysub_name": "Greene County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Springfield",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": null
+    },
+    {
+      "Polysub": {
+        "rec_no": 4667,
+        "polysub_key": "19-042-0001",
+        "polysub_name": "Henry County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Clinton",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66691,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-12T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4409,
+        "polysub_key": "19-045-0001",
+        "polysub_name": "Howard County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Fayette",
+        "state": "Mo",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65617,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-02-11T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4410,
+        "polysub_key": "19-046-0001",
+        "polysub_name": "Howell County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "West Plains",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66818,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-26T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4411,
+        "polysub_key": "19-047-0001",
+        "polysub_name": "Iron County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Ironton",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66799,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-22T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4452,
+        "polysub_key": "19-049-0001",
+        "polysub_name": "Jasper County Emergency Services",
+        "official": "",
+        "address": "",
+        "city": "Carthage",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66867,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-27T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4412,
+        "polysub_key": "19-050-0001",
+        "polysub_name": "Jefferson County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "House Springs",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65904,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-03-05T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4413,
+        "polysub_key": "19-051-0001",
+        "polysub_name": "Johnson County Emergency Services Board",
+        "official": "",
+        "address": "",
+        "city": "Warrensburg",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67113,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-16T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 5104,
+        "polysub_key": "19-055-0001",
+        "polysub_name": "Lawrence County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Mount Vernon",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66063,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-03-19T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4414,
+        "polysub_key": "19-056-0001",
+        "polysub_name": "Lewis County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Hannibal",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65966,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-03-11T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 5165,
+        "polysub_key": "19-057-0001",
+        "polysub_name": "Lincoln County Emergency Services",
+        "official": "",
+        "address": "",
+        "city": "Troy",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65642,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-02-12T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4893,
+        "polysub_key": "19-058-0001",
+        "polysub_name": "Linn County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Marceline",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66912,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-02T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4417,
+        "polysub_key": "19-060-0001",
+        "polysub_name": "McDonald County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Pineville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67049,
+        "period": 2,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-11T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4415,
+        "polysub_key": "19-061-0001",
+        "polysub_name": "Macon County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Macon",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 60369,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2025-02-04T00:00:00",
+        "report_date": "2024-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4416,
+        "polysub_key": "19-064-0001",
+        "polysub_name": "Marion County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Hannibal",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65968,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-03-11T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4418,
+        "polysub_key": "19-068-0001",
+        "polysub_name": "Moniteau County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "California",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66677,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-11T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 5252,
+        "polysub_key": "19-074-0001",
+        "polysub_name": "Nodaway County EMS Board",
+        "official": "",
+        "address": "",
+        "city": "Maryville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 60877,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2025-03-24T00:00:00",
+        "report_date": "2024-09-30T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4419,
+        "polysub_key": "19-081-0001",
+        "polysub_name": "Phelps County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Rolla",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66843,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-28T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 5036,
+        "polysub_key": "19-082-0001",
+        "polysub_name": "Pike County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Bowling Green",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66658,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-07T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4946,
+        "polysub_key": "19-084-0001",
+        "polysub_name": "Polk County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Bolivar",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 68232,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-08-11T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4420,
+        "polysub_key": "19-085-0001",
+        "polysub_name": "Pulaski County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Waynesville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66015,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-03-16T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4746,
+        "polysub_key": "19-086-0001",
+        "polysub_name": "Putnam County E-911 Board",
+        "official": "",
+        "address": "",
+        "city": "Unionville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65750,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-02-20T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4421,
+        "polysub_key": "19-087-0001",
+        "polysub_name": "Ralls County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Hannibal",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 65967,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-03-11T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 5103,
+        "polysub_key": "19-089-0001",
+        "polysub_name": "Ray County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Richmond",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66613,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-04T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4422,
+        "polysub_key": "19-090-0001",
+        "polysub_name": "Reynolds County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Centerville",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66116,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-03-24T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4919,
+        "polysub_key": "19-094-0001",
+        "polysub_name": "St. Francois County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Park Hills",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 68118,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-08-04T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 5219,
+        "polysub_key": "19-095-0001",
+        "polysub_name": "Ste. Genevieve County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "St. Louis",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67272,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-23T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4423,
+        "polysub_key": "19-097-0001",
+        "polysub_name": "Saline County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Marshall",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67720,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-30T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4927,
+        "polysub_key": "19-103-0001",
+        "polysub_name": "Stoddard County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Dexter",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 69287,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-12-08T00:00:00",
+        "report_date": "2026-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4424,
+        "polysub_key": "19-104-0001",
+        "polysub_name": "Stone County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Branson West",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67195,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-18T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4668,
+        "polysub_key": "19-107-0001",
+        "polysub_name": "Texas County EMS Board",
+        "official": "",
+        "address": "",
+        "city": "Houston",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 68243,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-08-11T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4425,
+        "polysub_key": "19-109-0001",
+        "polysub_name": "Warren County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Warrenton",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66763,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-05-20T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4426,
+        "polysub_key": "19-110-0001",
+        "polysub_name": "Washington County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Cadet",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 68298,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-08-14T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": true,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4427,
+        "polysub_key": "19-112-0001",
+        "polysub_name": "Webster County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Marshfield",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 67758,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-30T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 4428,
+        "polysub_key": "19-113-0001",
+        "polysub_name": "Worth County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Grant City",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 66980,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2026-06-08T00:00:00",
+        "report_date": "2025-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    },
+    {
+      "Polysub": {
+        "rec_no": 5060,
+        "polysub_key": "19-114-0002",
+        "polysub_name": "Wright County 911 Board",
+        "official": "",
+        "address": "",
+        "city": "Mountain Grove",
+        "state": "MO",
+        "zip": "",
+        "phone": "",
+        "IsNotForProfit": false
+      },
+      "PolysubType": {
+        "NameDisplay": "911 Boards                               (19)",
+        "poly_type_cd": "19",
+        "poly_name_ds": "911 Boards                              ",
+        "singluar_desc": "911 Boards                              "
+      },
+      "Report": {
+        "report_id": 63064,
+        "period": 1,
+        "report_period_type": "YEAR",
+        "filed_date": "2025-08-08T00:00:00",
+        "report_date": "2024-12-31T00:00:00",
+        "audited_sw": false,
+        "ReportType": {
+          "code": "FINST",
+          "name": "Financial Statement"
+        }
+      }
+    }
+  ],
+  "numTotalRecords": 47
+}

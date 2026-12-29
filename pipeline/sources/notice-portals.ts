@@ -15,10 +15,12 @@ import { z } from 'zod';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { Fetcher } from '../lib/fetch/types.ts';
 import {
+  extractCountyElectionNoticeHolders,
   extractGaQualifyingFeeNotice,
   extractMnTownshipFilingNotice,
   extractNyFireDistrictNotice,
   extractNyVillageNotice,
+  extractPaTaxCollectorVacancyNotice,
   extractStatutoryNoticeOfficials,
   extractVacancyOrSpecialElectionNotice,
   extractWisconsinNoncandidacyNotices,
@@ -26,12 +28,15 @@ import {
   findStatutoryNoticePortalByUrl,
 } from './statutory-notices.ts';
 import type {
+  CountyElectionNoticeHeld,
+  CountyElectionNoticeHolder,
   ExtractStatutoryNoticeOptions,
   ExtractStatutoryNoticeResult,
   GaQualifyingFeeNotice,
   MnTownshipFilingNotice,
   NyFireDistrictNotice,
   NyVillageNotice,
+  PaTaxCollectorVacancyNotice,
   StatutoryNoticeInput,
   StatutoryNoticePortalId,
   VacancyOrSpecialElectionNotice,
@@ -83,6 +88,92 @@ export function buildMoFilingColumnQueries(
     },
   ];
 }
+
+/**
+ * Builds the seasonal Column search queries for Missouri and Arkansas county election notices
+ * that list unopposed local board members and municipal officials.
+ */
+export function buildMoArCountyElectionColumnQueries(): readonly ColumnQuerySpec[] {
+  return [
+    {
+      id: 'mo-county-election-notices',
+      words: 'notice of election',
+      stateName: 'Missouri',
+      stateCode: 'MO',
+      purpose: 'county sample ballots and municipal notices naming unopposed board members',
+      season: '1 Dec to 15 Apr',
+    },
+    {
+      id: 'ar-unopposed-candidates',
+      words: 'unopposed candidates',
+      stateName: 'Arkansas',
+      stateCode: 'AR',
+      purpose: 'county election notices listing unopposed local council and county officers',
+      season: '15 Sep to 10 Nov',
+    },
+  ];
+}
+
+/**
+ * Safely trims the incomplete trailing fragment of a notice whose text hit Column's 9,000-char
+ * truncation cap so downstream extractors never emit half-parsed or garbled trailing names.
+ */
+export function trimTruncatedNoticeTail(
+  body: string,
+  textTruncated: boolean,
+): { readonly text: string; readonly trimmedChars: number } {
+  if (!textTruncated) {
+    return { text: body, trimmedChars: 0 };
+  }
+  const trimmedRaw = body.trimEnd();
+  if (trimmedRaw.length === 0) {
+    return { text: '', trimmedChars: 0 };
+  }
+  const lastNewline = trimmedRaw.lastIndexOf('\n');
+  if (lastNewline > trimmedRaw.length * 0.5) {
+    const safe = trimmedRaw.slice(0, lastNewline).trimEnd();
+    return { text: safe, trimmedChars: trimmedRaw.length - safe.length };
+  }
+  const lastPunct = Math.max(
+    trimmedRaw.lastIndexOf('. '),
+    trimmedRaw.lastIndexOf('; '),
+    trimmedRaw.lastIndexOf('.\t'),
+  );
+  if (lastPunct > trimmedRaw.length * 0.5) {
+    const safe = trimmedRaw.slice(0, lastPunct + 1).trimEnd();
+    return { text: safe, trimmedChars: trimmedRaw.length - safe.length };
+  }
+  const lastSpace = trimmedRaw.lastIndexOf(' ');
+  const safe = lastSpace > 0 ? trimmedRaw.slice(0, lastSpace).trimEnd() : '';
+  return { text: safe, trimmedChars: trimmedRaw.length - safe.length };
+}
+
+/** Weekly Pennsylvania ASPX public-notice vacancy search phrases (`www.publicnoticepa.com`). */
+export const PA_WEEKLY_VACANCY_QUERIES: readonly {
+  readonly id: string;
+  readonly query: string;
+  readonly matchType: 'EXACT';
+  readonly portalId: 'pa-public-notices';
+  readonly cadence: 'weekly';
+  readonly purpose: string;
+}[] = Object.freeze([
+  {
+    id: 'pa-notice-of-vacancy',
+    query: 'notice of vacancy',
+    matchType: 'EXACT',
+    portalId: 'pa-public-notices',
+    cadence: 'weekly',
+    purpose: 'municipal and township elected seat vacancies',
+  },
+  {
+    id: 'pa-tax-collector-vacancy',
+    query: 'tax collector',
+    matchType: 'EXACT',
+    portalId: 'pa-public-notices',
+    cadence: 'weekly',
+    purpose: 'elected municipal and township tax collector offices filled by appointment',
+  },
+]);
 
 /** Checked seasonal Column queries covering WI incumbents/caucus, NY fire/villages, MO, and ID. */
 export const COLUMN_STANDARD_QUERIES: readonly ColumnQuerySpec[] = Object.freeze([
@@ -923,23 +1014,29 @@ export type ProcessedNoticeBatch = {
   readonly wisconsinTypeA: readonly WisconsinTypeANotice[];
   readonly wisconsinNoncandidacy: readonly WisconsinNoncandidacyNotice[];
   readonly mnTownshipFilings: readonly MnTownshipFilingNotice[];
+  readonly countyElectionHolders: readonly CountyElectionNoticeHolder[];
+  readonly countyElectionHeld: readonly CountyElectionNoticeHeld[];
   readonly nyFireDistricts: readonly NyFireDistrictNotice[];
   readonly nyVillages: readonly NyVillageNotice[];
   readonly gaQualifyingFees: readonly GaQualifyingFeeNotice[];
+  readonly paTaxCollectorVacancies: readonly PaTaxCollectorVacancyNotice[];
   readonly vacancies: readonly VacancyOrSpecialElectionNotice[];
   readonly recallQuestions: readonly VacancyOrSpecialElectionNotice[];
   readonly counts: {
     readonly inputNotices: number;
     readonly truncatedNotices: number;
+    readonly truncatedTailTrimmed: number;
     readonly officialRecords: number;
+    readonly countyElectionHolders: number;
   };
 };
 
 /**
  * Processes a batch of portal notices through `extractStatutoryNoticeOfficials` and the checked
- * specialized structured extractors (WI Type A/caucus/noncandidacy, MN township filings, NY fire
- * districts, NY villages, GA fees, and vacancy/special election filters). Pure and additive: never
- * emits deletions.
+ * specialized structured extractors (WI Type A/caucus/noncandidacy, MN township filings, MO/AR
+ * county election notices, NY fire districts, NY villages, GA fees, PA tax collector appointment
+ * vacancies, and vacancy/special election filters). Trims trailing partial fragments on truncated
+ * Column notices so garbled names are never emitted. Pure and additive: never emits deletions.
  */
 export function processPortalNoticeBatch(
   notices: readonly NormalizedPortalNotice[],
@@ -949,25 +1046,49 @@ export function processPortalNoticeBatch(
   const wisconsinTypeA: WisconsinTypeANotice[] = [];
   const wisconsinNoncandidacy: WisconsinNoncandidacyNotice[] = [];
   const mnTownshipFilings: MnTownshipFilingNotice[] = [];
+  const countyElectionHolders: CountyElectionNoticeHolder[] = [];
+  const countyElectionHeld: CountyElectionNoticeHeld[] = [];
   const nyFireDistricts: NyFireDistrictNotice[] = [];
   const nyVillages: NyVillageNotice[] = [];
   const gaQualifyingFees: GaQualifyingFeeNotice[] = [];
+  const paTaxCollectorVacancies: PaTaxCollectorVacancyNotice[] = [];
   const vacancies: VacancyOrSpecialElectionNotice[] = [];
   const recallQuestions: VacancyOrSpecialElectionNotice[] = [];
   let truncatedNotices = 0;
+  let truncatedTailTrimmed = 0;
   let officialRecords = 0;
 
   for (const notice of notices) {
     if (notice.textTruncated) truncatedNotices += 1;
+    const { text: safeBody, trimmedChars } = trimTruncatedNoticeTail(
+      notice.body,
+      notice.textTruncated,
+    );
+    if (trimmedChars > 0) truncatedTailTrimmed += 1;
+    const safeNotice: NormalizedPortalNotice =
+      trimmedChars > 0 ? { ...notice, body: safeBody } : notice;
 
-    const extracted = extractStatutoryNoticeOfficials(notice, options);
+    const extracted = extractStatutoryNoticeOfficials(safeNotice, options);
     officialExtractions.push(extracted);
     officialRecords += extracted.records.length;
 
     const state = (notice.state ?? '').toUpperCase();
     if (state === 'WI') {
-      wisconsinTypeA.push(...extractWisconsinTypeANotices(notice.body));
-      wisconsinNoncandidacy.push(...extractWisconsinNoncandidacyNotices(notice.body));
+      wisconsinTypeA.push(...extractWisconsinTypeANotices(safeBody));
+      wisconsinNoncandidacy.push(...extractWisconsinNoncandidacyNotices(safeBody));
+    }
+    if (state === 'MO' || state === 'AR') {
+      const countyParsed = extractCountyElectionNoticeHolders({
+        state,
+        county: notice.county ?? null,
+        title: notice.title,
+        body: notice.body,
+        publishedDate: notice.publishedDate ?? null,
+        sourceUrl: notice.url ?? null,
+        textTruncated: notice.textTruncated,
+      });
+      countyElectionHolders.push(...countyParsed.holders);
+      countyElectionHeld.push(...countyParsed.held);
     }
     if (state === 'MN') {
       const mnTownship = extractMnTownshipFilingNotice({
@@ -981,16 +1102,24 @@ export function processPortalNoticeBatch(
       if (mnTownship !== null) mnTownshipFilings.push(mnTownship);
     }
     if (state === 'NY') {
-      const fire = extractNyFireDistrictNotice(notice.body);
+      const fire = extractNyFireDistrictNotice(safeBody);
       if (fire !== null) nyFireDistricts.push(fire);
-      const village = extractNyVillageNotice(notice.title, notice.body);
+      const village = extractNyVillageNotice(notice.title, safeBody);
       if (village !== null) nyVillages.push(village);
     }
     if (state === 'GA') {
-      const fee = extractGaQualifyingFeeNotice(notice.body);
+      const fee = extractGaQualifyingFeeNotice(safeBody);
       if (fee !== null) gaQualifyingFees.push(fee);
     }
-    const vac = extractVacancyOrSpecialElectionNotice(notice.title, notice.body);
+    if (state === 'PA') {
+      const paTax = extractPaTaxCollectorVacancyNotice(notice.title, safeBody, {
+        county: notice.county ?? null,
+        publishedDate: notice.publishedDate ?? null,
+        url: notice.url ?? null,
+      });
+      if (paTax !== null) paTaxCollectorVacancies.push(paTax);
+    }
+    const vac = extractVacancyOrSpecialElectionNotice(notice.title, safeBody);
     if (vac !== null) {
       if (vac.kind === 'recall_question') {
         recallQuestions.push(vac);
@@ -1005,15 +1134,20 @@ export function processPortalNoticeBatch(
     wisconsinTypeA,
     wisconsinNoncandidacy,
     mnTownshipFilings,
+    countyElectionHolders,
+    countyElectionHeld,
     nyFireDistricts,
     nyVillages,
     gaQualifyingFees,
+    paTaxCollectorVacancies,
     vacancies,
     recallQuestions,
     counts: {
       inputNotices: notices.length,
       truncatedNotices,
+      truncatedTailTrimmed,
       officialRecords,
+      countyElectionHolders: countyElectionHolders.length,
     },
   };
 }

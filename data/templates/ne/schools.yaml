@@ -1811,6 +1811,16 @@ statewide:
       quote: 'The regents shall serve for terms of six years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-510'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_regent'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -1863,6 +1873,16 @@ statewide:
       quote: 'The regents shall serve for terms of six years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-510'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_regent'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -1915,6 +1935,16 @@ statewide:
       quote: 'The regents shall serve for terms of six years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-510'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_regent'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -1967,6 +1997,16 @@ statewide:
       quote: 'The regents shall serve for terms of six years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-510'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_regent'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2019,6 +2059,16 @@ statewide:
       quote: 'The regents shall serve for terms of six years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-510'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_regent'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2071,6 +2121,16 @@ statewide:
       quote: 'The regents shall serve for terms of six years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-510'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_regent'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2123,6 +2183,16 @@ statewide:
       quote: 'The regents shall serve for terms of six years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-510'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_regent'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2175,6 +2245,16 @@ statewide:
       quote: 'The regents shall serve for terms of six years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-510'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_regent'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2227,6 +2307,16 @@ statewide:
       quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-511'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_state_board'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2305,6 +2395,16 @@ statewide:
       quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-511'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_state_board'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2383,6 +2483,16 @@ statewide:
       quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-511'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_state_board'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2461,6 +2571,16 @@ statewide:
       quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-511'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_state_board'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2539,6 +2659,16 @@ statewide:
       quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-511'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_state_board'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2617,6 +2747,16 @@ statewide:
       quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-511'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_state_board'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2695,6 +2835,16 @@ statewide:
       quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-511'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_state_board'
     track_set: 'ne_school_state_nonpartisan'
     partisan:
@@ -2773,6 +2923,16 @@ statewide:
       quote: 'The members shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-511'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_school_state_board'
     track_set: 'ne_school_state_nonpartisan'
     partisan:

@@ -3,6 +3,7 @@ import { loadSources } from '../../lib/data-files.ts';
 import { makeFetcher, removeStateDirs, robotsAnswer } from '../../lib/fetch/test-fakes.ts';
 import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import {
+  corroborateWaContestedPcos,
   waElectedCsv,
   waElectedPost,
   waElectedSource,
@@ -197,5 +198,83 @@ describe('Washington official county primary election status', () => {
     expect(waElectedCsv(county, csv(winner), '2027-04-01')?.rows).toHaveLength(1);
     for (const date of ['2026-11-30', '2028-12-01'])
       expect(waElectedCsv(county, csv(winner), date)).toBeNull();
+  });
+
+  it('corroborates contested In Primary filers via Scheduled Races using only county filing spelling and holding anomalies', () => {
+    const king = waElectedSource('wa-king-elected-pcos');
+    if (!king) throw Error('missing king');
+    const result = corroborateWaContestedPcos({
+      source: king,
+      day,
+      contestedFilers: [
+        // Confirmed winner (state list adds a middle initial; county spelling must win)
+        {
+          county: 'King',
+          party: 'democratic',
+          seat: 'RED 48-4007',
+          fullName: 'Alex Example',
+          votes: 140,
+        },
+        {
+          county: 'King',
+          party: 'democratic',
+          seat: 'RED 48-4007',
+          fullName: 'Morgan Rival',
+          votes: 95,
+        },
+        // Tie broken by state list
+        {
+          county: 'King',
+          party: 'republican',
+          seat: 'SEA 43-1234',
+          fullName: 'Jordan Tied',
+          votes: 50,
+        },
+        {
+          county: 'King',
+          party: 'republican',
+          seat: 'SEA 43-1234',
+          fullName: 'Taylor Other',
+          votes: 50,
+        },
+        // Anomaly: state list names third-place finisher -> must be held
+        {
+          county: 'King',
+          party: 'democratic',
+          seat: 'SEA 46-2001',
+          fullName: 'Riley Top',
+          votes: 200,
+        },
+        {
+          county: 'King',
+          party: 'democratic',
+          seat: 'SEA 46-2001',
+          fullName: 'Casey Third',
+          votes: 40,
+        },
+      ],
+      scheduleIncumbents: [
+        {
+          county: 'King',
+          party: 'democratic',
+          seat: 'RED 48-4007',
+          incumbentName: 'Alex M. Example',
+        },
+        { county: 'King', party: 'republican', seat: 'SEA 43-1234', incumbentName: 'Jordan Tied' },
+        { county: 'King', party: 'democratic', seat: 'SEA 46-2001', incumbentName: 'Casey Third' },
+        // Ended-term 2024 incumbent with no 2026 filer -> must NEVER be seated
+        {
+          county: 'King',
+          party: 'democratic',
+          seat: 'SEA 36-9999',
+          incumbentName: 'Former Holder',
+        },
+      ],
+    });
+    expect(result.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+      ['RED 48-4007', 'Alex Example'],
+      ['SEA 43-1234', 'Jordan Tied'],
+    ]);
+    expect(result.held).toEqual(['democratic|SEA 46-2001']);
   });
 });

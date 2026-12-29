@@ -8,6 +8,7 @@ import {
   SOURCE_URL_MAX,
   assertNever,
   looksPersonal,
+  nameKey,
   parseName,
   parseSafeUrl,
 } from '@citizenrun/shared';
@@ -449,4 +450,300 @@ export function readFailure(directory: string, failure: FetchFailure): Directory
     default:
       return assertNever(failure);
   }
+}
+
+const ENGLISH_MONTHS = [
+  'january',
+  'february',
+  'march',
+  'april',
+  'may',
+  'june',
+  'july',
+  'august',
+  'september',
+  'october',
+  'november',
+  'december',
+] as const;
+
+function validCalendarDate(year: number, monthIndex: number, day: number): string | null {
+  if (
+    !Number.isSafeInteger(year) ||
+    !Number.isSafeInteger(monthIndex) ||
+    !Number.isSafeInteger(day) ||
+    monthIndex < 0 ||
+    monthIndex > 11 ||
+    day < 1 ||
+    day > 31
+  ) {
+    return null;
+  }
+  const check = new Date(Date.UTC(year, monthIndex, day));
+  if (
+    check.getUTCFullYear() !== year ||
+    check.getUTCMonth() !== monthIndex ||
+    check.getUTCDate() !== day
+  ) {
+    return null;
+  }
+  return `${String(year).padStart(4, '0')}-${String(monthIndex + 1).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+/** Validates an ISO `YYYY-MM-DD` calendar date string. */
+export function isIsoDate(value: string): boolean {
+  const m = /^(\d{4})-(\d{2})-(\d{2})$/u.exec(value);
+  if (!m?.[1] || !m[2] || !m[3]) return false;
+  return validCalendarDate(Number(m[1]), Number(m[2]) - 1, Number(m[3])) === value;
+}
+
+/** Parses `Month D, YYYY` (e.g. `June 12, 2026`) into ISO `YYYY-MM-DD`. */
+export function parseMonthDayYear(raw: string): string | null {
+  const m = /^([A-Za-z]+)\s+(\d{1,2}),\s*(20\d{2})$/u.exec(words(raw));
+  if (!m?.[1] || !m[2] || !m[3]) return null;
+  const monthIdx = ENGLISH_MONTHS.indexOf(m[1].toLowerCase() as (typeof ENGLISH_MONTHS)[number]);
+  if (monthIdx < 0) return null;
+  return validCalendarDate(Number(m[3]), monthIdx, Number(m[2]));
+}
+
+/** Parses `M/D/YYYY` (e.g. `12/4/2025` or `08/28/2026`) into ISO `YYYY-MM-DD`. */
+export function parseSlashDate(raw: string): string | null {
+  const m = /^(\d{1,2})\/(\d{1,2})\/(20\d{2})$/u.exec(words(raw));
+  if (!m?.[1] || !m[2] || !m[3]) return null;
+  return validCalendarDate(Number(m[3]), Number(m[1]) - 1, Number(m[2]));
+}
+
+export type EditionRejectionReason =
+  | 'invalid_edition_date'
+  | 'stale_edition'
+  | 'future_edition'
+  | 'row_count_out_of_range'
+  | 'missing_units'
+  | 'unknown_unit'
+  | 'unknown_office_title'
+  | 'duplicate_bench_name'
+  | 'awaiting_second_read';
+
+export type EditionCheck = {
+  /** Current run date (`YYYY-MM-DD`). */
+  readonly today: string;
+  /** Printed edition or publication date (`YYYY-MM-DD`), when present on the file. */
+  readonly editionDate?: string | null;
+  /** Earliest accepted edition date (`YYYY-MM-DD`); older editions are refused. */
+  readonly minEditionDate?: string | null;
+  /** Require a valid `editionDate` instead of allowing undated inputs. */
+  readonly requireEditionDate?: boolean;
+  /** Parsed rows for title, bench-duplicate, unit and turnover checks. */
+  readonly rows?: readonly DirectoryRow[];
+  /** Explicit row/record count to validate against `expectedRowCount` (defaults to `rows.length`). */
+  readonly rowCount?: number;
+  /** Baseline row count from the last good edition. */
+  readonly expectedRowCount?: number;
+  /** Allowed fractional deviation from `expectedRowCount` (defaults to `0.1`, i.e. ±10%). */
+  readonly maxRowDeltaRatio?: number;
+  /** Absolute minimum accepted row count. */
+  readonly minRowCount?: number;
+  /** Parsed unit names (defaults to unique `rows.map((r) => r.unit.name)`). */
+  readonly units?: ReadonlySet<string> | readonly string[];
+  /** Unit names that must appear in the edition. */
+  readonly requiredUnits?: readonly string[];
+  /** Complete set of permitted unit names, when known. */
+  readonly knownUnits?: ReadonlySet<string>;
+  /** Expected number of distinct units in the edition. */
+  readonly expectedUnitCount?: number;
+  /** Allowed fractional deviation from `expectedUnitCount` (defaults to `0`, exact match). */
+  readonly unitCountDeltaRatio?: number;
+  /** Permitted office titles for every non-null `row.officeTitle`. */
+  readonly knownOfficeTitles?: ReadonlySet<string>;
+  /** Reject duplicate normalized person names on the same `(unit, officeTitle)` bench (defaults to `true`). */
+  readonly checkBenchDuplicates?: boolean;
+  /** Normalized holder keys from the last good edition for large-change guard outside turnover months. */
+  readonly previousHolders?: ReadonlySet<string>;
+  /** True when `today` falls inside a regular statutory turnover month for this roster. */
+  readonly inTurnoverMonth?: boolean;
+  /** Maximum fraction of new holder names allowed in one read outside a turnover month (defaults to `0.4`). */
+  readonly maxNewNameRatio?: number;
+  /** True when a second consecutive read has already confirmed the large change. */
+  readonly confirmedSecondRead?: boolean;
+};
+
+export type EditionAcceptance =
+  | { readonly ok: true; readonly editionDate: string | null; readonly rowCount: number }
+  | { readonly ok: false; readonly reason: EditionRejectionReason; readonly detail: string };
+
+/**
+ * Shared shape-and-date gate for state-published roster editions.
+ * Accepts a newer or revised edition when its date moves forward (never older than the last
+ * baseline and never in the future), its unit coverage and row count stay within bounds, office
+ * titles are known, no person appears twice on one bench, and large non-turnover name swings wait
+ * for a confirming second read.
+ */
+export function acceptEdition(input: EditionCheck): EditionAcceptance {
+  if (!isIsoDate(input.today)) {
+    return { ok: false, reason: 'invalid_edition_date', detail: `invalid today: ${input.today}` };
+  }
+
+  const editionDate = input.editionDate ?? null;
+  if (input.requireEditionDate && editionDate === null) {
+    return { ok: false, reason: 'invalid_edition_date', detail: 'missing edition date' };
+  }
+  if (editionDate !== null) {
+    if (!isIsoDate(editionDate)) {
+      return {
+        ok: false,
+        reason: 'invalid_edition_date',
+        detail: `invalid edition date: ${editionDate}`,
+      };
+    }
+    if (input.minEditionDate !== undefined && input.minEditionDate !== null) {
+      if (!isIsoDate(input.minEditionDate)) {
+        return {
+          ok: false,
+          reason: 'invalid_edition_date',
+          detail: `invalid minEditionDate: ${input.minEditionDate}`,
+        };
+      }
+      if (editionDate < input.minEditionDate) {
+        return {
+          ok: false,
+          reason: 'stale_edition',
+          detail: `edition ${editionDate} is older than baseline ${input.minEditionDate}`,
+        };
+      }
+    }
+    if (editionDate > input.today) {
+      return {
+        ok: false,
+        reason: 'future_edition',
+        detail: `edition ${editionDate} is after ${input.today}`,
+      };
+    }
+  }
+
+  const rowCount = input.rowCount ?? input.rows?.length ?? 0;
+  if (input.minRowCount !== undefined && rowCount < input.minRowCount) {
+    return {
+      ok: false,
+      reason: 'row_count_out_of_range',
+      detail: `row count ${String(rowCount)} below minimum ${String(input.minRowCount)}`,
+    };
+  }
+  if (input.expectedRowCount !== undefined) {
+    const ratio = input.maxRowDeltaRatio ?? 0.1;
+    const min = Math.floor(input.expectedRowCount * (1 - ratio));
+    const max = Math.ceil(input.expectedRowCount * (1 + ratio));
+    if (rowCount < min || rowCount > max) {
+      return {
+        ok: false,
+        reason: 'row_count_out_of_range',
+        detail: `row count ${String(rowCount)} outside [${String(min)}, ${String(max)}] for baseline ${String(input.expectedRowCount)}`,
+      };
+    }
+  }
+
+  const unitSet: ReadonlySet<string> | null =
+    input.units !== undefined
+      ? input.units instanceof Set
+        ? input.units
+        : new Set(input.units)
+      : input.rows !== undefined
+        ? new Set(input.rows.map((r) => r.unit.name))
+        : null;
+
+  if (input.knownUnits !== undefined && unitSet !== null) {
+    for (const unit of unitSet) {
+      if (!input.knownUnits.has(unit)) {
+        return { ok: false, reason: 'unknown_unit', detail: `unknown unit: ${unit}` };
+      }
+    }
+  }
+  if (input.requiredUnits !== undefined) {
+    if (unitSet === null) {
+      return { ok: false, reason: 'missing_units', detail: 'no units provided' };
+    }
+    for (const req of input.requiredUnits) {
+      if (!unitSet.has(req)) {
+        return { ok: false, reason: 'missing_units', detail: `missing required unit: ${req}` };
+      }
+    }
+  }
+  if (input.expectedUnitCount !== undefined) {
+    const count = unitSet?.size ?? 0;
+    const ratio = input.unitCountDeltaRatio ?? 0;
+    const min = Math.floor(input.expectedUnitCount * (1 - ratio));
+    const max = Math.ceil(input.expectedUnitCount * (1 + ratio));
+    if (count < min || count > max) {
+      return {
+        ok: false,
+        reason: 'missing_units',
+        detail: `unit count ${String(count)} outside [${String(min)}, ${String(max)}]`,
+      };
+    }
+  }
+
+  if (input.rows !== undefined) {
+    if (input.knownOfficeTitles !== undefined) {
+      for (const row of input.rows) {
+        if (row.officeTitle !== null && !input.knownOfficeTitles.has(row.officeTitle)) {
+          return {
+            ok: false,
+            reason: 'unknown_office_title',
+            detail: `unknown office title: ${row.officeTitle}`,
+          };
+        }
+      }
+    }
+    if (input.checkBenchDuplicates !== false) {
+      const benches = new Map<string, Set<string>>();
+      for (const row of input.rows) {
+        if (!row.holder) continue;
+        const person = nameKey(row.holder.first, row.holder.last);
+        if (!person) continue;
+        const benchKey = `${row.unit.state}|${row.unit.county ?? ''}|${row.unit.name}|${row.officeTitle ?? ''}`;
+        let seen = benches.get(benchKey);
+        if (!seen) {
+          seen = new Set<string>();
+          benches.set(benchKey, seen);
+        }
+        if (seen.has(person)) {
+          return {
+            ok: false,
+            reason: 'duplicate_bench_name',
+            detail: `duplicate holder on bench ${benchKey}`,
+          };
+        }
+        seen.add(person);
+      }
+    }
+    if (
+      input.previousHolders !== undefined &&
+      input.previousHolders.size > 0 &&
+      !input.inTurnoverMonth &&
+      !input.confirmedSecondRead
+    ) {
+      const currentHolders = new Set<string>();
+      for (const row of input.rows) {
+        if (!row.holder) continue;
+        const person = nameKey(row.holder.first, row.holder.last);
+        if (person) currentHolders.add(`${row.unit.name}|${row.officeTitle ?? ''}|${person}`);
+      }
+      if (currentHolders.size > 0) {
+        let added = 0;
+        for (const key of currentHolders) {
+          if (!input.previousHolders.has(key)) added++;
+        }
+        const ratio = added / currentHolders.size;
+        const limit = input.maxNewNameRatio ?? 0.4;
+        if (ratio > limit) {
+          return {
+            ok: false,
+            reason: 'awaiting_second_read',
+            detail: `changed holder share ${ratio.toFixed(2)} exceeds ${limit.toFixed(2)} outside turnover month`,
+          };
+        }
+      }
+    }
+  }
+
+  return { ok: true, editionDate, rowCount };
 }

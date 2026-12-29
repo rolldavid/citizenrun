@@ -3,10 +3,12 @@ import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import type { FetchRequest, FetchResult, Fetcher } from '../lib/fetch/types.ts';
 import {
   COLUMN_STANDARD_QUERIES,
+  PA_WEEKLY_VACANCY_QUERIES,
   buildAspxNextPageForm,
   buildAspxPerPageForm,
   buildAspxSearchForm,
   buildColumnSearchBody,
+  buildMoArCountyElectionColumnQueries,
   buildMoFilingColumnQueries,
   extractAspxFormAction,
   extractAspxFormFields,
@@ -16,7 +18,12 @@ import {
   parseCoCancelledElectionNotice,
   parseColumnSearchResponse,
   processPortalNoticeBatch,
+  trimTruncatedNoticeTail,
 } from './notice-portals.ts';
+import {
+  VERIFIED_PA_TAX_COLLECTOR_APPOINTMENT_MARKS,
+  extractPaTaxCollectorVacancyNotice,
+} from './statutory-notices.ts';
 
 describe('notice-portals', () => {
   it('builds Column search payloads and parses full-text hits while flagging 9,000-char truncations', () => {
@@ -474,5 +481,107 @@ describe('notice-portals', () => {
     expect(seenTargets[0]).toBe('EXACT');
     expect(seenTargets[1]).toContain('ddlPerPage');
     expect(seenTargets[2]).toContain('lbNext');
+  });
+
+  it('trims trailing cut text on 9,000-char truncated Column notices and wires MO/AR county election extraction', () => {
+    const queries = buildMoArCountyElectionColumnQueries();
+    expect(queries.map((q) => [q.stateCode, q.words])).toEqual([
+      ['MO', 'notice of election'],
+      ['AR', 'unopposed candidates'],
+    ]);
+
+    const padding = 'Notice details for voters. '.repeat(335);
+    const truncatedWiText =
+      padding +
+      '\nNOTICE OF SPRING ELECTION\nVILLAGE OF OREGON\nPresent incumbents:\nVillage President Phil Van Kampen\nVillage Trustee Amanda Peter';
+    expect(truncatedWiText.length).toBeGreaterThanOrEqual(8950);
+
+    const trimmed = trimTruncatedNoticeTail(truncatedWiText, true);
+    expect(trimmed.trimmedChars).toBeGreaterThan(0);
+    expect(trimmed.text).not.toContain('Amanda Peter');
+
+    const parsed = parseColumnSearchResponse({
+      total: 1,
+      results: [
+        {
+          id: 'trunc-wi-1',
+          title: 'Long Wisconsin Notice',
+          text: truncatedWiText,
+          state: 'Wisconsin',
+          county: 'Dane',
+          publishedtimestamp: Date.parse('2026-11-24T00:00:00Z'),
+        },
+      ],
+    });
+    expect(parsed.truncatedCount).toBe(1);
+    const batch = processPortalNoticeBatch(parsed.notices);
+    expect(batch.counts.truncatedNotices).toBe(1);
+    expect(batch.counts.truncatedTailTrimmed).toBe(1);
+    expect(batch.wisconsinTypeA[0]?.incumbents).toEqual(['Phil Van Kampen']);
+    expect(batch.wisconsinTypeA[0]?.incumbents).not.toContain('Amanda Peter');
+  });
+
+  it('includes tax collector in weekly PA vacancy searches and distinguishes confirmed appointed vacancies from ordinances, delinquent firms, and unconfirmed calls', () => {
+    expect(PA_WEEKLY_VACANCY_QUERIES.some((q) => q.query === 'tax collector')).toBe(true);
+    expect(
+      VERIFIED_PA_TAX_COLLECTOR_APPOINTMENT_MARKS.map((m) => [m.municipality, m.county, m.status]),
+    ).toEqual([
+      ['Lackawannock Township', 'Mercer', 'confirmed_appointed_vacancy'],
+      ['Doylestown Township', 'Bucks', 'needs_confirmation'],
+    ]);
+
+    const confirmed = extractPaTaxCollectorVacancyNotice(
+      'Lackawannock Township Notice',
+      'Lackawannock Township gives notice that the elected office of Tax Collector is vacant and is now filled by appointment for the unexpired term. Submit letters of interest.',
+      { county: 'Mercer', publishedDate: '2026-12-20', url: 'https://www.publicnoticepa.com/' },
+    );
+    expect(confirmed).toMatchObject({
+      municipality: 'Lackawannock Township',
+      county: 'Mercer',
+      office: 'Tax Collector',
+      status: 'confirmed_appointed_vacancy',
+    });
+
+    const needsConfirm = extractPaTaxCollectorVacancyNotice(
+      'Doylestown Township Tax Collector Applications',
+      'Doylestown Township is accepting applications and resumes for Tax Collector for the year 2027.',
+      { county: 'Bucks', publishedDate: '2026-12-20', url: 'https://www.publicnoticepa.com/' },
+    );
+    expect(needsConfirm).toMatchObject({
+      municipality: 'Doylestown Township',
+      status: 'needs_confirmation',
+    });
+
+    // Rejects delinquent tax collector firms and tax levy ordinances.
+    expect(
+      extractPaTaxCollectorVacancyNotice(
+        'Delinquent Tax Collector Appointment',
+        'Borough Council appoints Keystone Collections Group LLC as delinquent real estate tax collector.',
+      ),
+    ).toBeNull();
+    expect(
+      extractPaTaxCollectorVacancyNotice(
+        'Tax Ordinance Notice',
+        'Notice of adoption of the 2027 budget and real estate tax rate millage rate ordinance payable to the tax collector.',
+      ),
+    ).toBeNull();
+
+    const batch = processPortalNoticeBatch([
+      {
+        portalId: 'pa-public-notices',
+        noticeId: 'pa-1',
+        url: 'https://www.publicnoticepa.com/',
+        title: 'Lackawannock Township Notice',
+        body: 'Lackawannock Township gives notice that the elected office of Tax Collector is vacant and is now filled by appointment.',
+        entityName: 'Lackawannock Township',
+        state: 'PA',
+        county: 'Mercer',
+        publishedDate: '2026-12-20',
+        newspaper: 'The Herald',
+        textTruncated: false,
+      },
+    ]);
+    expect(batch.paTaxCollectorVacancies).toHaveLength(1);
+    expect(batch.paTaxCollectorVacancies[0]?.status).toBe('confirmed_appointed_vacancy');
   });
 });

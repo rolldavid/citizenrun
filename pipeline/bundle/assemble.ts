@@ -1,6 +1,12 @@
 // Step 2 of the bundle writer: each bundle file's rows from the stages that own them, and the
 // parties file's rows from the party keys those rows name (B-parties, D-944).
-import { BPartySchema, IsoDateSchema, nameKey } from '@citizenrun/shared';
+import {
+  BPartySchema,
+  IsoDateSchema,
+  nameKey,
+  nameKeyReadings,
+  parseName,
+} from '@citizenrun/shared';
 import type {
   BCampaignLink,
   BCommitteeMembership,
@@ -29,9 +35,18 @@ import type {
   BResult,
   BSearchSynonym,
   BZipCentroid,
+  NameParts,
 } from '@citizenrun/shared';
+import { samePersonByKnownNickname } from '../sources/state-local-rosters/party-table.ts';
 import { expiredTxChair } from '../sources/state-local-rosters/tx-precinct-scope.ts';
-import { justicePeriod, VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
+import {
+  justicePeriod,
+  VT_JP_URL,
+  vtJusticeTermEndForQuote,
+} from '../sources/state-local-rosters/vt-justice-scope.ts';
+import type { SeatStateRow, TurnoverEvidenceRow } from '../stages/derive/output.ts';
+import { normalizeSeatLabel } from '../stages/derive/vacancies.ts';
+import { effectiveEvidenceDate, evaluateTurnoverFreshness } from '../stages/shared/turnover.ts';
 import { annualOnlyConflicts } from './coop-assignments.ts';
 import { doublePeople } from './double-people.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
@@ -112,6 +127,8 @@ export type AssembledState = {
   /** The facts whose rows exist in the state's rows. */
   readonly facts: readonly Fact[];
   readonly origins: OriginIndex;
+  /** Explicit seat states (`empty_since`, `leaves_on`, `suspended`) passed from stage 10. */
+  readonly seatStates?: readonly SeatStateRow[];
   /**
    * This step's counts for the coverage stats (`holder_office_missing`, `holder_left_to_local`,
    * `fact_row_missing`, `known_elections_superseded`).
@@ -412,9 +429,8 @@ function assembleState(
   let expired = 0;
   let expiredTexas = 0;
   if (local !== undefined) {
-    // The previous term's VT register cannot establish service in the new
+    // A previous term's VT register cannot establish service in the new
     // term, including when a state run still points to an older S09 output.
-    const currentRegister = input.state !== 'VT' || (today && justicePeriod(today));
     const localHolders = local.officeholders.filter((holder) => {
       if (!officeKeys.has(holder.office_key)) return false;
       if (
@@ -426,12 +442,15 @@ function assembleState(
         return false;
       }
       if (
-        !currentRegister &&
+        input.state === 'VT' &&
         holder.until === null &&
         holder.field_meta['person']?.source_url === VT_JP_URL
       ) {
-        expired++;
-        return false;
+        const termEnd = vtJusticeTermEndForQuote(holder.field_meta['person'].quote);
+        if (!today || !justicePeriod(today) || today > termEnd) {
+          expired++;
+          return false;
+        }
       }
       return true;
     });
@@ -465,6 +484,7 @@ function assembleState(
   let derivedSuperseded = 0;
   let derivedOverSeats = 0;
   let derivedReplacedSourced = 0;
+  let seatStates: readonly SeatStateRow[] = [];
   if (derive !== undefined) {
     // Remove stale sourced holders superseded by active verified holder changes (appointments,
     // special election winners, and stated vacancies) before comparing derived placements.
@@ -485,6 +505,141 @@ function assembleState(
     }
 
     const officeByKey = new Map(rows.offices.map((office) => [office.source_key, office]));
+    const effectiveToday = today ?? derive.meta?.finished_at.slice(0, 10) ?? null;
+    const sourcedPeopleByKey = new Map(rows.people.map((p) => [p.source_key, p]));
+    const derivedPeopleByKey = new Map(derive.people.map((p) => [p.source_key, p]));
+    const personPartsOf = (person: BPerson | undefined): NameParts | null => {
+      if (person === undefined) return null;
+      const trimmed = person.name.trim().replace(/\s+/gu, ' ').toLowerCase();
+      if (
+        person.first_name !== null &&
+        person.last_name !== null &&
+        trimmed.includes(person.last_name.trim().toLowerCase())
+      ) {
+        return {
+          first: person.first_name,
+          middle: person.middle_name,
+          last: person.last_name,
+          suffix: parseName(`X ${person.suffix ?? ''}`, 'auto').suffix,
+          nickname: parseName(person.name, 'auto').nickname,
+        };
+      }
+      return parseName(person.name, 'auto');
+    };
+    const personNormName = (person: BPerson | undefined): string | null => {
+      if (person === undefined) return null;
+      const trimmed = person.name.trim().replace(/\s+/gu, ' ').toLowerCase();
+      if (
+        person.first_name !== null &&
+        person.last_name !== null &&
+        trimmed.includes(person.last_name.trim().toLowerCase())
+      ) {
+        return nameKey(person.first_name, person.last_name);
+      }
+      return trimmed === '' ? null : trimmed;
+    };
+    const samePerson = (sourced: BOfficeholder, derived: BOfficeholder): boolean => {
+      if (sourced.person_key === derived.person_key) return true;
+      const sp = sourcedPeopleByKey.get(sourced.person_key);
+      const dp = derivedPeopleByKey.get(derived.person_key);
+      const a = personNormName(sp);
+      const b = personNormName(dp);
+      if (a !== null && b !== null && a === b) return true;
+      const aParts = personPartsOf(sp);
+      const bParts = personPartsOf(dp);
+      return aParts !== null && bParts !== null && samePersonByKnownNickname(aParts, bParts);
+    };
+
+    const turnoverByTarget = new Map<string, TurnoverEvidenceRow>();
+    const baselineNamesByOffice = new Map<string, Set<string>>();
+    const baselinePartsByOffice = new Map<string, NameParts[]>();
+    const baselineCapturedOnByOffice = new Map<string, string>();
+    for (const row of derive.turnover_evidence ?? []) {
+      turnoverByTarget.set(row.target_key, row);
+      if (row.baseline_captured_on !== null) {
+        const existing = baselineCapturedOnByOffice.get(row.office_key);
+        if (existing === undefined || row.baseline_captured_on > existing) {
+          baselineCapturedOnByOffice.set(row.office_key, row.baseline_captured_on);
+        }
+      }
+      if (row.baseline_holder_names.length > 0) {
+        const names = baselineNamesByOffice.get(row.office_key) ?? new Set<string>();
+        const parts = baselinePartsByOffice.get(row.office_key) ?? [];
+        for (const name of row.baseline_holder_names) {
+          if (!names.has(name)) {
+            names.add(name);
+            parts.push(parseName(name, 'auto'));
+          }
+        }
+        baselineNamesByOffice.set(row.office_key, names);
+        baselinePartsByOffice.set(row.office_key, parts);
+      }
+    }
+
+    seatStates = (derive.seat_states ?? []).filter((row) => officeKeys.has(row.office_key));
+
+    // When an authoritative `empty_since` seat state names a departed holder and its effective
+    // day has arrived, remove a stale sourced row for that exact departing person (never for
+    // `leaves_on`, `suspended`, or a genuinely different successor).
+    if (effectiveToday !== null && seatStates.length > 0) {
+      const departedKeys = new Set<string>();
+      for (const stateRow of seatStates) {
+        if (stateRow.state !== 'empty_since' || stateRow.effective_on === null) continue;
+        if (effectiveToday < stateRow.effective_on) continue;
+        if (stateRow.person_key === null && stateRow.person_name === null) continue;
+        const office = officeByKey.get(stateRow.office_key);
+        if (office === undefined) continue;
+        const isSingle =
+          office.seats === 1 && (office.body_size === null || office.body_size === 1);
+        if (!isSingle && stateRow.seat_label === null) continue;
+        const targetLabel =
+          stateRow.seat_label === null ? null : normalizeSeatLabel(stateRow.seat_label);
+        const departedParts =
+          stateRow.person_name === null ? null : parseName(stateRow.person_name, 'auto');
+        for (const holder of rows.officeholders) {
+          if (holder.until !== null || holder.office_key !== stateRow.office_key) continue;
+          if (!isSingle && targetLabel !== null) {
+            if (
+              holder.seat_label === null ||
+              normalizeSeatLabel(holder.seat_label) !== targetLabel
+            ) {
+              continue;
+            }
+          }
+          const hParts = personPartsOf(sourcedPeopleByKey.get(holder.person_key));
+          const matchesDeparted =
+            (stateRow.person_key !== null && holder.person_key === stateRow.person_key) ||
+            (departedParts !== null &&
+              hParts !== null &&
+              samePersonByKnownNickname(hParts, departedParts));
+          if (!matchesDeparted) continue;
+          if (holder.since !== null && holder.since >= stateRow.effective_on) continue;
+          const checkedOn = holder.field_meta['person']?.checked_at.slice(0, 10) ?? null;
+          const ev =
+            turnoverByTarget.get(holder.source_key) ?? turnoverByTarget.get(holder.office_key);
+          const unchangedBaseline =
+            ev !== undefined &&
+            ev.baseline_text_hash !== null &&
+            ev.current_text_hash !== null &&
+            ev.baseline_text_hash === ev.current_text_hash;
+          const staleProof =
+            checkedOn === null || checkedOn < stateRow.effective_on || unchangedBaseline;
+          if (staleProof) {
+            departedKeys.add(holder.source_key);
+          }
+        }
+      }
+      if (departedKeys.size > 0) {
+        rows.officeholders = rows.officeholders.filter((holder) => {
+          if (holder.until === null && departedKeys.has(holder.source_key)) {
+            origins.delete(`officeholders|${holder.source_key}`);
+            return false;
+          }
+          return true;
+        });
+      }
+    }
+
     const currentSourcedByOffice = new Map<string, BOfficeholder[]>();
     for (const holder of rows.officeholders) {
       if (holder.until !== null) continue;
@@ -500,32 +655,95 @@ function assembleState(
       list.push(holder);
       derivedByOffice.set(holder.office_key, list);
     }
-    const effectiveToday = today ?? derive.meta?.finished_at.slice(0, 10) ?? null;
-    const sourcedPeopleByKey = new Map(rows.people.map((p) => [p.source_key, p]));
-    const derivedPeopleByKey = new Map(derive.people.map((p) => [p.source_key, p]));
-    const personNormName = (person: BPerson | undefined): string | null => {
-      if (person === undefined) return null;
-      const trimmed = person.name.trim().replace(/\s+/gu, ' ').toLowerCase();
-      if (
-        person.first_name !== null &&
-        person.last_name !== null &&
-        trimmed.includes(person.last_name.trim().toLowerCase())
-      ) {
-        return nameKey(person.first_name, person.last_name);
+
+    const isSourcedStale = (
+      holder: BOfficeholder,
+      office: BOffice,
+      claimFrom: string,
+      uniqueDerived: number,
+      derivedCohort: readonly BOfficeholder[],
+    ): boolean => {
+      if (effectiveToday === null) return false;
+      if (office.placeholder || office.seat_count_known === false) return false;
+      const heldEnded = holder.term_ended_on ?? null;
+      if (heldEnded !== null && heldEnded <= effectiveToday) {
+        return true;
       }
-      return trimmed === '' ? null : trimmed;
-    };
-    const samePerson = (sourced: BOfficeholder, derived: BOfficeholder): boolean => {
-      if (sourced.person_key === derived.person_key) return true;
-      const a = personNormName(sourcedPeopleByKey.get(sourced.person_key));
-      const b = personNormName(derivedPeopleByKey.get(derived.person_key));
-      return a !== null && b !== null && a === b;
+      const activeFutureTerm = holder.term_end !== null && holder.term_end > claimFrom;
+      const termEnded =
+        (holder.term_end !== null && holder.term_end <= claimFrom) ||
+        (!activeFutureTerm &&
+          (holder.since === null || holder.since < claimFrom) &&
+          (office.seats === 1 || holder.seat_up_next === true || uniqueDerived >= office.seats));
+      if (!termEnded) return false;
+      if (holder.since !== null && holder.since >= claimFrom) return false;
+
+      const evRow =
+        turnoverByTarget.get(holder.source_key) ?? turnoverByTarget.get(holder.office_key);
+      const baselineCutoff =
+        evRow?.baseline_captured_on ??
+        baselineCapturedOnByOffice.get(holder.office_key) ??
+        `${String(Number(effectiveToday.slice(0, 4)) - 1).padStart(4, '0')}-12-31`;
+      // A year-end baseline snapshot only applies to winners whose term starts strictly after the
+      // baseline capture date; never let it resurrect a prior-cycle winner over an appointee.
+      const baselineApplies = claimFrom > baselineCutoff;
+      if (
+        evRow !== undefined &&
+        (evRow.printed_date !== null ||
+          evRow.text_changed_on !== null ||
+          (baselineApplies &&
+            (evRow.baseline_text_hash !== null ||
+              evRow.current_text_hash !== null ||
+              evRow.baseline_captured_on !== null)))
+      ) {
+        const evidence = effectiveEvidenceDate(
+          baselineApplies
+            ? {
+                printedDate: evRow.printed_date,
+                textChangedOn: evRow.text_changed_on,
+                baselineTextHash: evRow.baseline_text_hash,
+                currentTextHash: evRow.current_text_hash,
+                baselineCapturedOn: evRow.baseline_captured_on,
+              }
+            : {
+                printedDate: evRow.printed_date,
+                textChangedOn: evRow.text_changed_on,
+              },
+        );
+        const decision = evaluateTurnoverFreshness({
+          today: effectiveToday,
+          termStartedOn: claimFrom,
+          evidenceDate: evidence.effectiveDate,
+          hasBaselineComparison: evidence.hasBaselineComparison,
+          hasCertifiedWinner: true,
+        });
+        if (decision.status === 'current') return false;
+        if (decision.status === 'superseded_by_winner') return true;
+      }
+
+      if (baselineApplies) {
+        const hParts = personPartsOf(sourcedPeopleByKey.get(holder.person_key));
+        const baseNames = baselineNamesByOffice.get(holder.office_key);
+        const baseParts = baselinePartsByOffice.get(holder.office_key) ?? [];
+        const matchesDerived = derivedCohort.some((derived) => samePerson(holder, derived));
+        const inBaseline =
+          hParts !== null &&
+          ((baseNames !== undefined && nameKeyReadings(hParts).some((k) => baseNames.has(k))) ||
+            baseParts.some((p) => samePersonByKnownNickname(hParts, p)));
+        if (!matchesDerived && inBaseline) {
+          return true;
+        }
+      }
+
+      const checkedAt = holder.field_meta['person']?.checked_at ?? null;
+      return checkedAt !== null && checkedAt.slice(0, 10) < claimFrom;
     };
 
     const replacedSourcedKeys = new Set<string>();
     const retainedReelected = new Map<string, BOfficeholder>();
     const appliedDerivedKeys = new Set<string>();
     const partOffices = new Set<string>();
+    const partialBoardReplacedOffices = new Set<string>();
     for (const [officeKey, derivedCohort] of derivedByOffice) {
       const sourcedCohort = currentSourcedByOffice.get(officeKey);
       if (sourcedCohort === undefined || sourcedCohort.length === 0) continue;
@@ -547,9 +765,10 @@ function assembleState(
       );
       // A board elected in part: only the rows that stage 10 names change; the others stay.
       const compared = sourcedCohort.filter((h) => comparedByStage10.has(h.source_key));
+      let activeSourced = sourcedCohort;
       if (office.seats > 1 && compared.length > 0 && compared.length < sourcedCohort.length) {
         partOffices.add(officeKey);
-        sourcedCohort.splice(0, sourcedCohort.length, ...compared);
+        activeSourced = compared;
       }
       // The seats of this election stand empty on the list: the winners take them, if they fit.
       if (
@@ -561,28 +780,28 @@ function assembleState(
         partOffices.add(officeKey);
         continue;
       }
-      const allSourcedStale = sourcedCohort.every((holder) => {
-        if (comparedByStage10.has(holder.source_key)) return true;
-        const heldEnded = holder.term_ended_on ?? null;
-        if (heldEnded !== null && heldEnded <= effectiveToday) {
-          return true;
-        }
-        if (holder.term_end !== null && holder.term_end > claimFrom) {
-          return false;
-        }
-        const termEnded =
-          (holder.term_end !== null && holder.term_end <= claimFrom) ||
-          ((holder.since === null || holder.since < claimFrom) &&
-            (office.seats === 1 || holder.seat_up_next === true || uniqueDerived >= office.seats));
-        if (!termEnded) return false;
-        const checkedAt = holder.field_meta['person']?.checked_at ?? null;
-        return checkedAt !== null && checkedAt.slice(0, 10) < claimFrom;
-      });
-      if (!allSourcedStale) continue;
+      const staleCohort = activeSourced.filter(
+        (holder) =>
+          comparedByStage10.has(holder.source_key) ||
+          isSourcedStale(holder, office, claimFrom, uniqueDerived, derivedCohort),
+      );
+      const allSourcedStale = staleCohort.length === activeSourced.length;
+      const replaceStaleSubset =
+        !partOffices.has(officeKey) &&
+        !allSourcedStale &&
+        office.seats > 1 &&
+        staleCohort.length > 0 &&
+        staleCohort.length <= uniqueDerived &&
+        activeSourced.length - staleCohort.length + uniqueDerived <= office.seats;
+      if (!allSourcedStale && !replaceStaleSubset) continue;
+      const targetCohort = replaceStaleSubset ? staleCohort : activeSourced;
       const partial =
-        !partOffices.has(officeKey) && office.seats > 1 && uniqueDerived < sourcedCohort.length;
+        !partOffices.has(officeKey) &&
+        allSourcedStale &&
+        office.seats > 1 &&
+        uniqueDerived < activeSourced.length;
       const matchedDerived = new Set<string>();
-      for (const sourced of sourcedCohort) {
+      for (const sourced of targetCohort) {
         const match = derivedCohort.find(
           (derived) => !matchedDerived.has(derived.source_key) && samePerson(sourced, derived),
         );
@@ -614,6 +833,9 @@ function assembleState(
           replacedSourcedKeys.add(sourced.source_key);
         }
       }
+      if (replaceStaleSubset) {
+        partialBoardReplacedOffices.add(officeKey);
+      }
     }
     if (replacedSourcedKeys.size > 0 || retainedReelected.size > 0) {
       const removed: BOfficeholder[] = [];
@@ -634,7 +856,10 @@ function assembleState(
     const heldOfficesWithUnreplacedSourced = new Set<string>();
     for (const holder of rows.officeholders) {
       if (holder.until !== null) continue;
-      if (!retainedReelected.has(holder.source_key)) {
+      if (
+        !retainedReelected.has(holder.source_key) &&
+        !partialBoardReplacedOffices.has(holder.office_key)
+      ) {
         heldOfficesWithUnreplacedSourced.add(holder.office_key);
       }
     }
@@ -667,7 +892,9 @@ function assembleState(
     for (const h of rows.officeholders) {
       if (
         h.until === null &&
-        (retainedReelected.has(h.source_key) || partOffices.has(h.office_key))
+        (retainedReelected.has(h.source_key) ||
+          partOffices.has(h.office_key) ||
+          partialBoardReplacedOffices.has(h.office_key))
       ) {
         const names = byOffice.get(h.office_key) ?? new Set<string>();
         names.add(h.person_key);
@@ -886,6 +1113,7 @@ function assembleState(
       rows,
       facts,
       origins,
+      ...(seatStates.length > 0 ? { seatStates } : {}),
       counts:
         derive === undefined
           ? joinedCounts

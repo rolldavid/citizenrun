@@ -994,4 +994,83 @@ describe('Enhanced Voting countywide results', () => {
       ),
     ).toBeUndefined();
   });
+
+  it('matches dotted Enhanced Voting client slugs like st.-joseph-county-mi to St. Joseph County', () => {
+    const countyKey = 'census:260149';
+    const twpKey = 'census:2648600';
+    const miParse: ParseContext = {
+      state: 'MI',
+      today: '2026-12-27',
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      jurisdictions: [
+        { key: 'state:MI', name: 'Michigan', kind: 'state', parentKey: null },
+        { key: countyKey, name: 'St. Joseph County', kind: 'county', parentKey: 'state:MI' },
+        { key: twpKey, name: 'Lockport township', kind: 'township', parentKey: countyKey },
+      ],
+      districts: [
+        { key: 'tiger:county:26149', jurisdictionKey: countyKey, name: 'St. Joseph County' },
+      ],
+      offices: [
+        {
+          slug: 'mi-st-joseph-lockport-township-clerk',
+          title: 'Lockport township Clerk',
+          officeTypeId: 'city-officer',
+          jurisdictionKey: twpKey,
+          districtKey: 'tiger:cousub:2614948600',
+          placeholder: false,
+          seats: 1,
+        },
+      ],
+      elections: [],
+      tracks: [],
+      officeholders: [],
+    };
+    const miInv: InventoryResolveContext = {
+      units: [
+        {
+          key: countyKey,
+          name: 'St. Joseph County',
+          kind: 'county',
+          folded: 'st joseph county',
+          active: true,
+          countyGeoids: ['26149'],
+        },
+        {
+          key: twpKey,
+          name: 'Lockport township',
+          kind: 'township',
+          folded: 'lockport township',
+          active: true,
+          countyGeoids: ['26149'],
+        },
+      ],
+      offices: [],
+      rules: [],
+    };
+    expect(
+      resolveEnhancedCounty(
+        'MI',
+        {
+          contestName: 'Township Clerk for Lockport Twp',
+          jurisdictionText: 'St. Joseph County',
+          districtText: null,
+          partyText: null,
+          electionLabel: 'November 5, 2024 General Election',
+          magnitude: 1,
+          candidates: [{ name: 'Pat Fixture', votes: 820, partyText: 'REP', writeIn: false }],
+          writeInTotal: 0,
+        },
+        '2024-11-05',
+        'https://app.enhancedvoting.com/results/public/api/elections/st.-joseph-county-mi/11052024/data',
+        miParse,
+        source,
+        miInv,
+      ),
+    ).toEqual({
+      officeSlug: 'mi-st-joseph-lockport-township-clerk',
+      kind: 'general',
+      party: null,
+      electionKey: null,
+    });
+  });
 });

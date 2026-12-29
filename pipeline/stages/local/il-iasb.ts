@@ -321,12 +321,17 @@ export function iasbTargets(
 }
 
 function aligned(target: Target, r: Entry) {
-  return (
-    r.slug === target.slug &&
-    r.lea === target.lea &&
-    r.district === target.district &&
-    r.host === target.host
-  );
+  if (
+    r.slug !== target.slug ||
+    r.lea !== target.lea ||
+    r.district !== target.district ||
+    r.host !== target.host
+  )
+    return false;
+  const targetZip = target.zip5 ?? null;
+  const entryZip = r.zip5 ?? null;
+  if (target.host === null) return entryZip === targetZip;
+  return entryZip === null || targetZip === null || entryZip === targetZip;
 }
 
 export function iasbQueue(
@@ -524,7 +529,8 @@ async function readDirectoryEntries(
   ctx: RunContext,
   labels: readonly string[],
   divisions: readonly string[] | null,
-): Promise<{ kind: 'ok'; entries: IasbDirectoryEntry[] } | { kind: 'hold' }> {
+  priorEntries: readonly Entry[] = [],
+): Promise<{ kind: 'ok'; entries: (string | IasbDirectoryEntry)[] } | { kind: 'hold' }> {
   const byDistrict = new Map<string, IasbDirectoryEntry>();
   const labelSet = new Set(labels);
   let temporary = 0;
@@ -559,11 +565,23 @@ async function readDirectoryEntries(
       }
     }
   }
+  const priorByDistrict = unique(priorEntries, (r) => r.district);
   return {
     kind: 'ok',
-    entries: labels.map(
-      (district) => byDistrict.get(district) ?? { district, city: null, zip5: null, host: null },
-    ),
+    entries: labels.map((district) => {
+      const found = byDistrict.get(district);
+      if (found) return found;
+      const prior = priorByDistrict.get(district);
+      if (prior && (prior.city !== undefined || prior.zip5 !== undefined)) {
+        return {
+          district: prior.district,
+          city: prior.city ?? null,
+          zip5: prior.zip5 ?? null,
+          host: prior.host,
+        };
+      }
+      return district;
+    }),
   };
 }
 
@@ -596,19 +614,23 @@ export async function checkIasb(ctx: RunContext, input: Input, dryRun: boolean) 
     attempted = 0,
     temporary = 0,
     missing = 0;
-  const priorDirectory: IasbDirectoryEntry[] = (prior?.entries ?? []).map((r) => ({
-    district: r.district,
-    city: r.city ?? null,
-    zip5: r.zip5 ?? null,
-    host: r.host,
-  }));
+  const priorDirectory: (string | IasbDirectoryEntry)[] = (prior?.entries ?? []).map((r) =>
+    r.city === undefined && r.zip5 === undefined
+      ? r.district
+      : {
+          district: r.district,
+          city: r.city ?? null,
+          zip5: r.zip5 ?? null,
+          host: r.host,
+        },
+  );
   let targets = iasbTargets(input, agencies, priorDirectory, locations);
   if (stored?.read_on !== today || pendingIasb(today, prior)) {
     const index = await readIasbPage(ctx);
     const labels = index.kind === 'ok' ? iasbIndex(index.html) : null;
     const divisions = index.kind === 'ok' ? iasbDivisions(index.html) : null;
     if (labels) {
-      const directory = await readDirectoryEntries(ctx, labels, divisions);
+      const directory = await readDirectoryEntries(ctx, labels, divisions, prior?.entries ?? []);
       if (directory.kind === 'hold') {
         state = {
           complete: true,

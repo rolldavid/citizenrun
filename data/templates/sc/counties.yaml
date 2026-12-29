@@ -882,6 +882,16 @@ government_types:
           quote: 'Commencing with the general election of 1982, the supervisor of Berkeley County shall be elected for a term of four years.'
           citation: 'Berkeley County reapportionment act, 1981-1982 Bill 3663, sec. 3'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 1
+            weekday: tue
+            year_offset: 1
+          source_url: 'https://www.scstatehouse.gov/code/t04c011.php'
+          quote: 'The time for the commencement of the terms of office of the various county officers is the first Tuesday in January next after their election'
+          citation: 'S.C. Code 4-11-10'
         schedule: 'sc_county_partisan'
         track_set: 'sc_county_partisan'
         partisan:
@@ -1345,6 +1355,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1407,6 +1427,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1469,6 +1499,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1531,6 +1571,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1593,6 +1643,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1655,6 +1715,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1717,6 +1787,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1779,6 +1859,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1841,6 +1931,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1903,6 +2003,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -1965,6 +2075,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -2027,6 +2147,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -2089,6 +2219,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -2151,6 +2291,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -2213,6 +2363,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:
@@ -2275,6 +2435,16 @@ statewide:
       quote: 'There is one solicitor for each judicial circuit, to be elected by the qualified electors of the circuit, who holds his office for the term of four years.'
       citation: 'S.C. Code § 1-7-310'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 9
+        weekday: wed
+        year_offset: 1
+      source_url: 'https://www.scstatehouse.gov/code/t01c007.php'
+      quote: 'The term of office of a solicitor begins at noon on the first Wednesday following the second Tuesday in January following his election'
+      citation: 'S.C. Code 1-7-310'
     schedule: 'sc_county_partisan'
     track_set: 'sc_county_partisan'
     partisan:

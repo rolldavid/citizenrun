@@ -64,6 +64,8 @@ export const QueueEntrySchema = z.strictObject({
   resubmit: z.literal(true).optional(),
   not_before: IsoDateSchema.optional(),
   escalate: z.enum(ESCALATION_REASONS).optional(),
+  // Whether person/officer names were detected in the page text; pages with names sort first.
+  has_names: z.boolean().optional(),
 });
 export type QueueEntry = z.infer<typeof QueueEntrySchema>;
 
@@ -87,10 +89,21 @@ function byNullable(a: number | null, b: number | null, dir: 1 | -1): number {
   return (a - b) * dir;
 }
 
-/** Resubmitted first; urgency ascending; population descending; hash; pass A before B (D-285). */
+function hasNamesRank(hasNames: boolean | undefined): number {
+  if (hasNames === true) return 2;
+  if (hasNames === false) return 0;
+  return 1;
+}
+
+/**
+ * Resubmitted first; pages with detected names ahead of pages without names; urgency ascending;
+ * population descending; hash; pass A before B (D-285).
+ */
 export function compareQueue(a: QueueEntry, b: QueueEntry): number {
   const resubmit = Number(b.resubmit === true) - Number(a.resubmit === true);
   if (resubmit !== 0) return resubmit;
+  const names = hasNamesRank(b.has_names) - hasNamesRank(a.has_names);
+  if (names !== 0) return names;
   const urgency = byNullable(a.urgency_days, b.urgency_days, 1);
   if (urgency !== 0) return urgency;
   const population = byNullable(a.population, b.population, -1);
@@ -219,6 +232,12 @@ export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
   );
   const resubmit = a.resubmit === true || b.resubmit === true;
   const escalate = a.escalate ?? b.escalate;
+  const hasNames =
+    a.has_names === true || b.has_names === true
+      ? true
+      : a.has_names === false || b.has_names === false
+        ? false
+        : undefined;
   const notBefore =
     a.not_before === undefined
       ? b.not_before
@@ -244,6 +263,7 @@ export function unionEntries(a: QueueEntry, b: QueueEntry): QueueEntry {
     ...(resubmit ? { resubmit: true as const } : {}),
     ...(notBefore === undefined ? {} : { not_before: notBefore }),
     ...(escalate === undefined ? {} : { escalate }),
+    ...(hasNames === undefined ? {} : { has_names: hasNames }),
   };
 }
 
