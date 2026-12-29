@@ -162,6 +162,7 @@ describe('Florida Voter Focus candidate-groups winners reader', () => {
         'Coral Bay Community Development District',
       ),
     ).toBe('2026-11-17');
+    expect(flVoterFocusTermStart('2026-11-03', 'city', 'Gainesville City Commission')).toBeNull();
 
     const parsed = parseFlVoterFocusCandidatePage(
       `<table><tr><th>Office</th><th>Candidate</th><th>Status</th></tr>

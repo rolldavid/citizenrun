@@ -886,11 +886,7 @@ function officeOf(
             ? found.officeSlug
             : null;
         }
-        if (
-          state === 'NJ' &&
-          county !== null &&
-          (source.id === 'nj-county-results' || source.id === 'clarity-enr')
-        ) {
+        if (state === 'NJ' && county !== null && source.id === 'clarity-enr') {
           const map = CONTEST_MAPS['NJ'];
           if (map !== undefined) {
             const placed = resolveWithHeadingVariants(

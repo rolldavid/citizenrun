@@ -216,8 +216,9 @@ function emitAssessorRecords(input: {
     const holder = cleanAssessorName(item.rawName);
     if (holder === null) continue;
 
+    const statusLabel = status === 'unknown' ? 'Assessor' : `Assessor (${status})`;
     const quote = words(
-      `${entry.county} County Assessment Office | ${townships.join(', ')} | Assessor (${status}) | ${holder.full}${sharedDistrictName ? ` | ${sharedDistrictName}` : ''}`,
+      `${entry.county} County Assessment Office | ${townships.join(', ')} | ${statusLabel} | ${holder.full}${sharedDistrictName ? ` | ${sharedDistrictName}` : ''}`,
     );
 
     records.push({
@@ -394,6 +395,18 @@ export function parseIlCountyAssessorsPdf(
       }
 
       const items = [...line].sort((a, b) => a.x - b.x);
+      // Iroquois and similar county PDFs sometimes print `(Contracted)` / `(Elected)` on the line
+      // directly beneath the assessor's name; attach that status continuation to the previous row.
+      if (
+        /^\(?\s*(?:contracted|appointed|elected|vacant|hired)\s*\)?$/iu.test(full) &&
+        rawEntries.length > 0
+      ) {
+        const prev = rawEntries[rawEntries.length - 1];
+        if (prev !== undefined) {
+          prev.rawStatus = words(`${prev.rawStatus} ${full}`);
+        }
+        continue;
+      }
       if (items.length >= 2) {
         const rawTownship = words(items[0]?.str ?? '');
         const rawName = words(items[1]?.str ?? '');

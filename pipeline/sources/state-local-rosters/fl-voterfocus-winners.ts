@@ -83,7 +83,7 @@ export type FlVoterFocusWinner = {
   readonly county: string;
   readonly groupNumber: number;
   readonly voteDate: string;
-  readonly termStart: string;
+  readonly termStart: string | null;
   readonly unitName: string;
   readonly unitKind: DirectoryUnitKind;
   readonly officeTitle: string;
@@ -195,18 +195,20 @@ function normalizeFlUnitName(raw: string): string {
 }
 
 /**
- * Computes the statutory term commencement date for a Florida Voter Focus winner.
+ * Computes the statutory term commencement date for a Florida Voter Focus special-district winner.
  * Soil & Water Conservation District and Mosquito Control District winners elected on 2026-11-03
- * take office on 2027-01-05 (first Tuesday after first Monday in January); CDD and most other
- * November 2026 district/municipal winners take office on 2026-11-17 (two weeks after election).
+ * take office on 2027-01-05 (first Tuesday after first Monday in January); CDD and other
+ * November 2026 special-district winners take office on 2026-11-17 (two weeks after election).
+ * Municipal winners return null because city charters vary widely and Voter Focus prints no
+ * municipal term start date.
  */
 export function flVoterFocusTermStart(
   voteDate: string,
   unitKind: DirectoryUnitKind,
   unitOrOfficeName: string,
-): string {
-  const isSoilOrMosquito =
-    unitKind === 'special_district' && SOIL_OR_MOSQUITO_RE.test(unitOrOfficeName);
+): string | null {
+  if (unitKind !== 'special_district') return null;
+  const isSoilOrMosquito = SOIL_OR_MOSQUITO_RE.test(unitOrOfficeName);
   if (voteDate === '2026-11-03') {
     return isSoilOrMosquito ? '2027-01-05' : '2026-11-17';
   }
@@ -473,13 +475,14 @@ export function parseFlVoterFocusCandidatePage(
       classified.unitKind,
       `${classified.unitName} ${classified.officeTitle}`,
     );
+    const isPlaceholderDate = /-(?:12-31|01-01)$/u.test(spec.voteDate);
     const quoteParts = [
       `${countyDisplay} County`,
       classified.unitName,
       classified.seat ? `${classified.officeTitle} (${classified.seat})` : classified.officeTitle,
       holder.full,
       status,
-      spec.voteDate,
+      ...(isPlaceholderDate ? [] : [spec.voteDate]),
     ];
     const quote = quoteParts.join(' | ');
     if (looksPersonal(quote)) {
@@ -725,7 +728,7 @@ export function flVoterFocusWinnersToDirectoryRows(
 
   for (const w of winners) {
     const isSyntheticPlaceholderDate = /-(?:12-31|01-01)$/u.test(w.voteDate);
-    if (!isSyntheticPlaceholderDate && w.termStart > readOn) {
+    if (!isSyntheticPlaceholderDate && w.termStart !== null && w.termStart > readOn) {
       pendingTermStartCount += 1;
       continue;
     }

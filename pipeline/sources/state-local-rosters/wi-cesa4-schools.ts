@@ -135,6 +135,7 @@ function cleanSchoolMemberName(raw: string): HolderName | null {
   if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
     text = normalizeCase(text);
   }
+  if (/^wi\b|\bschool$/iu.test(text)) return null;
   const holder = cleanHolder(text) ?? holderName(text);
   if (holder === null || holder.first === null || holder.last === null) return null;
   if (VACANT_RE.test(holder.full)) return null;

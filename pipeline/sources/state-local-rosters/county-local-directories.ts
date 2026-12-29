@@ -2649,7 +2649,7 @@ export function parseWaukeshaSchoolSection(options: {
     if (WAUKESHA_SCHOOL_NON_MEMBER_RE.test(rawName)) return;
     const cleaned = words(
       rawName.split(
-        /\s+\d{1,6}\s+[A-Za-z]|\s+[NSEW]\d{1,5}\s|\s+P\.?O\.?\s+Box|\s+\(?\d{3}\)?[\s.-]\d{3}|\s+\S+@\S+/iu,
+        /\s+\d{1,6}\s+[A-Za-z]|\s+[NSEW]\d{1,5}\s|\s+Hwy\.?\s|\s+P\.?O\.?\s+Box|\s+\(?\d{3}\)?[\s.-]\d{3}|\s+\S+@\S+/iu,
       )[0] ?? '',
     )
       .replace(/\s*\([^)]*\)\s*/gu, ' ')
@@ -2664,7 +2664,8 @@ export function parseWaukeshaSchoolSection(options: {
       return;
     }
     const holder = cleanHolder(cleaned) ?? holderName(cleaned);
-    if (holder === null || holder.first === null || holder.last === null) return;
+    if (holder === null || holder.first === null || holder.last === null || holder.last.length < 2)
+      return;
 
     const districtSeen = seenByDistrict.get(currentDistrict) ?? new Set<string>();
     const key = holder.full.toLowerCase();
@@ -3797,25 +3798,23 @@ export function parseCountyLocalDirectory(
     seatLimits,
   });
 
-  // Parse Waukesha County directory school section (`School Board` lines with seat names,
-  // excluding non-member board secretary, with Wisconsin's April 26, 2027 school turnover hold).
+  // Supplement Waukesha County directory school section only for Menomonee Falls when missed by
+  // the generic loop, keeping the generic school rows intact.
   if (entry.directory === 'wi-waukesha-local-directory') {
-    const schoolRows = parseWaukeshaSchoolSection({
-      entry,
-      lines,
-      editionDate,
-      sourceUrl,
-      readOn,
-    });
-    if (schoolRows.length > 0) {
-      // Replace any generic-loop school rows with the dedicated Waukesha school section parse
-      // so wrapped seat titles and non-member secretary exclusions stay exact.
-      for (let idx = rows.length - 1; idx >= 0; idx -= 1) {
-        if (rows[idx]?.unit.kind === 'school_district') {
-          rows.splice(idx, 1);
-        }
+    const hasMenomoneeFalls = rows.some(
+      (r) => r.unit.kind === 'school_district' && /\bmenomonee\s+falls\b/iu.test(r.unit.name),
+    );
+    if (!hasMenomoneeFalls) {
+      const schoolRows = parseWaukeshaSchoolSection({
+        entry,
+        lines,
+        editionDate,
+        sourceUrl,
+        readOn,
+      }).filter((r) => /\bmenomonee\s+falls\b/iu.test(r.unit.name));
+      if (schoolRows.length > 0) {
+        rows.push(...schoolRows);
       }
-      rows.push(...schoolRows);
     }
   }
 

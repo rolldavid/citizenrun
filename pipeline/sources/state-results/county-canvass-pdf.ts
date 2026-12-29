@@ -2695,6 +2695,28 @@ export function parseCountyCanvassLines(
         namedWi?.groups?.['nameE'];
       const isAnyWriteIn = isWriteInTotals || isUnresolvedWriteIn || namedWiRaw !== undefined;
 
+      // A line containing `Vote for N` is always a contest title (never a candidate row).
+      const voteForInNumeric = parseVoteFor(line);
+      if (voteForInNumeric !== null) {
+        if (state.open !== null) {
+          closeContest();
+        }
+        pendingMagnitude = voteForInNumeric;
+        pendingHeading.push(line);
+        continue;
+      }
+
+      // If `open` already closed its printed Total Votes sum, ONLY write-in, overvote, and
+      // undervote lines may still attach; any other numeric line (page footer or next contest
+      // heading) closes the finished contest cleanly without becoming a candidate.
+      if (state.open !== null && state.open.postTotalSumClosed && !isAnyWriteIn) {
+        closeContest();
+        if (!isPageFurnitureName(label)) {
+          pendingHeading.push(line);
+        }
+        continue;
+      }
+
       // If `open` already received its Total Votes line and a non-write-in row arrives alongside
       // a pending heading, close the finished contest first so the new contest opens cleanly.
       if (

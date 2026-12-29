@@ -2039,8 +2039,6 @@ const SWGA_CITY_BY_KEY: ReadonlyMap<string, SwgaMunicipalitySpec> = new Map(
 const SWGA_STAFF_CELL_RE =
   /\b(?:city\s+(?:manager|clerk|attorney|administrator|engineer|superintendent|treasurer)|town\s+(?:manager|clerk|attorney|administrator)|clerk\s*\/?\s*treasurer|assistant\s+clerk|deputy\s+clerk|finance\s+director|chief\s+financial|police(?:\s+(?:department|dept\.?|chief))?|chief\s+of\s+police|fire(?:\s+(?:department|dept\.?|chief))?|public\s+works|utilities?\s+(?:director|department|dept\.?)|building\s+inspector|code\s+enforcement|zoning|planning\s+(?:director|department)|municipal\s+court|judge|solicitor|receptionist|secretary|water\s+(?:superintendent|department|dept\.?)|gas\s+superintendent|parks?\s+(?:director|department)|recreation\s+(?:director|department)|human\s+resources|payroll|staff|department|dept\.?|chief|captain|lieutenant|sergeant|marshal|sheriff|coroner|attorney|engineer|superintendent|director|inspector|maintenance|sanitation|street\s+dept|animal\s+control|emergency|ems|911|library|chamber|housing\s+authority|development\s+authority|airport)\b/iu;
 
-const SWGA_SEAT_RE = /\b((?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+|At[- ]Large)\b/iu;
-
 function identifySwgaCityHeader(pageLines: readonly string[]): SwgaMunicipalitySpec | null {
   // Inspect top 6 lines to handle both standard order ("City of X" / "(County)") and reversed
   // order on pages 48-49 ("Seminole County" / "City of Donalsonville" or "Iron City").
@@ -2133,7 +2131,6 @@ export function parseGaSwgaRegionalDirectoryPdf(
     cells.push(...leftLines, ...rightLines);
 
     let activeRoleKind: 'none' | 'mayor' | 'council' | 'staff' = 'none';
-    let activeSeat: string | null = null;
     let activeRoleLabel: string | null = null;
 
     for (const rawCell of cells) {
@@ -2201,30 +2198,19 @@ export function parseGaSwgaRegionalDirectoryPdf(
           titlePart,
         );
         const isMayor = !isMayorProTem && /\bmayor\b/iu.test(titlePart);
-        const isCouncil =
-          isMayorProTem ||
-          /\b(?:council|commissioner|alderman|ward|district|post|seat|at[- ]large)\b/iu.test(
-            titlePart,
-          );
-        if (isMayor && !citySpec.hasMayor) continue;
-        if (!isMayor && !isCouncil) continue;
+        // Hold Southwest Georgia city council rows until multi-person cells and county-commissioner
+        // blocks are parsed cleanly; keep all verified city mayors.
+        if (!isMayor || !citySpec.hasMayor) continue;
 
         const holder = parseSouthPerson(namePart);
         if (holder === null) continue;
-        const seatMatch = SWGA_SEAT_RE.exec(titlePart);
-        const seat = seatMatch?.[1] ? stripZeroWidth(seatMatch[1]) : null;
-        const role = isMayorProTem
-          ? /\bvice[\s-]*mayor\b/iu.test(titlePart)
-            ? 'Vice Mayor'
-            : 'Mayor Pro Tem'
-          : null;
 
         pushCleanRow(rows, seen, ctx, {
           unit: { state: 'GA', kind: 'city', name: citySpec.city, county: citySpec.county },
-          officeTitle: isMayor ? 'Mayor' : 'City Council',
-          bodyName: isMayor ? null : 'City Council',
-          seat: isMayor ? null : seat,
-          role,
+          officeTitle: 'Mayor',
+          bodyName: null,
+          seat: null,
+          role: null,
           holder,
           asOf: '2026-10',
           sourceUrl: GA_SWGA_SHORT_URL,
@@ -2236,19 +2222,16 @@ export function parseGaSwgaRegionalDirectoryPdf(
       // Standalone heading cell (e.g. "Mayor", "City Council", "Council Members", "City Clerk").
       if (SWGA_STAFF_CELL_RE.test(line) || SOUTH_REJECT_STAFF_RE.test(line)) {
         activeRoleKind = 'staff';
-        activeSeat = null;
         activeRoleLabel = null;
         continue;
       }
       if (/^(?:Mayor\s+Pro[\s-]*Tem(?:pore)?|Vice[\s-]*Mayor)$/iu.test(line)) {
         activeRoleKind = 'council';
-        activeSeat = null;
         activeRoleLabel = /vice/iu.test(line) ? 'Vice Mayor' : 'Mayor Pro Tem';
         continue;
       }
       if (/^Mayor$/iu.test(line)) {
         activeRoleKind = citySpec.hasMayor ? 'mayor' : 'none';
-        activeSeat = null;
         activeRoleLabel = null;
         continue;
       }
@@ -2258,13 +2241,11 @@ export function parseGaSwgaRegionalDirectoryPdf(
         )
       ) {
         activeRoleKind = 'council';
-        activeSeat = null;
         activeRoleLabel = null;
         continue;
       }
       if (/^(?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+$/iu.test(line)) {
         activeRoleKind = 'council';
-        activeSeat = line;
         activeRoleLabel = null;
         continue;
       }
@@ -2292,8 +2273,7 @@ export function parseGaSwgaRegionalDirectoryPdf(
           candidateName = inlineCouncil[1];
         }
 
-        const seatInLine = SWGA_SEAT_RE.exec(candidateName);
-        const seat = seatInLine?.[1] ? stripZeroWidth(seatInLine[1]) : activeSeat;
+        if (kindForRow !== 'mayor') continue;
         const cleanedName = candidateName
           .replace(/\s*\((?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+\)\s*/giu, ' ')
           .replace(/\s*[-–—]\s*(?:Ward|District|Dist\.?|Post|Seat)\s+[A-Za-z0-9-]+$/iu, '')
@@ -2304,19 +2284,16 @@ export function parseGaSwgaRegionalDirectoryPdf(
 
         pushCleanRow(rows, seen, ctx, {
           unit: { state: 'GA', kind: 'city', name: citySpec.city, county: citySpec.county },
-          officeTitle: kindForRow === 'mayor' ? 'Mayor' : 'City Council',
-          bodyName: kindForRow === 'mayor' ? null : 'City Council',
-          seat: kindForRow === 'mayor' ? null : seat,
+          officeTitle: 'Mayor',
+          bodyName: null,
+          seat: null,
           role: roleForRow,
           holder,
           asOf: '2026-10',
           sourceUrl: GA_SWGA_SHORT_URL,
           readOn: ctx.readOn,
         });
-        if (kindForRow === 'mayor') {
-          activeRoleKind = 'none';
-        }
-        activeSeat = null;
+        activeRoleKind = 'none';
         activeRoleLabel = null;
       }
     }

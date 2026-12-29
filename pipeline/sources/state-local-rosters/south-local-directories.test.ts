@@ -705,11 +705,7 @@ describe('Kentucky and Tennessee South directory parsers', () => {
       rows.map((r) => [r.unit.name, r.unit.county, r.officeTitle, r.role, r.holder?.full]),
     ).toEqual([
       ['Colquitt', 'Miller', 'Mayor', null, 'Alice Mercer'],
-      ['Colquitt', 'Miller', 'City Council', null, 'Bob Carter'],
       ['Donalsonville', 'Seminole', 'Mayor', null, 'Clara Vance'],
-      ['Donalsonville', 'Seminole', 'City Council', 'Mayor Pro Tem', 'David Ortiz'],
-      ['Donalsonville', 'Seminole', 'City Council', null, 'Evelyn Harper'],
-      ['Climax', 'Decatur', 'City Council', null, 'Frank Miller'],
     ]);
   });
 
