@@ -14,11 +14,13 @@ import { liveRooms } from './live-rooms';
 import { liveSocket, liveThread, showWhileForeground } from './live-thread';
 import { createPoller } from './polling';
 import { liveKeys } from './query-keys';
+import { createRoomsElsewhere } from './rooms-elsewhere';
 import { systemTimers } from './timers';
 
 type Runtime = {
   queryClient: QueryClient;
   connection: RealtimeConnection;
+  rooms: ReturnType<typeof createRoomsElsewhere>;
   subscribeCache: (onChange: () => void) => () => void;
 };
 
@@ -56,9 +58,12 @@ function createRuntime(queryClient: QueryClient): Runtime {
   });
   liveSocket.follow(() => connection.state() === 'open');
   liveRooms.carry((text) => connection.send(text));
+  const rooms = createRoomsElsewhere(queryClient);
+  liveRooms.readElsewhere(rooms);
   return {
     queryClient,
     connection,
+    rooms,
     subscribeCache: (onChange) => queryClient.getQueryCache().subscribe(onChange),
   };
 }
@@ -68,7 +73,7 @@ export function useLiveUpdates(): void {
   // The platform module's client, the one the provider holds: the root view-model runs above the
   // provider, as useMe does.
   const [runtime] = useState(() => createRuntime(queryClientModule.get()));
-  const { connection } = runtime;
+  const { connection, rooms } = runtime;
 
   // A session exists while GET /v1/me has data: a sign-out clears the cache.
   const signedIn = useSyncExternalStore(
@@ -100,9 +105,10 @@ export function useLiveUpdates(): void {
       unsubscribeFocus();
       unsubscribeOnline();
       connection.stop();
+      rooms.stop();
       push.setForegroundFilter(() => true);
     };
-  }, [connection]);
+  }, [connection, rooms]);
 
   useEffect(() => {
     if (painted && signedIn) {
@@ -111,6 +117,7 @@ export function useLiveUpdates(): void {
       connection.start();
     } else {
       connection.stop();
+      rooms.stop();
     }
-  }, [painted, signedIn, connection]);
+  }, [painted, signedIn, connection, rooms]);
 }

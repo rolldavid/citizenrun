@@ -4,6 +4,7 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { refreshChats } from '@/lib/realtime/refresh';
 import { whenFree } from '@/lib/when-free';
 
@@ -53,9 +54,14 @@ export function useRoomActions(roomId: string): RoomActions {
   return useMemo(() => {
     // Asked again only for the person who pressed.
     const press = <T>(ask: () => Promise<T>): Promise<T> => pressed(client, ask);
+    // Campaigns says of each subject whether the person is in its chat.
+    const renewCampaigns = (): void => {
+      void client.invalidateQueries({ queryKey: CAMPAIGNS_KEY });
+    };
     const entered = (door: DiscussionDoor): DiscussionDoor => {
       client.setQueryData<DiscussionDoor>(doorKey(door.subject), door);
       refreshChats(client);
+      renewCampaigns();
       return door;
     };
     return {
@@ -89,6 +95,7 @@ export function useRoomActions(roomId: string): RoomActions {
           void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
         }
         void client.invalidateQueries({ queryKey: chatsKeys.unread() });
+        renewCampaigns();
       },
       rejoin: async (epoch) => {
         const door = entered(await press(() => roomRequests.rejoin(roomId, epoch)));

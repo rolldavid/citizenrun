@@ -1,10 +1,13 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type { DiscussionDoor, DiscussionState } from '@citizenrun/shared';
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { markNavigationReady, resetNavigationState } from '@/lib/navigation';
 import { resetPendingAction, takePendingAction } from '@/lib/pending-action';
+import { liveKeys } from '@/lib/realtime/query-keys';
 import { endSession } from '@/lib/session-generation';
 import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
+import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
@@ -65,6 +68,24 @@ describe('openDiscussion', () => {
     });
     afterEach(() => {
       vi.unstubAllGlobals();
+    });
+
+    it('a chat that was joined is read into Campaigns, the inbox and the count', async () => {
+      stub.use([
+        { method: 'POST', path: JOIN, reply: json(200, door('joined')) },
+        { method: 'GET', path: DOOR, reply: json(200, door('left', 4)) },
+      ]);
+      const client = queryClient.get();
+      const keys = [
+        [...CAMPAIGNS_KEY, 'as read'],
+        [...liveKeys.chats(), 'as read'],
+        liveKeys.chatsUnread(),
+      ];
+      for (const queryKey of keys) client.setQueryData(queryKey, {});
+      await openDiscussion(OFFICE);
+      for (const queryKey of keys) {
+        expect(client.getQueryState(queryKey)?.isInvalidated, String(queryKey[0])).toBe(true);
+      }
     });
 
     it('joins with one request and opens the room', async () => {

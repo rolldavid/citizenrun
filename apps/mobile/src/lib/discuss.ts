@@ -2,7 +2,11 @@ import { ApiError, apiFetch } from '@citizenrun/shared';
 import type { DiscussionDoor, ErrorCode } from '@citizenrun/shared';
 import { router } from 'expo-router';
 
+import { queryClient } from '@/platform/query-client';
+
+import { CAMPAIGNS_KEY } from './campaigns-key';
 import { keepForSignIn } from './pending-action';
+import { refreshChats } from './realtime/refresh';
 import { assertRouterPath } from './router-path';
 import { holdSession } from './session-generation';
 import { getSessionPresence } from './session-state';
@@ -120,6 +124,11 @@ export async function openDiscussion(
             () => apiFetch<DiscussionDoor>(`${path}/join`, { method: 'POST' }),
             isStillHere,
           );
+    if (door.state === 'joined' && isSameSession()) {
+      const client = queryClient.get();
+      refreshChats(client);
+      void client.invalidateQueries({ queryKey: CAMPAIGNS_KEY });
+    }
     return cameOf(door, isStillHere);
   } catch (error) {
     const code = failureCode(readApiFailure(error));

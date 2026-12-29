@@ -2,6 +2,8 @@ import type { RoomAccess, RoomView } from '@citizenrun/shared';
 import { getGetRoomQueryKey } from '@citizenrun/shared/api';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
+
 import type { ChatsList } from './chats-list';
 import type { RoomWindow } from './room-window';
 import { dropDraft } from './use-draft';
@@ -50,6 +52,7 @@ export function loseRoom(client: QueryClient, roomId: string): void {
   dropChat(client, 'group', roomId);
   void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
   void client.invalidateQueries({ queryKey: chatsKeys.unread() });
+  void client.invalidateQueries({ queryKey: CAMPAIGNS_KEY });
 }
 
 /** Whether its row in the inbox says that something in it is new. */

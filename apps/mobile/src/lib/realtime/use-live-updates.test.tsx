@@ -415,6 +415,9 @@ describe('useLiveUpdates', () => {
   it('unmount stops everything and restores the always-true filter', async () => {
     liveThread.set(C1);
     const { unmount } = await renderConnected();
+    // An open socket says once that this app knows the frames of rooms.
+    const sent = [...socketAt(0).sent];
+    expect(sent).toEqual(['{"type":"watch","roomId":null,"seq":0}']);
     unmount();
     expect(socketAt(0).closedWith).toBe(1000);
     expect(
@@ -422,7 +425,7 @@ describe('useLiveUpdates', () => {
         .shouldShowBanner,
     ).toBe(true);
     await advance(TEN_MINUTES);
-    expect(socketAt(0).sent).toEqual([]);
+    expect(socketAt(0).sent).toEqual(sent);
     expect(sessionFake.sockets).toHaveLength(1);
   });
 });
