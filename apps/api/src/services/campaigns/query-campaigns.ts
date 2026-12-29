@@ -8,6 +8,7 @@ import {
   officeTodaySql,
   people,
   personTakenDown,
+  subjectKey,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { ApiError, STATE_NAMES } from '@citizenrun/shared';
@@ -17,6 +18,7 @@ import type {
   CampaignsFilter,
   CampaignsOrder,
   CampaignsPage,
+  FollowChat,
   OfficeSummary,
   QueryCampaignsBody,
 } from '@citizenrun/shared';
@@ -24,10 +26,14 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
+import { errorClassOf } from '../../lib/process-errors.ts';
 import { feedReadContextOf, loadOfficeSummaries } from '../civic/loaders.ts';
 import { personSummaryRows } from '../civic/person-summary.ts';
+import { roomGateOf } from '../rooms/gate.ts';
+import { discussionStates } from '../rooms/states.ts';
 import { personStandings } from './person-standing.ts';
 
 // The Campaigns page (D-1175): the offices and people a person follows, searched, filtered and put in
@@ -263,6 +269,31 @@ function toCampaignOffice(
   };
 }
 
+/**
+ * What the person's own discussions of the page's rows are; empty where that cannot be read, since the
+ * list of follows does not hang on the chats. It waits for one of the connections rooms may use.
+ */
+async function readChats(
+  deps: Deps,
+  userId: string,
+  page: readonly { type: TargetType; id: string }[],
+  now: Date,
+): Promise<Map<string, FollowChat>> {
+  if (page.length === 0) {
+    return new Map();
+  }
+  try {
+    const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
+    const subjects = page.map(({ type, id }) => ({ kind: type, id }));
+    return await roomGateOf(deps.db).run(`campaigns:${userId}`, () =>
+      discussionStates(deps.db, userId, subjects, { joinsOpen, now }),
+    );
+  } catch (error) {
+    deps.logger.warn('campaigns.chats_unread', { errorClass: errorClassOf(error) });
+    return new Map();
+  }
+}
+
 /** One page of the person's Campaigns: a fixed number of statements, whatever the page's length. */
 export async function queryCampaigns(
   deps: Deps,
@@ -279,13 +310,14 @@ export async function queryCampaigns(
   const officeIds = idsOf('office');
   const personIds = idsOf('person');
   const ctx = feedReadContextOf(deps);
-  const [summaries, holderRows, standings, counts] = await Promise.all([
+  const [summaries, holderRows, standings, counts, chats] = await Promise.all([
     officeIds.length === 0
       ? new Map<string, OfficeSummary>()
       : loadOfficeSummaries(db, { ids: officeIds, viewerId: userId, now, ctx }),
     readHolders(db, officeIds, now),
     personStandings(db, personIds, now),
     body.cursor === undefined ? countFollows(db, userId, now) : null,
+    readChats(deps, userId, page, now),
   ]);
   const holders = new Map<string, string[]>();
   for (const { officeId, personId } of holderRows) {
@@ -301,6 +333,8 @@ export async function queryCampaigns(
   });
   const items = page.flatMap((row): CampaignItem[] => {
     const { followedAt } = row;
+    const own = chats.get(subjectKey({ kind: row.type, id: row.id }));
+    const chat = own === undefined ? {} : { chat: own };
     if (row.type === 'office') {
       const summary = summaries.get(row.id);
       if (summary === undefined) {
@@ -311,7 +345,7 @@ export async function queryCampaigns(
         holders.get(row.id) ?? [],
         (id) => persons.get(id)?.name ?? null,
       );
-      return [{ kind: 'office', followedAt, office }];
+      return [{ kind: 'office', followedAt, office, ...chat }];
     }
     const person = persons.get(row.id);
     if (person === undefined) {
@@ -319,7 +353,12 @@ export async function queryCampaigns(
     }
     const { id, slug, name, photo } = person;
     return [
-      { kind: 'person', followedAt, person: { id, slug, name, photo, ...standings(row.id) } },
+      {
+        kind: 'person',
+        followedAt,
+        person: { id, slug, name, photo, ...standings(row.id) },
+        ...chat,
+      },
     ];
   });
   return {

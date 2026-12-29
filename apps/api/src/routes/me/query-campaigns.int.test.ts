@@ -105,6 +105,50 @@ describe('POST /v1/me/campaigns/query', () => {
     expect(page).toMatchObject({ hasFollows: true, unavailable: 0, nextCursor: null });
   });
 
+  it("says of every row what the viewer's own discussion is, and of nobody else's", async () => {
+    const [joined, left, untouched] = await Promise.all([
+      officeIn('Cedar Bend', 'Mayor'),
+      officeIn('Cedar Bend', 'Clerk'),
+      officeIn('Cedar Bend', 'Assessor'),
+    ]);
+    const person = await personNamed('Lee', 'Park');
+    for (const { id } of [joined, left, untouched]) await follow('office', id);
+    await follow('person', person.id);
+    const press = async (path: string, body?: unknown, auth = me.auth) => {
+      const response = await testApp.request.post(path, {
+        auth,
+        ...(body === undefined ? {} : { body }),
+      });
+      expect(response.status).toBe(200);
+      return response.json<{ roomId: string; epoch: number }>();
+    };
+    const mine = await press(`/v1/discussions/office/${joined.id}/join`);
+    const once = await press(`/v1/discussions/office/${left.id}/join`);
+    await press(`/v1/rooms/${once.roomId}/leave`, { epoch: once.epoch });
+    await press(
+      `/v1/discussions/office/${untouched.id}/join`,
+      undefined,
+      (await memberOf(testApp)).auth,
+    );
+    const { items } = await pageOf({ order: 'name' });
+    expect(items.map((item) => [nameOf(item), item.chat])).toEqual([
+      ['Assessor', { state: 'none', roomId: null }],
+      ['Clerk', { state: 'left', roomId: once.roomId }],
+      ['Lee Park', { state: 'none', roomId: null }],
+      ['Mayor', { state: 'joined', roomId: mine.roomId }],
+    ]);
+  });
+
+  it('lists the follows without a word on the chats when those cannot be read', async () => {
+    await follow('office', (await officeIn('Cedar Bend', 'Mayor')).id);
+    await testApp.deps.db.execute(
+      sql`alter table room_join_intents rename to room_join_intents_gone`,
+    );
+    const { items } = await pageOf();
+    expect(items.map(nameOf)).toEqual(['Mayor']);
+    expect(items[0]).not.toHaveProperty('chat');
+  });
+
   it("never lists another person's follows", async () => {
     const other = await memberOf(testApp);
     await follow('office', (await officeIn('Cedar Bend', 'Mayor')).id, other.user.id);

@@ -556,6 +556,9 @@
               },
               "office": {
                 "$ref": "#/components/schemas/CampaignOffice"
+              },
+              "chat": {
+                "$ref": "#/components/schemas/FollowChat"
               }
             },
             "required": [
@@ -579,6 +582,9 @@
               },
               "person": {
                 "$ref": "#/components/schemas/CampaignPerson"
+              },
+              "chat": {
+                "$ref": "#/components/schemas/FollowChat"
               }
             },
             "required": [

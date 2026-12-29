@@ -1,6 +1,7 @@
 import { z } from 'zod';
 import { LevelSchema } from '../bundle/value-shapes.ts';
 import { InstantSchema, MediaSchema, pageSchema } from './common.ts';
+import { FollowChatSchema } from './discussions.ts';
 
 // The offices and people a person follows, as the Campaigns page lists them (D-1175). The list is its
 // owner's alone. The search text travels in a body: it may stand in no address and no log.
@@ -98,17 +99,22 @@ export const CampaignPersonSchema = z
 
 export type CampaignPerson = z.infer<typeof CampaignPersonSchema>;
 
+/** The viewer's own state in the row's discussion; missing where it could not be read. */
+const ChatSchema = FollowChatSchema.optional();
+
 export const CampaignItemSchema = z
   .discriminatedUnion('kind', [
     z.object({
       kind: z.literal('office'),
       followedAt: InstantSchema,
       office: CampaignOfficeSchema,
+      chat: ChatSchema,
     }),
     z.object({
       kind: z.literal('person'),
       followedAt: InstantSchema,
       person: CampaignPersonSchema,
+      chat: ChatSchema,
     }),
   ])
   .meta({ id: 'CampaignItem' });

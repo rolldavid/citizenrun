@@ -3,15 +3,18 @@
  */
 import type { CampaignOffice } from './campaignOffice.ts';
 import type { CampaignPerson } from './campaignPerson.ts';
+import type { FollowChat } from './followChat.ts';
 
 export type CampaignItem =
   | {
       kind: 'office';
       followedAt: string;
       office: CampaignOffice;
+      chat?: FollowChat;
     }
   | {
       kind: 'person';
       followedAt: string;
       person: CampaignPerson;
+      chat?: FollowChat;
     };
