@@ -2,7 +2,7 @@ import { ApiError } from '@citizenrun/shared';
 import type { OfficeDetailPublic } from '@citizenrun/shared';
 import { useQuery } from '@tanstack/react-query';
 import { act, screen, waitFor } from '@testing-library/react';
-import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { resetNudgeVisitForTests } from '@/features/nudges';
 import { GetAppBarSlot } from '@/features/nudges/root';
@@ -82,6 +82,11 @@ const DELETION = {
 };
 
 let stub: ApiStub;
+
+// What carries a kept press out loads with the press. Built here once, no wait below measures the build.
+beforeAll(async () => {
+  await import('../data/pending-action-perform');
+});
 
 beforeEach(() => {
   splash.hidden = 0;
