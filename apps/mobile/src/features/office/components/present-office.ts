@@ -10,6 +10,7 @@ import {
   contactLinkLabel,
   daysUntil,
   filingWindowState,
+  filledAt,
   firstSentence,
   formatCompact,
   formatDate,
@@ -49,14 +50,12 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from '@/features/office/view-models/office.types';
-import {
-  filledWithoutFiling,
-  OFFICE_SECTION_ORDER,
-} from '@/features/office/view-models/office-sections';
+import { OFFICE_SECTION_ORDER } from '@/features/office/view-models/office-sections';
 import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
 import type { HolderDepth, OfficeDepth, PartyFacts, Proof } from '@/lib/view-models/depth.types';
+import type { RoleLine } from '@/lib/view-models/over-time.types';
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 import type { BallotStepView, ObligationView, RunDepth } from '@/lib/view-models/win.types';
 import type { ActionRowProps } from '@/ui/components/action-row';
@@ -92,13 +91,18 @@ import {
   presentOfficeToggles,
   presentPartyProof,
   presentPersonRow,
+  presentRoleLine,
+  presentRoleProof,
   presentRunSlot,
   presentSources,
   proofDayWords,
+  roleLineSource,
+  rolesLeftOut,
   sheetDayWords,
   sourceDomain,
   sourceLine,
   staleDayOf,
+  withRoleSources,
 } from '@/ui/present';
 import { COUNTED_DAYS } from '@/ui/present/counted-days';
 import type { EligibilityCheck, FieldProofBind, SheetSource, SourceEntry } from '@/ui/present';
@@ -125,6 +129,7 @@ export type OfficeBlockId =
   | 'results'
   | 'lean'
   | 'holders'
+  | 'past'
   | 'contact'
   | 'links'
   | 'board'
@@ -690,7 +695,7 @@ export function presentSignUpSubject(
   const closes =
     window === null || window.closesOn === null || office.filingStatus !== 'open'
       ? null
-      : t('common:ui.closingRow.closes', {
+      : t('common:ui.closingPart.closes', {
           date: deadlineDate(window.closesOn, window.zone, ctx),
         });
   return {
@@ -990,7 +995,7 @@ export function presentHero(
   const election =
     vote !== undefined
       ? comingVoteLine(vote, t, ctx.locale, 'medium')
-      : (office.filingStatus === 'no_election' && !filledWithoutFiling(office)) ||
+      : (office.filingStatus === 'no_election' && filledAt(office) === null) ||
           office.filingStatus === 'closed'
         ? model.electionLine
         : null;
@@ -1148,7 +1153,7 @@ export function presentNotices(
     office.filingStatus === 'no_election' &&
     office.retiredAt === null &&
     !office.placeholder &&
-    !filledWithoutFiling(office)
+    filledAt(office) === null
   ) {
     notices.push({
       key: 'no-election',
@@ -2008,6 +2013,8 @@ export type HolderRow = {
   retention: string | null;
   /** That the holder is not in the next race for the seat, over its own footing; null where nothing says so. */
   leaving: SourceLinkProps | null;
+  /** The source of the roles under the name where it was not confirmed since, with its age; else null. */
+  role: SourceLinkProps | null;
 };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
@@ -2468,6 +2475,33 @@ function leavingLine(
   };
 }
 
+/** Where the roles under the name were read, for a row of whose other words no source is known. */
+function roleSourceLine(
+  roles: readonly RoleLine[],
+  t: TFunction,
+  ctx: CardContext,
+): HolderLine | null {
+  const source = roleLineSource(roles);
+  if (source === null || source.checkedOn === null) {
+    return null;
+  }
+  const read = {
+    sourceUrl: source.url,
+    checkedAt: source.checkedOn,
+    ruleCitation: null,
+    ...(source.withheld ? { sourceWithheld: true as const } : {}),
+  };
+  return {
+    kind: 'term',
+    confidence: source.confidence,
+    text: sourceLine({ ...read, stale: source.stale }, t, ctx),
+    reads: [read],
+    stale: source.stale,
+    alone: true,
+    parts: [],
+  };
+}
+
 /** Every holder as the same row, in the order sent. */
 export function presentHolders(
   office: OfficeDetail,
@@ -2476,6 +2510,7 @@ export function presentHolders(
   ctx: CardContext,
   page: OfficePageActions,
   depth: OfficeDepth = officeDepthOf(office),
+  roles: OfficeReadyData['roles'] = {},
 ): HolderRow[] {
   return officeholders.map((item): HolderRow => {
     const { holder } = item;
@@ -2495,14 +2530,43 @@ export function presentHolders(
         : holderProof(office, holder.person.name, each, termEnd, t, ctx, page);
     const line = each === undefined ? null : holderSourceLine(each, termEnd, t, ctx);
     const retentionNext = each?.retentionNext ?? null;
+    const held = roles[holder.person.id] ?? [];
+    const duty = presentRoleLine(held, t);
+    // The source of the roles is one press from the row: on the person's own page, or behind the
+    // line of the row itself where there is no page, or where the row does not say every role.
+    // Roles not confirmed since have a line of their own, which says how old they are: the line of
+    // the name would pass them off as read on its own day.
+    const read = roleSourceLine(held, t, ctx);
+    const old = read?.stale === true ? read : null;
+    const own = old === null && held.length > 0 && (row.href === null || rolesLeftOut(held) > 0);
+    const known =
+      footing === null || line === null
+        ? null
+        : { ...line, parts: footing.parts[line.kind === 'result' ? 'name' : line.kind] };
+    const bind = page.proofBind(null);
     return {
       leaving: leavingLine(office, holder, t, ctx, page),
-      person: row,
-      line:
-        footing === null || line === null
+      person: duty === null ? row : { ...row, duty },
+      role:
+        old === null
           ? null
-          : { ...line, parts: footing.parts[line.kind === 'result' ? 'name' : line.kind] },
-      proof: footing?.proof ?? null,
+          : {
+              confidence: old.confidence,
+              text: t('office:holder.role', { source: old.text }),
+              onPress: () => {
+                page.openProof(presentRoleProof(held, t, ctx, bind));
+              },
+              testID: `${OFFICE_TEST_IDS.holderRole}-${holder.person.id}`,
+            },
+      line: known === null ? (old === null ? read : null) : own ? { ...known, alone: true } : known,
+      proof:
+        footing !== null
+          ? old === null
+            ? withRoleSources(footing.proof, held, t, ctx)
+            : footing.proof
+          : held.length === 0 || old !== null
+            ? null
+            : presentRoleProof(held, t, ctx, bind),
       retention:
         retentionNext === null
           ? null
@@ -2656,20 +2720,11 @@ function partySeatOf(
   ctx: CardContext,
   page: OfficePageActions,
 ): FilingProps['partySeat'] {
-  let sentence: string;
-  switch (office.partySelection) {
-    case 'caucus':
-      sentence = t('office:partySelection.caucus');
-      break;
-    case 'party_meeting':
-      sentence = t('office:partySelection.partyMeeting');
-      break;
-    case 'primary_ballot':
-    case null:
-      return null;
-    default:
-      return assertNever(office.partySelection);
-  }
+  // With an election known the seat has a deadline, whatever the party's own rule says.
+  const at = filledAt(office);
+  if (at === null) return null;
+  const sentence =
+    at === 'caucus' ? t('office:partySelection.caucus') : t('office:partySelection.partyMeeting');
   const proof = office.fieldMeta.partySelection ?? null;
   const entries = entriesFor(pageFieldMeta(office, ctx.now), ['partySelection'], t, ctx);
   const title = fieldLabel('partySelection', t);
@@ -3381,7 +3436,7 @@ export type RunningProps = {
   /** The people who filed, one row each in the order they were sent; every row has the same id. */
   rows: PersonRowProps[];
   showAll: { label: string; onPress: () => void; testID: string } | null;
-  /** The sentence that says nobody has filed; null where somebody has. */
+  /** The sentence that says who has filed is not known; null where somebody is on file. */
   none: string | null;
   /** The people who say they are running, under their own head; null where nobody does. */
   declared: {
@@ -3495,7 +3550,7 @@ export function presentRunning(
             onPress: onShowAll,
             testID: OFFICE_TEST_IDS.runningShowAll,
           },
-    // Filing is what the sentence speaks of: a person who says they are running has not filed.
+    // Filing is what the sentence speaks of: a person who says they are running may not have filed.
     none: candidates.total === 0 ? t('office:running.none') : null,
     declared: presentDeclared(declaredRunners, t, ctx),
   };

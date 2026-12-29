@@ -32,6 +32,7 @@ import { retireTakenDownContactPoints } from './contact-takedown.ts';
 import { HOLD_TODAY_ZONE, evaluateHolds } from './holds.ts';
 import { deferredCounts, prepareLoad, recordRejection, stagedCounts } from './prepare.ts';
 import type { PreparedLoad } from './prepare.ts';
+import { JOINED_PEOPLE_MAX, countJoinsOf, gatherLatecomers, planJoins } from './join-people.ts';
 import type { BundleReader } from './reader.ts';
 import { dropStagedSeatless } from './result-changeover.ts';
 import { clearStaging } from './stage.ts';
@@ -42,6 +43,7 @@ import { MATCH_FILES, isFullFile, needsMatch } from './tables.ts';
 import type { FullFile } from './tables.ts';
 import { checksumsOf, loaderState } from './unchanged-files.ts';
 import { applyUpsert } from './upsert.ts';
+import type { UpsertOutcome } from './upsert.ts';
 
 // loadBundle of PIPE-loader: the gates (prepareLoad), then the holds, the assets, the one
 // upsert transaction, the geometry and the record. J-bundle.load and seed step 020-sample-bundle
@@ -92,6 +94,8 @@ export const LOAD_ANALYZED_TABLES = [
   'finance_report_deadlines',
   'campaign_links',
   'contact_points',
+  'person_facts',
+  'office_past_terms',
   'zip_centroids',
 ] as const;
 
@@ -272,6 +276,18 @@ function contactPointCounts(prepared: PreparedLoad): { rows: number; refused: nu
       };
 }
 
+/** `stats` with the pairs of keys the merge refused, beside those staging left out. */
+function withRefusedPairs(stats: BundleStats, pairs: UpsertOutcome['refusedPairs']): BundleStats {
+  if (pairs === null) {
+    return stats;
+  }
+  const reasons = { ...stats.refused_rows?.person_merges };
+  for (const [reason, count] of Object.entries(pairs)) {
+    reasons[reason] = (reasons[reason] ?? 0) + count;
+  }
+  return { ...stats, refused_rows: { ...stats.refused_rows, person_merges: reasons } };
+}
+
 /** The gates of `stats` with the `assets` entry replaced by a failure. */
 function withAssetFailure(stats: BundleStats, detail: string): BundleStats {
   const failed: GateResult = { name: 'assets', passed: false, detail };
@@ -331,7 +347,7 @@ async function record(
   prepared: PreparedLoad,
   opts: LoadOptions,
   parties: PartyCounts | null,
-  pendingLinks: number | null,
+  upserted: Pick<UpsertOutcome, 'pendingLinks' | 'refusedPairs' | 'parted'> | null,
   state: string | null,
 ): Promise<BundleStats> {
   return db.transaction(async (tx) => {
@@ -352,6 +368,7 @@ async function record(
       await opts.enqueue('score.issues', { scope: 'offices', officeIds }, { tx });
     }
     if (prepared.manifest.kind === 'full') {
+      await gatherLatecomers(tx);
       // The offices wait in a table since the merge, so this load loses nothing when the queue drops
       // the send because one is waiting (PIPE-loader). Sent for no office too: the map is pre-warmed
       // after it.
@@ -371,8 +388,15 @@ async function record(
       'objects',
     );
     const notices = prepared.stats.notices ?? { deadline_changed: 0, new_candidacies: 0 };
+    const pendingLinks = upserted?.pendingLinks ?? null;
+    const joined = {
+      joined: await countJoinsOf(tx, prepared.bundleId),
+      separated: upserted?.parted ?? 0,
+    };
+    const hasPairs = (upserted?.refusedPairs ?? null) !== null;
     const stats: BundleStats = {
-      ...prepared.stats,
+      ...withRefusedPairs(prepared.stats, upserted?.refusedPairs ?? null),
+      ...(hasPairs || joined.joined + joined.separated > 0 ? { joined_people: joined } : {}),
       counts: await countChanges(tx, prepared, parties),
       notices: {
         ...notices,
@@ -450,6 +474,9 @@ export async function loadBundle(
   const notices = await detectDeadlineChanges(db, bundleId, prepared.manifest, opts.now, opts.log);
   const ends = await detectGovernmentEnds(db, bundleId, prepared.manifest, opts.log);
 
+  const files = new Set<FullFile>(
+    prepared.manifest.files.map((file) => file.name).filter(isFullFile),
+  );
   if (!opts.approved) {
     const today = localDateTimeIn(HOLD_TODAY_ZONE, opts.now).date;
     const { holds } = await evaluateHolds(
@@ -462,6 +489,13 @@ export async function loadBundle(
     );
     if (notices.length + ends.length > DEADLINE_NOTICES_MAX) {
       holds.push('deadline_notices');
+    }
+    // A wrong pair sends a reader to somebody else: many at once wait for a look at the edition.
+    const pairs = files.has('person_merges')
+      ? await planJoins(db, bundleId, { files, today, officesWritten: false })
+      : null;
+    if ((pairs?.joins.length ?? 0) > JOINED_PEOPLE_MAX) {
+      holds.push('joined_people');
     }
     if (holds.length > 0) {
       // Nothing is notified here: J-bundle.load sends the one bundle_held alert.
@@ -480,6 +514,11 @@ export async function loadBundle(
   if (prepared.unchanged.names.size > 0) {
     progress('unchanged_files_skipped', { files: prepared.unchanged.names.size });
   }
+  for (const [file, reasons] of Object.entries(prepared.stats.refused_rows ?? {})) {
+    if (Object.keys(reasons).length > 0) {
+      opts.log?.warn('bundle.rows_left_out', { bundleId, file, ...reasons });
+    }
+  }
   for (const [file, reasons] of Object.entries(prepared.stats.left_out_items ?? {})) {
     opts.log?.warn('bundle.items_left_out', { bundleId, file, ...reasons });
   }
@@ -497,19 +536,16 @@ export async function loadBundle(
     return { status: 'rejected', stats };
   }
 
-  const files = new Set<FullFile>(
-    prepared.manifest.files.map((file) => file.name).filter(isFullFile),
-  );
   progress('merge_started');
   let parties: PartyCounts | null = null;
-  let pendingLinks: number | null = null;
+  let upserted: UpsertOutcome | null = null;
   let state = '';
   await db.transaction(async (tx) => {
     // Before the first write, so an admin's change made while the load runs is a new state to the
     // next one. The tables of the files left out are still those of the live edition's state.
     state = prepared.unchanged.state ?? (await loaderState(tx));
     await forgetUndoneLoad(tx, bundleId);
-    const upserted = await applyUpsert(tx, {
+    const written = await applyUpsert(tx, {
       bundleId,
       now: opts.now,
       files,
@@ -517,7 +553,7 @@ export async function loadBundle(
       photos,
       progress,
     });
-    ({ pendingLinks } = upserted);
+    upserted = written;
     if (files.has('forms')) {
       await applyForms(tx, bundleId);
     }
@@ -542,7 +578,7 @@ export async function loadBundle(
     await enqueueGovernmentEnds(tx, opts.enqueue, bundleId, ends);
     await recordDeadlineNoticeCount(tx, bundleId, notices.length, prepared.stats);
     // After the last write of an office: a title correction locks its office first, then its words.
-    await addOfficeWords(tx, upserted.searched);
+    await addOfficeWords(tx, written.searched);
     if (prepared.manifest.kind === 'full') {
       // With the rows, so a load that ends before its record leaves no changed office unscored.
       const offices = await queueChangedOffices(tx, bundleId);
@@ -561,7 +597,7 @@ export async function loadBundle(
   progress('geometry_complete');
   await analyzeLoadedTables(db);
 
-  const stats = await record(db, prepared, opts, parties, pendingLinks, state);
+  const stats = await record(db, prepared, opts, parties, upserted, state);
   await releaseUnlessMatched(db, prepared, opts.log);
   return { status: 'loaded', stats };
 }

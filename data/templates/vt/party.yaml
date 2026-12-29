@@ -93,6 +93,12 @@ party_committee:
     # least two a town (§ 2308(a)): a minimum, not a count, so no count is written.
     - key: 'county-committee-member'
       office_type: 'party-committee'
+      # The town committee elects the county committee's members at its first meeting, not the caucus.
+      selection:
+        value: 'party_meeting'
+        source_url: 'https://legislature.vermont.gov/statutes/fullchapter/17/045'
+        quote: 'At this meeting, members of the town committee shall elect committee officers and delegates to the county committee.'
+        citation: '17 V.S.A. § 2305(a)(2)'
       applies_to: null
       title: '{jurisdiction} County Committee Member'
       seats:

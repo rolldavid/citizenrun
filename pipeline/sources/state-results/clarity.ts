@@ -417,6 +417,23 @@ export type ClarityParseOptions = {
  * every vote of the contest; a county site's file names its `Region` as every contest's county. A
  * primary contest's party is its text's ending, else its candidates' one party code.
  */
+/**
+ * Strips a leading ALL-CAPS party prefix from a Clarity choice label (for example `NON Jane Sample`
+ * in New Jersey nonpartisan school-board races, or `DEM John Sample` when the choice's own `party`
+ * attribute is `DEM`). Never strips mixed-case or lowercase words so real first names stay intact.
+ */
+export function stripLeadingChoiceParty(rawChoice: string, partyAttr: string | null): string {
+  const trimmed = rawChoice.trim();
+  const match = /^([A-Z]{2,6})\s+(.+)$/u.exec(trimmed);
+  if (match === null) return rawChoice;
+  const prefix = match[1];
+  const rest = match[2];
+  if (prefix === undefined || rest === undefined || rest.trim() === '') return rawChoice;
+  if (prefix === 'NON') return rest.trim();
+  if (partyAttr !== null && prefix === partyAttr.trim().toUpperCase()) return rest.trim();
+  return rawChoice;
+}
+
 export function parseClarityDetailXml(
   raw: Uint8Array,
   scope?: ClarityScope,
@@ -468,7 +485,8 @@ export function parseClarityDetailXml(
     });
     const countyVotes = new Map<string, number>();
     for (const choice of nodes(contest['Choice'])) {
-      const text = attr(choice, 'text') ?? '';
+      const rawPartyAttr = attr(choice, 'party') ?? null;
+      const text = stripLeadingChoiceParty(attr(choice, 'text') ?? '', rawPartyAttr);
       const votes = countCell(source, attr(choice, 'totalVotes'));
       if (votes === null) {
         throw new ResultsFormatError(source, 'a choice has no total');
@@ -477,7 +495,7 @@ export function parseClarityDetailXml(
       accumulator.add({
         choice: text,
         namedWriteIn: named === null ? null : (named[1] ?? null),
-        partyText: choiceParty(attr(choice, 'party')),
+        partyText: choiceParty(rawPartyAttr ?? undefined),
         votes,
         place: null,
         magnitude: voteFor,
@@ -585,7 +603,8 @@ export function parseClaritySummaryJson(
       electionLabel,
     });
     for (let i = 0; i < contest.CH.length; i += 1) {
-      const choiceText = contest.CH[i] ?? '';
+      const rawPartyAttr = contest.P?.[i] ?? null;
+      const choiceText = stripLeadingChoiceParty(contest.CH[i] ?? '', rawPartyAttr);
       const rawVotes = contest.V[i];
       const votes = countCell(source, rawVotes === undefined ? undefined : String(rawVotes));
       if (votes === null) {
@@ -595,7 +614,7 @@ export function parseClaritySummaryJson(
       accumulator.add({
         choice: choiceText,
         namedWriteIn: named === null ? null : (named[1] ?? null),
-        partyText: choiceParty(contest.P?.[i] ?? undefined),
+        partyText: choiceParty(rawPartyAttr ?? undefined),
         votes,
         place: null,
         magnitude: voteFor,

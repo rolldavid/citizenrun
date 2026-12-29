@@ -1158,13 +1158,23 @@ function fileKindFromStored(stored: StoredExport): MnResultsFileKind | undefined
     (stored.url.split('/').at(-1) ?? '').toLowerCase(),
   ];
   for (const name of candidates) {
-    if (name.endsWith('local.txt')) return 'local';
+    if (name.endsWith('local.txt') || name.endsWith('localprct.txt')) return 'local';
     if (name.endsWith('cntyraces.txt')) return 'cntyRaces';
     if (name.endsWith('sdrace.txt')) return 'SDRace';
     if (name.endsWith('allracesbycounty.txt')) return 'allracesbycounty';
     if (name.endsWith('ballotquestions.txt')) return 'BallotQuestions';
   }
   return undefined;
+}
+
+function isLocalPrecinctExport(stored: StoredExport): boolean {
+  const keyName = (stored.objectKey.split('/').at(-1) ?? '').toLowerCase();
+  const urlName = (stored.url.split('/').at(-1) ?? '').toLowerCase();
+  return keyName.endsWith('localprct.txt') || urlName.endsWith('localprct.txt');
+}
+
+function mnTallyIdentity(tally: ContestTally): string {
+  return `${tally.contestName}\u0000${tally.districtText ?? ''}\u0000${tally.unitCode ?? ''}\u0000${tally.partyText ?? ''}`;
 }
 
 export const SOURCE: StateResultsSource = {
@@ -1175,7 +1185,7 @@ export const SOURCE: StateResultsSource = {
   certifiedLabel: null,
   severalPerDate: true,
   backfillListedDates: true,
-  parserVersion: 6,
+  parserVersion: 7,
 
   listDates(ctx: RunContext): Promise<readonly string[] | null> {
     return Promise.resolve(mnElectionDatesUpTo(ctx.today));
@@ -1266,8 +1276,25 @@ export const SOURCE: StateResultsSource = {
         ? verifiedVoidMnTownshipRolesByDate(electionDate)
         : new Map<string, ReadonlySet<MnTownOfficerRole>>();
 
+    // When a date folder holds both `localprct.txt` and summary files (`local.txt` or `SDRace.txt`),
+    // deduplicate overlapping contests out of `localprct.txt` so no contest is emitted twice.
+    const coveredBySummary = new Set<string>();
+    for (const item of exports) {
+      if (isLocalPrecinctExport(item.stored)) continue;
+      for (const tally of item.tallies) {
+        if (!isMnInternalQuestionMarker(tally)) {
+          coveredBySummary.add(mnTallyIdentity(tally));
+        }
+      }
+    }
+
     return exports.map((item) => {
-      const cleaned = item.tallies.filter((tally) => !isMnInternalQuestionMarker(tally));
+      const dropOverlap = isLocalPrecinctExport(item.stored) && coveredBySummary.size > 0;
+      const cleaned = item.tallies.filter(
+        (tally) =>
+          !isMnInternalQuestionMarker(tally) &&
+          (!dropOverlap || !coveredBySummary.has(mnTallyIdentity(tally))),
+      );
       return {
         ...item,
         tallies: filterVoidMnTownshipTallies(cleaned, voidedByUnitCode),

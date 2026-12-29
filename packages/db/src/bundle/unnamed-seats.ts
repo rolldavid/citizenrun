@@ -386,17 +386,22 @@ export async function fitUnnamedSeats(
 
 /**
  * What of the rows' items was left out or withheld, as a warning that passes: one entry for the answers of
- * `offices` and one for the list days of `officeholders`. None where nothing was.
+ * `offices`, one for the list days and one for the roles of `officeholders`. None where nothing was.
  */
 export function leftOutWarnings(report: StageReport): GateResult[] {
-  const names = { offices: 'unnamed_seats_fit', officeholders: 'list_days_valid' } as const;
-  return (['offices', 'officeholders'] as const).flatMap((file) => {
-    const reasons = Object.entries(report.leftOut[file] ?? {}).sort(([a], [b]) => (a < b ? -1 : 1));
+  const { list_day: listDay, ...roles } = report.leftOut.officeholders ?? {};
+  const named: [string, LeftOut][] = [
+    ['unnamed_seats_fit', report.leftOut.offices ?? {}],
+    ['list_days_valid', listDay === undefined ? {} : { list_day: listDay }],
+    ['roles_valid', roles],
+  ];
+  return named.flatMap(([name, leftOut]) => {
+    const reasons = Object.entries(leftOut).sort(([a], [b]) => (a < b ? -1 : 1));
     return reasons.length === 0
       ? []
       : [
           {
-            name: names[file],
+            name,
             passed: true,
             detail: `warning: left out ${reasons
               .map(([reason, count]) => `${reason} ${String(count)}`)

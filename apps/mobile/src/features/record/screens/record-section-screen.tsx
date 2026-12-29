@@ -1,14 +1,15 @@
 import { assertNever } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { useLayoutEffect } from 'react';
+import { useEffect, useLayoutEffect, useRef } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
-import type { ViewStyle } from 'react-native';
+import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { EmptyState } from '@/ui/components/empty-state';
 import { RecordSection } from '@/ui/components/record-section';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
+import { focusTarget } from '@/ui/focus';
 import {
   presentDocuments,
   presentExecutive,
@@ -19,6 +20,7 @@ import {
 import { reportControl } from '@/ui/present/present-report-sheet';
 import { RECORD_SECTION_TEST_IDS } from '@/ui/present/record-section-ids';
 import { space } from '@/ui/tokens';
+import { useAnnouncer } from '@/ui/use-announcer';
 
 import { AllVotesBlock } from '../components/all-votes-block';
 import { QuoteHistorySheet } from '../components/quote-history-sheet';
@@ -34,14 +36,25 @@ import type {
   RecordSectionPerson,
 } from '../view-models/record-section.types';
 import { useRecordSection } from '../view-models/use-record-section';
+import { useStalled } from '../view-models/use-stalled';
 
 /** The ids of the section's own states and of the pseudo-screen that draws it alone. */
 const SECTION_RETRY_TEST_ID = 'record.section-retry';
 const SECTION_SCREEN_TEST_ID = 'record.section-screen';
+const SECTION_SAID_TEST_ID = 'record.section-said';
 /** The report sheet has one id on every screen that draws it. */
 const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 
+// It takes the focus of a button that went away, and is no control: it draws no ring.
+const PLACE: ViewStyle = { alignSelf: 'stretch', outlineStyle: 'solid', outlineWidth: 0 };
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
+
+/** Whether the newest votes still hold back what stands under them. A request that never ends holds nothing back for good. */
+function useVotesHoldBack(votes: RecordSectionData['votes']): boolean {
+  const loading = votes?.status === 'loading';
+  const { stalled } = useStalled(loading ? 'votes' : null);
+  return loading && !stalled;
+}
 
 /** The section when its answer failed: its heading, the code's sentence and another try. */
 function RecordFailed({ code, onRetry }: { code: ErrorCode; onRetry: () => void }): JSX.Element {
@@ -90,6 +103,7 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
             reportControl(data.report, document.reportTarget, document.title, reportT, stale),
         });
   const lens = presentRecordLens(data.lens, t);
+  const votesHoldBack = useVotesHoldBack(data.votes);
 
   const { props } = presentRecordSection(record, data.personName, t, ctx, {
     // Only "Your issues" hides a topic; every other state lists the record's own topics.
@@ -149,7 +163,7 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
             <DocumentsBlock {...documents.props} />
           )
         }
-        votesOnTheWay={data.votes?.status === 'loading'}
+        votesOnTheWay={votesHoldBack}
         votes={
           data.votes === null ? null : (
             <AllVotesBlock
@@ -185,22 +199,46 @@ function RecordReady({ data, stale }: { data: RecordSectionData; stale: boolean 
 /**
  * The Record section inside a host screen, the same on a person's page and on its own screen:
  * there is no short form. Nothing is drawn for a null model: a section that is switched off leaves
- * no trace.
+ * no trace. The place of the section stays while its states change: a failure is said to a screen
+ * reader, and whoever asks again keeps the focus in it when the button goes.
  */
 export function RecordSectionBlock({ model }: { model: RecordSectionModel }): JSX.Element | null {
+  const { t } = useRecordWords();
+  const place = useRef<ViewInstance>(null);
+  const { announce, region } = useAnnouncer(SECTION_SAID_TEST_ID);
+  const failure = model?.status === 'error' ? errorSentence(model.code, t) : null;
+  useEffect(() => {
+    if (failure !== null) announce(failure);
+  }, [failure, announce]);
   if (model === null) {
     return null;
   }
-  switch (model.status) {
-    case 'loading':
-      return <RecordLoading />;
-    case 'error':
-      return <RecordFailed code={model.code} onRetry={model.onRetry} />;
-    case 'ready':
-      return <RecordReady data={model.data} stale={model.stale} />;
-    default:
-      return assertNever(model);
-  }
+  const drawn = (): JSX.Element => {
+    switch (model.status) {
+      case 'loading':
+        return <RecordLoading />;
+      case 'error':
+        return (
+          <RecordFailed
+            code={model.code}
+            onRetry={() => {
+              if (place.current !== null) focusTarget(place.current);
+              model.onRetry();
+            }}
+          />
+        );
+      case 'ready':
+        return <RecordReady data={model.data} stale={model.stale} />;
+      default:
+        return assertNever(model);
+    }
+  };
+  return (
+    <View ref={place} tabIndex={-1} style={PLACE}>
+      {region}
+      {drawn()}
+    </View>
+  );
 }
 
 /** The pseudo-screen record-section: the section alone in a page-wide frame. */
@@ -224,16 +262,19 @@ export function RecordSectionForPerson({
 }: {
   person: RecordSectionPerson;
   /**
-   * Called before the answer is seen: whether the section has come, or failed or is not sent. A
-   * section has come with its newest votes, so what stands under it is not pushed down by them.
+   * Called before the answer is seen: whether the section has come or is only late, or failed or is
+   * not sent. A section has come with its newest votes, so what stands under it is not pushed down
+   * by them; a late one says so and offers another try, so the page stays on it.
    */
   onAnswered?: (came: boolean) => void;
 }): JSX.Element | null {
   const model = useRecordSection({ ...person, shown: true, focus: null });
   const came = model?.status === 'ready';
-  const answered = came ? model.data.votes?.status !== 'loading' : model?.status !== 'loading';
+  const votesHoldBack = useVotesHoldBack(came ? model.data.votes : null);
+  const answered = came ? !votesHoldBack : model?.status !== 'loading';
+  const late = model?.status === 'error' && 'late' in model;
   useLayoutEffect(() => {
-    if (answered) onAnswered?.(came);
-  }, [answered, came, onAnswered]);
+    if (answered) onAnswered?.(came || late);
+  }, [answered, came, late, onAnswered]);
   return <RecordSectionBlock model={model} />;
 }

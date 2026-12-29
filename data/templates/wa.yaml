@@ -6551,6 +6551,17 @@ legislature:
       quote: They shall be elected for the term of four years, one-half of their number retiring every two years.
       citation: Wash. Const. art. II, sec. 6
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=44.04.021
+      quote: The regular term of office of each senator and representative shall commence on the second Monday in January following the date of election.
+      citation: RCW 44.04.021
     partisan:
       value: true
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110
@@ -6614,6 +6625,17 @@ legislature:
       quote: members of the house of representatives shall be elected biennially and their term of office shall be two years
       citation: Wash. Const. art. II, sec. 5
     term_limit_terms: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 2
+          weekday: mon
+        year_offset: 1
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=44.04.021
+      quote: The regular term of office of each senator and representative shall commence on the second Monday in January following the date of election.
+      citation: RCW 44.04.021
     partisan:
       value: true
       source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.04.110

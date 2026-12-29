@@ -330,7 +330,7 @@ export const KIND_THUMBNAIL_FIXTURES: Readonly<{
   statement: { office: OfficeSummary; candidacy: CandidacyView };
   storyStatement: NationwideStoryData;
 }> = {
-  // Nobody ran last time, over the office's drawing.
+  // Nobody else ran last time, over the office's drawing.
   poster: POSTER_FIXTURES.sleeperUncontested,
   // Twelve days left, with the date filing closes.
   deadline: DEADLINE_FIXTURES.twelveDays,

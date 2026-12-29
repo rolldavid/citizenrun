@@ -5,7 +5,7 @@ import type { Db, Tx } from '../client.ts';
 // L-office-list, "The opening order": what the office list shows someone who named no place, no issue
 // and no filter, or a level of government alone. By Opportunity alone it opens with the judges of a few
 // states, so the first offices are mixed: the strongest that fits next, with few of one state and of one
-// kind in any page.
+// kind in any page. First come the offices a reader can act on: with a pay and a near deadline (D-1170).
 
 /** As many as a visitor reads in all. */
 export const OPENING_PLACES = 480;
@@ -17,6 +17,8 @@ const OF_ONE_TYPE = 3;
 const OPEN_TO_ALL = 12;
 /** The offices of one type in one state that are looked at, as many as fit at two in a page. */
 const CANDIDATES = 40;
+/** The days from today to the last filing deadline that is near. */
+const NEAR_DAYS = 365;
 
 /** A stored requirement that names a licence, a bar admission or a certificate. */
 export const LICENCE_WORDS =
@@ -41,8 +43,8 @@ export type OpeningOffice = {
 };
 
 /**
- * The first offices of the list, of `offices` in the order of the list: at each place the first that
- * keeps every page it is in mixed, wherever the page starts. Where none fits, `end` ends the order
+ * The first offices of the list, of `offices` in the order they are preferred: at each place the first
+ * that keeps every page it is in mixed, wherever the page starts. Where none fits, `end` ends the order
  * there, and `least` goes on with the first of those that repeat a state and a type the least: a level
  * may have too few of either to fill a page. [] when the order is within one page.
  */
@@ -90,13 +92,19 @@ export function openingOrder(
 
 /**
  * Rewrites `office_opening_order` and, for each level alone, `office_level_order` from the
- * stored scores. By Opportunity as a page shows it, in whole points; at equal points an office whose
- * filing has not closed by `today` comes first. A seat that is only kept or lost by a yes or no vote is
- * left out. Writes only what changed, each table in one statement, so a list never sees half an order.
- * Returns the rows written.
+ * stored scores. First the offices with a yearly pay above zero and a filing deadline from `today` to
+ * NEAR_DAYS ahead, then those with one of the two, then the others (D-1170); a most or a least that a
+ * law allows is no pay. In each group by Opportunity as a page shows it, in whole points; at equal
+ * points an office whose filing has not closed by `today` comes first. A seat that is only kept or lost
+ * by a yes or no vote is left out. Writes only what changed, each table in one statement, so a list
+ * never sees half an order. Returns the rows written.
  */
 export async function refreshOfficeOpeningOrder(db: Db | Tx, today: string): Promise<number> {
-  const rank = sql`round(o.rank_base * 100) desc, (o.next_filing_deadline >= ${today}::date) is true desc, o.rank_base desc, o.id`;
+  // How many of the two an office shows. It is part of the rank within a type and a state too, so that
+  // no stronger office keeps one of the first group out of the candidates.
+  const shows = sql`((o.pay_annual_cents > 0) is true)::int
+    + ((o.next_filing_deadline between ${today}::date and ${today}::date + ${NEAR_DAYS}::int) is true)::int`;
+  const rank = sql`(${shows}) desc, round(o.rank_base * 100) desc, (o.next_filing_deadline >= ${today}::date) is true desc, o.rank_base desc, o.id`;
   const offices = await db.execute<OpeningOffice & { level: string }>(
     sql`-- index: none, every live office is read once per scoring run
 with ranked as materialized (

@@ -30,11 +30,13 @@ import type {
   ListMyBookmarksParams,
   ListOfficeCandidatesParams,
   ListOfficeDeclarationsParams,
+  ListOfficePastHoldersParams,
   ListOfficePostsParams,
   OfficeBookmarkState,
   OfficeDetail,
   OfficeFollowState,
   OfficeSummaryPage,
+  PastHolderViewPage,
   PostViewPage,
   PublicDeclarationViewPage,
 } from '../model';
@@ -1575,6 +1577,339 @@ export const useUnfollowOffice = <TError = ErrorType<ErrorEnvelope>, TContext = 
 > => {
   return useMutation(getUnfollowOfficeMutationOptions(options), queryClient);
 };
+export const getListOfficePastHoldersUrl = (id: string, params?: ListOfficePastHoldersParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0
+    ? `/v1/offices/${id}/past-holders?${stringifiedParams}`
+    : `/v1/offices/${id}/past-holders`;
+};
+
+export const listOfficePastHolders = async (
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<PastHolderViewPage> => {
+  return apiFetch<PastHolderViewPage>(getListOfficePastHoldersUrl(id, params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListOfficePastHoldersInfiniteQueryKey = (
+  id: string,
+  params?: ListOfficePastHoldersParams,
+) => {
+  return ['infinite', `/v1/offices/${id}/past-holders`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOfficePastHoldersQueryKey = (
+  id: string,
+  params?: ListOfficePastHoldersParams,
+) => {
+  return [`/v1/offices/${id}/past-holders`, ...(params ? [params] : [])] as const;
+};
+
+export const getListOfficePastHoldersInfiniteQueryOptions = <
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePastHolders>>,
+    ListOfficePastHoldersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePastHolders>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePastHoldersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListOfficePastHoldersInfiniteQueryKey(id, params);
+
+  const queryFn: QueryFunction<
+    Awaited<ReturnType<typeof listOfficePastHolders>>,
+    QueryKey,
+    ListOfficePastHoldersParams['cursor']
+  > = ({ signal, pageParam }) =>
+    listOfficePastHolders(
+      id,
+      { ...params, ...(pageParam != null ? { cursor: pageParam } : {}) },
+      { signal, ...requestOptions },
+    );
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseInfiniteQueryOptions<
+    Awaited<ReturnType<typeof listOfficePastHolders>>,
+    TError,
+    TData,
+    QueryKey,
+    ListOfficePastHoldersParams['cursor']
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListOfficePastHoldersInfiniteQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOfficePastHolders>>
+>;
+export type ListOfficePastHoldersInfiniteQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListOfficePastHoldersInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePastHolders>>,
+    ListOfficePastHoldersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListOfficePastHoldersParams,
+  options: {
+    query: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePastHolders>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePastHoldersParams['cursor']
+      >
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficePastHolders>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficePastHolders>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePastHoldersInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePastHolders>>,
+    ListOfficePastHoldersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePastHolders>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePastHoldersParams['cursor']
+      >
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficePastHolders>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficePastHolders>>,
+          QueryKey
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePastHoldersInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePastHolders>>,
+    ListOfficePastHoldersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePastHolders>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePastHoldersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePastHoldersInfinite<
+  TData = InfiniteData<
+    Awaited<ReturnType<typeof listOfficePastHolders>>,
+    ListOfficePastHoldersParams['cursor']
+  >,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: {
+    query?: Partial<
+      UseInfiniteQueryOptions<
+        Awaited<ReturnType<typeof listOfficePastHolders>>,
+        TError,
+        TData,
+        QueryKey,
+        ListOfficePastHoldersParams['cursor']
+      >
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseInfiniteQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListOfficePastHoldersInfiniteQueryOptions(id, params, options);
+
+  const query = useInfiniteQuery(queryOptions, queryClient) as UseInfiniteQueryResult<
+    TData,
+    TError
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getListOfficePastHoldersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listOfficePastHolders>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficePastHolders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListOfficePastHoldersQueryKey(id, params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listOfficePastHolders>>> = ({ signal }) =>
+    listOfficePastHolders(id, params, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listOfficePastHolders>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListOfficePastHoldersQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listOfficePastHolders>>
+>;
+export type ListOfficePastHoldersQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListOfficePastHolders<
+  TData = Awaited<ReturnType<typeof listOfficePastHolders>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params: undefined | ListOfficePastHoldersParams,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficePastHolders>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficePastHolders>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficePastHolders>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePastHolders<
+  TData = Awaited<ReturnType<typeof listOfficePastHolders>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficePastHolders>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listOfficePastHolders>>,
+          TError,
+          Awaited<ReturnType<typeof listOfficePastHolders>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePastHolders<
+  TData = Awaited<ReturnType<typeof listOfficePastHolders>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficePastHolders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListOfficePastHolders<
+  TData = Awaited<ReturnType<typeof listOfficePastHolders>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  params?: ListOfficePastHoldersParams,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listOfficePastHolders>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListOfficePastHoldersQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
 export const getListOfficePostsUrl = (id: string, params?: ListOfficePostsParams) => {
   const normalizedParams = new URLSearchParams();
 

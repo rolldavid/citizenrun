@@ -145,12 +145,25 @@ describe('each section', () => {
     expect(sections.byId.pay.known).toContain('benefits');
   });
 
+  it('has no impact to show while nothing on file says what the office decides', () => {
+    const { known } = sectionsWith(officeReady, { impact: 0 }).byId.effort;
+    expect(known).toContain('impact');
+    const bare = sectionsWith(officeReady, { impact: 0, issues: [], powers: [], ease: null });
+    expect(bare.byId.effort.known).not.toContain('impact');
+    expect(bare.byId.controls.missing).toEqual(['powers']);
+  });
+
   it('lacks no deadline where there is no election or no filing', () => {
     expect(dataOf(officeNoElection).sections.byId.filing.missing).not.toContain('filingDeadline');
     expect(dataOf(officeNoElection).sections.byId.filing.missing).not.toContain('electionDay');
     const caucus = dataOf(officePartySelection).sections.byId.filing;
     expect(caucus.missing).not.toContain('filingDeadline');
     expect(caucus.known).toContain('partySelection');
+    // With an election known the page does not say it, so the section does not hold it.
+    const known = (partySelection: 'caucus' | 'primary_ballot') =>
+      sectionsWith(officeReady, { partySelection }).byId.filing.known;
+    expect(known('caucus')).not.toContain('partySelection');
+    expect(known('primary_ballot')).toContain('partySelection');
   });
 
   it('lacks neither the day of a vote on file nor the day filing closed once it has closed', () => {

@@ -35,6 +35,22 @@ export const common = {
     joiner: '{{head}}, {{next}}',
     series: '{{head}}, and {{last}}',
   },
+  // What a person did over time: the roles in a body, the facts, who held a seat before.
+  overTime: {
+    joined: '{{head}} · {{next}}',
+    // The spaces after the dot do not break: it stays with the number, and the number with its word.
+    andMore_one: '{{head}} ·\u00a0{{count}}\u00a0more',
+    andMore_other: '{{head}} ·\u00a0{{count}}\u00a0more',
+    role_one: 'Role',
+    role_other: 'Roles',
+    // A role in the body of another office than the one the line above names.
+    roleIn: '{{role}}, {{office}}',
+    since: 'Since {{date}}',
+    chosenBy: 'Chosen by {{who}}',
+    rolePay: 'Pay as {{role}}: {{amount}} a year',
+    noLink: 'No link to the source',
+    checkedNotKnown: 'The day this was checked is not known yet',
+  },
   source: {
     line: '{{domain}}. Checked {{date}}.',
     // The day in words that end without a full stop, and below them a range that ends with one.
@@ -459,7 +475,21 @@ export const common = {
       unknown: 'Filing deadline not known yet. Confirm with your election office.',
       none: 'Next election not known yet.',
     },
+    // A line of its own under a row's words.
     closingRow: {
+      closes: 'Closes {{date}}',
+      closesAt: 'Closes {{date}} at {{time}}',
+      opens: 'Opens {{date}}',
+      closed: 'Closed {{date}}',
+      unknown: 'Filing deadline not known yet',
+      none: 'Next election not known yet',
+      ended: 'Government ended {{date}}',
+      retired: 'No longer listed',
+      caucus: 'Filled at a party caucus',
+      partyMeeting: 'Filled at a party meeting',
+    },
+    // The same words after others in one line.
+    closingPart: {
       closes: 'closes {{date}}',
       closesAt: 'closes {{date}} at {{time}}',
       opens: 'opens {{date}}',
@@ -467,6 +497,9 @@ export const common = {
       unknown: 'filing deadline not known yet',
       none: 'next election not known yet',
       ended: 'government ended {{date}}',
+      retired: 'no longer listed',
+      caucus: 'filled at a party caucus',
+      partyMeeting: 'filled at a party meeting',
     },
     actions: {
       run: 'Run',

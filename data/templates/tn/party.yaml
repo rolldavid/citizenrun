@@ -152,6 +152,8 @@ party_committee:
     # county's chair (Tenn. Code Ann. § 2-13-204(b)(2)). No public ballot election or filing.
     - key: 'county-chair'
       office_type: 'party-committee'
+      # Party rules say how the chair is chosen; no section does.
+      selection: null
       applies_to: null
       title: '{jurisdiction} County Chair'
       seats:

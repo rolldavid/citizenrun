@@ -1,4 +1,4 @@
-import type { PartyLabel } from '@citizenrun/shared';
+import type { OfficeSummary, PartyLabel } from '@citizenrun/shared';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { CANVAS } from '../canvas.ts';
 import {
@@ -121,6 +121,17 @@ describe('office text', () => {
         FIXTURE_CTX,
       ),
     ).toBe('');
+    // A party seat that no one files for has no election to wait for: it says where it is filled.
+    for (const filingStatus of ['no_election', 'dates_not_known'] as const) {
+      const lineOf = (partySelection: OfficeSummary['partySelection']): string =>
+        electionLineText(
+          officeWith({ nextElection: null, filingStatus, partySelection }),
+          t,
+          FIXTURE_CTX,
+        );
+      expect(lineOf('caucus')).toBe('Filled at a party caucus');
+      expect(lineOf('party_meeting')).toBe('Filled at a party meeting');
+    }
     expect(
       electionLineText(officeWith({ nextElection: null, filingStatus: 'closed' }), t, FIXTURE_CTX),
     ).toBe('Filing has closed');

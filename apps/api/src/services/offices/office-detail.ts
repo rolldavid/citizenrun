@@ -64,7 +64,6 @@ export type OfficeDetailRow = {
   whereToFile: string | null;
   bodyPageUrl: string | null;
   contactUrl: string | null;
-  partySelection: OfficeDetail['partySelection'];
   eligibility: StoredEligibility[] | null;
   entrenched: boolean | null;
   decidedIn: OfficeDetail['decidedIn'];
@@ -164,6 +163,8 @@ export type OfficeDetailInput = {
   lastBallot: OfficeDetail['lastBallot'];
   /** loadPayYears' answer for the office. */
   payYears: OfficeDetail['payYears'];
+  /** loadPastHolders' answer for the office. */
+  pastHolders: OfficeDetail['pastHolders'];
   candidates: CandidacyView[];
   candidatesCount: number;
   /** Each listed person's record pointer by person id (officeRecordPointers); a person absent from it gets null. */
@@ -552,7 +553,7 @@ export function buildOfficeDetail(
       ['termYears', 'term_years', row.termYears],
       ['termLimitTerms', 'term_limit_terms', row.termLimitTerms],
       ['partisan', 'partisan', summary.partisan],
-      ['partySelection', 'party_selection', row.partySelection],
+      ['partySelection', 'party_selection', summary.partySelection],
       ['electorateCount', 'electorate', row.electorate],
     ],
     { table: 'offices', ...read },
@@ -599,7 +600,6 @@ export function buildOfficeDetail(
     contactPoints: input.contactPoints,
     electionOffice: input.electionOffice,
     voterInfoUrl: votingPageOf(summary),
-    partySelection: row.partySelection,
     eligibility:
       row.eligibility === null
         ? null
@@ -644,6 +644,7 @@ export function buildOfficeDetail(
       positions: input.positions.get(holder.person.id) ?? null,
       trackRecord: input.trackRecords.get(holder.person.id) ?? NOT_KNOWN_TRACK_RECORD,
     })),
+    pastHolders: input.pastHolders,
     holdersNotKnown: input.holdersNotKnown,
     unnamedSeats: input.unnamedSeats,
     incomingWinners: input.incomingWinners,

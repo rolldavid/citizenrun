@@ -1,6 +1,7 @@
 import {
   campaignLinks,
   contactPoints,
+  officePastTerms,
   officePayYears,
   districtRegistrations,
   electorContests,
@@ -8,6 +9,7 @@ import {
   jurisdictions,
   offices,
   people,
+  personFacts,
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
@@ -32,7 +34,7 @@ import {
   newId,
 } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import type { z } from 'zod';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -258,6 +260,44 @@ async function world(): Promise<World> {
             field_meta = ${JSON.stringify({ person: proof('roster'), since: proof('since'), term_end: proof('term') })}::jsonb
         where office_id = ${officeId}::uuid and person_id = ${record.member.id}::uuid`,
   );
+  const role = {
+    role: 'other',
+    role_as_written: 'Chair of the fixture committee',
+    chosen_by: null,
+    since: null,
+    until: null,
+    pay_annual_cents: 5_100_000,
+    field_meta: { role: proof('chair'), pay_annual_cents: proof('chair-pay') },
+  };
+  await db.execute(
+    sql`update officeholders set roles = ${JSON.stringify([role])}::jsonb
+        where office_id = ${officeId}::uuid and person_id = ${record.member.id}::uuid`,
+  );
+  await db.insert(personFacts).values({
+    id: newId(),
+    sourceKey: 'fixture-fact',
+    personId: record.member.id,
+    kind: 'job',
+    values: ['Farmer'],
+    statedBy: 'official_page',
+    sourceUrl: `${SITE}/biography`,
+    quote: 'Occupation: farmer',
+    confidence: 'high',
+    checkedAt: CHECKED_AT,
+  });
+  await db.insert(officePastTerms).values({
+    id: newId(),
+    sourceKey: 'fixture-past-term',
+    officeId,
+    name: 'Rosa Vale',
+    lastListed: '2003',
+    nextListed: '2005',
+    basis: 'list_editions',
+    sourceUrl: `${SITE}/list-2003`,
+    nextSourceUrl: `${SITE}/list-2005`,
+    quote: 'Rosa Vale',
+    checkedAt: CHECKED_AT,
+  });
   const owner = await insertUser(db);
   const party = { party: 'democratic', fieldMeta: { party: proof('party') } };
   await db
@@ -425,6 +465,22 @@ async function world(): Promise<World> {
     status: 'on_ballot',
     sourceUrl: `${SITE}/ballot-list`,
   });
+  // Another election of that day, whose day stands on a page of its own.
+  const alsoHeld = await insertElection(db, {
+    officeId: council.id,
+    kind: 'general',
+    party: 'republican',
+    electionDate: day(-10),
+    fieldMeta: { election_date: proof('also-held') },
+  });
+  const alsoRan = await insertPerson(db, { name: 'Ida Holm', ...party });
+  await insertCandidacy(db, {
+    personId: alsoRan.id,
+    electionId: alsoHeld.id,
+    party: 'republican',
+    status: 'on_ballot',
+    sourceUrl: `${SITE}/ballot-list`,
+  });
 
   // A judge kept in office, for a retention's own proof, with one count of the voters: two that
   // differ, as above, give no turnout to prove.
@@ -469,8 +525,24 @@ async function world(): Promise<World> {
       takesOfficeBasis: 'unknown_start',
     });
   }
+  // A race that the law decided without a vote.
+  const alone = await insertOffice(db, { seats: 1 });
+  const declared = await insertResult(db, {
+    officeId: alone.id,
+    electionDate: day(-30),
+    certified: true,
+    contested: false,
+    totalVotes: null,
+    candidates: [{ name: 'Jon Reed', party: null, votes: 0, winner: true }],
+    sourceUrl: `${SITE}/declared`,
+    checkedAt: CHECKED_AT,
+  });
+  const noVote = { seats: 1, law: 'Fixture Code 9-1', law_url: `${SITE}/law` };
+  await db.execute(
+    sql`update results set no_vote = ${JSON.stringify(noVote)}::jsonb where id = ${declared.id}::uuid`,
+  );
   return {
-    officeIds: [officeId, money.officeId, president.id, judge.id, council.id, board.id],
+    officeIds: [officeId, money.officeId, president.id, judge.id, council.id, board.id, alone.id],
     personIds: [record.member.id, candidate.id],
   };
 }
@@ -573,7 +645,7 @@ function addressesOf(
 
 /** Every address field of a shape but the ones a FieldMeta holds, which one function makes. */
 function namedPaths(schema: z.ZodType): string[] {
-  return [...pathsOf(schema)].filter((path) => !/fieldMeta|Meta\.|\.meta\./.test(path));
+  return [...pathsOf(schema)].filter((path) => !/fieldMeta|Meta\.|Metas\[\]\.|\.meta\./.test(path));
 }
 
 /** Fields no source's address is stored for: signed links to our own files, and links to our own pages. */
@@ -599,6 +671,11 @@ const SHAPES = { office: OfficeDetailSchema, person: PersonDetailSchema } as con
 
 describe('the addresses of an office answer and a person answer', () => {
   it('are sent where they are clean, and never where they hold personal data', async () => {
+    // The proof of a race without a vote, which the answers read and no migration has made yet.
+    await db.execute(sql`alter table results add column if not exists no_vote jsonb`);
+    onTestFinished(async () => {
+      await db.execute(sql`alter table results drop column no_vote`);
+    });
     const made = await world();
     const clean = await answers(made);
     for (const kind of ['office', 'person'] as const) {
@@ -635,6 +712,9 @@ describe('the addresses of an office answer and a person answer', () => {
       },
       powers: [{ sourceUrl: null, sourceWithheld: true }],
       financeReports: [{ name: 'Fixture report', sourceUrl: null, confidence: 'high' }],
+      pastHolders: {
+        items: [{ name: 'Rosa Vale', sourceUrl: null, sourceWithheld: true, nextSourceUrl: null }],
+      },
       lastResult: {
         turnoutConflict: { registered: expect.any(Number) as number, sourceUrl: null },
       },
@@ -654,8 +734,12 @@ describe('the addresses of an office answer and a person answer', () => {
             partyLabel: { sourceUrl: null },
             person: { name: 'Bo Ekwall', partyLabel: { sourceUrl: null } },
           },
+          { sourceUrl: null, person: { name: 'Ida Holm' } },
         ],
       },
+    });
+    expect(person[0]).toMatchObject({
+      facts: [{ values: ['Farmer'], sourceUrl: null, sourceWithheld: true }],
     });
     // A link that cannot name its page, and a photo that must, are left out whole.
     expect(person[1]).toMatchObject({ campaignLinks: [], profilePhoto: null });

@@ -107,6 +107,7 @@ function holder(who: PersonSummary): OfficeholderInput {
     cashOnHandCents: null,
     cashAsOf: null,
     cashSourceUrl: null,
+    roles: [],
   };
 }
 
@@ -138,6 +139,7 @@ function summary(overrides: Partial<OfficeSummary> = {}): OfficeSummary {
     placeholder: false,
     completeness: null,
     partisan: null,
+    partySelection: null,
     seats: 1,
     seatsKnown: true,
     bodySize: null,
@@ -259,7 +261,6 @@ function row(overrides: Partial<OfficeDetailRow> = {}): OfficeDetailRow {
     whereToFile: null,
     bodyPageUrl: null,
     contactUrl: null,
-    partySelection: null,
     eligibility: null,
     entrenched: null,
     decidedIn: null,
@@ -323,6 +324,7 @@ function input(overrides: Partial<OfficeDetailInput> = {}): OfficeDetailInput {
     incomingWinners: null,
     lastBallot: null,
     payYears: [],
+    pastHolders: { items: [], count: 0, nextCursor: null },
     candidates: [],
     candidatesCount: 0,
     recordPointers: new Map(),
@@ -815,6 +817,7 @@ describe('buildOfficeDetail', () => {
         cashOnHandCents: null,
         cashAsOf: null,
         cashSourceUrl: null,
+        roles: [],
       },
     ];
     const detail = buildOfficeDetail(input({ officeholders }));

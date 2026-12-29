@@ -1,4 +1,4 @@
-import { assertNever, isAbout, sentOrNull } from '@citizenrun/shared';
+import { assertNever, isAbout, issuesOnFile, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSort, OfficeSummary } from '@citizenrun/shared';
 import { officePay } from './office-facts.ts';
 
@@ -21,6 +21,7 @@ export type OrderValue =
  * closing date, pay its source gives by the meeting or the day, and an unpaid seat, which is unpaid by
  * the term and the hour alike, however long either is. Null also for the default order,
  * and for a score by the person's issues where they have none: the list then goes by another number.
+ * Such a score is not known of an office with no issue on file.
  */
 export function orderValueOf(office: OfficeSummary, sort: OfficeSort): OrderValue | null {
   switch (sort) {
@@ -30,7 +31,7 @@ export function orderValueOf(office: OfficeSummary, sort: OfficeSort): OrderValu
     case 'overall':
     case 'impact':
       return office.impactMode === 'personal'
-        ? { kind: 'score', of: sort, score: office[sort] }
+        ? { kind: 'score', of: sort, score: issuesOnFile(office) ? office[sort] : null }
         : null;
     case 'ease':
       return { kind: 'score', of: sort, score: office.ease };

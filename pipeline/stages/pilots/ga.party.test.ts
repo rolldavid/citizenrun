@@ -185,7 +185,7 @@ describe('Georgia party family', () => {
           'party-committee',
           1,
           null,
-          'party_meeting',
+          null,
           `county_approx:${key ?? ''}`,
         ],
       ]);
@@ -206,10 +206,8 @@ describe('Georgia party family', () => {
     for (const [geoid] of COUNTIES) {
       for (const party of PARTIES) {
         for (const office of officesOf(run, `party:GA:${geoid}:${party}`)) {
-          expect(office.party_selection).toBe('party_meeting');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe(
-            'O.C.G.A. § 21-2-111(a)',
-          );
+          expect(office.party_selection).toBeNull();
+          expect(office.field_meta).not.toHaveProperty('party_selection');
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
@@ -276,7 +274,7 @@ describe('Georgia statute pass, party', () => {
       for (const party of PARTIES) {
         const offices = officesOf(mergedRun, `party:GA:${geoid}:${party}`);
         expect(offices.map((o) => [o.office_type_id, o.term_years, o.party_selection])).toEqual([
-          ['party-committee', null, 'party_meeting'],
+          ['party-committee', null, null],
         ]);
         const [office] = offices;
         expect(office?.title.startsWith(name)).toBe(true);

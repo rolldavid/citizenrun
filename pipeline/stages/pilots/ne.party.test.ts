@@ -172,7 +172,7 @@ describe('Nebraska party family', () => {
           'party-precinct-committee',
           1,
           null,
-          'party_meeting',
+          null,
           `county_approx:${key ?? ''}`,
         ],
       ]);
@@ -184,14 +184,12 @@ describe('Nebraska party family', () => {
     expect(district?.level).toBe('special');
   });
 
-  it('a party meeting office has no election and no filing track', () => {
+  it('a delegate has no election, no filing track and no stated way of selection', () => {
     for (const [geoid] of COUNTIES) {
       for (const [key] of PARTIES) {
         const office = officesOf(run, `party:NE:${geoid}:${key}`)[0];
-        expect(office?.party_selection).toBe('party_meeting');
-        expect(office?.field_meta['party_selection']?.rule_citation).toBe(
-          'Neb. Rev. Stat. 32-707(1)',
-        );
+        expect(office?.party_selection).toBeNull();
+        expect(office?.field_meta).not.toHaveProperty('party_selection');
         expect(electionsOf(run, office?.slug ?? '')).toEqual([]);
       }
     }
@@ -281,7 +279,7 @@ describe('Nebraska statute pass, party', () => {
         const [office] = offices;
         expect(office?.eligibility).toEqual(expected);
         expect(office?.eligibility?.some((row) => row.source_url === URL_32_607)).toBe(false);
-        expect(office?.party_selection).toBe('party_meeting');
+        expect(office?.party_selection).toBeNull();
         expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);
       }
     }

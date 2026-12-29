@@ -41,6 +41,7 @@ import type { OfficeDetailNextVote } from './officeDetailNextVote.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
 import type { OfficeDetailOpenSeat } from './officeDetailOpenSeat.ts';
 import type { OfficeDetailOutline } from './officeDetailOutline.ts';
+import type { OfficeDetailPastHolders } from './officeDetailPastHolders.ts';
 import type { OfficeDetailPayYearsItem } from './officeDetailPayYearsItem.ts';
 import type { OfficeDetailPowersItem } from './officeDetailPowersItem.ts';
 import type { OfficeDetailRankInputs } from './officeDetailRankInputs.ts';
@@ -77,6 +78,7 @@ export interface OfficeDetail {
   completeness: OfficeDetailCompleteness;
   /** @nullable */
   partisan: boolean | null;
+  partySelection: PartySelection | null;
   seats: number;
   seatsKnown: boolean;
   /** @nullable */
@@ -200,7 +202,6 @@ export interface OfficeDetail {
   electionOffice: ElectionOfficeView | null;
   /** @nullable */
   voterInfoUrl: string | null;
-  partySelection: PartySelection | null;
   /** @nullable */
   eligibility: OfficeDetailEligibilityItem[] | null;
   budget: OfficeDetailBudget;
@@ -226,6 +227,7 @@ export interface OfficeDetail {
   results: ResultView[];
   electorContests: ElectorContestView[];
   officeholders: OfficeDetailOfficeholdersItem[];
+  pastHolders: OfficeDetailPastHolders;
   /** @minimum 0 */
   holdersNotKnown: number;
   /**

@@ -136,7 +136,11 @@ function statewideByTitle(officeTypeId: string, title: string) {
 }
 
 function normPlace(name: string): string {
-  return normaliseOfficeText(name).replace(/\./gu, '').replace(/\s+/gu, ' ').trim();
+  return normaliseOfficeText(name)
+    .replace(/\./gu, '')
+    .replace(/\bsaint\b/gu, 'st')
+    .replace(/\s+/gu, ' ')
+    .trim();
 }
 
 function countyBase(name: string): string {
@@ -174,7 +178,15 @@ function mnCity(
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'city' && names.has(normPlace(unit.name)),
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (found.length === 1) return found[0] ?? null;
+  if (found.length > 1 && named !== '' && row.jurisdiction_text !== null) {
+    const county = mnCounty('', row, parse);
+    if (county !== null) {
+      const inCounty = found.filter((unit) => unit.parentKey === county.key);
+      if (inCounty.length === 1) return inCounty[0] ?? null;
+    }
+  }
+  return null;
 }
 
 function mnTownship(
@@ -644,7 +656,7 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'township-supervisor',
     test: rx(
-      String.raw`(?:(?<twp1>[a-z .'-]+?) )?town(?:ship)? supervisor(?: seat [a-z0-9]+)?(?: \((?<twp2>[a-z .'-]+)\))?`,
+      String.raw`(?:(?<twp1>[a-z .'-]+?) )?town(?:ship)? supervisor(?: seat [a-z0-9]+| at[- ]large)?(?: \((?<twp2>[a-z .'-]+)\))?`,
     ),
     resolve: (m, row, parse) => {
       const twp = mnTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);

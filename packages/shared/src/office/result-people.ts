@@ -25,7 +25,8 @@ export function isCountLine(name: string): boolean {
 export type ResultPerson = {
   name: string;
   party: string | null;
-  votes: number;
+  /** Null where nobody's votes are on file. */
+  votes: number | null;
   winner: boolean;
   /** Of every vote counted, in basis points; null unless the votes of all are known. */
   shareBp: number | null;
@@ -36,19 +37,40 @@ export type ResultPeople = {
   people: ResultPerson[];
   /** The votes of the lines that name nobody; null for none. */
   otherVotes: { votes: number; shareBp: number | null } | null;
-  /** Why there are no shares: the list is short of the total or over it, or there is no total. */
-  gap: 'none' | 'short' | 'over' | 'no_total';
+  /** Why there are no shares: the list is short of the total or over it, there is no total, or no votes. */
+  gap: 'none' | 'short' | 'over' | 'no_total' | 'no_votes';
   /** How many votes the list is short of the total; null for any other gap. */
   missingVotes: number | null;
 };
+
+/**
+ * Whether the votes bear out that nobody else ran in a race the row calls uncontested. Votes beyond those
+ * of the listed names went to somebody, so there it can only be said that no other candidate is listed.
+ */
+export function nobodyElseRan(
+  result: Pick<ResultView, 'candidates' | 'contested' | 'totalVotes' | 'winnerVotes'>,
+): boolean {
+  if (result.contested !== false) {
+    return false;
+  }
+  const { gap, otherVotes } = resultPeople(result);
+  const total = result.totalVotes ?? 0;
+  if (result.candidates === null && total > 0) {
+    return result.winnerVotes === total;
+  }
+  return otherVotes === null && (total === 0 || gap === 'none');
+}
 
 /** Everyone who ran in a past election by votes, with shares only where the list holds every vote. */
 export function resultPeople(result: Pick<ResultView, 'candidates' | 'totalVotes'>): ResultPeople {
   const { totalVotes } = result;
   const lines = (result.candidates ?? []).filter(({ name }) => !TOTAL_LINE.test(wordsOf(name)));
   const sum = lines.reduce((votes, line) => votes + line.votes, 0);
-  const gap =
-    totalVotes === null
+  // A total of 0 is never a count: zeros on every line stand for votes that nobody gave.
+  const uncounted = sum === 0 && lines.length > 0;
+  const gap = uncounted
+    ? 'no_votes'
+    : totalVotes === null
       ? 'no_total'
       : sum === totalVotes
         ? 'none'
@@ -65,12 +87,12 @@ export function resultPeople(result: Pick<ResultView, 'candidates' | 'totalVotes
       .map(({ name, party, votes, winner }) => ({
         name,
         party,
-        votes,
+        votes: uncounted ? null : votes,
         winner,
         shareBp: shareBp(votes),
       }))
       // The sort is stable: of two with the same votes, the one who won first, then as sent.
-      .sort((a, b) => b.votes - a.votes || Number(b.winner) - Number(a.winner)),
+      .sort((a, b) => (b.votes ?? 0) - (a.votes ?? 0) || Number(b.winner) - Number(a.winner)),
     otherVotes: otherVotes === 0 ? null : { votes: otherVotes, shareBp: shareBp(otherVotes) },
     gap,
     missingVotes: gap === 'short' && totalVotes !== null ? totalVotes - sum : null,

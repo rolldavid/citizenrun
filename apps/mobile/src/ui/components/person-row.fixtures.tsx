@@ -180,6 +180,19 @@ export const STATES = {
     href: '/dev/gallery',
     testID: 'gallery.person-row-nonpartisan',
   },
+  // What the holder does inside the body they sit in, under the name.
+  duty: {
+    image: null,
+    name: 'Ada Ferreira',
+    handle: null,
+    duty: 'Vice president · Chair of the Budget Committee',
+    line: 'Seat 2 · Holder since 2021',
+    tag: null,
+    tags: [{ text: 'Nonpartisan', variant: 'neutral' }],
+    action: null,
+    href: '/dev/gallery',
+    testID: 'gallery.person-row-duty',
+  },
   // A partisan seat whose holder's party no source gives: the dashed tag, said once.
   partyUnknown: {
     image: null,

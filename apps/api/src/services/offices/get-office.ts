@@ -50,7 +50,9 @@ import { loadContactPoints } from './contact-points.ts';
 import { loadElectionOffice } from './election-office.ts';
 import { buildImpactBlock } from './impact-office.ts';
 import { loadIncomingWinners } from './incoming-winners.ts';
+import { holderRolesOf } from './holder-roles.ts';
 import { loadLastBallot } from './last-ballot.ts';
+import { loadPastHolders } from './past-holders.ts';
 import { loadPayYears } from './pay-years.ts';
 import { loadLeaving } from './leaving.ts';
 import type { HolderSays } from './leaving.ts';
@@ -124,7 +126,6 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.where_to_file as "whereToFile",
                o.body_page_url as "bodyPageUrl",
                o.contact_url as "contactUrl",
-               o.party_selection as "partySelection",
                o.eligibility,
                o.unnamed_seats as "unnamedSeats",
                (select jsonb_object_agg(x.source_key, jsonb_build_object('slug', x.slug, 'title', x.title))
@@ -297,12 +298,16 @@ async function readElections(
   };
 }
 
-async function readResults(db: Db, officeId: string): Promise<ResultView[]> {
+async function readResults(
+  db: Db,
+  officeId: string,
+  log: CivicReadContext['log'],
+): Promise<ResultView[]> {
   const rows = await db.execute<{ id: string }>(
     listedResultsSql(sql`${officeId}::uuid`),
     'objects',
   );
-  const views = await loadResultViews(db, { ids: rows.map((row) => row.id) });
+  const views = await loadResultViews(db, { ids: rows.map((row) => row.id), log });
   return rows.flatMap((row) => {
     const view = views.get(row.id);
     return view === undefined ? [] : [view];
@@ -326,6 +331,10 @@ type HolderRow = {
   cashOnHandCents: number | null;
   cashAsOf: string | null;
   cashSourceUrl: string | null;
+  officeTypeId: string;
+  today: string;
+  /** `officeholders.roles` as stored. */
+  roles: unknown;
   first: string | null;
   last: string | null;
   suffix: string | null;
@@ -369,6 +378,9 @@ async function readOfficeholders(
                oh.cash_on_hand_cents::float8 as "cashOnHandCents",
                oh.cash_as_of::text as "cashAsOf",
                oh.cash_source_url as "cashSourceUrl",
+               o.office_type_id as "officeTypeId",
+               (${today})::text as today,
+               oh.roles,
                p.first_name as first,
                p.last_name as last,
                p.suffix,
@@ -413,7 +425,12 @@ async function readOfficeholders(
     if (leaving.termLimited !== null || leaving.notRunning !== null) {
       says.set(row.personId, { ...leaving, first: row.first, last: row.last, suffix: row.suffix });
     }
-    for (const column of [...proof.invalid, ...name.invalid, ...leaving.invalid]) {
+    // Who has left the seat, or whose term ran out, has no role in the body any more.
+    const { roles, invalid } =
+      row.until === null && row.termEndedOn === null
+        ? holderRolesOf(row.roles, { ...row, now: input.now })
+        : { roles: [], invalid: [] };
+    for (const column of [...proof.invalid, ...name.invalid, ...leaving.invalid, ...invalid]) {
       input.ctx.log.warn('civic.field_meta_invalid', { column });
     }
     return [
@@ -432,6 +449,7 @@ async function readOfficeholders(
         cashOnHandCents: row.cashOnHandCents,
         cashAsOf: row.cashAsOf,
         cashSourceUrl: sendableAddress(row.cashSourceUrl),
+        roles,
       },
     ];
   });
@@ -443,7 +461,60 @@ async function readOfficeholders(
   };
 }
 
-/** The first candidacies of the upcoming elections in E-OFF-02's order, and how many there are. */
+/** The first `limit` candidacies of the upcoming elections in E-OFF-02's order. */
+async function firstCandidates(
+  db: Db,
+  input: {
+    officeId: string;
+    today: string;
+    limit: number;
+    viewerId: string | null;
+    now: Date;
+    ctx: CivicReadContext;
+  },
+): Promise<CandidacyView[]> {
+  const rows = await listCandidacyIds(db, {
+    officeId: input.officeId,
+    electionId: null,
+    today: input.today,
+    after: null,
+    limit: input.limit,
+  });
+  const page = rows.slice(0, input.limit);
+  const views = await loadCandidacyViews(db, {
+    ids: page.map((row) => row.id),
+    viewerId: input.viewerId,
+    now: input.now,
+    ctx: input.ctx,
+  });
+  return page.flatMap((row) => {
+    const view = views.get(row.id);
+    return view === undefined ? [] : [view];
+  });
+}
+
+/** The most candidates the public page names; it counts any more. */
+const PUBLIC_CANDIDATES_MAX = 300;
+
+/** The candidates the public page of an office names, whose page has no second request to read on. */
+export async function loadPublicCandidates(
+  deps: Deps,
+  detail: Pick<OfficeDetail, 'id' | 'jurisdiction' | 'candidates' | 'candidatesCount'>,
+  now: Date,
+): Promise<readonly CandidacyView[]> {
+  return detail.candidatesCount <= PAGE_CANDIDATES_MAX
+    ? detail.candidates
+    : firstCandidates(deps.db, {
+        officeId: detail.id,
+        today: localDateTimeIn(detail.jurisdiction.timezone, now).date,
+        limit: PUBLIC_CANDIDATES_MAX,
+        viewerId: null,
+        now,
+        ctx: civicReadContextOf(deps),
+      });
+}
+
+/** The candidates of the page, and how many there are. */
 async function readCandidates(
   db: Db,
   input: {
@@ -454,30 +525,11 @@ async function readCandidates(
     ctx: CivicReadContext;
   },
 ): Promise<{ candidates: CandidacyView[]; count: number }> {
-  const [rows, count] = await Promise.all([
-    listCandidacyIds(db, {
-      officeId: input.officeId,
-      electionId: null,
-      today: input.today,
-      after: null,
-      limit: PAGE_CANDIDATES_MAX,
-    }),
+  const [candidates, count] = await Promise.all([
+    firstCandidates(db, { ...input, limit: PAGE_CANDIDATES_MAX }),
     countUpcomingCandidacies(db, { officeId: input.officeId, today: input.today }),
   ]);
-  const page = rows.slice(0, PAGE_CANDIDATES_MAX);
-  const views = await loadCandidacyViews(db, {
-    ids: page.map((row) => row.id),
-    viewerId: input.viewerId,
-    now: input.now,
-    ctx: input.ctx,
-  });
-  return {
-    candidates: page.flatMap((row) => {
-      const view = views.get(row.id);
-      return view === undefined ? [] : [view];
-    }),
-    count,
-  };
+  return { candidates, count };
 }
 
 /** The current holders up next in L-holders-up-next order, at most WIN_MONEY_HOLDERS, as the win path builders take them. */
@@ -664,6 +716,7 @@ export async function loadOfficeDetail(
     incomingWinners,
     lastBallot,
     payYears,
+    pastHolders,
     leaving,
     [winMoney, winRecord],
     positions,
@@ -673,7 +726,7 @@ export async function loadOfficeDetail(
     readPowers(db, officeId),
     readIssueRelevance(db, officeId),
     readElections(db, { officeId, today, nextId: summary.nextElection?.id ?? null, now, ctx }),
-    readResults(db, officeId),
+    readResults(db, officeId, ctx.log),
     people,
     // Every person listed gets a record pointer, in one batch after both lists are read.
     listedRead.then(({ context, personIds, sections }) =>
@@ -706,6 +759,7 @@ export async function loadOfficeDetail(
     loadIncomingWinners(db, { office: summary, timezone: office.timezone, now }),
     loadLastBallot(db, { officeId, today, viewerId, now, ctx }),
     loadPayYears(db, officeId),
+    loadPastHolders(db, { officeId, today, now }),
     Promise.all([people, detailRow]).then(([[{ officeholders, says }], detail]) =>
       loadLeaving(db, {
         office: {
@@ -787,6 +841,7 @@ export async function loadOfficeDetail(
       incomingWinners,
       lastBallot,
       payYears,
+      pastHolders,
       candidates: candidates.candidates,
       candidatesCount: candidates.count,
       recordPointers,

@@ -390,7 +390,9 @@ describe('Nebraska statute pass, statewide', () => {
 
   it('governor term start follows art. XVII sec. 5 and other unstated entries stay unset', () => {
     const { template } = merged.template;
-    expect(template.legislature.map((c) => c.term_start)).toEqual([null]);
+    expect(template.legislature.map((c) => c.term_start?.citation)).toEqual([
+      'Neb. Const. art. III, sec. 10',
+    ]);
     for (const [title] of EXECUTIVES) {
       const entry = template.statewide.find((e) => e.title === title);
       if (entry?.key === 'governor') {

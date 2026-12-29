@@ -49,7 +49,7 @@ const lines = (contests: ElectorContestView[]): (string | null)[][] =>
 describe('the states of a presidential election', () => {
   it('stand by the name of the state, with its electoral votes, winner and margin', () => {
     const { table, labels } = resultsOf(PRESIDENT);
-    expect(labels).toEqual({ open: 'State by state, 2024', close: 'Hide the states' });
+    expect(labels).toEqual({ open: 'How each state voted, 2024', close: 'Hide the states' });
     expect(table.columns.map((column) => column.header)).toEqual([
       'State',
       'Electoral votes',
@@ -123,14 +123,14 @@ describe('the states of a presidential election', () => {
       electionDate: '2020-11-03',
     }));
     const { table, labels } = resultsOf([...next, ...older, ...PRESIDENT]);
-    expect(labels.open).toBe('State by state, 2024');
+    expect(labels.open).toBe('How each state voted, 2024');
     expect(table.rows.map((row) => row.id).sort()).toEqual(PRESIDENT.map(({ id }) => id).sort());
     // The names of a ballot are no result.
     const named = next.map((contest) => ({
       ...contest,
       candidates: (PRESIDENT[0]?.candidates ?? []).map((each) => ({ ...each, winner: false })),
     }));
-    expect(resultsOf([...named, ...PRESIDENT]).labels.open).toBe('State by state, 2024');
+    expect(resultsOf([...named, ...PRESIDENT]).labels.open).toBe('How each state voted, 2024');
     expect(presentStateResults(next, t, ctx)).toEqual({
       kind: 'not_known',
       text: 'State results are not known yet.',

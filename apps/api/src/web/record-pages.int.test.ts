@@ -367,6 +367,11 @@ describe('GET /how-we-count and /corrections', () => {
     ]);
   });
 
+  it('says in the head whether the request came with a session', async () => {
+    const html = await okPage(await get('/how-we-count'));
+    expect(headOf(html)).toContain('<meta id="os-viewer" name="os-viewer" content="visitor">');
+  });
+
   it('the switch off is 404', async () => {
     await switchFundingOff();
     await notFoundPage(await get('/how-we-count'));

@@ -71,6 +71,8 @@ party_committee:
     # county office (NRS 293.165(1)); the code neither counts nor selects them, so no count is written.
     - key: county-central-committee-member
       office_type: party-committee
+      # NRS 293.168(2) is about delegates; no section says how the committee's members are chosen.
+      selection: null
       applies_to: null
       title: '{jurisdiction} Central Committee Member'
       seats:

@@ -316,7 +316,8 @@ export type NewMediaHashBlockRow = typeof mediaHashBlocklist.$inferInsert;
 /**
  * The suppression list every bundle load respects, keyed by the row's natural key so it also
  * holds for a row that does not exist yet (T-suppressions). `field = '*'` suppresses the row. The
- * key of a contact point is contactTakedownKey: its unit, its kind and the hash of its value.
+ * key of a contact point is contactTakedownKey: its unit, its kind and the hash of its value. The key
+ * of a past holder is pastHolderKey: the office and the name, whatever day the name was last listed.
  */
 export const suppressions = pgTable(
   'suppressions',
@@ -345,7 +346,7 @@ export const suppressions = pgTable(
     check(
       'suppressions_target_table_check',
       sql`${table.targetTable} in (
-    'people', 'offices', 'candidacies', 'officeholders', 'contact_points')`,
+    'people', 'offices', 'candidacies', 'officeholders', 'contact_points', 'office_past_terms')`,
     ),
     check(
       'suppressions_reason_check',
