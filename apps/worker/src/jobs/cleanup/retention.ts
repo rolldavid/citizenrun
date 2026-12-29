@@ -60,7 +60,7 @@ export const CHALLENGE_KEEP_MS = DAY_MS; // J-cleanup.retention H2
 /** Email sign-in codes are kept a day. */
 export const EMAIL_CODE_KEEP_MS = DAY_MS; // J-cleanup.retention H3
 /** A refused photo, video or file of a chat, or one whose job was lost, is kept 24 hours. */
-export const UNSETTLED_ATTACHMENT_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H11
+export const UNSETTLED_ATTACHMENT_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H12
 /** An object of a chat on no row is deleted once it is two days old. */
 export const ORPHANED_CHAT_OBJECT_MS = 48 * HOUR_MS; // J-cleanup.retention W1
 /** An upload nobody consumed loses its object after 24 hours. */
@@ -180,7 +180,7 @@ export type RetentionRuleId =
   | 'H8'
   | 'H9'
   | 'H10'
-  | 'H11'
+  | 'H12'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -1846,8 +1846,8 @@ const N40: RetentionRule = {
 // T-chat_attachments: what was refused a day ago, or still waits, loses its objects and its original,
 // unless a legal hold keeps it. The sweep refuses after two hours what waits; one it missed is
 // refused here first, so that no job shows it once its objects are gone.
-const H11: RetentionRule = {
-  id: 'H11',
+const H12: RetentionRule = {
+  id: 'H12',
   scope: 'hourly',
   tables: ['chat_attachments'],
   run: (ctx, now) =>
@@ -2074,7 +2074,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H8,
   H9,
   H10,
-  H11,
+  H12,
   N1,
   N2,
   N3,

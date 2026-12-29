@@ -157,7 +157,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N34: 'N34 record-report exports after ninety days',
   N35: 'N35 deletes a list 91 days old and keeps one 89 days old',
   H10: 'H10 owner uploads never completed are abandoned after a day, with their objects',
-  H11: 'H11 what a chat refused or left waiting, after a day, with its objects',
+  H12: 'H12 what a chat refused or left waiting, after a day, with its objects',
   N36: 'N36 pipeline run records after 400 days',
   N37: 'N37 ops snapshots after thirty days',
   N38: 'N38 sanctions of a room a year after they were lifted',
@@ -354,7 +354,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   room_invitations: { rules: ['N39'] },
   room_join_intents: { none: 'given up by the sweep of the joins after a week' },
   room_messages: { rules: ['N41', 'N42'] },
-  chat_attachments: { rules: ['H11', 'N41', 'N42', 'N43'] },
+  chat_attachments: { rules: ['H12', 'N41', 'N42', 'N43'] },
   room_backfills: 'permanent',
 };
 
@@ -2950,7 +2950,7 @@ describe('J-cleanup.retention', () => {
     expect(captureLogs().lines.some((line) => line.raw.includes(marker()))).toBe(false);
   });
 
-  it(RULE_CASES.H11, async () => {
+  it(RULE_CASES.H12, async () => {
     const clock = new FakeClock();
     const now = clock.now();
     const old = DAY_MS + 10 * MINUTE_MS;
@@ -2996,10 +2996,10 @@ describe('J-cleanup.retention', () => {
       .where(eq(roomMessages.id, gone[1]?.messageId ?? ''));
     expect(waited?.status).toBe('blocked');
     expect(await listTestKeys('media', 'trash/')).toEqual([]);
-    expect(ruleRows()['H11']).toBe(4);
+    expect(ruleRows()['H12']).toBe(4);
 
     await runScope('hourly', clock);
-    expect(ruleRows()['H11']).toBe(0);
+    expect(ruleRows()['H12']).toBe(0);
     expect(captureLogs().lines.some((line) => line.raw.includes(marker()))).toBe(false);
     expect(captureLogs().lines.some((line) => line.raw.includes('chats/'))).toBe(false);
   });
@@ -3527,7 +3527,7 @@ describe('J-cleanup.retention', () => {
       'H8',
       'H9',
       'H10',
-      'H11',
+      'H12',
     ]);
     captureLogs().clear();
     await runScope('nightly', clock);
