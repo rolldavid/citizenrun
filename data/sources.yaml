@@ -73159,3 +73159,22 @@
   notes: 'Verified 2026-12-27: robots.txt on legislature.maine.gov allows both /house/house/MemberProfiles/List and /senate/district-listing/9526 (only bill search and LawMakerWeb paths are disallowed). Streams both chamber rosters in memory, excludes tribal rows by district/party/nation, drops email columns at read time, and confirms sitting Maine legislators so they are not marked term-ended on January 5, 2027.'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+- id: or-voting-districts
+  kind: dataset
+  name: 'Oregon Secretary of State Voting Districts Register'
+  publisher: 'Oregon Secretary of State'
+  url: https://data.oregon.gov/resource/r7vb-b9k4.json
+  terms_url: https://www.oregon.gov/pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-29
+  basis: 'Public open-data register of Oregon voting districts published by the Oregon Secretary of State on data.oregon.gov; reads only district names, types, and county labels to identify independent voter-elected special districts absent from the Census listing.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OR
+  hosts: [data.oregon.gov]
+  fetch_class: api
+  fields: [district_name, district_type, county]
+  notes: 'Reads distinct district names and types from r7vb-b9k4, strips county numbers and notes, excludes zones, subdistricts, county parts, and county-commissioner service districts, and outputs verified missing special districts.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }

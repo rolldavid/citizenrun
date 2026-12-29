@@ -1,0 +1,254 @@
+# Texas water and utility district state-number aliases, renamed boards,
+# same-board deduplication mappings, distinct-board guards, and manual holds.
+- state_district_number: '5987875'
+  state_register_name: NORTHLAKE WCID 1 OF DENTON COUNTY
+  census_unit_key: census:253214
+  census_name: Northlake Fwsd 1 of Denton County
+  county_geoid: '48121'
+  match_kind: state_number
+  notes: Converted district type between Census listing and state water register.
+- state_district_number: '7239250'
+  state_register_name: REDBIRD RANCH WCID 2
+  census_unit_key: census:250910
+  census_name: Redbird Ranch Fwsd 2
+  county_geoid: '48325'
+  match_kind: state_number
+  notes: Converted district type between Census listing and state water register.
+- state_district_number: '7239375'
+  state_register_name: REDBIRD RANCH WCID 3
+  census_unit_key: census:250911
+  census_name: Redbird Ranch Fwsd 3
+  county_geoid: '48325'
+  match_kind: state_number
+  notes: Converted district type between Census listing and state water register.
+- state_district_number: '2307100'
+  state_register_name: CLOVERCREEK MUD
+  census_unit_key: census:140489
+  census_name: Clover Creek Mud
+  county_geoid: '48339'
+  match_kind: state_number
+  notes: Spacing difference between Census listing and state water register.
+- state_district_number: '4068566'
+  state_register_name: HARRIS-WALLER COUNTIES MUD 7
+  census_unit_key: census:252211
+  census_name: Harriswaller Counties Mud 7
+  county_geoid: '48201'
+  match_kind: state_number
+  notes: Hyphenation difference between Census listing and state water register.
+- state_district_number: '6202048'
+  state_register_name: MONTGOMERY-GRIMES COUNTIES MUD 146B
+  census_unit_key: census:252243
+  census_name: Montgomerygrimes Counties Mud 146B
+  county_geoid: '48339'
+  match_kind: state_number
+  notes: Hyphenation difference between Census listing and state water register.
+- state_district_number: '8018000'
+  state_register_name: TUSCOLA-TAYLOR COUNTY WCID 1
+  census_unit_key: census:158302
+  census_name: Tuscola-taylor County Fresh Water Supply District 1
+  county_geoid: '48441'
+  match_kind: state_number
+  notes: Converted district type between Census listing and state water register.
+- state_district_number: '9000037'
+  state_register_name: DENTON COUNTY MUD 12
+  census_unit_key: census:250880
+  census_name: Denton County Fwsd 12
+  county_geoid: '48121'
+  match_kind: state_number
+  notes: Converted district type between Census listing and state water register.
+- state_district_number: '5662150'
+  state_register_name: COLTON MUD 2
+  census_unit_key: census:252224
+  census_name: Magnolia Woods Mud 2
+  county_geoid: '48339'
+  match_kind: renamed
+  notes: Renamed from Magnolia Woods MUD 2 to Colton MUD 2 in state water reports.
+- state_district_number: '2276250'
+  state_register_name: CENTURY FARMS MUD OF COLLIN COUNTY
+  census_unit_key: census:253131
+  census_name: Chambers Grove Mud 1
+  county_geoid: '48085'
+  match_kind: renamed
+  notes: Renamed from Chambers Grove MUD 1 to Century Farms MUD of Collin County in state water reports.
+- state_district_number: '2721844'
+  state_register_name: DENTON COUNTY FWSD 4-A
+  census_unit_key: census:200916
+  census_name: Denton County Fresh Water Supply District No. 4-A
+  county_geoid: '48121'
+  match_kind: same_board
+  notes: Same board as existing Census unit; prevents duplicate unit creation.
+- state_district_number: '5321250'
+  state_register_name: LAKESIDE WCID 2B
+  census_unit_key: null
+  census_name: Lakeside Water Control and Improvement District 2-B
+  county_geoid: '48453'
+  match_kind: same_board
+  notes: Same board as existing Census unit under hyphenated spelling; prevents duplicate unit creation.
+- state_district_number: '5322375'
+  state_register_name: LAKESIDE WCID 2C
+  census_unit_key: null
+  census_name: Lakeside Water Control and Improvement District 2-C
+  county_geoid: '48453'
+  match_kind: same_board
+  notes: Same board as existing Census unit under hyphenated spelling; prevents duplicate unit creation.
+- state_district_number: '3639000'
+  state_register_name: HARRIS COUNTY FWSD 1-A
+  census_unit_key: null
+  census_name: Harris County Fresh Water Supply District 1A
+  county_geoid: '48201'
+  match_kind: same_board
+  notes: Same board as existing Census unit under unhyphenated spelling; prevents duplicate unit creation.
+- state_district_number: '3640000'
+  state_register_name: HARRIS COUNTY FWSD 1-B
+  census_unit_key: census:135463
+  census_name: Harris County Fresh Water Supply District 1B
+  county_geoid: '48201'
+  match_kind: same_board
+  notes: Same board as existing Census unit under unhyphenated spelling; prevents duplicate unit creation.
+- state_district_number: '1175000'
+  state_register_name: BAMMEL UD
+  census_unit_key: census:157817
+  census_name: Bammel Utility District
+  county_geoid: '48201'
+  match_kind: same_board
+  notes: Same board as existing Census unit; abbreviation variant.
+- state_district_number: '2257000'
+  state_register_name: CEDAR BAYOU PARK UTLITY DISTRICT
+  census_unit_key: census:157820
+  census_name: Cedar Bayou Park UD
+  county_geoid: '48201'
+  match_kind: same_board
+  notes: Same board as existing Census unit; spelling typo in state register.
+- state_district_number: '7289500'
+  state_register_name: RIVER PLACE LIMITED DISTRICT
+  census_unit_key: census:135729
+  census_name: River Place Mud
+  county_geoid: '48453'
+  match_kind: same_board
+  notes: Converted from MUD to Limited District; same board as existing Census unit.
+- state_district_number: '7200000'
+  state_register_name: REAGAN COUNTY WSD
+  census_unit_key: census:158222
+  census_name: Reagan County Water Supply District
+  county_geoid: '48383'
+  match_kind: same_board
+  notes: Same board as existing Census unit; abbreviation variant.
+- state_district_number: '1085000'
+  state_register_name: ATHENS MWA
+  census_unit_key: census:157888
+  census_name: Athens Municipal Water Authority
+  county_geoid: '48213'
+  match_kind: same_board
+  notes: Same board as existing Census unit; abbreviation variant.
+- state_district_number: '8690000'
+  state_register_name: WISE COUNTY WSD
+  census_unit_key: census:135767
+  census_name: Wise County Water Supply District
+  county_geoid: '48497'
+  match_kind: same_board
+  notes: Same board as existing Census unit; abbreviation variant.
+- state_district_number: '2721802'
+  state_register_name: DENTON COUNTY FWSD 8-A
+  census_unit_key: null
+  census_name: Denton County Fresh Water Supply District 8A
+  county_geoid: '48121'
+  match_kind: same_board
+  notes: Same board as existing Census unit under hyphen/kind spelling variant.
+- state_district_number: '2721822'
+  state_register_name: MOBBERLY WCID
+  census_unit_key: null
+  census_name: Mobberly Fresh Water Supply District
+  county_geoid: '48121'
+  match_kind: same_board
+  notes: Same board as existing Census unit under converted district kind.
+- state_district_number: '2721854'
+  state_register_name: PROVIDENCE VILLAGE WCID OF DENTON COUNTY
+  census_unit_key: null
+  census_name: Providence Village Water Control and Improvement District
+  county_geoid: '48121'
+  match_kind: same_board
+  notes: Same board as existing Census unit with county suffix.
+- state_district_number: '2721855'
+  state_register_name: ELM RIDGE WCID OF DENTON COUNTY
+  census_unit_key: null
+  census_name: Elm Ridge Water Control and Improvement District
+  county_geoid: '48121'
+  match_kind: same_board
+  notes: Same board as existing Census unit with county suffix.
+- state_district_number: '5159964'
+  state_register_name: KAUFMAN COUNTY FWSD 1E
+  census_unit_key: null
+  census_name: Kaufman County Fresh Water Supply District 1-E
+  county_geoid: '48257'
+  match_kind: same_board
+  notes: Same board as existing Census unit under hyphenation variant.
+- state_district_number: '5159970'
+  state_register_name: KAUFMAN COUNTY FWSD 1F
+  census_unit_key: null
+  census_name: Kaufman County Fresh Water Supply District 1-F
+  county_geoid: '48257'
+  match_kind: same_board
+  notes: Same board as existing Census unit under hyphenation variant.
+- state_district_number: '7644850'
+  state_register_name: TARRANT COUNTY FWSD 2
+  census_unit_key: null
+  census_name: Tarrant County Fresh Water Supply District 2
+  county_geoid: '48439'
+  match_kind: same_board
+  notes: Same board as existing Census unit under abbreviation variant.
+- state_district_number: '8667500'
+  state_register_name: WILLIAMSON COUNTY WCID 2
+  census_unit_key: null
+  census_name: Williamson County Water Control and Improvement District 2
+  county_geoid: '48491'
+  match_kind: same_board
+  notes: Same board as existing Census unit under district kind variant.
+- state_district_number: '5311699'
+  state_register_name: LAKEHAVEN MUD OF COLLIN COUNTY
+  census_unit_key: census:248089
+  census_name: Lakehaven Mud
+  county_geoid: '48085'
+  match_kind: same_board
+  notes: Present on Census list under shorter name Lakehaven Mud; aliased so reactivation resolves cleanly.
+- state_district_number: '5090075'
+  state_register_name: JOHNSON COUNTY MUD 2
+  census_unit_key: null
+  census_name: null
+  county_geoid: '48251'
+  match_kind: distinct_board
+  notes: Distinct board with its own state district number beside Johnson County FWSD 2 (census:236986).
+- state_district_number: '4537250'
+  state_register_name: GILLESPIE COUNTY MUD 1
+  census_unit_key: null
+  census_name: null
+  county_geoid: '48171'
+  match_kind: distinct_board
+  notes: Distinct board with its own state district number beside Gillespie County WCID 1 (census:135451).
+- state_district_number: '3403200'
+  state_register_name: GRAND NORTHWEST MUNICIPAL MANAGEMENT DISTRICT
+  census_unit_key: null
+  census_name: null
+  county_geoid: '48201'
+  match_kind: hold_for_review
+  notes: Management district held pending governance verification (many management districts are appointed).
+- state_district_number: '3833750'
+  state_register_name: HARRIS COUNTY WCID 163
+  census_unit_key: null
+  census_name: null
+  county_geoid: '48201'
+  match_kind: hold_for_review
+  notes: Held pending manual review against existing county water districts.
+- state_district_number: '3484850'
+  state_register_name: ELLIS COUNTY MUD 4
+  census_unit_key: null
+  census_name: null
+  county_geoid: '48139'
+  match_kind: hold_for_review
+  notes: Held pending manual review against existing county utility districts.
+- state_district_number: '5064907'
+  state_register_name: MONTGOMERY COUNTY WCID 6
+  census_unit_key: null
+  census_name: null
+  county_geoid: '48339'
+  match_kind: hold_for_review
+  notes: Held pending manual review against existing county water districts.

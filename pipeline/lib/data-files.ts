@@ -90,6 +90,31 @@ import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from '
 import type { ModeRule, ModeRules } from './fetch/modes.ts';
 import type { FetchClass } from './fetch/types.ts';
 import { validateIpedsCollegeBoardsFile } from './ipeds-college-boards.ts';
+import {
+  ADDED_UNITS_FILE,
+  ADDED_UNIT_STATES,
+  ADDED_UNIT_STATUS_BASES,
+  AddedUnitEntrySchema,
+  AddedUnitsFileSchema,
+  TX_WATER_ALIAS_KINDS,
+  TX_WATER_DISTRICT_ALIASES_FILE,
+  TxWaterDistrictAliasSchema,
+  TxWaterDistrictAliasesFileSchema,
+  checkAddedUnitsAgainstTxAliases,
+  loadAddedUnits,
+  loadAddedUnitsSync,
+  loadTxWaterDistrictAliases,
+  loadTxWaterDistrictAliasesSync,
+} from './data-files-added-units.ts';
+import type {
+  AddedUnitEntry,
+  AddedUnitState,
+  AddedUnitStatusBasis,
+  AddedUnitsFile,
+  TxWaterAliasKind,
+  TxWaterDistrictAlias,
+  TxWaterDistrictAliasesFile,
+} from './data-files-added-units.ts';
 import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
@@ -3468,17 +3493,44 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     specialWatchList: loadSpecialWatchList,
     iaAppointedTownships: loadIowaAppointedTownships,
     ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
+    txWaterDistrictAliases: loadTxWaterDistrictAliases,
+    addedUnits: loadAddedUnits,
   });
 
 export {
+  ADDED_UNITS_FILE,
+  ADDED_UNIT_STATES,
+  ADDED_UNIT_STATUS_BASES,
+  AddedUnitEntrySchema,
+  AddedUnitsFileSchema,
   COUNTY_COMBINED_OFFICES_FILE,
   CountyCombinedOfficeRowSchema,
+  TX_WATER_ALIAS_KINDS,
+  TX_WATER_DISTRICT_ALIASES_FILE,
+  TxWaterDistrictAliasSchema,
+  TxWaterDistrictAliasesFileSchema,
   buildCountyCombinedOfficeIndex,
+  checkAddedUnitsAgainstTxAliases,
+  loadAddedUnits,
+  loadAddedUnitsSync,
   loadCountyCombinedOffices,
   loadCountyCombinedOfficesSync,
+  loadTxWaterDistrictAliases,
+  loadTxWaterDistrictAliasesSync,
   parseCountyCombinedOfficesCsv,
 };
-export type { CountyCombinedOfficeFamily, CountyCombinedOfficeIndex, CountyCombinedOfficeRow };
+export type {
+  AddedUnitEntry,
+  AddedUnitState,
+  AddedUnitStatusBasis,
+  AddedUnitsFile,
+  CountyCombinedOfficeFamily,
+  CountyCombinedOfficeIndex,
+  CountyCombinedOfficeRow,
+  TxWaterAliasKind,
+  TxWaterDistrictAlias,
+  TxWaterDistrictAliasesFile,
+};
 
 /** Loads every file of DATA_FILE_LOADERS; throws one DataFileError holding the problems of all of them. */
 export async function validateDataFiles(dir: string = dataDir()): Promise<void> {

@@ -2374,6 +2374,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://data.nj.gov/resource/gkt3-i954.json?$select=dlgs_muni_code,muni_name,county,state,muni_phone,street_address,city,zip,website&$limit=1000',
     'https://data.ny.gov/resource/qfsu-zcpv.csv?$limit=5000',
     'https://data.openstates.org/postgres/monthly/<YYYY-MM>-public.pgdump',
+    'https://data.oregon.gov/resource/r7vb-b9k4.json',
     'https://data.texas.gov/resource/cvjb-eurw.json',
     'https://data.vermont.gov/resource/pb3d-fw8g.json?$limit=1000',
     'https://dca.georgia.gov/document/reports/2022surveycountyelectedofficialsfinalpdf/download',

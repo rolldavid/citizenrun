@@ -215,6 +215,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries): https://int.nyt.com/
 - Montana State Library, Administrative Boundaries Framework (Voting Precincts): https://services.arcgis.com/
 - Sedgwick County GIS (Election Precincts): https://services7.arcgis.com/
+- Oregon Secretary of State: https://data.oregon.gov/
 
 ## Sources
 
@@ -367,6 +368,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [The New York Times, 2024 Presidential Precinct Map (Ohio precinct labels and boundaries)](https://int.nyt.com/)
 - [Montana State Library, Administrative Boundaries Framework (Voting Precincts)](https://services.arcgis.com/)
 - [Sedgwick County GIS (Election Precincts)](https://services7.arcgis.com/)
+- [Oregon Secretary of State](https://data.oregon.gov/)
 
 ## Government websites
 
@@ -462,6 +464,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - [Vermont Secretary of State, Elections Division](https://static.electionresults.vermont.gov/)
 - [Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries](https://gisdata.in.gov/)
 - [National Center for Education Statistics, Integrated Postsecondary Education Data System](https://nces.ed.gov/)
+- [Oregon Secretary of State](https://data.oregon.gov/)
 
 ## Maps
 
