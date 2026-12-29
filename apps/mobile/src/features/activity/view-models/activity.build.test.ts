@@ -18,8 +18,9 @@ import {
   claimActionStatus,
   claimPromptPeople,
   isShownInActivity,
+  loadedRows,
   localDayOf,
-  unreadHeads,
+  newestId,
 } from './activity.build';
 import type { ClaimAction, ClaimPrompt } from './activity.build';
 
@@ -178,16 +179,16 @@ const VIEWS: {
     news: 'on_ballot',
     electionDate: null,
   },
-  new_chat: { ...COMMON, type: 'new_chat', conversationId: OTHER_ID },
+  new_chat: { ...WITH_ACTOR, type: 'new_chat', conversationId: OTHER_ID },
   group_invited: {
-    ...COMMON,
+    ...WITH_ACTOR,
     type: 'group_invited',
     invitationId: OTHER_ID,
     groupName: 'Fixture group',
   },
   discussion_added: { ...COMMON, type: 'discussion_added', room: DISCUSSION, discussionCount: 1 },
   room_reply: {
-    ...COMMON,
+    ...WITH_ACTOR,
     type: 'room_reply',
     room: DISCUSSION,
     messageId: OTHER_ID,
@@ -285,12 +286,7 @@ describe('isShownInActivity', () => {
       .filter(isShownInActivity)
       .map((n) => n.type);
     expect(shown).toEqual([
-      'like',
-      'comment',
-      'reply',
-      'repost',
       'follow',
-      'tag',
       'help_offer',
       'new_filing',
       'public_declaration',
@@ -299,6 +295,11 @@ describe('isShownInActivity', () => {
       'deadline_changed',
       'claim_decision',
       'new_registration',
+      'candidacy_changed',
+      'new_chat',
+      'group_invited',
+      'discussion_added',
+      'room_reply',
       'new_vote',
       'new_money',
       'government_ends',
@@ -312,23 +313,19 @@ describe('isShownInActivity', () => {
     );
   });
 
-  it('social rows show and later kinds do not', () => {
-    for (const type of [
-      'like',
-      'comment',
-      'reply',
-      'repost',
-      'follow',
-      'tag',
-      'report_outcome',
-    ] as const) {
-      expect(isShownInActivity(VIEWS[type]), type).toBe(true);
+  it('the notices of the feed do not show, and lead nowhere', () => {
+    for (const type of ['like', 'comment', 'reply', 'repost', 'tag'] as const) {
+      expect(isShownInActivity(VIEWS[type]), type).toBe(false);
+      expect(activityHref(VIEWS[type]), type).toBeNull();
     }
+    expect(isShownInActivity({ ...VIEWS.account_notice, notice: 'post_failed' })).toBe(false);
+  });
+
+  it('notices about the account show and later kinds do not', () => {
     for (const notice of [
       'suspended',
       'restored',
       'content_removed',
-      'post_failed',
       'profile_reset',
       'export_ready',
     ] as const) {
@@ -354,7 +351,7 @@ describe('isShownInActivity', () => {
     expect(isShownInActivity(unknownNotice)).toBe(false);
     expect(isShownInActivity(unknownType)).toBe(false);
     const built = buildActivity({
-      pages: [page([unknownNotice, unknownType, { ...VIEWS.like, id: id(3) }])],
+      pages: [page([unknownNotice, unknownType, { ...VIEWS.follow, id: id(3) }])],
       zone: 'America/New_York',
       onOpen: noop,
       onToggleFollow: noop,
@@ -363,52 +360,6 @@ describe('isShownInActivity', () => {
     expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
       id(3),
     ]);
-  });
-});
-
-describe('repost rows', () => {
-  it('keeps a repost row with href /p/<original id> and no action', () => {
-    const grouped: Extract<NotificationView, { type: 'repost' }> = {
-      ...VIEWS.repost,
-      id: id(4),
-      post: { ...POST, id: id(905), kind: 'post' },
-      actors: [USER, { ...USER, id: id(906), handle: 'test_bell' }],
-      actorCount: 3,
-      count: 3,
-    };
-    const built = buildActivity({
-      pages: [page([grouped])],
-      zone: 'America/New_York',
-      onOpen: noop,
-      onToggleFollow: noop,
-      claimAction: noClaim,
-    });
-    const rows = built.days.flatMap((day) => day.rows);
-    expect(rows).toHaveLength(1);
-    expect(rows[0]?.notification).toBe(grouped);
-    expect(rows[0]?.href).toBe(`/p/${id(905)}`);
-    expect(rows[0]?.action).toBeNull();
-    // A single reposter is not followed back from the row.
-    expect(activityAction(VIEWS.repost, noop)).toBeNull();
-  });
-
-  it('still drops an unknown type', () => {
-    const unknownType = {
-      ...WITH_ACTOR,
-      id: id(5),
-      type: 'a_later_type',
-    } as unknown as NotificationView;
-    const built = buildActivity({
-      pages: [page([unknownType, { ...VIEWS.repost, id: id(6) }])],
-      zone: 'America/New_York',
-      onOpen: noop,
-      onToggleFollow: noop,
-      claimAction: noClaim,
-    });
-    expect(built.days.flatMap((day) => day.rows.map((row) => row.notification.id))).toEqual([
-      id(6),
-    ]);
-    expect(activityHref(unknownType)).toBeNull();
   });
 });
 
@@ -441,11 +392,12 @@ describe('activityHref', () => {
   });
 
   it('each row links where the push goes', () => {
-    expect(activityHref(VIEWS.like)).toBe(`/p/${OTHER_ID}`);
-    expect(activityHref(VIEWS.comment)).toBe(`/p/${OTHER_ID}`);
-    expect(activityHref(VIEWS.reply)).toBe(`/p/${OTHER_ID}`);
-    expect(activityHref(VIEWS.tag)).toBe(`/p/${OTHER_ID}`);
-    expect(activityHref(VIEWS.repost)).toBe(`/p/${OTHER_ID}`);
+    expect(activityHref(VIEWS.new_chat)).toBe(`/messages/${OTHER_ID}`);
+    expect(activityHref(VIEWS.group_invited)).toBe('/chats/requests');
+    expect(activityHref(VIEWS.discussion_added)).toBe(`/chats/discussion/${DISCUSSION.id}`);
+    expect(activityHref({ ...VIEWS.discussion_added, discussionCount: 3 })).toBe('/chats');
+    expect(activityHref(VIEWS.room_reply)).toBe(`/chats/discussion/${DISCUSSION.id}`);
+    expect(activityHref(VIEWS.candidacy_changed)).toBe('/c/fixture-person');
     // The newest follower, never the viewer's own profile; a grouped follow links to that one too.
     expect(activityHref(VIEWS.follow)).toBe('/u/test_ames');
     const newest = { ...USER, id: id(903), handle: 'test_bell' };
@@ -469,7 +421,6 @@ describe('activityHref', () => {
       restored: '/settings',
       export_ready: '/settings',
       content_removed: '/activity',
-      post_failed: '/activity',
       profile_reset: '/profile',
     } as const;
     for (const [notice, href] of Object.entries(notices)) {
@@ -504,7 +455,12 @@ describe('activityAction', () => {
       activityAction({ ...VIEWS.follow, actors: [USER, second], actorCount: 2, count: 2 }, noop),
     ).toBeNull();
     expect(activityAction({ ...VIEWS.follow, actors: [], actorCount: 1 }, noop)).toBeNull();
-    for (const n of [VIEWS.like, VIEWS.comment, VIEWS.public_declaration, VIEWS.report_outcome]) {
+    for (const n of [
+      VIEWS.new_chat,
+      VIEWS.room_reply,
+      VIEWS.public_declaration,
+      VIEWS.report_outcome,
+    ]) {
       expect(activityAction(n, noop), n.type).toBeNull();
     }
   });
@@ -616,31 +572,15 @@ describe('buildActivity', () => {
   });
 });
 
-describe('unreadHeads', () => {
-  it('lists the unread unpinned heads', () => {
+describe('the newest row', () => {
+  it('is the newest of the pinned rows and of every page', () => {
     const pages = [
-      page(
-        [
-          declaration(1, '2027-03-07T15:00:00Z'),
-          declaration(2, '2027-03-07T14:00:00Z', { read: true }),
-          // An unread row whose stored flag is pinned, sent in items: never marked by the read rule.
-          { ...VIEWS.deadline_changed, id: id(3), read: false },
-        ],
-        [{ ...VIEWS.deadline_changed, id: id(4) }],
-        'next',
-      ),
-      page(
-        [{ ...VIEWS.help_offer, id: id(5) }, declaration(6, '2027-03-06T15:00:00Z')],
-        [],
-        'next',
-      ),
-      page([
-        { ...VIEWS.account_notice, id: id(7) },
-        { ...VIEWS.deadline_reminder, id: id(8) },
-      ]),
+      page([declaration(3, '2027-03-07T15:00:00Z')], [{ ...VIEWS.deadline_changed, id: id(5) }]),
+      page([declaration(2, '2027-03-06T15:00:00Z')]),
     ];
-    expect(unreadHeads(pages, new Set())).toEqual([id(1), id(5), id(6), id(7), id(8)]);
-    expect(unreadHeads(pages, new Set([id(6)]))).toEqual([id(1), id(5), id(7), id(8)]);
+    expect(loadedRows(pages).map((row) => row.id)).toEqual([id(5), id(3), id(2)]);
+    expect(newestId(loadedRows(pages))).toBe(id(5));
+    expect(newestId([])).toBeNull();
   });
 });
 

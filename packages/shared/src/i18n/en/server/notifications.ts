@@ -34,20 +34,37 @@ export const notifications = {
     },
   },
   like: {
+    single: '{{actor}} liked your post.',
+    grouped_one: '{{actor}} and {{count, number}} other person liked your post.',
+    grouped_other: '{{actor}} and {{count, number}} other people liked your post.',
     pushMany_one: '{{actor}} and {{count, number}} other person liked your posts.',
     pushMany_other: '{{actor}} and {{count, number}} other people liked your posts.',
   },
   comment: {
+    single: '{{actor}} commented on your post.',
+    grouped_one: '{{actor}} and {{count, number}} other person commented on your post.',
+    grouped_other: '{{actor}} and {{count, number}} other people commented on your post.',
     pushMany_one: '{{actor}} and {{count, number}} other person commented on your posts.',
     pushMany_other: '{{actor}} and {{count, number}} other people commented on your posts.',
   },
   reply: {
+    single: '{{actor}} replied to your comment.',
+    grouped_one: '{{actor}} and {{count, number}} other person replied to your comment.',
+    grouped_other: '{{actor}} and {{count, number}} other people replied to your comment.',
     pushMany_one: '{{actor}} and {{count, number}} other person replied to your comments.',
     pushMany_other: '{{actor}} and {{count, number}} other people replied to your comments.',
   },
   repost: {
+    single: '{{actor}} reposted your post.',
+    grouped_one: '{{actor}} and {{count, number}} other person reposted your post.',
+    grouped_other: '{{actor}} and {{count, number}} other people reposted your post.',
     pushMany_one: '{{actor}} and {{count, number}} other person reposted your posts.',
     pushMany_other: '{{actor}} and {{count, number}} other people reposted your posts.',
+  },
+  tag: {
+    single: '{{actor}} tagged you in a post.',
+    grouped_one: '{{actor}} and {{count, number}} other person tagged you in posts.',
+    grouped_other: '{{actor}} and {{count, number}} other people tagged you in posts.',
   },
   publicDeclaration: {
     grouped_one:
@@ -80,7 +97,6 @@ export const notifications = {
     genericAfterRun: "A candidate's status changed for one of your offices.",
   },
   newRegistration: {
-    single: '{{person}} registered to run for {{office}}.',
     grouped_one: '{{count}} candidate registered to run for {{office}}.',
     grouped_other: '{{count}} candidates registered to run for {{office}}.',
     generic: "Someone registered to run for an office you're running for.",
@@ -130,6 +146,7 @@ export const notifications = {
     generic: "The government of an office you're running for has an end date. Check your run plan.",
   },
   accountNotice: {
+    postFailed: "Your post couldn't be processed. Try posting it again.",
     suspendedContentPolicy:
       'Your account is suspended for breaking the content policy. To appeal, email {{supportEmail}}.',
     suspendedSpam: 'Your account is suspended for spam. To appeal, email {{supportEmail}}.',

@@ -52,38 +52,16 @@ export function splitMarked(sentence: string): SentencePart[] {
   return parts;
 }
 
-/** Ends the sentence's line: what follows starts a line of its own in the same text. */
-const NEW_LINE = '\n';
-/**
- * Ends the quoted words. A comment is quoted without a full stop at its end, and the age stands
- * right after it: with this, what is drawn reads as the row's name says it, "a long line 6h".
- */
-const WORD_END = ' ';
-
-export type RichSentenceProps = {
-  parts: readonly SentencePart[];
-  /** Words quoted under the sentence, on a line of their own: the start of a comment. */
-  under?: string | null;
-};
+export type RichSentenceProps = { parts: readonly SentencePart[] };
 
 /**
  * The parts as children of the caller's C-Text: marked parts in a nested C-Text bodyStrong. It
- * draws its first part and then itself for the rest, so a list cell holds no array (D-178). What
- * is given as `under` follows the last part on a new line, in a nested C-Text caption: it is part
- * of the same text, so the caller's limit of lines cuts it.
+ * draws its first part and then itself for the rest, so a list cell holds no array (D-178).
  */
-export function RichSentence({ parts, under = null }: RichSentenceProps): JSX.Element | null {
+export function RichSentence({ parts }: RichSentenceProps): JSX.Element | null {
   const [first, ...rest] = parts;
   if (first === undefined) {
-    return under === null || under === '' ? null : (
-      <>
-        {NEW_LINE}
-        <Text role="caption" tone="secondary">
-          {under}
-        </Text>
-        {WORD_END}
-      </>
-    );
+    return null;
   }
   return (
     <>
@@ -94,7 +72,7 @@ export function RichSentence({ parts, under = null }: RichSentenceProps): JSX.El
       ) : (
         first.text
       )}
-      <RichSentence parts={rest} under={under} />
+      <RichSentence parts={rest} />
     </>
   );
 }

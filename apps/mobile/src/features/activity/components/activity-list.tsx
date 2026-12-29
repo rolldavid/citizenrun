@@ -13,12 +13,13 @@ import { List } from '@/ui/components/list';
 import { NotificationRow } from '@/ui/components/notification-row';
 import { SectionHeader } from '@/ui/components/section-header';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import type { ActivityRow, ActivityViewModel } from '../view-models/activity.types';
 
 import { ActivityPushNotice } from './activity-push-notice';
 import { ClaimActionButton } from './claim-action-button';
+import { MarkAllRead } from './mark-all-read';
 import { dayLabel } from './day-label';
 import { activityWindows, presentActivityRow } from './present-activity-row';
 import type { ActivityRowCtx } from './present-activity-row';
@@ -43,6 +44,8 @@ const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const TOP: ViewStyle = { paddingTop: space.x4 };
 // A day's head after the rows of the day before: with the room under a row, one section apart.
 const DAY_AFTER: ViewStyle = { paddingTop: space.x4 };
+// The first head keeps the room of the button beside it, so nothing moves as the button goes.
+const FIRST_DAY: ViewStyle = { minHeight: size.buttonSmall + space.x2, justifyContent: 'center' };
 const END_ROOM: ViewStyle = { height: space.x6 };
 // The empty state, then the nudge a section under it. The stack is laid out from the top and the
 // gap stands only between what is drawn, so the empty state keeps its place with or without one.
@@ -148,7 +151,17 @@ export function ActivityList({
       case 'day':
         return (
           <View style={[cell, index === 0 ? null : DAY_AFTER]}>
-            <SectionHeader label={dayLabel(item.date, zone, now, locale, t)} level={2} />
+            <View style={item.date === data.days[0]?.date ? FIRST_DAY : null}>
+              <SectionHeader
+                label={dayLabel(item.date, zone, now, locale, t)}
+                level={2}
+                trailing={
+                  item.date === data.days[0]?.date && data.onMarkAllRead !== null ? (
+                    <MarkAllRead onPress={data.onMarkAllRead} />
+                  ) : null
+                }
+              />
+            </View>
           </View>
         );
       case 'row':

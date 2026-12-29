@@ -1,7 +1,7 @@
 import { localDateTimeIn } from '@citizenrun/shared';
 import type {
   ActivityOfficeRef,
-  ActivityPostRef,
+  ActivityRoomRef,
   NotificationView,
   NotificationsPage,
   PersonSummary,
@@ -13,10 +13,7 @@ import { LONG_NUMBERS, LONG_TEXT } from '@/lib/view-models/__fixtures__/long-tex
 import {
   FIXTURE_BELL_ID,
   FIXTURE_DIAZ_ID,
-  FIXTURE_POST_ID,
-  fixturePhotoMedia,
   fixtureUser as socialUser,
-  fixtureVideoMedia,
 } from '@/lib/view-models/__fixtures__/social';
 
 import { buildActivity } from './activity.build';
@@ -172,21 +169,28 @@ const S_DIAZ = socialUser({
   avatar: null,
 });
 
-const PHOTO_POST: ActivityPostRef = {
-  id: FIXTURE_POST_ID,
-  kind: 'post',
-  thumb: fixturePhotoMedia(0).display.thumb,
-};
-const SQUARE_POST: ActivityPostRef = {
+const NEIGHBORS: ActivityRoomRef = {
   id: fixtureId(70),
-  kind: 'post',
-  thumb: fixturePhotoMedia(1).display.thumb,
+  kind: 'group',
+  name: 'Fixture Neighbors',
+  subject: null,
 };
-const CLIP_POST: ActivityPostRef = {
-  id: fixtureId(71),
-  kind: 'post',
-  thumb: fixtureVideoMedia().display.thumb,
-};
+
+/** The discussion of an office. */
+function discussionOf(office: ActivityOfficeRef): ActivityRoomRef {
+  return {
+    id: fixtureId(71),
+    kind: 'discussion',
+    name: null,
+    subject: {
+      kind: 'office',
+      id: office.id,
+      slug: office.slug,
+      name: office.title,
+      place: office.jurisdictionName,
+    },
+  };
+}
 
 /** A group of `count` rows by these actors, the newest first; `actorCount` the distinct actors. */
 function social(
@@ -199,15 +203,31 @@ function social(
   return { ...common(n, createdAt, read, actors), count: actorCount, actorCount };
 }
 
-function comment(n: number, postId: string, excerpt: string) {
-  return { id: fixtureId(n), postId, excerpt };
+function answered(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  room: ActivityRoomRef,
+  actors: UserSummary[],
+  actorCount = actors.length,
+): NotificationView {
+  return {
+    ...social(n, createdAt, read, actors, actorCount),
+    type: 'room_reply',
+    room,
+    messageId: fixtureId(100 + n),
+    position: n,
+  };
 }
 
-const GROUPED_LIKE: NotificationView = {
-  ...social(6, fixtureInstant(0, '07:50'), true, [S_BELL, S_CRUZ], 3),
-  type: 'like',
-  post: PHOTO_POST,
-};
+const GROUPED_REPLIES = answered(
+  6,
+  fixtureInstant(0, '07:50'),
+  true,
+  NEIGHBORS,
+  [S_BELL, S_CRUZ],
+  3,
+);
 
 const MIXED_ITEMS: NotificationView[] = [
   declared(1, fixtureInstant(0, '10:40'), false, AMES, TREASURER),
@@ -219,7 +239,7 @@ const MIXED_ITEMS: NotificationView[] = [
     subjectType: 'export',
     subjectId: EXPORT_ID,
   },
-  GROUPED_LIKE,
+  GROUPED_REPLIES,
   reminder(4, fixtureInstant(-1, '09:00'), {
     office: TREASURER,
     declarationId: DECLARATION_ID,
@@ -233,23 +253,7 @@ const MIXED_ITEMS: NotificationView[] = [
 ];
 
 const SOCIAL_ITEMS: NotificationView[] = [
-  { ...social(40, fixtureInstant(0, '11:30'), false, [S_AMES]), type: 'like', post: PHOTO_POST },
-  {
-    ...social(41, fixtureInstant(0, '10:20'), false, [S_BELL]),
-    type: 'comment',
-    post: SQUARE_POST,
-    comment: comment(141, SQUARE_POST.id, 'A fixture comment on the square photo, kept short.'),
-  },
-  {
-    ...social(42, fixtureInstant(0, '09:45'), true, [S_CRUZ]),
-    type: 'reply',
-    post: PHOTO_POST,
-    comment: comment(142, PHOTO_POST.id, 'A fixture reply to the first comment.'),
-    parentCommentId: fixtureId(143),
-  },
-  { ...social(43, fixtureInstant(0, '09:10'), true, [S_DIAZ]), type: 'tag', post: CLIP_POST },
-  { ...social(44, fixtureInstant(0, '08:30'), true, [S_AMES]), type: 'follow' },
-  GROUPED_LIKE,
+  { ...social(44, fixtureInstant(0, '08:30'), false, [S_AMES]), type: 'follow' },
   { ...social(45, fixtureInstant(-1, '18:00'), true, [S_BELL, S_CRUZ, S_DIAZ], 5), type: 'follow' },
   {
     ...common(46, fixtureInstant(-1, '12:00'), true),
@@ -265,19 +269,61 @@ const SOCIAL_ITEMS: NotificationView[] = [
   },
 ];
 
-// Reposts of the viewer's posts: a group of three today, one yesterday, and a like for contrast.
-const REPOST_ITEMS: NotificationView[] = [
-  {
-    ...social(80, fixtureInstant(0, '10:30'), false, [S_AMES, S_BELL, S_CRUZ]),
-    type: 'repost',
-    post: PHOTO_POST,
-  },
-  {
-    ...social(81, fixtureInstant(-1, '16:10'), true, [S_DIAZ]),
-    type: 'repost',
-    post: SQUARE_POST,
-  },
-  { ...social(82, fixtureInstant(-1, '12:40'), true, [S_BELL]), type: 'like', post: CLIP_POST },
+function newChat(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  actor: UserSummary,
+): NotificationView {
+  return {
+    ...social(n, createdAt, read, [actor]),
+    type: 'new_chat',
+    conversationId: fixtureId(170),
+  };
+}
+
+function invited(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  actor: UserSummary,
+): NotificationView {
+  return {
+    ...social(n, createdAt, read, [actor]),
+    type: 'group_invited',
+    invitationId: fixtureId(171),
+    groupName: 'Fixture Neighbors',
+  };
+}
+
+function added(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  discussionCount: number,
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    type: 'discussion_added',
+    room: discussionOf(TREASURER),
+    discussionCount,
+  };
+}
+
+// What the chats tell: unread today, read yesterday, and each at its longest.
+const CHAT_ITEMS: NotificationView[] = [
+  invited(80, fixtureInstant(0, '11:30'), false, S_CRUZ),
+  newChat(81, fixtureInstant(0, '10:50'), false, S_BELL),
+  answered(82, fixtureInstant(0, '10:20'), false, discussionOf(TREASURER), [S_DIAZ]),
+  added(83, fixtureInstant(0, '09:40'), true, 1),
+  answered(84, fixtureInstant(-1, '17:00'), true, NEIGHBORS, [S_AMES, S_BELL], 6),
+  added(85, fixtureInstant(-1, '16:00'), true, 4),
+  ...[
+    invited(86, fixtureInstant(-1, '12:00'), true, S_AMES),
+    newChat(87, fixtureInstant(-1, '11:00'), true, S_DIAZ),
+    answered(88, fixtureInstant(-1, '10:00'), true, discussionOf(TREASURER), [S_CRUZ]),
+    added(89, fixtureInstant(-1, '09:00'), true, 1),
+  ].map(longRow),
 ];
 
 const FOLLOW_BACK_ITEMS: NotificationView[] = [
@@ -308,7 +354,6 @@ const ACCOUNT_NOTICE_ITEMS: NotificationView[] = [
   notice(60, fixtureInstant(0, '11:00'), 'suspended', 'user'),
   notice(61, fixtureInstant(0, '09:00'), 'restored', 'user'),
   notice(62, fixtureInstant(-1, '15:00'), 'content_removed', 'post'),
-  notice(63, fixtureInstant(-1, '13:00'), 'post_failed', 'post'),
   notice(64, fixtureInstant(-1, '08:00'), 'profile_reset', 'user'),
 ];
 
@@ -562,12 +607,13 @@ function resultCertified(
   createdAt: string,
   read: boolean,
   officeCount = 1,
+  person: PersonSummary | null = null,
 ): NotificationView {
   return {
     ...common(n, createdAt, read),
     type: 'result_certified',
     office: REPRESENTATIVE,
-    person: null,
+    person,
     electionDate: fixtureDate(-30),
     officeCount,
     sourceUrl: 'https://results.example.test/fixture',
@@ -634,6 +680,54 @@ const REMINDER_ITEMS: NotificationView[] = [
   }),
 ];
 
+function filed(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  person: PersonSummary,
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    type: 'new_filing',
+    office: TREASURER,
+    person,
+    candidacyId: LEE_CANDIDACY_ID,
+    electionDate: fixtureDate(120),
+  };
+}
+
+function candidacyChanged(
+  n: number,
+  createdAt: string,
+  read: boolean,
+  person: PersonSummary,
+  news: Extract<NotificationView, { type: 'candidacy_changed' }>['news'],
+): NotificationView {
+  return {
+    ...common(n, createdAt, read),
+    type: 'candidacy_changed',
+    office: TREASURER,
+    person,
+    candidacyId: ORTIZ_CANDIDACY_ID,
+    news,
+    electionDate: fixtureDate(120),
+  };
+}
+
+// The news of the races a person follows: who files, what a list changes about a candidate, and the
+// results of a race somebody they follow was in.
+const RACE_ITEMS: NotificationView[] = [
+  filed(270, fixtureInstant(0, '11:20'), false, LEE),
+  candidacyChanged(271, fixtureInstant(0, '11:00'), false, ORTIZ, 'withdrawn'),
+  candidacyChanged(272, fixtureInstant(0, '10:40'), false, LEE, 'on_ballot'),
+  resultCertified(273, fixtureInstant(0, '09:30'), true, 1, LEE),
+  candidacyChanged(274, fixtureInstant(-1, '18:00'), true, ORTIZ, 'again'),
+  candidacyChanged(275, fixtureInstant(-1, '17:00'), true, LEE, 'qualified'),
+  candidacyChanged(276, fixtureInstant(-1, '16:00'), true, LEE, 'advanced'),
+  candidacyChanged(277, fixtureInstant(-1, '15:00'), true, ORTIZ, 'disqualified'),
+  longRow(candidacyChanged(278, fixtureInstant(-1, '14:00'), true, ORTIZ, 'withdrawn')),
+];
+
 /** The user with a name and a handle at their limits; one with no name keeps none. */
 function longUser(user: UserSummary): UserSummary {
   return {
@@ -647,10 +741,15 @@ function longOffice(office: ActivityOfficeRef): ActivityOfficeRef {
   return { ...office, title: LONG_TEXT.officeTitle, jurisdictionName: LONG_TEXT.placeName };
 }
 
-/** The most characters of a comment a row quotes. */
-const EXCERPT_CHARS = 140;
+function longRoom(room: ActivityRoomRef): ActivityRoomRef {
+  return {
+    ...room,
+    name: room.name === null ? null : LONG_TEXT.officeTitle,
+    subject: room.subject === null ? null : { ...room.subject, name: LONG_TEXT.officeTitle },
+  };
+}
 
-/** The row with every name, handle, quoted comment and count of people it holds at its longest. */
+/** The row with every name, handle and count of people it holds at its longest. */
 function longRow(n: NotificationView): NotificationView {
   const row: NotificationView = {
     ...n,
@@ -658,12 +757,11 @@ function longRow(n: NotificationView): NotificationView {
     ...(n.actorCount > 1 ? { count: LONG_NUMBERS.count, actorCount: LONG_NUMBERS.count } : {}),
   };
   switch (row.type) {
-    case 'comment':
-    case 'reply':
-      return {
-        ...row,
-        comment: { ...row.comment, excerpt: LONG_TEXT.comment.slice(0, EXCERPT_CHARS) },
-      };
+    case 'group_invited':
+      return { ...row, groupName: LONG_TEXT.officeTitle };
+    case 'discussion_added':
+    case 'room_reply':
+      return { ...row, room: longRoom(row.room) };
     case 'public_declaration':
     case 'deadline_reminder':
     case 'deadline_changed':
@@ -691,6 +789,8 @@ function longRow(n: NotificationView): NotificationView {
     case 'claim_decision':
       return { ...row, person: { ...row.person, name: LONG_TEXT.personName } };
     case 'like':
+    case 'comment':
+    case 'reply':
     case 'repost':
     case 'follow':
     case 'tag':
@@ -698,9 +798,6 @@ function longRow(n: NotificationView): NotificationView {
     case 'report_outcome':
     case 'account_notice':
     case 'new_chat':
-    case 'group_invited':
-    case 'discussion_added':
-    case 'room_reply':
       return row;
   }
 }
@@ -710,17 +807,16 @@ function newestFirst(items: readonly NotificationView[]): NotificationView[] {
   return [...items].sort((a, b) => (a.createdAt < b.createdAt ? 1 : -1));
 }
 
-// activityMixed's rows, and one row each of the kinds that quote a comment and name a candidate.
+// activityMixed's rows, and a decision that names a candidate.
 const LONG_ITEMS: NotificationView[] = newestFirst([
   ...MIXED_ITEMS,
-  ...SOCIAL_ITEMS.filter((n) => n.type === 'comment'),
   ...CANDIDATE_ITEMS.filter((n) => n.type === 'claim_decision' && n.decision === 'approved'),
 ]).map(longRow);
 
 const NAMELESS = { ...AMES, name: null };
 
 // Deadline rows with no closing time, zone, election or plan known, and rows about an account with
-// no name and a post with no picture yet.
+// no name.
 const UNKNOWN_ITEMS: NotificationView[] = [
   reminder(230, fixtureInstant(0, '09:00'), {
     office: TREASURER,
@@ -733,8 +829,7 @@ const UNKNOWN_ITEMS: NotificationView[] = [
   declared(231, fixtureInstant(0, '08:30'), true, NAMELESS, SCHOOL_BOARD),
   {
     ...social(232, fixtureInstant(0, '08:00'), true, [NAMELESS]),
-    type: 'like',
-    post: { ...PHOTO_POST, thumb: null },
+    type: 'follow',
   },
   reminder(233, fixtureInstant(-1, '09:00'), {
     office: SCHOOL_BOARD,
@@ -801,6 +896,7 @@ function ready(
       exploreHref: '/explore',
       zone: ZONE,
       onRefresh: noop,
+      onMarkAllRead: pageValue.items.some((n) => !n.read) && overrides.stale !== true ? noop : null,
     },
     refreshing: false,
     stale: overrides.stale ?? false,
@@ -861,7 +957,9 @@ export const activityLongText = ready(
 
 export const activitySocial = ready(page(SOCIAL_ITEMS)) satisfies ActivityViewModel;
 
-export const activityReposts = ready(page(REPOST_ITEMS)) satisfies ActivityViewModel;
+export const activityChats = ready(page(CHAT_ITEMS)) satisfies ActivityViewModel;
+
+export const activityRaces = ready(page(RACE_ITEMS)) satisfies ActivityViewModel;
 
 export const activityFollowBack = ready(page(FOLLOW_BACK_ITEMS)) satisfies ActivityViewModel;
 

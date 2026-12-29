@@ -1,5 +1,6 @@
 import { assertNever, localDateTimeIn, notificationDeepLink } from '@citizenrun/shared';
 import type {
+  ActivityRoomRef,
   NotificationView,
   NotificationsPage,
   PersonSummary,
@@ -10,7 +11,10 @@ import type { Href, Paged } from '@/lib/view-models/common.types';
 
 import type { ActivityRow } from './activity.types';
 
-export const READ_DELAY_MS = 1000; // SCR-activity: one second after the list is on screen with focus
+/** What a chat between many is called: a group by its name, a discussion by its office or person. */
+export function roomNameOf(room: ActivityRoomRef): string | null {
+  return room.kind === 'group' ? room.name : (room.subject?.name ?? null);
+}
 
 /** The kinds this build draws; an unknown kind is not drawn. */
 export function isShownInActivity(n: NotificationView): boolean {
@@ -21,15 +25,11 @@ export function isShownInActivity(n: NotificationView): boolean {
     case 'deadline_reminder':
     case 'deadline_changed':
     case 'government_ends':
-    case 'like':
-    case 'comment':
-    case 'reply':
-    case 'repost':
     case 'follow':
-    case 'tag':
     case 'report_outcome':
     case 'help_offer':
     case 'new_filing':
+    case 'candidacy_changed':
     case 'claim_prompt':
     case 'claim_decision':
     case 'new_registration':
@@ -41,12 +41,13 @@ export function isShownInActivity(n: NotificationView): boolean {
         case 'suspended':
         case 'restored':
         case 'content_removed':
-        case 'post_failed':
         case 'profile_reset':
         case 'export_ready':
         case 'links_approved':
         case 'links_rejected':
           return true;
+        case 'post_failed':
+          return false;
         default:
           // A notice this build does not know.
           return false;
@@ -55,15 +56,22 @@ export function isShownInActivity(n: NotificationView): boolean {
       return n.vote !== null;
     case 'new_money':
       return n.totalReceiptsCents !== null;
-    case 'candidacy_changed':
     case 'new_chat':
     case 'group_invited':
+      return n.actors.length > 0;
     case 'discussion_added':
+      return n.discussionCount > 1 || roomNameOf(n.room) !== null;
     case 'room_reply':
-      // No version of the app is given these types before their rows are drawn.
+      return n.actors.length > 0 && roomNameOf(n.room) !== null;
+    // The notices of the feed, which left the app (D-1175).
+    case 'like':
+    case 'comment':
+    case 'reply':
+    case 'repost':
+    case 'tag':
       return false;
     default:
-      // A type this build does not know (admin_alert among them, D-801) is not drawn.
+      // A type this build does not know is not drawn, nor an admin alert (D-801).
       return false;
   }
 }
@@ -97,10 +105,8 @@ export function activityHref(n: NotificationView): Href | null {
     case 'comment':
     case 'reply':
     case 'tag':
-      return notificationDeepLink({ type: n.type, postId: n.post.id });
     case 'repost':
-      // The original post: the one the viewer wrote and others reposted.
-      return notificationDeepLink({ type: 'repost', originalId: n.post.id });
+      return null; // never shown
     case 'follow': {
       // The newest follower: a grouped row links to that one too.
       const actor = n.actors[0];
@@ -227,7 +233,7 @@ export function claimActionOf(
  * pinned rows first, then every page's items in list order, at most CLAIM_LOOKUP_MAX.
  */
 export function claimPromptPeople(pages: readonly NotificationsPage[]): PersonSummary[] {
-  const rows = [...(pages[0]?.pinned ?? []), ...pages.flatMap((page) => page.items)];
+  const rows = loadedRows(pages);
   const people: PersonSummary[] = [];
   const seen = new Set<string>();
   for (const n of rows) {
@@ -294,20 +300,18 @@ export function buildActivity(input: {
   return { pinned, days };
 }
 
-/** The ids of the shown, unread, unpinned rows of every page's items not in `exclude`, in list order. */
-export function unreadHeads(
-  pages: readonly NotificationsPage[],
-  exclude: ReadonlySet<string>,
-): string[] {
-  const ids: string[] = [];
-  for (const page of pages) {
-    for (const n of page.items) {
-      if (isShownInActivity(n) && !n.read && !n.pinned && !exclude.has(n.id)) {
-        ids.push(n.id);
-      }
-    }
-  }
-  return ids;
+/** Every row of the loaded pages, the pinned ones of the first page among them. */
+export function loadedRows(pages: readonly NotificationsPage[]): NotificationView[] {
+  return [...(pages[0]?.pinned ?? []), ...pages.flatMap((page) => page.items)];
+}
+
+/** The newest id of the rows given, up to which "Mark all as read" reaches; null with none. */
+export function newestId(rows: readonly NotificationView[]): string | null {
+  // The text of two version 7 ids sorts as their times do.
+  return rows.reduce<string | null>(
+    (newest, { id }) => (newest === null || id > newest ? id : newest),
+    null,
+  );
 }
 
 /** The list's status from its infinite query, the first rule that applies. */

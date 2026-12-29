@@ -30,7 +30,8 @@ const READY = [
   activityFixtures.activityGovernmentEnds,
   activityFixtures.activityAlerts,
   activityFixtures.activityOfficeNews,
-  activityFixtures.activityReposts,
+  activityFixtures.activityChats,
+  activityFixtures.activityRaces,
   activityFixtures.activityCandidates,
   activityFixtures.activityClaimSent,
 ];
@@ -59,7 +60,8 @@ describe('the activity fixtures', () => {
         'activityGovernmentEnds',
         'activityAlerts',
         'activityOfficeNews',
-        'activityReposts',
+        'activityChats',
+        'activityRaces',
         'activityCandidates',
         'activityClaimSent',
       ].sort(),
@@ -115,7 +117,7 @@ describe('the activity fixtures', () => {
       'public_declaration',
       'public_declaration',
       'account_notice',
-      'like',
+      'room_reply',
     ]);
     const grouped = mixed.days[0]?.rows[3]?.notification;
     expect(grouped?.actors).toHaveLength(2);
@@ -146,6 +148,8 @@ describe('the activity fixtures', () => {
     expect(reminders.days[0]?.rows).toHaveLength(3);
 
     expect(dataOf(activityFixtures.activityEmpty).days).toEqual([]);
+    expect(dataOf(activityFixtures.activityEmpty).onMarkAllRead).toBeNull();
+    expect(mixed.onMarkAllRead).not.toBeNull();
     expect(dataOf(activityFixtures.activityPushOff).push.permission).toBe('denied');
     expect(dataOf(activityFixtures.activityPushBlocked).push.permission).toBe('blocked');
     expect(dataOf(activityFixtures.activityLoadingMore).list.status).toBe('loadingMore');
@@ -162,8 +166,8 @@ describe('the activity fixtures', () => {
     expect(new Set(handles)).toEqual(new Set([LONG_TEXT.handle]));
     const people = rows.flatMap((n) => ('person' in n && n.person !== null ? [n.person.name] : []));
     expect(people).toEqual([LONG_TEXT.personName, LONG_TEXT.personName]);
-    expect(rows.flatMap((n) => (n.type === 'comment' ? [n.comment.excerpt.length] : []))).toEqual([
-      140,
+    expect(rows.flatMap((n) => (n.type === 'room_reply' ? [n.room.name] : []))).toEqual([
+      LONG_TEXT.officeTitle,
     ]);
   });
 
@@ -204,16 +208,11 @@ describe('the activity fixtures', () => {
     expect(rest.every((href) => href?.startsWith('/office/'))).toBe(true);
   });
 
-  it('draws the social rows of each new state', () => {
+  it('draws the followers, the reports and the notices about the account', () => {
     const social = dataOf(activityFixtures.activitySocial);
     const rows = social.days.flatMap((day) => day.rows);
     expect(rows.map((row) => row.notification.type)).toEqual([
-      'like',
-      'comment',
-      'reply',
-      'tag',
       'follow',
-      'like',
       'follow',
       'report_outcome',
       'report_outcome',
@@ -223,10 +222,6 @@ describe('the activity fixtures', () => {
       row.notification.type === 'report_outcome' ? [row.notification.outcome] : [],
     );
     expect(outcomes.sort()).toEqual(['actioned', 'dismissed']);
-    for (const row of rows) {
-      const n = row.notification;
-      if ('post' in n) expect(n.post.thumb).not.toBeNull();
-    }
 
     const back = dataOf(activityFixtures.activityFollowBack).days.flatMap((day) => day.rows);
     expect(back).toHaveLength(1);
@@ -237,44 +232,34 @@ describe('the activity fixtures', () => {
       notices.map((row) =>
         row.notification.type === 'account_notice' ? row.notification.notice : null,
       ),
-    ).toEqual(['suspended', 'restored', 'content_removed', 'post_failed', 'profile_reset']);
+    ).toEqual(['suspended', 'restored', 'content_removed', 'profile_reset']);
     expect(notices.map((row) => row.href)).toEqual([
       '/settings',
       '/settings',
-      '/activity',
       '/activity',
       '/profile',
     ]);
   });
 
-  it('draws grouped and single reposts beside a like', () => {
-    const today = localDateTimeIn('America/New_York', new Date()).date;
-    const reposts = dataOf(activityFixtures.activityReposts);
-    expect(reposts.days).toHaveLength(2);
-    expect(reposts.days[0]?.date).toBe(today);
-    const [grouped] = reposts.days[0]?.rows ?? [];
-    expect(reposts.days[0]?.rows).toHaveLength(1);
-    expect(grouped?.notification).toMatchObject({
-      type: 'repost',
-      count: 3,
-      actorCount: 3,
-      read: false,
-    });
-    expect(grouped?.notification.actors.map((actor) => actor.handle)).toEqual([
-      'test_ames',
-      'test_bell',
-      'test_cruz',
-    ]);
-    const yesterday = reposts.days[1]?.rows ?? [];
-    expect(yesterday.map((row) => row.notification.type)).toEqual(['repost', 'like']);
-    expect(yesterday[0]?.notification).toMatchObject({ actorCount: 1, read: true });
-    for (const row of [...(reposts.days[0]?.rows ?? []), ...yesterday]) {
-      const n = row.notification;
-      if (n.type !== 'repost' && n.type !== 'like') throw new Error(n.type);
-      // A repost row opens the original post.
-      expect(row.href).toBe(`/p/${n.post.id}`);
-      expect(row.action).toBeNull();
-    }
+  it('draws what the chats tell, each to its chat', () => {
+    const rows = dataOf(activityFixtures.activityChats).days.flatMap((day) => day.rows);
+    const kinds = ['group_invited', 'new_chat', 'room_reply', 'discussion_added'];
+    expect(new Set(rows.map((row) => row.notification.type))).toEqual(new Set(kinds));
+    expect(rows.filter((row) => !row.notification.read)).toHaveLength(3);
+    expect(rows.every((row) => /^\/(chats|messages)(\/|$)/.test(row.href ?? ''))).toBe(true);
+  });
+
+  it('draws every news of a candidate, and a result of somebody the reader follows', () => {
+    const rows = dataOf(activityFixtures.activityRaces).days.flatMap((day) => day.rows);
+    const news = rows.flatMap(({ notification: n }) =>
+      n.type === 'candidacy_changed' ? [n.news] : [],
+    );
+    expect(new Set(news)).toEqual(
+      new Set(['withdrawn', 'on_ballot', 'again', 'qualified', 'advanced', 'disqualified']),
+    );
+    expect(
+      rows.find((row) => row.notification.type === 'result_certified')?.notification,
+    ).toMatchObject({ person: { name: 'Fixture Candidate Lee' } });
   });
 
   it("pins the unclaimed person's claim prompt after the changed deadlines", () => {

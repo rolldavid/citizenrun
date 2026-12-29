@@ -8543,11 +8543,8 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityOfficeNews',
     auth: 'none',
   },
-  {
-    id: 'activity-activity-reposts',
-    path: '/dev/screens/activity/activityReposts',
-    auth: 'none',
-  },
+  { id: 'activity-activity-chats', path: '/dev/screens/activity/activityChats', auth: 'none' },
+  { id: 'activity-activity-races', path: '/dev/screens/activity/activityRaces', auth: 'none' },
   {
     id: 'activity-activity-candidates',
     path: '/dev/screens/activity/activityCandidates',
