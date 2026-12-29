@@ -11,7 +11,6 @@ export {
   methodPageMeta,
   notFoundPageMeta,
   officePageMeta,
-  officePlace,
   personFundingLine,
   personPageMeta,
   personRecordLine,
@@ -41,6 +40,7 @@ export {
 export type { AppleLinkComponent } from './app-links.ts';
 export { appOfferedTo } from './app-offer.ts';
 export type { AppOfferPlaces } from './app-offer.ts';
+export { officePlace } from './office-place.ts';
 export { safeInternalPath, signInPath } from './sign-in-path.ts';
 export { movedPath, RETIRED_CREATE_PATH, START_PATH } from './moved-paths.ts';
 export { contactLinkLabel, contactPlaceOf } from './contact-place.ts';

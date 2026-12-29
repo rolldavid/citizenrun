@@ -8,6 +8,7 @@ import { formatMoney } from '../i18n/format/money.ts';
 import type { TFunction } from '../i18n/format/t-function.ts';
 import type { PublicPageMeta } from '../schemas/web.ts';
 import { START_PATH } from './moved-paths.ts';
+import { officePlace } from './office-place.ts';
 import type { PersonStatus } from './person-standing.ts';
 
 /** A preview image of a page: the hash of its drawn data and its alt text. */
@@ -106,11 +107,6 @@ export function cutAtSentenceEnd(text: string, max: number): string {
     }
   }
   return cutAtWord(text, max);
-}
-
-/** The place an office is in, as a hero subtitle and the heads write it: `<jurisdiction>, <state>`. */
-export function officePlace(jurisdictionName: string, state: string): string {
-  return `${jurisdictionName}, ${state}`;
 }
 
 type HeadParts = {
