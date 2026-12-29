@@ -160,9 +160,14 @@ const PLACES = [
   { icon: 'activity', path: '/activity', label: 'common:ui.nav.activity' },
   { icon: 'profile', path: '/profile', label: 'common:ui.nav.profile' },
 ] as const;
+/** What the rail of a visitor holds: the page they are on, and how the app counts. */
+const VISITOR_PLACES = [
+  PLACES[0],
+  { icon: 'info', path: '/how-we-count', label: 'common:ui.nav.method' },
+] as const;
 
 function place(
-  { icon, path, label }: (typeof PLACES)[number],
+  { icon, path, label }: (typeof PLACES | typeof VISITOR_PLACES)[number],
   block: 'place' | 'tab',
   t: TFunction,
 ): string {
@@ -188,7 +193,7 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
   const mark = lockup(appName);
   const visitor = viewer === 'visitor';
   const words = (key: string): string => escapeHtml(t(key));
-  const places = visitor ? PLACES.slice(0, 1) : PLACES;
+  const places = visitor ? VISITOR_PLACES : PLACES;
   // What only the app can answer is drawn and not said: a screen reader meets no control that is dead.
   const controls =
     '<div class="os-explore__controls" aria-hidden="true">' +

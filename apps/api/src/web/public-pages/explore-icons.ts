@@ -20,6 +20,7 @@ export const SERVER_ICONS = {
     'M6.500 16.500V11a5.500 5.500 0 0 1 11 0v5.500l1.500 2H5zM10 20.800a2.200 2.200 0 0 0 4 0',
   profile:
     'M12 4a3.750 3.750 0 1 0 0 7.500A3.750 3.750 0 0 0 12 4zM4.800 20a7.200 7.200 0 0 1 14.400 0',
+  info: 'M12 3.500a8.500 8.500 0 1 0 0 17 8.500 8.500 0 0 0 0-17zM12 11v5.500M12 7.500v.010',
 } as const;
 
 export type ServerIcon = keyof typeof SERVER_ICONS;

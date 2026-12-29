@@ -22,6 +22,7 @@ const FILE: Record<ServerIcon, string> = {
   chats: 'messages',
   activity: 'activity',
   profile: 'profile',
+  info: 'info',
 };
 
 describe("the server's icons", () => {
