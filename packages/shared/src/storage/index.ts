@@ -14,6 +14,7 @@ export {
   civicPhotoKey,
   exportKey,
   exportUserPrefix,
+  INCOMING_PREFIX,
   incomingUploadKey,
   incomingUserPrefix,
   postMediaKeys,

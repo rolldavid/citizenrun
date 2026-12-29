@@ -25,6 +25,9 @@ function extensionOf(contentType: string): string {
   return extension;
 }
 
+/** `incoming/`: every original as its owner sent it, until it is dealt with. */
+export const INCOMING_PREFIX = 'incoming/';
+
 /** incoming/<user id>/<upload id>.<ext> for a POST /v1/uploads ticket. */
 export function incomingUploadKey(
   userId: string,
@@ -36,7 +39,7 @@ export function incomingUploadKey(
 
 /** incoming/<user id>/ */
 export function incomingUserPrefix(userId: string): string {
-  return `incoming/${id(userId)}/`;
+  return `${INCOMING_PREFIX}${id(userId)}/`;
 }
 
 /** avatars/<user id>/<upload id>/320.jpg and its 1080.jpg sibling. */
