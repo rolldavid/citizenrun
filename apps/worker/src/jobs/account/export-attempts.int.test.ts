@@ -1,3 +1,5 @@
+import { ReadStream, existsSync, statSync } from 'node:fs';
+import { dirname } from 'node:path';
 import { DeleteObjectsCommand, PutObjectCommand } from '@aws-sdk/client-s3';
 import { dataExportAttempts, dataExports, markAccountDeleting, users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
@@ -6,7 +8,10 @@ import {
   getTestBucket,
   getTestDb,
   getTestObject,
+  insertConversation,
   insertDataExport,
+  insertMessage,
+  insertPost,
   insertUser,
   listTestKeys,
   putTestObject,
@@ -153,6 +158,57 @@ describe('the files of an export', () => {
     expect((await run(s, { media })).outcome).toBe('completed');
     expect(seen).toHaveLength(1);
     expect(seen[0]?.written).toEqual([seen[0]?.key]);
+  });
+
+  it('the file waits for its upload where no one else can read it, and is gone after', async () => {
+    const s = await scene();
+    const seen: { path: string; mode: number }[] = [];
+    const media = await bucketWith((command, send) => {
+      if (command instanceof PutObjectCommand && command.input.Body instanceof ReadStream) {
+        const path = String(command.input.Body.path);
+        seen.push({ path, mode: statSync(path).mode & 0o777 });
+      }
+      return send();
+    });
+    expect((await run(s, { media })).outcome).toBe('completed');
+    expect(seen.map((file) => file.mode)).toEqual([0o600]);
+    expect(existsSync(dirname(seen[0]?.path ?? ''))).toBe(false);
+  });
+
+  it('a deletion asked for while the file is written stops it: nothing is uploaded', async () => {
+    const s = await scene();
+    const friend = await insertUser(getTestDb());
+    const conversation = await insertConversation(getTestDb(), { users: [s.userId, friend.id] });
+    await insertMessage(getTestDb(), { conversationId: conversation.id, senderId: friend.id });
+    await insertPost(getTestDb(), { authorId: s.userId });
+    let uploads = 0;
+    const media = await bucketWith((command, send) => {
+      uploads += command instanceof PutObjectCommand ? 1 : 0;
+      return send();
+    });
+    // The posts are read in a transaction; the first of the run is theirs.
+    const db = getTestDb();
+    let asked = false;
+    const deleting = new Proxy(db, {
+      get(target, property, receiver): unknown {
+        if (property !== 'transaction') {
+          const value = Reflect.get(target, property, receiver) as unknown;
+          return typeof value === 'function' ? (value.bind(target) as unknown) : value;
+        }
+        const transaction: Db['transaction'] = async (work, config) => {
+          if (!asked) {
+            asked = true;
+            await target.transaction((tx) => markAccountDeleting(tx, s.userId));
+          }
+          return target.transaction(work, config);
+        };
+        return transaction;
+      },
+    });
+    expect((await run(s, { media, db: deleting })).outcome).toBe('completed');
+    expect((await exportOf(s)).status).toBe('failed');
+    expect(uploads).toBe(0);
+    expect(await attempts()).toEqual([]);
   });
 
   for (const last of [false, true]) {

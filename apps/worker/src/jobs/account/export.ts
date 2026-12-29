@@ -1,5 +1,5 @@
 import { createReadStream } from 'node:fs';
-import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
+import { mkdtemp, open, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { dataExports, people, selectExportMessages, users } from '@citizenrun/db';
@@ -17,7 +17,8 @@ import { PermanentJobError, RetryableJobError, errorClassOf } from '../types.ts'
 import type { JobDefinition } from '../types.ts';
 import { claimAttempt, openAttempt, releaseAttempt, releaseAttemptsOf } from './export-attempts.ts';
 import type { ExportAttempt } from './export-attempts.ts';
-import { buildExportFile } from './export-file.ts';
+import { ExportOwnerGoneError, writeExportFile } from './export-file.ts';
+import type { FeatureSections } from './export-file.ts';
 
 function isoOrNull(value: Date | null): string | null {
   return value === null ? null : value.toISOString();
@@ -93,24 +94,25 @@ export async function repliesWrittenBy(
  * the other member's unfinished or blocked photos are already left out. A photo is `hasPhoto`; no
  * link or key enters the file (PCM-43).
  */
-export async function conversationsOf(
-  db: Db,
-  userId: string,
-): Promise<ExportFile['conversations']> {
-  const groups = await selectExportMessages(db, userId);
-  return groups.map((group) => ({
-    id: group.conversationId,
-    otherHandle: group.otherHandle,
-    messages: group.messages.map((message) => ({
-      id: message.id,
-      fromMe: message.fromUser,
-      body: message.body,
-      hasPhoto: message.hasPhoto,
-      sharedType: message.sharedType,
-      sharedId: message.sharedId,
-      createdAt: message.createdAt,
-    })),
-  }));
+function conversationsOf(db: Db, userId: string): FeatureSections['conversations'] {
+  return (add, afterPage) =>
+    selectExportMessages(db, userId, async (messages, tx) => {
+      for (const { conversationId, otherHandle, ...message } of messages) {
+        await add(
+          { id: conversationId, otherHandle },
+          {
+            id: message.id,
+            fromMe: message.fromUser,
+            body: message.body,
+            hasPhoto: message.hasPhoto,
+            sharedType: message.sharedType,
+            sharedId: message.sharedId,
+            createdAt: message.createdAt,
+          },
+        );
+      }
+      await afterPage(tx);
+    });
 }
 
 // Marks a queued export failed; an export that left `queued` is left as it is.
@@ -211,35 +213,56 @@ async function settle(
   }
 }
 
-// Writes the file through a temporary folder and uploads it; returns its size in bytes.
+// Writes the whole file to `path`, which only this process's user may read; returns its size.
+async function writeFileOf(
+  ctx: JobContext,
+  input: { path: string; userId: string; now: Date },
+): Promise<number> {
+  const { path, userId, now } = input;
+  const file = await open(path, 'wx', 0o600);
+  try {
+    return await writeExportFile(
+      file,
+      {
+        db: ctx.db,
+        media: ctx.storage.media,
+        userId,
+        now,
+        onPage: async () => {
+          if (ctx.signal.aborted) {
+            throw new RetryableJobError('shutdown');
+          }
+          await ctx.touch();
+        },
+      },
+      {
+        recordReportsFiled: await recordReportsFiledBy(ctx.db, userId),
+        repliesWritten: await repliesWrittenBy(ctx.db, userId),
+        conversations: conversationsOf(ctx.db, userId),
+      },
+    );
+  } finally {
+    await file.close();
+  }
+}
+
 async function uploadExport(
   ctx: JobContext,
-  key: string,
-  json: string,
-  now: Date,
-): Promise<number> {
-  const dir = await mkdtemp(join(tmpdir(), 'export-'));
-  try {
-    const path = join(dir, 'export.json');
-    await writeFile(path, json, 'utf8');
-    const { size } = await stat(path);
-    const date = now.toISOString().slice(0, 10);
-    await putObject(
-      ctx.storage.media,
-      key,
-      createReadStream(path),
-      {
-        contentType: 'application/json',
-        contentDisposition: `attachment; filename="${BRAND.slug}-export-${date}.json"`,
-        cacheControl: 'private, no-store',
-        contentLength: size,
-      },
-      ctx.signal,
-    );
-    return size;
-  } finally {
-    await rm(dir, { recursive: true, force: true });
-  }
+  input: { key: string; path: string; size: number; now: Date },
+): Promise<void> {
+  const date = input.now.toISOString().slice(0, 10);
+  await putObject(
+    ctx.storage.media,
+    input.key,
+    createReadStream(input.path),
+    {
+      contentType: 'application/json',
+      contentDisposition: `attachment; filename="${BRAND.slug}-export-${date}.json"`,
+      cacheControl: 'private, no-store',
+      contentLength: input.size,
+    },
+    ctx.signal,
+  );
 }
 
 /**
@@ -275,21 +298,18 @@ export const accountExport: JobDefinition<'account.export'> = {
     }
 
     let attempt: ExportAttempt | null = null;
-    // Null until the upload has answered: one that failed may still arrive at the store.
-    let bytes: number | null = null;
+    // False until the upload has answered: one that failed may still arrive at the store.
+    let uploaded = false;
+    let bytes = 0;
+    const dir = await mkdtemp(join(tmpdir(), 'export-'));
     try {
       const now = ctx.now();
-      const filed = await recordReportsFiledBy(ctx.db, userId);
-      const replies = await repliesWrittenBy(ctx.db, userId);
-      const conversations = await conversationsOf(ctx.db, userId);
-      const file = await buildExportFile(ctx.db, ctx.storage.media, userId, now, {
-        recordReportsFiled: filed,
-        repliesWritten: replies,
-        conversations,
-      });
+      const path = join(dir, 'export.json');
+      bytes = await writeFileOf(ctx, { path, userId, now });
       await ctx.touch();
       attempt = await openAttempt(ctx, { exportId, userId });
-      bytes = await uploadExport(ctx, attempt.key, JSON.stringify(file), now);
+      await uploadExport(ctx, { key: attempt.key, path, size: bytes, now });
+      uploaded = true;
       const published = await publish(ctx, { userId, attempt, now });
       if (published === 'owner_gone') {
         await releaseAttempt(ctx, attempt, { reason: 'account_deletion', uploadEnded: true });
@@ -304,13 +324,19 @@ export const accountExport: JobDefinition<'account.export'> = {
         throw new RetryableJobError('export_attempt_given_up');
       }
     } catch (error) {
+      if (error instanceof ExportOwnerGoneError) {
+        await discard(ctx, userId, exportId);
+        return;
+      }
       // The answer may be all that was lost: an export that is ready with this file is done.
-      if (attempt === null || (await settle(ctx, attempt, bytes !== null)) !== 'won') {
+      if (attempt === null || (await settle(ctx, attempt, uploaded)) !== 'won') {
         if (ctx.job.isFinalAttempt && !(error instanceof PermanentJobError)) {
           await markFailed(ctx, exportId);
         }
         throw error;
       }
+    } finally {
+      await rm(dir, { recursive: true, force: true });
     }
     ctx.log.info('account.exported', { bytes });
   },
