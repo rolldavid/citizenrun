@@ -28,7 +28,9 @@ function pathOfPage(page: Page): string {
 
 /** Follows the first offices of the list as the page's account. */
 async function followOffices(page: Page, count: number): Promise<OfficeSummary[]> {
-  const answer = await page.request.get(operationPath('listExplore'));
+  const answer = await page.request.get(operationPath('listExplore'), {
+    headers: await apiHeaders(page),
+  });
   const { items } = ExploreItemPageSchema.parse(await answer.json());
   const offices = items.flatMap((item) => (item.kind === 'office' ? [item.office] : []));
   const followed = offices.slice(0, count);

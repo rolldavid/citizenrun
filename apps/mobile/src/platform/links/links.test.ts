@@ -757,6 +757,20 @@ describe('app hand-over', () => {
     expect(browser.getElementById).not.toHaveBeenCalled();
   });
 
+  it('the first page of Explore is read with its list, and refused without it', async () => {
+    const block = {
+      v: 1,
+      route: 'explore',
+      params: {},
+      mode: 'initial',
+      data: { items: [], nextCursor: null },
+    };
+    pageWith('os-page-data', element(JSON.stringify(block)));
+    expect((await freshWeb()).readPublicPageData()).toEqual(block);
+    pageWith('os-page-data', element(JSON.stringify({ ...block, data: { offices: [] } })));
+    expect((await freshWeb()).readPublicPageData()).toBeNull();
+  });
+
   it('invalid page data answers null', async () => {
     const notJson = element('not json');
     pageWith('os-page-data', notJson);

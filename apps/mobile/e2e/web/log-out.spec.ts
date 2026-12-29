@@ -98,8 +98,9 @@ test('a log-out the server does not hear of is over here, in every tab, and told
   expect(await handleOnServer(page)).toBe(handle);
   await expectSignedOut(page);
 
-  await context.unroute(LOGOUT);
+  // Heard from here on: the page may try again by itself before it starts anew.
   const told = page.waitForResponse(LOGOUT);
+  await context.unroute(LOGOUT);
   await page.reload();
   expect((await told).status()).toBe(204);
   await expect.poll(() => handleOnServer(page)).toBeNull();
