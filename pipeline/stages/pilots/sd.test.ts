@@ -108,18 +108,37 @@ function elected(primary: string, general: string): ElectionRow[] {
 const ELECTED_2026 = elected('2026-06-02', '2026-11-03');
 const ELECTED_2028 = elected('2028-06-06', '2028-11-07');
 
-function organized(county: string): Row[] {
+function organizedOfficers(county: string): Row[] {
+  return [
+    [`${county} Auditor`, 'county-clerk', 1, false],
+    [`${county} Coroner`, 'county-row-other', 1, false],
+    [`${county} Register of Deeds`, 'county-row-other', 1, false],
+    [`${county} Sheriff`, 'sheriff', 1, false],
+    [`${county} State's Attorney`, 'district-attorney', 1, false],
+    [`${county} Treasurer`, 'county-treasurer', 1, false],
+  ];
+}
+
+function districtBoard(county: string, count: number): Row[] {
+  return Array.from({ length: count }, (_, i): Row => [
+    `${county} Commissioner, District ${String(i + 1)}`,
+    'county-commission',
+    1,
+    false,
+  ]);
+}
+
+function organizedAtLarge(county: string, seats: number): Row[] {
   return (
     [
-      [`${county} Auditor`, 'county-clerk', 1, false],
-      [`${county} Board of Commissioners`, 'county-commission', 1, true],
-      [`${county} Coroner`, 'county-row-other', 1, false],
-      [`${county} Register of Deeds`, 'county-row-other', 1, false],
-      [`${county} Sheriff`, 'sheriff', 1, false],
-      [`${county} State's Attorney`, 'district-attorney', 1, false],
-      [`${county} Treasurer`, 'county-treasurer', 1, false],
+      [`${county} Board of Commissioners`, 'county-commission', seats, false],
+      ...organizedOfficers(county),
     ] as Row[]
   ).sort(byTitle);
+}
+
+function organizedByDistrict(county: string, districts: number): Row[] {
+  return [...districtBoard(county, districts), ...organizedOfficers(county)].sort(byTitle);
 }
 
 beforeAll(async () => {
@@ -191,7 +210,7 @@ describe('South Dakota, the merged template', () => {
       ['state-house', 'sd_primary_general', 2],
     ]);
     expect(template.government_types.map((t) => [t.key, t.kind, t.offices.length])).toEqual([
-      ['county', 'county', 7],
+      ['county', 'county', 11],
       ['municipality', 'city', 4],
       ['township', 'township', 3],
       ['school-district', 'school_district', 3],
@@ -301,12 +320,13 @@ describe('South Dakota, the merged template', () => {
     ).toEqual(['2026-11-03', '2028-11-07']);
   });
 
-  it('counties: the officers of an organized county and the unorganized Todd County', () => {
+  it('counties: at-large, districted, and Todd County boards', () => {
     const r = family('counties');
-    expect(rows(r, MINNEHAHA_COUNTY)).toEqual(organized('Minnehaha County'));
-    expect(rows(r, PENNINGTON_COUNTY)).toEqual(organized('Pennington County'));
-    // 7-7-1.1 and 7-8-1 elect officers in each organized county: PIPE-expand step 3's placeholder.
-    expect(rows(r, TODD_COUNTY)).toEqual([['Todd County', 'county-commission', 1, true]]);
+    expect(rows(r, MINNEHAHA_COUNTY)).toEqual(organizedAtLarge('Minnehaha County', 5));
+    expect(rows(r, PENNINGTON_COUNTY)).toEqual(organizedByDistrict('Pennington County', 5));
+    // Todd County elects five commissioners by district while administrative row officers are
+    // contracted through Tripp County.
+    expect(rows(r, TODD_COUNTY)).toEqual(districtBoard('Todd County', 5).sort(byTitle));
   });
 
   it('municipalities and townships', () => {
@@ -468,8 +488,8 @@ describe('South Dakota, the merged template', () => {
       ...ELECTED_2026,
       ...ELECTED_2028,
     ]);
-    expect(officesOf(counties, TODD_COUNTY).flatMap((o) => electionsOf(counties, o.slug))).toEqual(
-      [],
+    expect(datesOf(counties, TODD_COUNTY, 'Todd County Commissioner, District 2')).toEqual(
+      ELECTED_2028,
     );
     // Sioux Falls: the 2026 handbook's June 2 election and the runoff three weeks later.
     const municipal = family('municipal');
@@ -566,8 +586,15 @@ describe('South Dakota statute pass, merged', () => {
     // SDCL 3-1-2: elected 3 November 2026, in office from Monday 4 January 2027.
     expect(entry(r, 'governor').term_start?.value).toEqual(FIRST_MONDAY_OF_JANUARY);
     expect(startIn(r, 'governor', 2026)).toBe('2027-01-04');
-    // SDCL 49-1-2's "first Tuesday after the first Monday in January" has no rule form: none.
-    expect(entry(r, 'public-utilities-commissioner').term_start).toBeNull();
+    // SDCL 49-1-2: "first Tuesday after the first Monday in January" (2027-01-05).
+    expect(entry(r, 'public-utilities-commissioner').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'tue',
+      year_offset: 1,
+    });
+    expect(startIn(r, 'public-utilities-commissioner', 2026)).toBe('2027-01-05');
     // S.D. Const. art. III, sec. 4, added to each chamber's qualifications.
     for (const chamber of ['state-senate', 'state-house'] as const) {
       expect(
@@ -602,7 +629,7 @@ describe('South Dakota statute pass, merged', () => {
     // commissioners (5 January 2027).
     expect(startIn(r, 'county-auditor', 2026)).toBe('2027-03-01');
     expect(startIn(r, 'sheriff', 2026)).toBe('2027-01-04');
-    expect(startIn(r, 'county-commissioners', 2026)).toBe('2027-01-05');
+    expect(startIn(r, 'county-commissioners-district-5', 2026)).toBe('2027-01-05');
   });
 
   it("municipal: a township's clerk and treasurer carry the statute's powers", () => {

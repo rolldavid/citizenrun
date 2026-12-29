@@ -9,13 +9,14 @@ import type { HostParser } from './parsers/index.ts';
  * never with `test`.
  */
 export const KEYWORD_RULE =
-  /salary|compensation|stipend|per meeting|regular meeting|meeting schedule|meeting calendar|benefits|vacanc|roster|elected officials|council members|board members|commissioners|trustees|filing|candidate|clerk|sample ballot|notice of election|qualified candidates|certified candidates/gi;
+  /salary|compensation|stipend|per meeting|regular meeting|meeting schedule|meeting calendar|benefits|vacanc|roster|elected officials|council members|board members|commissioners|trustees|filing|candidate|clerk|sample ballot|notice of election|qualified candidates|certified candidates|caucus|spring election results/gi;
 /**
- * A page about filing, candidates, a sample ballot or a notice of election is a clerk-notice page
- * (PIPE-deadline-notices step 2): contest refs and the candidate field apply.
+ * A page about filing, candidates, a sample ballot, a notice of election, a town/village caucus
+ * or spring election results is a clerk-notice page (PIPE-deadline-notices step 2): contest refs
+ * and the candidate field apply.
  */
 export const NOTICE_RULE =
-  /filing|candidate|sample ballot|notice of election|qualified candidates|certified candidates/i;
+  /filing|candidate|sample ballot|notice of election|qualified candidates|certified candidates|caucus|spring election results/i;
 /** A page that lists the members of a body is a roster page, when no notice word matches. */
 export const ROSTER_RULE =
   /roster|elected officials|council members|board members|commissioners|trustees/i;

@@ -5,15 +5,24 @@ import {
   electionStandsAloneSql,
   electionStandsSql,
   insertNotificationRows,
+  officeZoneSql,
+  reminderClosed,
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, ReminderThreshold } from '@citizenrun/db';
-import { daysUntil, localDateTimeIn, newId, resolveNotificationSetting } from '@citizenrun/shared';
+import {
+  daysUntil,
+  isTrackKind,
+  localDateTimeIn,
+  newId,
+  resolveNotificationSetting,
+  trackSelected,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
-import { isTrackKind, reminderElectionId, trackSelected } from './ballot-track.ts';
+import { reminderElectionId } from './ballot-track.ts';
 import type { ElectionFacts } from './ballot-track.ts';
 
 /** The declarations, or the follows, one batch reads and writes in one transaction. */
@@ -39,6 +48,8 @@ type ReminderPair = {
   electionId: string;
   /** Null for a followed office. */
   declarationId: string | null;
+  /** An earlier run of the user for the office has ended. */
+  again: boolean;
   closesOn: string;
   closesTime: string | null;
   timezone: string | null;
@@ -87,6 +98,7 @@ type DeclaredRow = {
   /** Null also when the stored election is retired or past (L-ballot-select rule 5). */
   stored_election_id: string | null;
   ballot_line: string | null;
+  again: boolean;
   notification_settings: unknown;
   partisan: boolean | null;
   next_election_id: string | null;
@@ -145,7 +157,10 @@ async function declaredPairs(
                 where s.id = d.election_id and s.retired_at is null
                   and s.election_date >= ${window.today}::date) as stored_election_id,
                d.ballot_line,
-               u.notification_settings, o.partisan, o.next_election_id, j.timezone,
+               exists (select 1 from declarations p
+                       where p.user_id = d.user_id and p.office_id = d.office_id
+                         and p.ended_at is not null) as again,
+               u.notification_settings, o.partisan, o.next_election_id, ${officeZoneSql('j')} as timezone,
                t.election_id, t.track,
                (select array_agg(ft.track order by ft.track) from filing_tracks ft
                 where ft.election_id = e.id) as election_tracks,
@@ -212,6 +227,7 @@ async function declaredPairs(
     officeId: row.office_id,
     electionId: row.election_id,
     declarationId: row.declaration_id,
+    again: row.again,
     closesOn: row.closes_on,
     closesTime: row.closes_time,
     timezone: row.timezone,
@@ -246,7 +262,7 @@ async function followedPairs(
     sql`select f.follower_id as user_id, o.id as office_id, o.next_election_id as election_id,
                e.filing_deadline::text as filing_deadline,
                to_char(e.filing_deadline_time, 'HH24:MI') as filing_deadline_time,
-               j.timezone, u.notification_settings
+               ${officeZoneSql('j')} as timezone, u.notification_settings
         from offices o
         join elections e on e.id = o.next_election_id and e.retired_at is null
         join jurisdictions j on j.id = o.jurisdiction_id
@@ -269,6 +285,7 @@ async function followedPairs(
     officeId: row.office_id,
     electionId: row.election_id,
     declarationId: null,
+    again: false,
     closesOn: row.filing_deadline,
     closesTime: row.filing_deadline_time,
     timezone: row.timezone,
@@ -278,7 +295,8 @@ async function followedPairs(
 
 type DueRow = { insert: NotificationInsert; pair: ReminderPair; threshold: ReminderThreshold };
 
-// The reminder each pair is due today, at most one per user and dedupe key: the first pair wins.
+// The reminder each pair is due today, at most one per user and dedupe key: the first pair wins, and
+// when its closing minute has passed no later one of the day speaks for it.
 function dueRows(pairs: readonly ReminderPair[], now: Date): DueRow[] {
   const seen = new Set<string>();
   const due: DueRow[] = [];
@@ -292,6 +310,7 @@ function dueRows(pairs: readonly ReminderPair[], now: Date): DueRow[] {
       electionId: pair.electionId,
       officeId: pair.officeId,
       declarationId: pair.declarationId,
+      again: pair.again,
       days: d,
       threshold,
       closesOn: pair.closesOn,
@@ -302,6 +321,9 @@ function dueRows(pairs: readonly ReminderPair[], now: Date): DueRow[] {
       continue;
     }
     seen.add(key);
+    if (reminderClosed(pair, pair.timezone, now)) {
+      continue;
+    }
     due.push({ insert: { ...row, id: newId(), userId: pair.userId }, pair, threshold });
   }
   return due;

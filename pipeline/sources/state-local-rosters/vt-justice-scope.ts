@@ -1,6 +1,57 @@
 export const VT_JP_URL =
   'https://outside.vermont.gov/dept/sos/Elections_Division/election_info_resources/candidates/local_office_descriptions/vermont_justices_of_the_peace.pdf';
-export const justicePeriod = (day: string) => day >= '2026-12-20' && day < '2027-02-01';
+export const VT_JP_BASELINE_DATE = '2025-12-04';
+export const VT_JP_BASELINE_START_YEAR = 2025;
+/** End of the 2025-2026 biennial Justice of the Peace term (4 V.S.A. § 491; next term begins Feb 1, 2027). */
+export const VT_JP_TERM_END = '2027-01-31';
+
+/** Reading period stays open across biennial turnovers so new-term editions are fetched on Feb 1+. */
+export const justicePeriod = (day: string) => day >= '2026-12-20';
+
+/**
+ * Parses a biennial Vermont Justice of the Peace heading (e.g. `2027 - 2028 VERMONT JUSTICES OF
+ * THE PEACE`) and returns its start/end years and statutory term window (`YYYY-02-01` through
+ * `(endYear + 1)-01-31`, 4 V.S.A. § 491).
+ */
+export function parseVtJusticeHeading(heading: string): {
+  readonly startYear: number;
+  readonly endYear: number;
+  readonly termStart: string;
+  readonly termEnd: string;
+} | null {
+  const match = /^(20\d{2})\s*[-–]\s*(20\d{2})\s+VERMONT JUSTICES OF THE PEACE$/u.exec(
+    heading.trim(),
+  );
+  if (!match?.[1] || !match[2]) return null;
+  const startYear = Number(match[1]);
+  const endYear = Number(match[2]);
+  if (
+    !Number.isSafeInteger(startYear) ||
+    startYear < VT_JP_BASELINE_START_YEAR ||
+    startYear % 2 !== 1 ||
+    endYear !== startYear + 1
+  ) {
+    return null;
+  }
+  return {
+    startYear,
+    endYear,
+    termStart: `${String(startYear)}-02-01`,
+    termEnd: `${String(endYear + 1)}-01-31`,
+  };
+}
+
+/**
+ * Returns the statutory term end (`YYYY-MM-DD`) established by a Vermont Justice of the Peace proof
+ * quote, falling back to the 2025-2026 term end (`2027-01-31`) for legacy quotes without a heading.
+ */
+export function vtJusticeTermEndForQuote(quote: string | null | undefined): string {
+  if (!quote) return VT_JP_TERM_END;
+  const match = /\b(20\d{2})\s*[-–]\s*(20\d{2})\s+VERMONT JUSTICES OF THE PEACE\b/u.exec(quote);
+  if (!match?.[1] || !match[2]) return VT_JP_TERM_END;
+  const parsed = parseVtJusticeHeading(`${match[1]} - ${match[2]} VERMONT JUSTICES OF THE PEACE`);
+  return parsed?.termEnd ?? VT_JP_TERM_END;
+}
 
 // Geographic cross-check for the December 4, 2025 release in vt-justices.ts.
 // The 2020 Census (1 V.S.A. § 130) controls the class even when a later

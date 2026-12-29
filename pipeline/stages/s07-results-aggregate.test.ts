@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { looksPersonal } from '@citizenrun/shared';
+import { looksPersonal, nobodyElseRan, soleRunOf } from '@citizenrun/shared';
 import type { BResult, ElectionKind, TurnoutClass } from '@citizenrun/shared';
 import { classifyTurnout } from '@citizenrun/rules';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -1054,6 +1054,16 @@ describe('precinct file completeness check', () => {
       expect(marked?.row.winner_votes).toBeNull();
       expect(marked?.row.margin_votes).toBeNull();
       expect(marked?.row.candidates?.some((c) => c.winner)).toBe(true);
+      // Without a total nobody can say that the names left on file were all who got votes.
+      const alone = {
+        contested: false,
+        candidates: (marked?.row.candidates ?? []).filter((c) => c.winner),
+        totalVotes: marked?.row.total_votes ?? null,
+        winnerVotes: marked?.row.winner_votes ?? null,
+        noVote: null,
+      };
+      expect(nobodyElseRan(alone)).toBe(false);
+      expect(soleRunOf(alone)).toBe('none_listed');
     }
     // Unaffected year stays intact.
     expect(gov2024?.row.total_votes).toBe(2900000);

@@ -594,7 +594,17 @@ statewide:
       source_url: 'https://www.azleg.gov/const/15/1.htm'
       quote: 'No member of the corporation commission shall hold that office for more than two consecutive terms.'
       citation: 'Ariz. Const. art. 15, sec. 1(A)'
-    term_start: null
+    term_start:
+      value:
+        month: 1
+        day: null
+        nth_weekday:
+          n: 1
+          weekday: mon
+        year_offset: 1
+      source_url: 'https://www.azleg.gov/const/15/1.htm'
+      quote: 'The two additional commission members shall be elected at the 2002 general election for initial two-year terms beginning on the first Monday in January, 2003. Thereafter, all terms shall be four-year terms.'
+      citation: 'Ariz. Const. art. XV, sec. 1(B)'
     schedule: 'az_corp_comm'
     track_set: 'az_partisan'
     partisan:

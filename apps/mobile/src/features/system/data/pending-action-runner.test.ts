@@ -20,7 +20,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubRoute } from '@/test/api-stub';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
-import { resetPendingActionRunner, runPendingAction } from './pending-action-runner';
+import { resetPendingActionRunner, runActionNow, runPendingAction } from './pending-action-runner';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
@@ -156,6 +156,30 @@ describe('runPendingAction', () => {
       expect(runMoment()).toBeNull();
       expect(routerCalls).toEqual([]);
       expect(pendingActionResult()).toBeNull();
+    });
+
+    it('asks nothing when the person has gone to another page before the code was here', async () => {
+      answer(read, json(200, office), 'GET');
+      askForAccount({ kind: 'run', ...OFFICE });
+      setSessionPresence('present');
+      trackCurrentPath(page);
+      resetRouterMock();
+      const run = runPendingAction(ME, client);
+      trackCurrentPath('/explore');
+      await run;
+      expect(runMoment()).toBeNull();
+      expect(routerCalls).toEqual([]);
+    });
+
+    it('asks nothing for a person with an account who has gone on before the code was here', async () => {
+      answer(read, json(200, office), 'GET');
+      setSessionPresence('present');
+      trackCurrentPath(page);
+      const run = runActionNow({ kind: 'run', ...OFFICE }, {}, ME, client);
+      trackCurrentPath('/explore');
+      await run;
+      expect(runMoment()).toBeNull();
+      expect(routerCalls).toEqual([]);
     });
 
     it('asks nothing where running is closed', async () => {

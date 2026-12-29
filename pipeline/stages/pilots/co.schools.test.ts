@@ -490,8 +490,15 @@ describe('Colorado statute pass, school', () => {
       });
       expect(entries.get(key)?.term_start?.citation, key).toBe('C.R.S. 22-31-104(3)');
     }
-    for (const key of ['board-of-trustees', ...REGENTS]) {
-      expect(entries.get(key)?.term_start, key).toBeNull();
+    expect(entries.get('board-of-trustees')?.term_start).toBeNull();
+    for (const key of REGENTS) {
+      expect(entries.get(key)?.term_start?.value, key).toEqual({
+        month: 1,
+        day: null,
+        nth_weekday: { n: 2, weekday: 'tue' },
+        year_offset: 1,
+      });
+      expect(entries.get(key)?.term_start?.citation, key).toBe('C.R.S. 1-1-201');
     }
   });
 

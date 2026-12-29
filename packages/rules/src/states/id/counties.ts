@@ -102,6 +102,68 @@ const COMMISSION_GENERAL = cite(
   '(1) A board of county commissioners shall be elected in each county at the general elections as provided by section 31-703, Idaho Code.',
   'Idaho Code § 34-617(1)',
 );
+const COMMISSION_ROTATION = cite(
+  '31-703',
+  'at each biennial election thereafter, one member shall be elected for a term of two (2) years and one for a term of four (4) years, it being further provided that at the general election in 1936, the commissioner from county commissioner’s district number one, shall be elected for a term of four (4) years and that the four (4) year term shall be allotted thereafter in rotation to districts number two, three, and one.',
+  'Idaho Code § 31-703',
+);
+
+const DISTRICT_SUFFIX = /(?:^|[:|-])district-([1-3])$/u;
+
+function officeDistrictKey(office: Pick<OfficeRef, 'districtKey'>): string | undefined {
+  const desc = Object.getOwnPropertyDescriptor(office, 'districtKey');
+  const districtKey: unknown = desc !== undefined && 'value' in desc ? desc.value : undefined;
+  return typeof districtKey === 'string' ? districtKey : undefined;
+}
+
+/** The commissioner district number (1, 2, or 3) carried by an Idaho commissioner reference, or null. */
+export function idahoCommissionerDistrictNumber(
+  office: Pick<OfficeRef, 'districtKey' | 'templateKey'>,
+): 1 | 2 | 3 | null {
+  const districtKey = officeDistrictKey(office);
+  const fromDistrict = districtKey === undefined ? null : DISTRICT_SUFFIX.exec(districtKey);
+  const raw = fromDistrict?.[1] ?? DISTRICT_SUFFIX.exec(office.templateKey)?.[1] ?? null;
+  if (raw === '1') return 1;
+  if (raw === '2') return 2;
+  if (raw === '3') return 3;
+  return null;
+}
+
+/**
+ * Term length (2 or 4 years) of an Idaho county commissioner district elected in `year`, or null
+ * when that district is not on the ballot in `year` (Idaho Code § 31-703).
+ *
+ * The six-year rotation anchored to 1936 (when District 1 took a four-year term):
+ * - `(year - 1936) mod 6 === 0` (e.g. 2026, 2032): District 1 -> 4 yrs, District 2 -> 2 yrs;
+ * - `(year - 1936) mod 6 === 2` (e.g. 2022, 2028): District 2 -> 4 yrs, District 3 -> 2 yrs;
+ * - `(year - 1936) mod 6 === 4` (e.g. 2024, 2030): District 3 -> 4 yrs, District 1 -> 2 yrs.
+ */
+export function idahoCommissionerTermYears(district: 1 | 2 | 3, year: number): 2 | 4 | null {
+  if (!Number.isInteger(year) || year % 2 !== 0 || year < 1936) {
+    return null;
+  }
+  const phase = (((year - 1936) % 6) + 6) % 6;
+  if (phase === 0) {
+    return district === 1 ? 4 : district === 2 ? 2 : null;
+  }
+  if (phase === 2) {
+    return district === 2 ? 4 : district === 3 ? 2 : null;
+  }
+  return district === 3 ? 4 : district === 1 ? 2 : null;
+}
+
+/**
+ * Calendar year in January of which the term won in `electionYear` ends (second Monday of January
+ * after the next election of that seat under Idaho Code §§ 31-703 and 59-404), or null if the
+ * district is not elected in `electionYear`.
+ */
+export function idahoCommissionerTermEndYear(
+  district: 1 | 2 | 3,
+  electionYear: number,
+): number | null {
+  const years = idahoCommissionerTermYears(district, electionYear);
+  return years === null ? null : electionYear + years + 1;
+}
 
 type Officer = {
   /** The general election from which the section elects the office every four years. */
@@ -219,7 +281,11 @@ function electedBy(office: OfficeRef, year: number): Citation | null {
     return null;
   }
   if (office.schedule === ID_COUNTY_COMMISSION) {
-    return COMMISSION_GENERAL;
+    const district = idahoCommissionerDistrictNumber(office);
+    if (district === null) {
+      return COMMISSION_GENERAL;
+    }
+    return idahoCommissionerTermYears(district, year) === null ? null : COMMISSION_ROTATION;
   }
   if (office.schedule === ID_COUNTY_OFFICER) {
     const found = OFFICERS.get(office.templateKey);

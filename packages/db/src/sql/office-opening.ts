@@ -5,7 +5,8 @@ import type { Db, Tx } from '../client.ts';
 // L-office-list, "The opening order": what the office list shows someone who named no place, no issue
 // and no filter, or a level of government alone. By Opportunity alone it opens with the judges of a few
 // states, so the first offices are mixed: the strongest that fits next, with few of one state and of one
-// kind in any page. First come the offices a reader can act on: with a pay and a near deadline (D-1170).
+// kind in any page. First come the offices with a pay and a near closing day (D-1170): whether filing
+// has opened is not read here, and each row says it.
 
 /** As many as a visitor reads in all. */
 export const OPENING_PLACES = 480;

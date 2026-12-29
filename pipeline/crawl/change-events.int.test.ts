@@ -22,6 +22,7 @@ function event(path: string, observedAt: string, kind: ChangeEvent['kind']): Cha
     kind,
     previous_change_sha256: kind === 'new' ? null : 'a'.repeat(64),
     change_sha256: kind === 'gone' ? null : 'b'.repeat(64),
+    previous_text_sha256: kind === 'new' ? null : 'd'.repeat(64),
     text_sha256: kind === 'gone' ? null : 'c'.repeat(64),
     observed_at: observedAt,
     previous_checked_at: kind === 'new' ? null : '2026-12-01T04:30:00.000Z',

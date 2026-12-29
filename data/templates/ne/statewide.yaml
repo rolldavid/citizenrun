@@ -157,6 +157,16 @@ statewide:
       quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-506'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_running_mate'
     track_set: 'ne_no_filing'
     partisan:
@@ -228,6 +238,16 @@ statewide:
       quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-507'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_state_executive'
     track_set: 'ne_partisan'
     partisan:
@@ -289,6 +309,16 @@ statewide:
       quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-507'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_state_executive'
     track_set: 'ne_partisan'
     partisan:
@@ -349,6 +379,16 @@ statewide:
       source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=IV-3'
       quote: 'The treasurer shall be ineligible to the office of treasurer, for two years next after the expiration of two consecutive terms for which he was elected.'
       citation: 'Neb. Const. art. IV, sec. 3'
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_state_executive'
     track_set: 'ne_partisan'
     partisan:
@@ -405,6 +445,16 @@ statewide:
       quote: 'Such officers shall serve for terms of four years or until their successors are elected and qualified.'
       citation: 'Neb. Rev. Stat. 32-507'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_state_executive'
     track_set: 'ne_partisan'
     partisan:
@@ -453,6 +503,16 @@ statewide:
       quote: 'Each public service commissioner shall be elected for a term of six years.'
       citation: 'Neb. Rev. Stat. 32-509(2)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_public_service_commission'
     track_set: 'ne_partisan'
     partisan:
@@ -516,6 +576,16 @@ statewide:
       quote: 'Each public service commissioner shall be elected for a term of six years.'
       citation: 'Neb. Rev. Stat. 32-509(2)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_public_service_commission'
     track_set: 'ne_partisan'
     partisan:
@@ -579,6 +649,16 @@ statewide:
       quote: 'Each public service commissioner shall be elected for a term of six years.'
       citation: 'Neb. Rev. Stat. 32-509(2)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_public_service_commission'
     track_set: 'ne_partisan'
     partisan:
@@ -642,6 +722,16 @@ statewide:
       quote: 'Each public service commissioner shall be elected for a term of six years.'
       citation: 'Neb. Rev. Stat. 32-509(2)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_public_service_commission'
     track_set: 'ne_partisan'
     partisan:
@@ -705,6 +795,16 @@ statewide:
       quote: 'Each public service commissioner shall be elected for a term of six years.'
       citation: 'Neb. Rev. Stat. 32-509(2)'
     term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/articles.php?article=XVII-5'
+      quote: 'Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.'
+      citation: 'Neb. Const. art. XVII, sec. 5'
     schedule: 'ne_public_service_commission'
     track_set: 'ne_partisan'
     partisan:

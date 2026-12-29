@@ -87,11 +87,13 @@ function moneyOf(
       period.level === 'federal' ? t('record:ui.track.raised') : t('record:ui.track.contributions'),
     figure: formatMoney(period.raisedCents, ctx.locale),
     lines: [
+      ...(period.severalCampaigns ? [t('funding:ui.glance.someMissing')] : []),
       t('record:ui.track.campaign', {
         place: placeOf(period, t),
         period: periodName(period, t, ctx),
       }),
-      ...(through === null
+      // The day of a state's list is the one of its last gift, and no report ends on it.
+      ...(through === null || period.level !== 'federal'
         ? []
         : [t('record:ui.track.through', { date: formatDate(through, ctx.locale, 'medium') })]),
       ...(giftCount === null || averageGiftCents === null

@@ -18,6 +18,7 @@ import {
   insertMemberVote,
   insertMoneyLoads,
   insertMoneyPersonCycle,
+  insertMoneyReport,
   insertMoneyScope,
   insertOffice,
   insertPerson,
@@ -28,7 +29,12 @@ import {
   insertUser,
   insertVoteLoads,
 } from '@citizenrun/db/testing';
-import { NotificationsPageSchema, createI18n, newVoteNote } from '@citizenrun/shared';
+import {
+  NotificationsPageSchema,
+  createI18n,
+  newMoneySentence,
+  newVoteNote,
+} from '@citizenrun/shared';
 import type { NotificationView, TFunction } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -216,6 +222,7 @@ describe('hydration of registrations, votes and money', () => {
       cycle: 2026,
       totalReceiptsCents: 4_321_000,
       asOf: '2026-09-30',
+      before: null,
       sourceUrl: 'https://www.fec.gov/data/candidate/H6ZZ00001/?cycle=2026',
     });
 
@@ -250,6 +257,247 @@ describe('hydration of registrations, votes and money', () => {
     expect(await items(me.auth)).toMatchObject([
       { type: 'new_money', totalReceiptsCents: 4_321_000, asOf: null },
     ]);
+  });
+
+  it('a money row has the total before the newest report where the reports add up to the total', async () => {
+    const me = await viewer();
+    await setFlag('funding_on', true);
+    await insertMoneyScope(db());
+    const office = await houseOffice();
+    const holder = await insertPerson(db(), { name: 'Fixture Moneyholder' });
+    const person = { id: holder.id, sourceKey: holder.sourceKey };
+    await insertMoneyPersonCycle(db(), {
+      person,
+      cycle: 2026,
+      coverage: 'covered',
+      totalReceiptsCents: 4_321_000,
+      through: '2026-09-30',
+      candidateIds: ['H6ZZ00001'],
+    });
+    await insertFinanceFilerLink(db(), {
+      person,
+      cycle: 2026,
+      filerKind: 'fec_committee',
+      fecCandidateId: 'H6ZZ00001',
+      fecCommitteeId: 'C00000901',
+      committeeName: 'Fixture for Congress',
+      fecCommitteeType: 'H',
+      fecDesignation: 'P',
+      linkKind: 'campaign',
+      campaignGroup: 'house',
+      method: 'linked_committee_match',
+      reviewedOn: '2026-10-01',
+    });
+    for (const [coverageFrom, coverageThrough, receiptsCents] of [
+      ['2025-01-01', '2026-03-31', 1_000_000],
+      ['2026-04-01', '2026-06-30', 2_000_000],
+      ['2026-07-01', '2026-09-30', 1_321_000],
+    ] as const) {
+      await insertMoneyReport(db(), { coverageFrom, coverageThrough, receiptsCents });
+    }
+    const bundle = await insertDataBundle(db(), { kind: 'money' });
+    await write(
+      me.id,
+      newMoneyRow({
+        officeId: office.id,
+        personId: holder.id,
+        bundleId: bundle.id,
+        scope: 'federal',
+        cycle: 2026,
+      }),
+    );
+    expect(await items(me.auth)).toMatchObject([
+      { asOf: '2026-09-30', before: { totalReceiptsCents: 3_000_000, asOf: '2026-06-30' } },
+    ]);
+
+    // A report that is missing, or one that is not of the total's own day, leaves it out.
+    await db().execute(sql`delete from money_reports where coverage_through = '2026-03-31'`);
+    expect(await items(me.auth)).toMatchObject([{ totalReceiptsCents: 4_321_000, before: null }]);
+  });
+
+  describe('the total before the newest report of several filings', () => {
+    type Report = readonly [filer: string, from: string, through: string, cents: number];
+    const A = 'C00000901';
+    const B = 'C00000902';
+
+    /** The money row of a person of these committees and reports, in dollars. */
+    async function row(
+      reports: readonly Report[],
+      dollars: number,
+      candidateIds: readonly string[] = ['H6ZZ00001'],
+    ) {
+      const me = await viewer();
+      await setFlag('funding_on', true);
+      await insertMoneyScope(db());
+      const office = await houseOffice();
+      const holder = await insertPerson(db(), { name: 'Fixture Moneyholder' });
+      const person = { id: holder.id, sourceKey: holder.sourceKey };
+      await insertMoneyPersonCycle(db(), {
+        person,
+        cycle: 2026,
+        coverage: 'covered',
+        totalReceiptsCents: dollars * 100,
+        through: '2026-06-30',
+        candidateIds: [...candidateIds],
+      });
+      for (const fecCommitteeId of new Set(reports.map(([filer]) => filer))) {
+        await insertFinanceFilerLink(db(), {
+          person,
+          cycle: 2026,
+          filerKind: 'fec_committee',
+          fecCandidateId: 'H6ZZ00001',
+          fecCommitteeId,
+          sourceKey: `fixture-link-${holder.id}-${fecCommitteeId}`,
+          committeeName: 'Fixture for Congress',
+          fecCommitteeType: 'H',
+          fecDesignation: 'P',
+          linkKind: 'campaign',
+          campaignGroup: 'house',
+          method: 'linked_committee_match',
+          reviewedOn: '2026-10-01',
+        });
+      }
+      for (const [
+        at,
+        [fecCommitteeId, coverageFrom, coverageThrough, cents],
+      ] of reports.entries()) {
+        await insertMoneyReport(db(), {
+          fecCommitteeId,
+          coverageFrom,
+          coverageThrough,
+          receiptsCents: cents * 100,
+          sourceKey: `fixture-report-${String(at)}`,
+        });
+      }
+      const bundle = await insertDataBundle(db(), { kind: 'money' });
+      await write(
+        me.id,
+        newMoneyRow({
+          officeId: office.id,
+          personId: holder.id,
+          bundleId: bundle.id,
+          scope: 'federal',
+          cycle: 2026,
+        }),
+      );
+      const [view] = await items(me.auth);
+      return view;
+    }
+
+    it.each<
+      [string, readonly Report[], number, { totalReceiptsCents: number; asOf: string } | null]
+    >([
+      [
+        'two committees with earlier reports to one day',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+          [B, '2026-01-01', '2026-03-31', 10_000],
+          [B, '2026-04-01', '2026-06-30', 5_000],
+        ],
+        105_000,
+        { totalReceiptsCents: 3_000_000, asOf: '2026-03-31' },
+      ],
+      [
+        'two committees whose earlier reports end on different days',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+          [B, '2026-05-01', '2026-05-31', 10_000],
+        ],
+        100_000,
+        null,
+      ],
+      [
+        'a committee with no earlier report',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+          [B, '2026-04-01', '2026-06-30', 10_000],
+        ],
+        100_000,
+        null,
+      ],
+      [
+        'an amended report that stands beside the first one',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-01-01', '2026-03-31', 25_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+        ],
+        115_000,
+        null,
+      ],
+      [
+        'reports that share some days',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-03-15', '2026-06-30', 70_000],
+        ],
+        90_000,
+        null,
+      ],
+      [
+        'a report in which more was paid back than came in',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', -5_000],
+        ],
+        15_000,
+        null,
+      ],
+      [
+        'a newest report of nothing, which leaves the total as it was',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 0],
+        ],
+        20_000,
+        null,
+      ],
+      [
+        'earlier reports that come to less than nothing',
+        [
+          [A, '2026-01-01', '2026-03-31', -5_000],
+          [A, '2026-04-01', '2026-06-30', 20_000],
+        ],
+        15_000,
+        null,
+      ],
+      [
+        'money moved between two committees of the person, counted once in the total',
+        [
+          [A, '2026-01-01', '2026-03-31', 20_000],
+          [A, '2026-04-01', '2026-06-30', 70_000],
+          [B, '2026-01-01', '2026-03-31', 10_000],
+          [B, '2026-04-01', '2026-06-30', 5_000],
+        ],
+        95_000,
+        null,
+      ],
+    ])('%s', async (_, reports, dollars, before) => {
+      const view = await row(reports, dollars);
+      if (view?.type !== 'new_money') throw new Error('no money row');
+      expect(view.before).toEqual(before);
+      // The words of the row say the earlier total only with it.
+      const total = {
+        ...view,
+        person: view.person.name,
+        totalReceiptsCents: view.totalReceiptsCents ?? 0,
+      };
+      const t = createI18n().t as unknown as TFunction;
+      const words = newMoneySentence(total, t, 'en');
+      expect(words).toContain(`$${dollars.toLocaleString('en-US')}`);
+      expect(words.includes('Mar 31, 2026')).toBe(before !== null);
+    });
+
+    it('leaves out the row of a person with several campaigns in the period', async () => {
+      expect(await row([], 6_500_000, ['S6ZZ00001', 'H6ZZ00001'])).toBeUndefined();
+    });
+
+    it('keeps the row where one campaign is listed twice', async () => {
+      expect(await row([], 6_500_000, ['H6ZZ00001', 'H6ZZ00001'])).toBeDefined();
+    });
   });
 
   it('a held finance link leaves the money row out', async () => {

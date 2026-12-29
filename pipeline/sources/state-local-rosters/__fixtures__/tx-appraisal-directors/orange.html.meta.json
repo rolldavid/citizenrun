@@ -1,0 +1,11 @@
+{
+  "url": "https://orangecad.net/organization/board-of-directors/",
+  "fetchedAt": "2026-12-27T09:45:48.349Z",
+  "sha256": "d5908a00254b57fe80c807a13375c3b7dba31dd9058545e0b45a297c6f75888a",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "b75daf4c7085995e984879cdce8c6ca3cad19b2462bc5b1b93e0c3b389689245",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses"
+  ]
+}

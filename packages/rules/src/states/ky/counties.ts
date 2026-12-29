@@ -279,6 +279,14 @@ const INDEPENDENT_SIGNERS = cite(
 );
 const DIVISION_KEYS: ReadonlySet<string> = new Set(['magistrates', 'constables']);
 
+function isDivisionOfficeKey(templateKey: string): boolean {
+  return (
+    DIVISION_KEYS.has(templateKey) ||
+    templateKey.startsWith('constables-') ||
+    templateKey.endsWith('-constables')
+  );
+}
+
 const NO_TRACK_FIELDS = {
   alternatives: [],
   withdrawalDeadline: null,
@@ -351,7 +359,7 @@ function independentTrack(office: OfficeRef, year: number, holidays: StateHolida
         )
       : computed({ kind: 'fixed', cents: COUNTY_CLERK_FEE_CENTS }, FEE_COUNTY_CLERK),
     signatures: computed(
-      { kind: 'fixed', count: DIVISION_KEYS.has(office.templateKey) ? 20 : 100 },
+      { kind: 'fixed', count: isDivisionOfficeKey(office.templateKey) ? 20 : 100 },
       INDEPENDENT_SIGNERS,
     ),
     whereToFile: isCommonwealthsAttorney(office)

@@ -3,7 +3,7 @@ import { LIMITS, daysUntil } from '@citizenrun/shared';
 import type { DeclarationView, TFunction } from '@citizenrun/shared';
 
 import type { RunLimitProps, RunLimitRow } from '@/ui/components/run-limit';
-import { deadlineDate, officeRowClosing, officeRowPlace } from '@/ui/present';
+import { closingAhead, deadlineDate, officeRowPlace } from '@/ui/present';
 
 import { keepNumber } from './keep-number';
 import type { PresentCtx } from './present-run-plan';
@@ -26,7 +26,7 @@ function dateOf(run: DeclarationView, t: TFunction, ctx: PresentCtx): { text: st
     return { text: t('run:limit.over', { date: words(own) }), at: own };
   }
   const deadline = office.filingDeadline;
-  if (deadline !== null && officeRowClosing(office, t, ctx).state === 'open') {
+  if (deadline !== null && closingAhead(office, ctx.now)) {
     return {
       text: t('run:limit.closes', {
         date: deadlineDate(deadline.date, deadline.timezone ?? zone, ctx),

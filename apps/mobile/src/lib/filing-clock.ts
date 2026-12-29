@@ -1,5 +1,8 @@
-import { filingWindowState, localDateTimeIn } from '@citizenrun/shared';
-import type { FilingWindowInput, LocalDateTime } from '@citizenrun/shared';
+import { filingWindowState, localDateTimeIn, officeFilingWindow } from '@citizenrun/shared';
+import type { FilingWindowInput, LocalDateTime, OfficeFiling } from '@citizenrun/shared';
+import { useCallback, useMemo } from 'react';
+
+import { useNow } from './now';
 
 // L-filing-window-state changes only at a sourced closing minute or at a midnight in the window's
 // zone. A screen that shows windows refreshes its clock at the next of those instants.
@@ -53,4 +56,32 @@ export function nextFilingChange(windows: readonly FilingWindowInput[], now: Dat
     if (at !== null && (next === null || at < next)) next = at;
   }
   return next;
+}
+
+/**
+ * The current time of a screen that says where filing windows stand: it also moves at each closing
+ * hour and at each midnight in a window's zone, where a day count or an opening changes. The windows
+ * may be a new list on every render: the clock is set again only when one of them is another.
+ */
+export function useFilingNow(windows: readonly FilingWindowInput[]): Date {
+  const key = JSON.stringify([
+    ...new Set(
+      windows
+        .filter(({ closesOn }) => closesOn !== null)
+        .map(({ opensOn, closesOn, closesTime, zone }) =>
+          JSON.stringify({ opensOn, closesOn, closesTime, zone }),
+        ),
+    ),
+  ]);
+  const kept = useMemo(
+    () => (JSON.parse(key) as string[]).map((each) => JSON.parse(each) as FilingWindowInput),
+    [key],
+  );
+  const nextChange = useCallback((at: Date) => nextFilingChange(kept, at), [kept]);
+  return useNow(nextChange);
+}
+
+/** The current time of a screen that shows these offices, moved at each change of their next filing. */
+export function useOfficeNow(offices: readonly OfficeFiling[]): Date {
+  return useFilingNow(offices.map(officeFilingWindow));
 }

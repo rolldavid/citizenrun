@@ -104,7 +104,7 @@ async function run() {
     }
   }
   const answer = { revision: input.sha, paths };
-  directoryIndex(answer);
+  directoryIndex(answer, { strict: true });
   await writeFile(out, JSON.stringify(answer) + '\n', { flag: 'wx', mode: 0o600 });
   process.stdout.write(JSON.stringify({ files, matched, needed, eligible: paths.length }) + '\n');
 }

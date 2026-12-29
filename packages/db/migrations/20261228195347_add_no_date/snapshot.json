@@ -1,0 +1,47 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "af9d1bad-6db9-4da0-995e-10300dfcee5b",
+  "prevIds": [
+    "2f4af794-fbb8-4fc5-a027-334510078317"
+  ],
+  "footprints": [
+    {
+      "statementType": "add_column",
+      "statementTarget": [
+        "column",
+        "public",
+        "offices",
+        "no_date"
+      ],
+      "writes": [
+        "s|col|public.offices.no_date",
+        "n|col|public.offices.no_date",
+        "e|col|public.offices.no_date"
+      ],
+      "reads": [
+        "n|tbl|public.offices",
+        "n|sch|public"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "offices",
+        "name": "no_date",
+        "type": "jsonb",
+        "typeSchema": null,
+        "notNull": false,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    }
+  ]
+}

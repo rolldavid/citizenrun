@@ -1,9 +1,15 @@
-import { isRosterReadKept } from './roster-retention.ts';
+import {
+  evaluateRosterTurnover,
+  isDirectoryListRefreshedAfter,
+  isRosterReadKept,
+  matchCertifiedWinnerForTermEnd,
+  type CertifiedWinnersByOffice,
+} from './roster-retention.ts';
 import type { BJurisdiction, BOffice } from '@citizenrun/shared';
 import {
   TX_COURTS,
+  TX_COURT_TERM_END,
   txCitation,
-  txCourtHoldPeriod,
   txCourtName,
   txCourtPeriod,
   txCourtQuote,
@@ -28,9 +34,11 @@ export function texasCourtSeats(input: {
     Pick<BOffice, 'title' | 'placeholder'> & Partial<Pick<BOffice, 'district_key'>>
   >;
   readonly today: string;
+  readonly certifiedWinners?: CertifiedWinnersByOffice;
+  readonly editionChangedOn?: Readonly<Record<string, string>>;
 }) {
   const result = new Map<DirectoryHolder, Target>();
-  if (!input.refs || !input.records || !txCourtHoldPeriod(input.today)) return result;
+  if (!input.refs || !input.records || !txCourtPeriod(input.today)) return result;
   const units = new Map<string, string | null>();
   for (const u of input.units) {
     if (
@@ -57,11 +65,19 @@ export function texasCourtSeats(input: {
     );
   }
   const unique = new Map<string, DirectoryHolder | null>();
+  const txRows: DirectoryHolder[] = [];
   for (const row of input.rows) {
     if (row.directory !== TX_COURTS || !row.office_title) continue;
+    txRows.push(row);
     const key = row.unit_name + '|' + row.office_title;
     unique.set(key, unique.has(key) ? null : row);
   }
+  const listRefreshedAfterTermEnd = isDirectoryListRefreshedAfter({
+    termEnd: TX_COURT_TERM_END,
+    today: input.today,
+    rows: txRows,
+    editionChangedOn: input.editionChangedOn?.[TX_COURTS],
+  });
   for (const r of unique.values()) {
     if (
       !r?.name ||
@@ -106,8 +122,26 @@ export function texasCourtSeats(input: {
     )
       continue;
     const office = input.records.get(ref.slug);
-    if (office && !office.placeholder && office.district_key === ref.district_key)
-      result.set(r, { unit, slug: ref.slug });
+    if (!office || office.placeholder || office.district_key !== ref.district_key) continue;
+    const certMatch = matchCertifiedWinnerForTermEnd({
+      officeKey: ref.slug,
+      termEnd: TX_COURT_TERM_END,
+      holder: { first: r.first, middle: r.middle, last: r.last, suffix: r.suffix },
+      certifiedWinners: input.certifiedWinners,
+    });
+    if (
+      evaluateRosterTurnover({
+        termEnd: TX_COURT_TERM_END,
+        today: input.today,
+        firstSeenOn: r.first_seen_on ?? null,
+        readOn: r.read_on,
+        confirmedByResult: certMatch === 'confirmed',
+        contradictedByResult: certMatch === 'contradicted',
+        listRefreshedAfterTermEnd,
+      }).status === 'expired'
+    )
+      continue;
+    result.set(r, { unit, slug: ref.slug });
   }
   return result;
 }

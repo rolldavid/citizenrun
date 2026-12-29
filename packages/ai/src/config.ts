@@ -5,7 +5,7 @@ export const ESCALATION_MODEL = 'claude-opus-5-6' as const;
 /** Whether hard extraction pages escalate to ESCALATION_MODEL within its spend caps. */
 export const ESCALATION_ON = true as const;
 /** Strict monthly spend ceiling in US dollars for escalated extraction pages. */
-export const ESCALATION_MONTHLY_BUDGET_USD = 150 as const;
+export const ESCALATION_MONTHLY_BUDGET_USD = 60 as const;
 /** Rolling daily spend ceiling in US dollars for escalated extraction pages. */
 export const ESCALATION_DAILY_BUDGET_USD = 5 as const;
 /** Output token limit for escalated extraction requests so dense boards do not truncate. */

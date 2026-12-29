@@ -24,8 +24,12 @@ import type {
 
 /** The precinct committeemen and committeewomen: every even year's August primary. */
 export const KS_PARTY_PRECINCT = 'ks_party_precinct';
+/** County central committee chair elected by the precinct committeemen and committeewomen (25-3801(b)). */
+export const KS_PARTY_COUNTY_CHAIR = 'ks_party_county_chair';
 /** Their one track set: the declaration of intention for the party's primary ballot. */
 export const KS_PARTY_PRECINCT_TRACKS = 'ks_party_precinct';
+/** The track set of a party office chosen by the committee rather than on a public ballot. */
+export const KS_PARTY_NO_FILING = 'ks_party_no_filing';
 
 /** The template key of the fragment's one entry. */
 export const PRECINCT_COMMITTEE_KEY = 'precinct-committee-member';
@@ -140,7 +144,7 @@ function assertServed(year: number): void {
 }
 
 function assertSchedule(schedule: string): void {
-  if (schedule !== KS_PARTY_PRECINCT) {
+  if (schedule !== KS_PARTY_PRECINCT && schedule !== KS_PARTY_COUNTY_CHAIR) {
     throw new RangeError(`KS party: unknown schedule ${schedule}`);
   }
 }
@@ -162,7 +166,7 @@ function yearOf(date: IsoDate): number {
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertSchedule(office.schedule);
   assertServed(year);
-  if (year % 2 !== 0) {
+  if (office.schedule === KS_PARTY_COUNTY_CHAIR || year % 2 !== 0) {
     return [];
   }
   // One contest on the primary; the party of each committee is its office's (PIPE-expand step 8).
@@ -204,6 +208,10 @@ function filingTracks(
   contest: ContestRef,
   holidays: StateHolidays,
 ): readonly TrackOut[] {
+  if (office.trackSet === KS_PARTY_NO_FILING) {
+    assertServed(yearOf(contest.date));
+    return [];
+  }
   if (office.trackSet !== KS_PARTY_PRECINCT_TRACKS) {
     throw new RangeError(`KS party: unknown track set ${office.trackSet}`);
   }
@@ -274,8 +282,8 @@ function runPlan(
 
 export const ksPartyPart: StateRulesPart = {
   family: 'party',
-  schedules: [KS_PARTY_PRECINCT],
-  trackSets: [KS_PARTY_PRECINCT_TRACKS],
+  schedules: [KS_PARTY_PRECINCT, KS_PARTY_COUNTY_CHAIR],
+  trackSets: [KS_PARTY_PRECINCT_TRACKS, KS_PARTY_NO_FILING],
   runPlanOfficeTypes: [PARTY_OFFICE_TYPE],
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest }, holidays) => filingTracks(office, contest, holidays),

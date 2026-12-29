@@ -527,7 +527,11 @@ describe('New Jersey, the merged template', () => {
             `county_approx:${key}`,
           ],
         ]);
-        expect(officesOf(capture('party'), key)[0]?.party_selection).toBe('primary_ballot');
+        // N.J.S.A. 19:5-3: the primary elects the committee, whose annual meeting elects its chair.
+        expect(officesOf(capture('party'), key).map((o) => o.party_selection)).toEqual([
+          'party_meeting',
+          'primary_ballot',
+        ]);
       }
     }
   });

@@ -826,6 +826,31 @@ export const LA_RESULTS_CONTEST_RULES: readonly LaResultsContestRule[] = [
     },
   },
   {
+    id: 'greater-lafourche-port-commission',
+    test: rx(
+      String.raw`(?:(?:member|port commissioner),? )?greater lafourche port commission(?:,? (?<rest>.+))?`,
+    ),
+    resolve: (m, row, parse) => {
+      const units = parse.jurisdictions.filter(
+        (unit) =>
+          unit.kind === 'special_district' &&
+          normaliseOfficeText(unit.name) === 'greater lafourche port commission',
+      );
+      if (units.length === 0) return null;
+      const candidates = officesIn(
+        parse,
+        units,
+        (office) => office.officeTypeId === 'special-district-other',
+      );
+      const seatRaw = row.district_text ?? group(m, 'rest');
+      const seat = seatRaw === '' ? null : normalizeLaCourtSeatLabel(seatRaw);
+      if (seat !== null) {
+        return pickOne(narrowByCanonicalSeat(candidates, seat), row, parse);
+      }
+      return pickOne(candidates, row, parse);
+    },
+  },
+  {
     id: 'municipal',
     test: rx(
       String.raw`(?<role>mayor(?:-president)?|chief of police|marshal|council ?members?|council(?:man|men|woman|women)|alder(?:man|men|woman|women)|select(?:man|men)|trustees?)(?:,? (?:(?<atlarge>at[- ]large)(?:,? (?:division|div\.?) (?<atdiv>[a-z0-9]+))?|(?:single member )?(?<kind>district|dist\.?|ward|division|div\.?|subdistrict|subd\.?|seat) 0*(?<seat>[a-z0-9]+(?:-[a-z0-9]+)?)))?(?:,? (?<place>(?:city|town|village) of .+))?`,

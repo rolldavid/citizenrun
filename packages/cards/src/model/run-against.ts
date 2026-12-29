@@ -2,11 +2,13 @@ import {
   FEED_CONSTANTS,
   assertNever,
   formatDate,
+  formatLocalTime,
   payMinimum,
   payMinimumSentence,
   seatsNotKnown,
   sentOrNull,
   openSeatCertainty,
+  soleRunOf,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type {
@@ -135,7 +137,12 @@ function statusOf(data: RunAgainstData): Status | null {
   if (result === null) {
     return null;
   }
-  if (result.contested === false) {
+  // Where votes went to names not listed, nothing true is short enough for the sticker.
+  const sole = soleRunOf(result);
+  if (sole === 'none_listed') {
+    return null;
+  }
+  if (sole === 'nobody_else') {
     return { kind: 'uncontested', year: result.electionDate.slice(0, 4) };
   }
   const { marginVotes, totalVotes } = result;
@@ -384,8 +391,9 @@ function votesSentence(office: OfficeSummary, t: TFunction): string {
 }
 
 /**
- * The deadline sentence says what the canvas shows: a day count, never without its date, or for a
- * deadline too far off for the canvas to count its date alone.
+ * The deadline sentence says what the canvas shows: a day count, never without its date; for a
+ * deadline too far off for the canvas to count, or filing not known to be open, its date alone; and
+ * before filing opens both of its days.
  */
 export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const filing = filingCount(office, ctx);
@@ -394,12 +402,22 @@ export function deadlineAltSentence(office: OfficeSummary, t: TFunction, ctx: Ca
       if (isFarDeadline(filing.days)) {
         return t('cards:alt.closesOn', { date: formatDate(filing.date, ctx.locale, 'weekday') });
       }
-      return filing.days === 0
-        ? t('cards:alt.deadlineToday')
-        : t('cards:alt.deadlineOn', {
-            count: filing.days,
-            date: formatDate(filing.date, ctx.locale, 'weekday'),
-          });
+      if (filing.days === 0) {
+        return filing.time === null
+          ? t('cards:alt.deadlineToday')
+          : t('cards:alt.deadlineTodayAt', { time: formatLocalTime(filing.time, filing.zone, t) });
+      }
+      return t('cards:alt.deadlineOn', {
+        count: filing.days,
+        date: formatDate(filing.date, ctx.locale, 'weekday'),
+      });
+    case 'opens':
+      return t('cards:alt.opensAndCloses', {
+        opens: formatDate(filing.opensOn, ctx.locale, 'weekday'),
+        closes: formatDate(filing.date, ctx.locale, 'weekday'),
+      });
+    case 'closes':
+      return t('cards:alt.closesOn', { date: formatDate(filing.date, ctx.locale, 'weekday') });
     case 'closed':
       return t('cards:alt.deadlineClosed');
     case 'noElection':

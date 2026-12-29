@@ -45,22 +45,22 @@ const STATE_NAME_SLUGS: ReadonlyMap<string, string> = new Map(
   }),
 );
 
-const CLIENT_FORMAT = /^[A-Za-z0-9][A-Za-z0-9-]{1,79}$/u;
-const COUNTY_CLIENT = /^([A-Za-z0-9][A-Za-z0-9-]{0,78})-([A-Za-z]{2})$/u;
+const CLIENT_FORMAT = /^[A-Za-z0-9][A-Za-z0-9.-]{1,79}$/u;
+const COUNTY_CLIENT = /^([A-Za-z0-9][A-Za-z0-9.-]{0,78})-([A-Za-z]{2})$/u;
 
 /** `/results/public/<client>/[elections/]<election>`: a client is a state code, a state name or `<name>-<state code>`. */
 const SITE_PATH =
-  /^\/results\/public\/([A-Za-z0-9][A-Za-z0-9-]{1,79})\/(?:elections\/)?([A-Za-z0-9_][A-Za-z0-9_-]{0,120})\/?$/u;
+  /^\/results\/public\/([A-Za-z0-9][A-Za-z0-9.-]{1,79})\/(?:elections\/)?([A-Za-z0-9_][A-Za-z0-9_-]{0,120})\/?$/u;
 
 /**
  * The state and place an Enhanced Voting client slug names, or null when it names no US state:
  * a two-letter state code (`id`, `wa`), a full state-name slug (`Arizona`, `arizona`, `new-mexico`),
- * or a county/local client ending in `-<state code>` (`sacramento-county-ca`, `cuyahoga-county-oh`).
+ * or a county/local client ending in `-<state code>` (`sacramento-county-ca`, `st.-joseph-county-mi`).
  */
 export function parseEnhancedVotingClient(
   client: string,
 ): { readonly state: string; readonly place: string | null } | null {
-  if (!CLIENT_FORMAT.test(client)) return null;
+  if (!CLIENT_FORMAT.test(client) || client.includes('..') || client.endsWith('.')) return null;
   const lower = client.toLowerCase();
   if (lower.length === 2) {
     return STATE_CODES.has(lower) ? { state: lower.toUpperCase(), place: null } : null;

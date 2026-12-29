@@ -44,7 +44,12 @@ import type { Deps } from '../../deps.ts';
 import { loadMoneyChanges } from '../funding/changes.ts';
 import { loadDisputedPeriods, withShownFigures } from '../funding/disputed.ts';
 import type { DisputedPeriods } from '../funding/disputed.ts';
-import { coverageOf, httpsOrNull, periodSourceUrl } from '../funding/figures.ts';
+import {
+  coverageOf,
+  hasSeveralCampaigns,
+  httpsOrNull,
+  periodSourceUrl,
+} from '../funding/figures.ts';
 import { officeMoneyScopes } from '../funding/office-scope.ts';
 import { applyRaceRule } from '../funding/race.ts';
 import { resolveRecordContext } from '../records/context.ts';
@@ -160,6 +165,14 @@ function defaultRowOf(cycles: readonly WinPathPersonCycleRow[]): WinPathPersonCy
     cycles.map((row) => ({ cycle: row.cycle, campaignReported: row.campaignReportFiled })),
   );
   return cycles.find((row) => row.cycle === defaultCycle) ?? cycles[0] ?? null;
+}
+
+/**
+ * Whether the period's money is money for the seat: a report covers it, and the person has one
+ * campaign in it. Of several, nothing says which office the money was raised for (D-1169).
+ */
+function saysMoneyOfSeat(row: WinPathPersonCycleRow): boolean {
+  return coverageOf(row.coverage) === 'covered' && !hasSeveralCampaigns(row);
 }
 
 function proofOf(row: WinPathPersonCycleRow, stateSites: ReadonlyMap<string, string>): WinProof {
@@ -307,6 +320,8 @@ function benchmarkOf(row: WinBenchmarkRead | undefined): WinBenchmark | null {
   }
   return {
     medianReceiptsCents: row.medianReceiptsCents,
+    medianSpentCents: row.medianSpentCents,
+    spentSample: row.spentSample,
     sample: row.sample,
     cycles: [...row.cycles].sort((a, b) => b - a),
     groupLevel: row.groupLevel === 'national' ? 'national' : 'state',
@@ -393,7 +408,7 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
   const { byPerson, disputed } = await cyclesByPerson(db, rows.cycles);
   const periods = holders.flatMap((holder) => {
     const row = defaultRowOf(byPerson.get(`${holder.personId}|${scope}`) ?? []);
-    return row === null ? [] : [{ holder, row, covered: coverageOf(row.coverage) === 'covered' }];
+    return row === null ? [] : [{ holder, row, covered: saysMoneyOfSeat(row) }];
   });
   const covered = periods.filter((period) => period.covered);
   const spending = rows.spending.filter((row) =>
@@ -444,6 +459,7 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
           ),
         )
       : null;
+    const several = hasSeveralCampaigns(row);
     return {
       personId: holder.personId,
       name: holder.name,
@@ -452,8 +468,8 @@ export const buildWinPathMoney: BuildWinPathMoney = async (deps, input) => {
       through: row.through,
       coverage: coverageOf(row.coverage),
       kinds,
-      cashOnHandCents: holder.cashOnHandCents,
-      cashAsOf: holder.cashAsOf,
+      cashOnHandCents: several ? null : holder.cashOnHandCents,
+      cashAsOf: several ? null : holder.cashAsOf,
       fundingHref: `/c/${holder.slug}/funding`,
       proof: proofOf(row, stateSites),
     };
@@ -546,7 +562,7 @@ function moneyItemOf(
   stateSites: ReadonlyMap<string, string>,
 ): MoneyItem | null {
   const total = row.totalReceiptsCents;
-  if (coverageOf(row.coverage) !== 'covered' || total === null) {
+  if (!saysMoneyOfSeat(row) || total === null) {
     return null;
   }
   return {

@@ -97,6 +97,7 @@ export const LANDING_OFFICE_BASE: OfficeSummary = {
     party: null,
   },
   nextVote: null,
+  filingOpens: null,
   filingDeadline: { date: '2027-01-15', time: null, timezone: 'America/Chicago' },
   filingStatus: 'open',
   headlineIssueId: 'voting-access',
@@ -200,6 +201,7 @@ function landingOffice(spec: OfficeSpec): OfficeSummary {
       party: null,
     },
     nextVote: null,
+    filingOpens: null,
     filingDeadline:
       spec.closes === null ? null : { date: spec.closes, time: null, timezone: spec.timezone },
     filingStatus: spec.closes === null ? 'dates_not_known' : 'open',

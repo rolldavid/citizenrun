@@ -1,3 +1,4 @@
+import { dataExports } from '@citizenrun/db';
 import {
   fetchPresignedGet,
   idAt,
@@ -9,6 +10,7 @@ import {
 import { ERROR_CODES, ErrorEnvelopeSchema, ExportDownloadSchema } from '@citizenrun/shared';
 import type { ErrorCode, ExportDownload } from '@citizenrun/shared';
 import { exportKey } from '@citizenrun/shared/storage';
+import { eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
@@ -88,6 +90,10 @@ async function readyExport(userId: string, bytes: Uint8Array, readyAt: Date = ag
   return row;
 }
 
+async function endFileAt(exportId: string, expiresAt: Date | null): Promise<void> {
+  await testApp.deps.db.update(dataExports).set({ expiresAt }).where(eq(dataExports.id, exportId));
+}
+
 function fileBytes(label: string): Uint8Array {
   return new TextEncoder().encode(JSON.stringify({ fixture: label }));
 }
@@ -158,6 +164,46 @@ describe('GET /v1/me/export/download', () => {
     expect(Array.from(fetched.body)).toEqual(Array.from(bytes));
     const date = readyAt.toISOString().slice(0, 10);
     expect(fetched.headers.get('content-disposition')).toContain(`export-${date}.json`);
+  });
+
+  // The file's own end is stored; the link never outlasts it.
+  for (const { left, seconds } of [
+    { left: 301_000, seconds: 300 },
+    { left: 300_000, seconds: 300 },
+    { left: 10_000, seconds: 10 },
+    { left: 10_900, seconds: 10 },
+    { left: 1_000, seconds: 1 },
+  ]) {
+    it(`a file with ${String(left)} ms left gives a link of ${String(seconds)} seconds`, async () => {
+      const { user, auth } = await member();
+      const row = await readyExport(user.id, fileBytes('end'), ago(HOUR_MS));
+      const fileEnds = new Date(now().getTime() + left);
+      await endFileAt(row.id, fileEnds);
+
+      const link = await expectLink(await download({ auth }));
+
+      const query = new URL(link.url).searchParams;
+      expect(query.get('X-Amz-Expires')).toBe(String(seconds));
+      const linkEnds = now().getTime() + seconds * SECOND_MS;
+      expect(link.expiresAt).toBe(new Date(linkEnds).toISOString());
+      expect(linkEnds).toBeLessThanOrEqual(fileEnds.getTime());
+    });
+  }
+
+  for (const left of [900, 0, -1_000]) {
+    it(`a file with ${String(left)} ms left gives no link`, async () => {
+      const { user, auth } = await member();
+      const row = await readyExport(user.id, fileBytes('over'), ago(HOUR_MS));
+      await endFileAt(row.id, new Date(now().getTime() + left));
+      await expectEnvelope(await download({ auth }), 'not_found');
+    });
+  }
+
+  it('a ready export that names no end gives no link', async () => {
+    const { user, auth } = await member();
+    const row = await readyExport(user.id, fileBytes('no end'));
+    await endFileAt(row.id, null);
+    await expectEnvelope(await download({ auth }), 'not_found');
   });
 
   it('each call signs a new link', async () => {

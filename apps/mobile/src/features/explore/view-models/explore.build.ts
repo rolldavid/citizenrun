@@ -394,7 +394,8 @@ export function highlightOf(office: OfficeSummary | null): OfficeMapProps['highl
 export function sheetPlaceOf(
   selection: MapSelection,
   listTotal: number | null,
-  loadedCount: number,
+  /** The offices read; null while the list has more. */
+  loadedCount: number | null,
   hoveredIndex: number | null,
   filtered = false,
 ): ExploreMapSheet['place'] {

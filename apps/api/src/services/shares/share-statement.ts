@@ -1,5 +1,5 @@
 import { createHash } from 'node:crypto';
-import { nameKey, parseName, seatsNotKnown } from '@citizenrun/shared';
+import { nameKey, parseName, seatsNotKnown, soleRunOf } from '@citizenrun/shared';
 import type { OfficeSummary, ResultView, SharePerson, ShareStatement } from '@citizenrun/shared';
 import type { ShareMoneyFact } from '../funding/share-facts.ts';
 import type { ShareVoteFact } from '../records/share-facts.ts';
@@ -111,8 +111,10 @@ export function resultStatement(office: OfficeSummary, result: ResultView): Shar
     winners.length > 1 ||
     (result.candidates === null && office.seats !== 1);
   const winner = several ? null : (winners[0]?.name ?? null);
-  if (result.contested === false) {
-    return { template: 'share.result_unopposed', values: { ...values, winner } };
+  const sole = soleRunOf(result);
+  if (sole !== null) {
+    const nobodyElseRan = sole === 'nobody_else';
+    return { template: 'share.result_unopposed', values: { ...values, winner, nobodyElseRan } };
   }
   // A list of candidates without a winner: a first round that nobody won.
   const undecided = result.candidates !== null && winners.length === 0;
@@ -185,7 +187,7 @@ export function resultDigest(result: ResultView): string {
       outcome: retention.retained === null ? null : retention.retained ? 'retained' : 'removed',
     });
   }
-  const unopposed = result.contested === false;
+  const unopposed = soleRunOf(result) !== null;
   const [first, ...others] = (result.candidates ?? []).filter((candidate) => candidate.winner);
   let outcome: Fact['outcome'] = null;
   if (first !== undefined) {

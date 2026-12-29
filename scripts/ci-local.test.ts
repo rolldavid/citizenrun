@@ -25,6 +25,7 @@ import {
   descendantsOf,
   freeSpaceFailure,
   gitleaksAssetFor,
+  hostedSmokeEnv,
   jobEnv,
   median,
   parseCiLocalArgs,
@@ -59,6 +60,7 @@ import {
   workerStopFailure,
 } from './ci-local.ts';
 import type { QueueRow } from './ci-local.ts';
+import { loadEnv } from '../apps/api/src/env.ts';
 import { repoRoot } from './lib/repo-root.ts';
 import { createFakeCli } from './testing/fake-cli.ts';
 import type { FakeCli } from './testing/fake-cli.ts';
@@ -892,6 +894,27 @@ describe('the api smoke clean-up', () => {
     };
     await showLogsAndRemove({ root: ROOT, env: {} }, 'fixture-container', exec);
     expect(calls).toEqual(['logs fixture-container', 'rm -f fixture-container']);
+  });
+});
+
+describe('the hosted start of the api smoke', () => {
+  const hosted = hostedSmokeEnv('postgresql://localhost:5432/fixture');
+
+  it('is one the API accepts as staging', () => {
+    const env = loadEnv({ defaultWebDistDir: '/none' }, { NODE_ENV: 'production', ...hosted });
+    expect(env.APP_ENV).toBe('staging');
+  });
+
+  it('is the one ci.yml makes, which must become ready', () => {
+    const text = readFileSync(join(ROOT, '.github/workflows/ci.yml'), 'utf8');
+    const from = text.indexOf('- name: API start as staging makes it');
+    const step = text.slice(from, text.indexOf('- name: API logs'));
+    expect(from).toBeGreaterThan(-1);
+    for (const name of Object.keys(hosted)) {
+      expect(step, name).toMatch(new RegExp(`-e ${name}=`));
+    }
+    expect(step).toContain('-e APP_ENV=staging');
+    expect(step).toContain('/readyz');
   });
 });
 

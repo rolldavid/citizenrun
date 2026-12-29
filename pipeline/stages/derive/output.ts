@@ -25,6 +25,9 @@ export const S10_DERIVE_FILES = {
   elects: 'elects',
   facts: 'facts',
   supersededSourced: 'superseded_sourced',
+  seatStates: 'seat_states',
+  turnoverEvidence: 'turnover_evidence',
+  promotedReview: 'promoted_review',
 } as const;
 
 /** The counters of PIPE-derived's outputs, in the order the `derive` check lists them. */
@@ -76,6 +79,79 @@ export const SupersededSourcedRowSchema = z.strictObject({
   holder_key: SourceKeySchema,
 });
 export type SupersededSourcedRow = z.infer<typeof SupersededSourcedRowSchema>;
+
+/** Three explicit seat states tracked with effective day and official proof. */
+export const SeatStateKindSchema = z.enum(['empty_since', 'leaves_on', 'suspended']);
+export type SeatStateKind = z.infer<typeof SeatStateKindSchema>;
+
+/**
+ * One explicit seat state record written by stage 10 (`seat_states.ndjson.gz`):
+ * - `empty_since`: seat vacated on a known day (`vacant_as_of`); blocks prior-winner auto-fill.
+ * - `leaves_on`: holder announced/scheduled departure on a future day; stays seated until then.
+ * - `suspended`: holder suspended effective `effective_on`; distinct from ordinary vacancy.
+ */
+export const SeatStateRowSchema = z
+  .strictObject({
+    office_key: SlugSchema,
+    seat_label: z.string().min(1).max(100).nullable(),
+    state: SeatStateKindSchema,
+    effective_on: IsoDateSchema.nullable(),
+    vacant_as_of: IsoDateSchema.nullable(),
+    vacant_until: IsoDateSchema.nullable(),
+    vacant_seats_count: z.int().min(0).max(1000).nullable(),
+    person_key: SourceKeySchema.nullable(),
+    person_name: z.string().min(1).max(300).nullable(),
+    source: z.string().min(1).max(60),
+    basis: z.string().min(1).max(120),
+    source_url: SafeUrlSchema.nullable(),
+    quote: z.string().min(1).max(2000).nullable(),
+    checked_at: IsoInstantSchema,
+  })
+  .refine(
+    (row) => row.state === 'empty_since' || row.vacant_as_of === null,
+    'vacant_as_of is set only on an empty_since seat state',
+  )
+  .refine(
+    (row) => row.state !== 'leaves_on' || row.effective_on !== null,
+    'leaves_on requires a known effective_on date',
+  );
+export type SeatStateRow = z.infer<typeof SeatStateRowSchema>;
+
+/**
+ * Per-holder or per-office turnover freshness proof carried from stage 10
+ * (`turnover_evidence.ndjson.gz`) to bundle assembly so both evaluate the same proof.
+ */
+export const TurnoverEvidenceRowSchema = z.strictObject({
+  target_key: SourceKeySchema,
+  office_key: SlugSchema,
+  printed_date: IsoDateSchema.nullable(),
+  text_changed_on: IsoDateSchema.nullable(),
+  baseline_text_hash: z.string().min(1).max(128).nullable(),
+  current_text_hash: z.string().min(1).max(128).nullable(),
+  baseline_captured_on: IsoDateSchema.nullable(),
+  baseline_holder_names: z.array(z.string().min(1).max(200)).max(200),
+});
+export type TurnoverEvidenceRow = z.infer<typeof TurnoverEvidenceRowSchema>;
+/**
+ * One line of the stage's `promoted_review` file: a person holding one office who won another
+ * office where no verified state statute or constitution article prohibits simultaneous holding.
+ * Both seats remain intact until reviewed.
+ */
+export const PromotedReviewRowSchema = z.strictObject({
+  old_office_key: SlugSchema,
+  old_office_type_id: z.string().min(1).max(80),
+  new_office_key: SlugSchema,
+  new_office_type_id: z.string().min(1).max(80),
+  old_holder_key: SourceKeySchema,
+  old_person_key: SourceKeySchema,
+  new_person_key: SourceKeySchema,
+  person_name: z.string().min(1).max(300),
+  effective_date: IsoDateSchema,
+  reason: z.string().min(1).max(120),
+  source_url: SafeUrlSchema.nullable(),
+  checked_at: IsoInstantSchema,
+});
+export type PromotedReviewRow = z.infer<typeof PromotedReviewRowSchema>;
 
 export type Counts = Record<string, number>;
 

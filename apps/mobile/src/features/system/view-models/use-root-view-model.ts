@@ -14,7 +14,6 @@ import {
   navigateTo,
   navTargetFor,
   rememberTabItem,
-  replaceWith,
   signInHref,
   tabItemOf,
   tabRootFor,
@@ -45,7 +44,7 @@ import { FONT_FACES } from '@/ui/fonts';
 import { runColdStartAgeCheck } from '../data/age-signal';
 import { useMe } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
-import { runPendingAction } from '../data/pending-action-runner';
+import { prepareKeptAction, runPendingAction } from '../data/pending-action-runner';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
 import { ensureRestoreKey, restoreSession } from '../data/session-restore';
 import {
@@ -98,6 +97,12 @@ export function useRootViewModel(): RootViewModel {
     if (me !== null && getSessionPresence() !== 'present') setSessionPresence('present');
   }, [me]);
 
+  // What somebody else wrote does not stay on the device (CTL-11).
+  const personId = me?.id ?? null;
+  useEffect(() => {
+    if (personId !== null || g.presence === 'absent') storage.dropOthersData();
+  }, [personId, g.presence]);
+
   const { checkFailed } = g;
   useEffect(() => {
     setSessionCheckFailed(checkFailed);
@@ -129,6 +134,11 @@ export function useRootViewModel(): RootViewModel {
   useEffect(() => {
     if (isReady && me !== null) void runColdStartAgeCheck(me, client);
   }, [isReady, me, client]);
+
+  // Its code comes while they sign in, so that a release that goes out meanwhile does not take it away.
+  useEffect(() => {
+    if (routeClass === 'auth' || routeClass === 'onboarding') prepareKeptAction();
+  }, [routeClass]);
 
   // What the person pressed before they had an account runs once, now that they have one (D-1088).
   useEffect(() => {
@@ -279,7 +289,6 @@ async function logOut(): Promise<void> {
   try {
     const { endSession } = await import('../data/end-session');
     await endSession();
-    replaceWith('/');
   } catch (error) {
     // Its file did not arrive: the person is still logged in, and hears it.
     reportOptimisticFailure({ action: 'logOut', code: 'internal' });
@@ -305,6 +314,17 @@ function useStartup(): void {
   }, []);
 }
 
+/** Tells the server of a logout it never heard of. The code loads only where there is one. */
+async function finishLogouts(): Promise<void> {
+  try {
+    if ((await session.unconfirmedEnds()).length === 0) return;
+    const { resumeLogouts } = await import('../data/end-session');
+    await resumeLogouts();
+  } catch {
+    // Its file did not arrive: the next start asks again.
+  }
+}
+
 async function start(): Promise<void> {
   try {
     await storage.hydrate();
@@ -326,6 +346,7 @@ async function start(): Promise<void> {
   }
   setBoot('ready');
   void ensureRestoreKey();
+  void finishLogouts();
 }
 
 /**

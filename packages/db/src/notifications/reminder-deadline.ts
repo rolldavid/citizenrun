@@ -1,7 +1,7 @@
-// The deadline a stored reminder names when its push or email is sent, read from current rows.
-import type { Db } from '@citizenrun/db';
+// The deadline a stored reminder names when it is sent or listed, read from current rows.
+import { filingWindowState, isTrackKind, trackSelected } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
-import { isTrackKind, trackSelected } from './ballot-track.ts';
+import type { Db, Tx } from '../client.ts';
 
 export type Confidence = 'high' | 'medium' | 'low';
 
@@ -39,7 +39,7 @@ function isConfidence(value: string): value is Confidence {
 
 /** The elections of the reminders, by id, in one statement. */
 export async function loadReminderElections(
-  db: Db,
+  db: Db | Tx,
   electionIds: readonly string[],
 ): Promise<Map<string, ReminderElection>> {
   if (electionIds.length === 0) {
@@ -83,6 +83,40 @@ function deadlineOf(date: StoredDeadline, track: ReminderTrack | undefined): Cur
         ? { confidence: track.confidence, sourceUrl: track.sourceUrl }
         : null,
   };
+}
+
+/**
+ * Whether filing has closed at `now` by the rule every page shows (L-filing-window-state): at the closing
+ * minute in the office's zone, and with no closing hour on file after the end of the day (D-081).
+ */
+export function reminderClosed(deadline: StoredDeadline, zone: string | null, now: Date): boolean {
+  const { closesOn, closesTime } = deadline;
+  return filingWindowState({ opensOn: null, closesOn, closesTime, zone }, now).state === 'closed';
+}
+
+/**
+ * The whole seconds from `now` until `reminderClosed`, rounded up, and `atMost` when it stays open
+ * that long. Found by asking the rule itself, so a night on which clocks change is no special case.
+ */
+export function secondsUntilClosed(
+  deadline: StoredDeadline,
+  zone: string | null,
+  now: Date,
+  atMost: number,
+): number {
+  const closedAfter = (seconds: number): boolean =>
+    reminderClosed(deadline, zone, new Date(now.getTime() + seconds * 1000));
+  let low = 0;
+  let high = atMost;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (closedAfter(middle)) {
+      high = middle;
+    } else {
+      low = middle + 1;
+    }
+  }
+  return low;
 }
 
 const DAY_MS = 86_400_000;

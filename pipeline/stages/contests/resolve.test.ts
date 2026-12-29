@@ -1290,4 +1290,64 @@ describe('resolveInventoryContest', () => {
       ),
     ).toMatchObject({ unitKey: 'census:410501' });
   });
+
+  it('places CT City/Town Council on both consolidated cities and towns without city/town conflict', () => {
+    const ctCouncilRule: LocalContestRule = {
+      state: 'CT',
+      source: 'ct-sots-results',
+      office_pattern: '^(?:City|City/Town) Council$',
+      office_type_id: 'city-council',
+      unit_kind: 'city',
+      unit_from: 'jurisdiction_name',
+      strip_words: ['city'],
+      district_from: 'none',
+      title: 'Legislative body',
+    };
+    const ctUnits: UnitIndexEntry[] = [
+      {
+        key: 'census:161442',
+        kind: 'city',
+        name: 'New Britain city',
+        folded: foldUnitName('New Britain city', []),
+        countyGeoids: ['09003'],
+        active: true,
+      },
+      {
+        key: 'census:161468',
+        kind: 'township',
+        name: 'Glastonbury town',
+        folded: foldUnitName('Glastonbury town', []),
+        countyGeoids: ['09003'],
+        active: true,
+      },
+    ];
+
+    expect(
+      placeGroup(
+        group({
+          source: 'ct-sots-results',
+          officeText: 'City/Town Council',
+          jurisdictionText: 'New Britain',
+          countyFips: null,
+        }),
+        [ctCouncilRule],
+        ctUnits,
+        'CT',
+      ),
+    ).toMatchObject({ unitKey: 'census:161442', rule: { office_type_id: 'city-council' } });
+
+    expect(
+      placeGroup(
+        group({
+          source: 'ct-sots-results',
+          officeText: 'City/Town Council',
+          jurisdictionText: 'Glastonbury',
+          countyFips: null,
+        }),
+        [ctCouncilRule],
+        ctUnits,
+        'CT',
+      ),
+    ).toMatchObject({ unitKey: 'census:161468', rule: { office_type_id: 'city-council' } });
+  });
 });

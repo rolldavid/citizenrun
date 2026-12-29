@@ -8,13 +8,13 @@ import { HomeScreenView } from '@/features/feed';
 import { homeFixtures } from '@/features/feed/fixtures';
 import {
   AdultsOnlyScreenView,
-  AgreementsScreenView,
   NotFoundScreenView,
   RootLayoutScreenView,
   SystemUpdateScreenView,
 } from '@/features/system';
 import {
   adultsOnlyFixtures,
+  AgreementsScreenView,
   agreementsFixtures,
   systemUpdateFixtures,
 } from '@/features/system/fixtures';

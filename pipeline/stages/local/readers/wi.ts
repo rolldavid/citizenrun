@@ -46,6 +46,10 @@ import {
   readWiCircuitClerksPdf,
 } from '../../../sources/state-local-rosters/wi-circuit-pdf.ts';
 import {
+  WI_WCMEA_CORONERS,
+  readWiWcmeaCoroners,
+} from '../../../sources/state-local-rosters/wi-wcmea-coroners.ts';
+import {
   COUNTY_OFFICE_PAGES,
   readCountyOfficePagesForState,
 } from '../../../sources/state-local-rosters/county-office-pages.ts';
@@ -59,6 +63,7 @@ export const READERS: readonly DirectoryReader[] = [
   [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
   [WI_CIRCUIT_CLERKS.key, readWisconsinCircuitClerks],
   [WI_CIRCUIT_CLERKS_PDF.key, (ctx) => readWiCircuitClerksPdf(ctx).then((r) => r.read)],
+  [WI_WCMEA_CORONERS.key, (ctx) => readWiWcmeaCoroners(ctx).then((r) => r.read)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'WI')],
   [WI_COUNTY_OFFICERS.key, (ctx) => readWisconsinCountyOfficers(ctx)],
   [WI_DOJ_SHERIFFS.key, readWiDojSheriffs],

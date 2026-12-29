@@ -167,12 +167,14 @@ export const NoticeEvidence = z
       .string()
       .max(10)
       .refine((v) => dateOf(v) !== null),
+    signedOn: z.iso.date().optional(),
     election: z
       .string()
       .max(10)
       .refine((v) => dateOf(v) !== null),
     members: z.array(line).min(1).max(5),
     vacancies: z.int().min(0).max(4),
+    skippedSeats: z.int().min(0).max(4).optional(),
     meetingSchedule: z
       .string()
       .min(3)
@@ -183,20 +185,29 @@ export const NoticeEvidence = z
   })
   .refine(
     (n) =>
-      n.members.length + n.vacancies === 5 &&
+      n.members.length + n.vacancies + (n.skippedSeats ?? 0) === 5 &&
       new Set(n.members.map((r) => personOf(r.name)?.key)).size === n.members.length,
   );
 export type NoticeEvidence = z.infer<typeof NoticeEvidence>;
+
+/** Returns the ISO signing date (`YYYY-MM-DD`) of a Colorado SDA notice as its content day. */
+export function noticeSigningDay(n: NoticeEvidence): string | null {
+  return n.signedOn ?? dateOf(n.dated);
+}
+
+const CO_VACANT_RE =
+  /^(?:vacant(?:\s+(?:seat|position))?|vacancy|open(?:\s+(?:seat|position))?|unfilled(?:\s+(?:seat|position))?|unoccupied|unassigned|no\s+officer|seat\s+vacant|position\s+vacant|to\s+be\s+(?:appointed|filled|determined)|tbd|none|n\/?a|not\s+applicable)$/iu;
 
 // Some districts append an explicit board title in the Name field. Keep
 // the whole field in the stored notice and quotation, and parse only the
 // person's name for the holder. Never reverse or split comma names.
 const boardTitle =
-  /^(?:(?:Vice[- ])?(?:President|Chair(?:man|woman|person)?)|Secretary(?:[/-]Treasurer)?|Treasurer|Director)$/iu;
+  /^(?:(?:Board\s+)?(?:(?:Vice[- ])?(?:President|Chair(?:man|woman|person)?)|Director|Member)|Secretary(?:\s*(?:[/-]|&|and)\s*Treasurer)?|Treasurer(?:\s*(?:[/-]|&|and)\s*Secretary)?)$/iu;
 export function personOf(raw: string) {
-  const ending = /(?:, ([A-Za-z /-]+)| \(([A-Za-z /-]+)\))$/u.exec(raw);
-  const name =
-    ending && boardTitle.test(ending[1] ?? ending[2] ?? '') ? raw.slice(0, ending.index) : raw;
+  if (looksPersonal(raw)) return null;
+  const ending = /(?:, ([A-Za-z /&.-]+)| \(([A-Za-z /&.-]+)\)| [-–—] ([A-Za-z /&.-]+))$/u.exec(raw);
+  const roleToken = ending?.[1] ?? ending?.[2] ?? ending?.[3] ?? '';
+  const name = ending && boardTitle.test(roleToken) ? raw.slice(0, ending.index) : raw;
   const comma = name.includes(',');
   if (
     (comma && !/^[^,]+, (?:Jr\.?|Sr\.?|II|III|IV|V)$/iu.test(name)) ||
@@ -338,7 +349,9 @@ export function parseCoNotice(
   )
     return { kind: 'board' };
   const members: NoticeEvidence['members'] = [];
+  const seenKeys = new Set<string>();
   let vacancies = 0;
+  let skippedSeats = 0;
   for (const [i, seat] of seats.toArray().entries()) {
     const heading = words($(seat).children('h3').text());
     const name = value($(seat), 'Name'),
@@ -354,21 +367,32 @@ export function parseCoNotice(
       if (!/^(?:n\/?a|not applicable|none|-+)?$/iu.test(name)) return { kind: 'board' };
       continue;
     }
-    if (/^(vacant|vacancy)$/iu.test(name)) {
+    if (CO_VACANT_RE.test(name)) {
       vacancies++;
       continue;
     }
-    if (!personOf(name)) return { kind: 'identity' };
+    // Read seat by seat: refuse an unreadable seat or duplicate person without
+    // discarding the remaining valid seats on the board.
+    const person = personOf(name);
+    if (!person || seenKeys.has(person.key)) {
+      skippedSeats++;
+      continue;
+    }
+    seenKeys.add(person.key);
     members.push({ name, up: choice === elected ? true : choice === continuing ? false : null });
   }
+  if (members.length === 0) return { kind: 'identity' };
+  const signedOn = dateOf(dated);
   const meeting = extractCoNoticeMeeting($);
   const row = NoticeEvidence.safeParse({
     district,
     county: location,
     dated,
+    ...(signedOn ? { signedOn } : {}),
     election,
     members,
     vacancies,
+    ...(skippedSeats > 0 ? { skippedSeats } : {}),
     ...(meeting ? { meetingSchedule: meeting.schedule, meetingTimes: [...meeting.classes] } : {}),
   });
   if (!row.success) return { kind: 'identity' };

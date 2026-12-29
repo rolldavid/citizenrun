@@ -2,6 +2,8 @@ import { configureApiClient } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { vi } from 'vitest';
 
+import { sessionGeneration } from '@/lib/session-generation';
+
 export const TEST_API_ORIGIN = 'http://api.test';
 export type StubMethod = 'GET' | 'POST' | 'PUT' | 'PATCH' | 'DELETE';
 export type RecordedRequest = {
@@ -159,6 +161,7 @@ export function configureTestApiClient(
     clientHeader: 'web/1.0.0',
     getAuthorization: () => null,
     credentials: 'same-origin',
+    sessionGeneration,
     onUnauthorized: callbacks.onUnauthorized ?? noop,
     onUpgradeRequired: callbacks.onUpgradeRequired ?? noop,
   });

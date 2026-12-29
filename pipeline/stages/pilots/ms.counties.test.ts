@@ -109,15 +109,23 @@ function countyOffices(key: string): Row[] {
 }
 
 /** The offices every county gets from the fragment, worked by hand from its entries. */
-function expectedOffices(county: string): Row[] {
+function expectedOffices(
+  county: string,
+  constableSeats: number,
+  hasSeparateCollector: boolean,
+): Row[] {
   const rows: Row[] = [
     [`${county} Chancery Clerk`, 'county-row-other', 1, false],
     [`${county} Circuit Clerk`, 'county-row-other', 1, false],
+    [`${county} Constable`, 'county-row-other', constableSeats, false],
     [`${county} Coroner`, 'county-row-other', 1, false],
     [`${county} Sheriff`, 'sheriff', 1, false],
     [`${county} Surveyor`, 'county-row-other', 1, false],
     [`${county} Tax Assessor`, 'county-assessor', 1, false],
   ];
+  if (hasSeparateCollector) {
+    rows.push([`${county} Tax Collector`, 'county-treasurer', 1, false]);
+  }
   for (let n = 1; n <= 5; n++) {
     rows.push([
       `${county} Board of Supervisors, District ${String(n)}`,
@@ -178,7 +186,7 @@ describe('Mississippi counties fragment', () => {
     const whole = await fragmentTemplateForTest(FRAGMENT);
     const county = whole.template.government_types.filter((t) => t.kind === 'county');
     const offices = county.flatMap((t) => t.offices);
-    expect(offices).toHaveLength(13);
+    expect(offices).toHaveLength(18);
     expect(new Set(offices.map((o) => o.schedule))).toEqual(
       new Set([MS_COUNTY_GENERAL, MS_COUNTY_ELECTION_COMMISSION]),
     );
@@ -188,32 +196,38 @@ describe('Mississippi counties fragment', () => {
     expect(msCountiesPart.schedules).toEqual([MS_COUNTY_GENERAL, MS_COUNTY_ELECTION_COMMISSION]);
     expect(msCountiesPart.trackSets).toEqual([MS_COUNTY_PARTISAN, MS_COUNTY_ELECTION_COMMISSION]);
     expect(whole.template.county_pay).toBe('mixed');
-    // Art. 6, sec. 171 leaves the number of constables to each county: one placeholder entry, with
-    // no count, stands for them (5.2 `placeholder: true`).
     const placeholders = offices.filter((o) => o.placeholder === true);
-    expect(placeholders.map((o) => [o.key, o.office_type, o.seats.count, o.body_size])).toEqual([
-      ['constables', 'county-row-other', null, null],
-    ]);
+    expect(placeholders).toEqual([]);
   });
 
-  it("the constable placeholder entry gives no office while the county's other county-row-other entries apply", () => {
-    // PIPE-expand step 2 gives a placeholder entry's office only when no other applying entry of
-    // the type has the same office type; the chancery clerk, circuit clerk, coroner and surveyor
-    // are county-row-other too, so no county gets a constable office yet. When the expansion gives
-    // it, each county gets one placeholder office titled with the county's name and "Constable",
-    // on the county cycle.
-    for (const key of COUNTIES) {
-      expect(
-        officesOf(run, key).filter((o) => o.title.endsWith(' Constable')),
-        key,
-      ).toEqual([]);
-    }
+  it('each county expands sized constables and applicable separate tax collectors', () => {
+    expect(
+      officesOf(run, HINDS_COUNTY)
+        .filter((o) => o.title.endsWith(' Constable'))
+        .map((o) => [o.title, o.seats, o.placeholder]),
+    ).toEqual([['Hinds County Constable', 5, false]]);
+    expect(
+      officesOf(run, ISSAQUENA_COUNTY)
+        .filter((o) => o.title.endsWith(' Constable'))
+        .map((o) => [o.title, o.seats, o.placeholder]),
+    ).toEqual([['Issaquena County Constable', 2, false]]);
+    expect(
+      officesOf(run, JACKSON_COUNTY)
+        .filter((o) => o.title.endsWith(' Constable'))
+        .map((o) => [o.title, o.seats, o.placeholder]),
+    ).toEqual([['Jackson County Constable', 4, false]]);
+    expect(officesOf(run, HINDS_COUNTY).some((o) => o.title === 'Hinds County Tax Collector')).toBe(
+      true,
+    );
+    expect(
+      officesOf(run, ISSAQUENA_COUNTY).some((o) => o.title === 'Issaquena County Tax Collector'),
+    ).toBe(false);
   });
 
   it('each saved unit expands to its offices', () => {
-    expect(countyOffices(HINDS_COUNTY)).toEqual(expectedOffices('Hinds County'));
-    expect(countyOffices(ISSAQUENA_COUNTY)).toEqual(expectedOffices('Issaquena County'));
-    expect(countyOffices(JACKSON_COUNTY)).toEqual(expectedOffices('Jackson County'));
+    expect(countyOffices(HINDS_COUNTY)).toEqual(expectedOffices('Hinds County', 5, true));
+    expect(countyOffices(ISSAQUENA_COUNTY)).toEqual(expectedOffices('Issaquena County', 2, false));
+    expect(countyOffices(JACKSON_COUNTY)).toEqual(expectedOffices('Jackson County', 4, true));
   });
 
   it('supervisors by district', () => {

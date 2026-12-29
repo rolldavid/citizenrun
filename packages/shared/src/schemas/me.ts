@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { NUDGE_IDS } from '../constants/form-choices.ts';
 import { isValidTimeZone } from '../time/zone.ts';
 import { DistrictRefSchema } from './civic.ts';
 import { InstantSchema, MediaSchema } from './common.ts';
@@ -717,19 +718,7 @@ export const RequestExportBodySchema = z.object({}).meta({ id: 'RequestExportBod
 
 export type RequestExportBody = z.infer<typeof RequestExportBodySchema>;
 
-// The nudge ids live here, beside the body that carries them, because the event module imports this
-// file; `events/app-events.ts` exports the same binding with its schema.
-
-/** The ids of the nudges; the list is closed (L-app-events, D-470, D-530). */
-export const NUDGE_IDS = [
-  'after_run',
-  'after_follow_office',
-  'messages_inbox',
-  'after_post',
-  'activity_empty',
-  'public_page',
-  'right_rail',
-] as const;
+export { NUDGE_IDS };
 
 export type NudgeId = (typeof NUDGE_IDS)[number];
 

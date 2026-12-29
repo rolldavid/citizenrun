@@ -5,7 +5,7 @@ import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
-import { color, radius, size, space } from '@/ui/tokens';
+import { color, gradient, size, space } from '@/ui/tokens';
 
 import { GradientSurface } from './gradient-surface';
 import { Lockup } from './lockup';
@@ -50,9 +50,25 @@ function pathOf(part: Element | undefined): SVGPathElement {
   return path;
 }
 
+/** The gradient a part's outline is painted with: its colors, then its two ends. */
+function paintOf(part: Element | undefined): { stops: (string | null)[]; line: (string | null)[] } {
+  const id = /^url\(#(.+)\)$/.exec(pathOf(part).getAttribute('fill') ?? '')?.[1];
+  const paint = [...(part?.querySelectorAll('linearGradient') ?? [])].find(
+    (each) => each.id === id,
+  );
+  if (paint === undefined) {
+    throw new Error('the outline is painted with no gradient of its own');
+  }
+  expect(paint.getAttribute('gradientUnits')).toBe('userSpaceOnUse');
+  return {
+    stops: [...paint.querySelectorAll('stop')].map((stop) => stop.getAttribute('stop-color')),
+    line: ['x1', 'y1', 'x2', 'y2'].map((end) => paint.getAttribute(end)),
+  };
+}
+
 describe('Lockup', () => {
   it('is one image named with the brand, and nothing in it is read again', () => {
-    for (const form of ['full', 'tile'] as const) {
+    for (const form of ['full', 'mark'] as const) {
       const lockup = draw({ form, capHeight: size.wordmarkCap.rail });
       expect(lockup.getAttribute('aria-label'), form).toBe(BRAND.displayName);
       expect(screen.getAllByRole('img'), form).toHaveLength(1);
@@ -63,72 +79,94 @@ describe('Lockup', () => {
     }
   });
 
-  it('draws the mark in white on a tile, then the name in the text color', () => {
+  it('draws the mark in its gradient with no ground, then the name in the text color', () => {
     for (const theme of ['light', 'dark'] as const) {
-      const lockup = draw({ form: 'full', capHeight: size.wordmarkCap.appBar }, { theme });
-      const [tile, name] = [...lockup.children] as HTMLElement[];
-      expect(lockup.children, theme).toHaveLength(2);
-      expect(lockup.style.columnGap, theme).toBe(`${String(space.x2)}px`);
-      expect(lockup.style.alignItems, theme).toBe('center');
-      // The tile: a rounded square that cuts its fill to its corners.
-      expect(tile?.style.width, theme).toBe(`${String(size.chipSmall)}px`);
-      expect(tile?.style.height, theme).toBe(`${String(size.chipSmall)}px`);
-      expect(tile?.style.borderRadius, theme).toBe(`${String(radius.small)}px`);
-      expect(tile?.style.overflow, theme).toBe('hidden');
-      // The mark: centred, the share of the tile its drawing gives it, the small drawing.
-      const mark = pathOf(tile);
-      const box = mark.closest('svg');
-      expect(box?.getAttribute('viewBox'), theme).toBe('0 0 64 64');
-      expect(Number(box?.getAttribute('width')), theme).toBeCloseTo((size.chipSmall * 64) / 90, 1);
-      expect(Number(box?.getAttribute('width')), theme).toBeLessThan(MARK_SMALL_UNDER);
-      expect(mark.getAttribute('d'), theme).toBe(MARK_SMALL.d);
-      expect(mark.getAttribute('fill-rule'), theme).toBe('evenodd');
-      expect(mark.getAttribute('fill'), theme).toBe(color[theme].onHero);
-      expect(tile?.style.alignItems, theme).toBe('center');
-      expect(tile?.style.justifyContent, theme).toBe('center');
-      // The name, at the cap height asked for.
-      expect(name?.style.height, theme).toBe(`${String(size.wordmarkCap.appBar)}px`);
-      expect(pathOf(name).getAttribute('d'), theme).toBe(WORDMARK.d);
-      expect(pathOf(name).getAttribute('fill'), theme).toBe(color[theme].text);
+      for (const capHeight of [size.wordmarkCap.appBar, size.wordmarkCap.rail]) {
+        const at = `${theme} ${String(capHeight)}`;
+        const lockup = draw({ form: 'full', capHeight }, { theme });
+        const [mark, name] = [...lockup.children] as HTMLElement[];
+        expect(lockup.children, at).toHaveLength(2);
+        expect(lockup.style.columnGap, at).toBe(`${String(space.x2)}px`);
+        expect(lockup.style.alignItems, at).toBe('center');
+        // The mark: one and a half cap heights, a whole number of points, and no box behind it.
+        const side = Math.round(capHeight * 1.5);
+        expect(mark?.style.width, at).toBe(`${String(side)}px`);
+        expect(mark?.style.height, at).toBe(`${String(side)}px`);
+        expect(mark?.style.borderRadius, at).toBe('');
+        expect(mark?.style.backgroundColor, at).toBe('');
+        expect(mark?.querySelectorAll('svg'), at).toHaveLength(1);
+        expect(mark?.querySelectorAll('rect'), at).toHaveLength(0);
+        const drawing = mark?.querySelector('svg');
+        expect(drawing?.getAttribute('viewBox'), at).toBe('0 0 64 64');
+        expect(drawing?.getAttribute('width'), at).toBe(String(side));
+        expect(side, at).toBeLessThan(MARK_SMALL_UNDER);
+        expect(pathOf(mark).getAttribute('d'), at).toBe(MARK_SMALL.d);
+        expect(pathOf(mark).getAttribute('fill-rule'), at).toBe('evenodd');
+        expect(paintOf(mark), at).toEqual({
+          stops: gradient[theme].mark.stops.map(([stop]) => stop),
+          line: ['0', '0', '64', '64'],
+        });
+        // The name, at the cap height asked for.
+        expect(name?.style.height, at).toBe(`${String(capHeight)}px`);
+        expect(pathOf(name).getAttribute('d'), at).toBe(WORDMARK.d);
+        expect(pathOf(name).getAttribute('fill'), at).toBe(color[theme].text);
+      }
     }
   });
 
-  it('draws the tile alone in its tile form', () => {
-    const lockup = draw({ form: 'tile', capHeight: size.wordmarkCap.rail });
+  it('draws the mark alone in its mark form', () => {
+    const lockup = draw({ form: 'mark', capHeight: size.wordmarkCap.rail });
     expect(lockup.children).toHaveLength(1);
     expect(pathOf(lockup).getAttribute('d')).toBe(MARK_SMALL.d);
-    expect((lockup.firstElementChild as HTMLElement).style.width).toBe(
-      `${String(size.chipSmall)}px`,
-    );
+    // As wide as beside the name, so it does not change where the rail gains its labels.
+    expect((lockup.firstElementChild as HTMLElement).style.width).toBe('30px');
   });
 
-  it('on a gradient the tile goes: the mark and the name stand in white', () => {
+  it('takes the same height in every form, so nothing under it moves', () => {
+    for (const form of ['full', 'mark'] as const) {
+      for (const capHeight of [size.wordmarkCap.appBar, size.wordmarkCap.rail]) {
+        const lockup = draw({ form, capHeight });
+        expect(lockup.style.minHeight, form).toBe(`${String(size.chipSmall)}px`);
+      }
+    }
+  });
+
+  it('two on one page paint from a gradient each', () => {
+    cleanup();
+    renderWithProviders(
+      <>
+        <Lockup form="full" capHeight={size.wordmarkCap.appBar} />
+        <Lockup form="mark" capHeight={size.wordmarkCap.appBar} />
+      </>,
+    );
+    const ids = [...document.querySelectorAll('linearGradient')].map((each) => each.id);
+    expect(ids).toHaveLength(2);
+    expect(new Set(ids).size).toBe(2);
+  });
+
+  it('on a gradient the mark and the name stand in white', () => {
     for (const capHeight of [size.wordmarkCap.appBar, size.wordmarkCap.splash]) {
       const lockup = drawOnGradient({ form: 'full', capHeight });
       const [mark, name] = [...lockup.children] as HTMLElement[];
       expect(lockup.children, String(capHeight)).toHaveLength(2);
-      // One and a half cap heights, a whole number of points, with no ground of its own.
       const side = Math.round(capHeight * 1.5);
       expect(mark?.style.width, String(capHeight)).toBe(`${String(side)}px`);
       expect(mark?.style.height, String(capHeight)).toBe(`${String(side)}px`);
-      expect(mark?.style.borderRadius, String(capHeight)).toBe('');
-      expect(mark?.style.backgroundColor, String(capHeight)).toBe('');
       expect(mark?.querySelectorAll('svg'), String(capHeight)).toHaveLength(1);
       expect(pathOf(mark).getAttribute('d'), String(capHeight)).toBe(
         side < MARK_SMALL_UNDER ? MARK_SMALL.d : MARK.d,
       );
       expect(pathOf(mark).getAttribute('fill'), String(capHeight)).toBe(color.light.onHero);
+      expect(lockup.querySelectorAll('linearGradient'), String(capHeight)).toHaveLength(0);
       expect(pathOf(name).getAttribute('fill'), String(capHeight)).toBe(color.light.onHero);
       expect(name?.style.height, String(capHeight)).toBe(`${String(capHeight)}px`);
     }
   });
 
-  it('keeps its tile on a gradient when it is the tile alone', () => {
-    const lockup = drawOnGradient({ form: 'tile', capHeight: size.wordmarkCap.rail });
+  it('the mark alone stands in white on a gradient too', () => {
+    const lockup = drawOnGradient({ form: 'mark', capHeight: size.wordmarkCap.rail });
     expect(lockup.children).toHaveLength(1);
-    expect((lockup.firstElementChild as HTMLElement).style.borderRadius).toBe(
-      `${String(radius.small)}px`,
-    );
+    expect(pathOf(lockup).getAttribute('fill')).toBe(color.light.onHero);
   });
 
   it('never draws in the accent', () => {
@@ -142,8 +180,8 @@ describe('Lockup', () => {
 
   it('does not grow with the text size', () => {
     const lockup = draw({ form: 'full', capHeight: size.wordmarkCap.appBar }, { textScale: 1.3 });
-    const [tile, name] = [...lockup.children] as HTMLElement[];
-    expect(tile?.style.width).toBe(`${String(size.chipSmall)}px`);
+    const [mark, name] = [...lockup.children] as HTMLElement[];
+    expect(mark?.style.width).toBe('26px');
     expect(name?.style.height).toBe(`${String(size.wordmarkCap.appBar)}px`);
   });
 });

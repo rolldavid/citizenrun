@@ -25,7 +25,7 @@ import {
 } from './services/explore/warm-landing.ts';
 import { startSearchWarmUp } from './services/search/warm-search.ts';
 import type { WarmUp } from './lib/warm-read.ts';
-import { webAssetsFor } from './web/assets.ts';
+import { hostedExportProblem, webAssetsFor } from './web/assets.ts';
 import { devMailboxEnabled } from './routes/dev/index.ts';
 import { DocumentError } from './web/documents/render.ts';
 import { WebShellInvalidError } from './web/shell.ts';
@@ -33,6 +33,9 @@ import { WebShellInvalidError } from './web/shell.ts';
 // This file sits two folders below the repository's apps folder, in src/ and in dist/ alike.
 const here = dirname(fileURLToPath(import.meta.url));
 const defaultWebDistDir = resolve(here, '../../mobile/dist');
+// The compressed copies the image was built with (pack-web-export.ts); a server run from src/ finds
+// them only after someone has packed an export here.
+const webPackDir = resolve(here, '../dist/web-export');
 // The legal documents, at the same relative path from src/server.ts and dist/server.js.
 const documentsDir = fileURLToPath(new URL('../assets/documents/', import.meta.url));
 // The card fonts, one folder below apps/api in src/ and dist/ alike; the image copies them to the
@@ -84,9 +87,14 @@ async function start(env: ApiEnv, logger: Logger): Promise<void> {
   // A running service strips undeclared response keys; the mailbox exists only locally (E-AUTH-11).
   const appDeps = { ...runtime, realtime: { hub: realtime.hub } };
   const app = createApp(appDeps, { devMailbox: devMailboxEnabled(env) });
-  // The web export is read once, before serving (D-163); without one the API still runs.
+  // The web export is read once, before serving (D-163); without one the API still runs, but not as a
+  // deployed service: the release before it keeps serving then.
   try {
-    await webAssetsFor(appDeps);
+    const problem = hostedExportProblem(env.APP_ENV, await webAssetsFor(appDeps, webPackDir));
+    if (problem !== null) {
+      logger.error('web.export_invalid', { reason: problem });
+      process.exit(1);
+    }
   } catch (error) {
     if (error instanceof WebShellInvalidError) {
       // A broken build must not serve.

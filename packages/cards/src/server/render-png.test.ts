@@ -285,6 +285,7 @@ function headlineModel(name: keyof typeof HEADLINE_FIXTURES): HeadlineModel | nu
     case 'newFilingLongOffice':
       return buildNewFilingModel(F[name], t, FIXTURE_CTX);
     case 'story':
+    case 'storySeatsUp':
     case 'storyWithFacts':
       return buildStoryModel(F[name], t, FIXTURE_CTX);
     case 'setLocation':
@@ -805,12 +806,12 @@ describe('plain canvas markup', () => {
       'run-against openSeatNoHolder',
       'run-against farDeadline',
     ]);
-    // Fourteen feed canvases, seven posters, five deadlines, eight headline cards, five thumbnails
+    // Fourteen feed canvases, seven posters, six deadlines, nine headline cards, five thumbnails
     // of the other kinds and two share images.
     expect(CARD_FIXTURES.slice(12).map((fixture) => fixture.name)).toEqual(
       FEED_AND_SHARE_FIXTURES.map((fixture) => fixture.name),
     );
-    expect(FEED_AND_SHARE_FIXTURES).toHaveLength(43);
+    expect(FEED_AND_SHARE_FIXTURES).toHaveLength(45);
   });
 
   for (const fixture of CARD_FIXTURES) {

@@ -57,6 +57,7 @@ export function fixtureTrack(overrides: Partial<FilingTrack> = {}): FilingTrack 
     id: FIXTURE_IDS.track,
     track: 'nonpartisan',
     opensOn: '2027-03-01',
+    openingBasis: null,
     closesOn: '2027-04-01',
     closesTime: '12:00',
     timezone: FIXTURE_ZONE,

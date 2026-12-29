@@ -37,6 +37,7 @@ import {
   sixthMondayBefore,
   vtMunicipalPart,
 } from './municipal.ts';
+import { VT_VILLAGE_CHARTERS } from './village-charters.ts';
 
 // The family test runs on the federal list; the state's holidays are the statewide family's.
 const rules = partRulesForTest('VT', vtMunicipalPart);
@@ -310,6 +311,57 @@ describe('Vermont municipal family', () => {
     for (const target of [VILLAGE_TRUSTEES, CITY_COUNCIL]) {
       expect(dates(target, 2024, 2030)).toEqual([]);
       expect(rules.filingTracks({ office: target, contest: general('2026-03-03') })).toEqual([]);
+    }
+  });
+
+  it('a village whose charter fixes the day votes on it every year', () => {
+    const at = (jurisdictionKey: string, templateKey: string, year = 2027) =>
+      rules
+        .contests({ office: { ...VILLAGE_TRUSTEES, jurisdictionKey, templateKey }, year })
+        .map(({ date }) => date);
+    const DAYS: Readonly<Record<string, readonly [string, string]>> = {
+      'census:176562': ['2027-05-18', 'village-trustees'], // Bellows Falls
+      'census:176552': ['2027-05-05', 'village-clerk'], // Cambridge
+      'census:135933': ['2027-05-04', 'village-presiding-officer'], // Hyde Park
+      'census:176565': ['2027-03-23', 'village-clerk'], // Ludlow
+      'census:211881': ['2027-07-12', 'village-trustees'], // Manchester
+      'census:191734': ['2027-04-12', 'village-trustees'], // Morrisville
+      'census:135934': ['2027-05-25', 'village-trustees'], // Newbury
+      'census:176563': ['2027-05-05', 'village-trustees'], // Newfane
+      'census:176541': ['2027-03-16', 'village-trustees'], // North Bennington
+      'census:176558': ['2027-03-16', 'village-trustees'], // Orleans
+      'census:176559': ['2027-05-11', 'village-trustees'], // Poultney
+      'census:212985': ['2027-03-02', 'village-trustees'], // Swanton
+      'census:176555': ['2027-03-16', 'village-trustees'], // Wells River
+      'census:176564': ['2027-04-06', 'village-clerk'], // Westminster
+      'census:205556': ['2027-03-16', 'village-trustees'], // Woodstock
+    };
+    expect(Object.keys(VT_VILLAGE_CHARTERS).sort()).toEqual(Object.keys(DAYS).sort());
+    for (const [key, [day, templateKey]] of Object.entries(DAYS)) {
+      expect(at(key, templateKey)).toEqual([day]);
+      expect(at(key, templateKey, 2028)).toHaveLength(1);
+    }
+    // What the charter fills another way, or not proved every year, has no day.
+    expect(at('census:176562', 'village-collector-of-taxes')).toEqual([]);
+    expect(at('census:212985', 'village-treasurer')).toEqual([]);
+    expect(at('census:135933', 'village-clerk')).toEqual([]);
+    expect(at('census:176564', 'village-trustees')).toEqual([]);
+    // Alburgh may choose another day; Enosburg Falls sets its own.
+    expect(at('census:176551', 'village-trustees')).toEqual([]);
+    expect(at('census:135932', 'village-trustees')).toEqual([]);
+  });
+
+  it('a charter quotes the month and the weekday it is read for', () => {
+    const months = ['', '', '', 'March', 'April', 'May', '', 'July'];
+    const nths = ['', 'first', 'second', 'third', 'fourth'];
+    const weekdays = ['', 'Monday', 'Tuesday', 'Wednesday'];
+    for (const charter of Object.values(VT_VILLAGE_CHARTERS)) {
+      const { quote, month, weekday, nth } = charter ?? {};
+      expect(quote).toMatch(
+        new RegExp(
+          `${nths[nth ?? 0] ?? ''} ${weekdays[weekday ?? 0] ?? ''} (in|of) ${months[month ?? 0] ?? ''}`,
+        ),
+      );
     }
   });
 

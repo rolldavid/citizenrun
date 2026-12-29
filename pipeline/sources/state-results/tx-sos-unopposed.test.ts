@@ -377,6 +377,71 @@ describe('tx-sos-unopposed', () => {
     expect(mergeResultRows([ballotRow], [result2026])).toEqual([ballotRow]);
   });
 
+  it('parses live Bootstrap card HTML layouts, preserves contested candidates for ballot lookup, and drops PII', () => {
+    const bootstrapHtml = `<!doctype html>
+    <html><body>
+      <!-- header comment -->
+      <h3><span>ATASCOSA COUNTY - SHERIFF</span></h3>
+      <div class="row mb-3">
+        <div class="col"><strong>Jordan Vance</strong><br />PARTY: REP<br />STATUS: Active<br />INCUMBENT: N<br />MAILING ADDRESS: 100 Private Rd<br />EMAIL: secret@example.test</div>
+      </div>
+      <h3><span>BAYLOR COUNTY - SHERIFF</span></h3>
+      <div class="row mb-3">
+        <div class="col"><strong>Casey Miller</strong><br />PARTY: REP<br />STATUS: Active<br />INCUMBENT: N</div>
+      </div>
+      <div class="row mb-3">
+        <div class="col"><strong>Morgan Reed</strong><br />PARTY: DEM<br />STATUS: Active<br />INCUMBENT: Y</div>
+      </div>
+      <div class="row mb-3">
+        <div class="col"><strong>Taylor Quitter</strong><br />PARTY: LIB<br />STATUS: Withdrawn<br />INCUMBENT: N</div>
+      </div>
+    </body></html>`;
+
+    const allCandidates = parseTxQualifiedCandidatesHtml(bootstrapHtml);
+    expect(allCandidates).toEqual([
+      {
+        county: 'Atascosa County',
+        office: 'SHERIFF',
+        name: 'Jordan Vance',
+        party: 'Republican',
+        writeIn: false,
+        active: true,
+      },
+      {
+        county: 'Baylor County',
+        office: 'SHERIFF',
+        name: 'Casey Miller',
+        party: 'Republican',
+        writeIn: false,
+        active: true,
+      },
+      {
+        county: 'Baylor County',
+        office: 'SHERIFF',
+        name: 'Morgan Reed',
+        party: 'Democratic',
+        writeIn: false,
+        active: true,
+      },
+      {
+        county: 'Baylor County',
+        office: 'SHERIFF',
+        name: 'Taylor Quitter',
+        party: 'Libertarian',
+        writeIn: false,
+        active: false,
+      },
+    ]);
+    expect(JSON.stringify(allCandidates)).not.toContain('Private Rd');
+    expect(JSON.stringify(allCandidates)).not.toContain('example.test');
+
+    // Unopposed tally derivation keeps only Atascosa (sole active candidate) and drops contested Baylor.
+    const unopposed = parseTxSosUnopposed(new TextEncoder().encode(bootstrapHtml), '2024-11-05');
+    expect(unopposed.map((t) => [t.jurisdictionText, t.candidates[0]?.name])).toEqual([
+      ['Atascosa County', 'Jordan Vance'],
+    ]);
+  });
+
   it('rejects empty or non-candidate payloads cleanly', async () => {
     await expect(SOURCE.parse(new Uint8Array(), '2026-11-03')).rejects.toThrow(ResultsFormatError);
     await expect(

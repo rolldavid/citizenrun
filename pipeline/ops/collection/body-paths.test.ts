@@ -2,10 +2,15 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
+  activeDirectoryEntries,
   activeDirectoryPaths,
   directoryIndex,
   directoryPath,
+  directoryPathForKind,
+  matchesProofWords,
+  parseDirectoryIndex,
   schoolDirectoryPath,
+  validProofWords,
 } from '../../lib/body-paths.ts';
 import { dataDir } from '../../lib/paths.ts';
 import { pathFinder } from './body-paths.ts';
@@ -137,13 +142,53 @@ describe('navigation paths for active government sites', () => {
         index,
       ).size,
     ).toBe(0);
-    expect(() => directoryIndex({ revision, paths: [path, path] })).toThrow();
+    expect(() => directoryIndex({ revision, paths: [path, path] }, { strict: true })).toThrow();
     expect(() =>
-      directoryIndex({
-        revision,
-        paths: [['ZZ', unit.source_key, unit.kind, unit.name, url + '?id=4']],
-      }),
+      directoryIndex(
+        {
+          revision,
+          paths: [['ZZ', unit.source_key, unit.kind, unit.name, url + '?id=4']],
+        },
+        { strict: true },
+      ),
     ).toThrow();
+    // Default parsing leaves out invalid or colliding rows without failing the rest of the table.
+    const secondPath = [
+      'ZZ',
+      'census:654321',
+      'city',
+      'Second city',
+      'https://second.example.gov/city-council',
+    ];
+    const lenient = parseDirectoryIndex({
+      revision,
+      paths: [
+        path,
+        ['ZZ', 'census:999999', unit.kind, 'Bad Query township', url + '?id=4'],
+        path,
+        secondPath,
+      ],
+    });
+    expect(lenient.index.get('ZZ:' + unit.source_key)).toEqual(path);
+    expect(lenient.index.get('ZZ:census:654321')).toEqual(secondPath);
+    expect(lenient.index.has('ZZ:census:999999')).toBe(false);
+    expect(lenient.skipped).toEqual([
+      { index: 1, reason: 'invalid_row' },
+      { index: 2, reason: 'duplicate_unit' },
+    ]);
+    // Two distinct units claiming the same site key exclude both ambiguous claims.
+    const siteClash = parseDirectoryIndex({
+      revision,
+      paths: [
+        path,
+        ['ZZ', 'census:777777', 'township', 'Other township', site + 'board-of-trustees'],
+        secondPath,
+      ],
+    });
+    expect(siteClash.index.has('ZZ:' + unit.source_key)).toBe(false);
+    expect(siteClash.index.has('ZZ:census:777777')).toBe(false);
+    expect(siteClash.index.get('ZZ:census:654321')).toEqual(secondPath);
+    expect(siteClash.skipped).toEqual([{ index: 1, reason: 'duplicate_site' }]);
   });
   it('supports school_district and special_district units under the same unique-host gate', () => {
     const school = {
@@ -406,5 +451,187 @@ describe('navigation paths for active government sites', () => {
       'https://sites.google.com/bradleyviller1.com/goeagles/district/board-of-education',
     );
     expect(active.get('census:117217')).toBe('https://www.aps48.com/boardofeducation');
+  });
+
+  it('accepts widened governance paths (bot, gb, regents, trustee areas, about-short, index.php, ports) while rejecting personal and off-role URLs', () => {
+    const validDirectoryUrls = [
+      'https://www.clpccd.org/bot/boardmembers.php',
+      'https://rsccd.edu/BOT/',
+      'https://www.citruscollege.edu/admin/bot/index.html',
+      'https://www.4cd.edu/gb/index.html',
+      'https://www.cisco.edu/about/board-of-regents',
+      'https://www.parisjc.edu/about/regents.php',
+      'https://www.shastacollege.edu/about/leadership-organization/board-of-trustees/district-maps-trustee-areas/',
+      'https://umpqua.edu/about/governance-operations/governance/board-of-education/',
+      'https://trcc.edu/about/our-people/board-of-trustees/',
+      'https://www.eastcentral.edu/about-ecc/board-of-trustees/',
+      'https://www.clcillinois.edu/aboutclc/board-of-trustees',
+      'https://www.swccd.edu/about-swc/leadership/governing-board/governing-board-members.aspx',
+      'https://www.linnbenton.edu/about/board/index.php',
+      'https://www.azwestern.edu/index%2ephp/about/district-governing-board',
+      'https://www.epcc.edu:443/Administration/BoardOfTrustees',
+      'https://www.hfdaz.org/fire-districts-governing-board',
+      'https://www.nsjwcd.com/board-of-directors',
+      'https://www.pullmanregional.org/about-us/hospital-board',
+    ];
+    for (const s of validDirectoryUrls) {
+      expect(directoryPath(s), s).toBe(true);
+      expect(schoolDirectoryPath(s), s).toBe(true);
+    }
+    expect(
+      directoryPathForKind(
+        'https://www.lakemichigancollege.edu/about/board-of-trustees?page=0',
+        'school_district',
+      ),
+    ).toBe(true);
+    expect(
+      directoryPathForKind(
+        'https://iecc.edu/iecc/about-employment/iecc-district/our-board-trustees/board-members',
+        'school_district',
+      ),
+    ).toBe(true);
+    // Individual trustee bio URLs, admin roots, and employment roots stay rejected.
+    for (const bad of [
+      'https://www.mtsac.edu/governance/trustees/members/chen.html',
+      'https://www.nocccd.edu/board-trustees/dr-ryan-bent',
+      'https://www.scccd.edu/about/board-of-trustees/marcos-osorio.html',
+      'https://www.citruscollege.edu/admin',
+      'https://www.citruscollege.edu/admin/users',
+    ]) {
+      expect(directoryPath(bad), bad).toBe(false);
+    }
+    expect(schoolDirectoryPath('https://www.citruscollege.edu/admin')).toBe(false);
+    expect(schoolDirectoryPath('https://iecc.edu/employment')).toBe(false);
+  });
+
+  it('validates checked proof-word rows, matches visible page text safely, and activates special districts', () => {
+    expect(validProofWords('mendocino college')).toBe(true);
+    expect(validProofWords('com')).toBe(false);
+    expect(validProofWords('board@example.edu college')).toBe(false);
+
+    expect(
+      matchesProofWords(
+        '<html><head><title>Home | Mendocino College</title></head><body><p>Welcome</p></body></html>',
+        'mendocino college',
+      ),
+    ).toBe(true);
+    expect(
+      matchesProofWords(
+        '<html><head><title>McHenry County College</title></head><body></body></html>',
+        'mc henry county college',
+      ),
+    ).toBe(true);
+    expect(
+      matchesProofWords(
+        '<html><head><title>Fort Scott Community College</title></head><body></body></html>',
+        'ft scott community college',
+      ),
+    ).toBe(true);
+    // Script-only JSON-LD, bare hostnames, and parked pages never satisfy proof words.
+    expect(
+      matchesProofWords(
+        '<html><head><title>Other</title><script type="application/ld+json">{"name":"Mendocino College"}</script></head><body><p>mendocino.edu</p></body></html>',
+        'mendocino college',
+      ),
+    ).toBe(false);
+    expect(
+      matchesProofWords(
+        '<html><head><title>Buy this domain - Mendocino College</title></head><body><p>This domain is for sale at Sedo Domain Parking.</p></body></html>',
+        'mendocino college',
+      ),
+    ).toBe(false);
+
+    const index = directoryIndex(
+      {
+        revision,
+        paths: [
+          [
+            'CA',
+            'census:201480',
+            'school_district',
+            'Mendocino-lake Community College District',
+            'https://www.mendocino.edu/board',
+            '2026-12-27',
+            'mendocino college',
+          ],
+          [
+            'AZ',
+            'census:183741',
+            'school_district',
+            'Graham County Community College Dist (eastern Arizona College)',
+            'https://eac.edu/about/district-governing-board/',
+            '2026-12-27',
+            'graham county community college district',
+          ],
+          [
+            'AZ',
+            'census:100276',
+            'special_district',
+            'Harquahala Valley Fire District',
+            'https://www.hfdaz.org/fire-districts-governing-board',
+            '2026-12-27',
+            'harquahala valley fire district',
+          ],
+        ],
+      },
+      { strict: true },
+    );
+    const active = activeDirectoryEntries(
+      'AZ',
+      [
+        {
+          state: 'AZ',
+          source_key: 'census:183741',
+          kind: 'school_district',
+          name: 'Graham County Community College Dist (eastern Arizona College)',
+          census_active: true,
+          website: null,
+        },
+        {
+          state: 'AZ',
+          source_key: 'census:100276',
+          kind: 'special_district',
+          name: 'Harquahala Valley Fire District',
+          census_active: true,
+          website: 'https://old-fire.example.org/',
+        },
+      ],
+      index,
+    );
+    expect(active.get('census:183741')).toEqual({
+      url: 'https://eac.edu/about/district-governing-board/',
+      checkedOn: '2026-12-27',
+      proofWords: 'graham county community college district',
+    });
+    expect(active.get('census:100276')).toEqual({
+      url: 'https://www.hfdaz.org/fire-districts-governing-board',
+      checkedOn: '2026-12-27',
+      proofWords: 'harquahala valley fire district',
+    });
+  });
+
+  it('loads data/official-body-paths.json cleanly with zero skipped rows and checked proof-word entries', () => {
+    const raw = JSON.parse(readFileSync(join(dataDir(), 'official-body-paths.json'), 'utf8'));
+    const parsed = parseDirectoryIndex(raw);
+    expect(parsed.skipped).toEqual([]);
+    expect(parsed.index.size).toBeGreaterThanOrEqual(500);
+    expect(parsed.index.get('CA:census:201480')).toEqual([
+      'CA',
+      'census:201480',
+      'school_district',
+      'Mendocino-lake Community College District',
+      'https://www.mendocino.edu/board',
+      '2026-12-27',
+      'mendocino college',
+    ]);
+    expect(parsed.index.get('AZ:census:100276')).toEqual([
+      'AZ',
+      'census:100276',
+      'special_district',
+      'Harquahala Valley Fire District',
+      'https://www.hfdaz.org/fire-districts-governing-board',
+      '2026-12-27',
+      'harquahala valley fire district',
+    ]);
   });
 });

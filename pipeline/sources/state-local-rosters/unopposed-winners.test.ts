@@ -4,6 +4,8 @@ import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { loadUnopposedRules } from '../../lib/data-files.ts';
 import {
+  buildUtahPmnSearchQueries,
+  computeUtahStatutoryTermEnd,
   containsPii,
   deriveUnopposedBySetSubtraction,
   isPiiColumnHeader,
@@ -888,5 +890,126 @@ describe('State rule table resolution and municipal Class C write-in hold', () =
     });
     expect(blocked.winners).toEqual([]);
     expect(blocked.rejected[0]?.reason).toBe('policy_blocked_writein_can_beat');
+  });
+
+  it('parses all real Utah PMN cancellation layouts while excluding clerks/recorders, drafts, contested races, and home addresses', () => {
+    expect(buildUtahPmnSearchQueries()).toEqual([
+      { title: 'cancel', agenda: 'elected', maxRowsPerWindow: 25 },
+      { title: 'cancel', agenda: 'election', maxRowsPerWindow: 25 },
+    ]);
+    expect(computeUtahStatutoryTermEnd('2025-11-04', 4)).toBe('2029-12-31');
+    expect(computeUtahStatutoryTermEnd('2023-11-07', 2)).toBe('2025-12-31');
+
+    // Form 1: heading + lines below, including "4 YEAR - Name" variant, Utah grid address PII, and Town Clerk signature
+    const form1 = [
+      'Description/Agenda:',
+      'NOTICE OF CANCELLATION OF MUNICIPAL ELECTION (Utah Code 20A-1-206)',
+      'CANDIDATE DECLARED ELECTED TO OFFICE OF MAYOR:',
+      'Nolan Jensen, 125 N 200 E, Bicknell, UT 84715',
+      'CANDIDATES DECLARED ELECTED TO OFFICE OF TOWN COUNCIL:',
+      '4 YEAR - Grace Smith',
+      '2 YEAR - Karl Sorensen',
+      'Karen Blackwood, Town Clerk',
+      'Notice of Special Accommodations:',
+      'Contact Town Clerk Karen Blackwood at (435) 555-0111.',
+    ].join('\n');
+    const r1 = parseCancellationNotice('ut-pmn', form1, {
+      jurisdiction: 'Bicknell',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1001.html',
+    });
+    expect(r1.winners.map((w) => [w.officeTitle, w.candidateName, w.termYears, w.termEnd])).toEqual(
+      [
+        ['Mayor', 'Nolan Jensen', undefined, undefined],
+        ['Town Council', 'Grace Smith', 4, '2029-12-31'],
+        ['Town Council', 'Karl Sorensen', 2, '2027-12-31'],
+      ],
+    );
+    expect(r1.winners.some((w) => w.officeTitle.includes('4 YEAR'))).toBe(false);
+    expect(r1.winners.some((w) => w.candidateName.includes('Karen Blackwood'))).toBe(false);
+    assertZeroPiiOutput(r1, ['125 N 200 E', '84715', '555-0111']);
+
+    // Form 2: office + name on one line without separator, CITY RECORDER signature excluded
+    const form2 = [
+      'NOTICE OF ELECTION CANCELLATION',
+      'Pursuant to Utah Code 20A-1-206, the following candidates were declared elected for the term from January 1, 2026 through December 31, 2029.',
+      'Mayor Rex Worthington',
+      'Council Member Alice Porter',
+      'CITY RECORDER: Lisa Stone',
+    ].join('\n');
+    const r2 = parseCancellationNotice('ut-pmn', form2, {
+      jurisdiction: 'Orderville',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1002.html',
+    });
+    expect(r2.winners.map((w) => [w.officeTitle, w.candidateName, w.termEnd])).toEqual([
+      ['Mayor', 'Rex Worthington', '2029-12-31'],
+      ['Council Member', 'Alice Porter', '2029-12-31'],
+    ]);
+    expect(r2.winners.some((w) => w.candidateName === 'Lisa Stone')).toBe(false);
+
+    // Form 3A, 3B, 3C: running text + statutory term-end fix for +1 year typo + contested section stop
+    const form3 = [
+      'NOTICE OF CANCELLATION OF ELECTION',
+      'Pursuant to 20A-1-206 the following are considered to be elected to office: Mark Lewis (Mayor), Beth Foster (council), Carl Benson (council).',
+      'Contested Races Remaining on the Ballot:',
+      'Mayor | Contested Opponent',
+    ].join('\n');
+    const r3 = parseCancellationNotice('ut-pmn', form3, {
+      jurisdiction: 'Meadow',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1003.html',
+    });
+    expect(r3.winners.map((w) => [w.officeTitle, w.candidateName])).toEqual([
+      ['Mayor', 'Mark Lewis'],
+      ['Council Member', 'Beth Foster'],
+      ['Council Member', 'Carl Benson'],
+    ]);
+
+    const form3b = [
+      'Notice of Cancellation of Municipal Election (20A-1-206).',
+      'The Mayoral seat will be filled on January 6, 2026 by: Mary C. Adams. Two Council Member seats will be filled on January 6, 2026 by: John West and Janet Morales.',
+    ].join('\n');
+    const r3b = parseCancellationNotice('ut-pmn', form3b, {
+      jurisdiction: 'Fielding',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1004.html',
+    });
+    expect(r3b.winners.map((w) => [w.officeTitle, w.candidateName])).toEqual([
+      ['Mayor', 'Mary C. Adams'],
+      ['Council Member', 'John West'],
+      ['Council Member', 'Janet Morales'],
+    ]);
+
+    const form3c = [
+      'Notice of Cancellation of Election (20A-1-206)',
+      'Jennifer Dawson - Mayor - 4 year term (Jan. 1, 2026 - Dec. 31, 2030)',
+    ].join('\n');
+    const r3c = parseCancellationNotice('ut-pmn', form3c, {
+      jurisdiction: 'Escalante',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1005.html',
+    });
+    expect(r3c.winners).toHaveLength(1);
+    expect(r3c.winners[0]).toMatchObject({
+      officeTitle: 'Mayor',
+      candidateName: 'Jennifer Dawson',
+      termYears: 4,
+      // Printed Dec. 31, 2030 is off by one year; statutory 4-year term ends 2029-12-31.
+      termEnd: '2029-12-31',
+    });
+
+    // Draft resolution is NOT yet a cancellation and must emit 0 winners.
+    const draft = [
+      'AGENDA ITEM: Draft Resolution to consider canceling the municipal election under 20A-1-206',
+      'Mayor | Prospective Candidate',
+    ].join('\n');
+    const rDraft = parseCancellationNotice('ut-pmn', draft, {
+      jurisdiction: 'Hinckley',
+      electionDate: '2025-11-04',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/1006.html',
+    });
+    expect(rDraft.winners).toEqual([]);
+    expect(rDraft.rejected[0]?.reason).toBe('missing_cancellation_order');
   });
 });

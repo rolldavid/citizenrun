@@ -4,6 +4,7 @@ import {
   bannedIdentities,
   bundleChanges,
   dataBundles,
+  dataExportAttempts,
   dataExports,
   dataOpsRuns,
   dataOpsSnapshots,
@@ -79,6 +80,7 @@ import {
 import { CopyObjectCommand, S3ServiceException } from '@aws-sdk/client-s3';
 import type { S3Client, ServiceInputTypes, ServiceOutputTypes } from '@aws-sdk/client-s3';
 import { BUNDLE_SCHEMA_VERSION, BundleManifestSchema, newId } from '@citizenrun/shared';
+import { exportAttemptKey, exportKey } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, onTestFinished, vi } from 'vitest';
@@ -142,6 +144,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N34: 'N34 record-report exports after ninety days',
   N35: 'N35 deletes a list 91 days old and keeps one 89 days old',
   H10: 'H10 owner uploads never completed are abandoned after a day, with their objects',
+  H11: 'H11 export files no export became ready with',
   N36: 'N36 pipeline run records after 400 days',
   N37: 'N37 ops snapshots after thirty days',
 };
@@ -164,6 +167,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   usage_counters: { rules: ['N7'] },
   app_events: { rules: ['N6'] },
   data_exports: { rules: ['H5', 'N4'] },
+  data_export_attempts: { rules: ['H11'] },
   client_errors: { rules: ['N5'] },
   auth_identities: 'until_account_deleted',
   user_consents: 'until_account_deleted',
@@ -584,6 +588,21 @@ async function insertUnfinishedUser(createdAt: Date): Promise<string> {
 
 async function putObject(key: string): Promise<void> {
   await putTestObject('media', key, new TextEncoder().encode('fixture object'), 'image/jpeg');
+}
+
+// An attempt at a queued export, with its file; returns the file's key.
+async function insertExportAttempt(over: {
+  leaseEndsAt: Date;
+  abandonedAt?: Date;
+}): Promise<string> {
+  const row = await insertDataExport(getTestDb(), { status: 'queued' });
+  const id = newId();
+  const objectKey = exportAttemptKey(row.userId, row.id, id);
+  await getTestDb()
+    .insert(dataExportAttempts)
+    .values({ id, exportId: row.id, objectKey, ...over });
+  await putObject(objectKey);
+  return objectKey;
 }
 
 // A removed post whose one photo has its two objects in `media` and its original under incoming/.
@@ -2570,6 +2589,94 @@ describe('J-cleanup.retention', () => {
     expect(await listTestKeys('backups', 'replay/')).toEqual([...keys].sort());
   });
 
+  it(RULE_CASES.H11, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const lost = await insertExportAttempt({ leaseEndsAt: shift(now, -MINUTE_MS) });
+    // Given up while its upload may still end: the file goes now, and once more after the lease.
+    const abandoned = await insertExportAttempt({
+      leaseEndsAt: shift(now, HOUR_MS / 2),
+      abandonedAt: shift(now, -MINUTE_MS),
+    });
+    const running = await insertExportAttempt({ leaseEndsAt: shift(now, 2 * HOUR_MS) });
+
+    await runScope('hourly', clock);
+
+    expect(await listTestKeys('media', 'exports/')).toEqual([running]);
+    expect(await objectExists(lost)).toBe(false);
+    expect(await objectExists(abandoned)).toBe(false);
+    const left = async (): Promise<string[]> =>
+      (
+        await getTestDb().select({ key: dataExportAttempts.objectKey }).from(dataExportAttempts)
+      ).map((row) => row.key);
+    expect((await left()).sort()).toEqual([abandoned, running].sort());
+
+    clock.advance(HOUR_MS);
+    await runScope('hourly', clock);
+    expect(await left()).toEqual([running]);
+    expect(await listTestKeys('media', 'exports/')).toEqual([running]);
+  });
+
+  it('an export row goes only after its file', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const createdAt = shift(now, -31 * DAY_MS);
+    // The version before left the file of a failed export under the export's one key.
+    const failed = await insertDataExport(getTestDb(), { createdAt, status: 'failed' });
+    const failedKey = exportKey(failed.userId, failed.id);
+    // A ready one whose file could never be deleted.
+    const ready = await insertDataExport(getTestDb(), {
+      createdAt,
+      status: 'ready',
+      readyAt: createdAt,
+    });
+    await putObject(failedKey);
+    await putObject(ready.objectKey ?? '');
+
+    // The store refuses: both rows stay.
+    const media = await getTestBucket('media');
+    const refused = await runJob(
+      cleanupRetention,
+      { scope: 'nightly' },
+      { clock, media: { client: media.client, bucket: `${media.bucket}_gone` } },
+    );
+    expect(refused.outcome).toBe('failed');
+    expect(await exists(dataExports, failed.id)).toBe(true);
+    expect(await exists(dataExports, ready.id)).toBe(true);
+
+    await runScope('nightly', clock);
+    expect(await objectExists(failedKey)).toBe(false);
+    expect(await exists(dataExports, failed.id)).toBe(false);
+    expect(await objectExists(ready.objectKey ?? '')).toBe(true);
+    expect(await exists(dataExports, ready.id)).toBe(true);
+
+    await runScope('hourly', clock);
+    expect(await objectExists(ready.objectKey ?? '')).toBe(false);
+    await runScope('nightly', clock);
+    expect(await exists(dataExports, ready.id)).toBe(false);
+  });
+
+  it('an expired export takes the file an older worker left beside it', async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const user = await insertUser(getTestDb());
+    const id = newId();
+    const objectKey = exportAttemptKey(user.id, id, newId());
+    await insertDataExport(getTestDb(), {
+      id,
+      userId: user.id,
+      status: 'ready',
+      objectKey,
+      readyAt: shift(now, -25 * HOUR_MS),
+    });
+    await putObject(objectKey);
+    await putObject(exportKey(user.id, id));
+
+    await runScope('hourly', clock);
+
+    expect(await listTestKeys('media', `exports/${user.id}/`)).toEqual([]);
+  });
+
   it(RULE_CASES.H10, async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -2687,6 +2794,8 @@ describe('J-cleanup.retention', () => {
     });
     await putObject(staleExport.objectKey ?? '');
     await insertDataExport(getTestDb(), { status: 'ready', readyAt: now });
+    await insertExportAttempt({ leaseEndsAt: shift(now, -MINUTE_MS) });
+    await insertExportAttempt({ leaseEndsAt: shift(now, HOUR_MS) });
     await insertUnfinishedUser(shift(now, -2 * DAY_MS));
     const userId = (await insertUser(getTestDb())).id;
     await insertSession(userId, { expiresAt: shift(now, -MINUTE_MS) });
@@ -2901,6 +3010,7 @@ describe('J-cleanup.retention', () => {
       'H8',
       'H9',
       'H10',
+      'H11',
     ]);
     captureLogs().clear();
     await runScope('nightly', clock);

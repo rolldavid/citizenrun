@@ -108,13 +108,15 @@ export type ExplorePlaceGroup = {
   /** The rows shown now: the first three, or every row read. */
   offices: readonly OfficeEntry[];
   loading: boolean;
-  /** The rows could not be read. */
+  /** The first rows could not be read. */
   failed: boolean;
-  /** 'all': rows are held back; 'next': the server has more; null: every row is shown. */
+  /** The rows after those shown could not be read; those shown stay. */
+  moreFailed: boolean;
+  /** 'all': one press shows as many as `count` says; 'next': there are more; null: every row is shown. */
   more: 'all' | 'next' | null;
   onToggle: () => void;
   onMore: () => void;
-  /** Reads the rows again after a failure. */
+  /** Reads what failed again: the first rows, or the page after those shown. */
   onRetry: () => void;
 };
 
@@ -135,7 +137,13 @@ export type ExplorePlace = {
 };
 
 export type ExploreMapSheet = {
-  place: { name: string | null; officeCount: number | null; position: number; of: number } | null;
+  /** `of`: the offices of the place; null where only a part of them is read and nothing counts them. */
+  place: {
+    name: string | null;
+    officeCount: number | null;
+    position: number;
+    of: number | null;
+  } | null;
   /** What the place's number on the map said its list holds; shown until the list answers. */
   listCount?: number | null;
   /** The larger place one step back; null where that step is the whole map. */
@@ -153,6 +161,8 @@ export type ExploreMapSheet = {
   /** Every level again, with the place still selected. */
   onShowAllLevels: () => void;
   offices: Paged<OfficeEntry>;
+  /** How many offices the list itself says it has, while more are to come than are shown; null otherwise. */
+  listTotal?: number | null;
   errorCode: ErrorCode | null; // the first page's failure; null otherwise
   onRetry: () => void; // reads the first page again
   onSwipePlace: (direction: 'next' | 'previous') => void;

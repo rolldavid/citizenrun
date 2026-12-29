@@ -3,6 +3,7 @@ import {
   holdersNotKnownText,
   saysSeatsNotKnown,
   sentOrNull,
+  lastRacesBearOut,
 } from '@citizenrun/shared';
 import { Fragment } from 'react';
 import type { JSX } from 'react';
@@ -121,7 +122,12 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
     { testID: OFFICE_TEST_IDS.holderGaps, text: gaps },
     {
       testID: OFFICE_TEST_IDS.holderEntrenched,
-      text: !ended && data.office.entrenched === true ? t('office:holder.entrenched') : null,
+      text:
+        ended || data.office.entrenched !== true
+          ? null
+          : lastRacesBearOut(data.office.results)
+            ? t('office:holder.entrenched')
+            : t('office:holder.entrenchedNoneListed'),
     },
   ].flatMap(({ testID, text }) => (text === null ? [] : [{ testID, text }]));
   const people = holders.length + (incoming?.people.length ?? 0);

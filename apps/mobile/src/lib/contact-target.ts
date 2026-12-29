@@ -1,12 +1,11 @@
 import { usPhoneHref } from '@citizenrun/shared';
 import type { ContactPointView } from '@citizenrun/shared';
-import { z } from 'zod';
+
+import { isEmailAddress } from './email-address';
 
 // PM-links (D-1125): what links.openContact dials or writes to. Only contactTargetOf makes one, from a
 // contact point of an office's page, and its address stays in here: a target built any other way has
 // none and opens nothing.
-
-const EmailSchema = z.email();
 
 declare const made: unique symbol;
 
@@ -26,7 +25,7 @@ function addressOf(point: ContactValue): string | null {
     case 'phone':
       return usPhoneHref(point.value);
     case 'office_mailbox':
-      return EmailSchema.safeParse(point.value).success ? `mailto:${point.value}` : null;
+      return isEmailAddress(point.value) ? `mailto:${point.value}` : null;
     case 'postal_address':
     case 'hours':
     case 'social_account':

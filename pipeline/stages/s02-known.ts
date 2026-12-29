@@ -19,7 +19,11 @@ import {
   BOfficePowerSchema,
   BOfficeSchema,
   BPersonSchema,
+  IsoDateSchema,
+  IsoInstantSchema,
   SOURCE_URL_MAX,
+  SafeUrlSchema,
+  SlugSchema,
   kebab,
   officeSlugBase,
   parseSafeUrl,
@@ -37,6 +41,7 @@ import type {
   FieldMetaMap,
   FieldMetaRow,
 } from '@citizenrun/shared';
+import { z } from 'zod';
 import { resolve } from '../lib/confidence.ts';
 import type { Evidence } from '../lib/confidence.ts';
 import { bucketKeys } from '../lib/bucket.ts';
@@ -93,6 +98,7 @@ import {
 } from '../sources/dataset.ts';
 import {
   OPENSTATES_PEOPLE_DATASET,
+  OPENSTATES_SETTINGS_URL,
   isCurrentRole,
   isLegislativeRole,
   isWithinRoleHold,
@@ -103,7 +109,11 @@ import {
   legislatorTerms,
   loadLegislature,
 } from '../sources/openstates-legislature.ts';
-import type { LegislatorRole, LegislatorRoles } from '../sources/openstates-legislature.ts';
+import type {
+  LegislatorRole,
+  LegislatorRoles,
+  OpenStatesVacancy,
+} from '../sources/openstates-legislature.ts';
 import { mapperFor } from '../sources/openstates-districts/index.ts';
 import type { DistrictMapper } from '../sources/openstates-districts/index.ts';
 import {
@@ -121,6 +131,12 @@ import {
 import type { OpenStatesChamber, OpenStatesPerson } from '../sources/openstates.ts';
 import { matchWaHouse, readWaHouse } from '../sources/wa-house.ts';
 import type { WaHouseSeat } from '../sources/wa-house.ts';
+import {
+  indexMeLegislature,
+  meChamberSeatMatchesPerson,
+  readMeLegislature,
+} from '../sources/me-legislature.ts';
+import type { MeChamberSeat, MeLegislatureRoster } from '../sources/me-legislature.ts';
 import type { CitedNode } from '../templates/cited.ts';
 import type { GroundedMark } from '../templates/ground.ts';
 import { citedConfidence, citedMeta, readTemplateOutput } from '../templates/output.ts';
@@ -189,6 +205,8 @@ export type KnownInput = {
   readonly openStates: readonly OpenStatesPerson[];
   /** Current WA House roster matched by district, full name and party, keyed by Open States ID. */
   readonly waHouse?: ReadonlyMap<string, WaHouseSeat>;
+  /** Official daily Maine House and Senate member lists (`ME` only). */
+  readonly meLegislature?: MeLegislatureRoster | null;
   readonly legislators: readonly Legislator[]; // already filtered to the state
   readonly federalMarks: FederalMarks;
   readonly relevanceDefaults: RelevanceDefaults;
@@ -209,11 +227,30 @@ export type KnownInput = {
   readonly clerkHouse?: HolderFile<ClerkMemberRoster> | null;
   /** Open pull-request change signals on `openstates/people` (second record only, never alone). */
   readonly openStatesPulls?: OpenStatesPullSummary | null;
+  /** Vacant legislative and House seats parsed from the archive root `settings.yml`. */
+  readonly openStatesVacancies?: HolderFile<readonly OpenStatesVacancy[]> | null;
   /** Colorado General Assembly term-limits publication rows (`CO` only). */
   readonly coTermLimits?: HolderFile<ColoradoTermLimitsData> | null;
   /** State term-limit rules and session convening dates (`data/term-limits/<st>.yaml`). */
   readonly termLimitsFile?: TermLimitsFile | null;
 };
+
+/**
+ * One seat-level vacancy record from an authoritative seat register (`settings.yml` or House
+ * Clerk `MemberData.xml`). Kept separate from `offices.vacant_seats_up_next` so `openSeatOf`
+ * does not mark the next regular race an open seat when a winner was already elected.
+ */
+export const KnownSeatVacancyRowSchema = z.strictObject({
+  office_key: SlugSchema,
+  source: z.enum(['openstates-settings', 'house-clerk-members']),
+  /** `vacant` while active; `review_due` once `vacant_until` has passed with no seated holder. */
+  status: z.enum(['vacant', 'review_due']),
+  vacated_on: IsoDateSchema.nullable(),
+  vacant_until: IsoDateSchema.nullable(),
+  source_url: SafeUrlSchema,
+  checked_at: IsoInstantSchema,
+});
+export type KnownSeatVacancyRow = z.infer<typeof KnownSeatVacancyRowSchema>;
 
 /** A holder file's rows and the instant it was read. */
 export type HolderFile<T> = { readonly rows: T; readonly checkedAt: string };
@@ -239,8 +276,14 @@ export const KNOWN_COUNTS = [
   'house_clerk_stale_congress',
   'openstates_open_pr_signals',
   'openstates_open_pr_corroborated',
+  'openstates_vacancies_active',
+  'openstates_vacancies_expired_review',
+  'openstates_vacancies_unmapped',
+  'openstates_vacancies_stale_holder_suppressed',
   'co_term_limits_applied',
   'co_term_limits_stale_assembly',
+  'me_chamber_confirmed',
+  'me_chamber_vacancies',
 ] as const;
 export type KnownCount = (typeof KNOWN_COUNTS)[number];
 
@@ -392,6 +435,8 @@ export type KnownOutput = {
   readonly floterialError: string | null;
   /** The holder term ends whose two sources disagree (`reports/conflicts/s02-known/<ST>`). */
   readonly conflicts: readonly ConflictRow[];
+  /** Seat-level vacancy records (`settings.yml` and House Clerk `MemberData.xml`), never written to `vacant_seats_up_next`. */
+  readonly vacancies: readonly KnownSeatVacancyRow[];
 };
 
 /** The name given to `writeRows` for each of the stage's files. */
@@ -406,6 +451,7 @@ export const S02_KNOWN_FILES = {
   districts: 'districts',
   geometry: 'geometry',
   electorContests: 'elector_contests',
+  vacancies: 'vacancies',
 } as const;
 
 type PowerDraft = Omit<BOfficePower, 'source_key' | 'office_key'>;
@@ -1142,8 +1188,14 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     house_clerk_stale_congress: 0,
     openstates_open_pr_signals: 0,
     openstates_open_pr_corroborated: 0,
+    openstates_vacancies_active: 0,
+    openstates_vacancies_expired_review: 0,
+    openstates_vacancies_unmapped: 0,
+    openstates_vacancies_stale_holder_suppressed: 0,
     co_term_limits_applied: 0,
     co_term_limits_stale_assembly: 0,
+    me_chamber_confirmed: 0,
+    me_chamber_vacancies: 0,
   };
   const holdings = new Map<string, Holding>();
   const clerkState: ClerkHouseState | null =
@@ -1232,6 +1284,13 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   const mappedTo = new Map<string, string[]>(); // district key to person keys
   const mapper = input.mapper ?? mapperFor(state, stateFips);
   const csvIds = new Set<string>();
+  const meIndex =
+    state === 'ME' && input.meLegislature !== undefined && input.meLegislature !== null
+      ? indexMeLegislature(input.meLegislature)
+      : null;
+  const meConfirmedByPerson = new Map<string, MeChamberSeat>();
+  const meMatchedSeats = new Set<string>();
+  const meCountedVacancies = new Set<string>();
   for (const person of input.openStates) {
     const key = `openstates:${person.id}`;
     if (people.has(key)) {
@@ -1267,32 +1326,96 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       nickname_alias: null,
       ...(otherNames.length > 0 ? { other_names: otherNames.slice(0, 50) } : {}),
     });
-    if (archiveSeat?.kind === 'expired') {
+
+    // Maine chamber daily member lists prove who sits today so confirmed members are never
+    // dropped or marked term-ended when Open States archive dates roll over.
+    let meConfirmedSeat: MeChamberSeat | null = null;
+    if (meIndex !== null) {
+      const candidateChamber: OpenStatesChamber =
+        archiveSeat !== null && archiveSeat.kind !== 'expired'
+          ? archiveSeat.chamber
+          : person.currentChamber;
+      const candidateDistrict =
+        archiveSeat !== null && archiveSeat.kind !== 'expired'
+          ? archiveSeat.district.trim()
+          : person.currentDistrict.trim();
+      const seatKey = `${candidateChamber}|${candidateDistrict}`;
+      const meSeat = meIndex.bySeat.get(seatKey);
+      if (meSeat !== undefined) {
+        if (meSeat.vacant) {
+          if (!meCountedVacancies.has(seatKey)) {
+            meCountedVacancies.add(seatKey);
+            counts.me_chamber_vacancies += 1;
+          }
+          continue;
+        }
+        if (meChamberSeatMatchesPerson(meSeat, person, legRecord)) {
+          meConfirmedSeat = meSeat;
+          meConfirmedByPerson.set(key, meSeat);
+          meMatchedSeats.add(seatKey);
+          counts.me_chamber_confirmed += 1;
+          if (meSeat.profileUrl !== null) {
+            const existingPerson = people.get(key);
+            if (existingPerson !== undefined) {
+              people.set(key, {
+                ...existingPerson,
+                website: existingPerson.website ?? meSeat.profileUrl,
+              });
+            }
+          }
+        } else if (archiveSeat?.kind === 'held' || archiveSeat?.kind === 'expired') {
+          // Prior term ended and a different member now sits on the official chamber list.
+          continue;
+        }
+      }
+    }
+
+    if (archiveSeat?.kind === 'expired' && meConfirmedSeat === null) {
       continue;
     }
     const effectiveChamber: OpenStatesChamber =
-      archiveSeat !== null ? archiveSeat.chamber : person.currentChamber;
-    const effectiveDistrict = archiveSeat !== null ? archiveSeat.district : person.currentDistrict;
+      meConfirmedSeat !== null
+        ? meConfirmedSeat.chamber
+        : archiveSeat !== null && archiveSeat.kind !== 'expired'
+          ? archiveSeat.chamber
+          : person.currentChamber;
+    const effectiveDistrict =
+      meConfirmedSeat !== null
+        ? meConfirmedSeat.district
+        : archiveSeat !== null && archiveSeat.kind !== 'expired'
+          ? archiveSeat.district
+          : person.currentDistrict;
     if (
       archiveSeat !== null &&
+      archiveSeat.kind !== 'expired' &&
       (effectiveChamber !== person.currentChamber ||
         effectiveDistrict.trim() !== person.currentDistrict.trim())
     ) {
       counts.legislator_seat_corrected += 1;
     }
-    if (archiveSeat?.kind === 'held') {
+    const isHeldWithoutChamberConfirmation =
+      archiveSeat?.kind === 'held' && meConfirmedSeat === null;
+    if (isHeldWithoutChamberConfirmation) {
       counts.legislator_held_past_term_end += 1;
     }
+    const confirmedArchiveTermEnd =
+      archiveSeat !== null && archiveSeat.kind !== 'expired'
+        ? meConfirmedSeat !== null &&
+          archiveSeat.termEnd !== null &&
+          archiveSeat.termEnd <= input.today
+          ? null
+          : archiveSeat.termEnd
+        : null;
     holdings.set(key, {
       kind: 'openstates',
       id: person.id,
       chamber: effectiveChamber,
       district: effectiveDistrict,
-      ...(archiveSeat !== null
+      ...(archiveSeat !== null && archiveSeat.kind !== 'expired'
         ? {
             archiveSince: archiveSeat.since,
-            archiveTermEnd: archiveSeat.termEnd,
-            ...(archiveSeat.kind === 'held' ? { termEndedOn: archiveSeat.termEndedOn } : {}),
+            archiveTermEnd: confirmedArchiveTermEnd,
+            ...(isHeldWithoutChamberConfirmation ? { termEndedOn: archiveSeat.termEndedOn } : {}),
           }
         : {}),
     });
@@ -1311,6 +1434,53 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       continue;
     }
     mappedTo.set(districtKey, [...(mappedTo.get(districtKey) ?? []), key]);
+  }
+  if (meIndex !== null) {
+    for (const [seatKey, meSeat] of meIndex.bySeat.entries()) {
+      if (meSeat.vacant) {
+        if (!meCountedVacancies.has(seatKey)) {
+          meCountedVacancies.add(seatKey);
+          counts.me_chamber_vacancies += 1;
+        }
+        continue;
+      }
+      if (meMatchedSeats.has(seatKey) || meSeat.name === null) continue;
+      const layer = meSeat.chamber === 'lower' ? 'sldl' : 'sldu';
+      const mapped = mapper(meSeat.chamber, meSeat.district);
+      const districtKey =
+        mapped === null
+          ? null
+          : mapped.startsWith('sldl_union:')
+            ? mapped
+            : `tiger:${layer}:${mapped}`;
+      if (
+        districtKey === null ||
+        !(legislative.has(districtKey) || floterialKeys.has(districtKey)) ||
+        (mappedTo.get(districtKey)?.length ?? 0) > 0
+      ) {
+        continue;
+      }
+      const key = `me-legislature:${meSeat.chamber}-${meSeat.district}`;
+      if (people.has(key)) continue;
+      const parts = meSeat.name.split(/\s+/u);
+      people.set(key, {
+        source_key: key,
+        name: meSeat.name,
+        first_name: parts[0] ?? null,
+        middle_name: null,
+        last_name: parts.length > 1 ? (parts[parts.length - 1] ?? null) : null,
+        suffix: null,
+        party: meSeat.party !== null ? partyOf(meSeat.party, input.parties) : null,
+        photo: null,
+        website: meSeat.profileUrl,
+        roster_only: false,
+        origin: { created_by: 'bundle', key, datasets: ['me-legislature-members'] },
+      });
+      meConfirmedByPerson.set(key, meSeat);
+      meMatchedSeats.add(seatKey);
+      counts.me_chamber_confirmed += 1;
+      mappedTo.set(districtKey, [key]);
+    }
   }
   if (input.legislature !== null && input.legislature !== undefined) {
     for (const record of input.legislature.rows.values()) {
@@ -1539,6 +1709,52 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     (d) => d.source_key,
   );
   const houseKeys = new Set(houseDistricts.map((d) => d.source_key));
+  // Open States archive root `settings.yml` vacancies for this state (state legislative + US House).
+  const openStatesVacancyBySeat = new Map<string, OpenStatesVacancy>();
+  if (input.openStatesVacancies !== undefined && input.openStatesVacancies !== null) {
+    for (const vacancy of input.openStatesVacancies.rows) {
+      if (vacancy.state !== state) continue;
+      let typeId: string | null = null;
+      let districtKey: string | null = null;
+      if (vacancy.level === 'state') {
+        const chamber = vacancy.chamber === 'lower' ? 'lower' : 'upper';
+        const layer = chamber === 'lower' ? 'sldl' : 'sldu';
+        typeId = LEGISLATIVE_LAYERS[layer];
+        const mapped = mapper(chamber, vacancy.district);
+        const candidate =
+          mapped === null
+            ? null
+            : mapped.startsWith('sldl_union:')
+              ? mapped
+              : `tiger:${layer}:${mapped}`;
+        if (candidate !== null && (legislative.has(candidate) || floterialKeys.has(candidate))) {
+          districtKey = candidate;
+        }
+      } else if (vacancy.chamber === 'lower' && vacancy.houseDistrictCode !== null) {
+        typeId = 'us-house';
+        let candidate: string | null = `tiger:cd:${stateFips}${vacancy.houseDistrictCode}`;
+        if (!houseKeys.has(candidate)) {
+          candidate =
+            vacancy.houseDistrictCode === '00' && houseDistricts.length === 1
+              ? (houseDistricts[0]?.source_key ?? null)
+              : null;
+        }
+        if (candidate !== null && houseKeys.has(candidate)) {
+          districtKey = candidate;
+        }
+      }
+      if (typeId === null || districtKey === null) {
+        counts.openstates_vacancies_unmapped += 1;
+        continue;
+      }
+      const seatKey = `${typeId}|${districtKey}`;
+      const existing = openStatesVacancyBySeat.get(seatKey);
+      if (existing === undefined || vacancy.vacantUntil > existing.vacantUntil) {
+        openStatesVacancyBySeat.set(seatKey, vacancy);
+      }
+    }
+  }
+
   const houseHolders = new Map<string, string[]>();
   const senateHolders = new Map<1 | 2 | 3, string[]>();
   for (const member of input.legislators) {
@@ -1693,6 +1909,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
   const officeholders: BOfficeholder[] = [];
   const officeRefs: OfficeRefRow[] = [];
   const conflicts: ConflictRow[] = [];
+  const seatVacancies: KnownSeatVacancyRow[] = [];
   const federalPending: { ref: OfficeRefRow; contests: readonly WindowContest[] }[] = [];
   for (const draft of drafts) {
     const slug = officeSlugs.get(draft.identity);
@@ -1806,7 +2023,89 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         } satisfies BOfficePower),
       );
     }
-    if (draft.holders.length > draft.seats) {
+    const openStatesVacancy = openStatesVacancyBySeat.get(`${draft.typeId}|${draft.districtKey}`);
+    const clerkDistrictVacancy =
+      draft.typeId === 'us-house' &&
+      clerkState !== null &&
+      clerkState.accepted &&
+      input.clerkHouse !== undefined &&
+      input.clerkHouse !== null
+        ? clerkVacancyForDistrict(clerkState, state, draft.districtKey, houseDistricts.length)
+        : undefined;
+    const clerkVacatedOn =
+      clerkDistrictVacancy !== undefined &&
+      clerkDistrictVacancy.vacatedOn !== null &&
+      clerkDistrictVacancy.vacatedOn <= input.today
+        ? clerkDistrictVacancy.vacatedOn
+        : null;
+
+    // When `settings.yml` actively marks a single-seat office vacant (`today < vacantUntil`),
+    // suppress stale/held holders so the seat is empty rather than keeping a departed member seated.
+    let effectiveHolders = draft.holders;
+    if (
+      openStatesVacancy !== undefined &&
+      input.today < openStatesVacancy.vacantUntil &&
+      draft.seats === 1 &&
+      draft.holders.length > 0
+    ) {
+      counts.openstates_vacancies_stale_holder_suppressed += draft.holders.length;
+      effectiveHolders = [];
+    }
+
+    if (
+      openStatesVacancy !== undefined &&
+      input.openStatesVacancies !== undefined &&
+      input.openStatesVacancies !== null
+    ) {
+      if (input.today < openStatesVacancy.vacantUntil) {
+        seatVacancies.push(
+          KnownSeatVacancyRowSchema.parse({
+            office_key: slug,
+            source: 'openstates-settings',
+            status: 'vacant',
+            vacated_on: clerkVacatedOn,
+            vacant_until: openStatesVacancy.vacantUntil,
+            source_url: OPENSTATES_SETTINGS_URL,
+            checked_at: input.openStatesVacancies.checkedAt,
+          }),
+        );
+        counts.openstates_vacancies_active += 1;
+      } else if (effectiveHolders.length === 0) {
+        // `vacant_until` has passed with no seated replacement: open a review question, never auto-fill.
+        seatVacancies.push(
+          KnownSeatVacancyRowSchema.parse({
+            office_key: slug,
+            source: 'openstates-settings',
+            status: 'review_due',
+            vacated_on: clerkVacatedOn,
+            vacant_until: openStatesVacancy.vacantUntil,
+            source_url: OPENSTATES_SETTINGS_URL,
+            checked_at: input.openStatesVacancies.checkedAt,
+          }),
+        );
+        counts.openstates_vacancies_expired_review += 1;
+      }
+    } else if (
+      clerkVacatedOn !== null &&
+      effectiveHolders.length === 0 &&
+      input.clerkHouse !== undefined &&
+      input.clerkHouse !== null
+    ) {
+      seatVacancies.push(
+        KnownSeatVacancyRowSchema.parse({
+          office_key: slug,
+          source: 'house-clerk-members',
+          status: 'vacant',
+          vacated_on: clerkVacatedOn,
+          vacant_until: null,
+          source_url: CLERK_MEMBERS_URL,
+          checked_at: input.clerkHouse.checkedAt,
+        }),
+      );
+      counts.house_clerk_vacancies += 1;
+    }
+
+    if (effectiveHolders.length > draft.seats) {
       counts.holders_exceed_seats += 1;
       // Newly mapped named districts can have several representatives. A disputed
       // capacity cannot resolve which people hold the modeled seats.
@@ -1816,13 +2115,21 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
       )
         continue;
     }
-    for (const personKey of draft.holders) {
+    for (const personKey of effectiveHolders) {
       if (!personSlugs.has(personKey)) {
         continue;
       }
-      const rosterProof =
-        draft.positionProof ??
-        (draft.holders.length <= draft.seats ? proofs.get(personKey) : undefined);
+      const meSeatProof = meConfirmedByPerson.get(personKey);
+      const rosterProof: FieldMetaRow | undefined =
+        meSeatProof !== undefined && meIndex !== null
+          ? {
+              source_url: meSeatProof.sourceUrl,
+              quote: meSeatProof.quote,
+              confidence: 'high',
+              checked_at: meIndex.checkedAt,
+            }
+          : (draft.positionProof ??
+            (effectiveHolders.length <= draft.seats ? proofs.get(personKey) : undefined));
       // The officeholder key keeps its empty third part when `since` is known (02 1.3).
       const sourceKey = `${slug}|${personKey}|`;
       const holding = holdings.get(personKey);
@@ -1845,17 +2152,17 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
         const clerkSworn = clerkState.swornByBioguide.get(holding.bioguide);
         if (clerkSworn !== undefined && clerkSworn.state === state) {
           const clerkQuote = `MemberData.xml ${clerkSworn.stateDistrict}, bioguide ${holding.bioguide}, sworn-date ${clerkSworn.swornDate}`;
-          if (dateSource === null || dateSource.since === null) {
+          if (dateSource === null) {
             dateSource = {
               since: clerkSworn.swornDate,
-              termEnd: dateSource?.termEnd ?? null,
-              sourceUrl: dateSource?.sourceUrl ?? CLERK_MEMBERS_URL,
+              termEnd: null,
+              sourceUrl: CLERK_MEMBERS_URL,
               sinceQuote: clerkQuote,
-              termEndQuote: dateSource?.termEndQuote ?? '',
+              termEndQuote: '',
               checkedAt: input.clerkHouse.checkedAt,
             };
             counts.house_clerk_sworn += 1;
-          } else if (dateSource.since === clerkSworn.swornDate) {
+          } else if (dateSource.since === null || dateSource.since === clerkSworn.swornDate) {
             extraSinceEvidence = {
               kind: 'dataset',
               value: clerkSworn.swornDate,
@@ -1868,8 +2175,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           }
         }
         const clerkVacancy =
-          clerkState.vacanciesByPredecessor.get(holding.bioguide) ??
-          clerkVacancyForDistrict(clerkState, state, draft.districtKey, houseDistricts.length);
+          clerkState.vacanciesByPredecessor.get(holding.bioguide) ?? clerkDistrictVacancy;
         if (
           clerkVacancy !== undefined &&
           clerkVacancy.vacatedOn !== null &&
@@ -1902,17 +2208,17 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
           let enriched = false;
           if (coRow.swornIn !== null) {
             const swornQuote = `Colorado ${chamberLabel} District ${coRow.district}, sworn in ${coRow.swornIn}`;
-            if (dateSource === null || dateSource.since === null) {
+            if (dateSource === null) {
               dateSource = {
                 since: coRow.swornIn,
-                termEnd: dateSource?.termEnd ?? null,
-                sourceUrl: dateSource?.sourceUrl ?? coRow.sourceUrl,
+                termEnd: null,
+                sourceUrl: coRow.sourceUrl,
                 sinceQuote: swornQuote,
-                termEndQuote: dateSource?.termEndQuote ?? '',
+                termEndQuote: '',
                 checkedAt: input.coTermLimits.checkedAt,
               };
               enriched = true;
-            } else if (dateSource.since === coRow.swornIn) {
+            } else if (dateSource.since === null || dateSource.since === coRow.swornIn) {
               extraSinceEvidence = {
                 kind: 'dataset',
                 value: coRow.swornIn,
@@ -2034,6 +2340,7 @@ export function buildKnownBodies(input: KnownInput): KnownOutput {
     unions: sortBy(unions, (u) => u.key),
     floterialError,
     conflicts: sortBy(conflicts, (row) => row.row_key),
+    vacancies: sortBy(seatVacancies, (row) => `${row.office_key}|${row.source}`),
   };
 }
 
@@ -2385,6 +2692,7 @@ export function makeS02Known(deps: {
             ? { roles: holderFiles.legislature.people, today: ctx.today }
             : undefined,
         );
+      const meLegislature = state === 'ME' ? await readMeLegislature(ctx) : null;
       const federalMarks = await groundFederalTerms(ctx);
       const { relevance, parties, chamberPages } = await loadReference();
       const termLimitsFile = await loadTermLimitsFile(state);
@@ -2408,6 +2716,7 @@ export function makeS02Known(deps: {
         rules: deps.rulesFor(state),
         openStates: openStates.rows,
         ...(waHouse ? { waHouse } : {}),
+        ...(meLegislature !== null ? { meLegislature } : {}),
         legislators: legislators.rows.filter((member) => member.state === state),
         federalMarks,
         relevanceDefaults: relevance,
@@ -2430,6 +2739,13 @@ export function makeS02Known(deps: {
         clerkHouse:
           holderFiles.clerkHouse === null ? null : { rows: holderFiles.clerkHouse, checkedAt },
         openStatesPulls: holderFiles.openStatesPulls,
+        openStatesVacancies:
+          holderFiles.legislature === null
+            ? null
+            : {
+                rows: holderFiles.legislature.vacancies,
+                checkedAt: holderFiles.legislature.retainedAt ?? checkedAt,
+              },
         termLimitsFile,
       });
       // A floterial label error fails the state, which keeps its last good output (rule 10).
@@ -2463,6 +2779,7 @@ export function makeS02Known(deps: {
         await opts.out.writeRows(S02_KNOWN_FILES.elections, output.elections),
         await opts.out.writeRows(S02_KNOWN_FILES.districts, floterialRows),
         await opts.out.writeRows(S02_KNOWN_FILES.geometry, floterialShapes),
+        await opts.out.writeRows(S02_KNOWN_FILES.vacancies, output.vacancies),
       ];
       const payChecks = payReceipts(state, ctx.now, output.offices, payInputs, template);
       if (payChecks.length) files.push(await opts.out.writeRows(PAY_EVIDENCE_FILE, payChecks));
@@ -2495,6 +2812,22 @@ export function makeS02Known(deps: {
           });
         }
       }
+      if (output.counts.openstates_vacancies_expired_review > 0) {
+        const due = output.vacancies.filter((row) => row.status === 'review_due');
+        ctx.log.warn('openstates.vacancy_review_due', {
+          state,
+          count: due.length,
+          offices: due.map((row) => ({
+            office_key: row.office_key,
+            vacant_until: row.vacant_until,
+          })),
+        });
+        extraChecks.push({
+          name: 'openstates_vacancy_review',
+          passed: false,
+          detail: `review_due=${String(due.length)} offices=${due.map((row) => row.office_key).join(',')}`,
+        });
+      }
       if (holderFiles.openStatesPulls !== null && output.counts.openstates_open_pr_signals > 0) {
         const statePulls = holderFiles.openStatesPulls.byState.get(state);
         ctx.log.info('openstates.open_pr_signals', {
@@ -2519,6 +2852,9 @@ export function makeS02Known(deps: {
       }
       if (holderFiles.clerkHouse !== null) {
         datasets['house-clerk-members'] = datasetEntry(ctx, 'house-clerk-members', ctx.today);
+      }
+      if (meLegislature !== null) {
+        datasets['me-legislature-members'] = datasetEntry(ctx, 'me-legislature-members', ctx.today);
       }
       if (holderFiles.legislature !== null) {
         datasets[OPENSTATES_PEOPLE_DATASET] = {

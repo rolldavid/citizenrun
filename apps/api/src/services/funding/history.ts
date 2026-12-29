@@ -4,7 +4,13 @@ import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
 import type { MoneyHistoryEntry, MoneyScopeView } from '@citizenrun/shared';
 import type { SourceCredit } from '@citizenrun/shared/funding';
 import { line } from '@citizenrun/shared/record';
-import { coverageFieldsOf, giftsOf, periodSourceUrl, smallDonorsOf } from './figures.ts';
+import {
+  coverageFieldsOf,
+  giftsOf,
+  hasSeveralCampaigns,
+  periodSourceUrl,
+  smallDonorsOf,
+} from './figures.ts';
 import { noneKeysOf, outsideCheckedOf, outsideNoneLine, shownOutside } from './outside.ts';
 import type { OutsideSpending } from './outside.ts';
 import { factsOf, levelOf } from './scopes.ts';
@@ -98,6 +104,7 @@ export function historyOf(
       raisedCents,
       raisedNotKnown: covered && raisedCents === null ? line('money.total_not_known', {}) : null,
       totalsConflict: covered && pc.totalsAgreement === 'conflict',
+      severalCampaigns: hasSeveralCampaigns(pc),
       smallDonors:
         small === null
           ? null

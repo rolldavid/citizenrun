@@ -537,6 +537,7 @@ function groupOf(level: ExplorePlaceGroup['level'], count: number): ExplorePlace
     offices: [],
     loading: false,
     failed: false,
+    moreFailed: false,
     more: null,
     onToggle: noop,
     onMore: noop,
@@ -665,6 +666,15 @@ export const exploreMapSheetEmpty = ready(
 
 export const exploreMapSheetTooLarge = ready(
   selectedData({ offices: NO_ROWS, errorCode: 'area_too_large' }),
+) satisfies ExploreViewModel;
+
+/** The list's first page is read, and the next one did not come. */
+export const exploreMapSheetMoreFailed = ready(
+  selectedData({
+    place: { name: 'Fixture School District', officeCount: 41, position: 1, of: 41 },
+    offices: { ...SHEET.offices, status: 'moreFailed' },
+    listTotal: 41,
+  }),
 ) satisfies ExploreViewModel;
 
 export const exploreMapOffline = ready(

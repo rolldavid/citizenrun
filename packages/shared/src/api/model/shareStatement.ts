@@ -156,6 +156,7 @@ export type ShareStatement =
         certified: boolean;
         /** @nullable */
         winner: string | null;
+        nobodyElseRan: boolean;
       };
     }
   | {

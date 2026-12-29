@@ -24,7 +24,15 @@ import { deadlineConflictText, sourceDomain } from '@/ui/present';
 import { radius, space } from '@/ui/tokens';
 
 import { FormRow } from './paperwork-block';
-import { planDeadline, stepBody, stepDeadline, stepTestId, stepTitle } from './present-run-plan';
+import {
+  planDeadline,
+  planFilingOpen,
+  planPhase,
+  stepBody,
+  stepDeadline,
+  stepTestId,
+  stepTitle,
+} from './present-run-plan';
 import { passFocusOn, SHEET_SCROLL_CONTENT, useSheetScroll } from './run-plan-parts';
 import type { BlockProps, WriteState } from './run-plan-parts';
 import { SheetSource } from './source-row';
@@ -112,6 +120,7 @@ type StepsProps = BlockProps & WriteState & { checklist: Checklist };
 export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX.Element | null {
   const { plan } = data;
   const { current, open } = checklist;
+  const phase = planPhase(data, ctx.now);
   if (
     !writable ||
     !current ||
@@ -120,13 +129,13 @@ export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX
     data.saving === 'ballotLine' ||
     plan.election === null ||
     plan.deadlineConflict !== null ||
-    (plan.phase !== 'open' && plan.phase !== 'not_open_yet') ||
+    (phase !== 'open' && phase !== 'not_open_yet') ||
     !plan.ballotLineOptions.some((option) => option.line === plan.ballotLine && option.available)
   ) {
     return null;
   }
   const title = stepTitle(current.id, t, plan.ballotLine);
-  const deadline = stepDeadline(current, t, ctx);
+  const deadline = stepDeadline(current, planFilingOpen(data, ctx.now), t, ctx);
   // The card under this one counts the days to the day filing closes: they are not counted twice.
   const closes = planDeadline(data)?.window.closesOn ?? null;
   const due =
@@ -190,7 +199,8 @@ export function StepsBlock(props: StepsProps): JSX.Element {
     .map((step, index) => ({ step, number: index + 1 }))
     .filter(({ step }) => !canFilter || !hideDone || !step.done);
   const shown = sheet === null ? undefined : steps.find((step) => step.id === sheet.id);
-  const deadline = shown === undefined ? null : stepDeadline(shown, t, ctx);
+  const filingOpen = planFilingOpen(data, ctx.now);
+  const deadline = shown === undefined ? null : stepDeadline(shown, filingOpen, t, ctx);
   const amount = shown !== undefined && shown === current ? amountOf(shown, props) : null;
   const conflictFor = (step: RunPlanStep) =>
     data.plan.deadlineConflict?.find((entry) => entry.field === step.deadlineSource?.field);
@@ -252,7 +262,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
             }}
             deadline={
               conflictFor(step) === undefined
-                ? stepDeadline(step, t, ctx)
+                ? stepDeadline(step, filingOpen, t, ctx)
                 : {
                     text: t('run:steps.conflicting'),
                     flagLabel: null,

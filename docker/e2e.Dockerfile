@@ -24,5 +24,5 @@ COPY scripts/fetch-models.ts scripts/fetch-models.ts
 RUN node scripts/fetch-models.ts --dest apps/worker/models
 COPY . .
 RUN pnpm install --frozen-lockfile --offline --filter citizenrun --filter "@citizenrun/api..." --filter "@citizenrun/worker..." --filter "@citizenrun/mobile..."
-RUN pnpm build:web && pnpm build:api && pnpm build:worker
+RUN pnpm build:web && pnpm build:services
 CMD ["pnpm", "e2e:web"]

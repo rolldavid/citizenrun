@@ -1,5 +1,6 @@
 import { isRosterReadKept } from './roster-retention.ts';
 import { nameKey, type BJurisdiction, type BOffice } from '@citizenrun/shared';
+import { parseSlashDate } from '../../sources/state-local-rosters/types.ts';
 import {
   registerOfficer,
   registerRole,
@@ -48,16 +49,26 @@ export function registerSeats(input: Input) {
     const { slug, district_key: district, jurisdiction_key: unit } = ref;
     const office = input.records.get(slug);
     const town = rule.kind === 'township';
-    const date = row.quote.split(' … ')[4];
-    const proof = registerOfficer(
-      book,
-      row.unit_name,
-      row.office_title,
-      row.name ?? '',
-      date ?? '',
-      row.term_end ?? '',
-      row.read_on,
-    );
+    const quoteParts = row.quote.split(' … ');
+    const date = quoteParts[4];
+    const printedDate = quoteParts[7] ?? '';
+    const parsedAsOf = parseSlashDate(printedDate);
+    const proof =
+      row.as_of !== undefined &&
+      parsedAsOf === row.as_of &&
+      row.as_of >= book.asOf &&
+      row.as_of <= row.read_on
+        ? registerOfficer(
+            book,
+            row.unit_name,
+            row.office_title,
+            row.name ?? '',
+            date ?? '',
+            row.term_end ?? '',
+            row.read_on,
+            { date: printedDate, asOf: row.as_of },
+          )
+        : null;
     if (
       !office ||
       office.placeholder ||
@@ -79,7 +90,7 @@ export function registerSeats(input: Input) {
       ref.stagger.length > (rule.size === 1 ? 1 : 0) ||
       (ref.body_size !== null && ref.body_size !== rule.size) ||
       !proof?.holder ||
-      row.as_of !== book.asOf ||
+      row.as_of !== proof.asOf ||
       row.source_url !== proof.sourceUrl ||
       row.quote !== proof.quote ||
       row.unit_kind !== rule.kind ||

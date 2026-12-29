@@ -108,6 +108,7 @@ function event(url: string, at: string, changes: Partial<ChangeEvent> = {}): Cha
     kind: 'changed',
     previous_change_sha256: 'e'.repeat(64),
     change_sha256: 'f'.repeat(64),
+    previous_text_sha256: null,
     text_sha256: SHA_A,
     observed_at: at,
     previous_checked_at: '2026-12-01T04:30:00.000Z',

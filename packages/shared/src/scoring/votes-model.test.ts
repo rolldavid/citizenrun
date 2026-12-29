@@ -255,6 +255,7 @@ function pastResult(
     winnerVotes: null,
     marginVotes: null,
     contested,
+    hadOpponent: contested,
     certified,
     sourceUrl: null,
     checkedAt: null,

@@ -1465,7 +1465,8 @@ async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
   const { b, now } = bound;
   // jurisdictions where a district was added or retired, or whose staged geom_hash differs
   // from the live one (geometry is written after this transaction, so the live value is the old one).
-  // No user id leaves this statement.
+  // No user id leaves this statement. The mark of the feed rises with it, so no stored feed that names
+  // a district as it was is served again.
   // index: bundle_changes_bundle; bundle_rows_key; districts_pkey; user_districts_pkey; districts_jurisdiction
   await run(
     tx,
@@ -1475,7 +1476,7 @@ async function staleDistrictsStep(tx: Tx, bound: Bound): Promise<void> {
         union
         select d.jurisdiction_id from staging.bundle_rows s join districts d on d.id = s.id
         where s.bundle_id = ${b} and s.file = 'districts' and d.geom_hash is distinct from s.data ->> 'geom_hash')
-      update users u set districts_stale_at = ${now}
+      update users u set districts_stale_at = ${now}, feed_revision = u.feed_revision + 1
       where exists (select 1 from user_districts ud join districts d on d.id = ud.district_id
                     where ud.user_id = u.id and d.jurisdiction_id in (select jurisdiction_id from j))`,
   );

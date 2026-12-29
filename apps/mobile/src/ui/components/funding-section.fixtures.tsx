@@ -27,20 +27,31 @@ function partsOf(state: string): FundingSectionProps['partTestIDs'] {
 function periodOf(state: string, period: FundingPeriodProps): FundingPeriodProps {
   const renamed = (id: string): string =>
     id.replace('gallery.funding-period-', `gallery.funding-section-${state}-body-`);
-  const figure = <F extends { testID: string | null }>(each: F): F => ({
-    ...each,
-    testID: each.testID === null ? null : renamed(each.testID),
-  });
-  const { figures } = period;
+  const { glance = null, parts = [] } = period;
   return {
     ...period,
-    figures:
-      figures == null
+    glance:
+      glance === null
         ? null
         : {
-            total: figures.total === null ? null : figure(figures.total),
-            parts: figures.parts.map(figure),
+            ...glance,
+            detail:
+              glance.detail === null
+                ? null
+                : {
+                    ...glance.detail,
+                    groups: glance.detail.groups.map((group) => ({
+                      ...group,
+                      facts: group.facts.map((fact) =>
+                        fact.testID === undefined
+                          ? fact
+                          : { ...fact, testID: renamed(fact.testID) },
+                      ),
+                    })),
+                  },
+            testID: renamed(glance.testID),
           },
+    parts: parts.map((part) => ({ ...part, testID: renamed(part.testID) })),
     totals: period.totals.map((total) => ({
       ...total,
       testID: total.testID === null ? null : renamed(total.testID),

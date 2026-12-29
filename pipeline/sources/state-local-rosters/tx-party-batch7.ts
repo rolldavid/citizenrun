@@ -11,6 +11,7 @@ import {
   cleanChairIdentity,
   fetchStreamBytes,
   hasUnexpectedTermsLink,
+  isExplicitPrintedVacant,
   txCountyPartyPeriod,
 } from './tx-county-party.ts';
 import {
@@ -73,9 +74,9 @@ export const TX_WILLIAMSON_DEMOCRATIC_CHAIRS: DirectorySource = {
     sentence: null,
     readOn: '2026-12-23',
   },
-  fields: ['holder', 'party', 'seat', 'officeTitle'],
+  fields: ['holder', 'role', 'party', 'seat', 'officeTitle'],
   notes:
-    'Current Williamson County Democratic precinct chair directory on wilcodems.org/precinct-chairs-and-officers. Reads only precinct number and chair name from the precinct tables; skips Vacant rows.',
+    'Current Williamson County Democratic precinct chair directory on wilcodems.org/precinct-chairs-and-officers. Reads only precinct number, chair name, and explicit Vacant rows with dated quotes from the precinct tables.',
 };
 
 function personKey(holder: HolderName): string {
@@ -192,6 +193,7 @@ export function parseWilliamsonDemHtml(html: string, today: string): DirectoryRe
   const ambiguousSeats = new Set<string>();
   const ambiguousPeople = new Set<string>();
   const parsed: { seat: string; rawCode: string; holder: HolderName }[] = [];
+  const printedVacancies: { seat: string; rawCode: string }[] = [];
   let totalRows = 0;
 
   for (const table of tables) {
@@ -211,6 +213,10 @@ export function parseWilliamsonDemHtml(html: string, today: string): DirectoryRe
       seenSeats.add(seat);
 
       const rawName = words(cells.slice(1).join(' '));
+      if (isExplicitPrintedVacant(rawName)) {
+        printedVacancies.push({ seat, rawCode });
+        continue;
+      }
       const holder = cleanChairIdentity(rawName);
       if (!holder) continue;
 
@@ -244,6 +250,33 @@ export function parseWilliamsonDemHtml(html: string, today: string): DirectoryRe
         'Precinct Chairs - Williamson County Democratic Party',
         'Precinct ' + item.rawCode,
         item.holder.full,
+      ].join(SEP),
+      readOn: today,
+    });
+    if (!rowCarriesContact(row)) candidates.push(row);
+  }
+
+  for (const item of printedVacancies) {
+    if (ambiguousSeats.has(item.seat)) continue;
+    const row = directoryRow({
+      directory,
+      unit: {
+        state: 'TX',
+        kind: null,
+        name: 'Williamson County Democratic Party',
+        county: 'Williamson County',
+      },
+      officeTitle: ROLE_PREFIX + item.seat,
+      seat: item.seat,
+      holder: null,
+      role: 'Vacant',
+      party: 'democratic',
+      sourceUrl: WILLIAMSON_PAGE,
+      quote: [
+        'Precinct Chairs - Williamson County Democratic Party',
+        'Precinct ' + item.rawCode,
+        'Vacant',
+        today,
       ].join(SEP),
       readOn: today,
     });

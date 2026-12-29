@@ -1,3 +1,6 @@
+const fs = require('node:fs');
+const path = require('node:path');
+
 // Each value imported, or exported again, by name from the generated API client's entry becomes a
 // request of its own, `@citizenrun/shared/api/<name>`, which metro.config.cjs resolves to the one
 // generated file that defines it. Metro bundles whole modules, so without this the entry brings
@@ -81,7 +84,76 @@ function splitNamedImports({ types: t }) {
   };
 }
 
+// The catalogs the web app does not hold from the start (packages/shared/src/i18n/first-catalogs.ts):
+// a module that writes a key of one, as `office:hero.title`, or names one first for its hook, whose
+// keys it may then write alone, gets an import of `@citizenrun/shared/words/<catalog>`, which
+// metro.config.cjs resolves to the file that joins it. So each chunk brings the words its code draws, before it draws them. The phones' builds hold every
+// catalog, and so does the admin web, which reads this file for its own build.
+const WORDS_FOLDER = path.join(__dirname, '../../packages/shared/src/i18n/words');
+const WORDS = new Set(fs.readdirSync(WORDS_FOLDER).map((file) => path.basename(file, '.ts')));
+// The catalogs' own files, and what is said of their keys.
+const WORDS_SOURCE = path.join('packages', 'shared', 'src', 'i18n');
+const KEY = /^([a-z][A-Za-z]*):/;
+const PACKAGE = /[\\/]node_modules[\\/]/;
+
+function wordsWithTheirCode({ types: t }) {
+  const isType = (path) => t.isTSLiteralType(path.parent) || t.isTSEnumMember(path.parent);
+  const bare = (node) => (t.isTSAsExpression(node) ? bare(node.expression) : node);
+  /** The first name of a list of catalogs, or the one name: the catalog of a key written alone. */
+  const firstName = (node) => {
+    const list = bare(node);
+    const first = t.isArrayExpression(list) ? list.elements[0] : list;
+    return t.isStringLiteral(first) ? first.value : null;
+  };
+  return {
+    name: 'words-with-their-code',
+    visitor: {
+      Program(program, state) {
+        const file = state.filename ?? '';
+        if (state.cwd !== __dirname || PACKAGE.test(file) || file.includes(WORDS_SOURCE)) {
+          return;
+        }
+        const read = new Set();
+        const keep = (catalog) => {
+          if (WORDS.has(catalog)) read.add(catalog);
+        };
+        const keepKey = (text) => keep(KEY.exec(text ?? '')?.[1]);
+        program.traverse({
+          StringLiteral(path) {
+            if (!isType(path)) keepKey(path.node.value);
+          },
+          TemplateLiteral(path) {
+            if (!isType(path)) keepKey(path.node.quasis[0]?.value.cooked);
+          },
+          CallExpression({ node }) {
+            if (t.isIdentifier(node.callee, { name: 'useTranslation' })) {
+              keep(firstName(node.arguments[0]));
+            }
+          },
+          VariableDeclarator({ node }) {
+            if (t.isIdentifier(node.id) && node.id.name.endsWith('NAMESPACES')) {
+              keep(firstName(node.init));
+            }
+          },
+          ObjectProperty({ node }) {
+            if (t.isIdentifier(node.key, { name: 'ns' })) keep(firstName(node.value));
+          },
+        });
+        for (const catalog of [...read].sort()) {
+          program.unshiftContainer(
+            'body',
+            t.importDeclaration([], t.stringLiteral(`@citizenrun/shared/words/${catalog}`)),
+          );
+        }
+      },
+    },
+  };
+}
+
 module.exports = function (api) {
-  api.cache(true);
-  return { presets: ['babel-preset-expo'], plugins: [splitNamedImports] };
+  const isWeb = api.caller((caller) => caller?.platform === 'web');
+  return {
+    presets: ['babel-preset-expo'],
+    plugins: [splitNamedImports, ...(isWeb ? [wordsWithTheirCode] : [])],
+  };
 };

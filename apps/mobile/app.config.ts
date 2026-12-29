@@ -43,6 +43,10 @@ export type BuildInput = {
   env: {
     EXPO_PUBLIC_API_ORIGIN?: string;
     API_VARIANT?: string;
+    /** Set by the build service in every build it runs. */
+    EAS_BUILD?: string;
+    /** `development` while the development server reads this file. */
+    NODE_ENV?: string;
     GOOGLE_SERVICES_JSON?: string;
     EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?: string;
   };
@@ -216,25 +220,91 @@ export function googleIosUrlScheme(iosClientId: string): string {
   return `com.googleusercontent.apps.${parts[0] ?? ''}`;
 }
 
-function apiOriginOf(
+// The variants whose API a release variant may call: its own, and staging's for the store app's closed
+// test (D-026). `development` stands for a server on this computer or its network.
+const APPROVED_API: Readonly<Record<'staging' | 'production', readonly VariantName[]>> = {
+  staging: ['staging'],
+  production: ['production', 'staging'],
+};
+
+/** The scheme, host and port of an override; an error names the variable, never its value. */
+function originOf(value: string): string {
+  let url: URL | null;
+  try {
+    url = new URL(value);
+  } catch {
+    url = null;
+  }
+  if (
+    url === null ||
+    (url.protocol !== 'https:' && url.protocol !== 'http:') ||
+    url.username !== '' ||
+    url.password !== '' ||
+    url.pathname !== '/' ||
+    url.search !== '' ||
+    url.hash !== ''
+  ) {
+    throw new Error('EXPO_PUBLIC_API_ORIGIN must be http:// or https:// and a host, nothing more');
+  }
+  return url.origin;
+}
+
+/**
+ * The one choice of the server a build calls and the site whose links it opens. Everything the app
+ * later reads about them comes from here: `extra.apiOrigin`, `extra.apiVariant`, on which the sign-in
+ * rule rests (D-455), and the link host. A blank variable is an unset one.
+ *
+ * A staging or production app calls the site of its backend and no other. An override may repeat that
+ * address; another one is taken only for local work: by the development server, or with
+ * `API_VARIANT=development`, and never on the build service.
+ */
+export function resolveApi(
+  variant: VariantName,
   brand: BrandJson,
   env: BuildInput['env'],
-): { apiOrigin: string | null; apiVariant: string | null } {
-  const apiVariant = env.API_VARIANT ?? null;
-  if (env.EXPO_PUBLIC_API_ORIGIN !== undefined) {
-    return { apiOrigin: env.EXPO_PUBLIC_API_ORIGIN, apiVariant };
-  }
-  if (apiVariant === null) {
-    return { apiOrigin: null, apiVariant: null };
-  }
-  if (!isVariantName(apiVariant)) {
+): { apiOrigin: string | null; apiVariant: VariantName | null; linkHost: string | null } {
+  const named = setValue(env.API_VARIANT);
+  if (named !== undefined && !isVariantName(named)) {
     throw new Error('API_VARIANT must be development, staging or production');
   }
-  const host = brand.variants[apiVariant].host;
-  if (host === null) {
-    throw new Error(`brand.json variants.${apiVariant}.host is not set`);
+  const given = setValue(env.EXPO_PUBLIC_API_ORIGIN);
+  const override = given === undefined ? null : originOf(given);
+  const linkHost = variant === 'development' ? null : brand.variants[variant].host;
+  const isHosted = setValue(env.EAS_BUILD) !== undefined;
+
+  if (variant === 'development' && (named === undefined || named === 'development')) {
+    return { apiOrigin: override, apiVariant: named ?? null, linkHost };
   }
-  return { apiOrigin: `https://${host}`, apiVariant };
+  if (variant !== 'development') {
+    const isLocal =
+      named === 'development' || (named === undefined && env.NODE_ENV === 'development');
+    const site = brand.variants[variant].host;
+    if (isLocal && !isHosted && override !== null && override !== `https://${site ?? ''}`) {
+      return { apiOrigin: override, apiVariant: 'development', linkHost };
+    }
+    if (named !== undefined && !APPROVED_API[variant].includes(named)) {
+      throw new Error(
+        named === 'development' && override === null && !isHosted
+          ? `API_VARIANT=development needs EXPO_PUBLIC_API_ORIGIN in a ${variant} app`
+          : `API_VARIANT names a server that a ${variant} build may not call`,
+      );
+    }
+  }
+  const backend = named ?? variant;
+  const host = brand.variants[backend].host;
+  if (host === null) {
+    if (named === undefined && override === null && !isHosted) {
+      return { apiOrigin: null, apiVariant: null, linkHost };
+    }
+    throw new Error(`brand.json variants.${backend}.host is not set`);
+  }
+  const apiOrigin = `https://${host}`;
+  if (override !== null && override !== apiOrigin) {
+    throw new Error(
+      `EXPO_PUBLIC_API_ORIGIN is not the ${backend} site; for a local server set API_VARIANT=development`,
+    );
+  }
+  return { apiOrigin, apiVariant: named ?? null, linkHost };
 }
 
 type VariantIcons = {
@@ -291,9 +361,8 @@ export function buildConfig(input: BuildInput): ExpoConfig {
   const v = brand.variants[variant];
   const icons = ICONS[variant];
   const isDevelopment = variant === 'development';
-  const linkHost = isDevelopment ? null : v.host;
   const { owner, projectId } = brand.expo;
-  const { apiOrigin, apiVariant } = apiOriginOf(brand, env);
+  const { apiOrigin, apiVariant, linkHost } = resolveApi(variant, brand, env);
   const googlePlugin: [string, { iosUrlScheme: string }] | null =
     env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID === undefined
       ? null
@@ -393,7 +462,7 @@ export function buildConfig(input: BuildInput): ExpoConfig {
         'expo-splash-screen',
         {
           image: './assets/images/splash-icon.png',
-          imageWidth: 177,
+          imageWidth: 175,
           resizeMode: 'contain',
           backgroundColor: '#F6F7FC', // color.light.bg
           dark: {
@@ -478,7 +547,8 @@ function variantFromEnv(value: string | undefined): VariantName {
 }
 
 function setValue(value: string | undefined): string | undefined {
-  return value === undefined || value === '' ? undefined : value;
+  const text = value?.trim() ?? '';
+  return text === '' ? undefined : text;
 }
 
 // Expo calls this with its ConfigContext; nothing in it is used, because no static app.json exists.
@@ -488,7 +558,9 @@ export default (): ExpoConfig => {
   const apiOrigin = setValue(process.env.EXPO_PUBLIC_API_ORIGIN);
   const apiVariant = setValue(process.env.API_VARIANT);
   const googleServices = setValue(process.env.GOOGLE_SERVICES_JSON);
-  const googleIosClientId = setValue(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID?.trim());
+  const googleIosClientId = setValue(process.env.EXPO_PUBLIC_GOOGLE_IOS_CLIENT_ID);
+  const easBuild = setValue(process.env.EAS_BUILD);
+  const nodeEnv = setValue(process.env.NODE_ENV);
   return buildConfig({
     variant: variantFromEnv(process.env.APP_VARIANT),
     brand,
@@ -496,6 +568,8 @@ export default (): ExpoConfig => {
     env: {
       ...(apiOrigin === undefined ? {} : { EXPO_PUBLIC_API_ORIGIN: apiOrigin }),
       ...(apiVariant === undefined ? {} : { API_VARIANT: apiVariant }),
+      ...(easBuild === undefined ? {} : { EAS_BUILD: easBuild }),
+      ...(nodeEnv === undefined ? {} : { NODE_ENV: nodeEnv }),
       ...(googleServices === undefined ? {} : { GOOGLE_SERVICES_JSON: googleServices }),
       ...(googleIosClientId === undefined
         ? {}

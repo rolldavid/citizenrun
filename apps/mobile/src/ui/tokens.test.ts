@@ -178,11 +178,16 @@ describe('design tokens equal the reference', () => {
       expect(shadow[theme], theme).toEqual(TOKENS_REFERENCE.shadow[theme]);
     }
     expect(Object.keys(gradient.light)).toEqual(
-      expect.arrayContaining(['art', 'meter', 'wash', 'ring', 'hero', 'featured']),
+      expect.arrayContaining(['art', 'mark', 'meter', 'wash', 'ring', 'hero', 'featured']),
     );
     expect(glow).toEqual(TOKENS_REFERENCE.glow);
     expect(elevation).toEqual(TOKENS_REFERENCE.elevation);
     expect(blur).toEqual(TOKENS_REFERENCE.blur);
+  });
+
+  it('the mark takes the avatar gradient in the light theme and the drawing gradient in the dark one', () => {
+    expect(gradient.light.mark).toEqual(gradient.light.avatar);
+    expect(gradient.dark.mark).toEqual(gradient.dark.art);
   });
 
   it('opacity and radius equal the reference', () => {

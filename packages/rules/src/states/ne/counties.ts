@@ -220,14 +220,29 @@ const SEVEN_MEMBER_CYCLES = cite(
   `${STATUTES}32-528`,
 );
 const DOUGLAS_DISTRICT = /^douglas-commissioner-district-([1-7])$/;
+const SEVEN_COMMISSIONER_TEMPLATE = 'county-commissioners-7';
+const SEVEN_COMMISSIONER_DISTRICT = /:district-([1-7])$/u;
 
-/** The first year of a keyed office's four-year cycle, or null when the key gives none. */
-function keyedFirstYear(templateKey: string): number | null {
-  const match = DOUGLAS_DISTRICT.exec(templateKey);
-  if (match === null) {
-    return null;
+function officeDistrictKey(office: Pick<OfficeRef, 'districtKey'>): string | undefined {
+  const desc = Object.getOwnPropertyDescriptor(office, 'districtKey');
+  const districtKey: unknown = desc !== undefined && 'value' in desc ? desc.value : undefined;
+  return typeof districtKey === 'string' ? districtKey : undefined;
+}
+
+/** The first year of a keyed office's four-year cycle, or null when the office gives none. */
+function keyedFirstYear(office: OfficeRef): number | null {
+  const match = DOUGLAS_DISTRICT.exec(office.templateKey);
+  if (match !== null) {
+    return Number(match[1]) % 2 === 1 ? 1994 : 1996;
   }
-  return Number(match[1]) % 2 === 1 ? 1994 : 1996;
+  const districtKey = officeDistrictKey(office);
+  if (office.templateKey === SEVEN_COMMISSIONER_TEMPLATE && districtKey !== undefined) {
+    const distMatch = SEVEN_COMMISSIONER_DISTRICT.exec(districtKey);
+    if (distMatch !== null) {
+      return Number(distMatch[1]) % 2 === 1 ? 1994 : 1996;
+    }
+  }
+  return null;
 }
 
 function assertServed(year: number): void {
@@ -253,7 +268,7 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   if (year % 2 !== 0) {
     return [];
   }
-  const first = keyedFirstYear(office.templateKey);
+  const first = keyedFirstYear(office);
   if (first !== null && (year - first) % 4 !== 0) {
     return [];
   }

@@ -27,11 +27,11 @@ function page(url: string, extra: Partial<FetchedPage> = {}): FetchedPage {
 describe('selection', () => {
   it('the keyword rule finds pay, schedules, benefits, vacancies, rosters and notices', () => {
     expect(KEYWORD_RULE.source).toBe(
-      'salary|compensation|stipend|per meeting|regular meeting|meeting schedule|meeting calendar|benefits|vacanc|roster|elected officials|council members|board members|commissioners|trustees|filing|candidate|clerk|sample ballot|notice of election|qualified candidates|certified candidates',
+      'salary|compensation|stipend|per meeting|regular meeting|meeting schedule|meeting calendar|benefits|vacanc|roster|elected officials|council members|board members|commissioners|trustees|filing|candidate|clerk|sample ballot|notice of election|qualified candidates|certified candidates|caucus|spring election results',
     );
     expect(KEYWORD_RULE.flags).toBe('gi');
     expect(NOTICE_RULE.source).toBe(
-      'filing|candidate|sample ballot|notice of election|qualified candidates|certified candidates',
+      'filing|candidate|sample ballot|notice of election|qualified candidates|certified candidates|caucus|spring election results',
     );
     expect(ROSTER_RULE.source).toBe(
       'roster|elected officials|council members|board members|commissioners|trustees',
@@ -55,6 +55,8 @@ describe('selection', () => {
       'clerk',
       'sample ballot',
       'notice of election',
+      'caucus',
+      'spring election results',
     ]) {
       expect(keywordMatches(`the ${word} page`)).toBe(1);
     }
@@ -125,8 +127,28 @@ describe('selection', () => {
     expect(chosen?.kind).toBe('notice');
     expect(chosen?.reason).toBe('notice:1');
     expect(pageKindOf(chosen?.reason ?? '')).toBe('notice');
-    for (const anchor of ['Notice of Election', 'Qualified Candidates', 'Certified candidates']) {
+    for (const anchor of [
+      'Notice of Election',
+      'Qualified Candidates',
+      'Certified candidates',
+      'Notice of Town Caucus',
+      'Spring Election Results',
+    ]) {
       expect(isNoticePage({ url: 'https://f.test/x', anchor, title: null })).toBe(true);
+    }
+    const caucusNotice = page('https://townofmentorwi.gov/caucus-meeting-jan-16-at-10am/', {
+      anchor: 'Caucus Meeting Jan 16 at 10am',
+    });
+    const caucusMinutes = page('https://townofstcroixfallswi.gov/2026-town-caucus/', {
+      anchor: 'Town Caucus Minutes',
+    });
+    const springResults = page('https://f.test/elections/spring-election-results-2027', {
+      anchor: 'Spring Election Results',
+    });
+    for (const entry of selectPages([caucusNotice, caucusMinutes, springResults])) {
+      expect(entry.notice).toBe(true);
+      expect(entry.kind).toBe('notice');
+      expect(entry.score).toBeGreaterThanOrEqual(1);
     }
   });
 

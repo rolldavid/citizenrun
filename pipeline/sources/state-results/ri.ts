@@ -327,6 +327,198 @@ export type RiEnhancedElection = {
   readonly name: string;
 };
 
+export type RiElectionKind = 'general' | 'primary' | 'special' | 'referendum_only' | 'recount';
+
+export type RiClassifiedElection = RiEnhancedElection & {
+  readonly kind: RiElectionKind;
+  /** True when the election name indicates one or more candidate seats (not solely referenda). */
+  readonly hasCandidateSeat: boolean;
+  /** Canonical Rhode Island municipalities named in the election title. */
+  readonly municipalities: readonly string[];
+  /** Municipalities whose clause in the title includes a candidate seat (excluding referendum-only clauses). */
+  readonly candidateSeatMunicipalities: readonly string[];
+};
+
+export type RiJurisdictionDiff = {
+  readonly added: readonly RiClassifiedElection[];
+  readonly removed: readonly RiClassifiedElection[];
+  readonly total: number;
+};
+
+/** All 39 Rhode Island cities and towns sorted longest-first so compound names match before substrings. */
+const RI_MUNICIPALITIES_LONGEST_FIRST: readonly string[] = Object.freeze(
+  [
+    'Barrington',
+    'Bristol',
+    'Burrillville',
+    'Central Falls',
+    'Charlestown',
+    'Coventry',
+    'Cranston',
+    'Cumberland',
+    'East Greenwich',
+    'East Providence',
+    'Exeter',
+    'Foster',
+    'Glocester',
+    'Hopkinton',
+    'Jamestown',
+    'Johnston',
+    'Lincoln',
+    'Little Compton',
+    'Middletown',
+    'Narragansett',
+    'New Shoreham',
+    'Newport',
+    'North Kingstown',
+    'North Providence',
+    'North Smithfield',
+    'Pawtucket',
+    'Portsmouth',
+    'Providence',
+    'Richmond',
+    'Scituate',
+    'Smithfield',
+    'South Kingstown',
+    'Tiverton',
+    'Warren',
+    'Warwick',
+    'West Greenwich',
+    'West Warwick',
+    'Westerly',
+    'Woonsocket',
+  ].sort((a, b) => b.length - a.length),
+);
+
+const RI_SEAT_WORDS_RE =
+  /\b(?:council|senate|house|representative|senator|school|mayor|ward|district|probate|moderator|committee)\b/iu;
+const RI_REFERENDUM_ONLY_RE = /\breferend(?:um|a)\b/iu;
+
+function extractRiMunicipalities(name: string): readonly string[] {
+  let remaining = name;
+  const found: string[] = [];
+  for (const muni of RI_MUNICIPALITIES_LONGEST_FIRST) {
+    const escaped = muni.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
+    const re = new RegExp(`\\b${escaped}\\b`, 'iu');
+    if (re.test(remaining)) {
+      found.push(muni);
+      remaining = remaining.replace(new RegExp(`\\b${escaped}\\b`, 'giu'), ' ');
+    }
+  }
+  return found.sort((a, b) => (a < b ? -1 : a > b ? 1 : 0));
+}
+
+/** Classifies a Rhode Island Enhanced Voting jurisdiction entry by election kind and named towns. */
+export function classifyRiEnhancedElection(election: RiEnhancedElection): RiClassifiedElection {
+  const name = election.name;
+  const municipalities = extractRiMunicipalities(name);
+
+  // Split multi-event special election titles into clauses so referendum-only clauses
+  // (e.g. "Special Referenda North Smithfield") do not pollute candidate-seat towns.
+  const clauses = name
+    .split(/(?=\bSpecial\s+(?:Election|Elections|Referend(?:um|a))\b)/iu)
+    .map((c) => c.trim())
+    .filter(Boolean);
+  const candidateSeatSet = new Set<string>();
+  let anyNonPrimarySpecialSeat = false;
+  for (const clause of clauses) {
+    const isReferendumOnlyClause =
+      RI_REFERENDUM_ONLY_RE.test(clause) && !RI_SEAT_WORDS_RE.test(clause);
+    if (isReferendumOnlyClause) continue;
+    if (!/\bprimary\b/iu.test(clause) && RI_SEAT_WORDS_RE.test(clause)) {
+      anyNonPrimarySpecialSeat = true;
+    }
+    if (RI_SEAT_WORDS_RE.test(clause) || !RI_REFERENDUM_ONLY_RE.test(clause)) {
+      for (const muni of extractRiMunicipalities(clause)) {
+        candidateSeatSet.add(muni);
+      }
+    }
+  }
+  const candidateSeatMunicipalities = [...candidateSeatSet].sort((a, b) =>
+    a < b ? -1 : a > b ? 1 : 0,
+  );
+
+  let kind: RiElectionKind;
+  let hasCandidateSeat: boolean;
+
+  if (/\brecount\b/iu.test(name)) {
+    kind = 'recount';
+    hasCandidateSeat = true;
+  } else if (/\bgeneral\s+election\b/iu.test(name)) {
+    kind = 'general';
+    hasCandidateSeat = true;
+  } else if (/\bprimary\b/iu.test(name) && !anyNonPrimarySpecialSeat) {
+    kind = 'primary';
+    hasCandidateSeat = true;
+  } else if (RI_REFERENDUM_ONLY_RE.test(name) && !RI_SEAT_WORDS_RE.test(name)) {
+    kind = 'referendum_only';
+    hasCandidateSeat = false;
+  } else {
+    kind = 'special';
+    hasCandidateSeat = !RI_REFERENDUM_ONLY_RE.test(name) || RI_SEAT_WORDS_RE.test(name);
+  }
+
+  return {
+    ...election,
+    kind,
+    hasCandidateSeat,
+    municipalities,
+    candidateSeatMunicipalities,
+  };
+}
+
+/**
+ * Compares two snapshots of Rhode Island's Enhanced Voting jurisdiction listing to detect newly
+ * published elections (`added`) on the daily poll.
+ */
+export function detectRiJurisdictionChanges(
+  previous: readonly RiEnhancedElection[],
+  current: readonly RiEnhancedElection[],
+): RiJurisdictionDiff {
+  const prevIds = new Set(previous.map((e) => e.id));
+  const currIds = new Set(current.map((e) => e.id));
+  const added = current
+    .filter((e) => !prevIds.has(e.id))
+    .map(classifyRiEnhancedElection)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id.localeCompare(b.id)));
+  const removed = previous
+    .filter((e) => !currIds.has(e.id))
+    .map(classifyRiEnhancedElection)
+    .sort((a, b) => (a.date < b.date ? -1 : a.date > b.date ? 1 : a.id.localeCompare(b.id)));
+  return { added, removed, total: current.length };
+}
+
+/**
+ * Returns municipalities that held an intervening candidate-seat special election strictly between
+ * `afterDate` and `beforeDate` (for example between the November 2024 and November 2026 general
+ * elections), where a 2024 general winner alone is not proof of a sitting holder.
+ */
+export function riInterveningSpecialMunicipalities(
+  elections: readonly RiEnhancedElection[],
+  afterDate: string,
+  beforeDate: string,
+): ReadonlySet<string> {
+  const places = new Set<string>();
+  for (const raw of elections) {
+    if (raw.date <= afterDate || raw.date >= beforeDate) continue;
+    const classified = classifyRiEnhancedElection(raw);
+    if (classified.kind !== 'special' || !classified.hasCandidateSeat) continue;
+    for (const muni of classified.candidateSeatMunicipalities) {
+      places.add(muni.toLowerCase());
+    }
+  }
+  return places;
+}
+
+/** Reads and classifies Rhode Island's live Enhanced Voting jurisdiction election list. */
+export async function listRiEnhancedElections(
+  ctx: RunContext,
+): Promise<readonly RiClassifiedElection[] | null> {
+  const elections = await runEnhancedElections(ctx);
+  if (elections === null) return null;
+  return elections.map(classifyRiEnhancedElection);
+}
+
 function englishText(texts: z.infer<typeof TextsSchema> | undefined): string {
   const list = (texts ?? []).filter((entry) => (entry.text ?? '').trim() !== '');
   const chosen = list.find((entry) => entry.languageId === 'en') ?? list[0];

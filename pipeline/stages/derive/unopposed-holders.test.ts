@@ -1,19 +1,38 @@
 import { readFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
-import { BOfficeSchema, BResultSchema } from '@citizenrun/shared';
-import type { BOffice } from '@citizenrun/shared';
+import {
+  BOfficeSchema,
+  BOfficeholderSchema,
+  BPersonSchema,
+  BResultSchema,
+} from '@citizenrun/shared';
+import type { BJurisdiction, BOffice, BOfficeholder, BPerson } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import { office as baseOffice } from '../../bundle/testing/rows.ts';
+import {
+  holder as baseHolder,
+  office as baseOffice,
+  person as basePerson,
+} from '../../bundle/testing/rows.ts';
+import {
+  OK_FILINGS_EXTRACT_URL,
+  OK_FILINGS_SOURCE_ID,
+  OK_FILINGS_STATE,
+} from '../../filings/adapters/ok-filings/adapter.ts';
+import { putRawSnapshot } from '../../filings/raw-snapshot.ts';
 import { loadUnopposedRules } from '../../lib/data-files.ts';
+import type { RunContext } from '../../lib/runner.ts';
 import {
   containsPii,
   parseCancellationNotice,
 } from '../../sources/state-local-rosters/unopposed-winners.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { deriveHolders } from './holders.ts';
 import {
+  buildOkUnopposedEvidenceRows,
   collectUnopposedEvidence,
+  loadUncontestedWinnersForState,
   matchUnopposedWinnersToOffices,
   resolveUnopposedWinnersToUnifiedInputs,
   toUnopposedEvidenceRow,
@@ -737,5 +756,455 @@ describe('unopposed-winners derivation wiring', () => {
     expect(nyResolved.heldByRule.map((h) => h.candidateName)).toEqual(['Avery Quinn']);
     expect(nyResolved.inputs).toHaveLength(1);
     expect(nyResolved.inputs[0]?.officeSlug).toBe(nyPartyOffice.slug);
+  });
+
+  it('wires Oklahoma sole filers + board-page checks live in loadUncontestedWinnersForState on 2027-01-07', async () => {
+    const csvHeader = [
+      'filing_county',
+      'office_code',
+      'filing_date',
+      'type_description',
+      'office_type',
+      'office_description',
+      'entity_name',
+      'removal_date',
+      'removal_reason',
+      'first_name',
+      'middle_name',
+      'last_name',
+      'suffix',
+    ];
+    const line = (cells: readonly string[]) => cells.map((c) => `"${c}"`).join(',');
+    const filingsBytes = new TextEncoder().encode(
+      [
+        line(csvHeader),
+        // 1. Two Wilson school districts in Carter vs Okmulgee counties -> county-disambiguated!
+        line([
+          'Carter',
+          '02',
+          '12/04/2023',
+          'Regular',
+          'SBI',
+          'Office No. 2',
+          'Wilson Public Schools',
+          '',
+          '',
+          'Hannah',
+          '',
+          'Brooks',
+          '',
+        ]),
+        line([
+          'Okmulgee',
+          '02',
+          '12/04/2023',
+          'Regular',
+          'SBI',
+          'Office No. 2',
+          'Wilson Public Schools',
+          '',
+          '',
+          'David',
+          '',
+          'Gomez',
+          '',
+        ]),
+        // 2. December 7, 2026 filer -> MUST NOT stand as a member on 2027-01-07!
+        line([
+          'Carter',
+          '03',
+          '12/07/2026',
+          'Regular',
+          'SBI',
+          'Office No. 3',
+          'Wilson Public Schools',
+          '',
+          '',
+          'Future',
+          '',
+          'December',
+          '',
+        ]),
+        // 3. Replaced school chair (unexpired filing by different person) -> old sole filer HELD!
+        line([
+          'Grady',
+          '04',
+          '12/04/2023',
+          'Regular',
+          'SBI',
+          'Office No. 4',
+          'Amber-Pocasset Public Schools',
+          '',
+          '',
+          'Jordan',
+          '',
+          'Hale',
+          '',
+        ]),
+        line([
+          'Grady',
+          '04',
+          '12/07/2026',
+          'Regular',
+          'SBI',
+          'Office No. 4 (Unexpired)',
+          'Amber-Pocasset Public Schools',
+          '',
+          '',
+          'Dana',
+          '',
+          'Mercer',
+          '',
+        ]),
+        // 4. Lone Grove trap: full 5-member board page in s09-local omits old sole filer Arthur Cole -> HELD!
+        line([
+          'Carter',
+          '01',
+          '12/02/2024',
+          'Regular',
+          'SBI',
+          'Office No. 1',
+          'Lone Grove Public Schools',
+          '',
+          '',
+          'Arthur',
+          '',
+          'Cole',
+          '',
+        ]),
+        // 5. County officers: Commissioner Dist 1, Assessor, Clerk, Court Clerk, Sheriff seated Jan 4; 2026 Treasurer pending Jul 5!
+        line([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Regular',
+          'CC',
+          'County Commissioner, District 1',
+          '',
+          '',
+          '',
+          'Maren',
+          '',
+          'Sutton',
+          '',
+        ]),
+        line([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Regular',
+          'CA',
+          'County Assessor',
+          '',
+          '',
+          '',
+          'Leo',
+          '',
+          'Vance',
+          '',
+        ]),
+        line([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Regular',
+          'CTREA',
+          'County Treasurer',
+          '',
+          '',
+          '',
+          'Incoming',
+          '',
+          'Treasurer',
+          '',
+        ]),
+        line([
+          'Grady',
+          '01',
+          '04/13/2022',
+          'Regular',
+          'CTREA',
+          'County Treasurer',
+          '',
+          '',
+          '',
+          'Sitting',
+          '',
+          'Treasurer',
+          '',
+        ]),
+        line([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Special',
+          'CLK',
+          'County Clerk (Unexpired)',
+          '',
+          '',
+          '',
+          'Nora',
+          '',
+          'Clerk',
+          '',
+        ]),
+        line([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Special',
+          'COURT',
+          'Court Clerk (Unexpired)',
+          '',
+          '',
+          '',
+          'Owen',
+          '',
+          'Court',
+          '',
+        ]),
+        line([
+          'Grady',
+          '01',
+          '04/08/2026',
+          'Special',
+          'SHER',
+          'County Sheriff (Unexpired)',
+          '',
+          '',
+          '',
+          'Grant',
+          '',
+          'Sheriff',
+          '',
+        ]),
+        // 6. State Senate District 17 unexpired sole filer -> seated Nov 18, 2026!
+        line([
+          'STATE',
+          '17',
+          '04/08/2026',
+          'Special',
+          'SEN',
+          'State Senator, District 17 (Unexpired)',
+          '',
+          '',
+          '',
+          'Rachel',
+          '',
+          'Dawson',
+          '',
+        ]),
+      ].join('\r\n') + '\r\n',
+    );
+
+    const bucket = createMemoryBucket();
+    await putRawSnapshot(bucket, {
+      state: OK_FILINGS_STATE,
+      source: OK_FILINGS_SOURCE_ID,
+      now: new Date('2027-01-07T12:00:00.000Z'),
+      ext: 'csv',
+      body: filingsBytes,
+      url: OK_FILINGS_EXTRACT_URL,
+      status: 200,
+    });
+
+    const jurisdictions: readonly BJurisdiction[] = [
+      { source_key: 'state:OK', state: 'OK', name: 'Oklahoma', kind: 'state', parent_key: null },
+      {
+        source_key: 'county:40019',
+        state: 'OK',
+        name: 'Carter County',
+        kind: 'county',
+        parent_key: 'state:OK',
+      },
+      {
+        source_key: 'county:40111',
+        state: 'OK',
+        name: 'Okmulgee County',
+        kind: 'county',
+        parent_key: 'state:OK',
+      },
+      {
+        source_key: 'county:40051',
+        state: 'OK',
+        name: 'Grady County',
+        kind: 'county',
+        parent_key: 'state:OK',
+      },
+      {
+        source_key: 'school:carter-wilson',
+        state: 'OK',
+        name: 'Wilson Public Schools',
+        kind: 'school_district',
+        parent_key: 'county:40019',
+      },
+      {
+        source_key: 'school:okmulgee-wilson',
+        state: 'OK',
+        name: 'Wilson Public Schools',
+        kind: 'school_district',
+        parent_key: 'county:40111',
+      },
+      {
+        source_key: 'school:grady-amber',
+        state: 'OK',
+        name: 'Amber-Pocasset Public Schools',
+        kind: 'school_district',
+        parent_key: 'county:40051',
+      },
+      {
+        source_key: 'school:carter-lone-grove',
+        state: 'OK',
+        name: 'Lone Grove Public Schools',
+        kind: 'school_district',
+        parent_key: 'county:40019',
+      },
+    ] as unknown as BJurisdiction[];
+
+    const offices: readonly BOffice[] = [
+      makeOffice({
+        slug: 'ok-wilson-carter-board-of-education',
+        jurisdiction_key: 'school:carter-wilson',
+        title: 'Wilson Public Schools Board of Education',
+        office_type_id: 'school-board',
+        seats: 5,
+      }),
+      makeOffice({
+        slug: 'ok-wilson-okmulgee-board-of-education',
+        jurisdiction_key: 'school:okmulgee-wilson',
+        title: 'Wilson Public Schools Board of Education',
+        office_type_id: 'school-board',
+        seats: 5,
+      }),
+      makeOffice({
+        slug: 'ok-amber-pocasset-board-of-education',
+        jurisdiction_key: 'school:grady-amber',
+        title: 'Amber-Pocasset Public Schools Board of Education',
+        office_type_id: 'school-board',
+        seats: 5,
+      }),
+      makeOffice({
+        slug: 'ok-lone-grove-board-of-education',
+        jurisdiction_key: 'school:carter-lone-grove',
+        title: 'Lone Grove Public Schools Board of Education',
+        office_type_id: 'school-board',
+        seats: 5,
+      }),
+      makeOffice({
+        slug: 'ok-grady-county-commissioner-district-1',
+        jurisdiction_key: 'county:40051',
+        title: 'Grady County Commissioner, District 1',
+        office_type_id: 'county-commission',
+      }),
+      makeOffice({
+        slug: 'ok-grady-county-assessor',
+        jurisdiction_key: 'county:40051',
+        title: 'Grady County Assessor',
+        office_type_id: 'county-assessor',
+      }),
+      makeOffice({
+        slug: 'ok-grady-county-treasurer',
+        jurisdiction_key: 'county:40051',
+        title: 'Grady County Treasurer',
+        office_type_id: 'county-treasurer',
+      }),
+      makeOffice({
+        slug: 'ok-grady-county-clerk',
+        jurisdiction_key: 'county:40051',
+        title: 'Grady County Clerk',
+        office_type_id: 'county-clerk',
+      }),
+      makeOffice({
+        slug: 'ok-grady-county-court-clerk',
+        jurisdiction_key: 'county:40051',
+        title: 'Grady County Court Clerk',
+        office_type_id: 'county-row-other',
+      }),
+      makeOffice({
+        slug: 'ok-grady-county-sheriff',
+        jurisdiction_key: 'county:40051',
+        title: 'Grady County Sheriff',
+        office_type_id: 'sheriff',
+      }),
+      makeOffice({
+        slug: 'ok-state-senate-district-17',
+        jurisdiction_key: 'state:OK',
+        title: 'Oklahoma State Senate District 17',
+        office_type_id: 'state-senate',
+      }),
+    ];
+
+    // Full 5-member board page sourced for Lone Grove (omitting old sole filer Arthur Cole).
+    const loneGroveNames = [
+      'Bill Brooks',
+      'Elena Vargas',
+      'Marcus Patel',
+      'Clara Foster',
+      'Owen Dawson',
+    ];
+    const people = new Map<string, BPerson>();
+    const sourced: BOfficeholder[] = [];
+    for (let i = 0; i < loneGroveNames.length; i += 1) {
+      const name = loneGroveNames[i];
+      if (name === undefined) continue;
+      const pKey = `local:ok:lg-${String(i)}`;
+      people.set(
+        pKey,
+        BPersonSchema.parse(
+          basePerson(pKey, {
+            slug: `lg-${String(i)}`,
+            name,
+            first_name: name.split(' ')[0] ?? null,
+            last_name: name.split(' ')[1] ?? null,
+            origin: { created_by: 'bundle', key: pKey, datasets: ['ok-school-boards'] },
+          }),
+        ),
+      );
+      sourced.push(
+        BOfficeholderSchema.parse(
+          baseHolder('ok-lone-grove-board-of-education', pKey, {
+            source_key: `h:lg:${String(i)}`,
+          }),
+        ),
+      );
+    }
+
+    const fakeCtx = {
+      today: '2027-01-07',
+      now: new Date('2027-01-07T12:00:00.000Z'),
+      bucket,
+    } as unknown as RunContext;
+
+    const rules = await loadUnopposedRules();
+    const inputs = await loadUncontestedWinnersForState(fakeCtx, 'OK', {
+      offices,
+      jurisdictions,
+      rules,
+      sourced,
+      people,
+    });
+
+    const bySlug = new Map(inputs.map((item) => [item.officeSlug, item.winner.candidateName]));
+    // Two Wilson districts disambiguated cleanly by county!
+    expect(bySlug.get('ok-wilson-carter-board-of-education')).toBe('Hannah Brooks');
+    expect(bySlug.get('ok-wilson-okmulgee-board-of-education')).toBe('David Gomez');
+    // Zero December 2026 filers, zero replaced old filers (Hale), zero Lone Grove old filer (Cole)!
+    expect(inputs.some((i) => i.winner.candidateName.includes('December'))).toBe(false);
+    expect(inputs.some((i) => i.winner.candidateName.includes('Hale'))).toBe(false);
+    expect(inputs.some((i) => i.winner.candidateName.includes('Mercer'))).toBe(false);
+    expect(inputs.some((i) => i.winner.candidateName.includes('Cole'))).toBe(false);
+    // All six county office types matched cleanly (including County Clerk vs Court Clerk)!
+    expect(bySlug.get('ok-grady-county-commissioner-district-1')).toBe('Maren Sutton');
+    expect(bySlug.get('ok-grady-county-assessor')).toBe('Leo Vance');
+    expect(bySlug.get('ok-grady-county-treasurer')).toBe('Sitting Treasurer');
+    expect(bySlug.get('ok-grady-county-clerk')).toBe('Nora Clerk');
+    expect(bySlug.get('ok-grady-county-court-clerk')).toBe('Owen Court');
+    expect(bySlug.get('ok-grady-county-sheriff')).toBe('Grant Sheriff');
+    // State Senate District 17 unexpired sole filer matched!
+    expect(bySlug.get('ok-state-senate-district-17')).toBe('Rachel Dawson');
+
+    // Also verify buildOkUnopposedEvidenceRows directly reports held sole filers.
+    const direct = buildOkUnopposedEvidenceRows(filingsBytes, { asOf: '2027-01-07' });
+    expect(direct.heldSoleFilers.some((h) => h.candidateName === 'Hale, Jordan')).toBe(true);
   });
 });
