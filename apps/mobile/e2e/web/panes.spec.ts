@@ -106,6 +106,6 @@ test('messages waits for a conversation beside the list', async ({ page }) => {
   await expect(page.getByTestId(messages.paneNew)).toHaveCount(wide ? 1 : 0);
   await expectNoA11yViolations(page);
   await page.getByTestId(wide ? messages.paneNew : messages.newMessage).click();
-  await page.getByTestId(messages.newDirect).click();
+  // While nobody can join a group, New chat begins with the people.
   await expect(page.getByTestId(messages.pickerSearch)).toBeVisible();
 });

@@ -179,7 +179,8 @@ function members(): Json[] {
 }
 const INVITATION = idOf(8005, 1);
 const FILE_UPLOAD = idOf(8008, 1);
-const BUCKET = 'https://bucket.example.test';
+/** The stack's own object store: the page's policy lets a browser reach no other. */
+const BUCKET = new URL(process.env.TEST_S3_ENDPOINT || 'http://localhost:8333').origin;
 const AGENDA: Json = {
   id: idOf(8008, 2),
   kind: 'file',
