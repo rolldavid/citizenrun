@@ -13,6 +13,7 @@ import { KeyGroup } from '@/ui/components/key-group';
 import { Pressable } from '@/ui/components/pressable';
 import { radius, size } from '@/ui/tokens';
 
+import { EXPLORE_TEST_IDS } from '../../components/explore-test-ids';
 import { pointsBetween } from '../camera';
 import type { CountryState } from '../country';
 
@@ -89,7 +90,7 @@ export function CountryStates({
     .map((state) => ({ state, name: countryStateName(state.code, t) }))
     .sort((a, b) => (a.name < b.name ? -1 : 1));
   return (
-    <View style={OVER} pointerEvents="none" testID="explore.map-states">
+    <View style={OVER} pointerEvents="none" testID={EXPLORE_TEST_IDS.mapStates}>
       <KeyGroup
         role="group"
         accessibilityLabel={t('explore:map.states')}
@@ -124,7 +125,7 @@ export function CountryStates({
               onPress={() => {
                 onOpen(state);
               }}
-              testID={`explore.map-state-${state.code.toLowerCase()}`}
+              testID={`${EXPLORE_TEST_IDS.mapState}-${state.code.toLowerCase()}`}
             >
               <View style={OVER} />
             </Pressable>

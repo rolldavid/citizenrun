@@ -55,6 +55,7 @@ export const EXPLORE_TEST_IDS = {
   mapNearMe: 'explore.map-near-me',
   mapJump: 'explore.map-jump',
   mapStates: 'explore.map-states',
+  mapState: 'explore.map-state',
   mapLegend: 'explore.map-legend',
   mapZoomIn: 'explore.map-zoom-in',
   mapZoomOut: 'explore.map-zoom-out',
