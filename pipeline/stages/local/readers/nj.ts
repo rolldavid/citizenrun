@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   NJ_FIRE_DISTRICTS,
   readNjFireDistricts,
@@ -115,6 +116,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_OCEAN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjOceanRepublicanCommittee(ctx)],
   [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
   [NJ_FIRE_DISTRICTS.key, (ctx) => readNjFireDistricts(ctx)],
+  civicPatchVerifiedReader('NJ'),
 ];
 
 export const GATED_READERS: readonly string[] = [

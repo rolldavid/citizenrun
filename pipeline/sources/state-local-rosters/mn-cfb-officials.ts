@@ -16,6 +16,11 @@
 import { nameKey } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 import {
+  joinMnJudgesWithBallots,
+  mnJoinedJudgesToDirectoryRows,
+  readMnJudicialBallotFiles,
+} from './mn-judges-ballot.ts';
+import {
   cleanRows,
   countsOf,
   directoryRow,
@@ -610,9 +615,30 @@ export function parseMnCfbOfficialsJson(
   return { rows, unread };
 }
 
+function seatCapForJudgeOffice(officeTitle: string): number | null {
+  if (officeTitle === 'Chief Justice of the Minnesota Supreme Court') return 1;
+  if (officeTitle === 'Associate Justice of the Minnesota Supreme Court') return 6;
+  if (officeTitle === 'Judge of the Minnesota Court of Appeals') {
+    return MN_COURT_SEAT_CAPS['Minnesota Court of Appeals'] ?? 19;
+  }
+  const distMatch =
+    /^Judge of the District Court, (First|Second|Third|Fourth|Fifth|Sixth|Seventh|Eighth|Ninth|Tenth) Judicial District$/u.exec(
+      officeTitle,
+    );
+  if (distMatch?.[1]) {
+    const ord = ORDINALS[distMatch[1].toLowerCase()];
+    if (ord !== undefined) {
+      return MN_COURT_SEAT_CAPS[`${ord} Judicial District`] ?? null;
+    }
+  }
+  return null;
+}
+
 /**
  * Streams the Minnesota Campaign Finance Board `agencies-with-their-officials` JSON endpoint
- * strictly in memory and returns sitting SWCD supervisors, County Commissioners, and judges.
+ * strictly in memory and enriches sitting Minnesota judges with seat numbers and statutory
+ * six-year term dates from the 2022, 2024, and 2026 Minnesota Secretary of State judicial ballot
+ * files (`judicialdst.txt` and `judicial.txt`).
  */
 export async function readMnCfbOfficials(ctx: RunContext): Promise<DirectoryRead> {
   const directory = MN_CFB_OFFICIALS.key;
@@ -658,7 +684,48 @@ export async function readMnCfbOfficials(ctx: RunContext): Promise<DirectoryRead
     return { kind: 'format', directory, url: res.finalUrl };
   }
 
-  const cleaned = cleanRows(parsed.rows);
+  const nonJudgeRows = parsed.rows.filter((row) => row.unit.kind !== null);
+  const judgeRows = parsed.rows.filter((row) => row.unit.kind === null);
+  const unread: string[] = [...parsed.unread];
+  let finalJudgeRows: readonly DirectoryRow[] = judgeRows;
+  let documents = 1;
+
+  if (judgeRows.length > 0) {
+    const ballotResult = await readMnJudicialBallotFiles(ctx);
+    documents += ballotResult.pagesRead;
+    if (ballotResult.files.length > 0) {
+      const joined = joinMnJudgesWithBallots({
+        cfbRows: judgeRows,
+        ballotFiles: ballotResult.files,
+        today: ctx.today,
+      });
+      const enriched = mnJoinedJudgesToDirectoryRows(joined, directory, ctx.today);
+      // Enforce per-court seat caps cleanly: hold any single over-capacity court without dropping others.
+      const byOffice = new Map<string, DirectoryRow[]>();
+      for (const row of enriched) {
+        if (row.officeTitle === null) continue;
+        const list = byOffice.get(row.officeTitle) ?? [];
+        list.push(row);
+        byOffice.set(row.officeTitle, list);
+      }
+      const cappedJudges: DirectoryRow[] = [];
+      for (const [officeTitle, officeRows] of [...byOffice.entries()].sort(([a], [b]) =>
+        byteOrder(a, b),
+      )) {
+        const cap = seatCapForJudgeOffice(officeTitle);
+        if (cap !== null && officeRows.length > cap) {
+          unread.push(
+            `MN CFB Minnesota ${officeTitle}: held over-capacity joined court (${String(officeRows.length)} > ${String(cap)})`,
+          );
+          continue;
+        }
+        cappedJudges.push(...officeRows);
+      }
+      finalJudgeRows = cappedJudges;
+    }
+  }
+
+  const cleaned = cleanRows([...nonJudgeRows, ...finalJudgeRows]);
   if (cleaned.rows.length === 0) {
     return { kind: 'format', directory, url: res.finalUrl };
   }
@@ -667,9 +734,9 @@ export async function readMnCfbOfficials(ctx: RunContext): Promise<DirectoryRead
     kind: 'ok',
     directory,
     rows: cleaned.rows,
-    counts: countsOf(cleaned.rows, 1, cleaned.droppedContact, parsed.unread.length),
+    counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, unread.length),
     refused: [],
     failed: [],
-    unreadLines: parsed.unread,
+    unreadLines: unread,
   };
 }

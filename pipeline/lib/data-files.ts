@@ -2941,10 +2941,30 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'il_county_book',
   'mi_wi_county_book',
   'plains_county_book',
+  'oh_county_book',
+  'midwest_local_book',
+  'mo_local_book',
+  'ca_voter_feed',
+  'ca_registrar_directory',
+  'fl_soe_directory',
+  'midatlantic_local_directory',
+  'south_local_directory',
+  'id_or_local_directory',
+  'wy_budget_forms',
+  'wy_county_directory',
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 
-export const COUNTY_DIRECTORY_FORMATS = ['html', 'pdf', 'xlsx', 'xls', 'doc', 'csv'] as const;
+export const COUNTY_DIRECTORY_FORMATS = [
+  'html',
+  'pdf',
+  'xlsx',
+  'xls',
+  'doc',
+  'docx',
+  'csv',
+  'json',
+] as const;
 export type CountyDirectoryFormat = (typeof COUNTY_DIRECTORY_FORMATS)[number];
 
 export const COUNTY_TERM_DATE_ORDERS = ['after_name', 'before_name', 'same_line', 'none'] as const;

@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/CivicPatch/open-data/main/data/vt/local/place_addison.yml",
+  "fetchedAt": "2026-12-27T11:34:11.461Z",
+  "sha256": "4ccaada2a1fcf0c2cb2be5fa82f9544fa540944ac7f12cd4a86dbc7de92d5f70",
+  "contentType": "text/yaml",
+  "originalSha256": "0ae358fcf08360e11c02b979adf214786f56caa757d01b722d3b18c36488b2d1",
+  "transformations": [
+    "Redacted email addresses, phone numbers, street addresses, and image URLs to keep only public officeholder lead fields."
+  ]
+}

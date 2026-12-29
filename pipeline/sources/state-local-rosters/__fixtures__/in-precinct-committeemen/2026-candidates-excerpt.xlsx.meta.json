@@ -1,0 +1,10 @@
+{
+  "url": "https://www.in.gov/dA/916c64d0f5/Primary-Candidate-List-3.25.26.xlsx?language_id=1",
+  "fetchedAt": "2026-12-27T11:49:00.000Z",
+  "sha256": "3c3e3c37fff14da32386a062d3f582e0be0588dd2e4fb01dda1a24554a9a908c",
+  "contentType": "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+  "originalSha256": "6f0e9fcee42d141f6f9ce310318366855648e5640727e0ba6344e7152c240f33",
+  "transformations": [
+    "retained 5 abbreviated columns (OFFICE, CANDIDATE NAME, POLITICAL PARTY, DISTRICT, DATE FILED) for 11 representative 2026 Precinct Committeeman rows"
+  ]
+}

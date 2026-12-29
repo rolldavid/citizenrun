@@ -1,0 +1,11 @@
+{
+  "url": "https://www.eastgatemetrodistricts.org/district-transparency",
+  "fetchedAt": "2026-12-27T11:54:01.947Z",
+  "sha256": "09abf2f9768df8dc0b1544c4d804d5b7f70a16b8b3ae7418ce87351f2694d688",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "9c7df60878ced1edcc89bd78769c2dd9d13e071b389dc92e909e7775909221d8",
+  "transformations": [
+    "Removed script, style, noscript, svg, iframe, meta, link, and comment elements while preserving real page HTML structure.",
+    "Redacted all email addresses, phone numbers, and street or mailing addresses to ensure zero PII in the saved fixture."
+  ]
+}

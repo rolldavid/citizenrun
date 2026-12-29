@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   VT_CLERKS_TREASURERS,
   readVtClerksTreasurers,
@@ -22,6 +23,10 @@ import {
   readVtNov2026Winners,
 } from '../../../sources/state-local-rosters/vt-nov-2026-winners.ts';
 import {
+  VT_SCHOOL_BOARDS_ID,
+  readVtSchoolBoards,
+} from '../../../sources/state-local-rosters/vt-school-boards.ts';
+import {
   VT_TOWN_MEETINGS,
   readVtTownMeetings,
 } from '../../../sources/state-local-rosters/vt-town-meetings-2026.ts';
@@ -37,7 +42,9 @@ export const READERS: readonly DirectoryReader[] = [
     (ctx) => readStatePartyBatch19(ctx, 'vt-democratic-state-committee'),
   ],
   [VT_NOV_2026_WINNERS_ID, readVtNov2026Winners],
+  [VT_SCHOOL_BOARDS_ID, readVtSchoolBoards],
   [VT_TOWN_MEETINGS.key, readVtTownMeetings],
+  civicPatchVerifiedReader('VT'),
 ];
 
 export const GATED_READERS: readonly string[] = [

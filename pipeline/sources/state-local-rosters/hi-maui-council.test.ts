@@ -1,9 +1,14 @@
+import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
+import type { BodyOffice } from '../../stages/local/bodies.ts';
+import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import {
   HI_MAUI_COUNCIL,
   HI_MAUI_COUNCIL_URL,
+  hiMauiCouncilTitle,
   parseHiMauiCouncilHtml,
+  parseHiMauiMemberResidencyHtml,
   readHiMauiCouncil,
 } from './hi-maui-council.ts';
 
@@ -70,5 +75,84 @@ describe('Hawaii Maui County Council adapter', () => {
       directory: HI_MAUI_COUNCIL.key,
       url: HI_MAUI_COUNCIL_URL,
     });
+  });
+
+  it('extracts residency areas from member profile pages and places all 9 Maui residency seats', async () => {
+    const members: readonly [string, string, string, string][] = [
+      [
+        'mercer',
+        'Jordan Mercer, Council Chair',
+        'Wailuku-Waiheʻe-Waikapū',
+        'Wailuku-Waihee-Waikapu Residency Seat',
+      ],
+      ['vance', 'Casey Vance, Vice-Chair', 'Upcountry', 'Upcountry Residency Seat'],
+      ['brooks', 'Taylor Brooks, Councilmember', 'Kahului', 'Kahului Residency Seat'],
+      ['quinn', 'Avery Quinn, Councilmember', 'South Maui', 'South Maui Residency Seat'],
+      ['lane', 'Morgan Lane, Councilmember', 'Lānaʻi', 'Lanai Residency Seat'],
+      ['reed', 'Riley Reed, Councilmember', 'West Maui', 'West Maui Residency Seat'],
+      ['hale', 'Devon Hale, Councilmember', 'Molokaʻi', 'Molokai Residency Seat'],
+      ['cruz', 'Jamie Cruz, Councilmember', 'East Maui', 'East Maui Residency Seat'],
+      [
+        'park',
+        'Robin Park, Councilmember',
+        'Makawao-Haʻikū-Pāʻia',
+        'Makawao-Haiku-Paia Residency Seat',
+      ],
+    ];
+
+    const directoryHtml = `<div id="content"><ul>${members
+      .map(([slug, label]) => `<li><a href="https://mauicounty.us/${slug}/">${label}</a></li>`)
+      .join('')}</ul></div>`;
+
+    const responses: Record<string, { status: number; body: string }> = {
+      [HI_MAUI_COUNCIL_URL]: { status: 200, body: directoryHtml },
+    };
+    for (const [slug, , areaText] of members) {
+      const profileHtml = `<div id="content"><p>Residency Area:</p><p>${areaText}</p></div>`;
+      expect(parseHiMauiMemberResidencyHtml(profileHtml)).not.toBeNull();
+      responses[`https://mauicounty.us/${slug}/`] = { status: 200, body: profileHtml };
+    }
+
+    const read = await readHiMauiCouncil(mockContext(responses));
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+    expect(read.rows).toHaveLength(9);
+
+    const unit = {
+      source_key: 'tiger:county:15009',
+      kind: 'county',
+      name: 'Maui County',
+      state: 'HI',
+    } as BJurisdiction;
+
+    const offices: BodyOffice[] = members.map(([slug]) => ({
+      slug: `hi-maui-${slug}`,
+      jurisdictionKey: 'tiger:county:15009',
+      officeTypeId: 'county-commission',
+      seats: 1,
+      label: null,
+    }));
+    const records = new Map<string, { title: string; placeholder: boolean }>(
+      members.map(([slug, , , seat]) => [
+        `hi-maui-${slug}`,
+        { title: `Maui County Council Member, ${seat}`, placeholder: false },
+      ]),
+    );
+
+    expect(
+      hiMauiCouncilTitle('Maui County', 'Councilmember', 'Wailuku-Waihee-Waikapu Residency Seat'),
+    ).toBe('Maui County Council Member, Wailuku-Waihee-Waikapu Residency Seat');
+
+    const placed = placeDirectoryRows({
+      rows: read.rows.map(directoryHolderOf).filter((r) => r !== null),
+      units: [unit],
+      offices,
+      records,
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      today: '2026-12-27',
+    });
+
+    expect(placed.holdings).toHaveLength(9);
+    expect(placed.listed).toEqual([]);
   });
 });

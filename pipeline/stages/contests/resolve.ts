@@ -60,7 +60,7 @@ const LABEL_ABBREV: Readonly<Record<string, string>> = {
 const LABEL_WORD =
   /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
 const LABEL_COMPOUND_POSITION =
-  /^(WARD|DISTRICT|DIST\.?)\s+(\d{1,2})(?:,)?\s+(POSITION|POS\.?|SEAT)\s+(\d{1,2})$/;
+  /^(WARD|DISTRICT|DIST\.?|SUBDISTRICT|SUBDIST\.?|PRECINCT|PCT\.?)\s+([0-9A-Z]{1,4})(?:,)?\s+(POSITION|POS\.?|SEAT)\s+([0-9A-Z]{1,4})$/;
 const LABEL_ORDINAL_NUM =
   /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
 const ORDINAL_WORDS: Readonly<Record<string, string>> = {
@@ -503,6 +503,47 @@ function findUnit(
       });
       if (hits.length > 1) return 'unit_ambiguous';
       return hits[0] ?? 'unit_not_found';
+    }
+    if (rule.unit_kind === 'school_district' && rule.office_type_id === 'community-college-board') {
+      const rawCollege = collapse(match.groups?.[rule.unit_from]);
+      if (rawCollege === null) return 'unit_not_found';
+      const normCollege = (text: string): string =>
+        foldUnitName(text, ['district'])
+          .replace(/\bcommunity junior college\b/gu, 'community college')
+          .replace(/\band area vocational technical school\b/gu, '')
+          .replace(/\bks community college\b/gu, 'community college')
+          .replace(/\bkansas community college\b/gu, 'community college')
+          .replace(/\bcounty community college\b/gu, 'community college')
+          .replace(/\s+/gu, ' ')
+          .trim();
+      const target = normCollege(rawCollege);
+      if (target === '') return 'unit_not_found';
+      const hits = units.filter(
+        (u) => u.active && u.kind === 'school_district' && normCollege(u.folded) === target,
+      );
+      if (hits.length > 1) return 'unit_ambiguous';
+      return hits[0] ?? 'unit_not_found';
+    }
+    if (rule.unit_kind === 'special_district' && rule.office_type_id === 'water-district-board') {
+      const rawDist = collapse(match.groups?.[rule.unit_from]);
+      if (rawDist === null) return 'unit_not_found';
+      const normWater = (text: string): string =>
+        foldUnitName(text, [])
+          .replace(/\bno\s+(?=\d)/gu, '')
+          .replace(/\s+/gu, ' ')
+          .trim();
+      const target = normWater(rawDist);
+      if (target === '') return 'unit_not_found';
+      const hits = units.filter(
+        (u) => u.active && u.kind === 'special_district' && normWater(u.folded) === target,
+      );
+      if (hits.length === 1 && hits[0] !== undefined) return hits[0];
+      if (hits.length > 1) {
+        const fips = group.countyFips;
+        const inCounty = fips === null ? [] : hits.filter((u) => u.countyGeoids.includes(fips));
+        return inCounty.length === 1 && inCounty[0] !== undefined ? inCounty[0] : 'unit_ambiguous';
+      }
+      return 'unit_not_found';
     }
   }
   // Iowa townships frequently share identical names across 20-50 counties (Washington, Center,

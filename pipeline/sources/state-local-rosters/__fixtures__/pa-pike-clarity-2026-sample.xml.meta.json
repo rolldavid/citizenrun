@@ -1,0 +1,11 @@
+{
+  "url": "https://results.enr.clarityelections.com/PA/Pike/126373/373378/reports/detailxml.zip",
+  "fetchedAt": "2026-12-27T11:50:00.000Z",
+  "sha256": "fc74ea0495cca63e2d2470ac16b177564dac05a249b8e5dbf8f422a19876678a",
+  "contentType": "application/xml",
+  "originalSha256": "ae893bbc519134b179ffb859d2f942cb35f4386cdcab2a6d0234fd59605a4b2f",
+  "transformations": [
+    "extracted detail.xml from official detailxml.zip and excerpted five representative state and county committee contests",
+    "normalized CRLF line endings to LF"
+  ]
+}

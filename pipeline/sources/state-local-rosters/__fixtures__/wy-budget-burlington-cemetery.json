@@ -1,0 +1,169 @@
+[
+  [
+    [
+      {
+        "x": 93,
+        "y": 752,
+        "str": "FY 7/1/26-6/30/27"
+      }
+    ],
+    [
+      {
+        "x": 259,
+        "y": 745,
+        "str": "Final Budget"
+      }
+    ],
+    [
+      {
+        "x": 251,
+        "y": 724,
+        "str": "Burlington Cemetery District"
+      }
+    ],
+    [
+      {
+        "x": 410,
+        "y": 710,
+        "str": "Budget Hearing Information"
+      }
+    ],
+    [
+      {
+        "x": 353,
+        "y": 692,
+        "str": "Date:"
+      },
+      {
+        "x": 372,
+        "y": 692,
+        "str": "July 7th, 2026"
+      }
+    ],
+    [
+      {
+        "x": 101,
+        "y": 665,
+        "str": "Big Horn County"
+      },
+      {
+        "x": 305,
+        "y": 665,
+        "str": "Budget Prepared by:"
+      }
+    ],
+    [
+      {
+        "x": 204,
+        "y": 334,
+        "str": "Date of End"
+      }
+    ],
+    [
+      {
+        "x": 106,
+        "y": 325,
+        "str": "Names of Board Members"
+      },
+      {
+        "x": 210,
+        "y": 325,
+        "str": "of Term"
+      },
+      {
+        "x": 265,
+        "y": 325,
+        "str": "Phone no."
+      },
+      {
+        "x": 411,
+        "y": 325,
+        "str": "Email:"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 316,
+        "str": "Mike Riley"
+      },
+      {
+        "x": 208,
+        "y": 316,
+        "str": "12/31/28"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 307,
+        "str": "Jacob Davidson"
+      },
+      {
+        "x": 208,
+        "y": 307,
+        "str": "12/31/26"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 299,
+        "str": "Kimberly Rasmussen"
+      },
+      {
+        "x": 208,
+        "y": 299,
+        "str": "12/31/26"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 290,
+        "str": "Trent Aagard"
+      },
+      {
+        "x": 208,
+        "y": 290,
+        "str": "12/31/28"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 281,
+        "str": "Norman Preator"
+      },
+      {
+        "x": 208,
+        "y": 281,
+        "str": "12/31/26"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 273,
+        "str": "Brandon Preator"
+      },
+      {
+        "x": 208,
+        "y": 273,
+        "str": "12/31/26"
+      }
+    ],
+    [
+      {
+        "x": 186,
+        "y": 204,
+        "str": "Does the district have regular office hours exceeding 20 hours per week?"
+      },
+      {
+        "x": 440,
+        "y": 203,
+        "str": "Yes"
+      }
+    ]
+  ]
+]

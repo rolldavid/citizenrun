@@ -1,0 +1,11 @@
+{
+  "url": "https://docs.google.com/spreadsheets/d/1skAMAfkkLoyHux01buajijsFAajwZ7_DP5YS3W_97ns/export?format=csv",
+  "fetchedAt": "2026-12-27T11:23:00.000Z",
+  "sha256": "32be84b8295972a5875245e1be8dcd38bd75e2491adf7bbcce98ba77ebd0aeeb",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "27aec740eddf188a743c122f8132884da417e35729c72c4682568c89f44b61c3",
+  "transformations": [
+    "public CSV export retained with elected, ex-officio, and associate sections; zero personal contact fields present",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

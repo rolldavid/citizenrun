@@ -12,6 +12,7 @@
 // - Alabama judges elected in November take office on the first Monday after the second Tuesday
 //   in January next after their election (Ala. Code § 36-3-2; `2027-01-18` for November 2026)
 //   and are never seated early. No contact information is ever stored for a judge.
+import { readFileSync } from 'node:fs';
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { looksPersonal } from '@citizenrun/shared';
@@ -133,6 +134,7 @@ const CONTACT_RE =
   /(?:\b[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+\.[A-Za-z]{2,}\b|(?:\+?1[\s.-]?)?\(?\d{3}\)?[\s.-]\d{3}[\s.-]\d{4}\b|\bP\.?\s*O\.?\s*Box\s+\d+\b)/iu;
 
 let cachedRows: Promise<readonly AlSeatCycleRow[]> | null = null;
+let cachedSyncMap: ReadonlyMap<string, AlSeatCycleRow> | null = null;
 
 function normalizePlaceKey(raw: string): string {
   return raw
@@ -361,6 +363,22 @@ export function loadAlSeatsAndCycles(dir: string = dataDir()): Promise<readonly 
   return promise;
 }
 
+function loadAlSeatsAndCyclesSyncMap(dir: string = dataDir()): ReadonlyMap<string, AlSeatCycleRow> {
+  if (dir === dataDir() && cachedSyncMap !== null) {
+    return cachedSyncMap;
+  }
+  const text = readFileSync(join(dir, 'al-seats-and-cycles.csv'), 'utf8');
+  const rows = parseAlSeatsAndCyclesCsv(text);
+  const byKey = new Map<string, AlSeatCycleRow>();
+  for (const row of rows) {
+    byKey.set(alSeatLookupKey(row.family, row.countyOrCircuit, row.seat), row);
+  }
+  if (dir === dataDir()) {
+    cachedSyncMap = byKey;
+  }
+  return byKey;
+}
+
 function formatSeatLabel(family: AlSeatFamily, seat: string): string {
   const cleaned = seat.trim();
   if (cleaned === '') return 'At Large';
@@ -522,6 +540,138 @@ export function seatAlCertifiedWinners(input: {
   }
 
   return seated.sort((a, b) => (a.seatKey < b.seatKey ? -1 : a.seatKey > b.seatKey ? 1 : 0));
+}
+
+/**
+ * Resolves the verified Alabama seats-and-cycles entry for an expanded Alabama office, matching
+ * county commissions, county school boards, superintendents, circuit/district judges, district
+ * attorneys, coroners, and tax/revenue/license offices by family, county/circuit, and seat token.
+ */
+export function alSeatCycleForOffice(
+  office: {
+    readonly state?: string;
+    readonly officeTypeId: string;
+    readonly title?: string | null;
+    readonly slug?: string | null;
+    readonly districtKey?: string | null;
+  },
+  cyclesByKey?: ReadonlyMap<string, AlSeatCycleRow>,
+  dir: string = dataDir(),
+): AlSeatCycleRow | null {
+  if (office.state !== undefined && office.state !== 'AL') {
+    return null;
+  }
+  const title = (office.title ?? '').trim();
+  const slug = (office.slug ?? '').trim();
+  if (title === '' && slug === '') return null;
+
+  const lookup = cyclesByKey ?? loadAlSeatsAndCyclesSyncMap(dir);
+
+  const extractSeat = (): string => {
+    if (/\b(?:chair|chairman|president)\b/iu.test(`${title} ${slug}`)) return 'chair';
+    if (/\bat[- ]large\b/iu.test(`${title} ${slug}`)) return 'at large';
+    const seatMatch =
+      /\b(?:district|place|seat)\s*(?:no\.?\s*)?(\d+[a-z]?)\b/iu.exec(title) ??
+      /-(?:district|place|seat)-(\d+[a-z]?)(?:$|-)/iu.exec(slug);
+    return seatMatch?.[1] ?? '';
+  };
+
+  const extractCounty = (): string | null => {
+    const titleMatch =
+      /^([A-Za-z .'-]+?)\s+County\b/iu.exec(title) ??
+      /\bof\s+([A-Za-z .'-]+?)\s+County\b/iu.exec(title) ??
+      /,\s*([A-Za-z .'-]+?)\s+County\b/iu.exec(title);
+    if (titleMatch?.[1]) return titleMatch[1];
+    const slugMatch = /^al-([a-z-]+?)-county-/iu.exec(slug);
+    return slugMatch?.[1] ? slugMatch[1].replace(/-/gu, ' ') : null;
+  };
+
+  const extractCircuit = (): string | null => {
+    const match =
+      /\b(\d+)(?:st|nd|rd|th)?\s+Judicial\s+Circuit\b/iu.exec(title) ??
+      /\bCircuit\s+(?:Court\s+)?(?:No\.?\s*)?(\d+)\b/iu.exec(title) ??
+      /-(\d+)(?:st|nd|rd|th)-judicial-circuit\b/iu.exec(slug);
+    return match?.[1] ?? null;
+  };
+
+  let family: AlSeatFamily | null = null;
+  let countyOrCircuit: string | null = null;
+  let seat = '';
+
+  if (office.officeTypeId === 'county-commission') {
+    family = 'county commission';
+    countyOrCircuit = extractCounty();
+    seat = extractSeat();
+  } else if (office.officeTypeId === 'school-board') {
+    family = 'county school board';
+    countyOrCircuit = extractCounty();
+    seat = extractSeat();
+  } else if (office.officeTypeId === 'school-superintendent') {
+    family = 'superintendent';
+    countyOrCircuit = extractCounty();
+  } else if (office.officeTypeId === 'trial-judge') {
+    if (/\bCircuit\s+Judge\b|\bJudicial\s+Circuit\b/iu.test(`${title} ${slug}`)) {
+      family = 'circuit judge';
+      countyOrCircuit = extractCircuit();
+      seat = extractSeat();
+    } else if (/\bDistrict\s+(?:Court\s+)?Judge\b/iu.test(`${title} ${slug}`)) {
+      family = 'district judge';
+      countyOrCircuit = extractCounty();
+      seat = extractSeat();
+    }
+  } else if (office.officeTypeId === 'district-attorney') {
+    family = 'district attorney';
+    countyOrCircuit = extractCircuit();
+  } else if (office.officeTypeId === 'coroner') {
+    family = 'coroner';
+    countyOrCircuit = extractCounty();
+  } else {
+    const combined = `${title} ${slug}`;
+    if (/\brevenue\s+commissioner\b/iu.test(combined)) {
+      family = 'revenue commissioner';
+      countyOrCircuit = extractCounty();
+    } else if (/\btax\s+assessor\b/iu.test(combined)) {
+      family = 'tax assessor';
+      countyOrCircuit = extractCounty();
+    } else if (/\btax\s+collector\b/iu.test(combined)) {
+      family = 'tax collector';
+      countyOrCircuit = extractCounty();
+    } else if (/\blicense\s+commissioner\b/iu.test(combined)) {
+      family = 'license commissioner';
+      countyOrCircuit = extractCounty();
+    }
+  }
+
+  if (family === null || countyOrCircuit === null) return null;
+  return lookup.get(alSeatLookupKey(family, countyOrCircuit, seat)) ?? null;
+}
+
+/**
+ * Resolves the next regular general election date for an Alabama seat from `data/al-seats-and-cycles.csv`
+ * using the vacancy/unexpired-term rule (`resolveAlNextRegularVote`), returning `null` when the seat
+ * is not in the Alabama table. When an election occurred out of turn to fill a mid-term vacancy, the
+ * returned date caps the derived term end to the seat's established regular cycle end instead of
+ * granting a full new term.
+ */
+export function alSeatNextRegularElectionDate(
+  office: {
+    readonly state?: string;
+    readonly officeTypeId: string;
+    readonly title?: string | null;
+    readonly slug?: string | null;
+    readonly districtKey?: string | null;
+  },
+  electionYear: number,
+  isVacancyVote = false,
+  cyclesByKey?: ReadonlyMap<string, AlSeatCycleRow>,
+  dir: string = dataDir(),
+): string | null {
+  if (!Number.isInteger(electionYear)) return null;
+  const cycle = alSeatCycleForOffice(office, cyclesByKey, dir);
+  if (cycle === null) return null;
+  const nextVoteYear = resolveAlNextRegularVote(cycle, electionYear, isVacancyVote);
+  if (nextVoteYear <= electionYear) return null;
+  return novemberElectionDay(nextVoteYear);
 }
 
 /**

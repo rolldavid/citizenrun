@@ -1,0 +1,11 @@
+{
+  "url": "https://www.livevoterturnout.com/ENR/franklinpaenr/14/summary_14.xml",
+  "fetchedAt": "2026-12-27T11:50:00.000Z",
+  "sha256": "54a5372cdf528eecc2278828e09cca23d6f56ed7f21bad1f7ca4a608839f8a5c",
+  "contentType": "text/xml",
+  "originalSha256": "f11b3abea25ad76368cb4d6baacc0a78d5e20d887252648327347fadd86e70b6",
+  "transformations": [
+    "excerpted State Committee, write-in-only Antrim 1, and one Democratic and one Republican winning county committee race from official summary_14.xml",
+    "normalized CRLF line endings to LF"
+  ]
+}

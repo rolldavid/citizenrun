@@ -25,6 +25,7 @@ import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { usePushWiring } from '@/lib/push-wiring';
 import { useLiveUpdates } from '@/lib/realtime';
+import { holdSession } from '@/lib/session-generation';
 import {
   getSessionPresence,
   setSessionCheckFailed,
@@ -279,22 +280,23 @@ function signInFromHere(): void {
   navigateTo(signInHref(routeClassOf(path) === 'unknown' ? '/' : path));
 }
 
-// A second press while the first is on its way changes nothing.
-let loggingOut = false;
+// The session being logged out: a second press in it changes nothing, and one in the next is its own.
+let loggingOut: (() => boolean) | null = null;
 
 /** Ends the session as the Log out row of the settings does. The code loads when it is asked for. */
 async function logOut(): Promise<void> {
-  if (loggingOut) return;
-  loggingOut = true;
+  if (loggingOut?.() === true) return;
+  const isStillHere = holdSession();
+  loggingOut = isStillHere;
   try {
     const { endSession } = await import('../data/end-session');
-    await endSession();
+    await endSession(isStillHere);
   } catch (error) {
     // Its file did not arrive: the person is still logged in, and hears it.
-    reportOptimisticFailure({ action: 'logOut', code: 'internal' });
+    if (isStillHere()) reportOptimisticFailure({ action: 'logOut', code: 'internal' });
     reportClientError(error, { route: null, component: null }, 'app.log_out_failed');
   } finally {
-    loggingOut = false;
+    if (loggingOut === isStillHere) loggingOut = null;
   }
 }
 

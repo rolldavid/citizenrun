@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   NM_COUNTY_CLERKS,
   readNewMexicoCountyClerks,
@@ -46,6 +47,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NM_DISTRICT_JUDGES.key, (ctx) => readNmDistrictJudges(ctx)],
   [NM_METRO_JUDGES.key, (ctx) => readNmMetroJudges(ctx)],
   [NM_DEMOCRATIC_COUNTY_OFFICERS.key, (ctx) => readNmDemocraticCountyOfficers(ctx)],
+  civicPatchVerifiedReader('NM'),
 ];
 
 export const GATED_READERS: readonly string[] = [NM_DEMOCRATIC_COUNTY_OFFICERS.key];

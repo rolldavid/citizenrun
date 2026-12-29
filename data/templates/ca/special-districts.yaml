@@ -3254,3 +3254,93 @@ special_districts:
       unit_keys:
         - census:142825
     offices: []
+  - key: community-planning-group
+    enabling_statute:
+      value: San Diego County Board of Supervisors Policy I-1 (advisory community planning groups)
+      source_url: https://www.sandiegocounty.gov/content/sdc/pds/CommunityGroups.html
+      quote:
+        Community Planning Groups and Sponsor Groups are advisory bodies representing unincorporated communities to
+        assist county officials on land use and planning matters.
+      citation: San Diego County Board of Supervisors Policy I-1
+    elected:
+      value: true
+      source_url: https://www.sandiegocounty.gov/content/sdc/pds/CommunityGroups.html
+      quote:
+        Community Planning Groups are elected by registered voters in unincorporated communities on the county general
+        election ballot to serve in an advisory capacity.
+      citation: San Diego County Board of Supervisors Policy I-1
+    classifier:
+      function_names:
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+      name_patterns:
+        - community planning group$
+    offices:
+      - key: community-planning-group-member
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Member (Advisory)'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.sandiegocounty.gov/content/sdc/pds/CommunityGroups.html
+          quote:
+            Members of Community Planning Groups serve four-year terms beginning on the first Monday after January 1
+            following the November general election.
+          citation: San Diego County Board of Supervisors Policy I-1
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 2
+            weekday: mon
+            year_offset: 1
+          source_url: https://www.sandiegocounty.gov/content/sdc/pds/CommunityGroups.html
+          quote:
+            Members of Community Planning Groups serve four-year terms beginning on the first Monday after January 1
+            following the November general election.
+          citation: San Diego County Board of Supervisors Policy I-1
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers:
+          - power: zoning-land-use
+            relevance: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=31010
+            quote:
+              The board of supervisors of any county may by resolution establish and provide funds for the operation of
+              a municipal advisory council for any unincorporated area in the county to advise the board on such matters
+              which relate to that area as may be designated by the board concerning services which are or may be
+              provided to the area by the county or other local governmental agencies, including but not limited to
+              advice on matters of public health, safety, welfare, public works, and planning.
+            citation: Cal. Government Code § 31010
+        pay:
+          kind: none
+          amount_cents: 0
+          period: year
+          source_url: https://www.sandiegocounty.gov/content/sdc/pds/CommunityGroups.html
+          quote: Community Planning Group members serve as unpaid volunteers in an advisory capacity.
+          citation: San Diego County Board of Supervisors Policy I-1
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter residing in the community planning area.
+            source_url: https://www.sandiegocounty.gov/content/sdc/pds/CommunityGroups.html
+            quote: Candidates must be registered voters residing within the boundaries of the planning group area.
+            citation: San Diego County Board of Supervisors Policy I-1
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
