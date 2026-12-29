@@ -8,7 +8,7 @@ description: What may be posted on {{appName}} and what is removed.
 
 Hard criticism, satire and strong language about candidates, officials and their records stay up. Debate about public life is the point of {{appName}}. Plain profanity is never a reason to hold or remove a post. Talk about the offices on your ballot, the people who hold them and why you might run.
 
-{{appName}} no longer takes posts and comments. What this policy says about them applies to those made before, which are shown to no one but their author. Everything else applies to profiles, messages and candidate pages.
+{{appName}} no longer takes posts and comments. What this policy says about them applies to those made before, which are shown to no one but their author, except that the author of a post can still see its comments in an older version of the app. Everything else applies to profiles, messages and candidate pages.
 
 ## What we remove
 

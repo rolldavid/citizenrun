@@ -875,6 +875,41 @@ describe('required content', () => {
   });
 });
 
+describe('what the documents say without the feed', () => {
+  const EXCEPTION =
+    'except that the author of a post can still see its comments in an older version of the app';
+
+  it('each says who still sees earlier posts, with the one exception', () => {
+    for (const file of ['privacy.md', 'content-policy.md', 'terms.md']) {
+      const said = draft(file)
+        .split('\n')
+        .filter((line) => /shown to no one/.test(line));
+      expect(said, file).toHaveLength(1);
+      expect(said[0], file).toContain(EXCEPTION);
+    }
+  });
+
+  it('the issue picks order offices and campaigns, and no feed', () => {
+    const picks = draft('privacy.md')
+      .split('\n')
+      .filter((line) => line.startsWith('- **Issue picks.**'));
+    expect(picks).toHaveLength(1);
+    expect(picks[0]).toContain('which offices and campaigns come first in Explore');
+    expect(picks[0]).toContain('which votes you are told about');
+    expect(picks[0]).not.toContain('feed');
+  });
+
+  it('promises a deletion on request only for what one can be carried out for', () => {
+    const kept = section(draft('privacy.md'), 'How long we keep data');
+    const onRequest = items(kept).filter((item) => item.includes('deleted at your request'));
+    expect(onRequest.map((item) => item.split(':')[0])).toEqual(['Posts and reposts', 'Comments']);
+    // deleteForAuthor keeps what is reported, asked to be removed or held by law, and the text says so.
+    expect(draft('privacy.md')).toContain(
+      'We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.',
+    );
+  });
+});
+
 describe('start-up', () => {
   function capture(): { logger: ReturnType<typeof createLogger>; lines: string[] } {
     const lines: string[] = [];

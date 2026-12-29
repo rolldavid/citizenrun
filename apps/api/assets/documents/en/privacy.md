@@ -22,10 +22,10 @@ We collect only what the service needs to work:
 - **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form. On Android phones that support it, also the public half of a key that signs you in again on a new phone.
 - **Age record.** How your age was checked and when, and, when your device's app store gave an age signal, the result and where it came from. We never ask for your birth date and never store the raw age signal.
 - **Agreements.** Which versions of these documents you agreed to and when.
-- **Issue picks.** The issues you choose during sign-up, used to rank your feed.
+- **Issue picks.** The issues you choose during sign-up. They help choose which offices and campaigns come first in Explore, and which votes you are told about.
 - **Districts and location precision.** The districts you live in and how precisely you set your location. If you let the app use your device's location, it is used once to find your districts and then discarded. If you type an address, the text is sent to Geoapify for suggestions and to the US Census Geocoder to find your districts, with no identifier attached, and it is not stored.
 - **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); reports you file; offers to help a candidate; and the posts, comments, likes and reposts you made while the service had them.
-- **Earlier posts.** The service no longer has posts, comments, likes and reposts, and takes no new ones. Those you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. They are in your data export and are deleted with your account. To have one deleted sooner, write to the support address at the top of this page from the address on your account.
+- **Earlier posts.** The service no longer has posts, comments, likes and reposts, and takes no new ones. Those you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. They are in your data export and are deleted with your account. To have a post, a repost or a comment deleted sooner, write to the support address at the top of this page from the address on your account. We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
 - **Direct messages.** The messages and photos you send and receive.
@@ -125,7 +125,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Follows of accounts and candidates: until you unfollow, or until deletion.
 - Follows of offices: until you unfollow, or until deletion.
 - Accounts you block: until you unblock them, or until either account is deleted.
-- Likes: until they are deleted at your request, or until deletion.
+- Likes: until the post is deleted, or until deletion.
 
 ### Posts, photos and messages
 
