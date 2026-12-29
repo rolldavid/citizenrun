@@ -118,6 +118,7 @@ export function CountryStates({
               radius={radius.small}
               stretch={true}
               focusable={index === stop}
+              untouched={true}
               onFocusChange={(focused) => {
                 if (focused) setStop(index);
                 onFocusState(focused ? state.code : null);

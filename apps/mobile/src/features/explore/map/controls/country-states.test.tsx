@@ -1,10 +1,27 @@
 import { act, fireEvent, screen } from '@testing-library/react';
+import { createElement } from 'react';
+import type { ReactElement } from 'react';
+import type * as ReactNative from 'react-native';
 import { describe, expect, it, vi } from 'vitest';
 
 import { renderWithProviders } from '@/test/render';
 
 import type { CountryState } from '../country';
 import { CountryStates, stateAfterKey } from './country-states';
+
+// What a phone is told of each button: the web drops those props before they reach the page.
+const native = vi.hoisted(() => ({ props: new Map<string, Record<string, unknown>>() }));
+
+vi.mock('react-native', async (importOriginal) => {
+  const actual = await importOriginal<typeof ReactNative>();
+  return {
+    ...actual,
+    Pressable: (props: ReactNative.PressableProps): ReactElement => {
+      native.props.set(props.testID ?? '', { ...props });
+      return createElement(actual.Pressable, props);
+    },
+  };
+});
 
 function state(code: string, bounds: CountryState['bounds']): CountryState {
   const point = [(bounds[0] + bounds[2]) / 2, (bounds[1] + bounds[3]) / 2] as const;
@@ -41,6 +58,18 @@ describe('CountryStates', () => {
     ]);
     fireEvent.click(screen.getByTestId('explore.map-state-nv'));
     expect(onOpen).toHaveBeenCalledExactlyOnceWith(STATES[3]);
+  });
+
+  it('a screen reader’s own action opens the state it stands on, whether or not Tab stops there', () => {
+    const { onOpen } = drawStates();
+    for (const { code } of STATES) {
+      onOpen.mockClear();
+      const { onAccessibilityTap } =
+        native.props.get(`explore.map-state-${code.toLowerCase()}`) ?? {};
+      if (typeof onAccessibilityTap !== 'function') throw new Error(`no action on ${code}`);
+      onAccessibilityTap();
+      expect(onOpen).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ code }));
+    }
   });
 
   it('is one Tab stop: the arrows and the first letter go from state to state', () => {
