@@ -46,6 +46,7 @@ export type StorageEntries = {
   'share.waiting': WaitingShare; // visit scope; user data
   [key: `draft:message:${string}`]: DraftText; // PM-storage; user data; the suffix is a conversation id
   'appBar.closedAt': string; // ISO instant
+  'chats.addedSeen': string; // user data; the newest filling of Chats from follows that was told, an ISO instant
 } & {
   // PM-storage: ISO instant of the dismissal; a mapped type, because an index signature cannot range over
   // the literal ids

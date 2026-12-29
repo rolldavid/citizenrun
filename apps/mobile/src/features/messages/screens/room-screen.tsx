@@ -38,7 +38,18 @@ export function RoomScreenView({ vm }: { vm: RoomViewModel }): JSX.Element {
 }
 
 function OpenRoom({ kind, id }: { kind: 'group' | 'discussion'; id: string }): JSX.Element {
-  return <RoomScreenView vm={useRoomViewModel(kind, id)} />;
+  const vm = useRoomViewModel(kind, id);
+  const shown = drawnState(vm, useChatParts());
+  const data = shown.status === 'ready' && shown.vm.data.access === 'member' ? shown.vm.data : null;
+  return (
+    <>
+      <RoomScreenView vm={vm} />
+      {shown.status !== 'ready' || data === null || data.group === null ? null : (
+        // Each opening is a sheet of its own, with nothing of the last one in it.
+        <shown.parts.GroupInfo key={data.group.seq} room={data.room} panel={data.group} />
+      )}
+    </>
+  );
 }
 
 /** The route's screen. Another room is another screen, with nothing kept. */

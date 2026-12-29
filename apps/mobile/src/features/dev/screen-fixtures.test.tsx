@@ -355,6 +355,10 @@ function fixtureData(screen: string, fixture: string): Set<string> {
     if (typeof value['title'] === 'string' && typeof value['activityAt'] === 'string') {
       data.add(avatarInitials(value['title'], null));
     }
+    // An invitation names a group, which has no picture but its letters.
+    if (typeof value['groupName'] === 'string') {
+      data.add(avatarInitials(value['groupName'], null));
+    }
     // The winners of an election are a list of names, each drawn with the avatar of its name alone.
     const names = value['names'];
     for (const winner of Array.isArray(names) ? (names as unknown[]) : []) {

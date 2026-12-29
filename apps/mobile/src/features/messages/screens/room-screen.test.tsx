@@ -269,6 +269,33 @@ describe('a room', () => {
     expect(onLeave).toHaveBeenCalledTimes(1);
   });
 
+  it('has its members in the menu of a group, and no question before an owner chooses another', async () => {
+    const onOpenGroup = vi.fn();
+    const onHandOver = vi.fn();
+    await draw(room({ onOpenGroup, onHandOver }, fixtures.roomGroup));
+    press('messages.menu');
+    await settle();
+    expect(screen.getAllByRole('menuitem').map(({ textContent }) => textContent)).toEqual([
+      'Group members',
+      'Mute',
+      'Report this chat',
+      'Leave chat',
+    ]);
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Group members' }));
+    await settle();
+    expect(onOpenGroup).toHaveBeenCalledTimes(1);
+    press('messages.menu');
+    await settle();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Leave chat' }));
+    await settle();
+    expect(onHandOver).toHaveBeenCalledTimes(1);
+    expect(screen.queryByTestId('messages.leave-dialog')).toBeNull();
+    await draw(fixtures.roomDiscussion);
+    press('messages.menu');
+    await settle();
+    expect(screen.queryByRole('menuitem', { name: 'Group members' })).toBeNull();
+  });
+
   it('offers on a message of somebody else to reply, copy, report and block', async () => {
     const onReportMessage = vi.fn();
     const onCopy = vi.fn();

@@ -1,9 +1,13 @@
+import { useEffect, useState } from 'react';
 import type { JSX } from 'react';
 
+import { GroupSheet } from '../components/group-sheet';
 import { InboxListPane } from '../components/inbox-list-pane';
 import { MessagesSplitView } from '../components/messages-split';
 import { NewChatSheet } from '../components/new-chat-sheet';
+import { useChatParts } from '../components/ready-parts';
 import { useMessagePanes } from '../components/use-message-panes';
+import type { GroupViewModel } from '../view-models/group.types';
 import type { InboxViewModel } from '../view-models/inbox.types';
 import type { NewChatViewModel } from '../view-models/new-chat.types';
 import type { RoomViewModel } from '../view-models/room.types';
@@ -87,6 +91,36 @@ export function NewChatPreview({
     <>
       <InboxScreenView vm={list} />
       <NewChatSheet vm={vm} />
+    </>
+  );
+}
+
+/** The sheet of a group over its chat. No route uses this. */
+export function GroupPreview({
+  vm,
+  room,
+  list,
+}: {
+  vm: GroupViewModel;
+  room: RoomViewModel;
+  list: InboxViewModel;
+}): JSX.Element {
+  // It opens once the chat has taken the focus, as it does for somebody who presses its row.
+  const { parts } = useChatParts();
+  const [isOver, setIsOver] = useState(false);
+  useEffect(() => {
+    if (parts === null) return undefined;
+    const opening = requestAnimationFrame(() => {
+      setIsOver(true);
+    });
+    return () => {
+      cancelAnimationFrame(opening);
+    };
+  }, [parts]);
+  return (
+    <>
+      <RoomScreenPreview vm={room} list={list} />
+      {isOver ? <GroupSheet vm={vm} /> : null}
     </>
   );
 }

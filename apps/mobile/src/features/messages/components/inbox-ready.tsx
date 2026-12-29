@@ -19,13 +19,20 @@ import { useShell } from '@/ui/shells/app-shell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
 
-import type { ChatEntry, ConversationEntry, InboxReady } from '../view-models/inbox.types';
+import type {
+  ChatEntry,
+  ConversationEntry,
+  InboxReady,
+  InvitationsViewModel,
+} from '../view-models/inbox.types';
 import { NewChatContext } from '../view-models/new-chat-start';
+import { useInvitationsViewModel } from '../view-models/use-invitations-view-model';
 
 import { ChatFilters, PANE_GUTTER, TABS } from './chat-filters';
-import type { Box } from './chat-filters';
+import type { Box as BoxName } from './chat-filters';
 import { EmptyButtons } from './empty-buttons';
 import { useInboxT } from './inbox-t';
+import { Invitations } from './invitations';
 import { presentChatRow, presentRequestRow } from './present-chat-row';
 import type { RowCtx } from './present-chat-row';
 
@@ -50,7 +57,7 @@ const END_ROOM: ViewStyle = { height: space.x6 };
 
 type ReadyProps = {
   data: InboxReady;
-  box: Box;
+  box: BoxName;
   variant: 'screen' | 'pane';
   refreshing: boolean;
   stale: boolean;
@@ -115,8 +122,30 @@ function NoChats({ data, pane }: { data: InboxReady; pane: boolean }): JSX.Eleme
   );
 }
 
-/** The loaded list: the filters over the chats, or the note over the requests. */
-export function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps): JSX.Element {
+/** Requests with the invitations over them, which this reads itself. */
+function LiveBox(props: ReadyProps): JSX.Element {
+  return <Loaded {...props} invitations={useInvitationsViewModel()} />;
+}
+
+/** The loaded list: the filters over the chats, or the note over the requests and invitations. */
+export function ReadyBox(props: ReadyProps): JSX.Element {
+  const { invitations } = props.data;
+  if (props.box === 'inbox') return <Loaded {...props} invitations={null} />;
+  return invitations === null ? (
+    <LiveBox {...props} />
+  ) : (
+    <Loaded {...props} invitations={invitations} />
+  );
+}
+
+function Loaded({
+  data,
+  box,
+  variant,
+  refreshing,
+  stale,
+  invitations,
+}: ReadyProps & { invitations: InvitationsViewModel | null }): JSX.Element {
   const { t, locale } = useInboxT();
   const layout = useBreakpoint();
   const shell = useShell();
@@ -158,6 +187,20 @@ export function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps):
               testID="messages.requests-row"
             />
           </View>
+          {data.added === null ? null : (
+            <View style={[cell, UNDER_BANNER]}>
+              <Notice
+                kind="info"
+                text={t('messages:inbox.added')}
+                action={{
+                  label: t('common:done'),
+                  onPress: data.added.onClose,
+                  testID: 'messages.added-close',
+                }}
+                testID="messages.added"
+              />
+            </View>
+          )}
           {chats.filter === 'all' ? (
             <View style={[cell, OVER_ROWS]}>
               <NudgeSlot slot="messages_inbox" eligible={true} />
@@ -167,15 +210,27 @@ export function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps):
           ) : null}
         </>
       ) : null}
+      {invitations === null ? null : (
+        <View style={cell}>
+          <Invitations vm={invitations} ctx={ctx} />
+        </View>
+      )}
     </View>
   );
+  // Nothing waits only once both are known: until then the invitations' own place says how it stands.
+  const noneInvited =
+    invitations === null || (invitations.status === 'ready' && invitations.items.length === 0);
+  const onRefresh = (): void => {
+    data.onRefresh();
+    invitations?.onRetry();
+  };
 
   const shared = {
     separator: 'soft',
     loadingShape: 'row',
     header: top,
     end: <View style={END_ROOM} />,
-    onRefresh: data.onRefresh,
+    onRefresh,
     refreshing,
   } as const satisfies Partial<ListProps<never>>;
   const emptied = (none: ReactElement): ReactElement => (
@@ -251,11 +306,15 @@ export function ReadyBox({ data, box, variant, refreshing, stale }: ReadyProps):
             keyOf={(entry) => entry.conversation.id}
             status={statusOf(conversations)}
             empty={emptied(
-              <EmptyState
-                art="none"
-                title={t('messages:inbox.requestsEmpty')}
-                body={t('messages:inbox.requestsEmptyBody')}
-              />,
+              noneInvited ? (
+                <EmptyState
+                  art="none"
+                  title={t('messages:inbox.requestsEmpty')}
+                  body={t('messages:inbox.requestsEmptyBody')}
+                />
+              ) : (
+                <></>
+              ),
             )}
             onEndReached={conversations.onEndReached}
             onRetryMore={conversations.onRetryMore}

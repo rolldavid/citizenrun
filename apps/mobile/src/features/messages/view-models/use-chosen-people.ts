@@ -9,6 +9,8 @@ import type { ChosenPeople, PeopleSearch } from './new-chat.types';
 export function useChosenPeople(people: PeopleSearch): ChosenPeople & {
   ids: readonly string[];
   setRefused: (userIds: readonly string[]) => void;
+  /** Nobody is chosen any more. */
+  clear: () => void;
 } {
   const [entries, setEntries] = useState<readonly UserEntry[]>([]);
   const [refused, setRefused] = useState<readonly string[]>([]);
@@ -30,6 +32,10 @@ export function useChosenPeople(people: PeopleSearch): ChosenPeople & {
     setEntries((held) => held.filter(({ user }) => !refused.includes(user.id)));
     setRefused([]);
   }, [refused]);
+  const clear = useCallback(() => {
+    setEntries([]);
+    setRefused([]);
+  }, []);
   const ids = useMemo(() => entries.map(({ user }) => user.id), [entries]);
   return {
     entries,
@@ -39,5 +45,6 @@ export function useChosenPeople(people: PeopleSearch): ChosenPeople & {
     onDropRefused,
     ids,
     setRefused,
+    clear,
   };
 }

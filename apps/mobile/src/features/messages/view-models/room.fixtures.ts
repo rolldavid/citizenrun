@@ -244,6 +244,9 @@ const roomMember: RoomMember = {
   onOpenFile: noop,
   onLeave: noop,
   leaving: false,
+  onOpenGroup: null,
+  onHandOver: null,
+  group: null,
   onDiscuss: noop,
   discussing: false,
   report: fixtureReportFlow(),
@@ -332,7 +335,12 @@ export const roomNew = member({
 });
 
 export const roomEmpty = member({ entries: [] });
-export const roomGroup = member({ room: GROUP, recordHref: null });
+export const roomGroup = member({
+  room: GROUP,
+  recordHref: null,
+  onOpenGroup: noop,
+  onHandOver: noop,
+});
 export const roomMuted = member({ room: { ...ROOM, muted: true } });
 export const roomReplying = member({ composer: { ...COMPOSER, replyTo: QUESTIONS } });
 export const roomOlderLoading = member({ older: 'loading' });

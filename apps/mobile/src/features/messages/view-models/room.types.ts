@@ -17,6 +17,7 @@ import type {
 } from '../data/chat-types';
 import type { LocalAttachment } from '../data/use-room-sends';
 
+import type { GroupEntry } from './group.types';
 import type { ThreadToast } from './thread.types';
 
 export type { ChatAttachment, ChatAttachmentKind, LocalAttachment, RoomMessageView, RoomReply };
@@ -65,6 +66,16 @@ export type RoomComposer = {
   onSend: (text: string) => void;
 };
 
+/** The sheet of a group over its chat; a new `seq` is a new sheet. */
+export type GroupPanel = {
+  seq: number;
+  open: boolean;
+  entry: GroupEntry;
+  onClose: () => void;
+  /** Leaves the group at once: it has another owner now. */
+  onLeave: () => void;
+};
+
 export type RoomToast = ThreadToast | { seq: number; kind: 'copied' };
 
 /** A room as its member sees it. */
@@ -104,6 +115,12 @@ export type RoomMember = {
   onOpenFile: (attachment: ChatAttachment) => void;
   onLeave: () => void;
   leaving: boolean;
+  /** Who is in the group; null for a discussion, which tells nobody. */
+  onOpenGroup: (() => void) | null;
+  /** The viewer owns the group: they choose who takes it over before they leave. Null: they just leave. */
+  onHandOver: (() => void) | null;
+  /** Null before the sheet was ever opened. */
+  group: GroupPanel | null;
   /** Opens the discussion that goes on in place of a frozen one. */
   onDiscuss: () => void;
   discussing: boolean;

@@ -90,6 +90,15 @@ function chat(n: number): Json {
   };
 }
 
+const GROUP: Json = {
+  kind: 'group',
+  title: 'Neighbors for Cedar Bend',
+  subject: null,
+  audience: 'invited_members',
+  role: 'owner',
+  memberCount: 3,
+};
+
 const open = { enabled: true, message: null };
 const ME: Json = {
   id: '01890000-0000-7000-8000-0000000000f1',
@@ -152,6 +161,24 @@ const ME: Json = {
   acceptsHelp: false,
 };
 
+/** Who is in the group of these journeys: the viewer, who owns it, and two others. */
+function members(): Json[] {
+  return [
+    {
+      ref: idOf(8003, 1),
+      user: { ...LEE, id: ME['id'], handle: ME['handle'], name: ME['name'] },
+      role: 'owner',
+    },
+    { ref: idOf(8003, 2), user: LEE, role: 'admin' },
+    {
+      ref: idOf(8003, 3),
+      user: { ...LEE, id: idOf(8004, 3), handle: 'test_jo', name: 'Jo Fixture' },
+      role: 'member',
+    },
+  ];
+}
+const INVITATION = idOf(8005, 1);
+
 type Server = {
   /** What was asked, as "GET /v1/chats?filter=all". */
   asked: string[];
@@ -159,6 +186,8 @@ type Server = {
   history: Json[];
   changed: Json[];
   member: boolean;
+  members: Json[];
+  invited: boolean;
   /** Somebody else writes. */
   write: (position: number) => void;
 };
@@ -206,7 +235,7 @@ async function serve(page: Page, room: Json = {}): Promise<Server> {
       audience: 'any_member_signed_in',
       state: 'open',
       epoch: 1,
-      role: null,
+      role: 'member',
       muted: false,
       send: { can: true, attachments: [], links: true, slowModeSeconds: 0, nextAt: null },
       memberCount: null,
@@ -218,6 +247,8 @@ async function serve(page: Page, room: Json = {}): Promise<Server> {
     history: Array.from({ length: HISTORY }, (_, at) => message(at + 1)),
     changed: [],
     member: true,
+    members: members(),
+    invited: true,
     write: (position) => {
       const arrived = message(position);
       server.history.push(arrived);
@@ -309,6 +340,63 @@ async function serve(page: Page, room: Json = {}): Promise<Server> {
       case `POST ${own}/rejoin`:
         server.member = true;
         return reply(door());
+      case 'GET /v1/conversations':
+        return reply({
+          items:
+            searchParams.get('box') === 'requests'
+              ? []
+              : [
+                  {
+                    id: idOf(8006, 1),
+                    other: LEE,
+                    state: 'active',
+                    muted: false,
+                    unread: false,
+                    lastReadId: null,
+                    otherLastReadId: null,
+                    canSend: true,
+                    requestMessagesLeft: null,
+                    linksClickable: true,
+                    unverifiedCandidate: false,
+                    lastMessage: null,
+                    createdAt: '2026-12-01T12:00:00.000Z',
+                  },
+                ],
+          nextCursor: null,
+        });
+      case 'POST /v1/groups': {
+        const input = request.postDataJSON() as { name: string };
+        server.room = { ...server.room, ...GROUP, title: input.name };
+        return reply({ room: server.room, invitations: [] }, 201);
+      }
+      case 'GET /v1/invitations':
+        return reply({
+          invitations: server.invited
+            ? [
+                {
+                  id: INVITATION,
+                  groupName: GROUP['title'],
+                  inviter: LEE,
+                  createdAt: '2026-12-28T10:00:00.000Z',
+                  expiresAt: '2027-01-27T10:00:00.000Z',
+                },
+              ]
+            : [],
+          nextCursor: null,
+        });
+      case `POST /v1/invitations/${INVITATION}/accept`:
+        server.invited = false;
+        return reply({ room: server.room });
+      case `GET ${own}/members`:
+        return reply({ members: server.members, nextCursor: null });
+      case `GET ${own}/invitations`:
+        return reply({ invitations: [] });
+      case `DELETE ${own}/members/${idOf(8003, 3)}`:
+        server.members = server.members.filter(({ ref }) => ref !== idOf(8003, 3));
+        return route.fulfill({ status: 204 });
+      case `POST ${own}/transfer`:
+        server.room = { ...server.room, role: 'admin' };
+        return route.fulfill({ status: 204 });
       default:
         return reply({ error: { code: 'not_found', message: 'stand-in', fields: {} } }, 404);
     }
@@ -451,4 +539,89 @@ test('a discussion is left after a question, and joined again by asking', async 
   await expectNoA11yViolations(page);
   await page.getByTestId(messages.join).click();
   await expect(page.getByTestId(messages.composer)).toBeVisible();
+});
+
+test('an invitation shows no message and no number, and opens the group once it is accepted', async ({
+  page,
+}) => {
+  const server = await serve(page, GROUP);
+  await page.goto('/messages/requests');
+  const invitation = page.getByTestId(messages.invitation);
+  await expect(invitation).toContainText('Neighbors for Cedar Bend');
+  await expect(invitation).toContainText('Invited by Lee Fixture');
+  await expect(invitation).not.toContainText(/member/iu);
+  await expect(page.getByText('No requests.')).toHaveCount(0);
+  await expectNoA11yViolations(page);
+  await page.getByTestId(messages.invitationAccept).click();
+  await expect(page).toHaveURL(new RegExp(`/messages/group/${ROOM}$`, 'u'));
+  await expect(page.getByTestId(messages.composer)).toBeVisible();
+  expect(server.asked.filter((one) => one.endsWith('/accept'))).toHaveLength(1);
+});
+
+test('the sheet of a group opens at its first line, and takes somebody out after a question', async ({
+  page,
+}) => {
+  const server = await serve(page, GROUP);
+  await page.goto(`/messages/group/${ROOM}`);
+  await expect(page.getByTestId(messages.composer)).toBeVisible();
+  await page.getByTestId(messages.menu).click();
+  await page.getByRole('menuitem', { name: 'Group members' }).click();
+  await expect(page.getByTestId(messages.member)).toHaveCount(3);
+  await rest(page);
+  await expect(page.getByTestId(messages.groupRename)).toBeInViewport();
+  // The focus is in the sheet, and not on something far down in it.
+  const focused = await page
+    .getByTestId(messages.group)
+    .evaluate((sheet) => sheet.contains(document.activeElement));
+  expect(focused).toBe(true);
+  await expectNoA11yViolations(page);
+
+  await page.getByRole('button', { name: /^Jo Fixture/u }).click();
+  await expect(page.getByRole('heading', { name: 'Group member' })).toBeFocused();
+  await page.getByTestId(messages.memberRemove).click();
+  await expect(page.getByRole('heading', { name: 'Remove Jo Fixture?' })).toBeVisible();
+  await expectNoA11yViolations(page);
+  await page.getByTestId(messages.groupStay).click();
+  expect(server.members).toHaveLength(3);
+  await page.getByTestId(messages.memberRemove).click();
+  await page.getByTestId(messages.groupConfirm).click();
+  await expect(page.getByTestId(messages.member)).toHaveCount(2);
+  await page.keyboard.press('Escape');
+  await expect(page.getByTestId(messages.group)).toHaveCount(0);
+});
+
+test('an owner leaves a group after somebody else takes it over', async ({ page }) => {
+  const server = await serve(page, GROUP);
+  await page.goto(`/messages/group/${ROOM}`);
+  await page.getByTestId(messages.menu).click();
+  await page.getByRole('menuitem', { name: 'Leave chat' }).click();
+  await expect(page.getByRole('heading', { name: 'Choose a new owner' })).toBeVisible();
+  await expect(page.getByTestId(messages.member)).toHaveCount(2);
+  await page.getByRole('button', { name: /^Lee Fixture/u }).click();
+  await expect(page.getByText(/Lee Fixture becomes the owner/u)).toBeVisible();
+  expect(server.asked.filter((one) => one.startsWith('POST'))).not.toContain(
+    `POST /v1/rooms/${ROOM}/transfer`,
+  );
+  await page.getByTestId(messages.groupConfirm).click();
+  await expect(page).toHaveURL(/\/messages$/u);
+  const changes = server.asked.filter((one) => /\/(?:transfer|leave)$/u.test(one));
+  expect(changes).toEqual([`POST /v1/rooms/${ROOM}/transfer`, `POST /v1/rooms/${ROOM}/leave`]);
+});
+
+test('a group is made from New chat: people first, then its name', async ({ page }) => {
+  const server = await serve(page);
+  await page.goto('/messages');
+  await page.getByTestId(messages.newMessage).first().click();
+  await page.getByTestId(messages.newGroup).click();
+  // A step that is come to is said: its title has the focus.
+  await expect(page.getByRole('heading', { name: 'Invite people' })).toBeFocused();
+  await page.getByRole('checkbox', { name: /^Lee Fixture/u }).click();
+  await expect(page.getByTestId(messages.chosenPerson)).toHaveCount(1);
+  await page.getByTestId(messages.newNext).click();
+  await page.getByTestId(messages.groupName).fill('Library hours');
+  await expectNoA11yViolations(page);
+  await page.getByTestId(messages.newCreate).click();
+  await expect(page).toHaveURL(new RegExp(`/messages/group/${ROOM}$`, 'u'));
+  await expect(page.getByRole('heading', { level: 1, name: 'Library hours' })).toBeVisible();
+  expect(server.asked.filter((one) => one === 'POST /v1/groups')).toHaveLength(1);
 });

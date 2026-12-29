@@ -22,12 +22,14 @@ import {
   personSectionFixtures,
 } from '@/features/funding/fixtures';
 import {
+  GroupPreview,
   InboxScreenView,
   MessagesSplitPreview,
   NewChatPreview,
   RequestsScreenView,
   RoomScreenPreview,
   ThreadScreenPreview,
+  groupFixtures,
   inboxFixtures,
   newChatFixtures,
   roomFixtures,
@@ -636,6 +638,14 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     NewChatPreview,
     newChatFixtures,
     (vm) => ({ vm, list: inboxFixtures.inboxReady }),
+    MESSAGES_SHELL,
+    MESSAGES_FIXTURE_TIME,
+  ),
+  // Every step of the sheet of a group, over its chat.
+  'messages-group': definePairedScreen(
+    GroupPreview,
+    groupFixtures,
+    (vm) => ({ vm, room: roomFixtures.roomGroup, list: roomsInbox() }),
     MESSAGES_SHELL,
     MESSAGES_FIXTURE_TIME,
   ),

@@ -1,9 +1,11 @@
-import type { ConversationView, ErrorCode, FlagState } from '@citizenrun/shared';
+import type { ConversationView, ErrorCode, FlagState, InvitationView } from '@citizenrun/shared';
 
 import type { Href, Paged } from '@/lib/view-models/common.types';
 import type { ViewState } from '@/lib/view-state';
 
 import type { ChatKind, ChatThread, ChatsFilter } from '../data/chat-types';
+
+import type { SheetToast } from './new-chat.types';
 
 export type { ChatKind, ChatThread, ChatsFilter };
 
@@ -15,12 +17,34 @@ export type ChatEntry = { thread: ChatThread; href: Href };
 
 export type InboxToast = { seq: number; code: ErrorCode }; // a new seq is a new toast: the screen shows errors:<code> once for it
 
+/** The groups that invited this person, with the two answers. */
+export type InvitationsViewModel = {
+  items: readonly InvitationView[];
+  status: 'loading' | 'failed' | 'ready';
+  /** Older ones: to be asked for, on their way, or none. */
+  more: 'idle' | 'loading' | null;
+  /** One is answered at a time. */
+  answering: { id: string; way: 'accept' | 'decline' } | null;
+  onAccept: (id: string) => void;
+  onDecline: (id: string) => void;
+  onMore: () => void;
+  onRetry: () => void;
+  toast: SheetToast | null;
+};
+
 export type InboxViewModel = ViewState<{
   box: 'inbox' | 'requests';
   /** The inbox: every chat of the chosen kind, the newest activity first. */
   chats: { filter: ChatsFilter; onFilter: (filter: ChatsFilter) => void; list: Paged<ChatEntry> };
   /** Requests: conversations that wait for an answer. */
   conversations: Paged<ConversationEntry>;
+  /**
+   * The invitations over the requests. Null where the screen reads them itself: their code comes with
+   * what draws them.
+   */
+  invitations: InvitationsViewModel | null;
+  /** Discussions came to the list from what the person follows, and nobody has said so yet. */
+  added: { onClose: () => void } | null;
   /** What waits for an answer; 100 means "100 or more". */
   counts: { requests: number; invitations: number };
   /** The device's time zone: the rows tell their time in it. */

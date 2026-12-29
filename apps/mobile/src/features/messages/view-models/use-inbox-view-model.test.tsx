@@ -89,13 +89,17 @@ function thread(n: number, kind: ChatKind, minute: number): ChatThread {
 const OFFICE_CHAT = thread(1, 'discussion', 9);
 const GROUP_CHAT = thread(2, 'group', 8);
 
-function chatsPage(threads: ChatThread[], nextCursor: string | null = null): StubReply {
+function chatsPage(
+  threads: ChatThread[],
+  nextCursor: string | null = null,
+  addedByFollowsAt: string | null = null,
+): StubReply {
   const page: ChatsPage = {
     threads,
     nextCursor,
     asOf: '2026-11-16T12:30:00.000Z',
     headChanged: false,
-    addedByFollowsAt: null,
+    addedByFollowsAt,
     refreshSeconds: 60,
   };
   return json(200, page);
@@ -394,6 +398,25 @@ describe('useInboxViewModel', () => {
     expect(startNewChat).not.toHaveBeenCalled();
     expect(peekPendingShare()).toBeNull();
     expect(data(hook.result.current).toast).toEqual({ seq: 1, code: 'dms_paused' });
+  });
+
+  it('tells once of each time that chats came from what is followed', async () => {
+    let at = '2026-11-16T12:00:00.123456Z';
+    answer({ chats: () => chatsPage([OFFICE_CHAT], null, at) });
+    const first = await render();
+    await run(() => {
+      data(first.result.current).added?.onClose();
+    });
+    expect(data(first.result.current).added).toBeNull();
+    first.unmount();
+    const second = await render();
+    expect(data(second.result.current).added).toBeNull();
+    at = '2026-11-17T12:00:00.000Z';
+    await run(data(second.result.current).onRefresh);
+    expect(data(second.result.current).added).not.toBeNull();
+    second.unmount();
+    // Requests say nothing of it.
+    expect(data((await render(REQUESTS)).result.current).added).toBeNull();
   });
 
   it('paging guard', async () => {

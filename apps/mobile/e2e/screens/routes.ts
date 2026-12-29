@@ -7571,6 +7571,16 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'messages-new-new-chat-chosen-x130',
+    path: '/dev/screens/messages-new/newChatChosen?textScale=1.3',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-x130',
+    path: '/dev/screens/messages-group/group?textScale=1.3',
+    auth: 'none',
+  },
+  {
     id: 'messages-id-thread-long-text-x130',
     path: '/dev/screens/messages-id/threadLongText?textScale=1.3',
     auth: 'none',
@@ -8748,6 +8758,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages/inboxFilterFailed',
     auth: 'none',
   },
+  { id: 'messages-inbox-added', path: '/dev/screens/messages/inboxAdded', auth: 'none' },
   { id: 'messages-inbox-paused', path: '/dev/screens/messages/inboxPaused', auth: 'none' },
   { id: 'messages-inbox-long-names', path: '/dev/screens/messages/inboxLongNames', auth: 'none' },
   { id: 'messages-inbox-long-text', path: '/dev/screens/messages/inboxLongText', auth: 'none' },
@@ -8767,6 +8778,26 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'messages-requests-requests-ready',
     path: '/dev/screens/messages-requests/requestsReady',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-invited',
+    path: '/dev/screens/messages-requests/requestsInvited',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-invited-only',
+    path: '/dev/screens/messages-requests/requestsInvitedOnly',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-invited-loading',
+    path: '/dev/screens/messages-requests/requestsInvitedLoading',
+    auth: 'none',
+  },
+  {
+    id: 'messages-requests-invited-failed',
+    path: '/dev/screens/messages-requests/requestsInvitedFailed',
     auth: 'none',
   },
   {
@@ -8942,6 +8973,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-room/roomDiscussion',
     auth: 'none',
   },
+  { id: 'messages-room-many', path: '/dev/screens/messages-room/roomMany', auth: 'none' },
   {
     id: 'messages-room-messages',
     path: '/dev/screens/messages-room/roomMessages',
@@ -9155,6 +9187,34 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/messages-new/newChatCreating',
     auth: 'none',
   },
+  { id: 'messages-group', path: '/dev/screens/messages-group/group', auth: 'none' },
+  {
+    id: 'messages-group-as-member',
+    path: '/dev/screens/messages-group/groupAsMember',
+    auth: 'none',
+  },
+  { id: 'messages-group-loading', path: '/dev/screens/messages-group/groupLoading', auth: 'none' },
+  { id: 'messages-group-failed', path: '/dev/screens/messages-group/groupFailed', auth: 'none' },
+  { id: 'messages-group-person', path: '/dev/screens/messages-group/groupPerson', auth: 'none' },
+  { id: 'messages-group-admin', path: '/dev/screens/messages-group/groupAdmin', auth: 'none' },
+  { id: 'messages-group-remove', path: '/dev/screens/messages-group/groupRemove', auth: 'none' },
+  {
+    id: 'messages-group-new-owner',
+    path: '/dev/screens/messages-group/groupNewOwner',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-hand-over',
+    path: '/dev/screens/messages-group/groupHandOver',
+    auth: 'none',
+  },
+  {
+    id: 'messages-group-successor',
+    path: '/dev/screens/messages-group/groupSuccessor',
+    auth: 'none',
+  },
+  { id: 'messages-group-invite', path: '/dev/screens/messages-group/groupInvite', auth: 'none' },
+  { id: 'messages-group-rename', path: '/dev/screens/messages-group/groupRename', auth: 'none' },
   {
     id: 'messages-id-thread-not-found',
     path: '/dev/screens/messages-id/threadNotFound',

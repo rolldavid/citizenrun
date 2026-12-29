@@ -610,6 +610,46 @@ describe('what a person does in a room', () => {
     expect(routerCalls).toContainEqual({ op: 'replace', path: '/messages' });
   });
 
+  it('lets the owner of a group choose who takes it over before they leave', async () => {
+    start(20, { kind: 'group', subject: null, role: 'owner', memberCount: 3 });
+    const { member } = await open('group');
+    expect(member().group).toBeNull();
+    await run(() => {
+      member().onHandOver?.();
+    });
+    expect(member().group).toMatchObject({ seq: 1, open: true, entry: 'successor' });
+    await run(() => {
+      member().group?.onClose();
+    });
+    expect(member().group).toMatchObject({ seq: 1, open: false });
+    await run(() => {
+      member().onOpenGroup?.();
+    });
+    expect(member().group).toMatchObject({ seq: 2, open: true, entry: 'members' });
+  });
+
+  it('asks for a new owner only where there is somebody, and not in a discussion', async () => {
+    start(20, { kind: 'group', subject: null, role: 'owner', memberCount: 1 });
+    const alone = await open('group');
+    expect(alone.member().onHandOver).toBeNull();
+    expect(alone.member().onOpenGroup).not.toBeNull();
+  });
+
+  it('has no list of members in a discussion', async () => {
+    start(20);
+    const { member } = await open();
+    expect([member().onOpenGroup, member().onHandOver]).toEqual([null, null]);
+  });
+
+  it('opens the choice of a new owner where only the server knew who owns the group', async () => {
+    start(20, { kind: 'group', subject: null, role: 'admin', memberCount: 3 });
+    const { member, data } = await open('group');
+    server.instead[`POST ${PATH}/leave`] = apiError(409, 'owner_must_transfer');
+    await run(member().onLeave);
+    expect(member()).toMatchObject({ leaving: false, group: { open: true, entry: 'successor' } });
+    expect(data().toast).toBeNull();
+  });
+
   it('stays in a room it could not leave', async () => {
     start(20);
     const { member, data } = await open();

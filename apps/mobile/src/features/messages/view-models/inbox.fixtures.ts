@@ -8,7 +8,13 @@ import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import type { ChatThread, ChatsFilter } from '../data/chat-types';
 
 import { chatPath } from './chat-paths';
-import type { ChatEntry, ConversationEntry, InboxReady, InboxViewModel } from './inbox.types';
+import type {
+  ChatEntry,
+  ConversationEntry,
+  InboxReady,
+  InboxViewModel,
+  InvitationsViewModel,
+} from './inbox.types';
 
 // Invented conversations for the inbox and Requests: the accounts dana.okafor,
 // carol.wynn, test_jo, test_river, test_rivera and test_longname, and the fixture office in the state ZZ. No real
@@ -261,6 +267,8 @@ const READY_DATA: InboxReady = {
   box: 'inbox',
   chats: inbox(CHAT_ROWS),
   conversations: list([], 'end'),
+  invitations: null,
+  added: null,
   counts: { requests: 2, invitations: 0 },
   zone: 'America/New_York',
   dmsOpen: { enabled: true, message: null },
@@ -272,10 +280,38 @@ const READY_DATA: InboxReady = {
   toast: null,
 };
 
+const INVITED: InvitationsViewModel = {
+  items: [
+    {
+      id: fixtureId(140),
+      groupName: 'Neighbors for Cedar Bend',
+      inviter: RIVERA,
+      createdAt: '2026-11-16T16:20:00.000Z',
+      expiresAt: '2026-12-16T16:20:00.000Z',
+    },
+    {
+      id: fixtureId(141),
+      groupName: 'Library hours',
+      inviter: { ...RIVERA, name: null },
+      createdAt: '2026-11-14T16:20:00.000Z',
+      expiresAt: '2026-12-14T16:20:00.000Z',
+    },
+  ],
+  status: 'ready',
+  more: null,
+  answering: null,
+  onAccept: noop,
+  onDecline: noop,
+  onMore: noop,
+  onRetry: noop,
+  toast: null,
+};
+
 const REQUESTS_DATA: InboxReady = {
   ...READY_DATA,
   box: 'requests',
   conversations: list(REQUEST_ROWS, 'end'),
+  invitations: { ...INVITED, items: [] },
 };
 
 function ready(data: InboxReady, stale = false): InboxViewModel {
@@ -332,6 +368,8 @@ export const inboxExpanded: InboxViewModel = ready({
   selectedId: CHAT_ROWS[1]?.thread.id ?? null,
 });
 
+export const inboxAdded: InboxViewModel = ready({ ...READY_DATA, added: { onClose: noop } });
+
 export const inboxLongNames: InboxViewModel = ready({
   ...READY_DATA,
   chats: inbox(LONG_CHATS),
@@ -360,10 +398,41 @@ export const requestsEmpty: InboxViewModel = ready({
   counts: { requests: 0, invitations: 0 },
 });
 
+export const requestsInvited: InboxViewModel = ready({ ...REQUESTS_DATA, invitations: INVITED });
+
+export const requestsInvitedOnly: InboxViewModel = ready({
+  ...REQUESTS_DATA,
+  conversations: list([], 'end'),
+  invitations: {
+    ...INVITED,
+    more: 'idle',
+    answering: { id: fixtureId(140), way: 'accept' },
+  },
+});
+
+export const requestsInvitedLoading: InboxViewModel = ready({
+  ...REQUESTS_DATA,
+  conversations: list([], 'end'),
+  invitations: { ...INVITED, items: [], status: 'loading' },
+});
+
+export const requestsInvitedFailed: InboxViewModel = ready({
+  ...REQUESTS_DATA,
+  invitations: { ...INVITED, items: [], status: 'failed' },
+});
+
 // requestsReady with every name, handle, preview and count at its longest.
 export const requestsLongText: InboxViewModel = ready({
   ...REQUESTS_DATA,
   conversations: list(REQUEST_ROWS.map(longRow), 'end'),
+  invitations: {
+    ...INVITED,
+    items: INVITED.items.map((item) => ({
+      ...item,
+      groupName: LONG_TEXT.officeTitle,
+      inviter: { ...item.inviter, name: LONG_TEXT.personName },
+    })),
+  },
   counts: LONG_COUNTS,
 });
 

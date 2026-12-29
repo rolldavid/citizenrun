@@ -1,4 +1,4 @@
-import { MESSAGE_BODY_MAX_CODE_POINTS, newId } from '@citizenrun/shared';
+import { ApiError, MESSAGE_BODY_MAX_CODE_POINTS, newId } from '@citizenrun/shared';
 import type { DiscussionDoor, RoomView, SharedItem } from '@citizenrun/shared';
 import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -47,6 +47,7 @@ import {
   roomEntries,
   samePhotos,
 } from './room.build';
+import type { GroupEntry } from './group.types';
 import type { RoomComposer, RoomMember, RoomOutside, RoomToast, RoomViewModel } from './room.types';
 import { messageIdTime } from './thread.build';
 
@@ -113,6 +114,9 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const links = useAttachmentLinks(photos);
   const [busy, setBusy] = useState<'leaving' | 'joining' | null>(null);
   const [justLeft, setJustLeft] = useState(false);
+  const [group, setGroup] = useState<{ seq: number; open: boolean; entry: GroupEntry } | null>(
+    null,
+  );
   const [lastSentAt, setLastSentAt] = useState<number | null>(null);
   const [atEnd, setAtEnd] = useState(true);
   const [seenTo, setSeenTo] = useState(0);
@@ -295,6 +299,18 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     },
     [removeMessage, showFailure],
   );
+  const openGroup = useCallback((entry: GroupEntry) => {
+    setGroup((held) => ({ seq: (held?.seq ?? 0) + 1, open: true, entry }));
+  }, []);
+  const onOpenGroup = useCallback(() => {
+    openGroup('members');
+  }, [openGroup]);
+  const onHandOver = useCallback(() => {
+    openGroup('successor');
+  }, [openGroup]);
+  const onCloseGroup = useCallback(() => {
+    setGroup((held) => (held === null ? held : { ...held, open: false }));
+  }, []);
   const onLeave = useCallback(() => {
     const now = latest.current.room;
     if (now === null) return;
@@ -305,11 +321,16 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
         setJustLeft(true);
         // A group shows nothing to somebody who left it: the list of chats takes its place.
         if (kind === 'group') router.replace(CHATS_PATH);
-      }, showFailure)
+      })
+      .catch((error: unknown) => {
+        // The room as it was read did not say that this person owns it.
+        if (error instanceof ApiError && error.code === 'owner_must_transfer') onHandOver();
+        else showFailure(error);
+      })
       .finally(() => {
         setBusy(null);
       });
-  }, [dropDraft, kind, leave, router, showFailure]);
+  }, [dropDraft, kind, leave, onHandOver, router, showFailure]);
 
   /** After a way in was taken: the room itself, which may be another one than this address names. */
   const enter = useCallback(
@@ -435,6 +456,10 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       onOpenFile,
       onLeave,
       leaving: busy === 'leaving',
+      onOpenGroup: room.kind === 'group' ? onOpenGroup : null,
+      // The last member leaves without a word: the group ends with them.
+      onHandOver: room.role === 'owner' && room.memberCount !== 1 ? onHandOver : null,
+      group: group === null ? null : { ...group, onClose: onCloseGroup, onLeave },
       onDiscuss,
       discussing: busy === 'joining',
       report,

@@ -27,7 +27,7 @@ function CameTo({ title }: { title: string }): JSX.Element {
   const ref = useRef<TextInstance>(null);
   useFocusOnMount(ref);
   return (
-    <Text ref={ref} role="title" heading={2} numberOfLines={1}>
+    <Text ref={ref} role="heading" heading={2} focusTarget>
       {title}
     </Text>
   );
@@ -38,7 +38,7 @@ function Standing({ title }: { title: string }): JSX.Element {
   const ref = useRef<TextInstance>(null);
   useCountedHeading(ref);
   return (
-    <Text ref={ref} role="title" heading={2} numberOfLines={1}>
+    <Text ref={ref} role="heading" heading={2}>
       {title}
     </Text>
   );
@@ -56,7 +56,8 @@ export function SheetHead({
   title: string;
   takesFocus: boolean;
   onBack: (() => void) | null;
-  onClose: () => void;
+  /** Null on a step whose own buttons are the ways out. */
+  onClose: (() => void) | null;
   /** Default "Cancel". */
   closeLabel?: string;
   testID: string;
@@ -77,13 +78,18 @@ export function SheetHead({
       <View style={TITLE}>
         {takesFocus ? <CameTo key={title} title={title} /> : <Standing title={title} />}
       </View>
-      <Button
-        variant="quiet"
-        size="sm"
-        label={closeLabel ?? t('common:cancel')}
-        onPress={onClose}
-        testID={`${testID}-cancel`}
-      />
+      {onClose === null ? null : (
+        // A button stands at the start of its row's height; in a box of its own it is in the middle.
+        <View>
+          <Button
+            variant="quiet"
+            size="sm"
+            label={closeLabel ?? t('common:cancel')}
+            onPress={onClose}
+            testID={`${testID}-cancel`}
+          />
+        </View>
+      )}
     </View>
   );
 }

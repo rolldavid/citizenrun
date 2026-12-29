@@ -18,6 +18,39 @@ const LINE: ViewStyle = {
 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 
+type Words = { name: string; under: string };
+
+/** What a line says of somebody: the name, and under it the handle and their part in the group. */
+export function personWords(
+  user: UserSummary | null,
+  note: string | null,
+  t: ReturnType<typeof useInboxT>['t'],
+): Words {
+  return {
+    name: user === null ? t('messages:members.hidden') : (user.name ?? AT + user.handle),
+    under: [user?.name == null ? null : AT + user.handle, note]
+      .filter((part) => part !== null)
+      .join(' · '),
+  };
+}
+
+/**
+ * The photo of somebody of a group, or their initials; nothing is said of it. C-ListRow looks for the
+ * avatar itself to keep the letters out of its name, so this is a function and no component.
+ */
+export function personFace(user: UserSummary | null): JSX.Element {
+  return (
+    <Avatar
+      size="sm"
+      image={user?.avatar == null ? null : { key: user.avatar.key, url: user.avatar.url }}
+      name={user?.name ?? null}
+      handle={user?.handle ?? null}
+      decorative
+      ground="tint"
+    />
+  );
+}
+
 /** Somebody of a group on a line of its own: who it is, a word on their part in it, and what can be done. */
 export function PersonLine({
   user,
@@ -32,20 +65,10 @@ export function PersonLine({
   testID?: string;
 }): JSX.Element {
   const { t } = useInboxT();
-  const name = user === null ? t('messages:members.hidden') : (user.name ?? AT + user.handle);
-  const under = [user?.name == null ? null : AT + user.handle, note]
-    .filter((part) => part !== null)
-    .join(' · ');
+  const { name, under } = personWords(user, note, t);
   return (
     <View style={LINE} {...(testID === undefined ? {} : { testID })}>
-      <Avatar
-        size="sm"
-        image={user?.avatar == null ? null : { key: user.avatar.key, url: user.avatar.url }}
-        name={user?.name ?? null}
-        handle={user?.handle ?? null}
-        decorative
-        ground="tint"
-      />
+      {personFace(user)}
       <View style={WORDS}>
         <Text role="label" numberOfLines={1}>
           {name}
@@ -56,7 +79,8 @@ export function PersonLine({
           </Text>
         )}
       </View>
-      {children}
+      {/* In a box of its own a button stands in the middle of the line. */}
+      {children === undefined ? null : <View>{children}</View>}
     </View>
   );
 }

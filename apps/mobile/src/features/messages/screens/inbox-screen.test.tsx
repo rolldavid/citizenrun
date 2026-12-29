@@ -546,13 +546,75 @@ describe('InboxScreenView and RequestsScreenView', () => {
 
     draw('requestsEmpty');
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('No requests.');
-    expect(screen.getByText("Messages from people you don't follow show up here.")).toBeTruthy();
+    expect(
+      screen.getByText(
+        "Messages from people you don't follow and invitations to groups show up here.",
+      ),
+    ).toBeTruthy();
     expect(screen.queryByTestId('messages.empty-new')).toBeNull();
     expect(within(screen.getByTestId('messages.requests')).queryAllByRole('button')).toHaveLength(
       0,
     );
     // The note stays above an empty box.
     expect(screen.getByTestId('messages.requests-note')).toBeTruthy();
+  });
+
+  it('invitations stand over the requests and tell of a group only its name and who invites', () => {
+    const onAccept = vi.fn();
+    const onDecline = vi.fn();
+    const vm = fixture('requestsInvited');
+    if (vm.status !== 'ready' || vm.data.invitations === null) throw new Error('no invitations');
+    drawView(
+      <RequestsScreenView
+        vm={{
+          ...vm,
+          data: { ...vm.data, invitations: { ...vm.data.invitations, onAccept, onDecline } },
+        }}
+      />,
+    );
+    const [first] = screen.getAllByTestId('messages.invitation');
+    expect(first?.textContent).toContain('Neighbors for Cedar Bend');
+    expect(first?.textContent).toContain('Invited by Rivera Fixture');
+    expect(first?.textContent).not.toMatch(/member/iu);
+    const [id] = vm.data.invitations.items.map((item) => item.id);
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Accept the invitation to Neighbors for Cedar Bend' }),
+    );
+    fireEvent.click(
+      screen.getByRole('button', { name: 'Decline the invitation to Neighbors for Cedar Bend' }),
+    );
+    expect(onAccept).toHaveBeenCalledWith(id);
+    expect(onDecline).toHaveBeenCalledWith(id);
+    const over = first?.compareDocumentPosition(screen.getAllByTestId('messages.row')[0] as Node);
+    expect((over ?? 0) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
+  });
+
+  it('says that nothing waits only once requests and invitations are both known', () => {
+    for (const [name, none] of [
+      ['requestsEmpty', true],
+      ['requestsInvitedOnly', false],
+      ['requestsInvitedLoading', false],
+    ] as const) {
+      drawView(<RequestsScreenView vm={fixture(name)} />);
+      expect(screen.queryAllByText('No requests.'), name).toHaveLength(none ? 1 : 0);
+    }
+    drawView(<RequestsScreenView vm={fixture('requestsInvitedFailed')} />);
+    expect(screen.getByTestId('messages.invitations-failed')).toBeTruthy();
+    expect(rows().length).toBeGreaterThan(0);
+  });
+
+  it('says once that discussions came from what is followed', () => {
+    const vm = fixture('inboxAdded');
+    if (vm.status !== 'ready') throw new Error('not ready');
+    const onClose = vi.fn();
+    drawView(<InboxScreenView vm={{ ...vm, data: { ...vm.data, added: { onClose } } }} />);
+    expect(screen.getByTestId('messages.added').textContent).toContain(
+      'Discussions of offices and people you follow are now in Chats.',
+    );
+    fireEvent.click(screen.getByTestId('messages.added-close'));
+    expect(onClose).toHaveBeenCalledTimes(1);
+    drawView(<InboxScreenView vm={fixture('inboxReady')} />);
+    expect(screen.queryByTestId('messages.added')).toBeNull();
   });
 
   it('toast once per seq', () => {

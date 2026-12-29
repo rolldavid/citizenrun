@@ -211,9 +211,12 @@ function MemberRoom({
           setMenuOpen(false);
         }}
         anchor={menuAnchor}
-        onAskLeave={() => {
-          setLeaveOpen(true);
-        }}
+        onAskLeave={
+          vm.onHandOver ??
+          (() => {
+            setLeaveOpen(true);
+          })
+        }
       />
       <RoomBubbleMenu
         vm={vm}

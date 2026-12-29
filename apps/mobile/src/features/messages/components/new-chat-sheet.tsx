@@ -26,7 +26,7 @@ import { useSheetToast } from './use-sheet-toast';
 const FULL = ['full'] as const;
 // A sheet fills its frame. A dialog has no height of its own: every step keeps the same room, so it
 // does not change its size from one to the next, and gives way in a short window.
-const SHEET_BODY: ViewStyle = { flex: 1, minHeight: 0 };
+export const SHEET_BODY: ViewStyle = { flex: 1, minHeight: 0 };
 export const DIALOG_BODY: ViewStyle = {
   height: size.listRowMin * 7,
   flexShrink: 1,

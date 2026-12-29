@@ -19,5 +19,5 @@ export const { load: loadInboxParts, useParts: useInboxParts } = onDemand(() =>
 );
 /** An open chat of each kind. */
 export const { load: loadChatParts, useParts: useChatParts } = onDemand(() =>
-  withWords(import('./chat-parts')),
+  withWords(import('../screens/chat-parts')),
 );

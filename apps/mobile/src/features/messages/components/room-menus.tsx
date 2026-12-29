@@ -27,6 +27,16 @@ export function RoomMenu({
   const { t } = useInboxT();
   const { room } = vm;
   const items: Item[] = [
+    ...(vm.onOpenGroup === null
+      ? []
+      : [
+          {
+            id: 'members',
+            label: t('messages:members.title'),
+            icon: 'people',
+            onSelect: vm.onOpenGroup,
+          } as const,
+        ]),
     {
       id: 'mute',
       label: room.muted ? t('messages:menu.unmute') : t('messages:menu.mute'),

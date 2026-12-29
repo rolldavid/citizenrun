@@ -18,6 +18,7 @@ import { chatEntries, conversationEntries, pagedStatus } from './inbox.build';
 import type { InboxReady, InboxRouteInput, InboxToast, InboxViewModel } from './inbox.types';
 import { useKeptFilter } from './kept-filter';
 import { NewChatContext } from './new-chat-start';
+import { useAddedNotice } from './use-added-notice';
 
 const NO_COUNTS: Pick<ChatsUnread, 'requests' | 'invitations'> = { requests: 0, invitations: 0 };
 
@@ -112,6 +113,7 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
   }, [fetchNextPage]);
 
   const { query: chatsQuery, more, loadMore } = chats;
+  const added = useAddedNotice(chatsQuery.data?.addedByFollowsAt ?? null);
   const loaded = chatsQuery.data !== undefined;
   // A kind that is not there yet waits, or says that it failed, in the list's own place: the page and
   // its filters stay. The page itself waits only for the first list of all.
@@ -160,6 +162,8 @@ export function useInboxViewModel(input: InboxRouteInput): InboxViewModel {
         onEndReached,
         onRetryMore,
       },
+      invitations: null,
+      added: isInbox ? added : null,
       counts: { requests: counts.requests, invitations: counts.invitations },
       zone,
       dmsOpen: me.flags.dmsOpen,

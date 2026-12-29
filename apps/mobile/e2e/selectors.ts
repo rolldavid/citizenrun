@@ -448,7 +448,6 @@ export const SELECTORS = {
     newDiscussion: 'messages.new-discussion',
     newNext: 'messages.new-next',
     newCreate: 'messages.new-create',
-    newBack: 'messages.new-chat-back',
     chosenPerson: 'messages.chosen',
     groupName: 'messages.group-name',
     // The picker's field, and each account in it.
@@ -484,6 +483,19 @@ export const SELECTORS = {
     leaveDialog: 'messages.leave-dialog',
     leaveStay: 'messages.leave-stay',
     leaveConfirm: 'messages.leave-confirm',
+    // The invitations in Requests, with their two answers.
+    invitation: 'messages.invitation',
+    invitationAccept: 'messages.invitation-accept',
+    invitationDecline: 'messages.invitation-decline',
+    // The sheet of a group: its members, what can be done about one, and the question before it.
+    group: 'messages.group',
+    groupBody: 'messages.group-body',
+    groupRename: 'messages.group-rename',
+    groupSave: 'messages.group-save',
+    member: 'messages.member',
+    memberRemove: 'messages.member-remove',
+    groupStay: 'messages.group-stay',
+    groupConfirm: 'messages.group-confirm',
     // The unread count on the Messages entry point: Home's app bar, or the rail.
     unreadBadge: 'messages.unread-badge',
     // The list pane beside the thread on a wide window.

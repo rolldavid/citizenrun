@@ -102,7 +102,7 @@ vi.mock('../view-models/use-inbox-view-model', async () => {
   return {
     useInboxViewModel: (input: InboxRouteInput): InboxViewModel => {
       seen.inputs.push(input);
-      const ready = fixtures.inboxReady;
+      const ready = input.box === 'requests' ? fixtures.requestsReady : fixtures.inboxReady;
       if (ready.status !== 'ready') {
         throw new Error('the fixture is not a ready state');
       }
