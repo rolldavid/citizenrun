@@ -1,6 +1,7 @@
 export * from './common.ts';
 export * from './auth.ts';
 export * from './me.ts';
+export * from './export-rooms.ts';
 export * from './reference.ts';
 export * from './safety.ts';
 export * from './uploads.ts';

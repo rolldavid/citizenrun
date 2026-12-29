@@ -5,22 +5,26 @@ import {
   earlyMedia,
   earlyMediaKeys,
   emailCodes,
+  endOwnRoomMessages,
   feedEvents,
   feedFeatures,
   follows,
+  handOnOneGroup,
   isHeldIdentity,
   isHeldIdentitySql,
+  isInAnyRoom,
   postTags,
   posts,
   rateLimits,
-  handOnOneGroup,
   releaseMemberships,
   reservedHandles,
   roomInvitations,
   roomJoinIntents,
+  selectOwnRoomMessages,
   suggestions,
   uploads,
   users,
+  withdrawKeptRoomMessages,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { BRAND, HANDLE_HOLD_DAYS, createI18n } from '@citizenrun/shared';
@@ -691,7 +695,7 @@ async function deleteConversationObjects(
   return objects;
 }
 
-/** Memberships given back in one transaction. */
+/** Memberships given back, or messages ended, in one transaction. */
 const ROOM_BATCH = 500;
 
 // The user's rooms: what still waits to be joined first, then the memberships in batches, each of
@@ -704,19 +708,51 @@ async function leaveRooms(ctx: JobContext, userId: string): Promise<number> {
   await ctx.db
     .delete(roomInvitations)
     .where(or(eq(roomInvitations.inviterId, userId), eq(roomInvitations.inviteeId, userId)));
-  // Before the memberships go: a group goes on under somebody else, or is closed with nobody left.
-  while (await ctx.db.transaction((tx) => handOnOneGroup(tx, userId, ctx.now()))) {
-    await checkpoint(ctx);
-  }
   let left = 0;
-  for (;;) {
-    const gone = await ctx.db.transaction((tx) => releaseMemberships(tx, userId, ROOM_BATCH));
-    if (gone === 0) {
-      return left;
+  do {
+    // Before the memberships go: a group goes on under somebody else, or is closed with nobody left.
+    // Again as long as one is handed to them meanwhile.
+    while (await ctx.db.transaction((tx) => handOnOneGroup(tx, userId, ctx.now()))) {
+      await checkpoint(ctx);
     }
-    left += gone;
+    left += await ctx.db.transaction((tx) => releaseMemberships(tx, userId, ROOM_BATCH));
+    await checkpoint(ctx);
+  } while (await isInAnyRoom(ctx.db, userId));
+  return left;
+}
+
+// What the user wrote in rooms, one room and at most ROOM_BATCH messages at a time: the objects of the
+// attachments, then the texts. An empty place without an author stays of each. A reported message
+// keeps its content and its author for the review, and nobody in the room reads it any more.
+async function endRoomMessages(
+  ctx: JobContext,
+  userId: string,
+  hold: ReportHold | null,
+): Promise<{ messages: number; objects: number }> {
+  const keep = hold?.roomMessageIds ?? [];
+  let messages = 0;
+  let objects = 0;
+  for (;;) {
+    const next = await selectOwnRoomMessages(ctx.db, { userId, keep, limit: ROOM_BATCH });
+    if (next === null) {
+      break;
+    }
+    objects += await deleteAccountKeys(
+      ctx,
+      next.messages.flatMap((message) => message.objectKeys),
+    );
+    messages += await ctx.db.transaction((tx) =>
+      endOwnRoomMessages(tx, {
+        userId,
+        roomId: next.roomId,
+        messageIds: next.messages.map((message) => message.id),
+        now: ctx.now(),
+      }),
+    );
     await checkpoint(ctx);
   }
+  await withdrawKeptRoomMessages(ctx.db, { messageIds: keep, now: ctx.now() });
+  return { messages, objects };
 }
 
 // Step 7: holds the handle for HANDLE_HOLD_DAYS by its keyed hash.
@@ -820,6 +856,7 @@ async function finishWithHold(
     heldComments: hold.commentIds.length,
     heldDeclarations: hold.declarationIds.length,
     heldMessages: hold.messageIds.length,
+    heldRoomMessages: hold.roomMessageIds.length,
     heldProfiles: hold.profile === 'full' ? 1 : 0,
     heldIdentities: hold.identity ? 1 : 0,
   });
@@ -871,6 +908,7 @@ export const accountDelete: JobDefinition<'account.delete'> = {
     await checkpoint(ctx);
 
     const roomsLeft = await leaveRooms(ctx, userId);
+    const written = await endRoomMessages(ctx, userId, hold);
     const profile = await clearClaimedProfile(ctx, userId);
     await checkpoint(ctx);
 
@@ -912,6 +950,8 @@ export const accountDelete: JobDefinition<'account.delete'> = {
       personMergesCleared: rows.personMergesCleared,
       claimedProfileCleared: profile === null ? 0 : 1,
       roomsLeft,
+      roomMessagesEnded: written.messages,
+      roomObjectsDeleted: written.objects,
       objects,
       conversationObjectsDeleted,
       personObjectsDeleted,

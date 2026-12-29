@@ -4,8 +4,13 @@ import {
   clearRemovedMessageContent,
   clearReportContexts,
   earlyMediaKeys,
+  endGroupMessages,
   markAccountDeleting,
+  purgeRoomMessages,
+  selectEndedGroups,
+  selectGroupMessages,
   selectPurgeableRemovedMessages,
+  selectPurgeableRoomMessages,
 } from '@citizenrun/db';
 import {
   BLOCKED_PHOTO_KEEP_HOURS,
@@ -203,7 +208,8 @@ export type RetentionRuleId =
   | 'N38'
   | 'N39'
   | 'N40'
-  | 'N41';
+  | 'N41'
+  | 'N42';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
 export type RetentionRule = {
@@ -1803,28 +1809,105 @@ const N40: RetentionRule = {
   },
 };
 
+/** Closed groups read at once, and messages of rooms cleared or deleted in one transaction. */
+const ROOM_BATCH = 100;
+const ROOM_MESSAGE_BATCH = 500;
+
+// The messages and rooms J-legal.hold has a queued or running job on: nothing goes under its copies.
+async function idsBeingHeld(ctx: JobContext): Promise<string[]> {
+  // The queue holds a few of these jobs.
+  const rows = await ctx.db.execute<{ id: string }>(
+    sql`select distinct j.data ->> 'targetId' as id from pgboss.job j
+        where j.name = 'legal.hold' and j.state in ('created', 'retry', 'active')`,
+    'objects',
+  );
+  return rows.map(({ id }) => id);
+}
+
+// Deletes one closed group with what was written in it. False when somebody has come to keep it.
+async function endGroup(
+  ctx: JobContext,
+  now: Date,
+  roomId: string,
+  closedBefore: Date,
+): Promise<boolean> {
+  for (;;) {
+    if (ctx.signal.aborted) {
+      throw new RetryableJobError('shutdown');
+    }
+    const which = { closedBefore, now, held: await idsBeingHeld(ctx) };
+    const messages = await selectGroupMessages(ctx.db, roomId, ROOM_MESSAGE_BATCH);
+    await deleteMediaObjects(
+      ctx.storage.media,
+      messages.flatMap((message) => message.objectKeys),
+      'cleanup',
+      mediaOptions(ctx, now),
+    );
+    const messageIds = messages.map((message) => message.id);
+    const left = await ctx.db.transaction((tx) =>
+      endGroupMessages(tx, { ...which, roomId, messageIds }),
+    );
+    await ctx.touch();
+    if (left !== 'more') {
+      return left === 'gone';
+    }
+  }
+}
+
+// T-rooms: a group nobody has been in for 30 days, unless a report or a hold keeps it: its messages in
+// batches, each after its objects, and the group with the last of them.
 const N41: RetentionRule = {
   id: 'N41',
   scope: 'nightly',
-  tables: ['rooms'],
+  tables: ['rooms', 'room_messages', 'chat_attachments'],
+  run: async (ctx, now) => {
+    const closedBefore = new Date(now.getTime() - ROOM_ENDED_KEEP_DAYS * DAY_MS);
+    let after = NIL_UUID;
+    let ended = 0;
+    for (;;) {
+      const which = { closedBefore, now, held: await idsBeingHeld(ctx) };
+      const roomIds = await selectEndedGroups(ctx.db, { ...which, after, limit: ROOM_BATCH });
+      const last = roomIds.at(-1);
+      if (last === undefined) {
+        return ended;
+      }
+      for (const roomId of roomIds) {
+        ended += (await endGroup(ctx, now, roomId, closedBefore)) ? 1 : 0;
+      }
+      after = last;
+    }
+  },
+};
+
+// T-room_messages: the content of a removed message fourteen days after it was taken away, unless a
+// report or a hold keeps it. The objects go first, then the texts of each room in a short transaction.
+const N42: RetentionRule = {
+  id: 'N42',
+  scope: 'nightly',
+  tables: ['room_messages', 'chat_attachments'],
   run: (ctx, now) => {
-    const cutoff = before(now, ROOM_ENDED_KEEP_DAYS * DAY_MS);
-    return runBatches(
-      () =>
-        // A group with messages waits for the rule that empties it of them and their attachments.
-        // index: room_members_room, room_messages_position
-        changed(
-          ctx,
-          sql`delete from rooms where id in (
-                select r.id from rooms r
-                where r.kind = 'group' and r.state = 'archived' and r.updated_at < ${cutoff}
-                  and not exists (select 1 from room_members m
-                                  where m.room_id = r.id and m.status = 'active')
-                  and not exists (select 1 from room_messages x where x.room_id = r.id)
-                limit ${RETENTION_BATCH_MAX})`,
-        ),
-      ctx,
-    );
+    const removedBefore = new Date(now.getTime() - REMOVED_CONTENT_KEEP_DAYS * DAY_MS);
+    return runBatches(async () => {
+      const which = { removedBefore, now, held: await idsBeingHeld(ctx) };
+      const rooms = await selectPurgeableRoomMessages(ctx.db, {
+        ...which,
+        limit: ROOM_MESSAGE_BATCH,
+      });
+      let purged = 0;
+      for (const { roomId, messages } of rooms) {
+        await deleteMediaObjects(
+          ctx.storage.media,
+          messages.flatMap((message) => message.objectKeys),
+          'moderation',
+          mediaOptions(ctx, now),
+        );
+        const messageIds = messages.map((message) => message.id);
+        purged += await ctx.db.transaction((tx) =>
+          purgeRoomMessages(tx, { ...which, roomId, messageIds }),
+        );
+      }
+      return purged;
+    }, ctx);
   },
 };
 
@@ -1879,6 +1962,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N39,
   N40,
   N41,
+  N42,
   // Last: it never sees a copy this run made, which is dated today.
   N30,
 ];

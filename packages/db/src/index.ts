@@ -113,6 +113,7 @@ export * from './posts/index.ts';
 export * from './rooms/index.ts';
 export * from './room-body.ts';
 export * from './room-body-review.ts';
+export * from './room-body-end.ts';
 export * from './schema/index.ts';
 export * from './schema/partitioned.ts';
 export {

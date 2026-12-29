@@ -51,8 +51,8 @@ export async function leaveDiscussion(
 
 /**
  * Takes one batch of a going account out of its rooms: the rows go, active ones free their seats.
- * Returns how many rows went; the caller repeats until none do. The seats are locked in the order of
- * the rooms' ids.
+ * Returns how many rows went. A group they own stays until it is handed on, also one that somebody
+ * handed to them a moment ago. The seats are locked in the order of the rooms' ids.
  */
 export async function releaseMemberships(tx: Tx, userId: string, limit: number): Promise<number> {
   // index: room_members_user, room_members_ended
@@ -73,6 +73,7 @@ export async function releaseMemberships(tx: Tx, userId: string, limit: number):
   const gone = await tx.execute<never>(
     sql`with gone as (
           delete from room_members where user_id = ${userId}::uuid and room_id = any(${ids})
+            and not (role = 'owner' and status = 'active')
           returning room_id, status
         ), freed as (
           update room_seats s set active_count = s.active_count - 1
@@ -81,6 +82,16 @@ export async function releaseMemberships(tx: Tx, userId: string, limit: number):
         select 1 from gone`,
   );
   return gone.rowCount ?? 0;
+}
+
+/** Whether an account is or was in any room that still names it. */
+export async function isInAnyRoom(db: Db | Tx, userId: string): Promise<boolean> {
+  // index: room_members_user, room_members_ended
+  const [row] = await db.execute<{ found: boolean }>(
+    sql`select exists (select 1 from room_members where user_id = ${userId}::uuid) as found`,
+    'objects',
+  );
+  return row?.found === true;
 }
 
 /**

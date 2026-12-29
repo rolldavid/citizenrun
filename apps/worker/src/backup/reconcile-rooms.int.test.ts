@@ -1,4 +1,11 @@
-import { adminActions, createEnqueue, roomMembers, roomMessages, rooms } from '@citizenrun/db';
+import {
+  adminActions,
+  createEnqueue,
+  roomMembers,
+  roomMessages,
+  rooms,
+  users,
+} from '@citizenrun/db';
 import {
   captureLogs,
   createTestBoss,
@@ -16,6 +23,7 @@ import { eq, sql } from 'drizzle-orm';
 import type { PgBoss } from 'pg-boss';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { writeReplayEntry } from '../lib/replay.ts';
+import { runQueued } from '../testing/job.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
 import { runReconcile } from './reconcile-run.ts';
 import type { ReconcileReport } from './reconcile-run.ts';
@@ -175,5 +183,25 @@ describe('a restore of the rooms', () => {
     const [stored] = await db().select().from(rooms).where(eq(rooms.id, room.id));
     expect(stored?.state).toBe('hidden');
     expect(await listTestKeys('backups', 'replay/moderation/')).toHaveLength(3);
+  });
+
+  it('empties what somebody wrote who has deleted their account since', async () => {
+    const [gone, reader] = [(await insertUser(db())).id, (await insertUser(db())).id];
+    const room = await insertRoom(db(), { members: [gone, reader] });
+    const theirs = await insertRoomMessageRow(db(), { roomId: room.id, senderId: gone });
+    const other = await insertRoomMessageRow(db(), { roomId: room.id, senderId: reader });
+    await writeReplayEntry(await getTestBucket('backups'), 'replay/deletions', newId(), {
+      v: 1,
+      kind: 'account_deleted',
+      userHash: keyedHash(RING, { kind: 'user', userId: gone }),
+      at: new Date(SINCE.getTime() + MINUTE_MS).toISOString(),
+    });
+
+    await reconcile();
+    await runQueued({ queues: ['account.delete'] });
+
+    expect(await messageRow(theirs.id)).toMatchObject({ body: null, senderId: null });
+    expect(await messageRow(other.id)).toEqual(other);
+    expect(await db().$count(users, eq(users.id, gone))).toBe(0);
   });
 });
