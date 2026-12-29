@@ -128,13 +128,15 @@ function scopeWords(scope: ExploreScope, data: ExploreReadyData, t: TFunction): 
 /**
  * The heading of the results: where the offices are, and how many there are when that was counted;
  * no count is ever estimated. While a place is chosen on the map it names the place, whose own panel
- * carries the count; with the offices left out it names the kinds that are shown.
+ * carries the count; with the offices left out it names the kinds that are shown. `reading` is the part of
+ * the list whose heading has gone up under this one: it then says that part's words.
  */
 export function presentResultsHead(
   data: ExploreReadyData,
   t: TFunction,
   locale: string,
   place: string | null = null,
+  reading: ExplorePhase | null = null,
 ): { title: string; count: string | null } {
   if (place !== null) {
     return { title: t('explore:results.place', { place }), count: null };
@@ -145,6 +147,14 @@ export function presentResultsHead(
     return { title: kinds.join(BETWEEN), count: null };
   }
   const scope = scopeOf(data);
+  // Of a list that has been read again since, only a part it still holds.
+  if (
+    reading !== null &&
+    reading !== scope &&
+    data.grid.items.some(({ phase }) => phase === reading)
+  ) {
+    return { title: phaseHeading(reading, data, t), count: null };
+  }
   // The offices of the person's own districts are what is counted when no scope is chosen.
   const counted = data.filters.scope !== null || data.grid.source === 'offices' || scope === 'mine';
   return {

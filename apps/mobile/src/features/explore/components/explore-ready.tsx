@@ -1,4 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
+import type { ExplorePhase } from '@citizenrun/shared';
 import { useIsFocused } from 'expo-router';
 import { useEffect, useMemo, useRef, useState } from 'react';
 import type { JSX, RefObject } from 'react';
@@ -186,6 +187,7 @@ function PhoneBody({
   const theme = useTheme();
   const [rowHeight, setRowHeight] = useState<number>(size.target);
   const [switchWidth, setSwitchWidth] = useState(0);
+  const [reading, setReading] = useState<ExplorePhase | null>(null);
   const topicsButton = useRef<ViewInstance | null>(null);
   const [topicsOpen, setTopicsOpen] = useState(false);
   const { t } = useExploreT();
@@ -303,6 +305,7 @@ function PhoneBody({
             ctx={ctx}
             columns={2}
             form={tiles.form}
+            onReading={setReading}
           />
         </ListUnderContext.Provider>
       </View>
@@ -331,7 +334,12 @@ function PhoneBody({
           <View style={bleed}>
             <ExploreTopics data={data} />
           </View>
-          <ExploreResultsBar data={data} headingRef={headingRef} switches={true} />
+          <ExploreResultsBar
+            data={data}
+            headingRef={headingRef}
+            reading={reading}
+            switches={true}
+          />
         </MeasuredRow>
       )}
       {body}
@@ -350,6 +358,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
   const { data } = vm;
   const { search, map } = data;
   const { sheet } = map;
+  const [reading, setReading] = useState<ExplorePhase | null>(null);
   const expanded = layout.breakpoint === 'expanded';
   const canMap = map.status !== 'unsupported';
   // A tablet's search takes the whole screen under its field.
@@ -429,7 +438,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
   } else {
     results = (
       <>
-        <ExploreResultsBar data={data} headingRef={headingRef} />
+        <ExploreResultsBar data={data} headingRef={headingRef} reading={reading} />
         <View style={FILL}>
           <ExploreGrid
             data={data}
@@ -437,6 +446,7 @@ function PairBody({ vm, screenFocused, mapRef, field, headingRef, ctx }: LayoutP
             ctx={ctx}
             columns={columns}
             form="column"
+            onReading={setReading}
           />
         </View>
       </>

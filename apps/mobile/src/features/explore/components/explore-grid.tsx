@@ -1,6 +1,7 @@
 import { canvasColorsFrom } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
+import type { ExplorePhase } from '@citizenrun/shared';
 import { useContext, useMemo } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
@@ -40,7 +41,13 @@ export type ExploreGridProps = {
   columns: 2 | 3 | 4 | 5;
   /** 'edge': from edge to edge with a pip between the tiles, on narrow phones. 'column': a step apart. */
   form: 'edge' | 'column';
+  /** Told the part of the list being read, once its heading has gone up out of view; null before any. */
+  onReading: (phase: ExplorePhase | null) => void;
 };
+
+/** What the id of a part's heading begins with. */
+const PHASE_ID = 'phase-';
+const PHASES: readonly ExplorePhase[] = ['mine', 'state', 'nation'];
 
 /** Where the grid keeps its scroll offset, each run its own: a new one opens at its top. */
 const RESTORE_KEY = '/explore#grid';
@@ -263,6 +270,7 @@ export function ExploreGrid({
   ctx,
   columns,
   form,
+  onReading,
 }: ExploreGridProps): JSX.Element {
   const { t } = useExploreT();
   const theme = useTheme();
@@ -312,7 +320,7 @@ export function ExploreGrid({
       const phase = grid.items[index]?.phase;
       return text === null || phase === undefined
         ? [cell]
-        : [{ kind: 'heading', id: `phase-${phase}`, text }, cell];
+        : [{ kind: 'heading', id: `${PHASE_ID}${phase}`, text }, cell];
     });
   }, [drawnCells, grid.items, data, t]);
 
@@ -342,6 +350,9 @@ export function ExploreGrid({
         gap={edge ? 'pip' : 'x2'}
         cells={cells}
         onCellHover={data.onHoverCell}
+        onHeadingPassed={(id) => {
+          onReading(PHASES.find((phase) => id === `${PHASE_ID}${phase}`) ?? null);
+        }}
         marked={data.markedCells}
         // The list draws its empty state only while it is ready: a list that ended with nothing is that.
         status={none ? 'ready' : status}

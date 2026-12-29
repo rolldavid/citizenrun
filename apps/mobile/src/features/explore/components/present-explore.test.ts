@@ -115,6 +115,19 @@ describe('presentResultsHead', () => {
     expect(headOf(exploreVisitor.data)).toBe('Offices across the country');
   });
 
+  it('follows the part of the list that is being read, with no count of another part', () => {
+    const [first] = MIXED.grid.items;
+    if (first === undefined) throw new Error('the fixture has no item');
+    const items = (['mine', 'nation'] as const).map((phase) => ({ ...first, phase }));
+    const data = { ...MIXED, total: 38, grid: { ...MIXED.grid, items } };
+    const reading = (part: ExplorePhase | null) => presentResultsHead(data, t, 'en', null, part);
+    expect(reading(null)).toEqual({ title: 'Offices in your districts', count: '\u00a0·\u00a038' });
+    expect(reading('nation')).toEqual({ title: 'Offices across the country', count: null });
+    expect(reading('mine')).toEqual(reading(null));
+    // The list was read again and has no such part now.
+    expect(reading('state')).toEqual(reading(null));
+  });
+
   it("never says the country over a person's own offices", () => {
     // The account may be a step behind the list, either way.
     const own = MIXED.grid.items.map((item) => ({ ...item, phase: 'mine' as const }));

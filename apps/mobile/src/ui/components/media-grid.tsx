@@ -65,6 +65,8 @@ export type MediaGridProps = {
   cells: readonly (CanvasCell | SlideCell | PhotoCell | HeadingCell)[];
   /** Called with a canvas cell's id while the pointer or the focus is on it, and with null after. */
   onCellHover?: (id: string | null) => void;
+  /** Told the id of the heading whose part is being read, once the heading has gone up out of view; null before any. */
+  onHeadingPassed?: (id: string | null) => void;
   /** The canvas cells drawn as they are under a pointer: what is marked beside the grid. */
   marked?: readonly string[];
 } & Pick<
@@ -88,6 +90,10 @@ type GridItem =
   | { type: 'row'; cell: CanvasCell }
   | { type: 'photo'; cell: PhotoCell }
   | { type: 'heading'; cell: HeadingCell };
+
+function isHead(item: GridItem): boolean {
+  return item.type === 'heading';
+}
 
 /** 4:5, the shape of a tile and of every canvas. */
 const CELL_RATIO = 4 / 5;
@@ -353,6 +359,7 @@ export function MediaGrid({
   gap: gapName = 'x2',
   cells,
   onCellHover,
+  onHeadingPassed,
   marked,
   status,
   empty,
@@ -476,7 +483,10 @@ export function MediaGrid({
                     testID={`${testID}-${item.cell.id}`}
                   />
                 ) : item.type === 'row' ? (
-                  <SharedItemCard {...item.cell.row} testID={`${testID}-${item.cell.id}`} />
+                  <SharedItemCard
+                    {...item.cell.row}
+                    testID={`${testID}-${item.cell.id}`}
+                  />
                 ) : (
                   <CanvasCellView
                     cell={item.cell}
@@ -489,6 +499,7 @@ export function MediaGrid({
                 )}
               </View>
             )}
+            {...(onHeadingPassed === undefined ? {} : { isHead, onHeadPassed: onHeadingPassed })}
             {...(empty === undefined ? {} : { empty })}
             {...(header === undefined ? {} : { header })}
             {...(end === undefined ? {} : { end })}

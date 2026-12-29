@@ -58,6 +58,8 @@ const flash = vi.hoisted(() => ({
   scrollToIndex: vi.fn(),
   /** Where the list stands. */
   offset: 0,
+  /** Where each item lies under the first one, and how high it is. */
+  layouts: [] as { y: number; height: number }[],
   /** The library's own layout call, as it hands it to what is drawn inside its list. */
   layout: vi.fn(),
 }));
@@ -79,7 +81,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
       ListFooterComponent: footer,
       onCommitLayoutEffect,
     } = props;
-    // The list calls these five methods of the library's list. The stand-in draws no scroll element.
+    // The list calls these seven methods of the library's list. The stand-in draws no scroll element.
     useImperativeHandle(
       ref,
       () =>
@@ -89,7 +91,9 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
           scrollToIndex: flash.scrollToIndex,
           getAbsoluteLastScrollOffset: () => flash.offset,
           getScrollableNode: () => null,
-        }) as unknown as Handle, // five methods stand in
+          getFirstItemOffset: () => 100,
+          getLayout: (index: number) => flash.layouts[index],
+        }) as unknown as Handle, // seven methods stand in
       [],
     );
     // The library tells the list when its items are laid out, before they are painted.
@@ -1701,6 +1705,43 @@ describe('List', () => {
     // A list nobody asked about its items does not watch them.
     drawState('ready');
     expect(handed().onViewableItemsChanged).toBeNull();
+  });
+
+  it('says which part is being read, once its head has gone up under what lies over the list', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const onHeadPassed = vi.fn<(key: string | null) => void>();
+    const isHead = (row: Row): boolean => row.id === 'office-2' || row.id === 'office-4';
+    // Five rows of 200, the first of them 100 down the list.
+    flash.layouts = STATES.ready.items.map((_, index) => ({ y: index * 200, height: 200 }));
+    try {
+      const list = (
+        <ListUnderContext.Provider value={{ room: 60, onScroll: () => undefined }}>
+          <List<Row> {...STATES.ready} isHead={isHead} onHeadPassed={onHeadPassed} />
+        </ListUnderContext.Provider>
+      );
+      flash.offset = 0;
+      draw(list);
+      expect(onHeadPassed.mock.calls).toEqual([[null]]);
+      // Its last line still shows under the 60 that are covered.
+      scrollThread(439, 500, 1100);
+      expect(onHeadPassed).toHaveBeenCalledTimes(1);
+      scrollThread(440, 500, 1100);
+      expect(onHeadPassed).toHaveBeenLastCalledWith('office-2');
+      scrollThread(700, 500, 1100);
+      expect(onHeadPassed).toHaveBeenCalledTimes(2);
+      scrollThread(840, 500, 1100);
+      expect(onHeadPassed).toHaveBeenLastCalledWith('office-4');
+      scrollThread(0, 500, 1100);
+      expect(onHeadPassed).toHaveBeenLastCalledWith(null);
+      // Drawn anew further down, it says so with no scroll.
+      flash.offset = 500;
+      draw(list);
+      expect(onHeadPassed).toHaveBeenLastCalledWith('office-2');
+    } finally {
+      flash.offset = 0;
+      flash.layouts = [];
+    }
   });
 
   it('reports a card replaced at a visible index, which the library does not', () => {
