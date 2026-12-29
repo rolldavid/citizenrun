@@ -29,17 +29,14 @@ import {
 } from './__fixtures__/layer-states.fixtures';
 import { LETTERS_END, NUMBERS_START } from './country';
 import {
-  COUNTRY_LAYER,
-  COUNTRY_SOURCE,
   COVER_SOURCE,
   LABEL_LAYERS,
   LABEL_LAYER_IDS,
-  LETTERS_FROM,
   NUMBER_LAYER,
   STATE_NAMES_SOURCE,
   STATE_NAME_LAYERS,
-  countryLettersLayerOf,
 } from './layer-ids';
+import { COUNTRY_LAYER, COUNTRY_SOURCE, LETTERS_FROM, countryLettersLayerOf } from './layer-order';
 import {
   COLUMN_ANCHORS,
   LABEL_ANCHORS,

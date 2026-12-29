@@ -4,7 +4,7 @@
 // every border by at least `LETTERS_CLEAR` points from the zoom given on. Another size is another
 // measurement.
 
-import type { LETTERS_FROM } from './layer-ids';
+import type { LETTERS_FROM } from './layer-order';
 
 /** `fips`: the state's number in the Census Bureau's files, which the key of its district ends with. */
 export type CountryStateRow = {

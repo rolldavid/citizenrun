@@ -101,8 +101,6 @@ import type { FlightGoal } from './flight-goal';
 import { firstOpenFlight, openingView } from './home-bounds';
 import type { OpeningView } from './home-bounds';
 import {
-  COUNTRY_LAYER,
-  COUNTRY_SOURCE,
   COVER_SOURCE,
   NUMBER_LAYER,
   fillLayerOf,
@@ -111,6 +109,7 @@ import {
   isLabelLayer,
   shapeLayersOf,
 } from './layer-ids';
+import { COUNTRY_LAYER, COUNTRY_SOURCE } from './layer-order';
 import {
   LEVEL_ORDER,
   SOURCE_ORDER,

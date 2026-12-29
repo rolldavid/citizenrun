@@ -15,7 +15,7 @@ import { mapStyle, space } from '@/ui/tokens';
 
 import { clampZoom, fittedZoom, metresPerPoint, pointsBetween, unionBounds } from './camera';
 import { COUNTRY_STATES, SMALL_STATES } from './country-states';
-import { LETTERS_FROM } from './layer-ids';
+import { LETTERS_FROM } from './layer-order';
 import { MAX_ZOOM, MIN_ZOOM } from './map-constants';
 import { NAMES_ALONE_FROM } from './state-names';
 

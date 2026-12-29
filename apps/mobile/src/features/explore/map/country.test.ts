@@ -35,7 +35,7 @@ import {
 } from './country';
 import type { CountryState } from './country';
 import { COUNTRY_STATES, LETTERS_BESIDE, LETTERS_CLEAR, SMALL_STATES } from './country-states';
-import { LETTERS_FROM } from './layer-ids';
+import { LETTERS_FROM } from './layer-order';
 import { MAX_ZOOM, MIN_ZOOM } from './map-constants';
 
 // The shapes as the app loads them, and the rule every id of the civic data is made by: neither is in
