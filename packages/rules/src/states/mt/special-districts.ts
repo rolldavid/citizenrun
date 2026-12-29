@@ -22,6 +22,7 @@ import {
 } from '../../dates.ts';
 import type { Versioned } from '../../dates.ts';
 import type { StateHolidays, StateRulesPart } from '../../compose.ts';
+import { mtLocalCertification } from '../statutory-certification.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -413,7 +414,7 @@ export const mtSpecialDistrictsPart: StateRulesPart = {
         throw new RangeError(`mt special districts: unknown track set ${office.trackSet}`);
     }
   },
-  // The canvass sections were not read for this family: no date is computed (D-322).
-  certificationDate: () => null,
+  // County canvass of special district elections: 14 days after the election, rolled off holidays (MCA 13-15-401(1), 13-15-405(3)).
+  certificationDate: ({ contest }, holidays) => mtLocalCertification(contest, holidays),
   runPlan,
 };

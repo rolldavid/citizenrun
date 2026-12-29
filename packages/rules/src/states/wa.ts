@@ -460,7 +460,7 @@ function filingTracks(office: OfficeRef, contest: ContestRef): readonly TrackOut
 const COUNTY_CANVASS = cite(
   '29A.60.190',
   'Ten days after a special election held in February or April, ten days after a presidential primary held pursuant to chapter 29A.56 RCW, fourteen days after a primary, or twenty-one days after a general election, the county canvassing board shall complete the canvass and certify the results.',
-  EARLIEST_PUBLISHED_APPLICATION,
+  '2019-07-28',
 );
 
 const SECRETARY_PRIMARY = cite(

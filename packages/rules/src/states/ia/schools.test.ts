@@ -244,11 +244,17 @@ describe('IA school and education rules', () => {
     }
   });
 
-  it('no certification date: the canvass day is a choice', () => {
+  it('school certification follows the second Tuesday canvass rule from 1 July 2025', () => {
+    const cert = rules.certificationDate({
+      office: fixtureOffice('IA', SCHOOL_BOARD, 'hand'),
+      contest: general('2025-11-04'),
+    });
+    expect(cert?.value).toBe('2025-11-18');
+    expect(cert?.citation.citation).toContain('50.24');
     expect(
       rules.certificationDate({
         office: fixtureOffice('IA', SCHOOL_BOARD, 'hand'),
-        contest: general('2025-11-04'),
+        contest: general('2023-11-07'),
       }),
     ).toBeNull();
   });
