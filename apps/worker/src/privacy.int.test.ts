@@ -2563,7 +2563,7 @@ const QUEUE_PRIVACY: { readonly [N in JobName]: QueuePrivacy } = {
   'notify.walk': {
     covered: false,
     reason:
-      'its payload names a candidacy, an office or a person and a time, and no follower; its own suite looks for the ids of the followers in the logs and the job table',
+      'its payload names a candidacy or a load, an office or a person and a time, and no follower; its own suites look for the ids of the followers in the logs and the job table',
   },
 };
 

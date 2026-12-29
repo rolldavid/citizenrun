@@ -331,6 +331,56 @@ const CandidacyChangedEvent = z
   })
   .strict();
 
+// The roll calls a records load inserted for one body, read from the bundle's stats (D-945).
+const NewVotesEvent = z
+  .object({
+    event: z.literal('new_votes'),
+    bundleId: Id,
+    bodyKey: RecordBodyKey,
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+// The people whose covered cycle total a money load changed in one scope (D-948).
+const NewMoneyEvent = z
+  .object({
+    event: z.literal('new_money'),
+    bundleId: Id,
+    scope: MoneyScope,
+    waitingSinceMs: WaitingSinceMs,
+  })
+  .strict();
+// The certified results and the new holders of a full load, read from its records.
+const OfficeNewsEvent = z
+  .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
+  .strict();
+
+/** The news a load of the records, the money or a full one brings. */
+export const LoadNewsEventSchema = z.discriminatedUnion('event', [
+  NewVotesEvent,
+  NewMoneyEvent,
+  OfficeNewsEvent,
+]);
+export type LoadNewsEvent = z.infer<typeof LoadNewsEventSchema>;
+
+/**
+ * Where the telling of a load's news goes on: whose followers, in the order they are told, and the
+ * follower accounts made since `accountsSinceMs`. It names no follower.
+ */
+export const LoadNewsPlaceSchema = z
+  .object({
+    part: z.enum(['office', 'person', 'result_certified', 'holder_changed']),
+    targetId: Id.nullable(),
+    personId: Id.nullable(),
+    accountsSinceMs: z.number().int().nonnegative(),
+  })
+  .strict();
+export type LoadNewsPlace = z.infer<typeof LoadNewsPlaceSchema>;
+
+/** The rest of the followers the news of a load goes to. */
+export const LoadNewsWalkSchema = z
+  .object({ load: LoadNewsEventSchema, from: LoadNewsPlaceSchema })
+  .strict();
+
 /** The events all followers of an office and of a person hear of, one page of them at a time. */
 export const FollowedEventSchema = z.discriminatedUnion('event', [
   NewCandidacyEvent,
@@ -344,7 +394,7 @@ export type FollowedEvent = z.infer<typeof FollowedEventSchema>;
  * microseconds since 1970, the newest first. It names no follower. `walkId` tells two walks of the
  * same news apart.
  */
-export const NotifyWalkSchema = z
+const CandidacyWalkSchema = z
   .object({
     walkId: Id,
     about: FollowedEventSchema,
@@ -353,6 +403,8 @@ export const NotifyWalkSchema = z
     before: z.number().int().positive().nullable(),
   })
   .strict();
+
+export const NotifyWalkSchema = z.union([CandidacyWalkSchema, LoadNewsWalkSchema]);
 export type NotifyWalk = z.infer<typeof NotifyWalkSchema>;
 
 /** The events a `notify.event` job turns into notifications (D-432). */
@@ -420,24 +472,8 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
         (alert.subjectType === 'record_report'),
       { message: 'a record report alert names a record report' },
     ),
-  // The roll calls a records load inserted for one body, read from the bundle's stats (D-945).
-  z
-    .object({
-      event: z.literal('new_votes'),
-      bundleId: Id,
-      bodyKey: RecordBodyKey,
-      waitingSinceMs: WaitingSinceMs,
-    })
-    .strict(),
-  // The people whose covered cycle total a money load changed in one scope (D-948).
-  z
-    .object({
-      event: z.literal('new_money'),
-      bundleId: Id,
-      scope: MoneyScope,
-      waitingSinceMs: WaitingSinceMs,
-    })
-    .strict(),
+  NewVotesEvent,
+  NewMoneyEvent,
   // A bundle gives the government of a declared office its first last day (D-1111).
   z
     .object({
@@ -448,10 +484,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       waitingSinceMs: WaitingSinceMs,
     })
     .strict(),
-  // The certified results and the new holders of a full load, read from its records.
-  z
-    .object({ event: z.literal('office_news'), bundleId: Id, waitingSinceMs: WaitingSinceMs })
-    .strict(),
+  OfficeNewsEvent,
   CandidacyChangedEvent,
   // The chats, by ids only. Membership, block and message are looked at again before anything is told.
   // A direct conversation became active, with its first message or by the accepted request.

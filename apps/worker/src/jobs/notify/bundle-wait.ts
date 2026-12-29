@@ -78,7 +78,7 @@ async function replaced(db: Db | Tx, row: BundleState): Promise<boolean> {
 }
 
 // What the notice is about, next to its bundle: the two name one notice.
-function subjectOf(payload: BundleEvent): string {
+export function subjectOf(payload: BundleEvent): string {
   switch (payload.event) {
     case 'deadline_changed':
     case 'government_ends':

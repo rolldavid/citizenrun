@@ -1,9 +1,10 @@
 import { newMoneyRow, newVoteRow } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
-import { noticeWanted } from '@citizenrun/shared';
-import type { JobPayload } from '@citizenrun/shared';
+import { LoadNewsPlaceSchema, idTime, noticeWanted, uuidFloor } from '@citizenrun/shared';
+import type { LoadNewsEvent, LoadNewsPlace } from '@citizenrun/shared';
 import type { JobContext } from '../../context.ts';
-import { NOTIFY_BATCH_SIZE } from './batching.ts';
+import { LOAD_NEWS_PAGES, NOTIFY_BATCH_SIZE, PAGE_ONCE_SECONDS } from './batching.ts';
+import { subjectOf } from './bundle-wait.ts';
 import { FIRST_USER_ID, followedPeople } from './followers.ts';
 import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
 import {
@@ -27,30 +28,66 @@ import type { Counts, Planned } from './write-rows.ts';
 // followers of the office, then, while `activity_reader_on` is on, to those of the person who have not
 // heard it with the office (D-1180). No row says which of the two it was.
 
-type NotifyEventPayload = JobPayload<'notify.event'>;
-type NewVotesEvent = Extract<NotifyEventPayload, { event: 'new_votes' }>;
-type NewMoneyEvent = Extract<NotifyEventPayload, { event: 'new_money' }>;
-type OfficeNewsEvent = Extract<NotifyEventPayload, { event: 'office_news' }>;
+type Of<E extends LoadNewsEvent['event']> = Extract<LoadNewsEvent, { event: E }>;
 
-/** The ids to look for followers under, for each of these people somebody follows; empty while the switch is off. */
+/** Whose followers are told, in the order of LoadNewsPlace. */
+type Where = Omit<LoadNewsPlace, 'accountsSinceMs'>;
+
+/** One job's part of the telling: where it starts, what it may still read, and where the next goes on. */
+type Leg = {
+  from: LoadNewsPlace | null;
+  pages: number;
+  rest: LoadNewsPlace | null;
+  totals: Counts;
+};
+
+const PARTS = LoadNewsPlaceSchema.shape.part.options;
+
+function sortKey({ part, targetId, personId }: Where): string {
+  return `${String(PARTS.indexOf(part))}:${targetId ?? ''}:${personId ?? ''}`;
+}
+
+/** The first user id a leg reads after; null when an earlier job has told these followers. */
+function startOf({ from }: Leg, where: Where): string | null {
+  if (from === null || sortKey(where) > sortKey(from)) {
+    return FIRST_USER_ID;
+  }
+  return sortKey(where) === sortKey(from) ? uuidFloor(new Date(from.accountsSinceMs)) : null;
+}
+
+/** Counts a page, or notes where the next job goes on. */
+function mayRead(leg: Leg, where: Where, after: string): boolean {
+  if (leg.pages > 0) {
+    leg.pages -= 1;
+    return true;
+  }
+  leg.rest = { ...where, accountsSinceMs: idTime(after) };
+  return false;
+}
+
+/** The ids to look for followers under, for each of these people somebody follows, by id; empty while the switch is off. */
 async function peopleToTell(
   ctx: JobContext,
   personIds: readonly string[],
 ): Promise<ReadonlyMap<string, readonly string[]>> {
-  return (await ctx.flags.isOn('activity_reader_on'))
-    ? followedPeople(ctx.db, personIds)
-    : new Map();
+  if (!(await ctx.flags.isOn('activity_reader_on'))) {
+    return new Map();
+  }
+  const people = await followedPeople(ctx.db, personIds);
+  return new Map([...people].sort(([a], [b]) => (a < b ? -1 : 1)));
 }
 
-/** Writes a row for each follower `read` gives, a batch at a time; no email. */
+/** Writes a row for each follower `read` gives, a batch at a time, as far as the leg goes; no email. */
 async function tell<T extends Recipient>(
   ctx: JobContext,
-  totals: Counts,
+  leg: Leg,
+  where: Where,
   read: (after: string) => Promise<readonly T[]>,
   rowOf: (follower: T) => NotificationRowInput | null,
 ): Promise<void> {
-  let after = FIRST_USER_ID;
-  for (;;) {
+  const { totals } = leg;
+  let after = leg.rest === null ? startOf(leg, where) : null;
+  while (after !== null && mayRead(leg, where, after)) {
     const batch = await read(after);
     const planned = batch.flatMap((recipient): Planned[] => {
       const row = rowOf(recipient);
@@ -73,18 +110,18 @@ async function tell<T extends Recipient>(
  * person for who follows the person alone, with that person's votes. Sent only while `records_on` is on;
  * each follower batch is written in its own transaction, with its pushes debounced 15 minutes per user.
  */
-export async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> {
+async function newVotes(payload: Of<'new_votes'>, ctx: JobContext, leg: Leg): Promise<void> {
   const { bundleId, event } = payload;
   if (!(await ctx.flags.isOn('records_on'))) {
     drop(ctx, event, 'switch_off');
     return;
   }
   const offices = await readVoteOffices(ctx.db, payload);
-  const totals: Counts = { recipients: 0, inserted: 0 };
   for (const office of offices) {
     await tell(
       ctx,
-      totals,
+      leg,
+      { part: 'office', targetId: office.officeId, personId: null },
       (after) =>
         voteFollowerBatch(ctx.db, {
           targetType: 'office',
@@ -109,7 +146,8 @@ export async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise
     const notTold = own.map(({ officeId }) => `new_vote:${officeId}:${bundleId}`);
     await tell(
       ctx,
-      totals,
+      leg,
+      { part: 'person', targetId: personId, personId: null },
       (after) => voteFollowerBatch(ctx.db, { targetType: 'person', targetIds, after, notTold }),
       (follower: VoteFollower) => {
         const plan = planVote(office, follower.issueIds);
@@ -119,7 +157,7 @@ export async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise
       },
     );
   }
-  finish(ctx, event, totals);
+  finish(ctx, event, leg.totals);
 }
 
 /**
@@ -128,7 +166,7 @@ export async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise
  * for. Sent only while `funding_on` is on; a scope with no loaded cycle admits no person (fundingShown).
  * Batches and pushes as `new_votes`.
  */
-export async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> {
+async function newMoney(payload: Of<'new_money'>, ctx: JobContext, leg: Leg): Promise<void> {
   const { bundleId, event, scope } = payload;
   if (!(await ctx.flags.isOn('funding_on'))) {
     drop(ctx, event, 'switch_off');
@@ -138,11 +176,11 @@ export async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise
     ...office,
     row: newMoneyRow({ ...office, bundleId, scope }),
   }));
-  const totals: Counts = { recipients: 0, inserted: 0 };
-  for (const { officeId, row } of news) {
+  for (const { officeId, personId, row } of news) {
     await tell(
       ctx,
-      totals,
+      leg,
+      { part: 'office', targetId: officeId, personId },
       (after) =>
         moneyFollowerBatch(ctx.db, {
           targetType: 'office',
@@ -163,12 +201,13 @@ export async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise
     const notTold = rows.map(({ dedupeKey }) => dedupeKey);
     await tell(
       ctx,
-      totals,
+      leg,
+      { part: 'person', targetId: personId, personId: null },
       (after) => moneyFollowerBatch(ctx.db, { targetType: 'person', targetIds, after, notTold }),
       () => row,
     );
   }
-  finish(ctx, event, totals);
+  finish(ctx, event, leg.totals);
 }
 
 /**
@@ -177,37 +216,38 @@ export async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise
  * NEWS_PER_PERSON_MAX gets one row of the type, which says how many. A follower is read when their row is
  * written, so one who has unfollowed gets none. Pushes debounced 15 minutes per user and type.
  */
-export async function officeNews(
-  payload: OfficeNewsEvent,
-  ctx: JobContext,
-  now: Date,
-): Promise<void> {
+async function officeNews(payload: Of<'office_news'>, ctx: JobContext, leg: Leg): Promise<void> {
   const { bundleId, event } = payload;
   if ((await editionBefore(ctx.db, bundleId)) === null) {
     drop(ctx, event, 'first_load');
     return;
   }
-  const totals: Counts = { recipients: 0, inserted: 0 };
-  const load = { bundleId, now, tellPeople: await ctx.flags.isOn('activity_reader_on') };
+  const load = { bundleId, now: ctx.now(), tellPeople: await ctx.flags.isOn('activity_reader_on') };
   await tellFollowers(resultNews(bundleId, await readCertifiedResults(ctx.db, load)), {
     bundleId,
     ctx,
-    totals,
+    leg,
   });
   await tellFollowers(holderNews(bundleId, await readNewHolders(ctx.db, load)), {
     bundleId,
     ctx,
-    totals,
+    leg,
   });
-  finish(ctx, event, totals);
+  finish(ctx, event, leg.totals);
 }
 
 // Writes the news of one type to the followers of its offices and people, a batch of them at a time, so
 // that each is told of all their offices at once and a count says the true number.
 async function tellFollowers(
   { type, items }: OfficeNews,
-  { bundleId, ctx, totals }: { bundleId: string; ctx: JobContext; totals: Counts },
+  { bundleId, ctx, leg }: { bundleId: string; ctx: JobContext; leg: Leg },
 ): Promise<void> {
+  const where: Where = { part: type, targetId: null, personId: null };
+  let after = leg.rest === null ? startOf(leg, where) : null;
+  if (after === null) {
+    return;
+  }
+  const { totals } = leg;
   const people = await peopleToTell(
     ctx,
     items.flatMap((item) => item.people),
@@ -215,8 +255,7 @@ async function tellFollowers(
   const ways = waysOf(items, people);
   let counted = 0;
   let leftOut = 0;
-  let after = FIRST_USER_ID;
-  while (ways.length > 0) {
+  while (ways.length > 0 && mayRead(leg, where, after)) {
     const batch = await newsFollowerBatch(ctx.db, ways, after);
     const told = await readTold(ctx.db, {
       type,
@@ -243,5 +282,47 @@ async function tellFollowers(
   // The offices told of only as a number, and those a person was not told of.
   if (counted + leftOut > 0) {
     ctx.log.info('notify.event.capped', { notifyEvent: 'office_news', type, counted, leftOut });
+  }
+}
+
+/**
+ * Tells the news of a load, from the start or from where an earlier job stopped. After LOAD_NEWS_PAGES
+ * pages a job of its own goes on, so that no number of followers outlasts a job.
+ */
+export async function loadNews(
+  payload: LoadNewsEvent,
+  ctx: JobContext,
+  from: LoadNewsPlace | null = null,
+): Promise<void> {
+  const leg: Leg = {
+    from,
+    pages: LOAD_NEWS_PAGES,
+    rest: null,
+    totals: { recipients: 0, inserted: 0 },
+  };
+  switch (payload.event) {
+    case 'new_votes':
+      await newVotes(payload, ctx, leg);
+      break;
+    case 'new_money':
+      await newMoney(payload, ctx, leg);
+      break;
+    case 'office_news':
+      await officeNews(payload, ctx, leg);
+      break;
+  }
+  if (leg.rest !== null) {
+    const load = { ...payload, waitingSinceMs: undefined }; // a walk that has to wait starts its count anew
+    const place = `${sortKey(leg.rest)}:${String(leg.rest.accountsSinceMs)}`;
+    await ctx.enqueue(
+      'notify.walk',
+      { load, from: leg.rest },
+      {
+        throttle: {
+          seconds: PAGE_ONCE_SECONDS,
+          key: `${payload.event}:${subjectOf(payload)}:${payload.bundleId}:${place}`,
+        },
+      },
+    );
   }
 }

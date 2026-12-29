@@ -4,6 +4,10 @@ import type { GroupedPushType } from '@citizenrun/shared';
 
 /** Recipients one J-notify.event batch writes in one transaction. */
 export const NOTIFY_BATCH_SIZE = 1000;
+/** The pages of followers one job tells of a load's news before another goes on. */
+export const LOAD_NEWS_PAGES = 50;
+/** A page is sent once: a retried job that had written its rows does not start a second walk. */
+export const PAGE_ONCE_SECONDS = 3600;
 /** One push per user and batched type per slot of this many seconds (D-238). */
 export const PUSH_DEBOUNCE_SECONDS = 900;
 /** The news of a candidacy is pushed in a 60-second burst window instead (PC04-27, D-945). */

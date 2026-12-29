@@ -35,7 +35,7 @@ import { bundleAllows } from './bundle-wait.ts';
 import { chatEvent } from './chats.ts';
 import { readFollowedNews } from './followed-news.ts';
 import { FIRST_USER_ID } from './followers.ts';
-import { newMoney, newVotes, officeNews } from './load-news.ts';
+import { loadNews } from './load-news.ts';
 import { sortRunners } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
 import { stillChanged } from './still-changed.ts';
@@ -1156,11 +1156,9 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
       case 'candidacy_changed':
         return followedNews(payload, ctx);
       case 'new_votes':
-        return newVotes(payload, ctx);
       case 'new_money':
-        return newMoney(payload, ctx);
       case 'office_news':
-        return officeNews(payload, ctx, now);
+        return loadNews(payload, ctx);
       case 'repost':
         return repost(payload, ctx, now);
       case 'help_offer':

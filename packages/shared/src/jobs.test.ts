@@ -47,6 +47,7 @@ const LONGER_BOUND: Readonly<Record<string, number>> = {
   'record-notices.send.bodyKey': 80,
   // The body key of the new_votes event.
   'notify.event|14.bodyKey': 80,
+  'notify.walk|1.load|0.bodyKey': 80,
 };
 
 const EXCEPTIONS: ReadonlySet<string> = new Set(['ops.dead', 'ops.alert.values']);
@@ -1663,5 +1664,22 @@ describe('the moderation and compliance payloads', () => {
     expect(schema.parse(payload)).toEqual(payload);
     expect(schema.safeParse({ ...payload, personId: 'not-a-uuid' }).success).toBe(false);
     expect(schema.safeParse({ ...payload, userId: SAMPLE_ID }).success).toBe(false);
+  });
+
+  it('the rest of a load goes on from a place that names no follower', () => {
+    const schema = JOB_PAYLOADS['notify.walk'];
+    const load = { event: 'new_votes', bundleId: SAMPLE_ID, bodyKey: 'us-house' } as const;
+    const from = {
+      part: 'office',
+      targetId: SAMPLE_ID,
+      personId: null,
+      accountsSinceMs: 1_830_000_000_000,
+    } as const;
+    const payload: JobPayload<'notify.walk'> = { load, from };
+    expect(schema.parse(payload)).toEqual(payload);
+    expect(schema.safeParse({ load }).success).toBe(false);
+    expect(schema.safeParse({ load, from: { ...from, userId: SAMPLE_ID } }).success).toBe(false);
+    const like = { event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID };
+    expect(schema.safeParse({ load: like, from }).success).toBe(false);
   });
 });

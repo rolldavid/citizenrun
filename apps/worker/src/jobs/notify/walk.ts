@@ -4,15 +4,14 @@ import type { FollowedEvent } from '@citizenrun/shared';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
+import { PAGE_ONCE_SECONDS } from './batching.ts';
 import { bundleAllows } from './bundle-wait.ts';
 import { readFollowedNews } from './followed-news.ts';
 import type { FollowedNews } from './followed-news.ts';
 import { followerPage } from './followers.ts';
 import type { FollowTarget } from './followers.ts';
+import { loadNews } from './load-news.ts';
 import { drop, writeBatch } from './write-rows.ts';
-
-/** A page is sent once: a retried job that had written its rows does not start a second walk. */
-const PAGE_ONCE_SECONDS = 3600;
 
 function before(a: FollowTarget, b: FollowTarget): boolean {
   return a.type === b.type ? a.id < b.id : a.type === 'office';
@@ -55,13 +54,20 @@ export async function startWalk(
 /**
  * J-notify.walk: writes the news of a candidacy to one page of the followers of its office or its person,
  * and sends the next page, in one transaction. Whoever follows both has one row, by its key, and it says
- * nothing of the way it came. What a page says is read again when it is written. Logs counts only.
+ * nothing of the way it came. What a page says is read again when it is written. The news of a load goes on
+ * here when one job could not tell it to everybody (loadNews). Logs counts only.
  */
 export const notifyWalk: JobDefinition<'notify.walk'> = {
   name: 'notify.walk',
   queue: QUEUE_OPTIONS['notify.walk'].queue,
   work: QUEUE_OPTIONS['notify.walk'].work,
   async handle(payload, ctx) {
+    if ('load' in payload) {
+      if (await bundleAllows(ctx, payload.load, ctx.now())) {
+        await loadNews(payload.load, ctx, payload.from);
+      }
+      return;
+    }
     const { about, walkId } = payload;
     if (!(await bundleAllows(ctx, about, ctx.now()))) {
       return;
