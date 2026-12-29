@@ -1,4 +1,4 @@
-import { createDb, createPool } from '@citizenrun/db';
+import { createPool } from '@citizenrun/db';
 import { getTestDatabaseUrl, getTestObject, resetStorage } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import type { JobName, JobPayload } from '@citizenrun/shared';
@@ -8,7 +8,7 @@ import { beforeEach, describe, expect, it } from 'vitest';
 import type { JobContext } from '../context.ts';
 import type { JobDefinition } from '../jobs/types.ts';
 import { putObject } from '../lib/bucket-ops.ts';
-import { dbForPushes } from '../lib/db.ts';
+import { createWorkerDb, dbForPushes } from '../lib/db.ts';
 import { QUEUE_OPTIONS } from '../queue-options.ts';
 import { UnexpectedOutboundCall, createFakeOutbound } from './fakes/outbound.ts';
 import { runJob } from './job.ts';
@@ -51,7 +51,7 @@ describe('the job context', () => {
   it('compiles no statement of a job of notices, and leaves every other job its setting', async () => {
     // One connection, so each job gets the one the job before it had.
     const pool = createPool(getTestDatabaseUrl(), { max: 1 });
-    const db = createDb(pool);
+    const db = createWorkerDb(pool);
     const jitOf = async (on: Pick<JobContext['db'], 'execute'>) =>
       (await on.execute<{ jit: string }>(sql`show jit`, 'objects'))[0]?.jit;
     const settings = async <N extends JobName>(name: N, payload: JobPayload<N>) => {
