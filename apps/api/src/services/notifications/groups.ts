@@ -1,5 +1,12 @@
-import { hiddenAlertIds, listedNotificationSql, listedTypeSql } from '@citizenrun/db';
-import type { AlertSwitches, Db, Tx } from '@citizenrun/db';
+import {
+  OLDER_APP,
+  REMINDER_MAY_HIDE,
+  hiddenAlertIds,
+  hiddenReminderIds,
+  listedNotificationSql,
+  listedTypeSql,
+} from '@citizenrun/db';
+import type { AlertSwitches, Db, NoticeReader, Tx } from '@citizenrun/db';
 import { uuidFloor } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
@@ -79,21 +86,24 @@ function floorsOf(days: DayRange): string[] {
   );
 }
 
-/** The viewer's vote and money rows from `lo` to `hi` that show nothing now. */
-async function hiddenAlertsBetween(
+/** The viewer's vote and money rows and reminders from `lo` to `hi` that show nothing now. */
+async function hiddenBetween(
   db: Db | Tx,
   viewerId: string,
   range: { lo: string | undefined; hi: string | undefined },
   switches: AlertSwitches,
+  reminders: () => Promise<readonly string[]>,
 ): Promise<string[]> {
   // index: notifications_user
   const rows = await db.execute<{ id: string; type: string; target: unknown }>(
-    sql`select id, type, target from notifications
-        where user_id = ${viewerId}::uuid and id >= ${range.lo}::uuid and id < ${range.hi}::uuid
-          and type in ('new_vote', 'new_money')`,
+    sql`select n.id, n.type, n.target from notifications n
+        where n.user_id = ${viewerId}::uuid and n.id >= ${range.lo}::uuid and n.id < ${range.hi}::uuid
+          and (n.type in ('new_vote', 'new_money') or (${REMINDER_MAY_HIDE}))`,
     'objects',
   );
-  return hiddenAlertIds(db, rows, switches);
+  const alerts = rows.filter(({ type }) => type !== 'deadline_reminder');
+  const hidden = await hiddenAlertIds(db, alerts, switches);
+  return alerts.length === rows.length ? hidden : [...hidden, ...(await reminders())];
 }
 
 /** The groups of the days of `window`, newest head first. */
@@ -104,13 +114,15 @@ async function windowGroups(
   cursorHead: string | null,
   take: number,
   switches: AlertSwitches,
+  /** The viewer's reminders that show nothing now; read where the window holds one that may. */
+  reminders: () => Promise<readonly string[]>,
 ): Promise<GroupDescriptor[]> {
   const floors = floorsOf(window);
   const lo = floors[0];
   const hi = floors.at(-1);
   // uuid has no max(); the canonical text form under the C collation sorts as the uuid does.
   const head = sql`max(n.id::text collate "C")::uuid`;
-  const hidden = await hiddenAlertsBetween(db, viewerId, { lo, hi }, switches);
+  const hidden = await hiddenBetween(db, viewerId, { lo, hi }, switches, reminders);
   // index: notifications_user. width_bucket answers 1 from the first floor on, 2 from the second.
   const rows = await db.execute<GroupDbRow>(
     sql`select coalesce(n.group_key, 'id:' || n.id::text) as gk,
@@ -179,7 +191,7 @@ async function nextWindow(
   return { firstMs: Math.max(firstMs, range.firstMs), lastMs };
 }
 
-/** One page of groups, newest head first, and whether more exist. */
+/** One page of the groups `reader` can draw, newest head first, and whether more exist. */
 export async function selectGroupPage(
   db: Db | Tx,
   viewerId: string,
@@ -187,9 +199,13 @@ export async function selectGroupPage(
   limit: number,
   now: Date,
   switches: AlertSwitches,
+  reader: NoticeReader = OLDER_APP,
 ): Promise<{ groups: GroupDescriptor[]; hasMore: boolean }> {
   const found: GroupDescriptor[] = [];
   const cursorHead = cursor?.h ?? null;
+  let hiddenReminders: Promise<readonly string[]> | null = null;
+  const reminders = (): Promise<readonly string[]> =>
+    (hiddenReminders ??= hiddenReminderIds(db, viewerId, reader, now));
   // The days of the page end at the cursor's day (first page: today).
   const lastMs = midnightOf(cursor?.d ?? utcDate(now));
   const daysBack = NOTIFICATIONS_MAX_WINDOWS * NOTIFICATIONS_WINDOW_DAYS - 1;
@@ -201,7 +217,15 @@ export async function selectGroupPage(
       break;
     }
     found.push(
-      ...(await windowGroups(db, viewerId, window, cursorHead, limit + 1 - found.length, switches)),
+      ...(await windowGroups(
+        db,
+        viewerId,
+        window,
+        cursorHead,
+        limit + 1 - found.length,
+        switches,
+        reminders,
+      )),
     );
     left = { firstMs: left.firstMs, lastMs: window.firstMs - DAY_MS };
   }

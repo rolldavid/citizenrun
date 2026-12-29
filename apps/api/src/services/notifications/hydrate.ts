@@ -4,11 +4,10 @@ import {
   alertVoteKey,
   alertVoteRefOf,
   comments,
-  currentDeadline,
   governmentEndSourceSql,
   listedNotificationSql,
   loadReminderElections,
-  reminderUnsettled,
+  reminderRowOf,
   officeZoneSql,
   ownComment,
   ownPost,
@@ -918,22 +917,23 @@ export async function hydrateGroups(
           electionId: parsed.data.id,
           declarationId: run,
         };
-        if (reminderUnsettled(election, stored.closesOn, declared)) {
-          views.push({ ...common, type: 'deadline_unsettled', ...about });
-          break;
-        }
-        const current = currentDeadline(
+        const unsettled = parsed.data.unsettled === true;
+        const row = reminderRowOf(
           election,
-          stored,
+          { ...stored, unsettled },
           declared,
           localDateTimeIn(office.timezone, ctx.now).date,
         );
-        const wasUnsettled = parsed.data.unsettled === true;
-        // The row of an unsettled day names the day once it is settled, and goes where none is.
-        if (wasUnsettled && current === null) {
+        // The list and the count leave out what is not drawn here (`hiddenReminderIds`).
+        if (row.kind === 'gone' || (row.kind === 'unsettled' && !ctx.reader.hasChats)) {
           break;
         }
-        const closesOn = wasUnsettled && current !== null ? current.closesOn : stored.closesOn;
+        if (row.kind === 'unsettled') {
+          views.push({ ...common, type: 'deadline_unsettled', ...about });
+          break;
+        }
+        const current = row.deadline;
+        const closesOn = unsettled && current !== null ? current.closesOn : stored.closesOn;
         views.push({
           ...common,
           type: 'deadline_reminder',

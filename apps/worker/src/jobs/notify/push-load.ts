@@ -725,7 +725,7 @@ export async function loadPushRows(
         // Once the day is settled the reminders of that day take the place of this one.
         const deadline = !row.unsettled
           ? currentDeadline(election, row, declaration, today)
-          : reminderUnsettled(election, row.closesOn, declaration)
+          : reminderUnsettled(election, row.closesOn, declaration, today)
             ? row
             : null;
         if (deadline === null) {

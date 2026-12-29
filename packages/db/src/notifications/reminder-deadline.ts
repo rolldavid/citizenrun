@@ -30,6 +30,7 @@ type UnsettledDays = WindowDispute['closes'];
 /** A reminder's election as it stands now, with every one of its tracks, by kind. */
 export type ReminderElection = {
   id: string;
+  electionDate: string;
   retired: boolean;
   partisan: boolean | null;
   filingDeadline: string | null;
@@ -53,8 +54,8 @@ function isConfidence(value: string): value is Confidence {
 
 /**
  * The elections of the reminders, by id, in one statement. A closing day or hour the election's
- * sources differ on is left out of the track it is of, and of the election where every track closing
- * that day is disputed, so no reminder names that day.
+ * sources differ on is left out of the track it is of, and of the election where it is its main day
+ * (`headlineDispute`), so no reminder names that day.
  */
 export async function loadReminderElections(
   db: Db | Tx,
@@ -65,7 +66,8 @@ export async function loadReminderElections(
   }
   // index: elections_pkey, offices_pkey, filing_tracks_track_key
   const rows = await db.execute<ReminderElection & { conflict: WindowConflicts }>(
-    sql`select e.id, e.retired_at is not null as retired, o.partisan,
+    sql`select e.id, e.election_date::text as "electionDate",
+               e.retired_at is not null as retired, o.partisan,
                e.filing_deadline::text as "filingDeadline",
                to_char(e.filing_deadline_time, 'HH24:MI') as "filingDeadlineTime",
                e.deadline_conflict as conflict,
@@ -187,26 +189,54 @@ function selectedTracks(election: ReminderElection, declaration: Declared): Remi
 }
 
 /**
- * Whether the sources differ now on the day a reminder counted to: it lies among the days they give
- * for a track the declaration selects, or with none for the election, and no such track is sure of it.
+ * The days the sources give in place of the one a reminder counted to: that day lies among those of a
+ * track the declaration selects, or with none of the election, and no such track is sure of it. Null
+ * while they do not differ on it.
+ */
+function daysInDispute(
+  election: ReminderElection | undefined,
+  storedDay: string,
+  declaration: Declared,
+): UnsettledDays {
+  if (election === undefined || election.retired) {
+    return null;
+  }
+  const selected = selectedTracks(election, declaration);
+  const asked = selected.length > 0 ? selected : [election, ...election.tracks];
+  const own = selected.length > 0 ? selected : election.tracks;
+  if (own.some((row) => row.closesOn === storedDay)) {
+    return null;
+  }
+  const holding = asked.flatMap(({ unsettled }) =>
+    unsettled !== null && unsettled.first <= storedDay && storedDay <= unsettled.last
+      ? [unsettled]
+      : [],
+  );
+  return holding.reduce<UnsettledDays>(
+    (days, { first, last }) =>
+      days === null
+        ? { first, last }
+        : {
+            first: first < days.first ? first : days.first,
+            last: last > days.last ? last : days.last,
+          },
+    null,
+  );
+}
+
+/**
+ * Whether a reminder can say today that the day it counted to is not settled. That ends with the
+ * election, or with the last of the days the sources give.
  */
 export function reminderUnsettled(
   election: ReminderElection | undefined,
   storedDay: string,
   declaration: Declared,
+  today: string,
 ): boolean {
-  if (election === undefined || election.retired) {
-    return false;
-  }
-  const selected = selectedTracks(election, declaration);
-  const asked = selected.length > 0 ? selected : [election, ...election.tracks];
-  const own = selected.length > 0 ? selected : election.tracks;
+  const days = daysInDispute(election, storedDay, declaration);
   return (
-    !own.some((row) => row.closesOn === storedDay) &&
-    asked.some(
-      ({ unsettled }) =>
-        unsettled !== null && unsettled.first <= storedDay && storedDay <= unsettled.last,
-    )
+    days !== null && election !== undefined && today <= days.last && today <= election.electionDate
   );
 }
 
@@ -231,7 +261,7 @@ export function currentDeadline(
   if (election === undefined) {
     return deadlineOf(stored, undefined);
   }
-  if (election.retired || reminderUnsettled(election, stored.closesOn, declaration)) {
+  if (election.retired || daysInDispute(election, stored.closesOn, declaration) !== null) {
     return null;
   }
   const { tracks } = election;
@@ -268,4 +298,33 @@ export function currentDeadline(
     { closesOn: filingDeadline, closesTime: election.filingDeadlineTime },
     tracks.find((row) => row.closesOn === filingDeadline),
   );
+}
+
+/** What Activity draws of a stored reminder now. */
+export type ReminderRow =
+  /** Its day: the current deadline, null when the row stands as it was written. */
+  | { kind: 'day'; deadline: CurrentDeadline | null }
+  /** That the day is not settled. */
+  | { kind: 'unsettled' }
+  /** Nothing: no day is left to name. */
+  | { kind: 'gone' };
+
+/**
+ * What a stored reminder says at `today`, the calendar date in the office's zone. The row of an
+ * unsettled day names the day once it is settled. A day that never was settled is not named after the
+ * dispute has ended either.
+ */
+export function reminderRowOf(
+  election: ReminderElection | undefined,
+  stored: StoredDeadline & { unsettled: boolean },
+  declaration: Declared,
+  today: string,
+): ReminderRow {
+  if (daysInDispute(election, stored.closesOn, declaration) !== null) {
+    return reminderUnsettled(election, stored.closesOn, declaration, today)
+      ? { kind: 'unsettled' }
+      : { kind: 'gone' };
+  }
+  const deadline = currentDeadline(election, stored, declaration, today);
+  return stored.unsettled && deadline === null ? { kind: 'gone' } : { kind: 'day', deadline };
 }

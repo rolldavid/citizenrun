@@ -81,10 +81,12 @@ export { NOTIFICATION_INSERT_MAX, insertNotificationRows } from './insert.ts';
 export type { NotificationInsert } from './insert.ts';
 export { readStandingNews } from './standing-news.ts';
 export type { StandingNews } from './standing-news.ts';
+export { REMINDER_MAY_HIDE, hiddenReminderIds } from './hidden-reminders.ts';
 export {
   currentDeadline,
   loadReminderElections,
   reminderClosed,
+  reminderRowOf,
   reminderUnsettled,
   secondsUntilClosed,
 } from './reminder-deadline.ts';
@@ -92,6 +94,7 @@ export type {
   Confidence,
   CurrentDeadline,
   ReminderElection,
+  ReminderRow,
   ReminderTrack,
   StoredDeadline,
 } from './reminder-deadline.ts';
