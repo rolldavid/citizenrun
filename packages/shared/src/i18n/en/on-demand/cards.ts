@@ -145,6 +145,8 @@ export const cards = {
     officeEnded: 'This government ended {{date}}',
     officeRetired: 'Not in the newest data we hold',
     dateAt: '{{date}} at {{time}}',
+    dateNoHour: '{{date}}, hour not known',
+    closesToday: 'Filing closes today',
     dateAbout: 'About {{date}}',
     turnout: 'About {{share}} turnout',
     kept: 'Kept in office.',

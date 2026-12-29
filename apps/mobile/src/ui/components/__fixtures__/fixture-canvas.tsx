@@ -110,6 +110,7 @@ const KNOWN_OFFICE: OfficeSummary = {
     party: null,
   },
   nextVote: null,
+  filingOpens: null,
   filingDeadline: { date: '2026-11-27', time: null, timezone: 'America/Los_Angeles' },
   filingStatus: 'open',
   headlineIssueId: 'property-taxes',

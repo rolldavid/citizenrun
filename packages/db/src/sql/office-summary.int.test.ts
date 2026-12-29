@@ -163,6 +163,18 @@ describe('officeSummaryRows', () => {
     });
   });
 
+  it("an office with no zone of its own takes its state's, and the nation none", async () => {
+    const db = getTestDb();
+    const zoneOf = async (state: string, timezone: string | null): Promise<string | null> => {
+      const place = await insertJurisdiction(db, { state, timezone });
+      const office = await insertOffice(db, { jurisdictionId: place.id });
+      return (await rowFor(db, office.id)).jurisdictionTimezone;
+    };
+    expect(await zoneOf('HI', null)).toBe('Pacific/Honolulu');
+    expect(await zoneOf('TX', 'America/Denver')).toBe('America/Denver');
+    expect(await zoneOf('US', null)).toBeNull();
+  });
+
   it("chips put the viewer's issues first, then relevance, then issue order", async () => {
     const db = getTestDb();
     const ids = await issueIds(db);
@@ -449,6 +461,7 @@ describe('officeSummaryRows', () => {
       filing_deadline_time: null,
       proof: null,
       headline_opens_on: null,
+      headline_opening_not_set: null,
       headline_fee_cents: null,
       headline_signatures: null,
       headline_where_to_file: null,
@@ -1189,6 +1202,7 @@ describe('officeSummaryRows win line (step 8c)', () => {
     expect(candidate).toMatchObject({
       id: election.id,
       headline_opens_on: TODAY,
+      headline_opening_not_set: false,
       headline_fee_cents: 5000,
       headline_signatures: 50,
       headline_where_to_file: 'Fixture County Clerk',
@@ -1199,6 +1213,7 @@ describe('officeSummaryRows win line (step 8c)', () => {
     const [none] = (await rowFor(db, bare.id)).electionCandidates;
     expect(none).toMatchObject({
       headline_opens_on: null,
+      headline_opening_not_set: null,
       headline_fee_cents: null,
       headline_signatures: null,
       headline_where_to_file: null,

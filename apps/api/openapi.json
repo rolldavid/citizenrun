@@ -5400,6 +5400,17 @@
             ],
             "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
           },
+          "openingBasis": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "date",
+              "not_set_by_law",
+              null
+            ]
+          },
           "closesOn": {
             "type": [
               "string",
@@ -5518,6 +5529,7 @@
           "id",
           "track",
           "opensOn",
+          "openingBasis",
           "closesOn",
           "closesTime",
           "timezone",
@@ -12088,6 +12100,13 @@
               "expected"
             ]
           },
+          "filingOpens": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "filingDeadline": {
             "$ref": "#/components/schemas/LocalDeadline"
           },
@@ -13816,6 +13835,7 @@
           "votesEstimated",
           "nextElection",
           "nextVote",
+          "filingOpens",
           "filingDeadline",
           "filingStatus",
           "headlineIssueId",
@@ -14515,6 +14535,13 @@
               "expected"
             ]
           },
+          "filingOpens": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "pattern": "^\\d{4}-\\d{2}-\\d{2}$"
+          },
           "filingDeadline": {
             "$ref": "#/components/schemas/LocalDeadline"
           },
@@ -14734,6 +14761,7 @@
           "votesEstimated",
           "nextElection",
           "nextVote",
+          "filingOpens",
           "filingDeadline",
           "filingStatus",
           "headlineIssueId",

@@ -110,6 +110,7 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
   'C-MapSheet': keysAre<MapSheetProps>()(
     'place',
     'offices',
+    'more',
     'groups',
     'status',
     'emptyText',

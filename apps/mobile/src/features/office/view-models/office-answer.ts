@@ -1,9 +1,8 @@
-import { filingWindowState } from '@citizenrun/shared';
-import type { FilingWindowInput, OfficeDetail } from '@citizenrun/shared';
+import { officeFilingStanding } from '@citizenrun/shared';
+import type { OfficeDetail } from '@citizenrun/shared';
 
 import type { FeedOriginEvent } from '@/lib/navigation';
 import type { OfficeActions } from '@/lib/view-models/common.types';
-import { runStateFor } from '@/lib/view-models/run-state';
 
 // What the office's hook reads of the answer itself. The rest of the page's data is built with the
 // page, which loads on demand (office.build.ts), so no first load carries it.
@@ -27,27 +26,9 @@ export function officeActionEvent(
   }
 }
 
-/**
- * The window that takes Run away when it closes, in the office's own zone; null while Run is not on
- * offer or the office has no deadline.
- */
-export function runWindowOf(office: OfficeDetail): FilingWindowInput | null {
-  const due = office.filingDeadline;
-  if (due === null || runStateFor(office, true).runState !== 'idle') {
-    return null;
-  }
-  return {
-    opensOn: null,
-    closesOn: due.date,
-    closesTime: due.time,
-    zone: due.timezone ?? office.jurisdiction.timezone,
-  };
-}
-
 /** The office as it stands at `now`: an answer kept past the closing minute reads as closed. */
 export function officeAt(office: OfficeDetail, now: Date): OfficeDetail {
-  const window = runWindowOf(office);
-  return window !== null && filingWindowState(window, now).state === 'closed'
+  return office.filingStatus !== 'closed' && officeFilingStanding(office, now).state === 'closed'
     ? { ...office, filingStatus: 'closed' }
     : office;
 }

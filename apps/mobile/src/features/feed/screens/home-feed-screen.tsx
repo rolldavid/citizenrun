@@ -1,15 +1,14 @@
 import { officeSourceLines } from '@citizenrun/cards';
 import { payMinimum } from '@citizenrun/shared';
-import type { FilingWindowInput, OfficeSummary, TFunction } from '@citizenrun/shared';
-import { createRef, useCallback, useMemo, useState, useEffect, useRef } from 'react';
+import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import { createRef, useMemo, useState, useEffect, useRef } from 'react';
 import type { JSX, RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 import { NudgeSlot } from '@/features/nudges';
 import { movesByKeys, useScreenFocused } from '@/lib/navigation';
-import { nextFilingChange } from '@/lib/filing-clock';
-import { useNow } from '@/lib/now';
+import { useFilingNow } from '@/lib/filing-clock';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
 import { List } from '@/ui/components/list';
@@ -35,7 +34,7 @@ import { newSnapshotAction } from '../components/new-snapshot';
 import { homeFilingWindows, isPoster, presentHomeToast } from '../components/present-home';
 import { UploadRow } from '../components/upload-row';
 import { UploadSaid } from '../components/upload-said';
-import type { HomeData, HomeViewModel } from '../view-models/home.types';
+import type { HomeViewModel } from '../view-models/home.types';
 import { useHomeViewModel } from '../view-models/use-home-view-model';
 const HOME_NAMESPACES = [
   'feed',
@@ -162,20 +161,12 @@ function MenuAnchor({
   );
 }
 
-// Home's one clock: the canvases, the ledger, the Why sheet and Run all move at a sourced closing
-// minute or a midnight in a window's zone, without waiting for focus (L-filing-window-state).
-function useHomeNow(data: HomeData): Date {
-  const key = JSON.stringify(homeFilingWindows(data.items, data.aside));
-  const windows = useMemo(() => JSON.parse(key) as FilingWindowInput[], [key]);
-  const nextChange = useCallback((at: Date) => nextFilingChange(windows, at), [windows]);
-  return useNow(nextChange);
-}
-
 function Ready({ vm }: { vm: Extract<HomeViewModel, { status: 'ready' }> }): JSX.Element {
   const { data } = vm;
   const { t, locale } = useHomeT();
   const { breakpoint } = useBreakpoint();
-  const now = useHomeNow(data);
+  // The canvases, the ledger, the Why sheet and Run all move with the windows (L-filing-window-state).
+  const now = useFilingNow(homeFilingWindows(data.items, data.aside));
   const focused = useScreenFocused();
   const ctx = useMemo(() => ({ locale, now }), [locale, now]);
   const canvases = useFeedCanvases(data.items, t, ctx);

@@ -90,6 +90,7 @@ export function wireTrack(
     id: row.source_key,
     track: row.track,
     opensOn: row.opens_on,
+    openingBasis: row.opening_basis ?? null,
     closesOn: row.closes_on,
     closesTime: row.closes_time,
     timezone,

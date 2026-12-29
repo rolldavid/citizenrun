@@ -1,9 +1,7 @@
 import {
   assertNever,
   filledAt,
-  filingWindowState,
   formatDate,
-  formatLocalTime,
   formatMoney,
   formatWholeMoney,
   isAbout,
@@ -16,10 +14,7 @@ import type { CardContext } from '@citizenrun/cards';
 import { closingPartText, closingRowText } from '@/ui/components/deadline-line';
 import type { ClosingInput } from '@/ui/components/deadline-line';
 
-import { deadlineDate } from './present-deadline-block';
-
-/** A flag stands before the closing date from this many days left down. */
-const FLAG_FROM_DAYS = 7;
+import { officeClosing } from './office-closing';
 
 /** The place of an office as a row writes it: the jurisdiction's name for a state, else "Name, ST". */
 export function officeRowPlace(office: OfficeSummary, t: TFunction): string {
@@ -159,9 +154,7 @@ function filledAtText(office: OfficeSummary, t: TFunction, inLine: boolean): str
 
 /**
  * The closing row text of an office at `ctx.now`, and the flag label when filing is open with seven
- * days or fewer left. The state is the one the office card's closing line takes: no election gives
- * `none`, an office with no date to name gives `unknown` whatever its status says, and a closed
- * status gives `closed`. Once the government has ended the text says so, with the day, and an office
+ * days or fewer left. The state is the one the office card's closing line takes (officeClosing). Once the government has ended the text says so, with the day, and an office
  * that is no longer listed says that in place of an election nobody looks for, as a party seat
  * filled at a caucus or a meeting says where. `inLine`: the text follows others in one line and does
  * not begin with a capital letter.
@@ -191,45 +184,13 @@ export function officeRowClosing(
       flagLabel: null,
     };
   }
-  const deadline = office.filingDeadline;
-  if (deadline === null && filledAt(office) !== null) {
+  if (office.filingDeadline === null && filledAt(office) !== null) {
     return { state: 'none', text: filledAtText(office, t, inLine), flagLabel: null };
   }
-  const zone = deadline?.timezone ?? office.jurisdiction.timezone;
-  let state: ClosingInput['state'];
-  let daysLeft: number | null = null;
-  if (office.filingStatus === 'no_election') {
-    state = 'none';
-  } else if (deadline === null) {
-    state = 'unknown';
-  } else if (office.filingStatus === 'closed') {
-    state = 'closed';
-  } else {
-    const window = filingWindowState(
-      { opensOn: null, closesOn: deadline.date, closesTime: deadline.time, zone },
-      ctx.now,
-    );
-    state = window.state;
-    daysLeft = window.state === 'open' ? window.daysLeft : null;
-  }
-  const text = (inLine ? closingPartText : closingRowText)(
-    {
-      state,
-      date: deadline === null ? null : deadlineDate(deadline.date, zone, ctx),
-      // A closing hour only where a source states one, in its own zone.
-      time:
-        deadline === null || deadline.time === null
-          ? null
-          : formatLocalTime(deadline.time, zone, t),
-    },
-    t,
-  );
+  const { input, flagLabel } = officeClosing(office, t, ctx);
   return {
-    state,
-    text,
-    flagLabel:
-      daysLeft !== null && daysLeft <= FLAG_FROM_DAYS
-        ? t('common:deadline.flag', { count: daysLeft })
-        : null,
+    state: input.state,
+    text: (inLine ? closingPartText : closingRowText)(input, t),
+    flagLabel,
   };
 }

@@ -7111,6 +7111,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'explore-explore-map-sheet-more-failed',
+    path: '/dev/screens/explore/exploreMapSheetMoreFailed',
+    auth: 'none',
+  },
+  {
     id: 'explore-explore-map-offline',
     path: '/dev/screens/explore/exploreMapOffline',
     auth: 'none',

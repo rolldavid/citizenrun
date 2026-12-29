@@ -1,11 +1,16 @@
 import { illustrationFor } from '@citizenrun/cards';
 import type { CanvasPage, CardContext } from '@citizenrun/cards';
-import { filingWindowState, formatDate } from '@citizenrun/shared';
+import {
+  filingStanding,
+  formatDate,
+  officeFilingStanding,
+  officeFilingWindow,
+} from '@citizenrun/shared';
 import type {
   FeedItem,
   FeedReasonView,
+  FilingStandingInput,
   FilingWindowInput,
-  LocalDeadline,
   OfficeSummary,
   TFunction,
 } from '@citizenrun/shared';
@@ -15,17 +20,19 @@ import type { SuggestedFollowsProps } from '@/ui/components/suggested-follows';
 import { deadlineDate } from '@/ui/present/present-deadline-block';
 import type { HomeData, HomeItem, HomeToast } from '../view-models/home.types';
 
-// A cached page can outlast the filing window in the office's time zone.
-export function feedFilingWindow(office: OfficeSummary, due: LocalDeadline, now: Date) {
-  return filingWindowState(
-    {
-      opensOn: null,
-      closesOn: due.date,
-      closesTime: due.time,
-      zone: due.timezone ?? office.jurisdiction.timezone,
-    },
-    now,
-  );
+/** The window of the election a reminder names, even if the office has since moved to another one. */
+function electionWindow({
+  election,
+  office,
+}: Extract<FeedItem, { type: 'deadline' }>): FilingStandingInput {
+  const due = election.filingDeadline;
+  return {
+    status: election.filingStatus,
+    opensOn: election.filingOpens,
+    closesOn: due?.date ?? null,
+    closesTime: due?.time ?? null,
+    zone: due?.timezone ?? office.jurisdiction.timezone,
+  };
 }
 
 /**
@@ -37,26 +44,20 @@ export function homeFilingWindows(
   aside: HomeData['aside'],
 ): FilingWindowInput[] {
   const windows = new Map<string, FilingWindowInput>();
-  const add = (due: LocalDeadline | null, zones: (string | null)[], opensOn: string | null) => {
-    if (due === null) return;
-    for (const zone of zones) {
-      const window = { opensOn, closesOn: due.date, closesTime: due.time, zone };
-      windows.set(JSON.stringify(window), window);
-    }
+  const add = (window: FilingWindowInput) => {
+    if (window.closesOn !== null) windows.set(JSON.stringify(window), window);
   };
-  const office = ({ filingDeadline: due, jurisdiction }: OfficeSummary) => {
-    add(due, [due?.timezone ?? null, due?.timezone ?? jurisdiction.timezone], null);
+  const office = (summary: OfficeSummary) => {
+    const { opensOn, closesOn, closesTime, zone } = officeFilingWindow(summary);
+    add({ opensOn, closesOn, closesTime, zone });
   };
   for (const entry of items) {
     if (entry.kind === 'office') {
       office(entry.office.office);
       if ('office' in entry.item) office(entry.item.office);
       if (entry.item.type === 'deadline') {
-        const { election } = entry.item;
-        const due = election.filingDeadline;
-        const zone = due?.timezone ?? null;
-        add(due, [zone, zone ?? entry.item.office.jurisdiction.timezone], election.filingOpens);
-        add(due, [zone ?? entry.item.office.jurisdiction.timezone], null);
+        const { status: _status, ...window } = electionWindow(entry.item);
+        add(window);
       }
     } else if (entry.kind === 'carousel') {
       for (const page of entry.offices) office(page.office);
@@ -69,11 +70,10 @@ export function homeFilingWindows(
 }
 
 export function currentOfficeEntry(entry: OfficeEntry, now: Date): OfficeEntry {
-  const due = entry.office.filingDeadline;
   if (
     entry.actions.runState !== 'idle' ||
-    due === null ||
-    feedFilingWindow(entry.office, due, now).state !== 'closed'
+    entry.office.filingDeadline === null ||
+    officeFilingStanding(entry.office, now).state !== 'closed'
   ) {
     return entry;
   }
@@ -117,13 +117,9 @@ export function presentItemReason(item: FeedItem, t: TFunction, ctx: CardContext
   // Both location cards come with one reason; a person who has a location is asked to confirm it.
   if (item.type === 'confirm_districts') return t('feed:why.confirmLocation');
   if (item.type === 'deadline' && item.reason.labelKey === 'feed:why.deadline') {
-    // The reminder names this election, even if the office has since moved to another one.
     const due = item.election.filingDeadline;
     if (due === null) return t('common:ui.closing.unknown');
-    if (
-      item.election.filingStatus === 'closed' ||
-      feedFilingWindow(item.office, due, ctx.now).state === 'closed'
-    ) {
+    if (filingStanding(electionWindow(item), ctx.now).state === 'closed') {
       return t('common:ui.closing.closed', {
         date: deadlineDate(due.date, due.timezone ?? item.office.jurisdiction.timezone, ctx),
       });

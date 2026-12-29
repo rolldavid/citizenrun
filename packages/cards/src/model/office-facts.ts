@@ -1,11 +1,12 @@
 import {
   assertNever,
-  filingWindowState,
   filledAt,
   formatDate,
+  formatLocalTime,
   formatNumber,
   isAbout,
   localDateTimeIn,
+  officeFilingStanding,
   payMinimum,
   sentOrNull,
 } from '@citizenrun/shared';
@@ -73,9 +74,17 @@ export function officePay(office: OfficeSummary): OfficePay | null {
   return null;
 }
 
+/** The day filing closes, and how many days away it is. */
+type ClosingDay = { days: number; date: string; zone: string | null };
+
 /** Where an office's filing stands for a day count. */
 export type FilingCount =
-  | { kind: 'countable'; days: number; date: string; zone: string | null }
+  /** Filing is open: the days left to file are counted. */
+  | ({ kind: 'countable'; time: string | null } & ClosingDay)
+  /** Filing has not opened, and the day it opens is known. */
+  | ({ kind: 'opens'; opensOn: string; opensInDays: number } & ClosingDay)
+  /** Whether filing is open is not known: the closing day is said, and no day left to file. */
+  | ({ kind: 'closes' } & ClosingDay)
   | { kind: 'closed' }
   | { kind: 'noElection' }
   /** No next election is looked for of an office that is no longer listed. */
@@ -85,10 +94,10 @@ export type FilingCount =
   | { kind: 'unknown' };
 
 /**
- * The days left to file: closed when filing has closed, whatever the date says, since the last day
- * is closed after its closing hour, or when the deadline has passed; countable when there is a
- * deadline today or later; otherwise no longer listed, filled at a caucus or a meeting, no election,
- * or not known.
+ * Where filing stands, by the one decision every row and card takes (officeFilingStanding): closed
+ * when filing has closed, whatever the date says, since the last day is closed after its closing
+ * hour; countable while filing is open; its two days, or its closing day alone, where it is not known
+ * to be open; otherwise no longer listed, filled at a caucus or a meeting, no election, or not known.
  */
 export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCount {
   if (office.filingStatus === 'closed') {
@@ -96,20 +105,33 @@ export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCoun
   }
   const deadline = office.filingDeadline;
   if (deadline !== null) {
-    const window = filingWindowState(
-      {
-        opensOn: null,
-        closesOn: deadline.date,
-        closesTime: deadline.time,
-        zone: deadline.timezone,
-      },
-      ctx.now,
-    );
-    if (window.state === 'closed' || window.state === 'unknown') {
-      return { kind: window.state };
+    const standing = officeFilingStanding(office, ctx.now);
+    const { date, time, timezone: zone } = deadline;
+    const opensOn = sentOrNull(office.filingOpens);
+    switch (standing.state) {
+      case 'closed':
+      case 'unknown':
+        return { kind: standing.state };
+      case 'open':
+        return { kind: 'countable', days: standing.daysLeft, date, time, zone };
+      case 'opens':
+        return opensOn === null
+          ? { kind: 'closes', days: standing.closesInDays, date, zone }
+          : {
+              kind: 'opens',
+              opensOn,
+              opensInDays: standing.opensInDays,
+              days: standing.closesInDays,
+              date,
+              zone,
+            };
+      case 'closes':
+        return { kind: 'closes', days: standing.closesInDays, date, zone };
+      case 'none':
+        break;
+      default:
+        return assertNever(standing);
     }
-    const days = window.state === 'open' ? window.daysLeft : window.closesInDays;
-    return { kind: 'countable', days, date: deadline.date, zone: deadline.timezone };
   }
   const noElection = office.filingStatus === 'no_election';
   if (noElection && office.retiredAt !== null) {
@@ -144,11 +166,7 @@ function firstThatFits(lines: readonly [string, ...string[]]): string {
  * The closing date under a day count, whole. Where the tile has no room for it the weekday goes
  * first, then "closes"; the year goes last, and only in the year that is running.
  */
-function closesLine(
-  filing: Extract<FilingCount, { kind: 'countable' }>,
-  t: TFunction,
-  ctx: CardContext,
-): string {
+function closesLine(filing: ClosingDay, t: TFunction, ctx: CardContext): string {
   const { days, date, zone } = filing;
   const medium = formatDate(date, ctx.locale, 'medium');
   const dated = t('cards:fact.closesYear', { date: medium });
@@ -164,6 +182,29 @@ function closesLine(
         dated,
         ...bare,
       ]);
+}
+
+/**
+ * A day as a fact figure: the date with no year in the months ahead, and else the month and the year.
+ * The whole date stands under it where the figure leaves some of it out.
+ */
+function dayFact(
+  label: string,
+  day: ClosingDay,
+  ctx: CardContext,
+): Extract<FactModel, { kind: 'figure' }> {
+  const near = day.days < YEAR_FROM_DAYS;
+  return {
+    kind: 'figure',
+    value: formatDate(day.date, ctx.locale, near ? 'short' : 'monthYear'),
+    aboutWord: null,
+    label,
+    flag: false,
+    dateLine: firstThatFits([
+      formatDate(day.date, ctx.locale, 'weekdayMedium'),
+      formatDate(day.date, ctx.locale, 'medium'),
+    ]),
+  };
 }
 
 /** A count as a fact figure: compact from 10,000. */
@@ -325,26 +366,28 @@ function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactM
 
 /**
  * Days to file as a fact: the count with its closing date, on the flag at seven days or fewer; past
- * a year, the month and the year filing closes with the whole date under them, and no count; or
- * "closed" or the unknown phrase, of the next election or of the days, when the days cannot be
- * counted; that the office is no longer listed, or where a party seat is filled. A day count is exact, so it never takes the estimate word, and it never appears without
- * its date.
+ * a year, the month and the year filing closes with the whole date under them, and no count. Before
+ * filing opens, the day it opens over the closing date; where it is not known to be open, the closing
+ * day alone. Else "closed" or the unknown phrase, of the next election or of the days; that the
+ * office is no longer listed, or where a party seat is filled. A day count is exact, so it never takes
+ * the estimate word, and it never appears without its date.
  */
 export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel {
   const filing = filingCount(office, ctx);
   switch (filing.kind) {
     case 'countable':
       if (isFarDeadline(filing.days)) {
+        return dayFact(t('cards:fact.filingCloses'), filing, ctx);
+      }
+      // The last day is named, never counted, over its closing hour.
+      if (filing.days === 0) {
         return {
-          kind: 'figure',
-          value: formatDate(filing.date, ctx.locale, 'monthYear'),
-          aboutWord: null,
-          label: t('cards:fact.filingCloses'),
-          flag: false,
-          dateLine: firstThatFits([
-            formatDate(filing.date, ctx.locale, 'weekdayMedium'),
-            formatDate(filing.date, ctx.locale, 'medium'),
-          ]),
+          ...dayFact(t('cards:fact.closesToday'), filing, ctx),
+          flag: true,
+          dateLine:
+            filing.time === null
+              ? t('cards:fact.hourNotKnown')
+              : formatLocalTime(filing.time, filing.zone, t),
         };
       }
       return {
@@ -355,6 +398,17 @@ export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardCon
         flag: filing.days <= FLAG_DAYS,
         dateLine: closesLine(filing, t, ctx),
       };
+    case 'opens':
+      return {
+        ...dayFact(
+          t('cards:fact.filingOpens'),
+          { days: filing.opensInDays, date: filing.opensOn, zone: filing.zone },
+          ctx,
+        ),
+        dateLine: closesLine(filing, t, ctx),
+      };
+    case 'closes':
+      return dayFact(t('cards:fact.filingCloses'), filing, ctx);
     case 'closed':
       return {
         kind: 'phrase',
@@ -488,8 +542,8 @@ export function officeFigures(
     };
   }
   const filing = filingCount(office, ctx);
-  // A deadline too far off to count is no number to lead with: it keeps its own tile.
-  if (filing.kind === 'countable' && !isFarDeadline(filing.days)) {
+  // A deadline too far off to count, or today, is no number to lead with: it keeps its own tile.
+  if (filing.kind === 'countable' && filing.days > 0 && !isFarDeadline(filing.days)) {
     return {
       big: bigFigure(
         countText(filing.days, ctx),

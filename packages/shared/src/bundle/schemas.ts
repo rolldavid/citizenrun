@@ -11,6 +11,7 @@ import {
   IsoInstantSchema,
   LevelSchema,
   LocalTimeSchema,
+  OpeningBasisSchema,
   PartySchema,
   RefIdSchema,
   RelPathSchema,
@@ -565,7 +566,6 @@ const ELECTOR_CONTEST_META_KEYS: ReadonlySet<string> = new Set([
   'candidates',
 ]);
 
-export const OpeningBasisSchema = z.enum(['date', 'not_set_by_law']);
 export type TrackOpeningBasis = z.infer<typeof OpeningBasisSchema>;
 
 /** One way onto a state's presidential ballot, from a rules module's presidentialTracks: a filing track without its keys. */

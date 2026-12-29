@@ -406,7 +406,7 @@ describe('ExploreScreenView', () => {
   });
 
   it('has a fixture for every state', () => {
-    expect(Object.keys(FIXTURES)).toHaveLength(61);
+    expect(Object.keys(FIXTURES)).toHaveLength(62);
   });
 
   // One case for each state and window, so none of them is a long one.

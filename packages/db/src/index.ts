@@ -166,6 +166,7 @@ export { closestContestSql, shortTermSeatSql, wholeElectorateSql } from './sql/r
 export { personTakenDown, standingPerson } from './sql/taken-down.ts';
 export { liveSeatFactsSql } from './sql/seat-facts.ts';
 export type { SeatFactRow } from './sql/seat-facts.ts';
+export { officeZoneSql, stateZoneSql } from './sql/office-zone.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { holdsNowSql, termNotRunSql } from './sql/holds-now.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
