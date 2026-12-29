@@ -550,7 +550,7 @@ government_types:
       - key: board-of-commissioners-local
         office_type: county-commission
         applies_to:
-          name_pattern: ^(Benton|Clackamas|Clatsop|Hood River|Jackson|Josephine|Lane|Multnomah|Umatilla|Washington) County$
+          name_pattern: ^(Benton|Clackamas|Clatsop|Hood River|Jackson|Josephine|Lane|Umatilla|Washington) County$
           population_min: null
           population_max: null
         title: '{jurisdiction} Board of Commissioners'

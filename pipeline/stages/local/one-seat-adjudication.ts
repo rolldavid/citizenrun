@@ -659,7 +659,12 @@ export function isNewHolderSinceBaseline(input: {
     return false;
   }
   for (const priorName of input.baselineNames) {
-    if (samePersonSpelling({ name: priorName }, { name: input.name, suffix: input.suffix })) {
+    if (
+      samePersonSpelling(
+        { name: priorName },
+        { name: input.name, ...(input.suffix !== undefined ? { suffix: input.suffix } : {}) },
+      )
+    ) {
       return false;
     }
   }

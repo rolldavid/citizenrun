@@ -8357,11 +8357,12 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         role: null,
         seat: null,
         unitName,
-        unitKind: 'township',
         unitOffices,
         records,
       });
-      expect(matched?.slug, officeTitle).toBe(expectedSlug);
+      expect(matched !== null && 'slug' in matched ? matched.slug : null, officeTitle).toBe(
+        expectedSlug,
+      );
     }
   });
 });

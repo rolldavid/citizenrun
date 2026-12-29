@@ -201,7 +201,7 @@ describe('Illinois LRSEIS Statement of Economic Interests filer reader', () => {
       'Taylor Brooks,Village of Sample,Village Trustee,2026-04-18',
     ].join('\n');
     const county = IL_LRSEIS_COUNTIES[0];
-    const corroboratedKey = nameKey('Morgan Hale');
+    const corroboratedKey = nameKey('Morgan', 'Hale');
     expect(county).toBeDefined();
     expect(corroboratedKey).not.toBeNull();
     if (county === undefined || corroboratedKey === null) return;

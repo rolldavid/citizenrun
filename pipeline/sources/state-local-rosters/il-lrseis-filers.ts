@@ -13,7 +13,7 @@
 //    people filed than seats exist, holds the office rather than guessing between outgoing and
 //    incoming holders); never removes an existing holder, and a 2025 election winner beats a filer.
 // 5. Never bypasses logins or CAPTCHAs; respects `robots.txt` via the browser session route hook.
-import { looksPersonal, nameKey } from '@citizenrun/shared';
+import { looksPersonal, nameKey, parseName } from '@citizenrun/shared';
 import { cleanRows, directoryRow, holderName, words } from './types.ts';
 import type { DirectoryRow, DirectorySource, DirectoryUnitKind, HolderName } from './types.ts';
 
@@ -445,7 +445,12 @@ export function parseIlLrseisCsv(
 
       if (rawName === '' || body === '') continue;
 
-      const key = `${body.toLowerCase()}|${title.toLowerCase()}|${nameKey(rawName) ?? rawName.toLowerCase()}|${filingDate ?? ''}`;
+      const key = `${body.toLowerCase()}|${title.toLowerCase()}|${
+        (() => {
+          const p = parseName(rawName, 'auto');
+          return nameKey(p.first, p.last);
+        })() ?? rawName.toLowerCase()
+      }|${filingDate ?? ''}`;
       if (!deduped.has(key)) {
         deduped.set(key, {
           body,
@@ -566,7 +571,11 @@ export function seatIlLrseisFilers(
     const typeKey = `${filer.body.toLowerCase()}|${filer.mapping.officeTypeId}`;
     const typeList = byType.get(typeKey) ?? [];
     if (
-      !typeList.some((existing) => nameKey(existing.holder.full) === nameKey(filer.holder.full))
+      !typeList.some(
+        (existing) =>
+          nameKey(existing.holder.first, existing.holder.last) ===
+          nameKey(filer.holder.first, filer.holder.last),
+      )
     ) {
       typeList.push(filer);
     }
@@ -575,7 +584,11 @@ export function seatIlLrseisFilers(
     const titleKey = `${typeKey}|${filer.mapping.canonicalTitle.toLowerCase()}`;
     const titleList = byTitle.get(titleKey) ?? [];
     if (
-      !titleList.some((existing) => nameKey(existing.holder.full) === nameKey(filer.holder.full))
+      !titleList.some(
+        (existing) =>
+          nameKey(existing.holder.first, existing.holder.last) ===
+          nameKey(filer.holder.first, filer.holder.last),
+      )
     ) {
       titleList.push(filer);
     }
@@ -626,7 +639,7 @@ export function seatIlLrseisFilers(
         corroborated === undefined
           ? []
           : group.filter((f) => {
-              const k = nameKey(f.holder.full);
+              const k = nameKey(f.holder.first, f.holder.last);
               return k !== null && corroborated.has(k);
             });
       heldAwaitingSecondProof += group.length - verified.length;

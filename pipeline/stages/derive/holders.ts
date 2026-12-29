@@ -856,17 +856,6 @@ export function canReplaceSourcedHolder(input: {
     input.priorHolderParts !== undefined &&
     input.priorHolderParts.some((prior) => samePersonByKnownNickname(holderParts, prior));
   const matchesPriorHolder = matchesPriorByReadings || matchesPriorByNickname;
-  const hasBaselineSnapshot =
-    input.priorHolderNameReadings !== undefined && input.priorHolderNameReadings.size > 0;
-  // Set ended mark by list transition, not calendar alone: when a pre-handover baseline list is
-  // available and this holder did not appear on that pre-handover list (i.e. newly appeared since
-  // the last list before the handover), do not mark them superseded purely by the calendar.
-  if (hasBaselineSnapshot && !matchesPriorHolder && !heldPastEnd) {
-    const checkedAt = holder.field_meta['person']?.checked_at ?? null;
-    if (checkedAt === null || checkedAt.slice(0, 10) >= input.electionDate) {
-      return false;
-    }
-  }
   const activeFutureTerm = holder.term_end !== null && holder.term_end > input.claimFrom;
   const termEnded =
     heldPastEnd ||

@@ -102,7 +102,11 @@ describe('Kentucky FY2027 judicial rates', () => {
       ...entry,
       grounded: {
         ...entry.grounded,
-        pay_max: { grounded: true, reason: 'grounded', checked_at: '2026-12-28T00:00:00.000Z' },
+        pay_max: {
+          grounded: true,
+          reason: 'grounded' as const,
+          checked_at: '2026-12-28T00:00:00.000Z',
+        },
       },
     }));
     const checkCap = (

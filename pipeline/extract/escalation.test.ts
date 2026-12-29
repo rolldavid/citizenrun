@@ -759,6 +759,11 @@ describe('budget safety, crash recovery, and name-bearing prioritization', () =>
         }
         return created;
       }
+
+      override listBatches() {
+        if (createCalls === 1) return Promise.resolve([]);
+        return super.listBatches();
+      }
     }
     const innerAi = new CrashAfterCreateAi({ now: () => FIXTURE_NOW });
     innerAi.script(customIdFor(entry), {

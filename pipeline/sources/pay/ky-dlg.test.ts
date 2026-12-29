@@ -59,8 +59,8 @@ const JAILER_SCAN = [
 const EMPTY_UNITS: UnitIndex = {
   state: 'KY',
   byPid6: new Map(),
-  byKey: new Map(),
-  byNormalized: new Map(),
+  byName: new Map(),
+  counties: new Map(),
 };
 
 describe('Kentucky DLG 2026 county salary scale reader', () => {
@@ -150,9 +150,8 @@ describe('Kentucky DLG 2026 county salary scale reader', () => {
 
     const row: PayRegisterRow = {
       register: KY_DLG_REGISTER,
-      state: 'KY',
       year: 2026,
-      unit_key: 'census:104001',
+      jurisdiction_key: 'census:104001',
       office_type_id: 'county-executive',
       title_contains: 'Judge/Executive',
       position: 'County Judge/Executive',

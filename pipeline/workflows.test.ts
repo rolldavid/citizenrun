@@ -5250,6 +5250,7 @@ describe('pipeline-local.yml', () => {
     // The matrix never gets the charter key, including on a failed serial pass.
     expect(matrix.env).toEqual({
       ...DATA_ENV,
+      NODE_OPTIONS: '--max-old-space-size=12288',
       PIPELINE_BROWSER: '1',
     });
     expect(matrix.steps[2]?.run).toBe(LOCAL_BODIES_APT_INSTALL);

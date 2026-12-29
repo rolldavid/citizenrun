@@ -92,7 +92,6 @@ export function auditKindBucketOf(kind: DirectoryUnitKind): AuditBoardKindBucket
     case 'municipality':
       return 'city_or_town';
     case 'county':
-    case 'parish':
       return 'county';
     case 'school_district':
       return 'school';
@@ -100,8 +99,6 @@ export function auditKindBucketOf(kind: DirectoryUnitKind): AuditBoardKindBucket
       return 'special_district';
     case 'township':
       return 'township';
-    case 'state':
-      return null;
   }
 }
 

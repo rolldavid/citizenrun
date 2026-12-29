@@ -7767,6 +7767,7 @@ function weeklySweepCommand(): Command {
     name: 'weekly-sweep',
     usage: WEEKLY_SWEEP_USAGE,
     needsFetcher: () => false,
+    run: () => Promise.resolve(0),
     runWithoutEnv(args) {
       const inputPath = args.flags.get('input');
       const newInputPath = args.flags.get('new-input');

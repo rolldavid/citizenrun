@@ -11,7 +11,7 @@
 // (`sitting: false`, `status: 'elected_2024_uncorroborated'`) unless corroborated by a second
 // official proof (`town_budget_vote_page` or `official_town_page`).
 import { load } from 'cheerio';
-import { nameKey, parseSafeUrl } from '@citizenrun/shared';
+import { nameKey, parseName, parseSafeUrl } from '@citizenrun/shared';
 
 export const SOURCE_IDS = ['pr-cee-results'] as const;
 
@@ -445,14 +445,24 @@ export function applyPrMunicipalCorroboration(
   for (const proof of proofs) {
     const safeUrl = parseSafeUrl(proof.url);
     if (safeUrl === null) continue;
-    const key = `${normalizePrTownKey(proof.town)}|${nameKey(proof.name) ?? proof.name.toLowerCase()}`;
+    const key = `${normalizePrTownKey(proof.town)}|${
+      (() => {
+        const p = parseName(proof.name, 'auto');
+        return nameKey(p.first, p.last);
+      })() ?? proof.name.toLowerCase()
+    }`;
     if (!proofMap.has(key)) {
-      proofMap.set(key, { ...proof, url: safeUrl });
+      proofMap.set(key, { ...proof, url: safeUrl.url });
     }
   }
 
   return winners.map((winner) => {
-    const key = `${normalizePrTownKey(winner.town)}|${nameKey(winner.name) ?? winner.name.toLowerCase()}`;
+    const key = `${normalizePrTownKey(winner.town)}|${
+      (() => {
+        const p = parseName(winner.name, 'auto');
+        return nameKey(p.first, p.last);
+      })() ?? winner.name.toLowerCase()
+    }`;
     const proof = proofMap.get(key);
     if (proof === undefined) {
       return {

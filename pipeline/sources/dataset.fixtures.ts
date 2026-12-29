@@ -116,24 +116,21 @@ export function scriptedFetcher(
         return scripted;
       }
       const bytes = typeof scripted.body === 'string' ? Buffer.from(scripted.body) : scripted.body;
-      const sha256 = createHash('sha256').update(bytes).digest('hex');
       const source = Readable.from([bytes]);
-      await consume(source, {
-        finalUrl: req.url,
+      const outcome = await consume(source, {
         status: scripted.status ?? 200,
         contentType: scripted.contentType,
         etag: scripted.etag ?? null,
         lastModified: scripted.lastModified ?? null,
+        contentRange: null,
+        contentLength: bytes.byteLength,
       });
       return {
-        kind: 'ok',
+        kind: 'streamed',
         finalUrl: req.url,
         status: scripted.status ?? 200,
-        contentType: scripted.contentType,
-        etag: scripted.etag ?? null,
-        lastModified: scripted.lastModified ?? null,
-        sha256,
         bytes: bytes.byteLength,
+        aborted: outcome === 'abort',
       };
     },
   };

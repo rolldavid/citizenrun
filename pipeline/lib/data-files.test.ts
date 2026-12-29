@@ -4806,7 +4806,10 @@ describe('sources.yaml terms_forbid alignment with terms-decisions.yaml', () => 
       expect(row?.mode, id).toBe('http');
       expect(row?.mode_reason, id).toBeUndefined();
       expect(row?.owner_item, id).toBeUndefined();
-      expect(effectiveMode(url, rules.modeRules, {}).mode, id).toBe('http');
+      expect(rules.modeRules, id).toBeDefined();
+      if (rules.modeRules !== undefined) {
+        expect(effectiveMode(url, rules.modeRules, {}).mode, id).toBe('http');
+      }
     }
   });
 });

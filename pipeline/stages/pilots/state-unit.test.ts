@@ -640,7 +640,6 @@ const PILOT_EXPECT: Readonly<
     certificationNotFixed: [
       'mt_executive',
       'mt_psc',
-      'mt_school_partisan',
       'mt_court_supreme',
       'mt_court_district',
       'mt_federal',

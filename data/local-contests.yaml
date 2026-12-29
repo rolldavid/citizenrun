@@ -3964,7 +3964,7 @@
   title: 'Commissioner'
 - state: FL
   source: medsl
-  office_pattern: '^(?:.+ COUNTY )?(?:MEMBER OF )?SCHOOL BOARD(?: MEMBER)?$'
+  office_pattern: '^.+ COUNTY (?:MEMBER OF )?SCHOOL BOARD(?: MEMBER)?$'
   office_type_id: school-board
   unit_kind: school_district
   unit_from: jurisdiction_name

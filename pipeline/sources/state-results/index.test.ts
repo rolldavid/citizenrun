@@ -383,13 +383,14 @@ describe('history mode', () => {
   it('without history mode only the due window is asked for, and every stored export is read', async () => {
     const bucket = createMemoryBucket();
     const quiet = fixtureFetcher(bucket);
-    const first = await run(bucket, quiet, {});
+    const noBackfill = { sources: [{ ...source(), backfillListedDates: false }] };
+    const first = await run(bucket, quiet, noBackfill);
     expect(quiet.requests).toEqual([]);
     expect(first.outcome.rows).toEqual([]);
     // Once a history run stored them, a scheduled run reads both without asking.
-    await run(bucket, fixtureFetcher(bucket), { history: { fromYear: 2018 } });
+    await run(bucket, fixtureFetcher(bucket), { ...noBackfill, history: { fromYear: 2018 } });
     const scheduled = fixtureFetcher(bucket);
-    const { outcome } = await run(bucket, scheduled, {});
+    const { outcome } = await run(bucket, scheduled, noBackfill);
     expect(scheduled.requests).toEqual([]);
     expect(outcome.rows.map((r) => r.election_date)).toEqual([PRIMARY_2018, MUNICIPAL_2023]);
   });

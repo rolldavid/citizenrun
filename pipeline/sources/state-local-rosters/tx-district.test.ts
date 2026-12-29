@@ -1434,14 +1434,13 @@ describe('Texas statutory county courts two-daily-read and name-by-name placemen
       'Fisher',
       'Jasper',
       'Guadalupe',
-    ].map((c, idx) => ({
-      source_key: `census:tx-${String(idx)}`,
-      state: 'TX',
-      kind: 'county' as const,
-      name: `${c} County`,
-      county: `${c} County`,
-      census_active: true,
-    }));
+    ].map((c, idx) =>
+      jurisdiction(`census:tx-${String(idx)}`, {
+        state: 'TX',
+        kind: 'county',
+        name: `${c} County`,
+      }),
+    );
     const baseModel = model([]);
     const rows = [...(statDay2?.rows ?? []), ...(distDay2?.rows ?? [])]
       .map(directoryHolderOf)

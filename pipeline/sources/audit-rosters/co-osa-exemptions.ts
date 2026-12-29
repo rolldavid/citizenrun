@@ -1,3 +1,4 @@
+import type { Suffix } from '@citizenrun/shared';
 // Colorado Office of the State Auditor (OSA) local government audit exemption forms adapter.
 // Queries `https://apps.leg.co.gov/osa/lg/submissions/search` in batches of up to 80 boards per
 // request for fiscal years 2025 and 2026, refuses fiscal year 2024 and earlier forms at every
@@ -2004,8 +2005,10 @@ function materializeCachedFormRows(
       return { rows: [], droppedPii: 0 };
     }
   }
+  const dirUnitKind: DirectoryUnitKind | null =
+    entry.unitKind === 'state' ? null : entry.unitKind === 'parish' ? 'county' : entry.unitKind;
   const activeMembers = entry.members.filter((m) => {
-    const parsed = parseCoTermEnd(m.termEnd, entry.unitKind);
+    const parsed = parseCoTermEnd(m.termEnd, dirUnitKind ?? 'special_district');
     return !isTermExpired(parsed.termEnd, parsed.rawYear, today);
   });
   if (activeMembers.length === 0 || activeMembers.length > MAX_BOARD_MEMBERS) {
@@ -2021,7 +2024,7 @@ function materializeCachedFormRows(
       unit: {
         state: 'CO',
         name: entry.entityName,
-        kind: entry.unitKind,
+        kind: dirUnitKind,
         county: null,
       },
       officeTitle,
@@ -2031,7 +2034,7 @@ function materializeCachedFormRows(
         first: member.first,
         middle: member.middle,
         last: member.last,
-        suffix: member.suffix,
+        suffix: member.suffix as Suffix | null,
       },
       role: member.role,
       termEnd: member.termEnd,
@@ -2404,6 +2407,7 @@ export async function readCoOsaExemptions(
         for await (const chunk of stream) {
           streamedChunks.push(Buffer.isBuffer(chunk) ? chunk : Buffer.from(chunk as Uint8Array));
         }
+        return 'done' as const;
       },
     );
 
@@ -2419,7 +2423,7 @@ export async function readCoOsaExemptions(
       }
       continue;
     }
-    if (pdfRes.kind !== 'ok') {
+    if (pdfRes.kind !== 'streamed') {
       const failure = failureOf(pdfUrl, pdfRes);
       if (failure.kind === 'deferred') {
         deferredHit = true;

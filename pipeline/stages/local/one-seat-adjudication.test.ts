@@ -163,7 +163,6 @@ describe('adjudicateOneSeatHoldings and mergeRosterHolders integration', () => {
     const officialAct = holding({
       officeKey: 'mo-daviess-county-assessor',
       kind: 'body_page',
-      directory: undefined,
       name: 'Casey Appointed',
       since: '2025-09-15',
       sinceProof: proof(
@@ -246,14 +245,17 @@ describe('adjudicateOneSeatHoldings and mergeRosterHolders integration', () => {
   it('keeps the sitting holder on file on a 1-vs-1 tie rather than blanking both names', () => {
     const sittingPerson: BPerson = {
       source_key: 'person:sample-sitting',
+      slug: 'morgan-sitting',
       name: 'Morgan Sitting',
       first_name: 'Morgan',
       middle_name: null,
       last_name: 'Sitting',
       suffix: null,
       party: null,
-      photo_url: null,
+      photo: null,
       website: null,
+      roster_only: false,
+      origin: { stage: 's09-local', read_at: '2026-12-20T00:00:00.000Z' },
       field_meta: { person: proof('https://prior.example.invalid/clerk', 'Clerk: Morgan Sitting') },
     };
     const sittingHolder: BOfficeholder = {
@@ -269,6 +271,7 @@ describe('adjudicateOneSeatHoldings and mergeRosterHolders integration', () => {
       not_running: null,
       cash_on_hand_cents: null,
       cash_as_of: null,
+      cash_source_url: null,
       field_meta: { person: proof('https://prior.example.invalid/clerk', 'Clerk: Morgan Sitting') },
     };
 

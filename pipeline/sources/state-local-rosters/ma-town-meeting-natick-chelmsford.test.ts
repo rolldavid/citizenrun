@@ -70,24 +70,24 @@ describe('Massachusetts Natick and Chelmsford Representative Town Meeting reader
     // Rotated 90 deg: each visual row has a distinct x coordinate; columns progress along y
     const page: PdfItem[] = [
       // Row 1 (x=100): Precinct 5 header
-      { str: 'Precinct 5', x: 100, y: 50 },
+      { str: 'Precinct 5', x: 100, y: 50, width: 0 },
       // Row 2 (x=120): named member with address, phone, email, and April 6, 2027 end date
-      { str: 'Elena Foster', x: 120, y: 50 },
-      { str: '123 Main St', x: 120, y: 180 },
-      { str: '555-0110', x: 120, y: 260 },
-      { str: 'elena@example.invalid', x: 120, y: 340 },
-      { str: 'April 6, 2027', x: 120, y: 450 },
+      { str: 'Elena Foster', x: 120, y: 50, width: 0 },
+      { str: '123 Main St', x: 120, y: 180, width: 0 },
+      { str: '555-0110', x: 120, y: 260, width: 0 },
+      { str: 'elena@example.invalid', x: 120, y: 340, width: 0 },
+      { str: 'April 6, 2027', x: 120, y: 450, width: 0 },
       // Row 3 (x=140): named member with 2028 year mapped to 2028-04-04
-      { str: 'Frank Gordon', x: 140, y: 50 },
-      { str: '123 Main St', x: 140, y: 180 },
-      { str: '2028', x: 140, y: 450 },
+      { str: 'Frank Gordon', x: 140, y: 50, width: 0 },
+      { str: '123 Main St', x: 140, y: 180, width: 0 },
+      { str: '2028', x: 140, y: 450, width: 0 },
       // Row 4 (x=160): named member with 04/03/2029
-      { str: 'Grace Hall', x: 160, y: 50 },
-      { str: '123 Main St', x: 160, y: 180 },
-      { str: '04/03/2029', x: 160, y: 450 },
+      { str: 'Grace Hall', x: 160, y: 50, width: 0 },
+      { str: '123 Main St', x: 160, y: 180, width: 0 },
+      { str: '04/03/2029', x: 160, y: 450, width: 0 },
       // Row 5 (x=180): Vacancy in Precinct 5
-      { str: 'Vacant', x: 180, y: 50 },
-      { str: '2027', x: 180, y: 450 },
+      { str: 'Vacant', x: 180, y: 50, width: 0 },
+      { str: '2027', x: 180, y: 450, width: 0 },
     ];
 
     const parsed = parseChelmsfordRotatedPdfItems([page], { rotated: true });

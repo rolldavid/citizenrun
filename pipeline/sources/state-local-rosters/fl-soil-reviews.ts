@@ -414,7 +414,9 @@ export function corroborateFlSoilLead(
   }
 
   const samePerson =
-    lead.holder !== null && nameKey(lead.holder.full) === nameKey(verifiedHolder.full);
+    lead.holder !== null &&
+    nameKey(lead.holder.first, lead.holder.last) ===
+      nameKey(verifiedHolder.first, verifiedHolder.last);
 
   return {
     district: lead.district,

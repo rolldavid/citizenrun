@@ -1311,8 +1311,6 @@ describe('Illinois statutory petition windows and primary signature ranges', () 
       trackSet: 'il_consolidated_nonpartisan',
       termYears: 4,
       partisan: null,
-      seats: 1,
-      bodySize: 14,
     });
     expect(ilRules.contests({ office: rockford, year: 2027 })).toEqual([]);
     expect(ilRules.contests({ office: rockford, year: 2029 }).map((c) => c.date)).toEqual([
@@ -1329,8 +1327,6 @@ describe('Illinois statutory petition windows and primary signature ranges', () 
       trackSet: 'il_consolidated_nonpartisan',
       termYears: 4,
       partisan: null,
-      seats: 4,
-      bodySize: 4,
     });
     expect(ilRules.contests({ office: grayville, year: 2027 }).map((c) => c.date)).toEqual([
       '2027-04-06',

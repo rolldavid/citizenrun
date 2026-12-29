@@ -289,7 +289,7 @@ export function reconcilePaSummaryAndWriteInWinner(
   const wHolder = writeInWinner !== null ? holderName(stripHomeAddress(writeInWinner)) : null;
 
   if (sHolder !== null && wHolder !== null) {
-    if (nameKey(sHolder.full) !== nameKey(wHolder.full)) {
+    if (nameKey(sHolder.first, sHolder.last) !== nameKey(wHolder.first, wHolder.last)) {
       return {
         precinct,
         role,

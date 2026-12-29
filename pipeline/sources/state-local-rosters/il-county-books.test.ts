@@ -929,18 +929,23 @@ describe('Marshall County township list and Iroquois County highway commissioner
   it('parses Iroquois County three-column highway commissioner PDF by column and ignores county staff', () => {
     const entry = getIlEntry('il-iroquois-highway-commissioners');
     const items: PdfItem[] = [
-      { str: 'Effective: May 2025', x: 432, y: 759 },
-      { str: 'Artesia      Danforth     Milks Grove', x: 36, y: 731 },
-      { str: 'Alice Carter     Brian Lopez    Clara Nguyen', x: 36, y: 722 },
-      { str: '123 Main St     456 Oak Rd    789 Pine Ave', x: 36, y: 713 },
-      { str: 'Twp. 815-555-0101    Cell 815-555-0102   Cell 815-555-0103', x: 36, y: 694 },
-      { str: 'Chebanse     Martinton    Sheldon', x: 35, y: 226 },
-      { str: 'David Patel     Elena Rivera    Frank Miller', x: 35, y: 217 },
-      { str: 'Concord      Middleport    Stockland', x: 35, y: 215 },
-      { str: 'Grace Brooks     Henry Walsh     Irene Stone', x: 35, y: 207 },
-      { str: 'Crescent      Milford     Iroquois County - Co. Cells', x: 35, y: 142 },
-      { str: 'Jack Foster      Karen Reed', x: 35, y: 133 },
-      { str: '100 River Rd, IL 60928    Liam Hayes    815-555-0199', x: 35, y: 115 },
+      { str: 'Effective: May 2025', x: 432, y: 759, width: 0 },
+      { str: 'Artesia      Danforth     Milks Grove', x: 36, y: 731, width: 0 },
+      { str: 'Alice Carter     Brian Lopez    Clara Nguyen', x: 36, y: 722, width: 0 },
+      { str: '123 Main St     456 Oak Rd    789 Pine Ave', x: 36, y: 713, width: 0 },
+      {
+        str: 'Twp. 815-555-0101    Cell 815-555-0102   Cell 815-555-0103',
+        x: 36,
+        y: 694,
+        width: 0,
+      },
+      { str: 'Chebanse     Martinton    Sheldon', x: 35, y: 226, width: 0 },
+      { str: 'David Patel     Elena Rivera    Frank Miller', x: 35, y: 217, width: 0 },
+      { str: 'Concord      Middleport    Stockland', x: 35, y: 215, width: 0 },
+      { str: 'Grace Brooks     Henry Walsh     Irene Stone', x: 35, y: 207, width: 0 },
+      { str: 'Crescent      Milford     Iroquois County - Co. Cells', x: 35, y: 142, width: 0 },
+      { str: 'Jack Foster      Karen Reed', x: 35, y: 133, width: 0 },
+      { str: '100 River Rd, IL 60928    Liam Hayes    815-555-0199', x: 35, y: 115, width: 0 },
     ];
 
     const rows = parseIlIroquoisHighwayItems(

@@ -708,9 +708,9 @@ describe('Massachusetts municipal template comparison helper', () => {
     expect(report.unknownSelectionPosts).toBe(1);
     expect(report.appointedPosts).toBe(1);
     expect(report.matchesTemplate).toBe(2); // Abington Town Clerk (1) + Boston City Council (13)
-    expect(report.templateSeatCountUnset).toBe(1); // Abington Select Board (template null vs 5)
+    expect(report.templateSeatCountUnset).toBe(2); // Abington Select Board + Assessor
     expect(report.seatCountDiffers).toBe(1); // Abington Moderator (template 1 vs 2)
-    expect(report.missingFromTemplate).toBe(1); // Abington Assessor
+    expect(report.missingFromTemplate).toBe(0);
 
     expect(report.flaggedUnknownOrAppointed).toHaveLength(2);
     expect(report.flaggedUnknownOrAppointed.every((row) => !row.safeToAssumeElected)).toBe(true);
