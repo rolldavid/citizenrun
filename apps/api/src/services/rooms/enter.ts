@@ -66,13 +66,16 @@ export async function enterAs(
     rejoinEpoch?: number;
     lockMs: number;
     now: Date;
+    /** Asked first in the transaction, before any row of the room is held; it may refuse. */
+    first?: (tx: Tx) => Promise<void>;
   },
 ): Promise<EnterResult | null> {
   // Read before the transaction: a request holds one connection at a time (D-138).
   const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
-  const { subject, userId, lockMs, ...rest } = input;
+  const { subject, userId, lockMs, first, ...rest } = input;
   const once = (): Promise<EnterResult | null> =>
     roomTransaction(deps, lockMs, async (tx) => {
+      await first?.(tx);
       const results = await enterDiscussion(tx, { subject, userIds: [userId], joinsOpen, ...rest });
       const result = results?.get(userId) ?? null;
       if (rest.source === 'follow' && result?.entered === true && result.roomId !== null) {

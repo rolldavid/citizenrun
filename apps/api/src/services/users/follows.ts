@@ -6,7 +6,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { followerCount } from './profile.ts';
 import { ownedPersonId } from './resolve-user.ts';
 
@@ -36,6 +36,8 @@ export async function followUser(
     throw new ApiError('not_found');
   }
   await deps.db.transaction(async (tx) => {
+    // The same follow, sent twice, counts once.
+    await countInTurn(tx, viewer.userId);
     // index: follows_pkey
     const [existing] = await tx
       .select({ followerId: follows.followerId })

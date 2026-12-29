@@ -10,7 +10,7 @@ import { ApiError, DISCUSS_LOCK_MS } from '@citizenrun/shared';
 import type { ReportDiscussionBody, ReportInput, ReportReason } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { normalizeSocialText } from '../moderation/normalize-text.ts';
 import { roomIdOf } from '../rooms/doors.ts';
 import { atRoom, roomTransaction } from '../rooms/enter.ts';
@@ -28,7 +28,7 @@ import type { ReportResult, Reporter } from './report-row.ts';
 
 type Report = { reason: ReportReason; note: string | null; addrHash: string | null; now: Date };
 
-/** The row of a new report under the reporter's daily limit, or the one they made before. */
+/** The row of a new report under the reporter's daily limit, or the one they made before. It is their turn. */
 async function storeReport(
   tx: Tx,
   reporter: Reporter,
@@ -110,6 +110,7 @@ export async function createRoomReport(
     });
     const { floor } = facts;
     return roomTransaction(deps, DISCUSS_LOCK_MS, async (tx) => {
+      await countInTurn(tx, reporterId);
       await lockRoom(tx, roomId);
       const message = ofMessage
         ? await reportedMessage(tx, { messageId: targetId, roomId, reporterId, floor })
@@ -159,6 +160,7 @@ export async function reportDiscussion(
   const { reason } = body;
   const report: Report = { reason, note: normalizeSocialText(body.note), addrHash, now };
   await deps.db.transaction(async (tx) => {
+    await countInTurn(tx, reporter.userId);
     const stored = await storeReport(tx, reporter, { type: 'room', id }, report);
     if (stored.created) {
       await enqueueUrgentAlert(deps, tx, reason, stored.id);
