@@ -1,7 +1,4 @@
-import { parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
-
-/** The top-level names only a public body in the United States can hold, or its own state uses. */
-const OFFICIAL_ENDINGS = ['.gov', '.mil', '.us'] as const;
+import { OFFICIAL_HOST, parseSafeUrl, SOURCE_URL_MAX } from '@citizenrun/shared';
 
 /**
  * The address of the official rule or instructions of a fact, where the page it was read on is a
@@ -14,7 +11,5 @@ export function officialRuleUrl(url: string | null | undefined): string | null {
     return null;
   }
   const { hostname, protocol } = new URL(safe.url);
-  return protocol === 'https:' && OFFICIAL_ENDINGS.some((ending) => hostname.endsWith(ending))
-    ? safe.url
-    : null;
+  return protocol === 'https:' && OFFICIAL_HOST.test(hostname) ? safe.url : null;
 }
