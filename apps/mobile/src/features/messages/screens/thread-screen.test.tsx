@@ -22,8 +22,7 @@ import type { ThreadMessage, ThreadReady, ThreadViewModel } from '../view-models
 
 import { ThreadScreenView } from './thread-screen';
 import { MessagesSplitPreview, ThreadScreenPreview } from './thread-screen-preview';
-import { loadThreadReady } from '../components/thread-ready-loader';
-import { loadInboxReady } from '../components/inbox-ready-loader';
+import { loadInboxReady, loadThreadReady } from '../components/ready-parts';
 
 /** The three methods of the library's list that the screen's list calls. */
 type Handle = {

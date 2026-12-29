@@ -24,7 +24,7 @@ import { useKeptFilter } from '../view-models/kept-filter';
 
 import { ChatFilters, PANE_GUTTER, TABS } from './chat-filters';
 import type { Box } from './chat-filters';
-import { useInboxReady } from './inbox-ready-loader';
+import { useInboxReady } from './ready-parts';
 import { errorSentence, useInboxT } from './inbox-t';
 
 export type InboxListPaneProps = {

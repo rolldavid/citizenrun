@@ -7,6 +7,7 @@ import { useCallback, useMemo } from 'react';
 import { isAppOnline } from '@/lib/app-activity';
 import { liveKeys } from '@/lib/realtime/query-keys';
 
+import { busyFor } from './busy';
 import type {
   ChatAttachmentKind,
   RoomMessageInput,
@@ -51,6 +52,8 @@ export type RoomSendState = {
 };
 
 const SEND_KEY = ['roomSend'] as const;
+/** A crowded room is asked for about a minute: until then the message is still on its way. */
+const BUSY_TRIES = 14;
 const RETRY_AFTER_MS = [1_000, 2_000, 4_000] as const;
 /** A pause longer than this is told, not waited for. */
 const LONGEST_WAIT_MS = 10_000;
@@ -71,7 +74,9 @@ function waitOf(failures: number, error: unknown): number {
 
 /** Three more tries after a lost connection, a busy server or a short limit; none while offline. */
 export function roomSendRetry(failures: number, error: unknown): boolean {
-  if (!isAppOnline() || failures >= RETRY_AFTER_MS.length) return false;
+  if (!isAppOnline()) return false;
+  if (busyFor(error) !== null) return failures < BUSY_TRIES;
+  if (failures >= RETRY_AFTER_MS.length) return false;
   if (error instanceof ApiError && FINAL.includes(error.code)) return false;
   const status = statusOf(error);
   const mayPass = status === null || status >= 500 || status === 429;

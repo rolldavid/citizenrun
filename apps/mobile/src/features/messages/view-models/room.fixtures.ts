@@ -367,6 +367,7 @@ export const roomLongText = member({
       slug: 'zz-long',
       name: LONG_TEXT.officeTitle,
       place: LONG_TEXT.placeName,
+      officeTypeId: 'school-board',
       photo: null,
       photoCredit: null,
       standing: 'current',

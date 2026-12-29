@@ -4,6 +4,7 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { holdLive } from '@/lib/realtime/live-session';
 
+import { whenFree } from './busy';
 import { roomRequests } from './room-requests';
 import type { RoomPart } from './room-requests';
 import { changeWindow, loseRoom, roomKeys } from './room-store';
@@ -74,9 +75,9 @@ export function createRoomLive(
     const mine = part;
     setEdges(() => IDLE_EDGES);
     try {
-      const page = await roomRequests.messages(
-        roomId,
-        place === null ? 'newest' : { around: place },
+      const page = await whenFree(
+        () => roomRequests.messages(roomId, place === null ? 'newest' : { around: place }),
+        () => part === mine && isLive(),
       );
       if (part !== mine || !isLive()) return null;
       const window = windowOf(page);
@@ -93,7 +94,10 @@ export function createRoomLive(
     setEdges((now) => ({ ...now, [side]: 'loading' }));
     let edge: Edge = 'idle';
     try {
-      const page = await roomRequests.messages(roomId, asked);
+      const page = await whenFree(
+        () => roomRequests.messages(roomId, asked),
+        () => part === mine && isLive(),
+      );
       if (part !== mine || !isLive()) return;
       changeWindow(client, roomId, (held) =>
         side === 'older' ? withOlder(held, page) : withNewer(held, page),
@@ -121,7 +125,10 @@ export function createRoomLive(
       const held = read();
       if (held === undefined) return;
       const mine = part;
-      const answer = await roomRequests.changes(roomId, held.revision, epoch);
+      const answer = await whenFree(
+        () => roomRequests.changes(roomId, held.revision, epoch),
+        () => part === mine && isLive(),
+      );
       if (part !== mine || !isLive()) return;
       if (answer.reset) {
         void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
@@ -166,8 +173,12 @@ export function createRoomLive(
       // Asked for again, as after a block: the part around the reader, who stays where they are.
       const place = read() === undefined ? from : reader.atEnd ? null : reader.position;
       part += 1;
+      const asked = place === null ? 'newest' : { around: place };
       return windowOf(
-        await roomRequests.messages(roomId, place === null ? 'newest' : { around: place }, signal),
+        await whenFree(
+          () => roomRequests.messages(roomId, asked, signal),
+          () => !signal.aborted,
+        ),
       );
     },
     goTo,

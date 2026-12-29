@@ -22,8 +22,7 @@ import * as threadFixtures from '../view-models/thread.fixtures';
 
 import { InboxScreenView, RequestsScreenView } from './inbox-screen';
 import { MessagesSplitPreview } from './thread-screen-preview';
-import { loadInboxReady } from '../components/inbox-ready-loader';
-import { loadThreadReady } from '../components/thread-ready-loader';
+import { loadInboxReady, loadThreadReady } from '../components/ready-parts';
 
 /** The two methods of the library's list that the screen's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };

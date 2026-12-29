@@ -11,7 +11,7 @@ import type { InboxRouteInput, InboxViewModel } from '../view-models/inbox.types
 
 import { InboxScreen } from './inbox-screen';
 import { MessagesLayout } from './messages-layout';
-import { loadInboxReady } from '../components/inbox-ready-loader';
+import { loadInboxReady, loadListPane } from '../components/ready-parts';
 
 /** The two methods of the library's list that the pane's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -167,7 +167,7 @@ afterEach(() => {
 
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
-  await loadInboxReady();
+  await Promise.all([loadInboxReady(), loadListPane()]);
 }, 60_000);
 
 describe('MessagesLayout', () => {

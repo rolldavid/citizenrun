@@ -2,6 +2,9 @@ import type { RoomView } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 
+import { holdLive } from '@/lib/realtime/live-session';
+
+import { whenFree } from './busy';
 import { roomRequests } from './room-requests';
 import { changeChat, chatsKeys } from './use-chats';
 import { changeRoom } from './room-store';
@@ -47,7 +50,7 @@ export function useRoomRead(room: RoomView | null): {
       lastReadPosition: Math.max(held.lastReadPosition, told),
       latestPosition: Math.max(held.latestPosition, told),
     }));
-    roomRequests.read(id, epoch, now.reached).then(
+    whenFree(() => roomRequests.read(id, epoch, told), holdLive(client)).then(
       () => {
         void client.invalidateQueries({ queryKey: chatsKeys.unread() });
       },

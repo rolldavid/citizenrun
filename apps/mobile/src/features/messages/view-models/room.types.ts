@@ -1,6 +1,5 @@
 import type {
   DiscussionState,
-  DiscussionSubject,
   ErrorCode,
   RoomSubject,
   RoomView,
@@ -13,7 +12,6 @@ import type { ViewState } from '@/lib/view-state';
 import type {
   ChatAttachment,
   ChatAttachmentKind,
-  ChatSubject,
   RoomMessageView,
   RoomReply,
 } from '../data/chat-types';
@@ -72,7 +70,7 @@ export type RoomToast = ThreadToast | { seq: number; kind: 'copied' };
 /** A room as its member sees it. */
 export type RoomMember = {
   access: 'member';
-  room: RoomView & { subject: ChatSubject | null };
+  room: RoomView;
   recordHref: Href | null;
   entries: readonly RoomEntry[];
   older: RoomEdge;
@@ -116,7 +114,7 @@ export type RoomMember = {
 /** A discussion as somebody sees it who is not in it. */
 export type RoomOutside = {
   access: 'none';
-  subject: DiscussionSubject & Partial<RoomSubject> & Pick<ChatSubject, 'officeTypeId'>;
+  subject: RoomSubject;
   recordHref: Href;
   state: DiscussionState;
   /** The person left it on this visit. */

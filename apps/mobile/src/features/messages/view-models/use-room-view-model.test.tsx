@@ -493,6 +493,88 @@ describe('a message that is written', () => {
   });
 });
 
+describe('a room that many ask at once', () => {
+  const BUSY = apiError(503, 'unavailable', { retryAfterSeconds: 3 });
+
+  it('goes on loading until it is its turn, and says no error', async () => {
+    start(20);
+    server.instead[`GET ${PATH}`] = BUSY;
+    server.instead[`GET ${PATH}/messages`] = BUSY;
+    const { vm, member } = await open();
+    await advance(3_000);
+    expect(vm().status).toBe('loading');
+    server.instead[`GET ${PATH}`] = null;
+    await advance(3_000);
+    expect(vm().status).toBe('loading');
+    server.instead[`GET ${PATH}/messages`] = null;
+    await advance(3_000);
+    expect(member().entries).toHaveLength(20);
+  });
+
+  it('keeps an older page on its way', async () => {
+    start(60);
+    const { member } = await open();
+    server.instead[`GET ${PATH}/messages`] = BUSY;
+    await run(() => {
+      member().onOlder();
+    });
+    expect(member().older).toBe('loading');
+    server.instead[`GET ${PATH}/messages`] = null;
+    await advance(3_000);
+    expect(member().older).toBe('more');
+    expect(member().entries).toHaveLength(40);
+  });
+
+  it('keeps a message on its way, under its one key', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = BUSY;
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    await advance(18_000);
+    expect(member().entries.at(-1)?.local).toMatchObject({ status: 'pending' });
+    server.instead[`POST ${PATH}/messages`] = null;
+    await advance(3_000);
+    expect(member().entries.at(-1)?.local).toBeNull();
+    const keys = asked('POST', `${PATH}/messages`).map(
+      ({ body }) => (body as { sendKey: string }).sendKey,
+    );
+    expect(keys.length).toBeGreaterThan(4);
+    expect(new Set(keys).size).toBe(1);
+  });
+
+  it('leaves when it is its turn, and never for the next person on the device', async () => {
+    start(20);
+    const { data, member } = await open();
+    server.instead[`POST ${PATH}/leave`] = BUSY;
+    await run(() => {
+      member().onLeave();
+    });
+    expect(member().leaving).toBe(true);
+    server.instead[`POST ${PATH}/leave`] = null;
+    await advance(3_000);
+    expect(data().access).toBe('none');
+
+    server.instead[`POST /v1/rooms/${ROOM_ID}/rejoin`] = BUSY;
+    server.instead[`POST /v1/discussions/office/${SUBJECT.id}/join`] = BUSY;
+    await run(() => {
+      const now = data();
+      if (now.access === 'none') now.onJoin();
+    });
+    const joins = () =>
+      stub.requests.filter(({ path }) => path.endsWith('/rejoin') || path.endsWith('/join')).length;
+    const before = joins();
+    expect(before).toBeGreaterThan(0);
+    await run(() => {
+      queryClient.get().clear();
+      writeMeToCache(queryClient.get(), fixtureMe({ id: MORGAN.id }));
+    });
+    await advance(9_000);
+    expect(joins()).toBe(before);
+  });
+});
+
 describe('what a person does in a room', () => {
   it('mutes it, copies words, and says what went wrong', async () => {
     start(20);

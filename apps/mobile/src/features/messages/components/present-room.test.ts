@@ -218,7 +218,16 @@ describe('one message of a room', () => {
 
 describe('what a room is about', () => {
   it('is an office, a person or a group, each with its own picture and words', () => {
-    const subject = { id: 'x', slug: 'x', name: 'School Board', place: 'Cedar Bend' };
+    const subject = {
+      id: 'x',
+      slug: 'x',
+      name: 'School Board',
+      place: 'Cedar Bend',
+      officeTypeId: 'school-board',
+      photo: null,
+      photoCredit: null,
+      standing: 'current',
+    } as const;
     expect(presentRoomHead({ subject: { ...subject, kind: 'office' } }, t)).toEqual({
       picture: { kind: 'office', illustration: expect.any(String) as string },
       title: 'School Board',

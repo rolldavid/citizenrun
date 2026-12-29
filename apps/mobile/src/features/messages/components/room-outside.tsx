@@ -35,7 +35,10 @@ type Way = { sentence: string; action: 'join' | 'rejoin' | 'again' | null };
 function wayOf(state: DiscussionState, justLeft: boolean, t: TFunction): Way {
   switch (state) {
     case 'none':
-      return { sentence: t('messages:outside.none'), action: 'join' };
+      return {
+        sentence: justLeft ? t('messages:outside.justLeft') : t('messages:outside.none'),
+        action: 'join',
+      };
     case 'left':
       return {
         sentence: justLeft ? t('messages:outside.justLeft') : t('messages:outside.left'),

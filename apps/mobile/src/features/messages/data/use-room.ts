@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 
 import { isAppFocused, isAppOnline, subscribeAppReturn } from '@/lib/app-activity';
 
+import { whenFree } from './busy';
 import { IDLE_EDGES, createRoomLive } from './room-live';
 import type { Edges, RoomLive } from './room-live';
 import { roomRequests } from './room-requests';
@@ -24,7 +25,11 @@ const KEPT = 60;
 export function useRoomAccess(roomId: string, enabled: boolean): UseQueryResult<RoomAccess> {
   return useQuery<RoomAccess>({
     queryKey: roomKeys.access(roomId),
-    queryFn: ({ signal }) => roomRequests.room(roomId, signal),
+    queryFn: ({ signal }) =>
+      whenFree(
+        () => roomRequests.room(roomId, signal),
+        () => !signal.aborted,
+      ),
     refetchInterval: ACCESS_EVERY_MS,
     enabled,
     ...ASK_RULES,

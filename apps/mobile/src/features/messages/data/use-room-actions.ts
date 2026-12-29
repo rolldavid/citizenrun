@@ -4,8 +4,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import type { QueryKey, UseQueryResult } from '@tanstack/react-query';
 import { useMemo } from 'react';
 
+import { holdLive } from '@/lib/realtime/live-session';
 import { refreshChats } from '@/lib/realtime/refresh';
 
+import { whenFree } from './busy';
 import { roomRequests } from './room-requests';
 import type { SubjectRef } from './room-requests';
 import { withRemoved } from './room-window';
@@ -24,7 +26,11 @@ export function useDiscussionDoor(subject: SubjectRef | null): UseQueryResult<Di
   const asked: SubjectRef = subject ?? { kind: 'office', id: '' };
   return useQuery<DiscussionDoor>({
     queryKey: doorKey(asked),
-    queryFn: ({ signal }) => roomRequests.door(asked, signal),
+    queryFn: ({ signal }) =>
+      whenFree(
+        () => roomRequests.door(asked, signal),
+        () => !signal.aborted,
+      ),
     enabled: subject !== null,
     refetchInterval: ({ state }) => (state.data?.state === 'pending' ? PENDING_EVERY_MS : false),
     ...ASK_RULES,
@@ -45,6 +51,8 @@ export type RoomActions = {
 export function useRoomActions(roomId: string): RoomActions {
   const client = useQueryClient();
   return useMemo(() => {
+    // Asked again only for the person who pressed.
+    const press = <T>(ask: () => Promise<T>): Promise<T> => whenFree(ask, holdLive(client));
     const entered = (door: DiscussionDoor): DiscussionDoor => {
       client.setQueryData<DiscussionDoor>(doorKey(door.subject), door);
       refreshChats(client);
@@ -52,18 +60,18 @@ export function useRoomActions(roomId: string): RoomActions {
     };
     return {
       setMuted: async (muted) => {
-        const room = await roomRequests.setMuted(roomId, muted);
+        const room = await press(() => roomRequests.setMuted(roomId, muted));
         changeRoom(client, roomId, () => room);
         changeChat(client, room.kind, roomId, { muted: room.muted });
         void client.invalidateQueries({ queryKey: chatsKeys.unread() });
       },
       removeMessage: async (messageId) => {
-        await roomRequests.remove(messageId);
+        await press(() => roomRequests.remove(messageId));
         changeWindow(client, roomId, (window) => withRemoved(window, messageId));
         void client.invalidateQueries({ queryKey: chatsKeys.lists(), refetchType: 'active' });
       },
       leave: async (epoch) => {
-        await roomRequests.leave(roomId, epoch);
+        await press(() => roomRequests.leave(roomId, epoch));
         const held = client.getQueryData<RoomAccess>(roomKeys.access(roomId));
         const room = held?.access === 'member' ? held.room : null;
         client.removeQueries({ queryKey: roomKeys.messages(roomId) });
@@ -83,12 +91,12 @@ export function useRoomActions(roomId: string): RoomActions {
         void client.invalidateQueries({ queryKey: chatsKeys.unread() });
       },
       rejoin: async (epoch) => {
-        const door = entered(await roomRequests.rejoin(roomId, epoch));
+        const door = entered(await press(() => roomRequests.rejoin(roomId, epoch)));
         await client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
         return door;
       },
       join: async (subject) => {
-        const door = entered(await roomRequests.join(subject));
+        const door = entered(await press(() => roomRequests.join(subject)));
         if (door.roomId !== null) {
           await client.invalidateQueries({ queryKey: roomKeys.access(door.roomId) });
         }

@@ -5,7 +5,7 @@ import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
 
 import { useInboxT } from '../components/inbox-t';
-import { useThreadReady } from '../components/thread-ready-loader';
+import { useThreadReady } from '../components/ready-parts';
 import { ThreadStateView } from '../components/thread-states';
 import { useMessagePanes } from '../components/use-message-panes';
 import type { ThreadViewModel } from '../view-models/thread.types';

@@ -33,7 +33,7 @@ import { useThreadToast } from './use-thread-toast';
 import { useUnsentFelt } from './use-unsent-felt';
 
 // What a thread draws once it has loaded: its messages, its composer, its menus and its dialogs.
-// The screen loads it on demand, by './thread-ready-loader' (D-448).
+// The screen loads it on demand, by './ready-parts' (D-448).
 
 type Ready = Extract<ThreadViewModel, { status: 'ready' }>;
 

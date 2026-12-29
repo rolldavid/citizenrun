@@ -30,7 +30,7 @@ import { presentChatRow, presentRequestRow } from './present-chat-row';
 import type { RowCtx } from './present-chat-row';
 
 // What the inbox and Requests draw once they have loaded: the chats and the picker of a new one.
-// Both the screen and the list pane load it on demand, by './inbox-ready-loader' (D-448).
+// Both the screen and the list pane load it on demand, by './ready-parts' (D-448).
 
 const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const NOTE: ViewStyle = { paddingTop: space.x3 };

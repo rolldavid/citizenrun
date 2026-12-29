@@ -25,10 +25,14 @@ vi.mock('expo-router/_ctx', () => ({
 vi.mock('@/features/messages/screens/messages-layout', () => ({
   MessagesLayout: ({ children }: { children: ReactNode }): ReactNode => children,
 }));
-vi.mock('@/features/messages/components/thread-ready-loader', () => ({
+vi.mock('@/features/messages/components/ready-parts', () => ({
   loadThreadReady: (): Promise<void> => {
     asked.push('thread-ready');
     return Promise.reject(new Error('the code did not come'));
+  },
+  loadRoomReady: (): Promise<void> => {
+    asked.push('room-ready');
+    return Promise.resolve();
   },
 }));
 vi.mock('@/features/run/screens/run-plan-screen', () => ({ RunPlanScreen: (): null => null }));
@@ -42,10 +46,16 @@ afterEach(() => {
 });
 
 describe('the messages layout', () => {
-  it('asks for all of the code of the thread as the inbox opens', async () => {
+  it('asks for all of the code of every kind of chat as the inbox opens', async () => {
     render(<MessagesRouteLayout />);
     await vi.waitFor(() => {
-      expect([...asked].sort()).toEqual(['./messages/[id].tsx', 'thread-ready']);
+      expect([...asked].sort()).toEqual([
+        './messages/[id].tsx',
+        './messages/discussion/[id].tsx',
+        './messages/group/[id].tsx',
+        'room-ready',
+        'thread-ready',
+      ]);
     });
   });
 });

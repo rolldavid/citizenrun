@@ -5,7 +5,7 @@ import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
 
 import { useInboxT } from '../components/inbox-t';
-import { useRoomReady } from '../components/room-ready-loader';
+import { useRoomReady } from '../components/ready-parts';
 import { ThreadStateView } from '../components/thread-states';
 import { useMessagePanes } from '../components/use-message-panes';
 import { CHATS_PATH } from '../view-models/chat-paths';

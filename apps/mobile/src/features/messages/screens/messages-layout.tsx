@@ -1,49 +1,40 @@
-import { useGlobalSearchParams, usePathname } from 'expo-router';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useState } from 'react';
 import type { JSX, ReactNode } from 'react';
 
-import { InboxListPane } from '../components/inbox-list-pane';
+import { EmptyState } from '@/ui/components/empty-state';
+
+import { errorSentence, useInboxT } from '../components/inbox-t';
 import { MessagesSplitView } from '../components/messages-split';
 import { NewMessageContext } from '../components/new-message';
+import { useListPane } from '../components/ready-parts';
 import { useMessagePanes } from '../components/use-message-panes';
-import { inboxRouteInputFor } from '../view-models/inbox.build';
 import { PickerHoldContext, usePickers } from '../view-models/picker-hold';
-import { useInboxViewModel } from '../view-models/use-inbox-view-model';
 
-/**
- * The list pane of a wide screen, from the route: the inbox or Requests, with the open thread's row
- * marked. On a thread's route nothing names a box, so the pane keeps the one shown last in this
- * visit, and the inbox where the visit began on a thread. It stays mounted while threads change at
- * its right, so its place in the list and an open picker stay too. It tells the frame how to start
- * a new message, for the pane at its right.
- */
-function ConnectedListPane({
+/** The list pane once its code is here. Until then its place stays empty, and says what went wrong. */
+function ListPane({
   onNewMessage,
 }: {
   onNewMessage: (start: (() => void) | null) => void;
-}): JSX.Element {
-  const pathname = usePathname();
-  const params = useGlobalSearchParams<{ share?: string | string[] }>();
-  const [lastBox, setLastBox] = useState<'inbox' | 'requests'>('inbox');
-  const input = inboxRouteInputFor(pathname, params, lastBox);
-  if (input.box !== lastBox) {
-    setLastBox(input.box);
-  }
-  const vm = useInboxViewModel(input);
-  const start = vm.status === 'ready' && vm.data.dmsOpen.enabled ? vm.data.onNewMessage : null;
-  useEffect(() => {
-    onNewMessage(start);
-    return () => {
-      onNewMessage(null);
-    };
-  }, [start, onNewMessage]);
-  return <InboxListPane vm={vm} box={input.box} variant="pane" />;
+}): JSX.Element | null {
+  const { t } = useInboxT();
+  const { parts, failed, retry } = useListPane();
+  if (parts !== null) return <parts.ConnectedListPane onNewMessage={onNewMessage} />;
+  if (!failed) return null;
+  return (
+    <EmptyState
+      kind="error"
+      art="none"
+      title={t('common:states.errorTitle')}
+      body={errorSentence('internal', t)}
+      action={{ label: t('common:ui.retry'), onPress: retry, testID: 'messages.retry' }}
+    />
+  );
 }
 
 /**
  * The frame of every Messages route. Where two panes do not fit it is the stack alone: the inbox,
  * Requests and a thread are screens of their own. On a wider screen the list of conversations
- * stands at the left of whatever the stack shows.
+ * stands at the left of whatever the stack shows; its code comes with that width alone.
  */
 export function MessagesLayout({ children }: { children: ReactNode }): JSX.Element {
   const panes = useMessagePanes();
@@ -54,7 +45,7 @@ export function MessagesLayout({ children }: { children: ReactNode }): JSX.Eleme
   return (
     <PickerHoldContext.Provider value={usePickers()}>
       <NewMessageContext.Provider value={newMessage.start}>
-        <MessagesSplitView list={panes === null ? null : <ConnectedListPane onNewMessage={tell} />}>
+        <MessagesSplitView list={panes === null ? null : <ListPane onNewMessage={tell} />}>
           {children}
         </MessagesSplitView>
       </NewMessageContext.Provider>
