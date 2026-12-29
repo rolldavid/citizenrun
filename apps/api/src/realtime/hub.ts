@@ -12,7 +12,7 @@ import {
   WsClientFrameSchema,
   assertNever,
 } from '@citizenrun/shared';
-import type { Logger, OsEvent, WsClientFrame, WsServerFrame } from '@citizenrun/shared';
+import type { Logger, OsEvent, WsClientFrame, WsAnyServerFrame } from '@citizenrun/shared';
 import { WebSocket } from 'ws';
 import type { RawData } from 'ws';
 import { errorClassOf } from '../lib/process-errors.ts';
@@ -115,7 +115,7 @@ export function createHub(deps: {
     }
   }
 
-  function send(entry: Entry, frame: WsServerFrame): void {
+  function send(entry: Entry, frame: WsAnyServerFrame): void {
     if (entry.ws.readyState !== WebSocket.OPEN) {
       return;
     }
@@ -128,7 +128,7 @@ export function createHub(deps: {
     entry.ws.send(JSON.stringify(frame));
   }
 
-  function sendToUser(userId: string, frame: WsServerFrame): void {
+  function sendToUser(userId: string, frame: WsAnyServerFrame): void {
     const set = registry.get(userId);
     if (set === undefined) {
       return;
@@ -172,7 +172,7 @@ export function createHub(deps: {
     if (!registry.has(userId)) {
       return;
     }
-    let frame: WsServerFrame;
+    let frame: WsAnyServerFrame;
     try {
       if (kind === 'unread') {
         const counts = await countUnreadMessages(db, userId);

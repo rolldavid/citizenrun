@@ -1,6 +1,6 @@
 import type { Db } from '@citizenrun/db';
 import { ROOM_WATCH, createLogger } from '@citizenrun/shared';
-import type { WsServerFrame } from '@citizenrun/shared';
+import type { WsAnyServerFrame } from '@citizenrun/shared';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { groupMemberIds, stillWatching, watchableRevision } from '../services/rooms/watch.ts';
 import { createRoomWatch } from './room-watch.ts';
@@ -22,7 +22,7 @@ const ROOM = '0195a7e0-0000-7000-8000-0000000000d1';
 const OTHER = '0195a7e0-0000-7000-8000-0000000000d2';
 const LEAST = ROOM_WATCH.spread.leastMs;
 
-type Socket = Watcher & { got: WsServerFrame[] };
+type Socket = Watcher & { got: WsAnyServerFrame[] };
 
 let sockets: Socket[];
 let lines: string[];
