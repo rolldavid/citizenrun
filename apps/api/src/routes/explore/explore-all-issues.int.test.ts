@@ -15,6 +15,11 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { PgDialect } from 'drizzle-orm/pg-core';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import {
+  DAILY_FLUSH_UNITS as READS_BEFORE_A_COUNT,
+  dailyReadsSettled,
+} from '../../middleware/daily-reads.ts';
+import { readWindow, userKey } from '../../middleware/rate-limit-store.ts';
 import { startStandInKeeper } from '../../services/explore/keep-stand-in.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -211,11 +216,6 @@ describe('GET /v1/explore?allIssues=true', () => {
     await expectError(filtered, 'invalid_cursor');
   });
 
-  it('refuses the cursor of an order that a scoring run has changed since', async () => {
-    const { auth } = await person(['schools']);
-    const cursor = (await read(await explore(auth, { limit: '10' }))).nextCursor ?? '';
-    await testApp.deps.db.execute(
-      sql`update offices set rank_base = 0.99, completeness = 'complete' where id = ${world.at(-1)?.id}::uuid`,
   it('refuses a changed set of likes in every phase, so no office is lost on the way', async () => {
     const { db } = testApp.deps;
     await db.execute(sql`insert into state_rules (state) values ('ZX') on conflict do nothing`);
@@ -295,6 +295,11 @@ describe('GET /v1/explore?allIssues=true', () => {
     }
   });
 
+  it('refuses the cursor of an order that a scoring run has changed since', async () => {
+    const { auth } = await person(['schools']);
+    const cursor = (await read(await explore(auth, { limit: '10' }))).nextCursor ?? '';
+    await testApp.deps.db.execute(
+      sql`update offices set rank_base = 0.99, completeness = 'complete' where id = ${world.at(-1)?.id}::uuid`,
     );
     await refreshOfficeOpeningOrder(testApp.deps.db, TODAY);
     await expectError(await explore(auth, { cursor }), 'invalid_cursor');
@@ -437,6 +442,20 @@ describe('the first page while the database is busy', () => {
     expect(next.standIn).toBeUndefined();
     expect(idsOf(next)[0]).toBe(mine.id);
     expect(next.items).toEqual((await read(await explore(auth))).items);
+  });
+
+  it('counts as one read each time it is given, not as the offices in it', async () => {
+    const { userId, auth } = await person(['schools']);
+    await keepStandInNow();
+    busyFor('user_districts');
+    for (let time = 0; time < 6; time += 1) {
+      expect((await read(await explore(auth))).standIn).toBe(true);
+    }
+    await dailyReadsSettled(testApp.deps);
+    // A process writes its count down at a hundred units, which six pages of offices would pass.
+    const key = userKey(userId, 'list_day', '1d');
+    expect(await readWindow(testApp.deps.db, key, '1d', NOW)).toBe(0);
+    expect(READS_BEFORE_A_COUNT).toBeLessThan(6 * 24);
   });
 
   it("goes on after a visitor's page, whose offices come once", async () => {

@@ -3,6 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createUnitDeps } from '../../testing/unit-deps.ts';
 import {
   keepStandIn,
+  LATE_KEEP_MS,
   OPENING_PATIENCE_MS,
   openingOrStandIn,
   STAND_IN_KEEP_MS,
@@ -67,6 +68,71 @@ describe('openingOrStandIn', () => {
     expect(await answer).toMatchObject({ standIn: true });
     fail(busy());
     await vi.runAllTimersAsync();
+  });
+
+  describe("a person's own page that came too late", () => {
+    const post = { kind: 'post', post: {} };
+    const READ_MS = OPENING_PATIENCE_MS + 4_000;
+    let reads: number;
+    let order: string;
+    const ask = (who: string) =>
+      openingOrStandIn(
+        deps,
+        { now, restart: 'begin', own: { who, order: () => Promise.resolve(order) } },
+        () => {
+          reads += 1;
+          const page = pageOf([office, post], `${who} ${String(reads)}`);
+          return new Promise((resolve) => {
+            setTimeout(() => {
+              resolve(page);
+            }, READ_MS);
+          });
+        },
+      );
+    const answerOf = async (who: string): Promise<ExploreItemPage> => {
+      const answer = ask(who);
+      await vi.advanceTimersByTimeAsync(OPENING_PATIENCE_MS);
+      return answer;
+    };
+
+    beforeEach(() => {
+      reads = 0;
+      order = 'schools';
+      keepStandIn(deps, OWN, now);
+    });
+
+    it('is there at the next request, without its posts and once', async () => {
+      expect((await answerOf('ann')).standIn).toBe(true);
+      await vi.advanceTimersByTimeAsync(10_000);
+      const page = await ask('ann');
+      expect(page).toMatchObject({ nextCursor: 'ann 1' });
+      expect(page.standIn).toBeUndefined();
+      expect(page.items.map((item) => item.kind)).toEqual(['office']);
+      expect(reads).toBe(1);
+      expect((await answerOf('ann')).standIn).toBe(true);
+      expect(reads).toBe(2);
+    });
+
+    it('a request while it is still being read waits for it and starts no other', async () => {
+      expect((await answerOf('ann')).standIn).toBe(true);
+      await vi.advanceTimersByTimeAsync(2_000);
+      const second = ask('ann');
+      await vi.advanceTimersByTimeAsync(2_000);
+      expect(await second).toMatchObject({ nextCursor: 'ann 1' });
+      expect(reads).toBe(1);
+    });
+
+    it('is given to no one else, in no other order and not after a minute', async () => {
+      await answerOf('ann');
+      await vi.advanceTimersByTimeAsync(5_000);
+      expect((await answerOf('bea')).standIn).toBe(true);
+      order = 'transit';
+      expect((await answerOf('ann')).standIn).toBe(true);
+      expect(reads).toBe(3);
+      await vi.advanceTimersByTimeAsync(4_000 + LATE_KEEP_MS);
+      expect((await answerOf('ann')).standIn).toBe(true);
+      expect(reads).toBe(4);
+    });
   });
 
   it('hides no other failure, and gives none that is too old', async () => {

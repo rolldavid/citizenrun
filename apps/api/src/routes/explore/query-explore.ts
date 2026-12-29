@@ -87,7 +87,8 @@ export function queryExploreHandler(deps: Deps): Handler<RouterEnv, string, Quer
       limit: body.limit,
       now: deps.clock.now(),
     });
-    countReadUnits(c, page.items.length);
+    // A page given in place of the caller's own is one read: it is asked for again until that is there.
+    countReadUnits(c, page.standIn === true ? 1 : page.items.length);
     return respond(c, ExploreItemPageSchema, page);
   };
 }

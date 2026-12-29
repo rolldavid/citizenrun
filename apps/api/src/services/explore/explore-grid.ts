@@ -8,13 +8,14 @@ import type {
   OfficeSummary,
   UserIssue,
 } from '@citizenrun/shared';
+import { keyedHash } from '@citizenrun/shared/crypto';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { civicReadContextOf, loadCandidacyViews, loadOfficeSummaries } from '../civic/loaders.ts';
-import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 import { issuePicks } from '../me/change-issues.ts';
+import { loadPostViews, postViewContextOf } from '../posts/post-view.ts';
 import type { ZipHome } from '../geo/zip-place.ts';
 import { NO_HOME } from './home-districts.ts';
 import type { HomeDistricts } from './home-districts.ts';
@@ -66,8 +67,8 @@ const CARDS_PER_READ = 24;
 const FALLBACK_ORDER: readonly ExploreStreamKind[] = ['office', 'candidate', 'post'];
 // The day the candidate stream's "election on or after today" is read in (02 section 5.4).
 const TODAY_ZONE = 'Pacific/Pago_Pago';
-
 const NO_PICKS: readonly UserIssue[] = [];
+
 const ExploreCursorObjectSchema = z.object({
   v: z.literal(1),
   ph: z.enum(PHASES),
@@ -89,9 +90,9 @@ const ExploreCursorObjectSchema = z.object({
   cEnd: z.boolean(),
   p: z.object({ k: z.number(), id: z.uuid() }).nullable(),
   pEnd: z.boolean(),
-});
   // The digest of the likes the list is ordered by, in a list of every issue (`likesDigest`).
   l: z.string().length(REVISION_CHARS).optional(),
+});
 
 export type ExploreCursor = z.infer<typeof ExploreCursorObjectSchema>;
 
@@ -227,7 +228,30 @@ function firstOrNextPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIt
   }
   // A visitor's own list with every issue goes on after the stand-in, which is its first page.
   const restart = input.viewerId === null && input.allIssues ? null : ownListCursor();
-  return openingOrStandIn(deps, { now: input.now, restart }, read);
+  const { viewerId } = input;
+  const own = viewerId === null ? null : { who: viewerId, order: () => orderedBy(deps, viewerId) };
+  return openingOrStandIn(deps, { now: input.now, restart, own }, read);
+}
+
+/** A digest of what a person's opening list is ordered by: their likes and their districts. */
+async function orderedBy(deps: Deps, viewerId: string): Promise<string> {
+  const [picks, districts] = await Promise.all([
+    issuePicks(deps.db, viewerId),
+    // index: user_districts_pkey
+    deps.db.execute<{ id: string }>(
+      sql`select district_id::text as id from user_districts
+          where user_id = ${viewerId}::uuid
+          order by district_id`,
+      'objects',
+    ),
+  ]);
+  const text = JSON.stringify([
+    3,
+    viewerId,
+    picks.map((pick) => [pick.issueId, pick.starred]),
+    districts.map((district) => district.id),
+  ]);
+  return keyedHash(deps.keyRing, { kind: 'order', text });
 }
 
 async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreItemPage> {
@@ -337,6 +361,7 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
     input.allIssues && firstPhase !== undefined && start.ph === firstPhase
       ? await openingWindow(deps, {
           viewerId,
+          picks,
           home,
           phase: firstPhase,
           state: phaseState,
@@ -365,7 +390,6 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
   while (filled.length < target) {
     const phase = phases[phaseAt];
     if (phase === undefined) {
-          picks,
       break;
     }
     let buffer: OfficeListRow[] = [];
@@ -546,6 +570,7 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
           cEnd: last.cEnd,
           p: last.p,
           pEnd: last.pEnd,
+          ...(likes === undefined ? {} : { l: likes }),
         })
       : null;
 
@@ -570,7 +595,6 @@ async function gridPage(deps: Deps, input: ExploreGridInput): Promise<ExploreIte
       ),
     ),
     loadCandidacyViews(deps.db, { ids: candidacyIds, viewerId, now, ctx }),
-          ...(likes === undefined ? {} : { l: likes }),
   ]);
   const summaries = new Map<string, OfficeSummary>(parts.flatMap((part) => [...part]));
   const views = await loadPostViews(deps.db, viewerId, postIds, await postViewContextOf(deps, now));
