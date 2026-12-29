@@ -3655,9 +3655,18 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
             readonly claim: Extract<SeatClaim, { readonly state: 'seated' }>;
           } => {
             if (entry.claim === null || entry.claim.basis !== 'cited_term_start') return false;
+            const heldPastEnd =
+              holder.term_ended_on !== undefined &&
+              holder.term_ended_on !== null &&
+              holder.term_ended_on <= input.today;
             if (
               holder.term_end !== null &&
-              !(entry.result.kind === 'retention' && holder.term_end < entry.claim.to)
+              !(
+                (entry.result.kind === 'retention' ||
+                  heldPastEnd ||
+                  holder.term_end <= entry.claim.from) &&
+                holder.term_end < entry.claim.to
+              )
             ) {
               return false;
             }
@@ -3682,7 +3691,9 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           holder.term_ended_on <= input.today;
         const needsTermEnd =
           holder.term_end === null ||
-          ((heldPastEnd || holder.term_end <= chosenEntry.claim.from) &&
+          ((chosenEntry.result.kind === 'retention' ||
+            heldPastEnd ||
+            holder.term_end <= chosenEntry.claim.from) &&
             chosenEntry.claim.to > holder.term_end);
         if (!needsTermEnd) continue;
         const termEndProof: FieldMetaRow = {

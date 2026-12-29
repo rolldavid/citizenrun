@@ -79357,4 +79357,3 @@
   notes: 'Verified 2026-12-27: robots.txt on www.cookcountyclerkil.gov answered 200 and allows /api/ElectedOfficial/GetOfficials for User-agent *. Streams the official JSON feed transiently in memory in one GET, dropping all personal contact fields at parse, excluding village/township library trustees and expired terms, and computing exact next-vote years and Illinois statutory term-end dates for suburban Cook municipalities, townships, park districts, public library districts, fire protection districts, and school boards.'
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
-

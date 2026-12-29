@@ -763,12 +763,15 @@ function assembleState(
       const comparedByStage10 = new Set(
         derivedCohort.flatMap((h) => h.field_meta['since']?.derived?.inputs ?? []),
       );
-      // A board elected in part: only the rows that stage 10 names change; the others stay.
+      // A board elected in part: only the rows that stage 10 names change (plus any sitting
+      // member who won re-election in this cohort); the others stay.
       const compared = sourcedCohort.filter((h) => comparedByStage10.has(h.source_key));
       let activeSourced = sourcedCohort;
       if (office.seats > 1 && compared.length > 0 && compared.length < sourcedCohort.length) {
         partOffices.add(officeKey);
-        activeSourced = compared;
+        activeSourced = sourcedCohort.filter(
+          (h) => comparedByStage10.has(h.source_key) || derivedCohort.some((d) => samePerson(h, d)),
+        );
       }
       // The seats of this election stand empty on the list: the winners take them, if they fit.
       if (

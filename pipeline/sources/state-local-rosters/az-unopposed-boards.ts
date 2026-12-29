@@ -40,6 +40,7 @@ import {
   readFailure,
   withoutContact,
   words,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 import type {
   DirectoryRead,
@@ -502,7 +503,7 @@ function computeTermDates(
 }
 
 function isActiveTermEnd(termEnd: string, readOn: string): boolean {
-  return termEnd >= AZ_UNOPPOSED_MIN_TERM_END && termEnd >= readOn;
+  return termEnd >= AZ_UNOPPOSED_MIN_TERM_END && !isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 /**
