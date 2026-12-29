@@ -3,6 +3,7 @@ import { clearUnavailableCampaigns } from '@citizenrun/shared/api';
 import { useQueryClient } from '@tanstack/react-query';
 import { router } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import type { RefObject } from 'react';
 
 import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
 import { openDiscussion, openRoom } from '@/lib/discuss';
@@ -35,6 +36,36 @@ const EXPLORE_MAP = '/explore?view=map';
 
 function openExplore(): void {
   router.push(EXPLORE_MAP);
+}
+
+type Entry = {
+  /** A press is on its way: a second one joins it. */
+  opening: RefObject<boolean>;
+  onOpening: (subjectId: string | null) => void;
+  onAnswer: (outcome: DiscussOutcome, onRejoin: () => void) => void;
+};
+
+/**
+ * Asks for a subject's chat, and says what came of it with the way to ask again. It stands outside
+ * the hook because it calls itself: a function inside that does makes the build keep nothing there.
+ */
+function askForChat(subject: DiscussionSubject, rejoin: boolean, entry: Entry): void {
+  const { opening, onOpening, onAnswer } = entry;
+  if (opening.current) return;
+  opening.current = true;
+  onOpening(subject.id);
+  const isStillHere = holdSession();
+  const settle = (outcome: DiscussOutcome): void => {
+    opening.current = false;
+    onOpening(null);
+    if (!isStillHere()) return;
+    onAnswer(outcome, () => {
+      askForChat(subject, true, entry);
+    });
+  };
+  void openDiscussion(subject, { rejoin }).then(settle, () => {
+    settle({ status: 'failed', code: 'internal' });
+  });
 }
 
 /**
@@ -125,34 +156,19 @@ export function useCampaignsViewModel(input: {
   }, [queryClient]);
 
   const opening = useRef(false);
-  const open = useCallback(
-    function join(subject: DiscussionSubject, rejoin: boolean): void {
-      // A second press joins the first.
-      if (opening.current) return;
-      opening.current = true;
-      setOpeningId(subject.id);
-      const isStillHere = holdSession();
-      const settle = (outcome: DiscussOutcome): void => {
-        opening.current = false;
-        setOpeningId(null);
-        if (!isStillHere()) return;
-        onDiscussAnswer(outcome, () => {
-          join(subject, true);
-        });
-      };
-      void openDiscussion(subject, { rejoin }).then(settle, () => {
-        settle({ status: 'failed', code: 'internal' });
-      });
-    },
-    [onDiscussAnswer],
-  );
   const onDiscuss = useCallback(
     (subject: DiscussionSubject) => {
       const chat = chatOf(loaded, subject);
       if (chat?.state === 'joined' && chat.roomId !== null) openRoom(chat.roomId);
-      else open(subject, false);
+      else {
+        askForChat(subject, false, {
+          opening,
+          onOpening: setOpeningId,
+          onAnswer: onDiscussAnswer,
+        });
+      }
     },
-    [open, loaded],
+    [onDiscussAnswer, loaded],
   );
 
   const onClear = useCallback(() => {
