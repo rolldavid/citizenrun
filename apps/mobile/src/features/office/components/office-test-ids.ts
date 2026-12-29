@@ -83,10 +83,6 @@ export const OFFICE_TEST_IDS = {
   runnerMenu: 'office.runner-menu',
   /** The menu that button opens. */
   runnerMenuItems: 'office.runner-menu-items',
-  /** Around the posts that tag the office: their head, their grid and "Show more". */
-  posts: 'office.posts',
-  postGrid: 'office.post-grid',
-  postsMore: 'office.posts-more',
   actions: 'office.actions',
   runButton: 'office.run-button',
   followButton: 'office.follow-button',

@@ -744,11 +744,9 @@ test.describe('the public pages are taken over from the server', () => {
       await page.goto(`/office/${declared}`);
       await expect(page.getByTestId(office.declaredRunners)).toBeVisible();
       await expect(page.getByTestId(office.declaredRunners)).toHaveAttribute('data-nosnippet');
-      await expect(page.getByTestId(office.posts)).toHaveAttribute('data-nosnippet');
       await expectNoA11yViolations(page);
 
       const ids: Partial<Record<PageName, string>> = {
-        person: person.posts,
         user: profile.content,
         post: post.content,
       };

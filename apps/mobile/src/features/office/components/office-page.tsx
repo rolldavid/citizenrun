@@ -16,7 +16,6 @@ import { OfficeHolders, hasHolders } from '@/features/office/components/office-h
 import { OfficeLastBallot } from '@/features/office/components/office-last-ballot';
 import { OfficeNotices } from '@/features/office/components/office-notices';
 import { OfficeNow } from '@/features/office/components/office-now';
-import { OfficePosts } from '@/features/office/components/office-posts';
 import { OfficeRunning } from '@/features/office/components/office-running';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
@@ -436,11 +435,6 @@ function WholeOffice({
               </OfficeDetailRow>
             </Block>
           ))}
-          {data.posts === null || data.posts.items.length === 0 ? null : (
-            <Block id="posts" style={SECTION} onPlace={place}>
-              <OfficePosts posts={data.posts} t={t} />
-            </Block>
-          )}
         </View>
       </PageScroll>
       <ShareMenu vm={data.shareMenu} anchor={shareAnchor} />

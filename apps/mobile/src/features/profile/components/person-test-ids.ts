@@ -2,7 +2,7 @@
 export const PERSON_TEST_IDS = {
   screen: 'person.screen',
   loading: 'person.loading',
-  loadingOverPosts: 'person.loading-over-posts',
+  loadingActions: 'person.loading-actions',
   header: 'person.header',
   /** The whole photo under the header, for a licence that keeps it there. */
   photo: 'person.photo',
@@ -15,15 +15,13 @@ export const PERSON_TEST_IDS = {
   tab: 'person.tab',
   /** What the page holds beside its tabs at expanded, and under them elsewhere. */
   aside: 'person.aside',
-  postsRetry: 'person.posts-retry',
   sectionRetry: 'person.section-retry',
   share: 'person.share',
   more: 'person.more',
   moreBar: 'person.more-bar',
   menu: 'person.menu',
-  postGrid: 'person.post-grid',
-  /** Around the posts that tag the person: their head and their grid. */
-  posts: 'person.posts',
+  /** The rows of the section the page waits to open on. */
+  sectionLoading: 'person.section-loading',
   // The header's parts, named through C-CandidateHeader.
   website: 'person.website',
   // The office held and the race, each a link in its line, and the words under each by its name.

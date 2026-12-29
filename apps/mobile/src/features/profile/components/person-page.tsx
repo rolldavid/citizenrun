@@ -6,8 +6,6 @@ import { View } from 'react-native';
 import type { HostInstance, ViewStyle } from 'react-native';
 
 import { useFundingParts } from '@/features/profile/components/funding-parts';
-import { PostGrid } from '@/features/profile/components/post-grid';
-import { PostGridLoading } from '@/features/profile/components/post-grid-loading';
 import {
   presentPersonDuty,
   presentPersonHeader,
@@ -16,23 +14,19 @@ import {
 } from '@/features/profile/components/present-person';
 import { useRecordParts } from '@/features/profile/components/record-parts';
 import type { PersonReadyData, PersonViewModel } from '@/features/profile/view-models/person.types';
-import type { PostCell } from '@/features/profile/view-models/user-profile.types';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { TrackRecordBlock } from '@/features/track-record';
 import { nextDayIn, useNow } from '@/lib/now';
 import { useShareOffer } from '@/lib/shares-open';
-import type { Paged } from '@/lib/view-models/common.types';
 import { CandidateHeader } from '@/ui/components/candidate-header';
 import { EmptyState } from '@/ui/components/empty-state';
 import { ShareIconButton } from '@/ui/components/share-icon-button';
 import { Menu } from '@/ui/components/menu';
 import { Screen } from '@/ui/components/screen';
-import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
 import { presentItemMenu } from '@/ui/present/item-menu';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { space } from '@/ui/tokens';
-import { noSnippet } from '@/ui/web-attrs';
 
 import { ClaimDialog } from './claim-dialog';
 import { LinksSheet, useLinksSheet } from './links-sheet';
@@ -47,6 +41,7 @@ import { PersonPhoto } from './person-photo';
 import { PersonTabs } from './person-tabs';
 import { PERSON_TEST_IDS } from './person-test-ids';
 import type { PresentCtx } from './present-person';
+import { PersonSectionLoading } from './person-section-loading';
 import { usePersonTab } from './use-person-tab';
 import { usePersonLocale, usePersonT } from './use-person-t';
 
@@ -57,11 +52,8 @@ type ReadyPerson = Extract<PersonViewModel, { status: 'ready' }>;
 const TOP: ViewStyle = { paddingTop: space.x3 };
 const TOP_NO_BAR: ViewStyle = { paddingTop: space.x6 };
 const END: ViewStyle = { paddingBottom: space.x12 };
-// The box of the posts fills the screen: their grid scrolls the page.
-const FILL: ViewStyle = { flex: 1, minHeight: 0 };
 const TRACK: ViewStyle = { marginTop: space.x4 };
 const PAGE_BUTTONS: ViewStyle = { flexDirection: 'row', gap: space.x2 };
-const WAITING_ROWS: ViewStyle = { gap: space.x2 };
 
 /** A handle as it is written. */
 const AT = '@';
@@ -75,16 +67,6 @@ function nothing(): void {
 function comesWithPage(section: object | null | undefined): boolean {
   return section != null && 'model' in section;
 }
-
-/** The posts until their first page answers: a grid that waits, and asks for nothing. */
-const POSTS_WAITING: Paged<PostCell> = {
-  items: [],
-  status: 'loading',
-  onEndReached: nothing,
-  onRetryMore: nothing,
-};
-/** The posts when their first page failed: none to draw, and the way to try again in their place. */
-const POSTS_FAILED: Paged<PostCell> = { ...POSTS_WAITING, status: 'end' };
 
 /**
  * The way to the menu and the share icon beside it, on a page with no bar of its own. The icon comes
@@ -129,16 +111,6 @@ type SectionProps = {
   t: TFunction;
 };
 
-/** The rows of a section whose code and words are on their way. */
-function SectionLoading(): JSX.Element {
-  return (
-    <View style={WAITING_ROWS}>
-      <Skeleton shape="row" />
-      <Skeleton shape="row" />
-    </View>
-  );
-}
-
 /** The place of a section whose code could not be loaded, with the way to ask for it again. */
 function SectionFailed({
   onRetry,
@@ -177,7 +149,7 @@ function PersonRecord({ data, onAnswered, onStopped, t }: SectionProps): JSX.Ele
     return failed ? (
       <SectionFailed onRetry={retry} onStopped={onStopped} t={t} />
     ) : (
-      <SectionLoading />
+      <PersonSectionLoading />
     );
   }
   return 'model' in section ? (
@@ -198,7 +170,7 @@ function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.El
     return failed ? (
       <SectionFailed onRetry={retry} onStopped={onStopped} t={t} />
     ) : (
-      <SectionLoading />
+      <PersonSectionLoading />
     );
   }
   return 'model' in section ? (
@@ -212,10 +184,10 @@ function PersonFunding({ data, onAnswered, onStopped, t }: SectionProps): JSX.El
  * The page of a candidate or an officeholder: the header every person gets, with the office held, the
  * race and the next date, and what the page has to say under it; the person's votes and money in two
  * figures where they are known; then its sections as tabs, open on the first that has something to
- * read. Posts are the ones that tag the person; Record and Funding stand in tabs where the page does
- * not ask for help for the person, and are links to their own screens where it does (D-948); Filings
- * holds the races, the offices held and the map of where the office is. At expanded that map stands in
- * a column beside every tab. The screen loads this module on demand (D-1058).
+ * read. Record and Funding stand in tabs where the page does not ask for help for the person, and are
+ * links to their own screens where it does (D-948); Filings holds the races, the offices held and the
+ * map of where the office is. At expanded that map stands in a column beside every tab. The screen
+ * loads this module on demand (D-1058).
  */
 export function PersonPage({
   vm,
@@ -271,8 +243,6 @@ export function PersonPage({
     ((tab === 'record' && !comesWithPage(data.record?.section)) ||
       (tab === 'funding' && !comesWithPage(data.funding?.section)));
   const besideMoney = frame === 'record' || frame === 'funding';
-  const failed = data.posts === null && data.onRetryPosts !== null;
-  const posts = data.posts ?? (failed ? POSTS_FAILED : POSTS_WAITING);
 
   const { lines, ...header } = presentPersonHeader(data, t, ctx);
   const support = presentPersonSupport(data, t);
@@ -387,7 +357,10 @@ export function PersonPage({
   const body = (): JSX.Element => {
     switch (tab) {
       case null:
-        return under(<PostGridLoading testID={PERSON_TEST_IDS.postGrid} />, null);
+        // Until the filings have the office of the seat, or for good where there is no section.
+        return frame === null
+          ? under(null, column ? null : aside)
+          : under(<PersonSectionLoading testID={PERSON_TEST_IDS.sectionLoading} />, null);
       case 'record':
         return section(
           t('profile:person.tabRecord'),
@@ -403,46 +376,6 @@ export function PersonPage({
           t('profile:person.tabFilings'),
           <PersonFilings data={data} placeBeside={column} t={t} ctx={ctx} />,
         );
-      case 'posts': {
-        return (
-          // What people posted is theirs: search engines are told not to quote it (INV-19). The
-          // grid scrolls the page, so the one view that holds the posts holds the page over them,
-          // and says so only once there are posts in it.
-          <View
-            style={FILL}
-            role="tabpanel"
-            aria-label={t('profile:person.tabPosts')}
-            testID={PERSON_TEST_IDS.posts}
-            {...(data.posts === null ? {} : noSnippet())}
-          >
-            <PostGrid
-              posts={posts}
-              top={top}
-              empty={
-                failed ? (
-                  <EmptyState
-                    kind="error"
-                    title={t('common:states.errorTitle')}
-                    action={{
-                      label: t('common:ui.retry'),
-                      onPress: data.onRetryPosts ?? nothing,
-                      testID: PERSON_TEST_IDS.postsRetry,
-                    }}
-                  />
-                ) : (
-                  <EmptyState title={t('profile:person.noPostsNamed', { name: person.name })} />
-                )
-              }
-              end={column ? null : aside}
-              t={t}
-              onRefresh={data.onRefresh}
-              refreshing={vm.refreshing}
-              restoreKey={`/c/${person.slug}#grid`}
-              testID={PERSON_TEST_IDS.postGrid}
-            />
-          </View>
-        );
-      }
     }
   };
 
@@ -451,7 +384,6 @@ export function PersonPage({
       <Screen
         width="page"
         offline={stale}
-        scroll={tab !== 'posts'}
         aside={column ? aside : null}
         appBar={
           compact

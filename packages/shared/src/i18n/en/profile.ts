@@ -81,7 +81,6 @@ export const profile = {
     seats: 'Offices held',
     since: 'Since {{year}}',
     until: 'Until {{year}}',
-    noPostsNamed: 'No posts tag {{name}} yet.',
     runningLine: 'Running for <office>{{office}}</office>\u00a0· {{place}}\u00a0· {{party}}',
     runningLinePlain: 'Running for <office>{{office}}</office>\u00a0· {{place}}',
     // Once the election is over, for someone who holds no office and runs for none.
@@ -92,7 +91,6 @@ export const profile = {
     nextElection: 'Next election {{date}}',
     leaves: "This opens the campaign's own page",
     leavesOpen: 'Open',
-    tabPosts: 'Posts',
     tabRecord: 'Record',
     tabFunding: 'Funding',
     tabFilings: 'Filings',

@@ -73,14 +73,7 @@ const ORIGIN: FeedOrigin = {
 let unsink: () => void = () => undefined;
 
 function serve(office: OfficeDetail = OFFICE): void {
-  installApiStub([
-    { method: 'GET', path: `/v1/offices/${SLUG}`, reply: json(200, office) },
-    {
-      method: 'GET',
-      path: `/v1/offices/${OFFICE.id}/posts`,
-      reply: json(200, { items: [], nextCursor: null }),
-    },
-  ]);
+  installApiStub([{ method: 'GET', path: `/v1/offices/${SLUG}`, reply: json(200, office) }]);
   configureTestApiClient();
 }
 

@@ -10,7 +10,6 @@ import { loadTrackRecordParts } from '@/features/track-record';
 import { OfficeDocumentTitle } from '@/features/office/components/office-document-title';
 import { loadOfficePage } from '@/features/office/components/office-page-loader';
 import { requestNudge } from '@/features/nudges';
-import { postGridHeight } from '@/features/office/components/office-posts';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
 import * as fixtures from '@/features/office/view-models/office.fixtures';
 import { completeOffice } from '@/features/office/view-models/office.build';
@@ -49,35 +48,6 @@ import { HeroContext } from '@/ui/transition/provider';
 import type { HeroRuntime } from '@/ui/transition/provider';
 
 import { OfficeScreen, OfficeScreenView } from './office-screen';
-
-/** What a list hands the list library, as far as the stand-in reads it. */
-type Handed = {
-  data?: readonly unknown[] | null;
-  renderItem?:
-    ((info: { item: unknown; index: number; target: 'Cell' }) => ReactElement | null) | null;
-  keyExtractor?: (item: unknown, index: number) => string;
-};
-
-// jsdom lays nothing out, so the library draws no item there. A stand-in that draws every item
-// takes its place: the page's one list is the grid of the posts that tag the office.
-vi.mock('@shopify/flash-list', async (importOriginal) => {
-  const actual = await importOriginal<Record<string, unknown>>();
-  function StandIn(props: Handed): ReactElement {
-    const { data, renderItem, keyExtractor } = props;
-    return createElement(
-      'div',
-      { 'data-stand-in': 'list' },
-      (data ?? []).map((item, index) =>
-        createElement(
-          'div',
-          { key: keyExtractor?.(item, index) ?? String(index), 'data-cell': index },
-          renderItem?.({ item, index, target: 'Cell' }),
-        ),
-      ),
-    );
-  }
-  return { ...actual, FlashList: StandIn };
-});
 
 // The page's nudge slot reads the route it stands on, which the router's stand-in answers.
 vi.mock('expo-router', async () => {
@@ -279,20 +249,6 @@ function tell(part: Element, width: number, height: number): void {
   });
 }
 
-/** Gives the block of the posts its width, and then the grid in it the box that width makes. */
-function layOutPosts(width: number): HTMLElement {
-  const block = screen.getByTestId('office.posts');
-  tell(block, width, 0);
-  const grid = screen
-    .getAllByTestId('office.post-grid')
-    .find((part) => typeof Reflect.get(part, '__reactLayoutHandler') === 'function');
-  if (grid === undefined) {
-    throw new Error('the grid does not read its layout');
-  }
-  tell(grid, width, postGridHeight(6, width));
-  return block;
-}
-
 /** True when `later` comes after `earlier` in the document. */
 function follows(earlier: Element, later: Element): boolean {
   return (earlier.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
@@ -390,12 +346,12 @@ describe('OfficeScreenView', () => {
 
   it('draws the answer of the hook, whose data the page builds, as it draws data that is whole', () => {
     setViewport(...COMPACT);
-    const { posts, share, shareMenu, menu, report, block, repostFlow, ...data } = dataOf(
+    const { share, shareMenu, menu, report, block, repostFlow, ...data } = dataOf(
       fixtures.officeCouncilListed,
     );
     const { office, signedIn, publicPage, actions } = data;
     const answered: OfficeAnsweredData = {
-      ...{ posts, share, shareMenu, menu, report, block, repostFlow, office, publicPage },
+      ...{ share, shareMenu, menu, report, block, repostFlow, office, publicPage },
       input: {
         office,
         now: NOW,
@@ -859,68 +815,6 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.share')).toBeNull();
   });
 
-  it('six cells and Show more', () => {
-    setViewport(...COMPACT);
-    const onEndReached = vi.fn();
-    const onRetryMore = vi.fn();
-    const found = dataOf(fixtures.officePosts).posts;
-    if (found === null) throw new Error('the fixture has posts');
-    const withPosts = (status: typeof found.status): OfficeViewModel =>
-      readyWith({ posts: { ...found, status, onEndReached, onRetryMore } });
-    draw(withPosts('ready'));
-    const width = COMPACT[0] - 2 * space.x4;
-    const block = layOutPosts(width);
-    // The block is the last of the page.
-    expect(sectionOf(block).nextElementSibling).toBeNull();
-    // One view holds the head, the grid and the button.
-    expect(within(block).getByRole('heading', { level: 2, name: 'Posts' })).toBeTruthy();
-    const grid = within(block).getByTestId('office.post-grid');
-    const cells = within(grid).getAllByRole('link');
-    expect(cells).toHaveLength(6);
-    expect(cells.map((cell) => cell.getAttribute('data-testid'))).toEqual(
-      found.items.map((cell) => `office.post-grid-${cell.post.id}`),
-    );
-    expect(cells.map((cell) => cell.getAttribute('href'))).toEqual(
-      found.items.map((cell) => `/p/${cell.post.id}`),
-    );
-    for (const cell of cells) {
-      expect(nameOf(cell)).toBe('Photo by Ames Fixture');
-      // Nothing stands over a photo.
-      expect(cell.textContent).toBe('');
-      expect(cell.querySelector('svg')).toBeNull();
-    }
-    // The grid's box is as tall as its two rows, so the page scrolls and the grid does not.
-    expect(grid.parentElement?.style.height).toBe(`${String(postGridHeight(6, width))}px`);
-    expect(postGridHeight(6, width)).toBeGreaterThan(postGridHeight(3, width));
-    expect(postGridHeight(4, width)).toBe(postGridHeight(6, width));
-    expect(postGridHeight(7, width)).toBeGreaterThan(postGridHeight(6, width));
-    const more = within(block).getByTestId('office.posts-more');
-    expect(more.getAttribute('role')).toBe('button');
-    expect(more.textContent).toBe('Show more');
-    expect(follows(grid, more)).toBe(true);
-    fireEvent.click(more);
-    expect(onEndReached).toHaveBeenCalledTimes(1);
-
-    // While the next ones load the button is busy and takes no press.
-    draw(withPosts('loadingMore'));
-    const busy = screen.getByTestId('office.posts-more');
-    expect(busy.getAttribute('aria-busy')).toBe('true');
-    fireEvent.click(busy);
-    expect(onEndReached).toHaveBeenCalledTimes(1);
-
-    // After a page that failed, the same button asks for it again.
-    draw(withPosts('moreFailed'));
-    fireEvent.click(screen.getByTestId('office.posts-more'));
-    expect(onRetryMore).toHaveBeenCalledTimes(1);
-    expect(onEndReached).toHaveBeenCalledTimes(1);
-
-    // With every post loaded there is nothing more to show.
-    draw(withPosts('end'));
-    layOutPosts(width);
-    expect(screen.getByTestId('office.post-grid')).toBeTruthy();
-    expect(screen.queryByTestId('office.posts-more')).toBeNull();
-  });
-
   it('who was elected and does not hold the office yet stands under the holder', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeIncoming);
@@ -1240,19 +1134,13 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.official-link-bodyPage')).toBeNull();
   });
 
-  it('no posts block when there are none', () => {
+  it('nobody but the record and the runners speaks on the page: it holds no post', () => {
     setViewport(...COMPACT);
-    draw(fixtures.officeReady);
-    expect(dataOf(fixtures.officeReady).posts).toBeNull();
-    expect(screen.queryByTestId('office.posts')).toBeNull();
-    expect(screen.queryByTestId('office.posts-more')).toBeNull();
+    draw(fixtures.officeLoggedOut);
     expect(screen.queryByRole('heading', { name: 'Posts' })).toBeNull();
-    // A list that came back empty draws no head either.
-    const found = dataOf(fixtures.officePosts).posts;
-    if (found === null) throw new Error('the fixture has posts');
-    draw(readyWith({ posts: { ...found, items: [], status: 'end' } }));
-    expect(screen.queryByTestId('office.posts')).toBeNull();
-    expect(screen.queryByRole('heading', { name: 'Posts' })).toBeNull();
+    expect(
+      screen.queryAllByRole('link').filter((each) => each.getAttribute('href')?.startsWith('/p/')),
+    ).toEqual([]);
   });
 
   it('show all', () => {
@@ -2437,19 +2325,14 @@ describe('the office page of a visitor with no session on the web', () => {
     setViewport(...COMPACT);
     draw(fixtures.officeLoggedOut);
     const declared = screen.getByTestId('office.declared-runners');
-    const posts = screen.getByTestId('office.posts');
     expect(declared.getAttribute('data-nosnippet')).toBe('');
-    expect(posts.getAttribute('data-nosnippet')).toBe('');
-    // Every declared runner and every post is inside its view.
+    // Every declared runner is inside its view.
     const runners = screen.getAllByTestId(/^office\.declared-runner-\d+$/u);
     expect(runners).toHaveLength(dataOf(fixtures.officeLoggedOut).declaredRunners.entries.length);
     for (const runner of runners) {
       expect(declared.contains(runner)).toBe(true);
     }
-    const grid = within(layOutPosts(360)).getByTestId('office.post-grid');
-    expect(posts.contains(grid)).toBe(true);
-    expect(grid.querySelectorAll('[data-cell]').length).toBeGreaterThan(0);
-    // What the record says of the office stands outside both views.
+    // What the record says of the office stands outside it.
     expect(screen.getByTestId('office.about').closest('[data-nosnippet]')).toBeNull();
     expect(
       screen.getByRole('heading', { name: 'Who is running' }).closest('[data-nosnippet]'),
@@ -3007,7 +2890,9 @@ describe("a person's money and record on the office page", () => {
     'officeDepthReady',
   ] as const)('%s says nothing of them, for a holder or a candidate', (name) => {
     setViewport(...COMPACT);
-    draw(fixtures[name]);
+    const fixture = FIXTURES[name];
+    if (fixture === undefined) throw new Error(`no fixture ${name}`);
+    draw(fixture);
     const root = screen.getByTestId('office.screen');
     expect(root.textContent).not.toMatch(
       /raised|on hand|outside spending|votes cast|sponsored|voted yes|on your issues|donate|volunteer|campaign site|not known yet/iu,
@@ -3098,7 +2983,7 @@ describe('sharing from the office page', () => {
 describe('an office with little on file', () => {
   /** The page as a visitor reads it, built from the office alone. */
   function read(office: OfficeDetail): void {
-    const { posts, share, shareMenu, menu, report, block, repostFlow, publicPage } = dataOf(
+    const { share, shareMenu, menu, report, block, repostFlow, publicPage } = dataOf(
       fixtures.officeSignedOut,
     );
     draw({
@@ -3106,7 +2991,7 @@ describe('an office with little on file', () => {
       refreshing: false,
       stale: false,
       data: {
-        ...{ posts, share, shareMenu, menu, report, block, repostFlow, office, publicPage },
+        ...{ share, shareMenu, menu, report, block, repostFlow, office, publicPage },
         input: {
           office,
           now: NOW,

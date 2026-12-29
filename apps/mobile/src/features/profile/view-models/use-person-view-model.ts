@@ -27,7 +27,6 @@ import { links } from '@/platform/links';
 
 import { helpPressEvent } from '../data/help-offer';
 import { personPlaceholderFromPage } from '../data/person-page-data';
-import { usePersonPostPages } from '../data/person-posts';
 import { useClaimPerson } from '../data/use-claim-person';
 import { useHelpOffer } from '../data/use-help-offer';
 import { usePerson } from '../data/use-person';
@@ -59,7 +58,6 @@ import type {
   PersonViewModel,
 } from './person.types';
 import { personSubject } from './sign-up-subject';
-import { postCells } from './user-profile.build';
 
 /** The claim dialog: 'asked' was pressed before it was known who is here. */
 type ClaimStep = 'closed' | 'asked' | 'open';
@@ -104,9 +102,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
   const mapStyle = useMapStyle(online && mapOffice.data?.outline != null);
   const me = useMe().me;
   const signedIn = me !== null;
-  // The page's data names the person before the API has: the posts are on their way with it.
-  const posts = usePersonPostPages(detail?.id ?? answer?.data.id ?? null);
-  const postItems = useMemo(() => postCells(posts.posts), [posts.posts]);
   const shareMenu = useShareMenu();
   const report = useReportFlow();
   // A person is not a user until a claim, so nothing here opens it; the overlays still take it.
@@ -246,14 +241,10 @@ export function usePersonViewModel(slug: string): PersonViewModel {
     if (messageHref !== null && owner !== null) rememberRecipient(owner);
   }, [messageHref]);
 
-  const postsLoaded = posts.source.status === 'success';
   const onRefresh = (): void => {
     void person.refetch();
     if (seatSlug !== null) {
       void seatOffice.refetch();
-    }
-    if (detail !== undefined) {
-      void posts.source.refetch();
     }
     if (ownerHandle !== null) {
       void ownerQuery.refetch();
@@ -388,21 +379,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
             claim,
             help,
             owner,
-            // The posts block never holds the page back: it is drawn once its first page answers.
-            posts: postsLoaded
-              ? {
-                  items: postItems,
-                  status: posts.status,
-                  onEndReached: posts.onEndReached,
-                  onRetryMore: posts.onRetryMore,
-                }
-              : null,
-            onRetryPosts:
-              posts.source.status === 'error'
-                ? () => {
-                    void posts.source.refetch();
-                  }
-                : null,
             share,
             shareMenu: shareMenu.vm,
             menu: personMenu({ personId: detail.id, signedIn, share, report }),

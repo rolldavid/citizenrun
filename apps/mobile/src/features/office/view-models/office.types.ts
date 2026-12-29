@@ -9,7 +9,6 @@ import type {
   ContactPointView,
   OfficeCandidateView,
   OfficeDetail,
-  PostView,
   PublicDeclarationView,
 } from '@citizenrun/shared';
 
@@ -17,10 +16,8 @@ import type { PublicPageChrome } from '@/features/nudges';
 import type { RepostFlow } from '@/features/post';
 import type {
   BlockFlow,
-  Href,
   ItemMenu,
   OfficeActions,
-  Paged,
   PersonEntry,
   ReportFlow,
   ShareMenuViewModel,
@@ -49,7 +46,6 @@ export type OfficeReadyData = {
   officeholders: readonly { holder: OfficeDetail['officeholders'][number]; entry: PersonEntry }[];
   roles: Readonly<Record<string, readonly RoleLine[]>>; // by person id: a holder's roles inside the body today, the first the line under the name; a holder with none is absent
   pastHolders: PastHolders; // who held it before; no part when total is 0
-  posts: Paged<{ post: PostView; href: Href }> | null; // SCR-office-slug block 16; null while the first page loads, fails or is empty
   where: DistrictMapModel; // MAP-mini-map: opens Explore's map on the district; null with no outline
   share: (() => void) | null; // SCR-office-slug: opens the share menu on the office's link
   shareMenu: ShareMenuViewModel; // SCR-office-slug: the open share menu, or its closed state
@@ -85,8 +81,7 @@ export type OfficeContact = {
 };
 
 /** The members of the ready data the social layer adds: built by the hook, not by buildOffice. */
-export type OfficeSocialKey =
-  'posts' | 'share' | 'shareMenu' | 'menu' | 'report' | 'block' | 'repostFlow';
+export type OfficeSocialKey = 'share' | 'shareMenu' | 'menu' | 'report' | 'block' | 'repostFlow';
 
 export type OfficeViewModel = ViewState<OfficeReadyData>;
 

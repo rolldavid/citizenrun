@@ -195,7 +195,6 @@ export const office = {
     holdersLast: 'Who held it last',
     board: 'Board control',
     running: 'Who is running',
-    posts: 'Posts',
   },
   results: {
     caption: 'Past results',
@@ -328,9 +327,6 @@ export const office = {
     showAll: 'Show all {{count}}',
     says: "Says they're running",
     menu: 'Options for @{{handle}}',
-  },
-  posts: {
-    more: 'Show more',
   },
   // The official pages of the governing body: the place is named, never the person who holds the office.
   links: {

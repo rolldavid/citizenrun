@@ -13,7 +13,6 @@ import type {
   PastHolderView,
   PersonPosition,
   PersonSummary,
-  PostView,
   PublicDeclarationView,
   ResultView,
   TrackRecord,
@@ -23,8 +22,6 @@ import type {
 import {
   fixtureBlockFlow,
   fixtureItemMenu,
-  fixturePhotoMedia,
-  fixturePost,
   fixtureReportFlow,
   fixtureShareMenu,
 } from '@/lib/view-models/__fixtures__/social';
@@ -761,7 +758,6 @@ const officeReadyData: OfficeReadyData = {
       entry: { person: CAROL_WYNN, href: '/c/carol-wynn', onToggleFollow: null },
     },
   ],
-  posts: null,
   where: { ...PLACE, outline: OFFICE.outline, style: null, onOpen: noop },
   share: noop,
   shareMenu: fixtureShareMenu(),
@@ -2340,34 +2336,6 @@ export const officeSingleIssue: OfficeViewModel = ready({
   }),
 });
 
-/** Six live posts that tag the fixture office, each with one photo. */
-const OFFICE_POSTS: readonly PostView[] = Array.from({ length: 6 }, (_each, index) =>
-  fixturePost({
-    id: `01890000-0000-7000-8000-${String(1860 + index).padStart(12, '0')}`,
-    media: [fixturePhotoMedia(index)],
-    tags: [
-      {
-        targetType: 'office',
-        id: OFFICE.id,
-        label: OFFICE.title,
-        slug: OFFICE.slug,
-        handle: null,
-      },
-    ],
-  }),
-);
-
-// Block 16 with its first page of six and more to load.
-export const officePosts: OfficeViewModel = ready({
-  ...officeReadyData,
-  posts: {
-    items: OFFICE_POSTS.map((post) => ({ post, href: `/p/${post.id}` })),
-    status: 'ready',
-    onEndReached: noop,
-    onRetryMore: noop,
-  },
-});
-
 /** The public footer of a web visitor with no session; the store records are not known yet. */
 const loggedOutChrome = (path: string): PublicPageChrome => ({
   signUpHref: '/sign-in?next=' + encodeURIComponent(path),
@@ -2390,7 +2358,7 @@ const LOGGED_OUT_RUNNERS: readonly PublicDeclarationView[] = [
   declaration(2, fixtureUser(2, 'test_bell', null), dayBefore(9)),
 ];
 
-/** The page a web visitor with no session sees: single-issue mode, the public footer, the runners and posts. */
+/** The page a web visitor with no session sees: single-issue mode, the public footer and the runners. */
 const loggedOutData: OfficeReadyData = {
   ...SINGLE_ISSUE_DATA,
   office: {
@@ -2407,17 +2375,11 @@ const loggedOutData: OfficeReadyData = {
     total: LOGGED_OUT_RUNNERS.length,
     onShowAll: null,
   },
-  posts: {
-    items: OFFICE_POSTS.map((post) => ({ post, href: `/p/${post.id}` })),
-    status: 'ready',
-    onEndReached: noop,
-    onRetryMore: noop,
-  },
   publicPage: loggedOutChrome(`/office/${OFFICE.slug}`),
   userContentPending: false,
 };
 
-// Web, no session: the public footer in place of the action row, the runners and the posts grid.
+// Web, no session: the public footer in place of the action row, and the runners.
 export const officeLoggedOut: OfficeViewModel = ready(loggedOutData);
 
 // Web, no session, before the request answers: the page's own data, the declared runners waiting.

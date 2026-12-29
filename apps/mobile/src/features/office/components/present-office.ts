@@ -77,7 +77,6 @@ export type OfficeBlockId =
   | 'running'
   | 'lastBallot'
   | 'more'
-  | 'posts'
   | OfficeDetailId;
 
 /** The parts behind the section links of the page. */

@@ -118,7 +118,6 @@ describe('the office fixtures', () => {
         'officeTrackRecords',
         'officeRaceOutside',
         'officeRaceMoney',
-        'officePosts',
         'officeShareDialog',
         'officeShareMenu',
         'officeDepthReady',
@@ -388,21 +387,6 @@ describe('the office fixtures', () => {
         name,
       ).toEqual([null, null, null, null, null, null]);
       expect(data.report.target, name).toBeNull();
-      // The logged-out pages draw the posts grid, so its no-snippet wrapper is captured.
-      if (!['officePosts', 'officeLoggedOut', 'officeLoggedOutPlaceholder'].includes(name)) {
-        expect(data.posts, name).toBeNull();
-      }
-    }
-  });
-
-  it('draws the posts block', () => {
-    const posts = dataOf(officeFixtures.officePosts).posts;
-    expect(posts?.items).toHaveLength(6);
-    // More to load: Show more is offered.
-    expect(posts?.status).toBe('ready');
-    for (const cell of posts?.items ?? []) {
-      expect(cell.href).toBe(`/p/${cell.post.id}`);
-      expect(cell.post.media.length).toBeGreaterThan(0);
     }
   });
 
@@ -577,7 +561,6 @@ describe('the office depth fixtures', () => {
     });
     expect(loggedOut.userContentPending).toBe(false);
     expect(loggedOut.declaredRunners.entries.length).toBeGreaterThan(0);
-    expect(loggedOut.posts?.items.length).toBeGreaterThan(0);
     const next = new URL(loggedOut.publicPage?.signUpHref ?? '', 'http://app.test').searchParams;
     expect(next.get('next')).toBe(`/office/${loggedOut.office.slug}`);
     expect(loggedOut.publicPage?.qr).toMatchObject({ appStoreUrl: null, playStoreUrl: null });
@@ -589,7 +572,6 @@ describe('the office depth fixtures', () => {
     expect(placeholder.declaredRunners).toEqual({ entries: [], total: 0, onShowAll: null });
     expect(placeholder.office.declaredRunners).toEqual([]);
     expect(placeholder.office.declaredRunnersCount).toBe(0);
-    expect(placeholder.posts).toEqual(loggedOut.posts);
     expect(placeholder.publicPage).not.toBeNull();
   });
 

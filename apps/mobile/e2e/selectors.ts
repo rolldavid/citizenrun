@@ -232,10 +232,6 @@ export const SELECTORS = {
     }),
     declaredShowAll: 'office.declared-show-all',
     share: 'office.share',
-    // The posts block that tags the office, and its grid.
-    posts: 'office.posts',
-    postGrid: 'office.post-grid',
-    postsMore: 'office.posts-more',
     // A declared runner's row menu, which offers Report.
     runnerMenu: 'office.runner-menu',
     electoral: 'office.electoral',
@@ -472,16 +468,10 @@ export const SELECTORS = {
     ),
     screen: 'person.screen',
     // The page's sections; Record and Funding are tabs only where the page asks for no help.
-    tab: derived(
-      'person.tab',
-      (tab: 'posts' | 'record' | 'funding' | 'filings') => `person.tab-${tab}`,
-    ),
+    tab: derived('person.tab', (tab: 'record' | 'funding' | 'filings') => `person.tab-${tab}`),
     // The office the header names, and its row beside the page.
     office: 'person.office',
     menu: 'person.menu',
-    // The posts block of a person's page, and its grid.
-    posts: 'person.posts',
-    postGrid: 'person.post-grid',
     // The links beside the tabs that open Funding and the Record where the page shows "I'll help".
     fundingEntry: 'person.funding-entry',
     recordEntry: 'person.record-entry',

@@ -21,7 +21,6 @@ import { runStateFor } from '@/lib/view-models/run-state';
 import { links } from '@/platform/links';
 
 import { officeSignUpSubject } from '../components/office-page-loader';
-import { useOfficePostPages } from '../data/office-posts';
 import { officePlaceholderFromPage } from '../data/office-page-data';
 import { useOffice } from '../data/use-office';
 import { useOfficeCandidatePages } from '../data/use-office-candidate-pages';
@@ -35,7 +34,7 @@ import { useRunOffice } from '../data/use-run-office';
 import type { SignUpSubject } from '@/lib/view-models/sign-up.types';
 
 import { officeActionEvent, officeAt } from './office-answer';
-import type { OfficeAnswer, OfficeAnsweredData, OfficeReadyData } from './office.types';
+import type { OfficeAnswer, OfficeAnsweredData } from './office.types';
 
 /** The page's own menu: Share alone; a declaration is reported from its row. */
 function pageMenu(onShare: () => void): ItemMenu {
@@ -104,7 +103,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
   const online = useIsOnline();
   const mapStyle = useMapStyle(office.data?.outline != null && online);
 
-  const postPages = useOfficePostPages(officeId);
   const { vm: shareMenu, open: openShareMenu } = useShareMenu();
   // The feed item this page was opened from, if any: actions on the office report to it.
   const feed = useFeedOriginReporter(`/office/${slug}`);
@@ -115,25 +113,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     reportFeed('repost');
   }, [reportFeed]);
   const repostFlow = useRepostFlow({ onDone: onShared });
-
-  // Block 16: a cell needs a finished first media item. The block is not drawn while the first page
-  // loads, when it fails or when it holds nothing, and the page never waits for it.
-  const postCells = useMemo(
-    () =>
-      postPages.posts
-        .filter((post) => post.media.length > 0)
-        .map((post) => ({ post, href: `/p/${post.id}` })),
-    [postPages.posts],
-  );
-  const posts: OfficeReadyData['posts'] =
-    postPages.status === 'loading' || postCells.length === 0
-      ? null
-      : {
-          items: postCells,
-          status: postPages.status,
-          onEndReached: postPages.onEndReached,
-          onRetryMore: postPages.onRetryMore,
-        };
 
   // An open page changes at the closing minute and at each midnight there: what filing says, and Run.
   // It waits for no focus and no new answer.
@@ -219,7 +198,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
     onOpenContact: (target: ContactTarget) => links.openContact(target),
     onRefresh: () => {
       void office.refetch();
-      void postPages.source.refetch();
       if (showAll) {
         candidates.refetch();
       }
@@ -283,7 +261,6 @@ export function useOfficeViewModel(slug: string): OfficeAnswer {
           pastHolders,
           callbacks,
         },
-        posts,
         share,
         shareMenu,
         menu: pageMenu(share),

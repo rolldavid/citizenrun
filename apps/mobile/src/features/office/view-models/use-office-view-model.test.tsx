@@ -24,7 +24,6 @@ import {
   officeCandidates,
   officeContactPhoneOnly,
   officeDeclaredRunners,
-  officePosts,
   officeReady,
 } from './office.fixtures';
 import { completeOffice } from './office.build';
@@ -69,15 +68,6 @@ function detailRoute(reply: StubReply | ((index: number) => StubReply)): StubRou
     method: 'GET',
     path: DETAIL_PATH,
     reply: (_request, index) => (typeof reply === 'function' ? reply(index) : reply),
-  };
-}
-
-/** E-OFF-03 for the fixture office: one page of these posts. */
-function postsRoute(items: readonly unknown[], nextCursor: string | null = null): StubRoute {
-  return {
-    method: 'GET',
-    path: `/v1/offices/${OFFICE.id}/posts`,
-    reply: json(200, { items, nextCursor }),
   };
 }
 
@@ -135,7 +125,6 @@ async function loaded() {
 function holdPosts(): () => void {
   const stubbed = globalThis.fetch;
   let release: () => void = () => undefined;
-  let asked = 0;
   const gate = new Promise<void>((resolve) => {
     release = resolve;
   });
@@ -440,7 +429,7 @@ describe('useOfficeViewModel', () => {
   });
 
   it('shares the office image with its link', async () => {
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     const hook = await loaded();
     const data = readyOf(hook.result.current);
     expect(data.shareMenu.open).toBe(false);
@@ -469,7 +458,6 @@ describe('useOfficeViewModel', () => {
     const declarationId = withRunners.declaredRunners[0]?.id ?? '';
     stub.use([
       detailRoute(json(200, withRunners)),
-      postsRoute([]),
       {
         method: 'POST',
         path: '/v1/reports',
@@ -496,32 +484,8 @@ describe('useOfficeViewModel', () => {
     ]);
   });
 
-  it('posts that tag the office fill block 16, never before the page', async () => {
-    const tagged = readyOf(officePosts).posts?.items.map((cell) => cell.post) ?? [];
-    const noMedia = { ...tagged[0], id: '01890000-0000-7000-8000-000000001899', media: [] };
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([...tagged, noMedia], 'cursor-2')]);
-    const hook = await loaded();
-    await waitFor(() => {
-      expect(readyOf(hook.result.current).posts?.items).toHaveLength(6);
-    });
-    const posts = readyOf(hook.result.current).posts;
-    // A post with no finished media has no cell.
-    expect(posts?.items.map((cell) => cell.href)).toEqual(tagged.map((each) => `/p/${each.id}`));
-    expect(posts?.status).toBe('ready');
-    expect(requests('GET', `/v1/offices/${OFFICE.id}/posts`)[0]?.query).toEqual({ limit: '6' });
-  });
-
-  it('an office with no tagged posts draws no posts block', async () => {
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
-    const hook = await loaded();
-    await waitFor(() => {
-      expect(requests('GET', `/v1/offices/${OFFICE.id}/posts`)).toHaveLength(1);
-    });
-    expect(readyOf(hook.result.current).posts).toBeNull();
-  });
-
   it('repostFlow is null when logged out', async () => {
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     setSessionPresence('absent');
     const visitor = await loaded();
     expect(readyOf(visitor.result.current).repostFlow).toBeNull();
@@ -538,7 +502,7 @@ describe('useOfficeViewModel', () => {
   });
 
   it('the share menu offers Share with your followers and Send in a message when signed in, neither when logged out', async () => {
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     setSessionPresence('present');
     const member = await loaded();
     act(() => {
@@ -606,10 +570,9 @@ function holdDetail(): (() => void) & { asked: () => number } {
 
 const HANG: StubReply = { kind: 'hang' };
 
-/** E-OFF-02, E-OFF-03 and E-OFF-10 for the fixture office, never answering. */
+/** E-OFF-02 and E-OFF-10 for the fixture office, never answering. */
 const OTHER_READS_HANG: StubRoute[] = [
   { method: 'GET', path: `/v1/offices/${OFFICE.id}/candidates`, reply: HANG },
-  { method: 'GET', path: `/v1/offices/${OFFICE.id}/posts`, reply: HANG },
   { method: 'GET', path: `/v1/offices/${OFFICE.id}/declarations`, reply: HANG },
 ];
 
@@ -650,7 +613,7 @@ describe('useOfficeViewModel on a public page', () => {
       declaredRunnersCount: RUNNERS.length,
     };
     expect(RUNNERS).toHaveLength(2);
-    stub.use([detailRoute(json(200, fetched)), postsRoute([])]);
+    stub.use([detailRoute(json(200, fetched))]);
     const release = holdDetail();
     const hook = mount();
     await waitFor(() => {
@@ -672,7 +635,7 @@ describe('useOfficeViewModel on a public page', () => {
   it("an account's page waits for its own answer and never shows a visitor's version", async () => {
     linksFake.scriptPageViewer('account');
     page.answer = officePage(OFFICE);
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     const release = holdDetail();
     const hook = mount();
     await waitFor(() => {
@@ -715,7 +678,7 @@ describe('useOfficeViewModel on a public page', () => {
   it('publicPage is set for a web visitor with no session', async () => {
     linksFake.appPromotionSupported = true;
     setViewerPresence('signedOut');
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     const hook = await loaded();
     const publicPage = readyOf(hook.result.current).publicPage;
     expect(publicPage).not.toBeNull();
@@ -726,7 +689,7 @@ describe('useOfficeViewModel on a public page', () => {
     linksFake.appPromotionSupported = true;
     setViewerPresence('signedIn');
     setSessionPresence('present');
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     const hook = await loaded();
     expect(readyOf(hook.result.current).publicPage).toBeNull();
   });
@@ -734,7 +697,7 @@ describe('useOfficeViewModel on a public page', () => {
   it('publicPage is null in the phone apps', async () => {
     linksFake.appPromotionSupported = false;
     setViewerPresence('signedOut');
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     const hook = await loaded();
     expect(readyOf(hook.result.current).publicPage).toBeNull();
   });
@@ -742,7 +705,7 @@ describe('useOfficeViewModel on a public page', () => {
   it("publicPage is set while presence is 'unknown', null once it is 'signedIn'", async () => {
     linksFake.appPromotionSupported = true;
     setViewerPresence('unknown');
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     const hook = await loaded();
     expect(readyOf(hook.result.current).publicPage).not.toBeNull();
 
@@ -756,7 +719,7 @@ describe('useOfficeViewModel on a public page', () => {
     setSessionPresence('absent');
     setViewerPresence('signedOut');
     linksFake.appPromotionSupported = true;
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     const hook = await loaded();
     const { actions } = readyOf(hook.result.current);
 
@@ -782,7 +745,7 @@ describe('useOfficeViewModel on a public page', () => {
     setViewerPresence('signedIn');
     setSessionPresence('present');
     page.answer = officePage(OFFICE);
-    stub.use([detailRoute(json(200, OFFICE)), postsRoute([])]);
+    stub.use([detailRoute(json(200, OFFICE))]);
     const release = holdDetail();
     const hook = mount();
     await waitFor(() => {

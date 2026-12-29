@@ -7672,9 +7672,7 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/profile/ownProfileFollowers',
     auth: 'none',
   },
-  // An officeholder's posts and overlays.
-  { id: 'c-slug-person-posts', path: '/dev/screens/c-slug/personPosts', auth: 'none' },
-  { id: 'c-slug-person-no-posts', path: '/dev/screens/c-slug/personNoPosts', auth: 'none' },
+  // An officeholder's overlays.
   { id: 'c-slug-person-report-sheet', path: '/dev/screens/c-slug/personReportSheet', auth: 'none' },
   { id: 'c-slug-person-share-menu', path: '/dev/screens/c-slug/personShareMenu', auth: 'none' },
   // The Message slot of the actions.
@@ -8118,7 +8116,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/screens/activity/activityClaimSent',
     auth: 'none',
   },
-  { id: 'office-slug-office-posts', path: '/dev/screens/office-slug/officePosts', auth: 'none' },
   {
     id: 'office-slug-office-share-dialog',
     path: '/dev/screens/office-slug/officeShareDialog',
