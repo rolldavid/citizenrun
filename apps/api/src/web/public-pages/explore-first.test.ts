@@ -4,8 +4,8 @@ import type * as ExploreGrid from '../../services/explore/explore-grid.ts';
 import { testApiEnv } from '../../testing/env.ts';
 import {
   EXPLORE_FIRST_KEEP_MS,
+  EXPLORE_FIRST_RENEW_MS,
   EXPLORE_FIRST_RETRY_MS,
-  EXPLORE_FIRST_STALE_MS,
   exploreFirstSource,
 } from './explore-first.ts';
 
@@ -60,27 +60,49 @@ describe('exploreFirstSource', () => {
     exploreGrid.mockResolvedValue(answer('one'));
     const source = exploreFirstSource(newDeps(), ENV);
     await Promise.all([source.get(at(0)), source.get(at(0)), source.get(at(1))]);
-    await source.get(at(EXPLORE_FIRST_KEEP_MS - 1));
+    await source.get(at(EXPLORE_FIRST_RENEW_MS - 1));
     expect(exploreGrid).toHaveBeenCalledTimes(1);
   });
 
-  it('hands out the old page while it reads the next', async () => {
+  it('reads the next page in its last minute, and nobody waits for it', async () => {
     exploreGrid.mockResolvedValueOnce(answer('one')).mockResolvedValueOnce(answer('two'));
     const source = exploreFirstSource(newDeps(), ENV);
     await source.get(at(0));
-    expect((await source.get(at(EXPLORE_FIRST_KEEP_MS))).page?.nextCursor).toBe('one');
+    await source.get(at(EXPLORE_FIRST_RENEW_MS - 1));
+    expect(exploreGrid).toHaveBeenCalledTimes(1);
+    expect((await source.get(at(EXPLORE_FIRST_RENEW_MS))).page?.nextCursor).toBe('one');
     await vi.waitFor(async () => {
-      const { page } = await source.get(at(EXPLORE_FIRST_KEEP_MS));
+      const { page } = await source.get(at(EXPLORE_FIRST_RENEW_MS));
       expect(page?.nextCursor).toBe('two');
     });
     expect(exploreGrid).toHaveBeenCalledTimes(2);
   });
 
-  it('waits for the next one once the old page is an hour old', async () => {
+  it('hands out no page older than five minutes, however few ask for it', async () => {
     exploreGrid.mockResolvedValueOnce(answer('one')).mockResolvedValueOnce(answer('two'));
     const source = exploreFirstSource(newDeps(), ENV);
     await source.get(at(0));
-    expect((await source.get(at(EXPLORE_FIRST_STALE_MS))).page?.nextCursor).toBe('two');
+    expect((await source.get(at(EXPLORE_FIRST_KEEP_MS))).page?.nextCursor).toBe('two');
+  });
+
+  it('while reading fails, the last page goes out until it is five minutes old, then none', async () => {
+    exploreGrid.mockResolvedValueOnce(answer('one')).mockRejectedValue(new Error('no answer'));
+    const source = exploreFirstSource(newDeps(), ENV);
+    const { image } = await source.get(at(0));
+    await source.get(at(EXPLORE_FIRST_RENEW_MS));
+    await vi.waitFor(() => {
+      expect(warn).toHaveBeenCalledTimes(1);
+    });
+    expect((await source.get(at(EXPLORE_FIRST_KEEP_MS - 1))).page?.nextCursor).toBe('one');
+    expect(await source.get(at(EXPLORE_FIRST_KEEP_MS))).toMatchObject({ page: null, image });
+    expect((await source.get(at(EXPLORE_FIRST_KEEP_MS + 1))).page).toBeNull();
+  });
+
+  it('gives the image of the preview without reading the list', async () => {
+    exploreGrid.mockReturnValue(new Promise(() => undefined));
+    const source = exploreFirstSource(newDeps(), ENV);
+    expect(await source.image(at(0))).toMatchObject({ hash: '0123456789abcdef' });
+    expect(exploreGrid).not.toHaveBeenCalled();
   });
 
   it('a list that cannot be read is no page, and is asked for again after a minute', async () => {

@@ -10,10 +10,10 @@ import { EXPLORE_LIMIT_DEFAULT, exploreGrid } from '../../services/explore/explo
 import { previewImageMeta } from '../og.ts';
 import { pageContextOf } from './context.ts';
 
-/** How long a first page is handed out before it is read again. */
+/** The age no first page reaches in an answer: what is taken down is gone from it by then. */
 export const EXPLORE_FIRST_KEEP_MS = 300_000;
-/** How long after that it is still handed out while the next one is read. */
-export const EXPLORE_FIRST_STALE_MS = 3_600_000;
+/** The age from which the next one is read while the last is still handed out. */
+export const EXPLORE_FIRST_RENEW_MS = 240_000;
 /** How long after a failed read the list is read again. */
 export const EXPLORE_FIRST_RETRY_MS = 60_000;
 
@@ -29,6 +29,8 @@ export type ExploreFirst = { page: ExploreFirstPage | null; image: PageImage; re
 /** The kept first page of one app. */
 export type ExploreFirstSource = {
   get(now: Date): Promise<ExploreFirst>;
+  /** The image of the preview alone, for a reader who gets no list. */
+  image(now: Date): Promise<PageImage>;
   /** Reads it over `own`'s connection and keeps it, as `get` does. */
   fill(own: Deps, now: Date): Promise<void>;
 };
@@ -59,8 +61,10 @@ async function pageOf(deps: Deps, now: Date): Promise<ExploreFirstPage> {
 }
 
 /**
- * The first page of an app. Requests that miss together share one read. An old one is handed out for
- * an hour while the next is read, so nobody waits for it; when that read fails, the last page stays.
+ * The first page of an app. Requests that miss together share one read. In the last minute of a page
+ * the next one is read while the page still goes out, so on a busy site nobody waits for it. A page
+ * that has reached its age goes out to no one: the request waits for the read, and where that fails
+ * the answer holds no list.
  */
 export function exploreFirstSource(deps: Deps, env: ApiEnv): ExploreFirstSource {
   const existing = sources.get(deps);
@@ -68,20 +72,31 @@ export function exploreFirstSource(deps: Deps, env: ApiEnv): ExploreFirstSource 
     return existing;
   }
   let kept: ExploreFirst | null = null;
-  let freshUntil = 0;
+  let image: { is: PageImage; readAt: number } | null = null;
+  let nextRead = 0;
   let reading: Promise<ExploreFirst> | null = null;
+  const isYoung = (readAt: number, now: Date): boolean =>
+    now.getTime() < readAt + EXPLORE_FIRST_KEEP_MS;
+  const imageAt = async (from: Deps, now: Date): Promise<PageImage> => {
+    if (image === null || !isYoung(image.readAt, now)) {
+      image = { is: await imageOf(from, env, now), readAt: now.getTime() };
+    }
+    return image.is;
+  };
   const read = async (from: Deps, now: Date): Promise<ExploreFirst> => {
-    const image = await imageOf(from, env, now);
+    const is = await imageAt(from, now);
     try {
-      kept = { page: await pageOf(from, now), image, readAt: now };
-      freshUntil = now.getTime() + EXPLORE_FIRST_KEEP_MS;
+      kept = { page: await pageOf(from, now), image: is, readAt: now };
+      nextRead = now.getTime() + EXPLORE_FIRST_RENEW_MS;
     } catch (error) {
+      if (kept === null || !isYoung(kept.readAt.getTime(), now)) {
+        kept = { page: null, image: is, readAt: now };
+      }
+      nextRead = now.getTime() + EXPLORE_FIRST_RETRY_MS;
       deps.logger.warn('web.explore_first_failed', {
         errorClass: errorClassOf(error),
-        served: kept?.page?.items.length ?? 0,
+        served: kept.page?.items.length ?? 0,
       });
-      kept ??= { page: null, image, readAt: now };
-      freshUntil = now.getTime() + EXPLORE_FIRST_RETRY_MS;
     }
     return kept;
   };
@@ -96,12 +111,13 @@ export function exploreFirstSource(deps: Deps, env: ApiEnv): ExploreFirstSource 
   };
   const source: ExploreFirstSource = {
     get(now) {
-      if (kept !== null && now.getTime() < freshUntil) {
-        return Promise.resolve(kept);
+      const last = kept !== null && isYoung(kept.readAt.getTime(), now) ? kept : null;
+      if (last !== null && now.getTime() < nextRead) {
+        return Promise.resolve(last);
       }
       const next = reading ?? start(deps, now);
-      const last = kept;
-      if (last === null || now.getTime() >= last.readAt.getTime() + EXPLORE_FIRST_STALE_MS) {
+      // Without a list there is nothing to hand out meanwhile.
+      if (last === null || last.page === null) {
         return next;
       }
       next.catch(() => {
@@ -109,6 +125,7 @@ export function exploreFirstSource(deps: Deps, env: ApiEnv): ExploreFirstSource 
       });
       return Promise.resolve(last);
     },
+    image: (now) => imageAt(deps, now),
     async fill(own, now) {
       await start(own, now);
     },

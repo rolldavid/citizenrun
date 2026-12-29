@@ -657,6 +657,17 @@ describe('logged-out redirects and route classes', () => {
     expect(account).not.toContain(user.id);
   });
 
+  it("a person with a session never waits for the visitors' list on /explore", async () => {
+    const testApp = await createTestApp();
+    const user = await insertUser(testApp.deps.db);
+    const auth = await signIn(testApp.deps.db, user, 'cookie');
+    await (await send(testApp, 'GET', '/explore', cookieHeader(auth.token))).text();
+    // Had it read the list, the visitor would now get that one, which holds no office.
+    const office = await closingOffice(testApp, 'TX', 40, {});
+    const visitor = await (await send(testApp, 'GET', '/explore')).text();
+    expect(visitor).toContain(`href="/office/${office.slug}"`);
+  });
+
   it('/activity logged out redirects to /sign-in?next=%2Factivity with no-store', async () => {
     const testApp = await createTestApp();
     const response = await send(testApp, 'GET', '/activity');

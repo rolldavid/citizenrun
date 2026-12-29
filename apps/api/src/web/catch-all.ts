@@ -280,7 +280,12 @@ async function exploreShell(
   viewer: Viewer | null,
 ): Promise<Response> {
   const now = deps.clock.now();
-  const { page, image, readAt } = await exploreFirstSource(deps, deps.env).get(now);
+  const source = exploreFirstSource(deps, deps.env);
+  // The list is a visitor's: a person with a session does not wait for it.
+  const { page, image, readAt } =
+    viewer === null
+      ? await source.get(now)
+      : { page: null, image: await source.image(now), readAt: now };
   const ctx = pageContextOf(deps.env);
   const meta = explorePageMeta({
     t: ctx.t,
@@ -290,18 +295,17 @@ async function exploreShell(
   });
   const query = new URL(c.req.url).searchParams;
   const opensPlace = query.has('view') || query.has('office');
-  const first = viewer === null ? page : null;
   const hero = opensPlace
     ? ''
     : exploreView(
         {
           viewer: viewer === null ? 'visitor' : 'account',
-          cells: exploreCells(first?.items ?? null, ctx, readAt),
+          cells: exploreCells(page?.items ?? null, ctx, readAt),
         },
         ctx,
       );
   const data =
-    first === null ? '' : renderDataBlock(buildPublicPageData({ route: 'explore', data: first }));
+    page === null ? '' : renderDataBlock(buildPublicPageData({ route: 'explore', data: page }));
   const head = renderHeadTags(meta, ctx.appName, {
     preloadSrc: null,
     heroCss: opensPlace ? false : 'explore',
