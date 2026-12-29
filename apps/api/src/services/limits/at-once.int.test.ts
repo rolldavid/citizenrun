@@ -1,17 +1,24 @@
 import {
   conversations,
   follows,
+  helpOffers,
   reports,
   roomInvitations,
   roomMembers,
   roomMessages,
   rooms,
+  users,
 } from '@citizenrun/db';
 import {
+  insertCandidacy,
+  insertElection,
   insertFollow,
+  insertHelpOffer,
   insertOffice,
+  insertPerson,
   insertRoom,
   insertRoomMessageRow,
+  insertUser,
   makeReport,
 } from '@citizenrun/db/testing';
 import {
@@ -211,6 +218,37 @@ describe('requests sent at once', () => {
     expect(through(answers)).toBe(1);
     const mine = await db().select().from(reports).where(eq(reports.reporterId, fresh.id));
     expect(mine).toHaveLength(LIMITS.reportsPerDay);
+  });
+
+  it('offer help to no more candidates than a day has, and to one of them once', async () => {
+    const offerTo = (candidate: Person) =>
+      ask(testApp.request.post(`/v1/users/${candidate.id}/help`, { auth: fresh.auth }));
+    const candidates = await several(4, async () => {
+      const candidate = await personOf(testApp);
+      await db().update(users).set({ dmPolicy: 'everyone' }).where(eq(users.id, candidate.id));
+      const office = await insertOffice(db());
+      const election = await insertElection(db(), { officeId: office.id });
+      const person = await insertPerson(db(), { claimedBy: candidate.id });
+      await insertCandidacy(db(), { personId: person.id, electionId: election.id });
+      return candidate;
+    });
+    for (let n = 1; n < LIMITS.helpOffersPerDay; n += 1) {
+      await insertHelpOffer(db(), {
+        userId: fresh.id,
+        candidateUserId: (await insertUser(db())).id,
+        createdAt: testApp.deps.clock.now(),
+      });
+    }
+    const answers = await Promise.all(candidates.map(offerTo));
+    expect(through(answers)).toBe(1);
+    const mine = () => db().select().from(helpOffers).where(eq(helpOffers.userId, fresh.id));
+    expect(await mine()).toHaveLength(LIMITS.helpOffersPerDay);
+
+    // The last one of the day, pressed three times.
+    const chosen = candidates.find((_, index) => answers[index]?.status === 200) ?? fresh;
+    await db().delete(helpOffers).where(eq(helpOffers.candidateUserId, chosen.id));
+    expect(through(await several(3, () => offerTo(chosen)))).toBe(3);
+    expect(await mine()).toHaveLength(LIMITS.helpOffersPerDay);
   });
 
   it('send no more words of a new account than a day has, in two discussions', async () => {
