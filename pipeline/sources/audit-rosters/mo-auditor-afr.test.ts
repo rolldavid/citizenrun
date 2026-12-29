@@ -1,18 +1,30 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { writeXlsx } from '../../lib/xlsx.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import {
+  MO_APPOINTED_E911_COUNTIES,
   MO_AUDITOR_AFR_KEY,
+  MO_AUDITOR_JSON_SEARCH_URL,
+  MO_AUDITOR_REPORT_FILES_URL,
   MO_AUDITOR_SEARCH_URL,
+  MO_ELECTED_E911_COUNTIES,
   classifyMoDistrictType,
+  classifyMoE911Governance,
   moAuditorReportUrl,
+  moE911LastElectionDate,
+  parseMoAuditorReportFilesJson,
   parseMoAuditorSearchHtml,
+  parseMoAuditorSearchJson,
   readMoAuditorAfrs,
 } from './mo-auditor-afr.ts';
 import { extractOfficersFromPdfPages } from './officer-page-extract.ts';
 
+const TYPE19_FIXTURE = join(import.meta.dirname, '__fixtures__', 'mo-auditor-type19-sample.json');
+
 describe('Missouri State Auditor LocalGov AFR adapter', () => {
-  it('classifies MO fire, ambulance, road, water, sewer, nursing-home, and 911 districts', () => {
+  it('classifies MO fire, ambulance, road, water, sewer, nursing-home, and Type 19 911 districts', () => {
     expect(classifyMoDistrictType('Boone County Fire Protection District')).toEqual({
       unitKind: 'special_district',
       districtSubtype: 'fire',
@@ -41,10 +53,213 @@ describe('Missouri State Auditor LocalGov AFR adapter', () => {
       unitKind: 'special_district',
       districtSubtype: 'e911',
     });
+    expect(classifyMoDistrictType('Cass County EMS Board', '911 Boards', '19')).toEqual({
+      unitKind: 'special_district',
+      districtSubtype: 'e911',
+    });
     expect(classifyMoDistrictType('City of Fulton', 'Municipality')).toEqual({
       unitKind: 'city',
       districtSubtype: null,
     });
+  });
+
+  it('parses all 47 live Type 19 MO Auditor AFR entries and enforces the elected-vs-appointed statutory guard', async () => {
+    const { bytes } = await readSavedSample(TYPE19_FIXTURE);
+    const entries = parseMoAuditorSearchJson(Buffer.from(bytes).toString('utf8'));
+    expect(entries).toHaveLength(47);
+    expect(entries.every((e) => e.polyTypeCode === '19' && e.districtSubtype === 'e911')).toBe(
+      true,
+    );
+    expect(entries.filter((e) => e.reportId !== null)).toHaveLength(46);
+
+    const elected = entries.filter(
+      (e) => classifyMoE911Governance(e.county ?? e.entityName) === 'elected',
+    );
+    const appointed = entries.filter(
+      (e) => classifyMoE911Governance(e.county ?? e.entityName) === 'appointed',
+    );
+    const unverified = entries.filter(
+      (e) => classifyMoE911Governance(e.county ?? e.entityName) === 'unverified',
+    );
+
+    expect(elected.map((e) => e.county).sort()).toEqual(
+      Object.keys(MO_ELECTED_E911_COUNTIES).sort(),
+    );
+    expect(elected).toHaveLength(16);
+    expect(appointed.map((e) => e.county).sort()).toEqual([
+      'Christian County',
+      'Greene County',
+      'St. Francois County',
+      'Stoddard County',
+    ]);
+    expect(unverified).toHaveLength(27);
+
+    for (const appointedCounty of MO_APPOINTED_E911_COUNTIES) {
+      expect(classifyMoE911Governance(appointedCounty)).toBe('appointed');
+      expect(moE911LastElectionDate(appointedCounty, '2026-12-27')).toBeNull();
+    }
+    expect(moE911LastElectionDate('Johnson County', '2026-12-27')).toBe('2026-04-07');
+    expect(moE911LastElectionDate('Lawrence County', '2026-12-27')).toBe('2026-04-07');
+    expect(moE911LastElectionDate('Cass County', '2026-12-27')).toBe('2025-04-08');
+    expect(moE911LastElectionDate('Carroll County', '2026-12-27')).toBe('2025-04-08');
+    expect(moE911LastElectionDate('Phelps County', '2026-12-27')).toBe('2025-04-08');
+    expect(moE911LastElectionDate('Cass County', '2027-05-01')).toBe('2027-04-06');
+  });
+
+  it('parses ViewReportFilesData JSON, skips acknowledgment letters, and enforces auditor.mo.gov host', () => {
+    const payload = JSON.stringify({
+      files: [
+        {
+          FileName: '12-31-2025_FINST_AcknowledgmentLetter65630Filed02-13-2026.pdf',
+          FileWebUrl: 'https://auditor.mo.gov/LocalGov/ViewReportFile/80969',
+          public_flag: true,
+        },
+        {
+          FileName: '12-31-2025_FINST_2026-Budget-Proposal-FINAL.xlsx',
+          FileWebUrl: 'https://auditor.mo.gov/LocalGov/ViewReportFile/80815',
+          public_flag: true,
+        },
+        {
+          FileName: 'evil.pdf',
+          FileWebUrl: 'https://evil.example.test/evil.pdf',
+          public_flag: true,
+        },
+      ],
+    });
+    expect(parseMoAuditorReportFilesJson(payload)).toEqual({
+      reportUrl: 'https://auditor.mo.gov/LocalGov/ViewReportFile/80815',
+      reportFormat: 'xlsx',
+      fileName: '12-31-2025_FINST_2026-Budget-Proposal-FINAL.xlsx',
+    });
+  });
+
+  it('skips appointed and unverified Type 19 counties and attaches verified elected boards to parent counties', async () => {
+    const indexJson = JSON.stringify({
+      data: [
+        {
+          Polysub: {
+            rec_no: 1,
+            polysub_key: '19-019-0001',
+            polysub_name: 'Cass County EMS Board',
+            official: 'John Preparer',
+            address: '123 Main St',
+            phone: '816-555-0100',
+          },
+          PolysubType: { poly_type_cd: '19', poly_name_ds: '911 Boards' },
+          Report: {
+            report_id: 67707,
+            filed_date: '2026-06-30T00:00:00',
+            report_date: '2025-12-31T00:00:00',
+          },
+        },
+        {
+          Polysub: {
+            rec_no: 2,
+            polysub_key: '19-022-0001',
+            polysub_name: 'Christian County EMS Board',
+          },
+          PolysubType: { poly_type_cd: '19', poly_name_ds: '911 Boards' },
+          Report: {
+            report_id: 66351,
+            filed_date: '2026-04-14T00:00:00',
+            report_date: '2025-12-31T00:00:00',
+          },
+        },
+        {
+          Polysub: {
+            rec_no: 3,
+            polysub_key: '19-084-0001',
+            polysub_name: 'Polk County 911 Board',
+          },
+          PolysubType: { poly_type_cd: '19', poly_name_ds: '911 Boards' },
+          Report: {
+            report_id: 68232,
+            filed_date: '2026-08-11T00:00:00',
+            report_date: '2025-12-31T00:00:00',
+          },
+        },
+      ],
+      numTotalRecords: 3,
+    });
+
+    const requestedUrls: string[] = [];
+    const { ctx } = scriptedRun((url) => {
+      requestedUrls.push(url);
+      if (url === MO_AUDITOR_JSON_SEARCH_URL) {
+        return { kind: 'body', contentType: 'application/json', body: indexJson };
+      }
+      if (url === `${MO_AUDITOR_REPORT_FILES_URL}?reportId=67707`) {
+        return {
+          kind: 'body',
+          contentType: 'application/json',
+          body: JSON.stringify({
+            files: [
+              {
+                FileName: 'cass-2025-audit.pdf',
+                FileWebUrl: 'https://auditor.mo.gov/LocalGov/ViewReportFile/90001',
+                public_flag: true,
+              },
+            ],
+          }),
+        };
+      }
+      if (url === 'https://auditor.mo.gov/LocalGov/ViewReportFile/90001') {
+        return { kind: 'body', contentType: 'application/pdf', body: 'CASSPDF' };
+      }
+      return undefined;
+    }, new Date('2026-12-20T12:00:00Z'));
+
+    const res = await readMoAuditorAfrs(ctx, {
+      districtSubtypes: ['e911'],
+      enforceElectedE911Guard: true,
+      extractPdf: (_bytes, opts) =>
+        Promise.resolve(
+          extractOfficersFromPdfPages(
+            [
+              [
+                'BOARD OF DIRECTORS',
+                'Chairman                      Alex Vance              2029',
+                'Director                      Jordan Ellis            2027',
+              ].join('\n'),
+            ],
+            opts,
+          ),
+        ),
+    });
+
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+    expect(res.counts.documents).toBe(1);
+    // Appointed Christian County (66351) and unverified Polk County (68232) were never fetched.
+    expect(requestedUrls.some((u) => u.includes('66351') || u.includes('68232'))).toBe(false);
+    expect(res.rows).toHaveLength(2);
+    expect(res.rows.every((r) => r.unit.kind === 'county' && r.unit.name === 'Cass County')).toBe(
+      true,
+    );
+    expect(res.rows.map((r) => r.holder?.full)).toEqual(['Alex Vance', 'Jordan Ellis']);
+  });
+
+  it('preserves non-destructive failure reporting when the index read fails or returns empty JSON', async () => {
+    const { ctx: errCtx } = scriptedRun(
+      () => ({ kind: 'error', status: 503, reason: 'http_status' }),
+      new Date('2026-12-20T12:00:00Z'),
+    );
+    const failed = await readMoAuditorAfrs(errCtx, { districtSubtypes: ['e911'] });
+    expect(failed.kind).toBe('fetch_error');
+
+    const { ctx: emptyCtx } = scriptedRun(
+      (url) =>
+        url === MO_AUDITOR_JSON_SEARCH_URL
+          ? {
+              kind: 'body',
+              contentType: 'application/json',
+              body: '{"data":[],"numTotalRecords":0}',
+            }
+          : undefined,
+      new Date('2026-12-20T12:00:00Z'),
+    );
+    const emptyRes = await readMoAuditorAfrs(emptyCtx, { districtSubtypes: ['e911'] });
+    expect(emptyRes.kind).toBe('format');
   });
 
   it('parses SearchLatestFinancialReports HTML, enforces auditor.mo.gov host, and detects PDF/XLSX formats', () => {
