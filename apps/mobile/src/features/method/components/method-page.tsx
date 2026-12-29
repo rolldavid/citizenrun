@@ -11,8 +11,6 @@ import { Notice } from '@/ui/components/notice';
 import { Skeleton } from '@/ui/components/skeleton';
 import { useFocusOnMount } from '@/ui/focus';
 import { presentBasisSheet } from '@/ui/present/present-committee';
-import type { ReportControl } from '@/ui/present/present-funding';
-import { reportControl } from '@/ui/present/present-report-sheet';
 import { space } from '@/ui/tokens';
 
 import type { HowWeCountViewModel } from '../view-models/how-we-count.types';
@@ -26,7 +24,6 @@ import { LINK_ROW, QUIET } from './page-states';
 import { Paragraphs } from './prose-parts';
 import { usePublicPageReady } from './public-page';
 import { CoverageSection, RUBRIC_ANCHORS, RubricSections } from './record-sections';
-import { ReportSheetHost } from './report-sheet-host';
 import { TopicsSection, topicAnchor } from './topic-sections';
 import type { MoneyTopic } from './topic-sections';
 
@@ -36,8 +33,6 @@ import type { MoneyTopic } from './topic-sections';
 type ReadyMethod = Extract<HowWeCountViewModel, { status: 'ready' }>;
 
 const CONTENTS_TEST_ID = METHOD_TEST_IDS.contents;
-/** The report sheet has one id on every screen that draws it. */
-const REPORT_SHEET_TEST_ID = 'record.report-sheet';
 /** The groups of lines that stand for the money sections while they load inside a ready page. */
 const LOADING_PART_GROUPS = 3;
 
@@ -91,8 +86,7 @@ type ShownBasis = Pick<ReadyData['basis'], 'item' | 'issueId'>;
 
 /**
  * The basis sheet of the committee the reader opened from a topic's list, drawn once. It names the
- * topic of that list, because a committee can be on several. Its report control closes it before
- * the report sheet opens, so one sheet never stands over another, and leaving the page closes it.
+ * topic of that list, because a committee can be on several. Leaving the page closes it.
  * While it closes it keeps what it showed.
  */
 function TopicBasis({
@@ -102,8 +96,8 @@ function TopicBasis({
   vm: ReadyMethod;
   topics: readonly MoneyTopic[] | null;
 }): JSX.Element | null {
-  const { funding, report: reportT, ctx } = useMethodWords();
-  const { basis, topicLists, report, committeeHref } = vm.data;
+  const { funding } = useMethodWords();
+  const { basis, topicLists, committeeHref } = vm.data;
   const { onClose } = basis;
   const open = basis.item !== null;
 
@@ -127,24 +121,10 @@ function TopicBasis({
     (issueId === null ? undefined : topicLists[issueId]?.list?.topicName) ??
     topics?.find((topic) => topic.issueId === issueId)?.topicName ??
     '';
-  const control = reportControl(report, item.reportTarget, item.name, reportT, vm.stale);
-  // The control that opens the report sheet closes this sheet first; the correction form's link
-  // and the offline form are passed on as they are.
-  const closing: ReportControl =
-    control !== null && 'onPress' in control
-      ? {
-          label: control.label,
-          onPress: () => {
-            onClose();
-            control.onPress();
-          },
-        }
-      : control;
   return (
     <BasisSheet
-      {...presentBasisSheet(item, topicName, funding, ctx, {
+      {...presentBasisSheet(item, topicName, funding, {
         committeeHref,
-        report: closing,
         onClose,
         testID: METHOD_TEST_IDS.basisSheet,
       })}
@@ -169,7 +149,7 @@ type MethodPageProps = {
 export function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
   const words = useMethodWords();
   const { t } = words;
-  const { money, rubric, coverage, correctionsHref, supportHref, publicPage } = vm.data;
+  const { money, rubric, coverage, correctionsHref, publicPage } = vm.data;
   usePublicPageReady(publicPage);
 
   const titles = sectionTitles(t);
@@ -311,21 +291,12 @@ export function MethodPage({ vm, scrollRef }: MethodPageProps): JSX.Element {
           >
             {t('method:corrections.title')}
           </Link>
-          <Link
-            href={supportHref}
-            external={true}
-            row={LINK_ROW}
-            testID={`${sectionTestID('corrections')}-form`}
-          >
-            {t('record:ui.report.form')}
-          </Link>
         </View>
       </MethodSection>
 
       {anchor === null ? null : <HeadingFocus key={anchor} target={landed} />}
 
       <TopicBasis vm={vm} topics={topics} />
-      <ReportSheetHost flow={vm.data.report} testID={REPORT_SHEET_TEST_ID} />
     </View>
   );
 }

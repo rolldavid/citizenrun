@@ -68,7 +68,7 @@ it('checks the reminder election independently of the next election and keeps ot
   expect(presentItemReason({ ...item, reason }, t, ctx)).toContain('is coming up');
   expect(
     presentItemReason({ ...item, reason, election: { ...election, filingDeadline: null } }, t, ctx),
-  ).toBe('Filing deadline not known yet. Confirm with your election office.');
+  ).toBe('Filing closes: date unavailable.');
 });
 it('the two location cards share a reason, and the card of a person who has a location says to confirm it', () => {
   const base = setLocationItem(0);

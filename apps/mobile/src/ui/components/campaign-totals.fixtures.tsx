@@ -6,8 +6,8 @@ import type { InteractionPreviewState } from './pressable';
 
 // Every person and amount here is invented.
 const LABELS = {
-  open: 'What is behind these amounts',
-  close: 'Hide what is behind these amounts',
+  open: 'See the details',
+  close: 'Hide the details',
 };
 const SPENT = {
   id: 'spent',
@@ -21,13 +21,7 @@ const CASH = {
   value: '$1,078,382',
   said: 'Cash on hand: $1,078,382.',
 };
-const DAY = 'From reports through Wed, Sep 30, 2026';
-const source = (state: string) => ({
-  text: 'Source: www.fec.gov',
-  url: 'https://www.fec.gov/data/candidate/H6ZZ00001/',
-  testID: `gallery.campaign-totals-${state}-source`,
-});
-
+const DAY = 'Through Wed, Sep 30, 2026';
 export const STATES = {
   default: {
     raised: { label: 'Raised, 2025-26', value: '$4,282,500' },
@@ -76,7 +70,6 @@ export const STATES = {
         "Dana Fixture's campaign raised $4,282,500 in 2025-26, as reported to the Federal Election Commission.",
         'The amounts begin on Wed, Jan 1, 2025.',
       ],
-      sources: [source('default')],
     },
     testID: 'gallery.campaign-totals-default',
   },
@@ -110,12 +103,7 @@ export const STATES = {
       'Debts reported: $120,000.',
     ],
     day: DAY,
-    detail: {
-      labels: LABELS,
-      groups: [],
-      lines: [],
-      sources: [source('several')],
-    },
+    detail: null,
     testID: 'gallery.campaign-totals-several',
   },
   // The cash is of a later day than the rest, and nothing is owed.
@@ -146,18 +134,19 @@ export const STATES = {
   raisedAlone: {
     raised: { label: 'Contributions reported', value: '$86,250' },
     beside: [],
-    lines: ['Spending and cash on hand are not known yet.'],
+    lines: [],
     day: null,
     detail: null,
     testID: 'gallery.campaign-totals-raised-alone',
   },
-  notKnown: {
-    raised: { label: 'Raised, 2025-26', value: null },
-    beside: [],
+  // Nothing says what was raised.
+  besideAlone: {
+    raised: null,
+    beside: [SPENT, CASH],
     lines: [],
-    day: null,
+    day: DAY,
     detail: null,
-    testID: 'gallery.campaign-totals-not-known',
+    testID: 'gallery.campaign-totals-beside-alone',
   },
 } as const satisfies Readonly<Record<string, CampaignTotalsProps>>;
 

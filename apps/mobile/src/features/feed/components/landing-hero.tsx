@@ -146,22 +146,9 @@ export function LandingHero({
       </Text>
       <View style={{ gap: space.x2 }}>
         <Sentence runs={promise.sentence} compact={compact} />
-        {promise.source === null ? null : (
+        {promise.about === null ? null : (
           <Text role="label" tone="onHeroSecondary">
-            {promise.source.map((run, index) =>
-              run.tag === null || promise.sourcesPath === null ? (
-                run.text
-              ) : (
-                <Link
-                  key={index}
-                  href={promise.sourcesPath}
-                  tone="inverse"
-                  testID="landing.office-sources"
-                >
-                  {run.text}
-                </Link>
-              ),
-            )}
+            {promise.about}
           </Text>
         )}
       </View>

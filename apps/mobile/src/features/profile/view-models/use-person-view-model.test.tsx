@@ -1,4 +1,4 @@
-import type { Page, PersonDetail, PostView, PublicPageData } from '@citizenrun/shared';
+import type { PersonDetail, PublicPageData } from '@citizenrun/shared';
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
@@ -11,7 +11,6 @@ import { resetSessionPresence, setSessionPresence } from '@/lib/session-state';
 import { peekPendingShare, resetShareHandoff } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 import { resetViewerPresenceForTests, setViewerPresence } from '@/lib/viewer';
-import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply, StubRoute } from '@/test/api-stub';
@@ -87,19 +86,6 @@ afterEach(() => {
   resetSessionPresence();
   resetShareHandoff();
 });
-
-const POSTS_PATH = `/v1/people/${CAROL.id}/posts`;
-const TAGGED = fixturePost({ id: '01890000-0000-7000-8000-000000009401' });
-const PROCESSING = fixturePost({
-  id: '01890000-0000-7000-8000-000000009402',
-  status: 'processing',
-  media: [],
-});
-const POSTS_PAGE: Page<PostView> = { items: [TAGGED, PROCESSING], nextCursor: null };
-
-function postsRoute(reply: StubReply): StubRoute {
-  return { method: 'GET', path: POSTS_PATH, reply };
-}
 
 function requests(path: string) {
   return stub.requests.filter((request) => request.method === 'GET' && request.path === path);
@@ -270,40 +256,9 @@ describe('usePersonViewModel', () => {
     expect(stub.requests.some((request) => request.path.endsWith('/money'))).toBe(false);
   });
 
-  it('tagged posts fill the grid', async () => {
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
-    const hook = await loaded();
-    await waitFor(() => {
-      expect(readyOf(hook.result.current).posts).not.toBeNull();
-    });
-    expect(requests(POSTS_PATH).map((request) => request.query)).toEqual([{ limit: '24' }]);
-    expect(readyOf(hook.result.current).posts).toMatchObject({
-      items: [{ post: TAGGED, href: `/p/${TAGGED.id}` }],
-      status: 'end',
-    });
-  });
-
-  it('the page does not wait for its posts', async () => {
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute({ kind: 'hang' }),
-    ]);
-    const hook = await loaded();
-    expect(readyOf(hook.result.current).posts).toBeNull();
-  });
-
   it('a signed-in viewer can report the profile', async () => {
     writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
     const { menu } = readyOf(hook.result.current);
     expect(menu.onShare).not.toBeNull();
@@ -314,11 +269,7 @@ describe('usePersonViewModel', () => {
   });
 
   it('a visitor can only share', async () => {
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
     const { menu } = readyOf(hook.result.current);
     expect(menu.onShare).not.toBeNull();
@@ -327,22 +278,14 @@ describe('usePersonViewModel', () => {
 
   it('a person cannot be blocked', async () => {
     writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
     expect(readyOf(hook.result.current).menu.onBlock).toBeNull();
     expect(readyOf(hook.result.current).block.target).toBeNull();
   });
 
   it("sharing prepares the person's link", async () => {
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
@@ -356,11 +299,7 @@ describe('usePersonViewModel', () => {
 
   it('messageHref is null', async () => {
     writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
     expect(readyOf(hook.result.current).messageHref).toBeNull();
     expect(stub.requests.filter((request) => request.path.startsWith('/v1/conversations'))).toEqual(
@@ -371,11 +310,7 @@ describe('usePersonViewModel', () => {
   it('while sharing is open the window takes the person to a message too', async () => {
     openSharing();
     writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
@@ -389,11 +324,7 @@ describe('usePersonViewModel', () => {
 
   it('the share menu offers Send in a message with the person', async () => {
     writeMeToCache(queryClient.get(), fixtureMe());
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
@@ -415,11 +346,7 @@ describe('usePersonViewModel', () => {
   });
 
   it('a visitor is offered no Send in a message', async () => {
-    stub.use([
-      personRoute(SLUG, json(200, CAROL)),
-      officeRoute(json(200, { partisan: true })),
-      postsRoute(json(200, POSTS_PAGE)),
-    ]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(json(200, { partisan: true }))]);
     const hook = await loaded();
     act(() => {
       readyOf(hook.result.current).share?.();
@@ -450,7 +377,7 @@ function heroRemovals(): number {
 describe('usePersonViewModel on a public page', () => {
   it('renders ready from the page data before the API answers', async () => {
     page.answer = personPage(CAROL);
-    stub.use([personRoute(SLUG, HANG), officeRoute(HANG), postsRoute(HANG)]);
+    stub.use([personRoute(SLUG, HANG), officeRoute(HANG)]);
     const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
     const first = hook.result.current;
     expect(first.status).toBe('ready');
@@ -464,21 +391,18 @@ describe('usePersonViewModel on a public page', () => {
 
   it('a claimed person waits for the request: the page data leaves the owner out', async () => {
     const dana = readyOf(personClaimed).person;
-    const danaPosts = `/v1/people/${dana.id}/posts`;
     page.answer = personPage(dana);
-    stub.use([personRoute(dana.slug, HANG), { method: 'GET', path: danaPosts, reply: HANG }]);
+    stub.use([personRoute(dana.slug, HANG)]);
     const hook = renderHookWithClient(() => usePersonViewModel(dana.slug));
     expect(hook.result.current).toEqual({ status: 'loading' });
-    // The posts are asked for with the person, not after.
     await waitFor(() => {
       expect(requests(`/v1/people/${dana.slug}`)).toHaveLength(1);
-      expect(requests(danaPosts)).toHaveLength(1);
     });
     expect(hook.result.current).toEqual({ status: 'loading' });
   });
 
   it('publicPage set without a session on the web, null when signed in and in the phone apps', async () => {
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG), postsRoute(HANG)]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG)]);
 
     linksFake.appPromotionSupported = true;
     setViewerPresence('signedOut');
@@ -501,7 +425,7 @@ describe('usePersonViewModel on a public page', () => {
 
   it('publicPage is set while presence is unknown, null once signed in', async () => {
     linksFake.appPromotionSupported = true;
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG), postsRoute(HANG)]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG)]);
     const hook = await loaded();
     expect(readyOf(hook.result.current).publicPage).not.toBeNull();
     act(() => {
@@ -519,7 +443,6 @@ describe('usePersonViewModel on a public page', () => {
       personRoute(carol.slug, json(200, carol)),
       personRoute(dana.slug, json(200, dana)),
       officeRoute(HANG),
-      postsRoute(HANG),
     ]);
 
     const unclaimed = await loaded(carol.slug);
@@ -586,7 +509,7 @@ describe('usePersonViewModel on a public page', () => {
   it('a press on claim before it is known who is here waits, then opens the dialog', async () => {
     const carol = readyOf(personUnclaimed).person;
     page.answer = personPage(carol);
-    stub.use([personRoute(carol.slug, json(200, carol)), officeRoute(HANG), postsRoute(HANG)]);
+    stub.use([personRoute(carol.slug, json(200, carol)), officeRoute(HANG)]);
     const hook = await loaded(carol.slug);
     act(() => {
       readyOf(hook.result.current).claim?.onOpen();
@@ -610,7 +533,7 @@ describe('usePersonViewModel on a public page', () => {
   it('a press on claim before it is known who is here leads to sign-in once nobody is', async () => {
     const carol = readyOf(personUnclaimed).person;
     page.answer = personPage(carol);
-    stub.use([personRoute(carol.slug, json(200, carol)), officeRoute(HANG), postsRoute(HANG)]);
+    stub.use([personRoute(carol.slug, json(200, carol)), officeRoute(HANG)]);
     const hook = await loaded(carol.slug);
     act(() => {
       readyOf(hook.result.current).claim?.onOpen();
@@ -628,7 +551,7 @@ describe('usePersonViewModel on a public page', () => {
     linksFake.appPromotionSupported = true;
     setViewerPresence('signedIn');
     page.answer = personPage(CAROL);
-    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG), postsRoute(HANG)]);
+    stub.use([personRoute(SLUG, json(200, CAROL)), officeRoute(HANG)]);
     const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
     expect(hook.result.current.status).toBe('ready');
     expect(heroRemovals()).toBe(1);
@@ -644,7 +567,7 @@ describe('usePersonViewModel on a public page', () => {
     linksFake.appPromotionSupported = true;
     setViewerPresence('signedOut');
     page.answer = personPage(CAROL);
-    stub.use([personRoute(SLUG, HANG), officeRoute(HANG), postsRoute(HANG)]);
+    stub.use([personRoute(SLUG, HANG), officeRoute(HANG)]);
     const hook = renderHookWithClient(() => usePersonViewModel(SLUG));
     expect(readyOf(hook.result.current).publicPage).not.toBeNull();
     expect(heroRemovals()).toBe(0);

@@ -27,58 +27,39 @@ function shareSrc(
   return `/og/office/${id}.${encoding}?format=share&theme=${theme}&v=${hash}`;
 }
 
-// The office card in both themes and the card's alt-text lines after the first. A browser takes
-// the lossless WebP, about a third of the PNG's bytes, so the hero paints sooner; the PNG stays as
-// the image's own source for one that cannot read WebP.
-function cardParts(id: string, image: OfficeImageMeta, ended: boolean): string {
+// The office card in both themes; what it says stands in the facts under it. A browser takes the
+// lossless WebP, about a third of the PNG's bytes, so the hero paints sooner; the PNG stays as the
+// image's own source for one that cannot read WebP.
+function cardPicture(id: string, image: OfficeImageMeta): string {
   const img = heroImg(
     shareSrc(id, 'light', image.shareLightHash, 'png'),
     SHARE_WIDTH,
     SHARE_HEIGHT,
     image.alt,
   );
-  const picture =
-    img === null
-      ? ''
-      : '<picture class="os-hero__media os-hero__media--card">' +
+  return img === null
+    ? ''
+    : '<picture class="os-hero__media os-hero__media--card">' +
         `<source type="image/webp" media="(prefers-color-scheme: dark)" srcset="${escapeHtml(shareSrc(id, 'dark', image.shareDarkHash, 'webp'))}">` +
         `<source type="image/webp" srcset="${escapeHtml(shareSrc(id, 'light', image.shareLightHash, 'webp'))}">` +
         `<source media="(prefers-color-scheme: dark)" srcset="${escapeHtml(shareSrc(id, 'dark', image.shareDarkHash, 'png'))}">` +
         `${img}</picture>`;
-  // The notice above has said all of it for an office whose government has ended (D-1111).
-  if (ended) {
-    return picture;
-  }
-  const lines = image.altSentences
-    .slice(1)
-    .map((line) => `<li>${escapeHtml(line)}</li>`)
-    .join('');
-  return `${picture}<ul class="os-hero__lines">${lines}</ul>`;
 }
 
 /**
- * The office's win line for the page's description (D-949), longest form first: the last result,
- * turnout, money and record, then without the turnout, without the result, and the money or the
- * record alone. The votes to win and the filing facts are in the card's sentences already.
+ * The office's win line for the page's description (D-949), longest form first: the last result with
+ * its turnout, then the result alone. The votes to win and the filing day are in the card's sentences
+ * already; the money and the record of a person stand on that person's page (D-1179).
  */
 function winLineForms(detail: OfficeDetail, t: TFunction): string[] {
   if (detail.ended !== null) {
     return [];
   }
   const line = { ...detail.winLine, votes: null, ballot: null };
-  const bare = { ...line, turnout: null };
-  const forms = [line, bare];
-  if (line.money !== null || line.record !== null) {
-    forms.push({ ...bare, result: null });
-  }
-  if (line.money !== null) {
-    forms.push({ ...bare, result: null, record: null });
-  }
-  if (line.record !== null) {
-    forms.push({ ...bare, result: null, money: null });
-  }
-  const texts = forms.flatMap((form) => winLineText(form, detail.seats, t, LOCALE) ?? []);
-  return [...new Set(texts)].sort((a, b) => b.length - a.length);
+  const texts = [line, { ...line, turnout: null }].flatMap(
+    (form) => winLineText(form, t, LOCALE) ?? [],
+  );
+  return [...new Set(texts)];
 }
 
 /**
@@ -128,19 +109,19 @@ export async function officePage(
   const facts = officeFacts(detail, t, now, candidates)
     .map((fact) => `<dt>${escapeHtml(fact.term)}</dt><dd>${fact.definition}</dd>`)
     .join('');
+  const links = officialLinks(detail, t);
   const hero =
     '<div id="os-hero" class="os-hero os-hero--office">' +
     `<h1 class="os-hero__title">${escapeHtml(detail.title)}</h1>` +
     `<p class="os-hero__subtitle">${escapeHtml(officePlace(detail.jurisdiction.name, detail.jurisdiction.state))}</p>` +
     endedNotice(detail, t) +
-    (image === null ? '' : cardParts(detail.id, image, detail.ended !== null)) +
-    `<section class="os-hero__facts" aria-label="${escapeHtml(t('office:publicPage.factsLabel'))}">` +
-    `<dl>${facts}</dl>` +
-    officialLinks(detail, t) +
-    (detail.ended === null
-      ? `<p class="os-hero__note">${escapeHtml(t('common:confirmBeforeFiling'))}</p>`
-      : '') +
-    '</section></div>';
+    (image === null ? '' : cardPicture(detail.id, image)) +
+    (facts === '' && links === ''
+      ? ''
+      : `<section class="os-hero__facts" aria-label="${escapeHtml(t('office:publicPage.factsLabel'))}">` +
+        (facts === '' ? '' : `<dl>${facts}</dl>`) +
+        `${links}</section>`) +
+    '</div>';
   return publicPageResult({
     meta,
     appName: ctx.appName,

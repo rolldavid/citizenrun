@@ -5,9 +5,6 @@ import type { ViewStyle } from 'react-native';
 import { size, space } from '@/ui/tokens';
 
 import { useLargerText } from './crowded-beside';
-import { SourceLine } from './source-line';
-import type { SourceLineProps } from './source-line';
-import { Tag } from './tag';
 import { Text } from './text';
 import { WordSpace } from './word-space';
 
@@ -15,8 +12,7 @@ import { WordSpace } from './word-space';
 export type MoneyFact = {
   id: string;
   label: string;
-  /** Null reads "not known yet". */
-  value: string | null;
+  value: string;
   /** What the figure is a share of, or the day it is of, under its words. */
   note?: string | null;
   testID?: string;
@@ -27,8 +23,6 @@ export type MoneyFactsProps = {
   groups: readonly { id: string; heading: string | null; facts: readonly MoneyFact[] }[];
   /** Whole sentences under the amounts: what they leave out, and how they are counted. */
   lines: readonly string[];
-  /** The official pages the amounts were read from. */
-  sources: readonly SourceLineProps[];
 };
 
 // The groups stand beside one another where there is room, so a figure stays close to its words; on a
@@ -60,11 +54,10 @@ const LINES: ViewStyle = { marginTop: space.x4, gap: space.x2 };
 
 /**
  * The amounts behind a total, in groups by what a person asks, each under a small heading; one amount
- * to a row, the figures under one another at the right; then the sentences that belong to them and the
- * pages they were read from. At large text a figure stands under its words. Internal to the design
+ * to a row, the figures under one another at the right; then the sentences that belong to them. At large text a figure stands under its words. Internal to the design
  * system.
  */
-export function MoneyFacts({ groups, lines, sources }: MoneyFactsProps): JSX.Element {
+export function MoneyFacts({ groups, lines }: MoneyFactsProps): JSX.Element {
   const large = useLargerText();
   return (
     <View>
@@ -91,13 +84,9 @@ export function MoneyFacts({ groups, lines, sources }: MoneyFactsProps): JSX.Ele
                 </View>
                 <WordSpace />
                 <View style={FIGURE}>
-                  {value === null ? (
-                    <Tag variant="unknown" />
-                  ) : (
-                    <Text role="label" tabular={true} selectable={true}>
-                      {value}
-                    </Text>
-                  )}
+                  <Text role="label" tabular={true} selectable={true}>
+                    {value}
+                  </Text>
                 </View>
               </View>
             ))}
@@ -117,9 +106,6 @@ export function MoneyFacts({ groups, lines, sources }: MoneyFactsProps): JSX.Ele
           ))}
         </View>
       )}
-      {sources.map((source) => (
-        <SourceLine key={source.testID} {...source} />
-      ))}
     </View>
   );
 }

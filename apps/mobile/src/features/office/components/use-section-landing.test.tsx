@@ -42,10 +42,10 @@ describe('the section an address names', () => {
     page.place('pay');
     expect(page.moves).toEqual([]);
     page.place('results');
-    page.place('filing');
+    page.place('about');
     expect(page.moves).toEqual(['results, with the focus', 'results']);
     vi.advanceTimersByTime(1500);
-    page.place('budget');
+    page.place('pay');
     expect(page.moves).toHaveLength(2);
   });
 
@@ -53,10 +53,10 @@ describe('the section an address names', () => {
     const page = landingOn('results', new Set());
     page.place('results');
     page.take();
-    page.place('filing');
+    page.place('about');
     expect(page.moves).toHaveLength(1);
     const plain = landingOn(null, new Set(['results']));
-    plain.place('filing');
+    plain.place('about');
     expect(plain.moves).toEqual([]);
   });
 

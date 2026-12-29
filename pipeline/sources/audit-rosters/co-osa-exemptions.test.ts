@@ -4,6 +4,7 @@ import { captureLogger } from '../../testing/capture-log.ts';
 import { readSavedSample } from '../../testing/saved-sample.ts';
 import { scriptedRun } from '../dataset.fixtures.ts';
 import {
+  CO_OSA_CACHE_KEY,
   CO_OSA_EXEMPTIONS_KEY,
   CO_OSA_MAX_BATCH_SIZE,
   CO_OSA_SEARCH_URL,
@@ -15,7 +16,9 @@ import {
   isAcceptedCoOsaFiscalYear,
   isAllowedCoOsaPdfUrl,
   isAllowedCoOsaPortalUrl,
+  isCoOsaTownEligibleOn,
   isExcludedCountyRecreationDistrict,
+  lastColoradoAprilMunicipalElection,
   matchCoOsaEntities,
   parseCoOsaEntityOptions,
   parseCoOsaSearchResultsHtml,
@@ -825,5 +828,167 @@ describe('Colorado OSA audit exemption forms adapter', () => {
     );
     expect(read.kind).toBe('ok');
     expect(captured.lines.map((l) => l.raw).join('\n')).toContain('co_osa_exemptions.zero_forms');
+  });
+
+  it('refuses Colorado town forms signed before the last April municipal election and defers non-allowlisted towns until after 31 March 2027', () => {
+    expect(lastColoradoAprilMunicipalElection('2026-12-29')).toBe('2026-04-07');
+    expect(lastColoradoAprilMunicipalElection('2026-04-06')).toBe('2024-04-02');
+    expect(lastColoradoAprilMunicipalElection('2027-04-01')).toBe('2026-04-07');
+
+    expect(isCoOsaTownEligibleOn('Town of Starkville', '2026-12-29')).toBe(true);
+    expect(isCoOsaTownEligibleOn('Town of Sawpit', '2026-12-29')).toBe(true);
+    expect(isCoOsaTownEligibleOn('Town of Cedarville', '2026-12-29')).toBe(false);
+    expect(isCoOsaTownEligibleOn('Town of Cedarville', '2027-04-01')).toBe(true);
+
+    const matched = matchCoOsaEntities(
+      [
+        { localGovId: '101', name: 'Town of Starkville' },
+        { localGovId: '102', name: 'Town of Sawpit' },
+        { localGovId: '103', name: 'Town of Cedarville' },
+        { localGovId: '104', name: 'Pine Creek Fire Protection District' },
+      ],
+      [
+        { source_key: 'co-starkville', state: 'CO', kind: 'city', name: 'Town of Starkville' },
+        { source_key: 'co-sawpit', state: 'CO', kind: 'city', name: 'Town of Sawpit' },
+        { source_key: 'co-cedarville', state: 'CO', kind: 'city', name: 'Town of Cedarville' },
+        {
+          source_key: 'co-pine-creek',
+          state: 'CO',
+          kind: 'special_district',
+          name: 'Pine Creek Fire Protection District',
+        },
+      ],
+      '2026-12-29',
+    );
+    expect(matched.map((m) => m.localGovId).sort()).toEqual(['101', '102', '104']);
+
+    // Town form signed March 20, 2026 (before April 7, 2026 municipal election) is refused even for Starkville.
+    const preAprilTownPages = [
+      'APPLICATION FOR EXEMPTION FROM AUDIT\nFOR THE YEAR ENDED DECEMBER 31, 2025',
+      [
+        'GOVERNING BODY SIGNATURES',
+        'Approved this 20th day of March, 2026.',
+        "1. Board member's name: Jordan Mercer, Mayor",
+        "2. Board member's name: Morgan Brooks, Trustee",
+      ].join('\n'),
+    ];
+    const refusedPreApril = extractCoOsaExemptionPages(preAprilTownPages, {
+      entityName: 'Town of Starkville',
+      unitKind: 'town',
+      fiscalYear: 2025,
+      sourceUrl:
+        'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2025/starkville.pdf',
+      today: '2026-12-29',
+    });
+    expect(refusedPreApril.rows).toHaveLength(0);
+    expect(refusedPreApril.rejectedReason).toBe('town_signed_before_april_election');
+
+    // Non-allowlisted town is deferred before 1 April 2027, then accepted after 31 March 2027 if signed post-election.
+    const postAprilTownPages = [
+      'APPLICATION FOR EXEMPTION FROM AUDIT\nFOR THE YEAR ENDED DECEMBER 31, 2026',
+      [
+        'GOVERNING BODY SIGNATURES',
+        'Approved this 15th day of June, 2026.',
+        "1. Board member's name: Taylor Brooks, Mayor",
+        'My term expires on: April 2028',
+      ].join('\n'),
+    ];
+    const deferred = extractCoOsaExemptionPages(postAprilTownPages, {
+      entityName: 'Town of Cedarville',
+      unitKind: 'town',
+      fiscalYear: 2026,
+      sourceUrl:
+        'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2026/cedarville.pdf',
+      today: '2026-12-29',
+    });
+    expect(deferred.rows).toHaveLength(0);
+    expect(deferred.rejectedReason).toBe('town_deferred_until_april_2027');
+
+    const unlocked = extractCoOsaExemptionPages(postAprilTownPages, {
+      entityName: 'Town of Cedarville',
+      unitKind: 'town',
+      fiscalYear: 2026,
+      sourceUrl:
+        'https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2026/cedarville.pdf',
+      today: '2027-04-01',
+    });
+    expect(unlocked.rejectedReason).toBeNull();
+    expect(unlocked.rows.map((r) => r.holder?.full)).toEqual(['Taylor Brooks']);
+  });
+
+  it('caches parsed forms per URL + SHA-256, streams PDFs transiently, and respects weekly cadence', async () => {
+    const searchHtml = `
+      <div class="submission-item">
+        <div class="submission-title"><a href="/osa/lg/submissions/99100">Exemption for Clear Creek Fire Protection District</a></div>
+        <div class="submission-lg">Clear Creek Fire Protection District</div>
+        <div>Year: 2026 | Received: 11/10/2026</div>
+        <a href="https://s3.us-east-2.amazonaws.com/lg.colorado.gov/published_exemptions/2026/clear-creek.pdf">PDF</a>
+      </div>
+    `;
+    const pdfPayload = 'CLEAR_CREEK_BYTES_V1';
+    let parseCalls = 0;
+
+    const { bucket, fetcher, ctx } = scriptedRun((url) => {
+      if (url.startsWith(`${CO_OSA_SEARCH_URL}?`)) {
+        return { kind: 'body', contentType: 'text/html', body: searchHtml };
+      }
+      if (url.endsWith('clear-creek.pdf')) {
+        return { kind: 'body', contentType: 'application/pdf', body: pdfPayload };
+      }
+      return undefined;
+    }, new Date('2026-12-26T15:00:00Z'));
+
+    const extractPages = (): Promise<readonly string[]> => {
+      parseCalls += 1;
+      return Promise.resolve([
+        'APPLICATION FOR EXEMPTION FROM AUDIT\nFOR THE YEAR ENDED DECEMBER 31, 2026',
+        [
+          'GOVERNING BODY SIGNATURES',
+          "1. Board member's name: Arthur Vance, President",
+          'My term expires on: May 2029',
+        ].join('\n'),
+      ]);
+    };
+
+    const first = await readCoOsaExemptions(ctx, {
+      localGovIds: ['3001'],
+      fiscalYears: [2026],
+      extractPages,
+    });
+    expect(first.kind).toBe('ok');
+    expect(parseCalls).toBe(1);
+    // Raw PDF was streamed with transientStream: true, never stored in bucket cache/raw.
+    const pdfStreamReq = fetcher.requests.find((r) => r.url.endsWith('clear-creek.pdf'));
+    expect(pdfStreamReq?.mode).toBe('stream');
+    expect(pdfStreamReq?.req.transientStream).toBe(true);
+    expect(await bucket.getBytes(CO_OSA_CACHE_KEY)).not.toBeNull();
+
+    // Second run 2 days later (within weekly cadence): zero network requests and zero PDF parses.
+    const reqCountBeforeWeekly = fetcher.requests.length;
+    const ctxDay2 = { ...ctx, today: '2026-12-28', now: new Date('2026-12-28T15:00:00Z') };
+    const second = await readCoOsaExemptions(ctxDay2, {
+      localGovIds: ['3001'],
+      fiscalYears: [2026],
+      extractPages,
+    });
+    expect(second.kind).toBe('ok');
+    if (second.kind === 'ok') {
+      expect(second.rows.map((r) => r.holder?.full)).toEqual(['Arthur Vance']);
+    }
+    expect(fetcher.requests.length).toBe(reqCountBeforeWeekly);
+    expect(parseCalls).toBe(1);
+
+    // Third run 8 days later (weekly refresh due), same PDF SHA-256: hits URL+SHA-256 cache, zero re-parse!
+    const ctxDay8 = { ...ctx, today: '2027-01-03', now: new Date('2027-01-03T15:00:00Z') };
+    const third = await readCoOsaExemptions(ctxDay8, {
+      localGovIds: ['3001'],
+      fiscalYears: [2026],
+      extractPages,
+    });
+    expect(third.kind).toBe('ok');
+    if (third.kind === 'ok') {
+      expect(third.rows.map((r) => r.holder?.full)).toEqual(['Arthur Vance']);
+    }
+    expect(parseCalls).toBe(1);
   });
 });

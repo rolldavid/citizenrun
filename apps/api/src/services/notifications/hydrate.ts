@@ -4,10 +4,10 @@ import {
   alertVoteKey,
   alertVoteRefOf,
   comments,
-  currentDeadline,
   governmentEndSourceSql,
   listedNotificationSql,
   loadReminderElections,
+  reminderRowOf,
   officeZoneSql,
   ownComment,
   ownPost,
@@ -20,7 +20,15 @@ import {
   visibleComment,
   visiblePost,
 } from '@citizenrun/db';
-import type { AlertMoney, AlertMoneyRef, AlertVoteRef, Db, FlagReader, Tx } from '@citizenrun/db';
+import type {
+  AlertMoney,
+  AlertMoneyRef,
+  AlertVoteRef,
+  Db,
+  FlagReader,
+  NoticeReader,
+  Tx,
+} from '@citizenrun/db';
 import { holderVotes, localDateTimeIn, peopleNamed, sendableAddress } from '@citizenrun/shared';
 import type {
   ActivityCommentRef,
@@ -111,7 +119,14 @@ type CommentDbRow = { id: string; postId: string; parentId: string | null; body:
  * What hydration needs besides the database: the avatar bucket and clock, the logger, and the flag
  * helper the record and money alerts read their switches through.
  */
-export type HydrateContext = { media: MediaBucket; now: Date; logger: Logger; flags: FlagReader };
+export type HydrateContext = {
+  media: MediaBucket;
+  now: Date;
+  logger: Logger;
+  flags: FlagReader;
+  /** What the app that asks can draw. */
+  reader: NoticeReader;
+};
 
 function groupId(groupKey: string, lo: string): string {
   return `${groupKey}|${lo}`;
@@ -892,25 +907,41 @@ export async function hydrateGroups(
         }
         const stored = { closesOn: parsed.data.closes_on, closesTime: parsed.data.closes_time };
         const run = parsed.data.declaration_id;
-        const current = currentDeadline(
-          reminderElections.get(parsed.data.id),
-          stored,
+        const election = reminderElections.get(parsed.data.id);
+        const declared =
           run === null || !ballotLines.has(run)
             ? null
-            : { ballotLine: ballotLines.get(run) ?? null },
+            : { ballotLine: ballotLines.get(run) ?? null };
+        const about = {
+          office: officeRefOf(office),
+          electionId: parsed.data.id,
+          declarationId: run,
+        };
+        const unsettled = parsed.data.unsettled === true;
+        const row = reminderRowOf(
+          election,
+          { ...stored, unsettled },
+          declared,
           localDateTimeIn(office.timezone, ctx.now).date,
         );
+        // The list and the count leave out what is not drawn here (`hiddenReminderIds`).
+        if (row.kind === 'gone' || (row.kind === 'unsettled' && !ctx.reader.hasChats)) {
+          break;
+        }
+        if (row.kind === 'unsettled') {
+          views.push({ ...common, type: 'deadline_unsettled', ...about });
+          break;
+        }
+        const current = row.deadline;
+        const closesOn = unsettled && current !== null ? current.closesOn : stored.closesOn;
         views.push({
           ...common,
           type: 'deadline_reminder',
-          office: officeRefOf(office),
-          electionId: parsed.data.id,
-          declarationId: parsed.data.declaration_id,
+          ...about,
           days: parsed.data.days,
-          closesOn: stored.closesOn,
+          closesOn,
           // The hour of the stored day as it stands now; a deadline that moved leaves the row as written.
-          closesTime:
-            current?.closesOn === stored.closesOn ? current.closesTime : stored.closesTime,
+          closesTime: current?.closesOn === closesOn ? current.closesTime : stored.closesTime,
           timezone: office.timezone,
         });
         break;

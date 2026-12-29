@@ -1,7 +1,7 @@
 import { createFlagReader, waitForDatabase, withEmailCounters } from '@citizenrun/db';
 import type { Db, Enqueue, FlagReader } from '@citizenrun/db';
 import { BRAND, brandVariant, createI18n, variantForAppEnv } from '@citizenrun/shared';
-import type { Clock, Logger, Mailer } from '@citizenrun/shared';
+import type { CHATS_CLIENT_MIN, Clock, Logger, Mailer } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import type { BucketHandle } from '@citizenrun/shared/storage';
@@ -55,6 +55,8 @@ export type Deps = {
   fontDir: string;
   /** The process's socket hub once server.ts has started it (L-realtime-hub); null until then and in tests that start none. */
   realtime: { hub: Hub } | null;
+  /** Which builds have Chats, in place of CHATS_CLIENT_MIN; for tests. */
+  chatsClientMin?: typeof CHATS_CLIENT_MIN;
 };
 
 /** The two sign-in providers' signing key sets (D-452). */

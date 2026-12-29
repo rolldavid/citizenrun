@@ -19,6 +19,7 @@ export function isShownInActivity(n: NotificationView): boolean {
       // A row whose declarer is no longer visible has nobody to name.
       return n.actors.length > 0;
     case 'deadline_reminder':
+    case 'deadline_unsettled':
     case 'deadline_changed':
     case 'government_ends':
     case 'like':
@@ -71,8 +72,9 @@ export function activityHref(n: NotificationView): Href | null {
     case 'public_declaration':
       return notificationDeepLink({ type: n.type, officeSlug: n.office.slug, generic: false });
     case 'deadline_reminder':
+    case 'deadline_unsettled':
       return notificationDeepLink({
-        type: n.type,
+        type: 'deadline_reminder',
         officeSlug: n.office.slug,
         declared: n.declarationId !== null,
         generic: false,

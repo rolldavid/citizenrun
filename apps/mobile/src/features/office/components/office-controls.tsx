@@ -2,100 +2,63 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { WordSpace } from '@/ui/components/fact-row';
-import { IssueTile } from '@/ui/components/issue-tile';
-import { ListRow, RowNameContext } from '@/ui/components/list-row';
-import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
+import { WordSpace } from '@/ui/components/word-space';
 import { space } from '@/ui/tokens';
 
-import { ROWS } from './office-facts';
-import { useOfficeSheets } from './office-sheets';
-import type { OfficeBlockProps } from './office-sheets';
-import { presentControls } from './present-office';
-import type { PowerRow } from './present-office';
+import type { BudgetProps, PowerRow } from './present-office';
+import { WashFigure, WashValue } from './office-facts';
 
-// The relevance words at the left of their line, the issues' tiles at its right.
-const RELEVANCE_LINE: ViewStyle = {
+const LIST: ViewStyle = { gap: space.x4 };
+// The word stands beside the name, and under it where the line has no room.
+const HEAD: ViewStyle = {
   flexDirection: 'row',
-  alignItems: 'center',
-  justifyContent: 'space-between',
-  gap: space.x3,
-  marginTop: space.x1,
+  flexWrap: 'wrap',
+  alignItems: 'baseline',
+  columnGap: space.x2,
 };
-const WORDS: ViewStyle = { flexShrink: 1 };
-const TILES: ViewStyle = { flexDirection: 'row', gap: space.x1, marginLeft: 'auto' };
 const DESCRIPTION: ViewStyle = { marginTop: space.x1 };
 
-/**
- * What a power's row says as one target: every word it shows, in the order it draws them, then the
- * issues its tiles stand for, which it shows as pictures.
- */
-function nameOf(row: PowerRow): string {
-  return [row.title, row.relevance, row.description, ...row.tiles.map((tile) => tile.label)]
-    .filter((part): part is string => part !== null && part !== '')
-    .join('. ');
-}
-
-function Power({ row }: { row: PowerRow }): JSX.Element {
+/** What the office decides: each thing by its name, how far it decides it and what it means, then the budget it answers for. */
+export function OfficeControls({
+  powers,
+  budget,
+}: {
+  powers: readonly PowerRow[];
+  budget: BudgetProps | null;
+}): JSX.Element {
   return (
-    <RowNameContext.Provider value={nameOf(row)}>
-      <ListRow
-        form="floating"
-        title={row.title}
-        subtitle={
-          <>
-            <WordSpace />
-            <View style={RELEVANCE_LINE}>
-              {row.relevance === null ? null : (
-                <View style={WORDS}>
-                  <Text role="caption" tone="secondary">
-                    {row.relevance}
-                  </Text>
-                </View>
-              )}
-              {row.tiles.length === 0 ? null : (
-                <View style={TILES}>
-                  {row.tiles.map((tile) => (
-                    // The row's name says the issue, so the tile has none: a phone would read it again.
-                    // The row fills under a pointer, and a tile on a filled ground keeps its keyline.
-                    <IssueTile key={tile.issueId} issueId={tile.issueId} keyline={true} />
-                  ))}
-                </View>
-              )}
-            </View>
-            <WordSpace />
-            {row.description === '' ? null : (
-              <View style={DESCRIPTION}>
+    <View style={LIST}>
+      {powers.map((row) => (
+        <View key={row.key} testID={row.testID}>
+          <View style={HEAD}>
+            <Text role="label">{row.title}</Text>
+            {row.share === null ? null : (
+              <>
+                <WordSpace />
                 <Text role="caption" tone="secondary">
+                  {row.share}
+                </Text>
+              </>
+            )}
+          </View>
+          {row.description === '' ? null : (
+            <>
+              <WordSpace />
+              <View style={DESCRIPTION}>
+                <Text role="body" tone="secondary">
                   {row.description}
                 </Text>
               </View>
-            )}
-          </>
-        }
-        onPress={row.onPress}
-        testID={row.testID}
-      />
-    </RowNameContext.Provider>
-  );
-}
-
-/**
- * Block 6: each power of the office as a row card that opens its footing. No drawing and no colour but
- * the issues' tiles.
- */
-export function OfficeControls({ data, t, ctx }: OfficeBlockProps): JSX.Element {
-  const page = useOfficeSheets();
-  const rows = presentControls(data.office, data.issues, t, ctx, page);
-  return (
-    <View>
-      <SectionHeader label={t('office:section.controls')} />
-      <View style={ROWS}>
-        {rows.map((row) => (
-          <Power key={row.key} row={row} />
-        ))}
-      </View>
+            </>
+          )}
+        </View>
+      ))}
+      {budget === null ? null : (
+        <WashFigure label={budget.label}>
+          <WashValue value={budget.value} testID={budget.testID} />
+        </WashFigure>
+      )}
     </View>
   );
 }

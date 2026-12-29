@@ -8,19 +8,17 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
 import { radius, size, space } from '@/ui/tokens';
 
-import { WordSpace } from './fact-row';
 import { Icon } from './icon';
 import { Pressable } from './pressable';
 import { Rule } from './rule';
-import { Tag } from './tag';
 import { Text } from './text';
 
 export type EligibilityRowProps = {
   requirement: string;
-  /** What the person said of it: they meet it, they need to check it, or nobody knows the rule. */
-  status: 'meets' | 'check' | 'unknown';
+  /** What the person said of it: they meet it, or they need to check it. */
+  status: 'meets' | 'check';
   statusLabel: string;
-  /** Opens the requirement's source: the cited rule and its quote. */
+  /** Opens the requirement, where the person answers it. */
   onPress: () => void;
   /** The last row of its card: no line is drawn under it. Default false. */
   last?: boolean;
@@ -38,7 +36,6 @@ const ROW: ViewStyle = {
   paddingVertical: space.x2,
   paddingHorizontal: SIDE,
 };
-// The mark's column is kept where there is no mark, so every requirement starts on one edge.
 const MARK: ViewStyle = {
   width: size.icon.medium,
   marginRight: space.x3,
@@ -50,9 +47,8 @@ const CHEVRON: ViewStyle = { marginLeft: space.x3 };
 
 /**
  * C-EligibilityRow: one requirement of the eligibility check, with what the person said of it. A
- * check for one they meet, the warning triangle in the text color for one to check, the unknown
- * tag where nobody knows the rule. The row opens the requirement's source. It never gives a
- * verdict, and "check this" is never drawn in the danger color.
+ * check for one they meet, the warning triangle in the text color for one to check. The row opens the
+ * requirement. It never gives a verdict, and "check this" is never drawn in the danger color.
  */
 export function EligibilityRow({
   requirement,
@@ -68,10 +64,7 @@ export function EligibilityRow({
   // The mark's centre sits beside the requirement's first line, whatever the text size.
   const firstLine = typeRoles.body.lineHeight * theme.textScale * fontScale;
   const lead = Math.max(0, (firstLine - size.icon.medium) / 2);
-  const name =
-    status === 'unknown'
-      ? t('ui.eligibility.rowUnknown', { requirement, status: statusLabel })
-      : t('ui.eligibility.row', { requirement, status: statusLabel });
+  const name = t('ui.eligibility.row', { requirement, status: statusLabel });
 
   return (
     <View>
@@ -89,9 +82,9 @@ export function EligibilityRow({
             <View style={[MARK, { paddingTop: lead }]}>
               {status === 'meets' ? (
                 <Icon name="check" size="medium" tone="brand" />
-              ) : status === 'check' ? (
+              ) : (
                 <Icon name="warning" size="medium" tone="primary" />
-              ) : null}
+              )}
             </View>
             <View style={WORDS}>
               <Text role="body">
@@ -99,13 +92,6 @@ export function EligibilityRow({
                 {/* The requirement and what is under it are two parts of the row's text, as its
                     name says them: the space ends the requirement's own line and draws nothing. */}{' '}
               </Text>
-              {status === 'unknown' ? (
-                <View style={UNDER}>
-                  <Tag variant="unknown" />
-                  {/* The tag's words and the line under it are two parts of the row's text. */}
-                  <WordSpace />
-                </View>
-              ) : null}
               <View style={UNDER}>
                 <Text role="caption" tone="secondary">
                   {statusLabel}

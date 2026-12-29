@@ -37,7 +37,7 @@ const WATER: Office = {
   title: 'Water District Board',
   line: 'Fixture Pike Landing, ZZ',
   win: null,
-  deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+  deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
   href: '/office/fixture-water-district-board',
 };
 /** A row of a place's group: what it pays and when filing closes, on one line. */
@@ -97,7 +97,7 @@ const PRESIDENT: Office = {
   title: 'President',
   line: 'Fixture Nation, US · pays $400,000 a year',
   win: null,
-  deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
+  deadline: { flagLabel: null, text: 'Filing closes: date unavailable' },
   href: '/office/fixture-president',
 };
 

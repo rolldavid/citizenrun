@@ -140,6 +140,12 @@ function newsStands(own: SQL): SQL {
 /** The types Activity never lists: an admin alert goes by email only (D-801). */
 export const UNLISTED_NOTIFICATION_TYPES: readonly StoredNotificationType[] = ['admin_alert'];
 
+/** Which notices the reading app can draw. */
+export type NoticeReader = { hasChats: boolean };
+
+/** An app from before Chats, or one that names no version. */
+export const OLDER_APP: NoticeReader = { hasChats: false };
+
 /** True when Activity lists rows of the type at all; `type` is the column. */
 export function listedTypeSql(type: SQL): SQL {
   return sql`${type} <> all(${sql.param(UNLISTED_NOTIFICATION_TYPES)}::text[])`;

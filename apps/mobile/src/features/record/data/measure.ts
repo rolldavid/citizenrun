@@ -14,7 +14,7 @@ export function useMeasureQuery(slug: string, enabled: boolean): UseQueryResult<
       queryFn: async ({ client, signal }) => {
         const measure = await getMeasure(slug, { signal });
         const held = measure.labels.find((label) => label.underReview);
-        if (!signal.aborted && held) holdRecordVotes(client, null, [held.reportTarget], 'read');
+        if (!signal.aborted && held) holdRecordVotes(client, null, [held.reportTarget]);
         return measure;
       },
     },

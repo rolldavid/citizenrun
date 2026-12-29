@@ -135,10 +135,10 @@ describe('the card of a share in the box of its post', () => {
     expect(screen.getByRole('img').getAttribute('aria-label')).toContain('No longer');
   });
 
-  it('names the fact that is being checked, and nothing of it', async () => {
+  it('says that a held fact is not shown, and nothing of it', async () => {
     renderWithProviders(<Box shared={sharedHeld} place="page" />);
     const name = (await screen.findByTestId('box')).getAttribute('aria-label') ?? '';
-    expect(name).toContain('We are checking this vote record');
+    expect(name).toContain('This vote is not shown right now');
     expect(name).not.toContain('SB 12');
   });
 });
@@ -154,10 +154,10 @@ describe('the words of a share in a message', () => {
     );
   }
 
-  it('what is checked shows whose it is, with initials and none of the fact', async () => {
+  it('what is held shows whose it is, with initials and none of the fact', async () => {
     renderWithProviders(<Row shared={sharedHeld} />);
     const row = await screen.findByTestId('row');
-    expect(row.title).toBe('We are checking this vote record');
+    expect(row.title).toBe('This vote is not shown right now');
     expect(row.textContent).toBe('FHFixture Holder');
   });
 

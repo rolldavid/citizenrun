@@ -322,7 +322,7 @@ describe('OnboardingLocationScreenView', () => {
     const onUseDevice = vi.fn<() => void>();
     const root = draw({ ...fixtures.locationOffline, onSkip, onUseDevice });
 
-    expect(root.textContent).toContain('No connection. This may be out of date.');
+    expect(root.textContent).toContain('No connection.');
     const find = screen.getByTestId('onboarding.location-find');
     expect(find.textContent).toBe('Needs a connection');
     expect(isDisabled(find)).toBe(true);

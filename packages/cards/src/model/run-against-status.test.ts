@@ -68,9 +68,10 @@ describe('run-against status', () => {
   it('open seat comes first', () => {
     const data = dataWith({ openSeat: 'vacant' }, { contested: false });
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe('Open seat');
-    const likely = dataWith({ openSeat: 'not_running' }, { contested: false });
+    // A holder who is only likely to leave has no such sticker: the last race's result stands.
+    const likely = dataWith({ openSeat: 'not_running' }, ALONE);
     expect(buildRunAgainstModel(likely, t, FIXTURE_CTX, STICKER).top.sticker).toBe(
-      'Likely open seat',
+      'Uncontested 2024',
     );
     // The holder sentence already says "Open seat."; the status adds no sentence.
     expect(altTextSentences(data, t, FIXTURE_CTX)).not.toContain('The 2024 race was uncontested.');

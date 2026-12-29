@@ -14,7 +14,6 @@ import { space } from '@/ui/tokens';
 import type { Href } from '@/lib/view-models/common.types';
 
 import type { RecentVotes } from '../view-models/record-votes.types';
-import type { RecordReportFlow } from '../view-models/shared.types';
 
 import { useListedVotes } from './listed-votes';
 import { errorSentence, useRecordWords } from './record-words';
@@ -34,16 +33,14 @@ export const RECENT_VOTES_TEST_IDS = {
 const AFTER_TITLE: ViewStyle = { marginTop: space.x1 };
 const PART: ViewStyle = { marginTop: space.x3 };
 
-type Bind = { report: RecordReportFlow; offline: boolean; onOpenLink: (url: string) => void };
-
 /** The newest votes with a rule between two, then the row that leads to all of them. */
-function RecentRows({
-  rows,
-  href,
-  ...bind
-}: Bind & { rows: readonly PersonVoteRow[]; href: Href }): JSX.Element {
+function RecentRows({ rows, href }: { rows: readonly PersonVoteRow[]; href: Href }): JSX.Element {
   const { t } = useRecordWords();
-  const listed = useListedVotes({ rows, ...bind, testIDs: RECENT_VOTES_TEST_IDS });
+  const listed = useListedVotes({ rows, testIDs: RECENT_VOTES_TEST_IDS });
+  const drawn = rows.flatMap((vote, index) => {
+    const row = listed.row(index);
+    return row === null ? [] : [{ key: vote.rollCallKey, row }];
+  });
   return (
     <>
       <View style={AFTER_TITLE}>
@@ -51,10 +48,10 @@ function RecentRows({
           {t('record:ui.allVotes.note')}
         </Text>
       </View>
-      {rows.map((row, index) => (
-        <View key={row.rollCallKey}>
+      {drawn.map(({ key, row }, index) => (
+        <View key={key}>
           {index === 0 ? null : <Rule variant="soft" />}
-          {listed.row(index)}
+          {row}
         </View>
       ))}
       {listed.dropped === 0 ? null : (
@@ -78,10 +75,7 @@ function RecentRows({
  * "All votes" on the Record section: the newest votes with or without a topic, and the way to the
  * whole list. It counts nothing. A person with no vote to list has no such group.
  */
-export function AllVotesBlock({
-  votes,
-  ...bind
-}: Bind & { votes: NonNullable<RecentVotes> }): JSX.Element {
+export function AllVotesBlock({ votes }: { votes: NonNullable<RecentVotes> }): JSX.Element {
   const { t } = useRecordWords();
   const title = t('record:ui.allVotes.title');
   return (
@@ -89,7 +83,7 @@ export function AllVotesBlock({
       <GroupCard>
         <Text role="bodyStrong">{title}</Text>
         {votes.status === 'ready' ? (
-          <RecentRows rows={votes.rows} href={votes.href} {...bind} />
+          <RecentRows rows={votes.rows} href={votes.href} />
         ) : votes.status === 'loading' ? (
           <View style={PART} aria-busy={true} testID={RECENT_VOTES_TEST_IDS.loading}>
             <Skeleton shape="line" lines={3} />

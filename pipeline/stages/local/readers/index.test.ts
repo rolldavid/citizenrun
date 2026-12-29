@@ -632,6 +632,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'la-lsa-sheriffs',
     'la-ldaa-attorneys',
     'la-laa-assessors',
+    'la-soil-districts',
     'la-democratic-state-central-committee',
   ],
   MA: [

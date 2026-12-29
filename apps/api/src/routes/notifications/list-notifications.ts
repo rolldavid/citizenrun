@@ -11,6 +11,7 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { listNotifications } from '../../services/notifications/list-notifications.ts';
+import { noticeReaderOf } from '../../services/notifications/reader.ts';
 import { signedInOf } from '../me/get-me.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
@@ -56,13 +57,19 @@ export function listNotificationsHandler(
 ): Handler<RouterEnv, string, ListNotificationsInput> {
   return async (c) => {
     const query = c.req.valid('query');
-    const { userId } = signedInOf(c);
+    const { userId, client } = signedInOf(c);
     const now = deps.clock.now();
     const page = await listNotifications(
       deps.db,
       userId,
       { cursor: query.cursor, limit: query.limit },
-      { media: deps.storage.media, now, logger: deps.logger, flags: flagsOf(deps) },
+      {
+        media: deps.storage.media,
+        now,
+        logger: deps.logger,
+        flags: flagsOf(deps),
+        reader: noticeReaderOf(deps, client),
+      },
     );
     return respond(c, NotificationsPageSchema, page);
   };

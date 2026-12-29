@@ -1,0 +1,415 @@
+# Puerto Rico: 78 municipal governments (municipios) — Mayor and Municipal Legislature.
+# Legal sizes under Municipal Code Law 107-2020 Arts. 1.020 and 1.022 (2020 Census):
+#   - San Juan: 17 seats (14 direct + 3 minority)
+#   - 20 municipalities (>= 40,000): 16 seats (13 direct + 3 minority) = 320 seats
+#   - 39 municipalities (20,000 to 39,999): 14 seats (11 direct + 3 minority) = 546 seats
+#   - 17 municipalities (< 20,000): 12 seats (9 direct + 3 minority) = 204 seats
+#   - Culebra: 5 seats (4 direct + 1 minority)
+# Total across all 78 municipalities: 1,092 Municipal Legislature seats + 78 Mayors.
+schema_version: 1
+state: 'PR'
+government_types:
+  - key: 'municipio'
+    kind: 'city'
+    unit_type_codes:
+      - 1
+    school_levels: null
+    elected:
+      value: true
+      source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+      quote: 'El gobierno municipal estará integrado por un Alcalde y una Legislatura Municipal electos por el voto directo de los electores.'
+      citation: 'Municipal Code Law 107-2020 Arts. 1.011, 1.020'
+    offices:
+      - key: 'pr-municipal-mayor'
+        office_type: 'mayor'
+        applies_to: null
+        title: '{jurisdiction} Mayor (Alcalde)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'El Alcalde será elegido por el voto directo de los electores en cada elección general.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.011'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'El Alcalde será elegido por el voto directo de los electores en cada elección general.'
+          citation: 'Municipal Code Law 107-2020 Art. 1.011'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.012'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.012'
+        schedule: 'pr_muni_general'
+        track_set: 'pr_muni_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'El Alcalde será elegido por el voto directo de los electores en cada elección general.'
+          citation: 'Municipal Code Law 107-2020 Art. 1.011'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '21 years old'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener veintiún (21) años de edad cumplidos a la fecha de la elección.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.011'
+          - kind: 'residency'
+            value: 'Domiciled in the municipality for at least 1 year before the election'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Haber estado domiciliado en el municipio por no menos de un (1) año antes de la fecha de la elección.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.011'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pr-municipal-legislature-san-juan'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^San Juan(?: Municipio)?$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Legislature (Legislatura Municipal)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 17
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'La Legislatura Municipal de San Juan se compondrá de diecisiete (17) miembros.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.020'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 17
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'La Legislatura Municipal de San Juan se compondrá de diecisiete (17) miembros.'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        schedule: 'pr_muni_general'
+        track_set: 'pr_muni_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'La Legislatura Municipal de San Juan se compondrá de diecisiete (17) miembros.'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020, 1.022'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18 years old'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+          - kind: 'residency'
+            value: 'Domiciled in the municipality for 6 months before filing'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pr-municipal-legislature-16'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?:Aguadilla|Arecibo|Bayamón|Cabo Rojo|Caguas|Canóvanas|Carolina|Cayey|Guaynabo|Gurabo|Humacao|Isabela|Juana Díaz|Mayagüez|Ponce|Río Grande|Toa Alta|Toa Baja|Trujillo Alto|Vega Baja)(?: Municipio)?$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Legislature (Legislatura Municipal)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 16
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: '40,000 o más habitantes 16 miembros'
+            citation: 'Municipal Code Law 107-2020 Art. 1.020'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 16
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: '40,000 o más habitantes 16 miembros'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        schedule: 'pr_muni_general'
+        track_set: 'pr_muni_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: '40,000 o más habitantes 16 miembros'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020, 1.022'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18 years old'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+          - kind: 'residency'
+            value: 'Domiciled in the municipality for 6 months before filing'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pr-municipal-legislature-14'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?:Aguada|Aguas Buenas|Aibonito|Añasco|Barceloneta|Barranquitas|Camuy|Cataño|Cidra|Coamo|Corozal|Dorado|Fajardo|Guayama|Hatillo|Juncos|Lajas|Lares|Las Piedras|Loíza|Manatí|Moca|Morovis|Naguabo|Naranjito|Orocovis|Peñuelas|Quebradillas|Sabana Grande|Salinas|San Germán|San Lorenzo|San Sebastián|Santa Isabel|Utuado|Vega Alta|Villalba|Yabucoa|Yauco)(?: Municipio)?$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Legislature (Legislatura Municipal)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 14
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: '20,000 pero menos de 40,000 habitantes 14 miembros'
+            citation: 'Municipal Code Law 107-2020 Art. 1.020'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 14
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: '20,000 pero menos de 40,000 habitantes 14 miembros'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        schedule: 'pr_muni_general'
+        track_set: 'pr_muni_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: '20,000 pero menos de 40,000 habitantes 14 miembros'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020, 1.022'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18 years old'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+          - kind: 'residency'
+            value: 'Domiciled in the municipality for 6 months before filing'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pr-municipal-legislature-12'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^(?:Adjuntas|Arroyo|Ceiba|Ciales|Comerío|Florida|Guánica|Guayanilla|Hormigueros|Jayuya|Las Marías|Luquillo|Maricao|Maunabo|Patillas|Rincón|Vieques)(?: Municipio)?$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Legislature (Legislatura Municipal)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 12
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Menos de 20,000 habitantes 12 miembros'
+            citation: 'Municipal Code Law 107-2020 Art. 1.020'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 12
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'Menos de 20,000 habitantes 12 miembros'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        schedule: 'pr_muni_general'
+        track_set: 'pr_muni_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'Menos de 20,000 habitantes 12 miembros'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020, 1.022'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18 years old'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+          - kind: 'residency'
+            value: 'Domiciled in the municipality for 6 months before filing'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'pr-municipal-legislature-culebra'
+        office_type: 'city-council'
+        applies_to:
+          name_pattern: '^Culebra(?: Municipio)?$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Municipal Legislature (Legislatura Municipal)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'La Legislatura Municipal de Culebra se compondrá de cinco (5) miembros.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.020'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'La Legislatura Municipal de Culebra se compondrá de cinco (5) miembros.'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 2
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'por un término de cuatro (4) años, contados a partir del segundo lunes de enero del año siguiente a la elección general'
+          citation: 'Municipal Code Law 107-2020 Art. 1.022'
+        schedule: 'pr_muni_general'
+        track_set: 'pr_muni_partisan'
+        partisan:
+          value: true
+          source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+          quote: 'La Legislatura Municipal de Culebra se compondrá de cinco (5) miembros.'
+          citation: 'Municipal Code Law 107-2020 Art. 1.020, 1.022'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18 years old'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+          - kind: 'residency'
+            value: 'Domiciled in the municipality for 6 months before filing'
+            source_url: 'https://docs.pr.gov/files/OGP/Biblioteca-Virtual/Leyes-Organicas/107-2020.pdf'
+            quote: 'Tener dieciocho (18) años de edad cumplidos y estar domiciliado en el municipio por seis (6) meses antes de radicar.'
+            citation: 'Municipal Code Law 107-2020 Art. 1.021'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

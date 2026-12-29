@@ -184,6 +184,7 @@ function deadlineEmails(contacts: EmailContacts = FIXTURE_CONTACTS): {
       {
         ...base,
         days: 14,
+        unsettled: false,
         named: {
           office: 'Fixture Office',
           slug: 'fixture-office',

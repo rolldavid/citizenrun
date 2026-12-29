@@ -1,6 +1,7 @@
 // County registers of serving officers after the March meeting. Never split the
 // merged clerk-treasurer office (NDCC 58-05-02). The chairman is a supervisor
-// (58-06-07). A blank position in McHenry is not a stated supervisor title.
+// (58-06-07), and the two blank-title rows under each chairman in McHenry County
+// are the two remaining township supervisors (58-06-01).
 import { nameKey } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
@@ -132,7 +133,7 @@ export function ndOfficer(s: Source, entry: Entry, day: string) {
     !ndPeriod(day) ||
     !town ||
     !/^[A-Za-z.' -]+$/.test(town) ||
-    (!single && title !== 'Chairman' && !(pdf && title === 'Supervisor'))
+    (!single && title !== 'Chairman' && title !== 'Supervisor')
   )
     return null;
   const term = pdf ? /^(202[456])-(202[789])$/.exec(years) : null;
@@ -187,7 +188,14 @@ export function parseNdTownships(
   }
   const rows: DirectoryRow[] = [];
   for (const group of groups.values()) {
-    const named = group.map((e) => ndOfficer(s, e, day)).filter((r) => r !== null);
+    const chairIdx = !pdf ? group.findIndex((e) => e.title === 'Chairman') : -1;
+    const resolvedGroup =
+      !pdf && chairIdx >= 0
+        ? group.map((e, idx) =>
+            e.title === '' && idx > chairIdx ? { ...e, title: 'Supervisor' } : e,
+          )
+        : group;
+    const named = resolvedGroup.map((e) => ndOfficer(s, e, day)).filter((r) => r !== null);
     if (
       new Set(named.map((r) => nameKey(r.holder?.first ?? null, r.holder?.last ?? null))).size !==
       named.length

@@ -4,15 +4,14 @@ import { MARK_BESIDE_NAME, MARK_SMALL, MarkOn } from '../brand/mark.ts';
 import { WORDMARK } from '../brand/wordmark.ts';
 import { CANVAS, round1 } from '../canvas.ts';
 import type { CanvasColors } from '../colors.ts';
-import { clipText, measureText } from '../layout-text.ts';
+import { measureText } from '../layout-text.ts';
 import type { ShareModel } from '../model/share.ts';
 import { CanvasText } from '../regions/canvas-text.tsx';
 import { canDraw } from '../text/fold.ts';
 import { RunAgainstBody } from './run-against.tsx';
 
-// CARD-share-image (D-274, D-516): what Share sends. The office's run-against canvas, and in the
-// place of its source lines the caution line, then the mark and the wordmark in the text color and
-// the office's link in the brand's text color, the wordmark and the link on one baseline.
+// CARD-share-image (D-274, D-516): what Share sends. The office's run-against canvas, and at
+// its foot the mark and the wordmark in the text color and the office's link in the brand's text color, the wordmark and the link on one baseline.
 // It draws in whichever colors it is given; nothing here picks a theme.
 
 export type ShareCanvasProps = { model: ShareModel; colors: CanvasColors; width: number };
@@ -21,11 +20,8 @@ const VIEW_BOX = `0 0 ${String(CANVAS.width)} ${String(CANVAS.height)}`;
 const LEFT = CANVAS.margin;
 const RIGHT = CANVAS.width - CANVAS.margin;
 
-/** The caution line's baseline, and the baseline the wordmark and the link share. */
-const CAUTION_BASELINE = 1228;
+/** The baseline the wordmark and the link share. */
 const FOOT_BASELINE = 1302;
-
-const CAUTION_STYLE = { face: 'regular', size: CANVAS.type.share.caution } as const;
 
 /**
  * The wordmark's scale from its outline's units, written with five decimals so the app and the
@@ -71,7 +67,6 @@ export function printedShareLink(link: string | null): string | null {
 /** The shared image of one office as a 4:5 canvas `width` wide. */
 export function ShareCanvas(props: ShareCanvasProps): JSX.Element {
   const { model, colors, width } = props;
-  const caution = clipText(model.caution, CAUTION_STYLE, CANVAS.measure);
   const link = printedShareLink(model.link);
   return (
     <Svg
@@ -81,17 +76,6 @@ export function ShareCanvas(props: ShareCanvasProps): JSX.Element {
       {...svgRootProps()}
     >
       <RunAgainstBody model={model.canvas} colors={colors} />
-      {caution === '' ? null : (
-        <CanvasText
-          x={LEFT}
-          y={CAUTION_BASELINE}
-          face={CAUTION_STYLE.face}
-          size={CAUTION_STYLE.size}
-          fill={colors.textSecondary}
-        >
-          {caution}
-        </CanvasText>
-      )}
       <MarkOn outline={MARK_SMALL} x={LEFT} y={MARK_TOP} size={MARK_SIDE} fill={colors.text} />
       <G
         transform={`translate(${String(WORDMARK_LEFT)} ${String(WORDMARK_TOP)}) scale(${String(WORDMARK_SCALE)})`}

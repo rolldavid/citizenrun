@@ -459,6 +459,8 @@ describe('officeSummaryRows', () => {
       filing_opens: null,
       filing_deadline: TODAY,
       filing_deadline_time: null,
+      deadline_conflict: null,
+      window_tracks: null,
       proof: null,
       headline_opens_on: null,
       headline_opening_not_set: null,

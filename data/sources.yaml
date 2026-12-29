@@ -27948,8 +27948,8 @@
 
 - id: fl-holmeselectionsfl-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at holmeselectionsfl.gov'
+  name: 'Holmes County Supervisor of Elections (FL)'
+  publisher: 'Holmes County Supervisor of Elections'
   url: https://holmeselectionsfl.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27959,17 +27959,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: FL
-  notes: "Registered for browser collection (D-1005). Page: https://holmeselectionsfl.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-holmeselectionsfl
+  notes: 'Official Holmes County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: la-jpclerkofcourt-us
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at jpclerkofcourt.us'
+  name: 'Jefferson Parish Clerk of Court (LA)'
+  publisher: 'Jefferson Parish Clerk of Court'
   url: https://jpclerkofcourt.us/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27979,17 +27975,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: LA
-  notes: "Registered for browser collection (D-1005). Page: https://jpclerkofcourt.us/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: la-jpclerkofcourt
+  notes: 'Official Jefferson Parish, Louisiana Clerk of Court website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: la-lafayettevotes-net
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at lafayettevotes.net'
+  name: 'Lafayette County Supervisor of Elections (FL)'
+  publisher: 'Lafayette County Supervisor of Elections'
   url: https://lafayettevotes.net/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -27998,18 +27990,14 @@
   attribution: null
   robots_checked_on: null
   ci_status: unknown
-  state: LA
-  notes: "Registered for browser collection (D-1005). Page: https://lafayettevotes.net/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: la-lafayettevotes
+  state: FL
+  notes: 'Official Lafayette County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: fl-libertycountyflsoe-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at libertycountyflsoe.gov'
+  name: 'Liberty County Supervisor of Elections (FL)'
+  publisher: 'Liberty County Supervisor of Elections'
   url: https://libertycountyflsoe.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28019,17 +28007,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: FL
-  notes: "Registered for browser collection (D-1005). Page: https://libertycountyflsoe.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-libertycountyflsoe
+  notes: 'Official Liberty County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: il-marshallcountyillinois-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at marshallcountyillinois.gov'
+  name: 'Marshall County, Illinois official website'
+  publisher: 'Marshall County, Illinois'
   url: https://marshallcountyillinois.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28039,17 +28023,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: IL
-  notes: "Registered for browser collection (D-1005). Page: https://marshallcountyillinois.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: il-marshallcountyillinois
+  notes: 'Official Marshall County, Illinois website (including County Clerk election and township official rosters); readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: fl-votejacksonfl-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at votejacksonfl.gov'
+  name: 'Jackson County Supervisor of Elections (FL)'
+  publisher: 'Jackson County Supervisor of Elections'
   url: https://votejacksonfl.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28059,17 +28039,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: FL
-  notes: "Registered for browser collection (D-1005). Page: https://votejacksonfl.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-votejacksonfl
+  notes: 'Official Jackson County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: fl-wcsoe-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at wcsoe.gov'
+  name: 'Washington County Supervisor of Elections (FL)'
+  publisher: 'Washington County Supervisor of Elections'
   url: https://wcsoe.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28079,17 +28055,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: FL
-  notes: "Registered for browser collection (D-1005). Page: https://wcsoe.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: fl-wcsoe
+  notes: 'Official Washington County, Florida Supervisor of Elections website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: il-calhouncountyil-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at www.calhouncountyil.gov'
+  name: 'Calhoun County, Illinois official website'
+  publisher: 'Calhoun County, Illinois'
   url: https://www.calhouncountyil.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28099,17 +28071,13 @@
   robots_checked_on: null
   ci_status: unknown
   state: IL
-  notes: "Registered for browser collection (D-1005). Page: https://www.calhouncountyil.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: il-calhouncountyil
+  notes: 'Official Calhoun County, Illinois website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: il-colesco-illinois-gov
   kind: crawl_host
-  name: 'A county election office or clerk site whose terms refuse automated collection'
-  publisher: 'The site at www.colesco.illinois.gov'
+  name: 'Coles County, Illinois official website'
+  publisher: 'Coles County, Illinois'
   url: https://www.colesco.illinois.gov/
   terms_url: null
   terms_read_on: 2026-12-25
@@ -28119,11 +28087,7 @@
   robots_checked_on: null
   ci_status: unknown
   state: IL
-  notes: "Registered for browser collection (D-1005). Page: https://www.colesco.illinois.gov/. The host's terms forbid automated collection; it is never requested."
-  mode: manual
-  mode_reason: terms_forbid
-  mode_checked_on: 2026-12-10
-  owner_item: il-colesco
+  notes: 'Official Coles County, Illinois website; readable by plain HTTP under the published terms decision.'
   cadence: weekly
   schedule: { workflow: pipeline-crawl.yml, job: collect, cron: '37 2 * * 0' }
 - id: ga-leg
@@ -70670,6 +70634,46 @@
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: il-marshall-townships-directory
+  kind: crawl_host
+  name: 'Marshall County Township Elected Officials Directory'
+  publisher: 'Marshall County Clerk and Recorder'
+  url: https://marshallcountyillinois.gov/election/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Marshall County Clerk township elected officers PDF (60 ILCS 1/50-5); public record facts only with home addresses and phone numbers dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Marshall County Clerk and Recorder'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17123'
+  hosts: [marshallcountyillinois.gov]
+  fetch_class: adapter
+  notes: 'Marshall County Clerk PDF discovered from the county elections page covering Supervisors, Clerks, Highway Commissioners, Trustees, and Assessors across 12 townships (terms to 2029).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: il-iroquois-highway-commissioners
+  kind: crawl_host
+  name: 'Iroquois County Township Highway Commissioners'
+  publisher: 'Iroquois County Highway Department'
+  url: https://iroquoiscountyil.gov/wp-content/uploads/2025/06/2025-Commissioners-Phone-No_.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Iroquois County Highway Department PDF of elected township highway commissioners (605 ILCS 5/6-112); public record facts only with addresses and phone numbers dropped at parse time.'
+  licence_spdx: null
+  attribution: 'Iroquois County Highway Department'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  county_geoid: '17075'
+  hosts: [iroquoiscountyil.gov]
+  fetch_class: adapter
+  notes: 'Iroquois County Highway Department three-column PDF (Effective May 2025) filling one Highway Commissioner seat per township across 26 townships (terms to 2029).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: il-quad-cities-regional-directory
   kind: crawl_host
   name: 'Bi-State Regional Commission Public Officials Directory (Rock Island and Mercer IL)'
@@ -79608,6 +79612,230 @@
   cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: pr-cee-results
+  kind: crawl_host
+  name: 'Puerto Rico State Elections Commission (CEE) November 2024 Official Results'
+  publisher: 'Comision Estatal de Elecciones de Puerto Rico'
+  url: https://elecciones2024.ceepur.org/Escrutinio_General_123/data/navigation.xml
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official November 2024 general election XML results and February 11, 2025 official statistical report published by the Puerto Rico State Elections Commission covering the Governor and all 78 municipal legislatures.'
+  licence_spdx: null
+  attribution: 'Comision Estatal de Elecciones de Puerto Rico'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: PR
+  hosts: [elecciones2024.ceepur.org, ww2.ceepur.org]
+  robots_decisions:
+    - {
+        url: 'https://elecciones2024.ceepur.org/Escrutinio_General_123/data/navigation.xml',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  notes: 'Official CEE November 2024 results XML feeds and official statistical report. Municipal legislature winners are allocated under Municipal Code Law 107-2020 Art. 1.022 and held as elected-2024 leads until corroborated by a town budget vote page or official municipal roster.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: fl-swcd-reviews
+  kind: crawl_host
+  name: 'Florida Soil and Water Conservation District Performance Reviews'
+  publisher: 'Florida Office of Program Policy Analysis and Government Accountability (OPPAGA)'
+  url: https://oppaga.fl.gov/ProgramSummary/ProgramDetail?programNumber=5108
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Florida state performance reviews of all 49 Soil and Water Conservation Districts published under s. 189.0695, F.S., as public legislative records.'
+  licence_spdx: null
+  attribution: 'Florida OPPAGA'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: FL
+  hosts: [oppaga.fl.gov]
+  robots_decisions:
+    - {
+        url: 'https://oppaga.fl.gov/ProgramSummary/ProgramDetail?programNumber=5108',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  notes: 'Reads Table Figure 2 from published Florida SWCD reviews strictly as April 2024 leads with statutory per-seat election cycles (seats 2 and 4 in 2024/2028; seats 1, 3, and 5 in 2026/2030). Never shows a review name as a sitting holder without a newer 2024+ official record or certified winner.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: il-lrseis-filers-north
+  kind: crawl_host
+  name: 'Illinois County Clerks LRSEIS Statement of Economic Interests Filers (Northern Counties)'
+  publisher: 'Illinois County Clerks (DeKalb, Grundy, Jo Daviess, Logan, McLean, Will, Winnebago)'
+  url: https://mcleancounty.lrseis.com/search
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Statement of Economic Interests filer search lists published by Illinois county clerks under 5 ILCS 420/4A with public Export List CSV and no login or challenge.'
+  licence_spdx: null
+  attribution: 'Illinois County Clerks (LRSEIS)'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  hosts:
+    - dekalbcounty.lrseis.com
+    - grundycounty.lrseis.com
+    - jodaviesscounty.lrseis.com
+    - logancounty.lrseis.com
+    - mcleancounty.lrseis.com
+    - willcounty.lrseis.com
+    - winnebagocounty.lrseis.com
+  robots_decisions:
+    - {
+        url: 'https://mcleancounty.lrseis.com/search',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  notes: 'Exports 2026 public SEI filer lists via headless Chromium vowel queries (a, e, i, o, u, y). Retains only body, title, name, and filing date; strips all contact fields immediately; never opens individual statements; additive-only seating when filers <= seats.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: il-lrseis-filers-south
+  kind: crawl_host
+  name: 'Illinois County Clerks LRSEIS Statement of Economic Interests Filers (Central and Southern Counties)'
+  publisher: 'Illinois County Clerks (Bond, Clark, Douglas, Hamilton, Pike, Sangamon, Williamson)'
+  url: https://sangamoncounty.lrseis.com/search
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Statement of Economic Interests filer search lists published by Illinois county clerks under 5 ILCS 420/4A with public Export List CSV and no login or challenge.'
+  licence_spdx: null
+  attribution: 'Illinois County Clerks (LRSEIS)'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IL
+  hosts:
+    - bondcounty.lrseis.com
+    - clarkcounty.lrseis.com
+    - douglascounty.lrseis.com
+    - hamiltoncounty.lrseis.com
+    - pikecounty.lrseis.com
+    - sangamoncounty.lrseis.com
+    - williamsoncounty.lrseis.com
+  robots_decisions:
+    - {
+        url: 'https://sangamoncounty.lrseis.com/search',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  notes: 'Exports 2026 public SEI filer lists across 7 central and southern Illinois LRSEIS counties (excluding Alexander and Shelby where CSV export times out). Retains only body, title, name, and filing date; strips all contact fields immediately; never opens individual statements.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-rtm-natick
+  kind: crawl_host
+  name: 'Town of Natick Representative Town Meeting Roster'
+  publisher: 'Town of Natick Town Clerk'
+  url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Town of Natick Representative Town Meeting precinct roster and charter published by the Town Clerk under Massachusetts public records law.'
+  licence_spdx: null
+  attribution: 'Town of Natick'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.natickma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  notes: 'Reads Natick Representative Town Meeting members across 10 precincts (18 seats per precinct = 180 seats), retaining only name, precinct, and spring election term-end year while stripping all home addresses, phones, and private emails.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ma-rtm-chelmsford
+  kind: crawl_host
+  name: 'Town of Chelmsford Representative Town Meeting Roster'
+  publisher: 'Town of Chelmsford Town Clerk'
+  url: https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Town of Chelmsford Representative Town Meeting precinct roster published by the Town Clerk under Massachusetts public records law.'
+  licence_spdx: null
+  attribution: 'Town of Chelmsford'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MA
+  hosts: [www.chelmsfordma.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.chelmsfordma.gov/237/Elections-Voting-Campaign-Finance',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  notes: 'Reads Chelmsford rotated PDF roster by (x, y) coordinates across 11 precincts (15 seats per precinct = 165 seats) with printed April term-end dates, stripping all home addresses, phones, and private emails.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: ky-dlg-county-salaries
+  kind: dataset
+  name: 'Kentucky 2026 County Official Salary Calculations'
+  publisher: 'Kentucky Department for Local Government / Kentucky Association of Counties'
+  url: https://kaco.org/articles/2026-county-official-salary-calculations-relased/
+  terms_url: https://kaco.org/articles/2026-county-official-salary-calculations-relased/
+  terms_read_on: 2026-12-28
+  basis: 'Public 2026 statutory salary calculations under KRS 64.5275 and KRS 64.527 issued by the Kentucky Department for Local Government and posted by the Kentucky Association of Counties for county judges/executive, county clerks, sheriffs, and jailers.'
+  licence_spdx: null
+  attribution: 'Kentucky Department for Local Government / Kentucky Association of Counties'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: KY
+  hosts: [kaco.org]
+  fetch_class: dataset
+  fields: [county, population_group, step, annual_salary]
+  notes: 'Reads the four 2026 KRS 64.5275 county officer salary calculation PDFs (judge/executive text PDF and clerk, sheriff, and jailer scans), drops all officer surnames at parse, cross-checks every amount against the 2026 statutory scale, omits counties without a full-service jail on the jailer sheet, and ends current display on 2026-12-31 before the January 4, 2027 new-officer step handover.'
+  cadence: yearly
+  schedule: { workflow: pipeline-base.yml, job: pay, cron: '29 7 * * *' }
+
+- id: la-soil-districts
+  kind: crawl_host
+  name: 'Louisiana State Soil and Water Conservation Commission Minutes'
+  publisher: 'Louisiana Division of Administration / State Soil and Water Conservation Commission'
+  url: https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529
+  terms_url: null
+  terms_read_on: null
+  basis: 'Official public meeting minutes of the Louisiana State Soil and Water Conservation Commission (La. R.S. 3:1206–3:1207) declaring unopposed soil and water conservation district supervisors elected and recording resignations and interim appointments to elected seats.'
+  licence_spdx: null
+  attribution: 'Louisiana State Soil and Water Conservation Commission'
+  robots_checked_on: 2026-12-28
+  ci_status: unknown
+  state: LA
+  hosts: [wwwcfprd.doa.louisiana.gov]
+  robots_decisions:
+    - {
+        url: 'https://wwwcfprd.doa.louisiana.gov/boardsAndCommissions/viewMeetingMinutes.cfm?board=529',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+  fetch_class: adapter
+  fields: [district, supervisor, term_start, term_end, selection]
+  notes: 'Reads June 2024, 2025, and 2026 commission minutes elected-supervisor tables (adding 3 years to the printed expiring year for the new July 1 to June 30 term) and replays subsequent resignations and appointments to unexpired elected seats in chronological order. Strictly excludes commission-appointed supervisor seats under R.S. 3:1205.'
+  cadence: monthly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+- id: or-voting-districts
+  kind: dataset
+  name: 'Oregon Secretary of State Voting Districts Register'
+  publisher: 'Oregon Secretary of State'
+  url: https://data.oregon.gov/resource/r7vb-b9k4.json
+  terms_url: https://www.oregon.gov/pages/terms-and-conditions.aspx
+  terms_read_on: 2026-12-29
+  basis: 'Public open-data register of Oregon voting districts published by the Oregon Secretary of State on data.oregon.gov; reads only district names, types, and county labels to identify independent voter-elected special districts absent from the Census listing.'
+  licence_spdx: null
+  attribution: 'Oregon Secretary of State'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OR
+  hosts: [data.oregon.gov]
+  fetch_class: api
+  fields: [district_name, district_type, county]
+  notes: 'Reads distinct district names and types from r7vb-b9k4, strips county numbers and notes, excludes zones, subdistricts, county parts, and county-commissioner service districts, and outputs verified missing special districts.'
+  cadence: monthly
+  schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
 - id: nv-dcnr-conservation-reports
   kind: crawl_host
   name: 'Nevada Conservation Districts Annual Reports'
@@ -79708,6 +79936,50 @@
   schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
   publication:
     { name: 'Greene County Board of Elections certified election results', every_days: 365 }
+
+- id: ny-dutchess-results
+  kind: adapter
+  name: Dutchess County, New York Board of Elections certified summary results
+  publisher: Dutchess County Board of Elections
+  url: https://elections.dutchessny.gov/election-results/
+  terms_url: https://elections.dutchessny.gov/
+  terms_read_on: 2026-12-29
+  basis: Official public election results published by the Dutchess County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Dutchess County Board of Elections
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [elections.dutchessny.gov]
+  results_host: true
+  state: NY
+  notes: 'Reads official Dutchess County General Election summary PDFs with text layers (2023, 2025, and 2026 certified December 15, 2026), extracting certified dates, fusing New York multi-party candidate lines, preserving town and city ward labels, and enforcing New York Even-Year Law and two-year ward expiration guards.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Dutchess County Board of Elections certified summary results', every_days: 365 }
+
+- id: ny-westchester-canvass
+  kind: adapter
+  name: Westchester County, New York Board of Elections official canvass books
+  publisher: Westchester County Board of Elections
+  url: https://citizenparticipation.westchestercountyny.gov/election-results
+  terms_url: https://citizenparticipation.westchestercountyny.gov/
+  terms_read_on: 2026-12-29
+  basis: Official public Statements of Canvass published by the Westchester County Board of Elections under New York Election Law.
+  licence_spdx: null
+  attribution: Westchester County Board of Elections
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [citizenparticipation.westchestercountyny.gov]
+  results_host: true
+  state: NY
+  notes: 'Reads official Westchester County General Election page-per-contest canvass books (2023 and 2025, 739 pages) using chunked page extraction above 1,000 pages, summing New York fusion party lines per candidate, joining vote-for seat counts from the county offices-to-be-elected list, and preserving Mount Vernon, New Rochelle, and Yonkers ward and district labels.'
+  cadence: on_publication
+  fetch_class: adapter
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Westchester County Board of Elections official canvass books', every_days: 365 }
 
 - id: bia-tribal-leaders
   kind: dataset

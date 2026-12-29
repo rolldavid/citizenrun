@@ -4,6 +4,22 @@
   "entries": [
     {
       "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/pay/ky-dlg.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Kentucky DLG 2026 statutory salary period end date."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-04",
+      "target": "pipeline/sources/pay/ky-dlg.ts",
+      "state": "US",
+      "status": "review",
+      "notes": "Kentucky statutory new-officer handover date for DLG salary step assignment."
+    },
+    {
+      "finder": "line",
       "day": "2026-12-27",
       "target": "pipeline/sources/state-local-rosters/az-precinct-committeemen.ts",
       "state": "AZ",
@@ -3169,6 +3185,14 @@
       "state": "US",
       "status": "law",
       "notes": "Alabama 2027 organizational legislative session opening day (January 12, 2027)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-31",
+      "target": "pipeline/sources/state-results/ny-dutchess.ts",
+      "state": "NY",
+      "status": "law",
+      "notes": "Statutory December 31, 2026 term end for 2025 two-year town and county seats under New York Even-Year Law (L. 2023, ch. 741)."
     },
     {
       "finder": "line",

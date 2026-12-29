@@ -1,6 +1,5 @@
 import { useCallback, useMemo } from 'react';
 
-import { supportHref } from '@/features/record';
 import { querySource, readApiFailure, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 
 import { useCorrectionsPages } from '../data/corrections';
@@ -54,7 +53,6 @@ export function useCorrectionsViewModel(): CorrectionsViewModel {
     () => ({
       items: { items, status, onEndReached, onRetryMore },
       howHref: HOW_HREF,
-      supportHref: supportHref(),
       // The public-page chrome comes from the nudges feature, which does not exist yet.
       publicPage: null,
       onRefresh,

@@ -3,31 +3,45 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import type { OfficeContact, OfficeReadyData } from '@/features/office/view-models/office.types';
+import type { OfficeReadyData } from '@/features/office/view-models/office.types';
 import { Button } from '@/ui/components/button';
 import { WordSpace } from '@/ui/components/fact-row';
 import { GroupCard } from '@/ui/components/group-card';
-import { SectionHeader } from '@/ui/components/section-header';
-import { SourceLine } from '@/ui/components/source-line';
+import { useLineTarget } from '@/ui/components/line-target';
+import { Link } from '@/ui/components/link';
 import { Text } from '@/ui/components/text';
 import { showToast } from '@/ui/components/toast';
 import { useTight } from '@/ui/shells/use-tight';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
-import type { OfficeBlockProps } from './office-sheets';
+import type { OfficeBlockProps } from './office-block';
 import { OFFICE_TEST_IDS } from './office-test-ids';
-import { contactIds, presentContact } from './present-office-contact';
-import type { ContactAction, ContactRow } from './present-office-contact';
+import type { OfficialLink } from './present-office';
+import { contactIds } from './present-office-contact';
+import type { ContactAction, ContactBlock, ContactRow } from './present-office-contact';
 
 const ROWS: ViewStyle = { gap: space.x6 };
-// A row that ends in its own source line has that line's room under it already.
-const ROWS_SOURCED: ViewStyle = { gap: space.x4 };
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'flex-start', gap: space.x3 };
 // At large text on a phone the button stands under the words, so an address keeps the whole width.
 const ROW_TIGHT: ViewStyle = { alignItems: 'flex-start', gap: space.x2 };
 const WORDS: ViewStyle = { flex: 1, minWidth: 0 };
 const WORDS_TIGHT: ViewStyle = { alignSelf: 'stretch' };
-const MORE: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
+const PARTS: ViewStyle = { gap: space.x3 };
+const MORE: ViewStyle = { alignItems: 'flex-start' };
+// The links stand side by side where the column holds them, and under one another where it does not.
+const LINKS: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  columnGap: space.x6,
+  rowGap: space.x2,
+};
+// Each link is a target of its own.
+const ITEM: ViewStyle = {
+  minHeight: size.target,
+  maxWidth: '100%',
+  justifyContent: 'center',
+  alignItems: 'flex-start',
+};
 
 type OpenContact = OfficeReadyData['onOpenContact'];
 
@@ -97,11 +111,6 @@ function Row({
           <Text role="meta" tone="secondary">
             {row.whose}
           </Text>
-          {row.note === null ? null : (
-            <Text role="meta" tone="secondary">
-              {row.note}
-            </Text>
-          )}
         </View>
         {row.action === null ? null : (
           <RowButton
@@ -112,7 +121,6 @@ function Row({
           />
         )}
       </View>
-      {row.source === null ? null : <SourceLine {...row.source} testID={contactIds.source(row)} />}
     </View>
   );
 }
@@ -122,39 +130,37 @@ function Row({
  * of its whole government, the most useful first. Every row says which desk it is and whose, so nobody
  * takes a general line for the holder's own, and no person is ever named. A number and a mailbox
  * are text to read and copy, with a button that calls or writes; a page has one that opens it; an
- * address and hours are text alone. The page a value was read on and the day it was checked are
- * one press away, said once where they are the same for all. A few rows stand open and one button
- * shows the rest. With nothing on file there is no block: the page's last card says so.
+ * address and hours are text alone. A few rows stand open and one button shows the rest. The body's
+ * own page comes last.
  */
 export function OfficeContactPoints({
   data,
-  contact,
+  block,
+  links,
   t,
-  ctx,
-}: OfficeBlockProps & { contact: OfficeContact }): JSX.Element | null {
+}: Pick<OfficeBlockProps, 'data' | 't'> & {
+  block: ContactBlock | null;
+  links: readonly OfficialLink[];
+}): JSX.Element {
   const [open, setOpen] = useState(false);
-  const block = presentContact({ office: data.office, contact }, t, ctx);
-  const title = t('office:contact.title');
-  if (block === null || block.rows.length === 0) {
-    return null;
-  }
-  const { rows, first, source } = block;
+  const linkTarget = useLineTarget('label');
+  const { rows, first } = block ?? { rows: [], first: [] };
   return (
-    <View testID={OFFICE_TEST_IDS.contact}>
-      <SectionHeader label={title} />
-      <GroupCard>
-        <View role="list" aria-label={title} style={source === null ? ROWS_SOURCED : ROWS}>
-          {(open ? rows : first).map((row) => (
-            <Row
-              key={row.key}
-              row={row}
-              onOpenContact={data.onOpenContact}
-              noApp={t('office:contact.noApp')}
-            />
-          ))}
-        </View>
-        {source === null ? null : <SourceLine {...source} testID={OFFICE_TEST_IDS.contactSource} />}
-      </GroupCard>
+    <View style={PARTS} testID={OFFICE_TEST_IDS.contact}>
+      {rows.length === 0 ? null : (
+        <GroupCard>
+          <View role="list" aria-label={t('office:contact.title')} style={ROWS}>
+            {(open ? rows : first).map((row) => (
+              <Row
+                key={row.key}
+                row={row}
+                onOpenContact={data.onOpenContact}
+                noApp={t('office:contact.noApp')}
+              />
+            ))}
+          </View>
+        </GroupCard>
+      )}
       {first.length === rows.length ? null : (
         <View style={MORE}>
           <Button
@@ -170,6 +176,18 @@ export function OfficeContactPoints({
             }}
             testID={OFFICE_TEST_IDS.contactShowAll}
           />
+        </View>
+      )}
+      {links.length === 0 ? null : (
+        <View style={LINKS}>
+          {links.map((link, index) => (
+            <View key={link.key} style={ITEM}>
+              {index === 0 ? null : <WordSpace />}
+              <Link href={link.href} external={true} drawn={linkTarget} testID={link.testID}>
+                <Text role="label">{link.label}</Text>
+              </Link>
+            </View>
+          ))}
         </View>
       )}
     </View>

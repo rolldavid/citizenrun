@@ -57,9 +57,9 @@ type SetIssuesInput = {
 export function setIssuesHandler(deps: Deps): Handler<RouterEnv, string, SetIssuesInput> {
   return async (c) => {
     const body = c.req.valid('json');
-    const { userId, sessionId, platform } = signedInOf(c);
+    const { userId, sessionId, platform, client } = signedInOf(c);
     const now = deps.clock.now();
     await setIssues(deps.db, { userId, issues: body.issues, now, platform });
-    return respond(c, MeSchema, await loadMe(deps, { userId, sessionId, now }));
+    return respond(c, MeSchema, await loadMe(deps, { userId, sessionId, now, client }));
   };
 }

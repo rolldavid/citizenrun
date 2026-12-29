@@ -68,9 +68,7 @@ export function RecordTopic({
   // The counts of a topic's one family stand beside the topic's name, and are not said twice.
   const [only] = families;
   const lead =
-    families.length === 1 && only !== undefined && !only.underReview && only.body === null
-      ? only.figure
-      : null;
+    families.length === 1 && only !== undefined && only.body === null ? only.figure : null;
   families.forEach((family) => {
     parts.push(
       <FamilyLines key={family.testID} {...family} figure={lead === null ? family.figure : null} />,

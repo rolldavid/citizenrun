@@ -1,14 +1,11 @@
 import { ApiError } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
-import { reportFlowStates } from '@/features/record/fixtures';
-
 import {
   buildCommittee,
   committeeFocusFrom,
   committeeNotFound,
   isCommitteeId,
-  topicListHref,
 } from './committee.build';
 import { committeeDetail, SHARE_MENU_CLOSED } from './money-fixture-builders';
 
@@ -34,8 +31,6 @@ const noop = (): void => undefined;
 const DETAIL = committeeDetail();
 const BIND = {
   focus: null,
-  topicListHref,
-  report: reportFlowStates.reportIdleSignedIn,
   share: noop,
   shareMenu: SHARE_MENU_CLOSED,
   publicPage: null,
@@ -93,16 +88,6 @@ describe('buildCommittee', () => {
         bind: BIND,
       }),
     ).toEqual({ status: 'notFound' });
-  });
-});
-
-describe('topic list href', () => {
-  it("leads to that topic's list on How we count", () => {
-    expect(topicListHref('climate')).toBe('/how-we-count#topic-climate');
-    expect(topicListHref('defund-israel')).toBe('/how-we-count#topic-defund-israel');
-    const vm = buildCommittee({ fecId: 'C00000001', committee: READY, error: null, bind: BIND });
-    if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
-    expect(vm.data.topicListHref('healthcare')).toBe('/how-we-count#topic-healthcare');
   });
 });
 

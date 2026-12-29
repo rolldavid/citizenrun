@@ -16,7 +16,6 @@ import { resetRouterMock, routerCalls } from '@/test/router-mock';
 import { calendarEventsOf } from '../data/calendar-events';
 
 import {
-  FIXTURE_RUN_CHECKED_AT,
   FIXTURE_RUN_DECLARATION_ID,
   fixtureRunDetail,
   fixtureRunForms,
@@ -343,41 +342,6 @@ describe('useRunPlanViewModel', () => {
     expect(calendar.events).toEqual(calendarEventsOf(fixtureRunDetail.plan));
     expect(calendar.events.length).toBeGreaterThan(0);
     expect(calendar.subscribeHref).toBe('/settings/calendar');
-  });
-
-  it('the votes to win source comes from the office', async () => {
-    answer();
-    const first = mount();
-    await loadedPlan(first.result);
-    expect(planOf(first.result.current).winSource).toEqual({
-      url: 'https://example.test/elections',
-      checkedAt: FIXTURE_RUN_CHECKED_AT,
-    });
-    expect(stub.requests.map(described)).toEqual([
-      `GET ${OFFICE_PATH}`,
-      `GET ${DECLARATION_PATH}`,
-      `GET ${FORMS_PATH}`,
-    ]);
-    first.unmount();
-
-    const estimates: OfficeDetail[] = [
-      {
-        ...fixtureRunOffice,
-        easeInputs: fixtureRunOffice.easeInputs.map((entry) => ({
-          ...entry,
-          sourceUrl: null,
-        })),
-      },
-      { ...fixtureRunOffice, easeInputs: null },
-    ];
-    for (const office of estimates) {
-      first.client.clear();
-      answer({ office: json(200, office) });
-      const next = mount();
-      await loadedPlan(next.result);
-      expect(planOf(next.result.current).winSource).toBeNull();
-      next.unmount();
-    }
   });
 
   it('no ballot line in anything but the PATCH body', async () => {

@@ -403,14 +403,14 @@ describe('the public page heads', () => {
     // D-1111: a term that ended with no successor on file is never said to be held.
     [
       person(null, [{ current: true, termEndedOn: '2027-01-04', office: HOLDER_OFFICE }]),
-      'Fixture Person held the office of County Treasurer, Fixture County, ZZ. Term ended, successor not confirmed.',
+      'Fixture Person held the office of County Treasurer, Fixture County, ZZ. The term has ended.',
     ],
     [
       person(null, [{ current: false, termEndedOn: '2027-01-04', office: HOLDER_OFFICE }]),
-      'Fixture Person, from public records.',
+      'Fixture Person on Fixture App.',
     ],
-    [person('withdrawn'), 'Fixture Person, from public records.'],
-    [person(null), 'Fixture Person, from public records.'],
+    [person('withdrawn'), 'Fixture Person on Fixture App.'],
+    [person(null), 'Fixture Person on Fixture App.'],
   ];
 
   it('a seat with no word on the end of its term is held', () => {
@@ -438,7 +438,7 @@ describe('the public page heads', () => {
       office: RACE_OFFICE,
     };
     expect(headOf({ ...person(null), candidacies: [newest, older] }).description).toBe(
-      'Fixture Person, from public records.',
+      'Fixture Person on Fixture App.',
     );
     const retired = headOf({ ...person('filed'), retiredAt: '2026-01-01T00:00:00.000Z' });
     expect(retired.robots).toBe('noindex');

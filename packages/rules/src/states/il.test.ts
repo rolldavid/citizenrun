@@ -1299,4 +1299,38 @@ describe('Illinois statutory petition windows and primary signature ranges', () 
       expect(stateCert?.citation.citation).toBe('10 ILCS 5/22-7');
     });
   });
+
+  it('schedules Rockford alderpersons concurrently in April 2029 and Grayville commissioners on April 6, 2027', () => {
+    const rockford = office({
+      templateKey: 'rockford-alderpersons',
+      officeTypeId: 'city-council',
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:102882',
+      population: 148_655,
+      schedule: 'il_consolidated',
+      trackSet: 'il_consolidated_nonpartisan',
+      termYears: 4,
+      partisan: null,
+    });
+    expect(ilRules.contests({ office: rockford, year: 2027 })).toEqual([]);
+    expect(ilRules.contests({ office: rockford, year: 2029 }).map((c) => c.date)).toEqual([
+      '2029-04-03',
+    ]);
+
+    const grayville = office({
+      templateKey: 'grayville-commissioners',
+      officeTypeId: 'city-council',
+      jurisdictionKind: 'city',
+      jurisdictionKey: 'census:162682',
+      population: 1_550,
+      schedule: 'il_consolidated',
+      trackSet: 'il_consolidated_nonpartisan',
+      termYears: 4,
+      partisan: null,
+    });
+    expect(ilRules.contests({ office: grayville, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-04-06',
+    ]);
+    expect(ilRules.contests({ office: grayville, year: 2029 })).toEqual([]);
+  });
 });

@@ -137,7 +137,8 @@ describe('calendar on the web', () => {
         ownCalendarName: 'Fixture',
         titles: [],
         reportTitleEnd: ' due',
-        lastLine: 'Fixture',
+        ownLines: ['Fixture'],
+        closingStart: 'Closes at ',
       }),
     ).resolves.toBe('unsupported');
     await expect(calendar.finishRemovals()).resolves.toBeUndefined();
@@ -216,7 +217,8 @@ describe('calendar on the web', () => {
       ownCalendarName: 'Fixture',
       titles: [],
       reportTitleEnd: ' due',
-      lastLine: 'Fixture',
+      ownLines: ['Fixture'],
+      closingStart: 'Closes at ',
     });
     for (const stub of [local, session]) {
       expect(stub.setItem).not.toHaveBeenCalled();

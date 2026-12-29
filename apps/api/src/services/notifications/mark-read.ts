@@ -1,5 +1,5 @@
-import { emitEvent } from '@citizenrun/db';
-import type { AlertSwitches, Db, Tx } from '@citizenrun/db';
+import { OLDER_APP, emitEvent } from '@citizenrun/db';
+import type { AlertSwitches, Db, NoticeReader, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { dayFloors, utcDayOfId } from './groups.ts';
@@ -38,6 +38,7 @@ export async function markNotificationsRead(
   body: { upTo: string } | { ids: string[] },
   now: Date,
   switches: AlertSwitches,
+  reader: NoticeReader = OLDER_APP,
 ): Promise<{ unread: number }> {
   return db.transaction(async (tx) => {
     if ('upTo' in body) {
@@ -73,6 +74,6 @@ export async function markNotificationsRead(
       }
     }
     await emitEvent(tx, { u: viewerId, t: 'notification' });
-    return { unread: await countUnreadNotifications(tx, viewerId, switches) };
+    return { unread: await countUnreadNotifications(tx, viewerId, switches, now, reader) };
   });
 }

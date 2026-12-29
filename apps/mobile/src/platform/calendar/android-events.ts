@@ -50,8 +50,14 @@ function lastLineOf(notes: string): string {
   return notes.slice(notes.lastIndexOf('\n') + 1);
 }
 
-/** The marks of an event as the app writes it: of the last line of its text, and of its link. */
+/**
+ * The marks of an event as the app writes it: of the last line of its text, where it has any, and of
+ * its link.
+ */
 function marksOf({ notes, url }: CalendarEventInput): number[] {
+  if (notes === '' && url !== null) {
+    return [fnv1a32(url)];
+  }
   const text = fnv1a32(lastLineOf(notes));
   return url === null ? [text] : [text, fnv1a32(url)];
 }
@@ -61,6 +67,15 @@ function hasSigns(event: DeviceEvent, { titles, marks }: Signs): boolean {
     typeof event.title === 'string' &&
     titles.includes(event.title) &&
     (event.notes ?? '').split('\n').some((line) => marks.includes(fnv1a32(line)))
+  );
+}
+
+/** Whether the notes begin with the link alone, or have a line of the app's own words. */
+function hasRunText(event: DeviceEvent, { ownLines, closingStart }: CalendarRunSigns): boolean {
+  const lines = (event.notes ?? '').split('\n');
+  return (
+    LINK_LINE.test(lines[0] ?? '') ||
+    lines.some((line) => ownLines.includes(line) || line.startsWith(closingStart))
   );
 }
 
@@ -211,18 +226,21 @@ async function eventsWithoutId(
 }
 
 /**
- * The lines the person wrote under the app's own. The app's lines end with the one that has the mark of
- * its text, and the link after a blank line.
+ * The lines the person wrote under the app's own. The app's lines end with the last one that has a mark
+ * of its text, and the link after a blank line.
  */
 function personalLines(event: DeviceEvent, textMarks: readonly (number | undefined)[]): string {
   const lines = (event.notes ?? '').split('\n');
-  const last = lines.findIndex((line) => textMarks.includes(fnv1a32(line)));
+  // An event written by an earlier build has lines of the app's that this one writes no more.
+  const last = Math.max(
+    ...textMarks.map((mark) => lines.findIndex((line) => fnv1a32(line) === mark)),
+  );
   if (last === -1) {
     return '';
   }
-  const hasLink = lines[last + 1] === '' && LINK_LINE.test(lines[last + 2] ?? '');
+  const linkFollows = lines[last + 1] === '' && LINK_LINE.test(lines[last + 2] ?? '');
   return lines
-    .slice(last + (hasLink ? 3 : 1))
+    .slice(last + (linkFollows ? 3 : 1))
     .map((line) => `\n${line}`)
     .join('');
 }
@@ -245,7 +263,7 @@ function detailsOf({ input, day }: ValidInput): EventDetails {
     allDay: true,
     timeZone: 'UTC',
     // Android events have no URL field: the link follows the notes after a blank line.
-    notes: input.url === null ? input.notes : `${input.notes}\n\n${input.url}`,
+    notes: [input.notes, input.url ?? ''].filter((part) => part !== '').join('\n\n'),
   };
 }
 
@@ -439,12 +457,11 @@ async function removeBySigns(
     );
     const known = Object.values(store.events);
     const unknown = listed.filter(({ id }) => !known.some(({ eventId }) => eventId === id));
-    const marks = [fnv1a32(signs.lastLine)];
     const ofRun = unknown.filter((event) => {
       const title = event.title ?? '';
       return (
         (signs.titles.includes(title) || title.endsWith(signs.reportTitleEnd)) &&
-        hasSigns(event, { titles: [title], marks })
+        hasRunText(event, signs)
       );
     });
     if (!areIdsLost) {

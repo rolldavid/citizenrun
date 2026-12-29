@@ -1,11 +1,8 @@
+import { INCOMING_WINNER_DAYS } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 
-/**
- * How long somebody an election chose, or may have, stands for the office they do not hold yet: after the
- * first day in it, or after the election with none known (L-incoming-winners, T-person_facts).
- */
-export const INCOMING_WINNER_DAYS = 100;
+export { INCOMING_WINNER_DAYS };
 
 /**
  * SQL: true while the facts about the person `<personId>` are kept and shown (T-person_facts): they hold

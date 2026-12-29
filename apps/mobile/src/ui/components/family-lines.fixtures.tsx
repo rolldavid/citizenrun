@@ -3,10 +3,7 @@ import type { ColorToken } from '@/ui/tokens';
 import type { FamilyLinesProps } from './family-lines';
 import type { InteractionPreviewState } from './pressable';
 
-const press = (): void => undefined;
-
 // Every body and every program here is invented.
-const REPORT = { label: 'Report a problem', onPress: press };
 const SIDE_RULE_TEXT =
   'A vote is on this side when it is for a measure that would expand fixture program A or against a measure that would end fixture program A.';
 const SIDE_RULE_LABEL = 'How a vote is placed on this side';
@@ -20,8 +17,6 @@ const ONE_DIRECTION = {
   figure: { text: '7 of 9', share: 7 / 9 },
   lines: [FOR_LINE, PASSED_LINE, SIDE_LINE],
   sideRule: { index: 2, text: SIDE_RULE_TEXT, label: SIDE_RULE_LABEL },
-  underReview: false,
-  report: REPORT,
 } as const satisfies Omit<FamilyLinesProps, 'testID'>;
 
 export const STATES = {
@@ -66,7 +61,7 @@ export const STATES = {
   listedOnly: {
     ...ONE_DIRECTION,
     figure: null,
-    lines: ['No votes counted under our rules. 4 related votes are listed below.'],
+    lines: ['4 related votes are listed below.'],
     sideRule: null,
     testID: 'gallery.family-lines-listed-only',
   },
@@ -76,16 +71,6 @@ export const STATES = {
     lines: ['Sponsored 3 measures that would expand fixture program A.'],
     sideRule: null,
     testID: 'gallery.family-lines-sponsorship',
-  },
-  // A held family: the notice in its place, with no rule to open and nothing to report.
-  underReview: {
-    body: null,
-    figure: null,
-    lines: ['Under review'],
-    sideRule: null,
-    underReview: true,
-    report: null,
-    testID: 'gallery.family-lines-under-review',
   },
   // A person with lines from more than one body: each family is named by its body. This one's
   // category reads the other way, in the same type.

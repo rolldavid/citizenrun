@@ -349,13 +349,12 @@ describe('Iowa municipal family', () => {
     ).toEqual([]);
   });
 
-  it('city and township elections certify by the second Tuesday after the election', () => {
-    const cert2025 = rules.certificationDate({ office: COUNCIL, contest: general('2025-11-04') });
-    expect(cert2025?.value).toBe('2025-11-18');
-    expect(cert2025?.citation.citation).toBe('Iowa Code § 50.24');
-    expect(
-      rules.certificationDate({ office: COUNCIL, contest: general('2023-11-07') })?.value,
-    ).toBe('2023-11-21');
+  it('municipal certification follows the second Tuesday canvass rule from 1 July 2025', () => {
+    const cert = rules.certificationDate({ office: COUNCIL, contest: general('2025-11-04') });
+    expect(cert?.value).toBe('2025-11-18');
+    expect(cert?.citation.citation).toContain('50.24');
+    // Text before the 2025 Acts ch. 122 amendment was not read, so 2023 stays null.
+    expect(rules.certificationDate({ office: COUNCIL, contest: general('2023-11-07') })).toBeNull();
   });
 
   it('holidays come from the federal list in the family test', () => {

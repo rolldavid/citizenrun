@@ -12,7 +12,7 @@ export type CalendarEventInput = {
   kind: CalendarEventKind;
   date: string; // 'YYYY-MM-DD', the local calendar date as the API sends it
   title: string; // translated by the caller: the text of calendar:events.<kind> (L-ics)
-  notes: string; // translated by the caller: the closing time line (deadline only), the source link, common:confirmBeforeFiling
+  notes: string; // translated by the caller: the closing time line (deadline only), that a day is expected, or nothing
   url: string | null; // the date's source URL, else the office page (L-ics "URL")
 };
 
@@ -60,8 +60,13 @@ export type CalendarRunSigns = {
   titles: readonly string[];
   /** How the title of each of its finance reports ends. */
   reportTitleEnd: string;
-  /** The line that ends the app's text of every event. */
-  lastLine: string;
+  /**
+   * Lines of the app's own in its events, those of an earlier build with them. An event without any
+   * begins with its link.
+   */
+  ownLines: readonly string[];
+  /** How the line begins that says when filing closes. */
+  closingStart: string;
 };
 
 export interface CalendarModule {

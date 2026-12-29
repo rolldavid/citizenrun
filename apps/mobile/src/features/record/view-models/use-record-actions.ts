@@ -4,7 +4,6 @@ import { useCallback, useMemo } from 'react';
 import type { Paged } from '@/lib/view-models/common.types';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
-import { links } from '@/platform/links';
 
 import { useExecutiveActionsPages } from '../data/executive-actions';
 import { usePersonBySlugQuery } from '../data/person';
@@ -13,7 +12,6 @@ import { answeredNotFound, recordShownFor } from './person-record.build';
 import { actionItems, buildRecordActions } from './record-actions.build';
 import type { RecordActionsViewModel } from './record-actions.types';
 import { toPagedStatus } from './record-issue.build';
-import { useRecordReportFlow } from './use-record-report-flow';
 
 /**
  * SCR-c-slug-record-actions: one person's executive actions (E-REC-12), newest first, 20 at a time,
@@ -55,16 +53,6 @@ export function useRecordActions(input: {
     [items, status, onEndReached, onRetryMore],
   );
 
-  const report = useRecordReportFlow({
-    personId,
-    refetch: () => {
-      void refetch({ cancelRefetch: false });
-    },
-  });
-  const onOpenLink = useCallback((url: string) => {
-    void links.openExternal(url);
-  }, []);
-
   let person: ViewState<PersonDetail> | { status: 'notFound' };
   if (personQuery.error !== null && answeredNotFound(personQuery.error)) {
     person = { status: 'notFound' };
@@ -89,6 +77,6 @@ export function useRecordActions(input: {
   return buildRecordActions({
     person,
     list,
-    bind: { items: paged, issueId: input.issueId, report, onOpenLink },
+    bind: { items: paged, issueId: input.issueId },
   });
 }

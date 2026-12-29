@@ -62,12 +62,13 @@ describe('CampaignMoney', () => {
     expect(within(root).getByText(PAYMENTS_NOTE)).toBeTruthy();
   });
 
-  it('says that nothing was put in as a sentence, and tells what is not known from a zero', () => {
+  it('says that nothing was put in as a sentence, and nothing of what is not known', () => {
     const none = draw(STATES.cashAlone);
     expect(none.textContent).toContain(STATES.cashAlone.own.line);
     expect(none.textContent).toContain('$0');
     expect(none.textContent).not.toContain('Own loans');
     const loan = draw(STATES.loanAlone);
-    expect(loan.textContent).toContain('Own gifts not known yet');
+    expect(loan.textContent).toContain('Own loans');
+    expect(loan.textContent).not.toMatch(/Own gifts|not known/u);
   });
 });

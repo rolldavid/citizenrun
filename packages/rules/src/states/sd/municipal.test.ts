@@ -230,23 +230,37 @@ describe('South Dakota municipal family', () => {
       withdrawal: '2023-03-28',
       citation: 'SDCL 9-13-40',
     });
-    // January to June 2026: the Tuesday seventy days before, four months of circulation.
+    // January to June 2026 (even year): the Tuesday seventy days before; SDCL 9-13-37 opens
+    // petitions on January 1 for a June election in even-numbered years.
     expect(papers(BODY, '2026-06-02')).toEqual({
-      petitionOpens: '2026-02-02',
+      petitionOpens: '2026-01-01',
       closesOn: '2026-03-24',
       closesTime: '17:00',
       withdrawal: '2026-03-24',
       citation: 'SDCL 9-13-7',
     });
-    // From July 2026: the third Tuesday of August, withdrawal by the Thursday after it (9-13-7.1).
+    // From July 2026 (even year): the third Tuesday of August, withdrawal by the Thursday after
+    // it (9-13-7.1); SDCL 9-13-37 opens petitions on June 1 for a November election in even years.
     expect(papers(BODY, '2026-11-03')).toEqual({
-      petitionOpens: '2026-07-03',
+      petitionOpens: '2026-06-01',
       closesOn: '2026-08-18',
       closesTime: '17:00',
       withdrawal: '2026-08-20',
       citation: 'SDCL 9-13-7',
     });
-    // 2030's June election: the third Tuesday of March 2030 is 19 March.
+    // 2028 (even year) options open on January 1 and June 1 (SDCL 9-13-37).
+    expect(
+      municipalElectionOptions(BODY, 2028).map((o) => [
+        o.season,
+        o.petitionOpens.value,
+        o.petitionOpens.citation.citation,
+      ]),
+    ).toEqual([
+      ['june', '2028-01-01', 'SDCL 9-13-37'],
+      ['november', '2028-06-01', 'SDCL 9-13-37'],
+    ]);
+    // 2030's June election (even year): opens January 1, closes third Tuesday of March (19 March).
+    expect(papers(BODY, '2030-06-04')?.petitionOpens).toBe('2030-01-01');
     expect(papers(BODY, '2030-06-04')?.closesOn).toBe('2030-03-19');
     expect(
       rules.filingTracks({ office: BODY, contest: general('2030-06-04') })[0]?.petitionDue?.value,
@@ -281,8 +295,22 @@ describe('South Dakota municipal family', () => {
       { kind: 'fixed', count: 50 },
       'the Sioux Falls City Clerk',
     ]);
-    // Another municipality: the count turns on its class and voter roll, so none is given.
+    // Another municipality with unknown population: count turns on class and voter roll.
     expect(at(BODY, '2026-06-02')).toEqual([null, 'the municipal finance officer']);
+    // Third-class municipalities (population <= 500 under SDCL 9-2-1) require 3 signatures (SDCL 9-13-9).
+    expect(at(office({ population: 240 }), '2026-06-02')).toEqual([
+      { kind: 'fixed', count: 3 },
+      'the municipal finance officer',
+    ]);
+    expect(at(office({ population: 500 }), '2027-06-08')).toEqual([
+      { kind: 'fixed', count: 3 },
+      'the municipal finance officer',
+    ]);
+    // Second- and first-class municipalities (> 500) depend on voter roll counts.
+    expect(at(office({ population: 501 }), '2027-06-08')).toEqual([
+      null,
+      'the municipal finance officer',
+    ]);
     // Before the handbook's text, Sioux Falls files as any municipality does.
     expect(at(SF_MAYOR, '2025-04-08')).toEqual([null, 'the municipal finance officer']);
   });

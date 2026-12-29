@@ -12,7 +12,9 @@ import {
   localDateTimeIn,
   partisanStepHolds,
   readPlanState,
+  standingWindow,
   toFieldMeta,
+  trackDispute,
 } from '@citizenrun/shared';
 import type {
   BallotLine,
@@ -436,6 +438,14 @@ export function assembleRunPlan(
     const key = TRACK_DATE_KEYS[field];
     return { date: track[key], meta: track.fieldMeta[key] ?? null };
   };
+  // The window filing is called open or closed by: the last day a source gives.
+  const standing =
+    track === null
+      ? { opensOn: null, closesOn: null, closesTime: null }
+      : standingWindow(
+          { opensOn: track.opensOn, closesOn: track.closesOn, closesTime: track.closesTime },
+          trackDispute(track, election?.deadlineConflict),
+        );
   const steps: RunPlanStep[] = template.steps
     .filter((step) => holds(step.when))
     .map((step, index) => {
@@ -480,6 +490,7 @@ export function assembleRunPlan(
         time: field === 'closes_on' && step.offsetDays === 0 ? (track?.closesTime ?? null) : null,
         timezone: zone,
       };
+      const last = field === 'closes_on' ? standing.closesOn : null;
       return {
         ...base,
         deadline,
@@ -487,7 +498,12 @@ export function assembleRunPlan(
         // With its closing hour, by the rule of the phase (L-filing-window-state).
         passed:
           filingWindowState(
-            { opensOn: null, closesOn: deadline.date, closesTime: deadline.time, zone },
+            {
+              opensOn: null,
+              closesOn: last === null ? deadline.date : addDays(last, step.offsetDays),
+              closesTime: deadline.time === null ? null : standing.closesTime,
+              zone,
+            },
             now,
           ).state === 'closed',
       };
@@ -498,16 +514,7 @@ export function assembleRunPlan(
   if (election === null) {
     phase = 'no_election';
   } else if (track !== null) {
-    phase = filingStatusFor(
-      {
-        opensOn: track.opensOn,
-        openingBasis: track.openingBasis,
-        closesOn: track.closesOn,
-        closesTime: track.closesTime,
-        zone,
-      },
-      now,
-    );
+    phase = filingStatusFor({ ...standing, openingBasis: track.openingBasis, zone }, now);
   } else {
     phase = election.filingStatus;
   }

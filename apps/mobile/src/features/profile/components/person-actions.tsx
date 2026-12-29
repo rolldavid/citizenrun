@@ -1,4 +1,5 @@
 import type { TFunction } from '@citizenrun/shared';
+import { Fragment } from 'react';
 import type { ReactElement } from 'react';
 
 import type { PersonReadyData } from '@/features/profile/view-models/person.types';
@@ -19,6 +20,8 @@ export type PersonActionsInput = {
   stale: boolean;
   /** Record or Funding is on the screen: nothing of the app's own asks the reader to act. */
   besideMoney: boolean;
+  /** Beside Follow; null draws nothing and keeps no room. */
+  discuss: ReactElement | null;
   /** The campaign's own pages as public records give them, for a profile that names none itself. */
   support: PersonSupport | null;
 };
@@ -28,11 +31,11 @@ export type PersonActions = { actions: readonly ReactElement[]; quiet: readonly 
 
 const NONE: PersonActions = { actions: [], quiet: [] };
 
-/** The owner's ways into editing, and nothing else. */
+/** The owner's ways into editing, and into the discussion about them. */
 function ownerActions(
   data: PersonReadyData,
   t: TFunction,
-  { onEditLinks, stale }: PersonActionsInput,
+  { onEditLinks, stale, discuss }: PersonActionsInput,
 ): PersonActions {
   const { person, owner } = data;
   if (owner === null) {
@@ -48,6 +51,7 @@ function ownerActions(
         href={owner.editHref}
         testID={PERSON_TEST_IDS.editProfile}
       />,
+      ...(discuss === null ? [] : [<Fragment key="discuss">{discuss}</Fragment>]),
     ],
     quiet: person.tools.links
       ? [
@@ -75,8 +79,8 @@ function ownerActions(
 
 /**
  * The buttons of a person's header, in order. A retired profile has none, and the owner gets the
- * ways into editing. Everyone else gets Follow, the solid one, then where the view-model holds
- * each: "I'll help", Message, and the campaign's own Donate and Volunteer. Beside Record or
+ * ways into editing, then Discuss. Everyone else gets Follow, the solid one, then where the page holds
+ * each: Discuss, "I'll help", Message, and the campaign's own Donate and Volunteer. Beside Record or
  * Funding the app's own Message is not drawn (D-948); "I'll help" never is, because those sections
  * then stand on screens of their own.
  */
@@ -106,6 +110,9 @@ export function personActions(
         testID={PERSON_TEST_IDS.follow}
       />,
     );
+  }
+  if (input.discuss !== null) {
+    actions.push(<Fragment key="discuss">{input.discuss}</Fragment>);
   }
   if (help !== null && !input.besideMoney) {
     actions.push(<HelpButton key="help" help={help} stale={input.stale} t={t} />);

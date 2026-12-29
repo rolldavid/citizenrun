@@ -64,9 +64,9 @@ type SetHandleInput = {
 export function setHandleHandler(deps: Deps): Handler<RouterEnv, string, SetHandleInput> {
   return async (c) => {
     const body = c.req.valid('json');
-    const { userId, sessionId, platform } = signedInOf(c);
+    const { userId, sessionId, platform, client } = signedInOf(c);
     const now = deps.clock.now();
     await setHandle(deps.db, { userId, raw: body.handle, now, platform }, deps.keyRing);
-    return respond(c, MeSchema, await loadMe(deps, { userId, sessionId, now }));
+    return respond(c, MeSchema, await loadMe(deps, { userId, sessionId, now, client }));
   };
 }

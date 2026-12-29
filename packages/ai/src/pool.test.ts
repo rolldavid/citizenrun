@@ -775,4 +775,108 @@ describe('AiPool two-key routing, failover, and lookup', () => {
     });
     expect(keyMonthState([legacy, obj2], 2)).toEqual({ settledMicroUsd: 0, reservedMicroUsd: 700 });
   });
+
+  it('recovers an in-progress batch on the same key after a timeout by request count and send window', async () => {
+    let k2Calls = 0;
+    const emptyBatchResults = (): AsyncIterable<AiBatchResult> => ({
+      [Symbol.asyncIterator]: () => ({
+        next: () => Promise.resolve({ done: true as const, value: undefined }),
+      }),
+    });
+    const k1: AiClient = {
+      createMessage: () => Promise.reject(new Error('unused')),
+      createBatch: () => Promise.reject(new ProviderError(null, true, 'timeout')),
+      retrieveBatch: () => Promise.reject(new ProviderError(404, false, 'not_found_error')),
+      batchResults: emptyBatchResults,
+      listBatches: () =>
+        Promise.resolve([
+          {
+            batchId: 'msgbatch_inprog_1',
+            status: 'in_progress',
+            requestCount: 2,
+            createdAt: NOW.toISOString(),
+            endedAt: null,
+          },
+        ]),
+      countTokens: () => Promise.resolve({ inputTokens: 10 }),
+    };
+    const k2: AiClient = {
+      createMessage: () => Promise.reject(new Error('unused')),
+      createBatch: () => {
+        k2Calls += 1;
+        return Promise.resolve({ batchId: 'msgbatch_k2_1' });
+      },
+      retrieveBatch: () => Promise.reject(new ProviderError(404, false, 'not_found_error')),
+      batchResults: emptyBatchResults,
+      listBatches: () => Promise.resolve([]),
+      countTokens: () => Promise.resolve({ inputTokens: 10 }),
+    };
+
+    const pool = createAiPool({
+      slots: [
+        { slot: 1, client: k1 },
+        { slot: 2, client: k2 },
+      ],
+      now: () => NOW,
+    });
+
+    const sent = await pool.sendBatch([sampleItem('a1'), sampleItem('a2')], { costMicroUsd: 100 });
+    expect(sent).toEqual({ batchId: 'msgbatch_inprog_1', key: 1 });
+    expect(k2Calls).toBe(0);
+    expect(pool.slotOfBatch('msgbatch_inprog_1')).toBe(1);
+  });
+
+  it('surfaces key 1 auth refusal (401) over key 2 404 in retrieveBatch and batchResults and emits onAlert', async () => {
+    const alerts: PoolAlert[] = [];
+    const rejectingBatchResults = (err: Error): AsyncIterable<AiBatchResult> => ({
+      [Symbol.asyncIterator]: () => ({
+        next: () => Promise.reject(err),
+      }),
+    });
+    const k1: AiClient = {
+      createMessage: () => Promise.reject(new Error('unused')),
+      createBatch: () => Promise.reject(new Error('unused')),
+      retrieveBatch: () => Promise.reject(new ProviderError(401, false, 'authentication_error')),
+      batchResults: () =>
+        rejectingBatchResults(new ProviderError(401, false, 'authentication_error')),
+      listBatches: () => Promise.reject(new ProviderError(401, false, 'authentication_error')),
+      countTokens: () => Promise.resolve({ inputTokens: 10 }),
+    };
+    const k2: AiClient = {
+      createMessage: () => Promise.reject(new Error('unused')),
+      createBatch: () => Promise.reject(new Error('unused')),
+      retrieveBatch: () => Promise.reject(new ProviderError(404, false, 'not_found_error')),
+      batchResults: () => rejectingBatchResults(new ProviderError(404, false, 'not_found_error')),
+      listBatches: () => Promise.resolve([]),
+      countTokens: () => Promise.resolve({ inputTokens: 10 }),
+    };
+
+    const pool = createAiPool({
+      slots: [
+        { slot: 1, client: k1 },
+        { slot: 2, client: k2 },
+      ],
+      now: () => NOW,
+      onAlert: (alert) => {
+        alerts.push(alert);
+      },
+    });
+
+    await expect(pool.retrieveBatch('msgbatch_missing')).rejects.toMatchObject({
+      status: 401,
+      errorType: 'authentication_error',
+    });
+    const drain = async () => {
+      const seen: AiBatchResult[] = [];
+      for await (const item of pool.batchResults('msgbatch_missing')) {
+        seen.push(item);
+      }
+      return seen;
+    };
+    await expect(drain()).rejects.toMatchObject({
+      status: 401,
+      errorType: 'authentication_error',
+    });
+    expect(alerts).toEqual([{ kind: 'key_auth_error', key: 1, reason: 'http_401' }]);
+  });
 });

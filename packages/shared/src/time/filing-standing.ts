@@ -5,7 +5,7 @@ import type { FilingWindowInput } from './filing-window.ts';
 /**
  * What a reader is told of a filing window, on every row, card, page and picture:
  * - `none`: no election to file for;
- * - `unknown`: no closing date is on file;
+ * - `unknown`: no closing date is on file, or its sources differ on it;
  * - `opens`: filing has not opened, and the day it does is known;
  * - `closes`: only the closing day is known. Filing is not known to be open, so nothing says so;
  * - `open`: filing is open, or the law sets no day it opens;
@@ -30,8 +30,9 @@ export type FilingStandingInput = FilingWindowInput & { status: FilingStatus | n
 export function filingStanding(input: FilingStandingInput, now: Date): FilingStanding {
   const { status, opensOn, closesOn, openingBasis } = input;
   if (status === 'no_election') return { state: 'none' };
-  if (closesOn === null) return { state: 'unknown' };
+  // Closed is known without a day: of an office with nothing left to file for, or of disputed days.
   if (status === 'closed') return { state: 'closed' };
+  if (closesOn === null) return { state: 'unknown' };
   const window = filingWindowState(input, now);
   switch (window.state) {
     case 'unknown':

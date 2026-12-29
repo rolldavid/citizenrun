@@ -9,7 +9,6 @@ export type CorrectionsViewModel =
   | ViewState<{
       items: Paged<{ item: CorrectionItem; href: Href }>;
       howHref: Href;
-      supportHref: string;
       publicPage: PublicPageChrome | null;
       onRefresh: () => void;
     }>

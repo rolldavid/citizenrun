@@ -25,7 +25,6 @@ import {
   fixtureItemMenu,
   fixtureReportFlow,
   fixtureShareMenu,
-  fixtureUser,
 } from '@/lib/view-models/__fixtures__/social';
 import { AVATAR_PHOTO_FIXTURE } from '@/ui/components/__fixtures__/avatar-photo';
 import { FIXTURE_PHOTO_4X5 } from '@/ui/components/__fixtures__/media';
@@ -33,7 +32,6 @@ import { FIXTURE_PHOTO_4X5 } from '@/ui/components/__fixtures__/media';
 import type { PublicPageChrome } from '@/features/nudges';
 
 import type { PersonClaim, PersonOwner, PersonReadyData, PersonViewModel } from './person.types';
-import { gridCells, pagedOf } from './__fixtures__/profile-parts';
 import { showsSolicitingControl } from './soliciting';
 
 // SCR-c-slug's states. Every person, office and place here is invented: Carol Wynn, the County
@@ -188,9 +186,6 @@ function dataOf(person: PersonDetail, showParty: boolean): PersonReadyData {
     funding: null,
     positions: positionsOf(person.positions, FIXTURE_VIEWER_ISSUES),
     support: supportLinksOf(person),
-    // No post tags the person, as with most officials: the page opens on its first tab with something.
-    posts: pagedOf([]),
-    onRetryPosts: null,
     share: noop,
     shareMenu: fixtureShareMenu(),
     menu: fixtureItemMenu({ onShare: noop, onReport: noop }),
@@ -375,14 +370,6 @@ export const personLongText: PersonViewModel = ready(
     true,
   ),
 );
-
-// Six posts by an invented account that tag Carol Wynn.
-export const personPosts: PersonViewModel = ready({
-  ...personReadyData,
-  posts: pagedOf(gridCells(fixtureUser(), 6, { idBase: 300 })),
-});
-
-export const personNoPosts: PersonViewModel = ready({ ...personReadyData, posts: pagedOf([]) });
 
 export const personReportSheet: PersonViewModel = ready({
   ...personReadyData,
@@ -876,12 +863,11 @@ export const personSeveralOffices = ready(
   ),
 );
 
-/** A first race: no office held now or before, and nothing posted. */
+/** A first race: no office held now or before. */
 export const personFirstRace: PersonViewModel = ready({
   ...claimedData,
   person: { ...DANA, seats: [], candidacies: DANA.candidacies.slice(0, 1) },
   seats: [],
-  posts: pagedOf([]),
 });
 
 // Unclaimed, from a filing: Follow and "Claim this profile".
@@ -902,14 +888,13 @@ const loggedOutChrome = (path: string): PublicPageChrome => ({
   onReady: () => {},
 });
 
-// Web, no session: Follow and the claim lead to sign-in, the public footer, a posts page.
+// Web, no session: Follow and the claim lead to sign-in, and the public footer.
 export const personLoggedOut: PersonViewModel = ready({
   ...unclaimedData,
   onToggleFollow: noop,
   claim: { ...CLAIM_BASE, status: 'none' },
   help: null,
   messageHref: null,
-  posts: pagedOf(gridCells(fixtureUser(), 6, { idBase: 300 })),
   publicPage: loggedOutChrome(`/c/${CAROL_UNCLAIMED.slug}`),
 });
 

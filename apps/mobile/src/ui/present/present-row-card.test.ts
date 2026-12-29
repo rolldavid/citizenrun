@@ -51,7 +51,7 @@ describe('presentRowCard', () => {
   it('leaves out the line that would only say what is not known', () => {
     const { noDeadline, noElection } = OFFICE_FIXTURES;
     const linesOf = (office: typeof noDeadline) => presentRowCard(office, t, ctx).lines;
-    expect(officeRowClosing(noDeadline, t, ctx).text).toBe('Filing deadline not known yet');
+    expect(officeRowClosing(noDeadline, t, ctx).text).toBe('Filing closes: date unavailable');
     expect(linesOf(noDeadline)).toEqual([officeRowLine(noDeadline, t, ctx)]);
     expect(officeRowClosing(noElection, t, ctx).text).toBe('Next election not known yet');
     expect(linesOf(noElection)).toEqual([officeRowLine(noElection, t, ctx)]);

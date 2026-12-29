@@ -1,7 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { englishT } from '../i18n/format/english-t.fixtures.ts';
-import type { ElectionView } from '../schemas/civic.ts';
-import { comingVoteLine, comingVotesOf, whereToVoteUrl } from './coming-votes.ts';
+import type { ElectionView, OfficeDetail } from '../schemas/civic.ts';
+import {
+  candidatesExpected,
+  closingDayNotKnown,
+  comingVoteLine,
+  comingVotesOf,
+  whereToVoteUrl,
+} from './coming-votes.ts';
 import { nextVoteOf } from './next-vote.ts';
 
 const TODAY = '2027-03-05';
@@ -115,5 +121,84 @@ describe('whereToVoteUrl', () => {
   it('is none without a coming vote, and none where no page is known', () => {
     expect(on()).toBeNull();
     expect(whereToVoteUrl(null, [{ election: { electionDate: TODAY } }], null, now)).toBeNull();
+  });
+});
+
+describe('closingDayNotKnown', () => {
+  const NOW = new Date('2027-03-05T17:00:00.000Z');
+  type Office = Parameters<typeof closingDayNotKnown>[0];
+  const said = (over: Partial<Office> = {}, kind: ElectionView['kind'] = 'general') =>
+    closingDayNotKnown(
+      {
+        filingStatus: 'dates_not_known',
+        filingOpens: null,
+        filingDeadline: null,
+        nextElection: { id: 'vote', electionDate: '2027-11-02', kind, party: null },
+        partySelection: null,
+        retiredAt: null,
+        jurisdiction: { timezone: 'America/New_York' },
+        ...over,
+      },
+      NOW,
+    );
+
+  it('is said where people file for the next vote and no closing day is on file', () => {
+    expect(said()).toBe(true);
+    expect(said({}, 'primary')).toBe(true);
+    expect(said({ filingStatus: 'closed' })).toBe(false);
+    expect(
+      said({ filingDeadline: { date: '2027-08-01', time: null, timezone: 'America/New_York' } }),
+    ).toBe(false);
+  });
+
+  it('is not said where nobody files, nor of an office that is gone', () => {
+    for (const kind of ['retention', 'general_runoff', 'primary_runoff'] as const) {
+      expect(said({}, kind), kind).toBe(false);
+    }
+    expect(said({ nextElection: null, filingStatus: 'no_election' })).toBe(false);
+    expect(said({ endedOn: '2027-01-01' })).toBe(false);
+    expect(said({ retiredAt: '2027-01-01T00:00:00.000Z' })).toBe(false);
+  });
+});
+
+describe('candidatesExpected', () => {
+  const NOW = new Date('2027-03-05T17:00:00.000Z');
+  const office = (over: Partial<Parameters<typeof candidatesExpected>[0]> = {}) =>
+    ({
+      filingStatus: 'no_election',
+      upcomingElections: [],
+      retiredAt: null,
+      jurisdiction: { timezone: 'America/New_York' },
+      ...over,
+    }) as unknown as Parameters<typeof candidatesExpected>[0];
+  const coming = (kind: ElectionView['kind']) =>
+    [vote('2027-05-04', kind)] as unknown as ElectionView[];
+
+  it('only while filing is open or a vote between people is coming', () => {
+    expect(candidatesExpected(office(), NOW)).toBe(false);
+    expect(candidatesExpected(office({ filingStatus: 'open' }), NOW)).toBe(true);
+    expect(candidatesExpected(office({ upcomingElections: coming('general') }), NOW)).toBe(true);
+    expect(candidatesExpected(office({ upcomingElections: coming('retention') }), NOW)).toBe(false);
+  });
+
+  it('not while the last ballot stands and only its runoff is to come', () => {
+    const ballot = { lastBallot: {} as OfficeDetail['lastBallot'] };
+    for (const kind of ['general_runoff', 'primary_runoff'] as const) {
+      const runoff = { upcomingElections: coming(kind) };
+      expect(candidatesExpected(office({ ...ballot, ...runoff }), NOW), kind).toBe(false);
+      expect(candidatesExpected(office({ ...runoff, lastBallot: null }), NOW), kind).toBe(true);
+      const later = [...runoff.upcomingElections, ...coming('general')];
+      expect(candidatesExpected(office({ ...ballot, upcomingElections: later }), NOW)).toBe(true);
+      const open = { ...ballot, ...runoff, filingStatus: 'open' as const };
+      expect(candidatesExpected(office(open), NOW)).toBe(true);
+    }
+  });
+
+  it('never of an office that is gone', () => {
+    const open = { filingStatus: 'open' as const };
+    expect(candidatesExpected(office({ ...open, endedOn: '2027-01-01' }), NOW)).toBe(false);
+    expect(
+      candidatesExpected(office({ ...open, retiredAt: '2027-01-01T00:00:00.000Z' }), NOW),
+    ).toBe(false);
   });
 });

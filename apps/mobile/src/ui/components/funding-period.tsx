@@ -4,8 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import type { ReportControl } from '@/ui/present/present-funding';
-import { rule, size, space } from '@/ui/tokens';
+import { rule, space } from '@/ui/tokens';
 
 import { Button } from './button';
 import { CampaignMoney } from './campaign-money';
@@ -14,11 +13,9 @@ import { CampaignTotals } from './campaign-totals';
 import type { CampaignTotalsProps } from './campaign-totals';
 import { FactTile } from './fact-tile';
 import { FactTiles } from './fact-tiles';
-import { WordSpace } from './fact-row';
 import { GiftFigures } from './gift-figures';
 import type { GiftFiguresProps } from './gift-figures';
 import { GroupCard } from './group-card';
-import { Link } from './link';
 import { MoneyGroupHeading } from './money-group-heading';
 import { MoneyRow } from './money-row';
 import type { MoneyRowProps } from './money-row';
@@ -28,17 +25,13 @@ import type { OutsideTotalsProps } from './outside-totals';
 import { ProfileDisclosure } from './profile-details';
 import { Rule } from './rule';
 import { Skeleton } from './skeleton';
-import { SourceLine } from './source-line';
-import type { SourceLineProps } from './source-line';
 import { Text } from './text';
-import { UnderReview } from './under-review';
 
 /** One figure of a period, as it was sent: its label and the amount. */
 export type FundingFigure = {
   id: 'committees' | 'individuals';
   label: string;
-  /** Null reads "not known yet". */
-  value: string | null;
+  value: string;
   testID: string;
 };
 
@@ -53,23 +46,17 @@ export type FundingPeriodProps = {
   totals: readonly {
     id:
       | 'raised'
-      | 'totalsConflict'
       | 'noCommitteeMoney'
       | 'typeBreakdown'
       | 'typeBreakdownRow'
       | 'registrantTotal'
       | 'individualsTotal'
       | 'platformTotal'
-      | 'stateSummary'
-      | 'stateAsFiled';
+      | 'stateSummary';
     text: string;
     /** In the secondary caption: a line that stands under another. */
     quiet: boolean;
-    report: ReportControl;
-    /** A held line: the under-review notice with `text`, in the line's place. */
-    underReview: boolean;
     testID: string | null;
-    reportTestID: string | null;
   }[];
   /** Shares what was raised, at the head of its block; nothing where no such amount was sent. */
   share?: ReactElement | null;
@@ -77,8 +64,6 @@ export type FundingPeriodProps = {
   coverageLine: string | null;
   /** The period that line is of, over it. */
   coverageLabel?: string | null;
-  /** The page behind that line. */
-  coverageLink?: SourceLineProps | null;
   /** Small donors, gifts, the average and the median. */
   gifts?: GiftFiguresProps | null;
   /** What the campaign spent and had left, and the person's own money in it. */
@@ -92,10 +77,6 @@ export type FundingPeriodProps = {
    * for them.
    */
   outsideGroups?: FundingPeriodProps['groups'];
-  /** The filings the period's figures were read from, where no block of totals holds them. */
-  source?: SourceLineProps | null;
-  /** That the reports' own summary pages state the same total, with their page. */
-  agrees?: SourceLineProps | null;
   /** Where the period's money comes from, drawn as given under the totals; nothing without it. */
   sources?: ReactElement | null;
   /**
@@ -115,11 +96,6 @@ export type FundingPeriodProps = {
      * begins its payments: room stands over such a row in place of a rule.
      */
     parts?: readonly number[];
-    siteLink: { label: string; host: string; url: string; testID: string } | null;
-    /** The one "none" a group may carry, as it was sent. */
-    noneLine: { text: string; report: ReportControl; underReview: boolean } | null;
-    /** A check that could not be made: not a "none", and not reportable. */
-    uncheckedLine: string | null;
     /** When opened from a topic line: the note under the named committees' rows. */
     topicRows?: { note: string } | null;
     showAll: { label: string; onPress: () => void } | null;
@@ -136,9 +112,6 @@ export type FundingPeriodProps = {
       showAll: string;
       showMore: string;
       showFewer: string;
-      noneLine: string;
-      noneReport: string;
-      unchecked: string;
       topicRows?: string;
     };
     testID: string;
@@ -148,9 +121,6 @@ export type FundingPeriodProps = {
 
 type Total = FundingPeriodProps['totals'][number];
 type Group = FundingPeriodProps['groups'][number];
-
-/** The id of the notice that stands in a held item's place in the Funding section. */
-const UNDER_REVIEW_ID = 'funding.under-review';
 
 // The totals, then each group, the same room between them all.
 const PERIOD: ViewStyle = { gap: space.x6 };
@@ -162,7 +132,6 @@ const HALF_MAX = 9;
 // The room between two rows, and over a row that begins a part of its group.
 const ROW: ViewStyle = { marginTop: space.x2 };
 const PART: ViewStyle = { marginTop: space.x4 };
-const LINE: ViewStyle = { paddingVertical: space.x3 };
 const CONTROLS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -184,44 +153,8 @@ const SAID: ViewStyle = {
   overflow: 'hidden',
 };
 
-/**
- * A report control as a quiet small button: a press, a link to the correction form, or, offline,
- * the disabled button no press reaches.
- */
-function ReportButton({
-  report,
-  testID,
-}: {
-  report: NonNullable<ReportControl>;
-  testID: string;
-}): JSX.Element {
-  if ('disabled' in report) {
-    return (
-      <Button variant="quiet" size="sm" label={report.label} disabled={true} testID={testID} />
-    );
-  }
-  return 'href' in report ? (
-    <Button variant="quiet" size="sm" label={report.label} href={report.href} testID={testID} />
-  ) : (
-    <Button
-      variant="quiet"
-      size="sm"
-      label={report.label}
-      onPress={report.onPress}
-      testID={testID}
-    />
-  );
-}
-
-/** One line of the period's totals, with its report control under it. */
-function TotalLine({ total, reportTestID }: { total: Total; reportTestID: string }): JSX.Element {
-  if (total.underReview) {
-    return (
-      <View testID={total.testID ?? undefined}>
-        <UnderReview text={total.text} testID={UNDER_REVIEW_ID} />
-      </View>
-    );
-  }
+/** One line of the period's totals. */
+function TotalLine({ total }: { total: Total }): JSX.Element {
   return (
     <View testID={total.testID ?? undefined}>
       {total.quiet ? (
@@ -233,11 +166,6 @@ function TotalLine({ total, reportTestID }: { total: Total; reportTestID: string
           {total.text}
         </Text>
       )}
-      {total.report === null ? null : (
-        <View style={UNDER}>
-          <ReportButton report={total.report} testID={reportTestID} />
-        </View>
-      )}
     </View>
   );
 }
@@ -245,7 +173,7 @@ function TotalLine({ total, reportTestID }: { total: Total; reportTestID: string
 /** Where the money came from, each amount as it was sent. */
 function Parts({ parts }: { parts: readonly FundingFigure[] }): JSX.Element {
   // A long amount takes the whole row, so it never breaks inside a number.
-  const wide = parts.length === 1 || parts.some(({ value }) => (value?.length ?? 0) > HALF_MAX);
+  const wide = parts.length === 1 || parts.some(({ value }) => value.length > HALF_MAX);
   return (
     <FactTiles>
       {parts.map(({ id, label, value, testID }) => (
@@ -280,26 +208,14 @@ function WaitingRows(): JSX.Element {
 }
 
 /**
- * One group: its heading, its rows as a list named by the heading, its line and its paging. A
+ * One group: its heading, its rows as a list named by the heading, and its paging. A
  * group that belongs to a scope and to no period is drawn with it where no period is.
  */
 export function FundingGroup({ group }: { group: Group }): JSX.Element {
   const { t } = useTranslation('common');
   // The sentence of "Show all", kept from the press that opened the group, for the status below.
   const [opened, setOpened] = useState<string | null>(null);
-  const {
-    heading,
-    barNote,
-    rows,
-    parts,
-    siteLink,
-    noneLine,
-    uncheckedLine,
-    topicRows,
-    showAll,
-    more,
-    partTestIDs,
-  } = group;
+  const { heading, barNote, rows, parts, topicRows, showAll, more, partTestIDs } = group;
   return (
     <View testID={group.testID}>
       <MoneyGroupHeading text={heading.text} sentence={heading.sentence} level={3} />
@@ -334,29 +250,6 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
           </Text>
         </View>
       )}
-      {noneLine === null ? null : noneLine.underReview ? (
-        <View style={LINE} testID={partTestIDs.noneLine}>
-          <UnderReview text={noneLine.text} testID={UNDER_REVIEW_ID} />
-        </View>
-      ) : (
-        <View style={LINE} testID={partTestIDs.noneLine}>
-          <Text role="body" selectable={true}>
-            {noneLine.text}
-          </Text>
-          {noneLine.report === null ? null : (
-            <View style={UNDER}>
-              <ReportButton report={noneLine.report} testID={partTestIDs.noneReport} />
-            </View>
-          )}
-        </View>
-      )}
-      {uncheckedLine === null ? null : (
-        <View style={LINE} testID={partTestIDs.unchecked}>
-          <Text role="body" selectable={true}>
-            {uncheckedLine}
-          </Text>
-        </View>
-      )}
       {more !== null && more.status === 'loading' ? <WaitingRows /> : null}
       {more !== null && more.status === 'failed' ? (
         <View style={FAILED}>
@@ -371,27 +264,6 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
           />
         </View>
       ) : null}
-      {siteLink === null ? null : (
-        <View style={{ marginTop: space.x3 }}>
-          <Link
-            external={true}
-            variant="inline"
-            href={siteLink.url}
-            // Named by every word it shows: the label, then the site it opens.
-            label={`${siteLink.label} ${siteLink.host}`}
-            testID={siteLink.testID}
-          >
-            <View style={{ minHeight: size.target, justifyContent: 'center', gap: space.x1 }}>
-              <Text role="body">{siteLink.label}</Text>
-              {/* The space keeps the text of the link reading as its name does. */}
-              <WordSpace />
-              <Text role="meta" tone="secondary">
-                {siteLink.host}
-              </Text>
-            </View>
-          </Link>
-        </View>
-      )}
       {more === null ? (
         showAll === null ? null : (
           <View style={CONTROLS}>
@@ -440,11 +312,10 @@ export function FundingGroup({ group }: { group: Group }): JSX.Element {
 
 /**
  * C-FundingPeriod: one two-year period of a person's funding. It leads with the campaign at a glance:
- * what was raised, spent and left, with where it came from and its pages one press away; then what
+ * what was raised, spent and left, with where it came from one press away; then what
  * it was spent on; then the other totals as
- * sentences in the order given, then its groups: a heading, a card for each row, the one line a
- * group may carry, and "Show all" with its paging. A period that is not covered draws its one line
- * with its page and no such group. Where the money comes from stands under the totals, as it is
+ * sentences in the order given, then its groups: a heading, a card for each row, and "Show all" with
+ * its paging. A period with no report draws its one line and no such group. Where the money comes from stands under the totals, as it is
  * given. The groups of the scope follow the period's own. What others spent comes last, its totals
  * right over its rows, so money received and money spent by others never alternate. Nothing is
  * summed, sorted or moved between groups, and a group has no total.
@@ -456,14 +327,11 @@ export function FundingPeriod({
   totals,
   coverageLine,
   coverageLabel = null,
-  coverageLink = null,
   gifts = null,
   campaign = null,
   historyLink = null,
   outside = null,
   outsideGroups = [],
-  source = null,
-  agrees = null,
   sources,
   scopeGroups,
   groups,
@@ -471,16 +339,11 @@ export function FundingPeriod({
 }: FundingPeriodProps): JSX.Element {
   // A period that is not covered draws no group of its own; the scope's groups do not depend on it.
   const shown = [...(coverageLine === null ? groups : []), ...(scopeGroups ?? [])];
-  // Keep direct links and held filings visible. Only summarize a period with totals.
+  // The row a link names stays in the open. Only a period with totals is summarized.
   const preview =
     (glance !== null || parts.length > 0 || totals.length > 0) &&
     shown.length > 0 &&
-    shown.every(
-      (group) =>
-        group.uncheckedLine === null &&
-        !group.noneLine?.underReview &&
-        group.rows.every((row) => !row.focused && !row.underReview),
-    );
+    shown.every((group) => group.rows.every((row) => !row.focused));
   const toHistory =
     historyLink === null ? null : (
       <View style={LINK}>
@@ -498,23 +361,13 @@ export function FundingPeriod({
           {toHistory}
           {gifts === null ? null : <GiftFigures {...gifts} />}
           {campaign === null ? null : <CampaignMoney {...campaign} />}
-          {source === null && agrees === null ? null : (
-            <View>
-              {source === null ? null : <SourceLine {...source} />}
-              {agrees === null ? null : <SourceLine {...agrees} />}
-            </View>
-          )}
         </View>
       )}
       {totals.length === 0 ? null : (
         <GroupCard>
           <View style={TOTALS}>
             {totals.map((total, index) => (
-              <TotalLine
-                key={index}
-                total={total}
-                reportTestID={total.reportTestID ?? `${testID}-report-${String(index)}`}
-              />
+              <TotalLine key={index} total={total} />
             ))}
           </View>
         </GroupCard>
@@ -529,7 +382,6 @@ export function FundingPeriod({
           <Text role="body" selectable={true}>
             {coverageLine}
           </Text>
-          {coverageLink === null ? null : <SourceLine {...coverageLink} />}
         </View>
       )}
       {/* With no amount to stand under, the way to the other campaigns follows the period's words. */}

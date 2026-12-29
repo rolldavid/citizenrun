@@ -10,7 +10,6 @@ import { space } from '@/ui/tokens';
 import { BigNumber } from './big-number';
 import { Button } from './button';
 import { Progress } from './progress';
-import { Tag } from './tag';
 import { Text } from './text';
 
 export type PetitionTrackerProps = {
@@ -29,7 +28,6 @@ export type PetitionTrackerProps = {
 };
 
 const UNDER_FIGURE: ViewStyle = { marginTop: space.x3 };
-const TAG: ViewStyle = { marginTop: space.x2 };
 const DUE: ViewStyle = { marginTop: space.x3 };
 const EDIT: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
 
@@ -37,7 +35,7 @@ const EDIT: ViewStyle = { marginTop: space.x3, alignItems: 'flex-start' };
  * C-PetitionTracker: signatures collected against signatures needed. One large figure over its
  * line, a plain bar under it, the date they are due and a small button that opens the count's
  * editor. More signatures than needed fill the bar and the figure stays the true count. A need
- * nobody knows is the figure alone with the unknown tag and no bar. Never a percentage, and the
+ * that is not known is the figure alone, with no bar. Never a percentage, and the
  * count is its new value in one frame: it never counts up.
  */
 export function PetitionTracker({
@@ -75,11 +73,7 @@ export function PetitionTracker({
             label={line}
             accessibilityLabel={label}
           />
-          {whole === null ? (
-            <View style={TAG}>
-              <Tag variant="unknown" />
-            </View>
-          ) : (
+          {whole === null ? null : (
             <View style={UNDER_FIGURE}>
               <Progress
                 kind="amount"

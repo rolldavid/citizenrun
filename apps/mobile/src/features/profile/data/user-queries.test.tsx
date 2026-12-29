@@ -17,7 +17,6 @@ import {
   useFollowerPages,
   useFollowingPages,
 } from './follow-list-queries';
-import { usePersonPostPages } from './person-posts';
 import { USER_POSTS_PAGE_SIZE, useUserPostPages, useUserProfileQuery } from './user-queries';
 
 const HANDLE = 'test_ames';
@@ -25,8 +24,6 @@ const PROFILE_PATH = `/v1/users/${HANDLE}`;
 const POSTS_PATH = `/v1/users/${HANDLE}/posts`;
 const FOLLOWERS_PATH = `/v1/users/${HANDLE}/followers`;
 const FOLLOWING_PATH = `/v1/users/${HANDLE}/following`;
-const PERSON_ID = '01890000-0000-7000-8000-000000000703';
-const PERSON_POSTS_PATH = `/v1/people/${PERSON_ID}/posts`;
 
 const FIRST = fixturePost({ id: '01890000-0000-7000-8000-000000009501' });
 const SECOND = fixturePost({ id: '01890000-0000-7000-8000-000000009502' });
@@ -151,24 +148,6 @@ describe('useUserPostPages', () => {
       undefined,
       undefined,
     ]);
-  });
-});
-
-describe('usePersonPostPages', () => {
-  it('reads the posts that tag the person', async () => {
-    stub.use([{ method: 'GET', path: PERSON_POSTS_PATH, reply: twoPages }]);
-    const hook = renderHookWithClient(() => usePersonPostPages(PERSON_ID));
-    await settle();
-    expect(requestsTo(PERSON_POSTS_PATH).map((request) => request.query)).toEqual([
-      { limit: '24' },
-    ]);
-    expect(hook.result.current.posts).toEqual([FIRST]);
-  });
-
-  it('asks nothing without a person', async () => {
-    renderHookWithClient(() => usePersonPostPages(null));
-    await settle();
-    expect(stub.requests).toEqual([]);
   });
 });
 

@@ -4,11 +4,9 @@ import { noop } from '@/lib/view-models/__fixtures__/common';
 
 import type { ShareMenuViewModel } from '../data/share';
 
-import { RECORD_METHOD_HREF } from './constants';
 import type { MeasureReadyData, MeasureViewModel } from './measure.types';
 import { publicPageVisitor } from './public-page-states';
 import { TOPIC_A, TOPIC_B, line, measureSlugOf } from './record-fixture-builders';
-import { reportIdleSignedIn, reportLoggedOut } from './report-flow-states';
 import {
   dayBefore,
   measureDetail,
@@ -38,12 +36,9 @@ function ready(
     data: {
       measure,
       focus: null,
-      report: reportIdleSignedIn,
       share: noop,
       shareMenu: SHARE_MENU_CLOSED,
       publicPage: null,
-      onOpenLink: noop,
-      methodHref: RECORD_METHOD_HREF,
       onRefresh: noop,
       ...over,
     },
@@ -192,9 +187,8 @@ export const measureAllUnknown: MeasureViewModel = ready(
 
 export const measureNotFound: MeasureViewModel = { status: 'notFound' };
 
-// The web with no session: the public footer, and "Report a problem" is the correction form's link.
+// The web with no session: the public footer.
 export const measureLoggedOut: MeasureViewModel = ready(READY, {
-  report: reportLoggedOut,
   publicPage: publicPageVisitor,
 });
 

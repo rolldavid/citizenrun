@@ -12,13 +12,17 @@ import { buildOfficeHeroModel } from '../model/office-hero.ts';
 import type { RunAgainstModel } from '../model/run-against.ts';
 import { layoutBigNumber } from './big-number.tsx';
 import { kickerFitProblems, officeTopFitProblems, runAgainstFitProblems } from './fit.ts';
-import { modelOf, t } from './testing/support.ts';
+import { modelOf, t, bigOf } from './testing/support.ts';
 
 beforeAll(() => {
   setStrictGlyphs(true);
 });
 
 const known = modelOf(RUN_AGAINST_FIXTURES.known);
+const [votes, days] = known.facts;
+if (votes === undefined || days === undefined) {
+  throw new Error('the fixture office has two facts');
+}
 
 describe('fit problems', () => {
   it('fixtures keep to their slots', () => {
@@ -51,7 +55,7 @@ describe('fit problems', () => {
 
   it('a problem is found', () => {
     const caption = 'a'.repeat(45);
-    const longCaption: RunAgainstModel = { ...known, big: { ...known.big, caption } };
+    const longCaption: RunAgainstModel = { ...known, big: { ...bigOf(known), caption } };
     expect(runAgainstFitProblems(longCaption)).toEqual([
       `caption "${caption}" is over 40 characters`,
     ]);
@@ -60,17 +64,10 @@ describe('fit problems', () => {
     expect(label.length).toBe(18);
     const longLabel: RunAgainstModel = {
       ...known,
-      facts: [{ ...known.facts[0], label }, known.facts[1]],
+      facts: [{ ...votes, label }, days],
     };
     expect(runAgainstFitProblems(longLabel)).toEqual([
       'fact label "Votes left to win." is over 17 characters',
-    ]);
-
-    const line = 'Pay: fixture-county-records.example, Nov';
-    expect(line.length).toBe(40);
-    const longSource: RunAgainstModel = { ...known, sources: [known.sources[0] ?? '', line] };
-    expect(runAgainstFitProblems(longSource)).toEqual([
-      `source line "${line}" is over 39 characters`,
     ]);
   });
 
@@ -89,7 +86,6 @@ describe('fit problems', () => {
           dateLine: 'closes Wednesday, Nov 25',
         },
       ],
-      sources: [],
     });
     expect(problems).toEqual([
       `kicker label "${'X'.repeat(31)}" is over 30 characters`,
@@ -103,19 +99,16 @@ describe('fit problems', () => {
   });
 
   it('an unknown phrase keeps to the room inside the padding of its tile', () => {
-    const withPhrase = (phrase: string): RunAgainstModel => ({
-      ...known,
-      big: { kind: 'unknown', phrase, caption: 'a year' },
-    });
-    const width = (phrase: string): number =>
-      layoutBigNumber(withPhrase(phrase).big).phrase?.width ?? 0;
+    const bigOf = (phrase: string) => ({ kind: 'unknown', phrase, caption: 'a year' }) as const;
+    const withPhrase = (phrase: string): RunAgainstModel => ({ ...known, big: bigOf(phrase) });
+    const width = (phrase: string): number => layoutBigNumber(bigOf(phrase)).phrase?.width ?? 0;
     const wide = 'W'.repeat(11);
     expect(width(wide)).toBeGreaterThan(HERO_INNER_WIDTH);
     expect(width(wide)).toBeLessThanOrEqual(CANVAS.measure);
     expect(runAgainstFitProblems(withPhrase(wide))).toEqual([
       `unknown phrase "${wide}" does not fit its tile`,
     ]);
-    expect(runAgainstFitProblems(withPhrase('not known yet'))).toEqual([]);
+    expect(runAgainstFitProblems(withPhrase('Apr 6, 2027'))).toEqual([]);
   });
 
   it('a kicker has less room on a poster, where it stops short of the glow', () => {
@@ -135,7 +128,6 @@ describe('fit problems', () => {
       top: { ...known.top, sticker },
     });
     expect(runAgainstFitProblems(withSticker('Open seat'))).toEqual([]);
-    expect(runAgainstFitProblems(withSticker('Likely open seat'))).toEqual([]);
     expect(runAgainstFitProblems(withSticker('Uncontested 2022'))).toEqual([]);
     expect(runAgainstFitProblems(withSticker('Uncontested in 2022'))).toEqual([
       'sticker "UNCONTESTED IN 2022" is over 18 characters',
