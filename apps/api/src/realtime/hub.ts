@@ -1,4 +1,5 @@
-import type { AlertSwitches, Db } from '@citizenrun/db';
+import { OLDER_APP } from '@citizenrun/db';
+import type { AlertSwitches, Db, NoticeReader } from '@citizenrun/db';
 import {
   LISTEN_DOWN_GRACE_MS,
   WS_CLOSE,
@@ -33,7 +34,8 @@ export type HubSocket = Pick<
 >;
 
 export type Hub = {
-  add(socket: HubSocket, owner: { userId: string; sessionId: string }): void;
+  /** `reader` is what the app of the socket can draw; an older app when it names no version. */
+  add(socket: HubSocket, owner: { userId: string; sessionId: string; reader?: NoticeReader }): void;
   handle(event: OsEvent): void;
   listenerUp(afterReconnect: boolean): void;
   listenerDown(): void;
@@ -47,6 +49,7 @@ type Entry = {
   ws: HubSocket;
   userId: string;
   sessionId: string;
+  reader: NoticeReader;
   openedAt: number;
   isAlive: boolean;
   frameTimes: number[];
@@ -149,19 +152,42 @@ export function createHub(deps: {
     send(entry, { type: 'pong', id: ping.data.id });
   }
 
+  async function sendNotificationCount(userId: string, reader: NoticeReader): Promise<void> {
+    let unreadNotifications: number;
+    try {
+      unreadNotifications = await countUnreadNotifications(db, userId, flags, reader);
+    } catch (error) {
+      logger.warn('realtime.count_failed', {
+        userId,
+        kind: 'notification' satisfies CountKind,
+        errorClass: errorClassOf(error),
+      });
+      return;
+    }
+    for (const entry of [...(registry.get(userId) ?? [])]) {
+      if (entry.reader.hasChats === reader.hasChats) {
+        send(entry, { type: 'notification', unreadNotifications });
+      }
+    }
+  }
+
   async function sendCount(userId: string, kind: CountKind): Promise<void> {
-    if (!registry.has(userId)) {
+    const set = registry.get(userId);
+    if (set === undefined) {
+      return;
+    }
+    if (kind === 'notification') {
+      // The count is of what the app lists, so an older app beside a newer one gets its own.
+      const readers = new Set([...set].map((entry) => entry.reader.hasChats));
+      for (const hasChats of readers) {
+        await sendNotificationCount(userId, { hasChats });
+      }
       return;
     }
     let frame: WsServerFrame;
     try {
-      if (kind === 'unread') {
-        const counts = await countUnreadMessages(db, userId);
-        frame = { type: 'unread', messages: counts.messages, requests: counts.requests };
-      } else {
-        const unreadNotifications = await countUnreadNotifications(db, userId, flags);
-        frame = { type: 'notification', unreadNotifications };
-      }
+      const counts = await countUnreadMessages(db, userId);
+      frame = { type: 'unread', messages: counts.messages, requests: counts.requests };
     } catch (error) {
       logger.warn('realtime.count_failed', { userId, kind, errorClass: errorClassOf(error) });
       return;
@@ -242,6 +268,7 @@ export function createHub(deps: {
         ws: socket,
         userId: owner.userId,
         sessionId: owner.sessionId,
+        reader: owner.reader ?? OLDER_APP,
         openedAt: now().getTime(),
         isAlive: true,
         frameTimes: [],

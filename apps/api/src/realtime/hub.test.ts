@@ -321,7 +321,26 @@ describe('createHub', () => {
       ]);
       expect(countMessages).toHaveBeenCalledTimes(1);
       expect(countNotifications).toHaveBeenCalledTimes(1);
-      expect(countNotifications).toHaveBeenCalledWith(db, USER_A, flags);
+      expect(countNotifications).toHaveBeenCalledWith(db, USER_A, flags, { hasChats: false });
+    });
+
+    it('two apps of one person, an older and a newer, each get the count of what they list', async () => {
+      countNotifications.mockImplementation((_db, _user, _flags, reader) =>
+        Promise.resolve(reader?.hasChats === true ? 5 : 4),
+      );
+      const hub = makeHub();
+      const older = open(hub, USER_A);
+      const newer = new FakeSocket();
+      hub.add(newer as unknown as HubSocket, {
+        userId: USER_A,
+        sessionId: SESSION_2,
+        reader: { hasChats: true },
+      });
+      hub.handle(notification);
+      await vi.advanceTimersByTimeAsync(250);
+      expect(older.sent).toEqual(['{"type":"notification","unreadNotifications":4}']);
+      expect(newer.sent).toEqual(['{"type":"notification","unreadNotifications":5}']);
+      expect(countNotifications).toHaveBeenCalledTimes(2);
     });
 
     it('the counts are read when the window ends', async () => {

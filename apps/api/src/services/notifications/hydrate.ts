@@ -21,7 +21,15 @@ import {
   visibleComment,
   visiblePost,
 } from '@citizenrun/db';
-import type { AlertMoney, AlertMoneyRef, AlertVoteRef, Db, FlagReader, Tx } from '@citizenrun/db';
+import type {
+  AlertMoney,
+  AlertMoneyRef,
+  AlertVoteRef,
+  Db,
+  FlagReader,
+  NoticeReader,
+  Tx,
+} from '@citizenrun/db';
 import { holderVotes, localDateTimeIn, peopleNamed, sendableAddress } from '@citizenrun/shared';
 import type {
   ActivityCommentRef,
@@ -112,7 +120,14 @@ type CommentDbRow = { id: string; postId: string; parentId: string | null; body:
  * What hydration needs besides the database: the avatar bucket and clock, the logger, and the flag
  * helper the record and money alerts read their switches through.
  */
-export type HydrateContext = { media: MediaBucket; now: Date; logger: Logger; flags: FlagReader };
+export type HydrateContext = {
+  media: MediaBucket;
+  now: Date;
+  logger: Logger;
+  flags: FlagReader;
+  /** What the app that asks can draw. */
+  reader: NoticeReader;
+};
 
 function groupId(groupKey: string, lo: string): string {
   return `${groupKey}|${lo}`;

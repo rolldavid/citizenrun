@@ -3,6 +3,7 @@ import type { Tx } from '@citizenrun/db';
 import { SessionInfoSchema } from '@citizenrun/shared';
 import type { SessionInfo } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
+import type { ClientValue } from '../../middleware/client-version.ts';
 import type { AdminEmails } from '../../middleware/gates.ts';
 import { writeSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -55,13 +56,19 @@ export async function buildSessionInfo(
     platform: Platform;
     now: Date;
     adminEmails: AdminEmails;
+    client: ClientValue | null;
   },
 ): Promise<SessionInfo> {
   return {
     token: input.platform === 'web' ? null : input.token,
     expiresAt: input.expiresAt.toISOString(),
     created: input.created,
-    me: await loadMe(deps, { userId: input.userId, sessionId: input.sessionId, now: input.now }),
+    me: await loadMe(deps, {
+      userId: input.userId,
+      sessionId: input.sessionId,
+      now: input.now,
+      client: input.client,
+    }),
   };
 }
 
@@ -110,6 +117,7 @@ export async function answerSignIn(
     platform: input.platform,
     now: input.now,
     adminEmails: input.adminEmails,
+    client: c.get('client')?.value ?? null,
   });
   return respond(c, SessionInfoSchema, info);
 }

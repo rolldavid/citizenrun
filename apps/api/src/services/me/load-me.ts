@@ -22,7 +22,9 @@ import { and, asc, desc, eq, inArray, isNotNull, isNull, sql } from 'drizzle-orm
 import { z } from 'zod';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import type { ClientValue } from '../../middleware/client-version.ts';
 import { toAvatarMedia } from '../../lib/media.ts';
+import { noticeReaderOf } from '../notifications/reader.ts';
 import { countUnreadNotifications } from '../notifications/unread.ts';
 import { loadLocationState } from './location-state.ts';
 
@@ -97,11 +99,11 @@ async function loadKillSwitches(deps: Deps): Promise<KillSwitches> {
 /**
  * The signed-in user's `Me` (E-ME-01), read by the user's id and the session in use.
  * `Me` carries no admin key (D-801). Throws `unauthenticated` when the user row is gone or
- * `deleting`, or the session row is gone.
+ * `deleting`, or the session row is gone. `client` is the asking app: the unread count is of what it lists.
  */
 export async function loadMe(
   deps: Deps,
-  input: { userId: string; sessionId: string; now: Date },
+  input: { userId: string; sessionId: string; now: Date; client: ClientValue | null },
 ): Promise<Me> {
   const { db } = deps;
   const { userId, sessionId, now } = input;
@@ -250,7 +252,12 @@ export async function loadMe(
     },
     location,
     notificationSettings: resolveNotificationSettings(user.notificationSettings),
-    unreadNotifications: await countUnreadNotifications(db, userId, flagsOf(deps)),
+    unreadNotifications: await countUnreadNotifications(
+      db,
+      userId,
+      flagsOf(deps),
+      noticeReaderOf(deps, input.client),
+    ),
     calendarFeedEnabled: user.calendarFeedEnabled,
     tagPolicy: user.tagPolicy,
     bioHeld: user.bioHeld,
