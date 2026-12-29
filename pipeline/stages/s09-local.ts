@@ -5476,6 +5476,7 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     unit_site: row.unitSite,
     body_page: row.bodyPage,
     ...(row.personWebsite ? { person_website: row.personWebsite } : {}),
+    ...(row.vacant === true ? { vacant: true } : {}),
     source_url: row.sourceUrl,
     quote: row.quote,
     read_on: row.readOn,

@@ -67332,8 +67332,8 @@
   hosts:
     - www.mctotx.org
   fetch_class: adapter
-  notes: Reads AcroForm annotation fields (Member NameRow1..Row5) via unpdf for open Montgomery County water districts and strips all contact fields.
-  cadence: monthly
+  notes: Discovers Governing Body Information PDF forms dynamically each week from the Montgomery County Tax Office index page (including 2025/2026 folders), keeps the newest form per taxing body by timestamp, holds inactive state-register districts, reads AcroForm Taxing Unit Name and Member NameRow1..Row5 fields via unpdf, and discards all contact fields.
+  cadence: weekly
   schedule:
     workflow: pipeline-local.yml
     job: local-bodies
@@ -77642,7 +77642,7 @@
   robots_checked_on: 2026-12-26
   ci_status: unknown
   state: MO
-  hosts: [www.livevoterturnout.com, extcontent.stlouisco.com]
+  hosts: [www.livevoterturnout.com, extcontent.stlouisco.com, raw.githubusercontent.com]
   results_host: true
   fetch_class: adapter
   notes: 'Reads direct official county election exports for Missouri charter and general-law counties alongside the pinned county-archive-official manifest; enforces county containment, strips personal contact data, and keeps election-night exports unofficial until post-canvass certification.'

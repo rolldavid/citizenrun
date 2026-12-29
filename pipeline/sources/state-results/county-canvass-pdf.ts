@@ -656,7 +656,7 @@ function parseIntCount(token: string): number {
 }
 
 const REPORT_BOILERPLATE_RE =
-  /^(?:Summary\s+Results\s+Report|Cumulative\s+Results\s+Report|Election\s+Summary(?:\s+Report)?|Statement\s+of\s+Votes\s+Cast|Official\s+(?:Results|Summary|Canvass|Final|Election\s+Results)|Certified\s+(?:Official|Final|Canvass|Results)|Final\s+Official|Page\s+\d+(?:\s+of\s+\d+)?|Run\s+Time|Run\s+Date|Last\s+Updated:|Report\s+generated|Printed\s+on|Canvass\s+Date|Registered\s+Voters|Ballots\s+Cast|Voter\s+Turnout|Turnout|Precincts\s+Reporting|Precincts\s+Reported|Precincts\s+Counted|Times\s+Cast|Times\s+Counted|Times\s+Blanked|Number\s+of\s+Precincts|Total\s+Ballots|Total\s+Number\s+of\s+Voters|Electionware|Dominion\s+Voting|Hart\s+InterCivic|Verity\b|Statistics\b|STATISTICS\b|[A-Z]{2}\s+[A-Za-z .'-]+\s+\d{6}\s+(?:General|Primary|Special)\s+Election\S*|(?:20\d{2}\s+)?(?:General|Primary|Special)\s+Election\s+\d+\s+Last\s+Updated:.*|[A-Za-z .'-]+\s+County\s+20\d{2}\s+(?:General|Primary|Special)\s+Election.*Summary\s+Results\s+Report)/iu;
+  /^(?:Summary\s+Results\s+Report|Cumulative\s+Results\s+Report|Election\s+Summary(?:\s+Report)?|Statement\s+of\s+Votes\s+Cast|Official\s+(?:Results|Summary|Canvass|Final|Election\s+(?:Results|Summary))|Certified\s+(?:Official|Final|Canvass|Results)|Final\s+Official|Page\s+\d+(?:\s+of\s+\d+)?|Run\s+Time|Run\s+Date|Last\s+Updated:|Report\s+generated|Printed\s+on|Canvass\s+Date|Registered\s+Voters|Ballots\s+Cast|Voter\s+Turnout|Turnout|Precincts\s+Reporting|Precincts\s+Reported|Precincts\s+Counted|Times\s+Cast|Times\s+Counted|Times\s+Blanked|Number\s+of\s+Precincts|Total\s+Ballots|Total\s+Number\s+of\s+Voters|Electionware|Dominion\s+Voting|Hart\s+InterCivic|Verity\b|Statistics\b|STATISTICS\b|[A-Z]{2}\s+[A-Za-z .'-]+\s+\d{6}\s+(?:General|Primary|Special)\s+Election\S*|(?:20\d{2}\s+)?(?:General|Primary|Special)\s+Election\s+\d+\s+Last\s+Updated:.*|[A-Za-z .'-]+\s+County\s+20\d{2}\s+(?:General|Primary|Special)\s+Election.*Summary\s+Results\s+Report)/iu;
 
 const COUNTY_LOCATION_HEADER_RE =
   /^[A-Z][A-Za-z .'-]+\s+(?:County|Parish|Borough),\s+[A-Z][A-Za-z .]+$/u;
@@ -672,6 +672,10 @@ const ELECTION_HEADER_LINE_RE =
 
 const COLUMN_HEADER_RE =
   /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:TOTAL|Total|VOTE\s*%|Vote\s*%|Pct\.?|%|Election\s+Day|Early\s+Voting|Absentee|Mail(?:-In)?|Provisional|In-Person|Advance|Polls)(?:\s+|$))+$/iu;
+const PRECINCT_COLUMNS_HEADER_RE =
+  /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:Total|TOTAL)\s+)?(?:(?:Precinct|Pct\.?|Ward)\s*[A-Za-z0-9#-]+\s*){2,}(?:Total|TOTAL)?$/iu;
+const INLINE_TOTAL_NEXT_TITLE_RE =
+  /^(?:Total\s+Votes(?:\s+Cast)?|Cast\s+Votes)\s*[:.]?\s*(?<total>\d{1,3}(?:,\d{3})*|\d+)(?:\s+\d{1,3}(?:\.\d+)?%)?\s+(?<nextTitle>[A-Za-z][A-Za-z0-9 .,'()/&#-]{3,})$/iu;
 
 const TOTAL_VOTES_LABEL_RE = /^(?:Total\s+Votes\s+Cast|Total\s+Votes|Cast\s+Votes|Total)$/iu;
 const CONTEST_TOTALS_LABEL_RE = /^Contest\s+Totals?$/iu;
@@ -940,6 +944,9 @@ type OpenContest = {
   sawOverUnder: boolean;
   printedTotalVotes: number | null;
   contestTotals: number | null;
+  rowSumChecked: number;
+  rowSumMismatches: number;
+  singleColumnDataRows: number;
 };
 
 type SovColumnKind =
@@ -1800,6 +1807,9 @@ export function parseCountyCanvassLines(
       sawOverUnder: false,
       printedTotalVotes: null,
       contestTotals: null,
+      rowSumChecked: 0,
+      rowSumMismatches: 0,
+      singleColumnDataRows: 0,
     };
     pendingHeading = [];
     pendingMagnitude = null;
@@ -1901,11 +1911,15 @@ export function parseCountyCanvassLines(
     acc.writeInTotal += writeInTotal;
 
     const tally = acc.tally(sourceId, jurisdictionText);
-    const computedTotalVotes =
-      tally.candidates.reduce((sum, c) => sum + c.votes, 0) + tally.writeInTotal;
+    const namedCandidateVotes = tally.candidates.reduce((sum, c) => sum + c.votes, 0);
+    const computedTotalVotes = namedCandidateVotes + tally.writeInTotal;
 
     if (printedTotalVotes !== null) {
-      if (computedTotalVotes === printedTotalVotes) {
+      const writeInExcludedMatch =
+        tally.candidates.length > 0 &&
+        tally.writeInTotal > 0 &&
+        namedCandidateVotes === printedTotalVotes;
+      if (computedTotalVotes === printedTotalVotes || writeInExcludedMatch) {
         contests.push({
           tally,
           flags,
@@ -1922,6 +1936,30 @@ export function parseCountyCanvassLines(
           printedTotalVotes,
           computedTotalVotes,
           delta: computedTotalVotes - printedTotalVotes,
+          verification: 'withheld_arithmetic_mismatch',
+          tally,
+        });
+      }
+    } else if (current.rowSumChecked > 0 && current.singleColumnDataRows === 0) {
+      // Precinct-columns layout with no contest total line: verify each row's precinct columns sum
+      // strictly to its row total.
+      if (current.rowSumMismatches === 0) {
+        contests.push({
+          tally,
+          flags,
+          printedTotalVotes: computedTotalVotes,
+          computedTotalVotes,
+          verification: 'verified',
+        });
+      } else {
+        withheld.push({
+          contestName: tally.contestName,
+          districtText: tally.districtText,
+          partyText: tally.partyText,
+          flags,
+          printedTotalVotes: null,
+          computedTotalVotes,
+          delta: null,
           verification: 'withheld_arithmetic_mismatch',
           tally,
         });
@@ -1949,7 +1987,29 @@ export function parseCountyCanvassLines(
     }
   };
 
-  for (const line of lines) {
+  const recordRowSumCheck = (target: OpenContest, counts: readonly number[]): void => {
+    if (counts.length < 3) {
+      target.singleColumnDataRows += 1;
+      return;
+    }
+    target.rowSumChecked += 1;
+    const first = counts[0] ?? 0;
+    const last = counts.at(-1) ?? 0;
+    const sumAfterFirst = counts.slice(1).reduce((a, b) => a + b, 0);
+    const sumBeforeLast = counts.slice(0, -1).reduce((a, b) => a + b, 0);
+    const matches =
+      totalColPos === 'first'
+        ? first === sumAfterFirst
+        : totalColPos === 'last'
+          ? last === sumBeforeLast
+          : last === sumBeforeLast || first === sumAfterFirst;
+    if (!matches) {
+      target.rowSumMismatches += 1;
+    }
+  };
+
+  for (let lineIdx = 0; lineIdx < lines.length; lineIdx += 1) {
+    const line = lines[lineIdx] ?? '';
     if (
       REPORT_BOILERPLATE_RE.test(line) ||
       DATE_LINE_RE.test(line) ||
@@ -1965,11 +2025,43 @@ export function parseCountyCanvassLines(
       sawPrecinctMatrixHeader = true;
       continue;
     }
+    if (PRECINCT_COLUMNS_HEADER_RE.test(line)) {
+      if (CANDIDATE_COLUMN_HEADER_RE.test(line)) sawCandidateColumnHeader = true;
+      const lower = line.toLowerCase();
+      if (/\btotal\b/u.test(lower)) {
+        const totalPosIdx = lower.indexOf('total');
+        const pctPosIdx = lower.search(/\b(?:precinct|pct\.?|ward)\b/u);
+        if (pctPosIdx !== -1) {
+          totalColPos = totalPosIdx < pctPosIdx ? 'first' : 'last';
+        }
+      }
+      continue;
+    }
     if (COLUMN_HEADER_RE.test(line)) {
       if (CANDIDATE_COLUMN_HEADER_RE.test(line)) sawCandidateColumnHeader = true;
       const detected = detectTotalColumnPosition(line);
       if (detected !== null) totalColPos = detected;
       continue;
+    }
+
+    // Handle layouts where a contest's Total Votes line stands beside the next contest's title.
+    if (
+      state.open !== null &&
+      (state.open.candidates.length > 0 || state.open.writeInTotalsLine > 0)
+    ) {
+      const inlineTotalNext = INLINE_TOTAL_NEXT_TITLE_RE.exec(line);
+      if (
+        inlineTotalNext?.groups?.['total'] !== undefined &&
+        inlineTotalNext.groups['nextTitle'] !== undefined
+      ) {
+        state.open.printedTotalVotes = parseIntCount(inlineTotalNext.groups['total']);
+        closeContest();
+        const nextTitle = inlineTotalNext.groups['nextTitle'].trim();
+        const nextVoteFor = parseVoteFor(nextTitle);
+        if (nextVoteFor !== null) pendingMagnitude = nextVoteFor;
+        pendingHeading.push(nextTitle);
+        continue;
+      }
     }
 
     // Standalone "Vote For N" / "Vote for Two" subheading line.
@@ -2022,7 +2114,21 @@ export function parseCountyCanvassLines(
         const target = state.open ?? ensureOpen();
         if (target !== null) {
           target.printedTotalVotes = numeric.totalVote;
-          if (vendor !== 'electionware') {
+          // Keep the contest open when the printed total stands ABOVE the candidate names
+          // (e.g. Howard, Cass, Knox, Scott two-column layouts) or when an immediately following
+          // Write-In line stands apart below Total Votes.
+          const hasAnyCandidates =
+            target.candidates.length > 0 ||
+            target.writeInTotalsLine > 0 ||
+            target.unresolvedWriteIn > 0;
+          const nextLine = lines[lineIdx + 1] ?? '';
+          const nextNumeric =
+            nextLine !== '' ? parseNumericRow(nextLine, totalColPos, vendor) : null;
+          const nextIsWriteIn =
+            nextNumeric !== null &&
+            (WRITEIN_TOTALS_LABEL_RE.test(nextNumeric.label) ||
+              UNRESOLVED_WRITEIN_LABEL_RE.test(nextNumeric.label));
+          if (vendor !== 'electionware' && hasAnyCandidates && !nextIsWriteIn) {
             closeContest();
           }
         }
@@ -2074,11 +2180,13 @@ export function parseCountyCanvassLines(
 
       if (WRITEIN_TOTALS_LABEL_RE.test(label)) {
         target.writeInTotalsLine += numeric.totalVote;
+        recordRowSumCheck(target, numeric.counts);
         continue;
       }
 
       if (UNRESOLVED_WRITEIN_LABEL_RE.test(label)) {
         target.unresolvedWriteIn += numeric.totalVote;
+        recordRowSumCheck(target, numeric.counts);
         continue;
       }
 
@@ -2094,6 +2202,7 @@ export function parseCountyCanvassLines(
             votes: numeric.totalVote,
             writeIn: true,
           });
+          recordRowSumCheck(target, numeric.counts);
         }
         continue;
       }
@@ -2106,6 +2215,7 @@ export function parseCountyCanvassLines(
           votes: numeric.totalVote,
           writeIn: false,
         });
+        recordRowSumCheck(target, numeric.counts);
       }
       continue;
     }

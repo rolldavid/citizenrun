@@ -18,6 +18,7 @@ import type { ExpandUnit } from '../../stages/expand/units.ts';
 import type { TermStartRule } from '../../templates/schema.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { tallyToResult } from './aggregate.ts';
 import type { InventoryResolveContext } from './contest.ts';
 import { runStateResults } from './index.ts';
 import {
@@ -230,8 +231,10 @@ describe('ks-local-results HTML parsing and quality guards', () => {
     expect(parsed.tallies.map((t) => [t.contestName, t.districtText, t.magnitude])).toEqual([
       ['Goessel - City Council', null, 2],
       ['Goessel - City Council (Unexpired)', null, 1],
+      ['Low Vote Town - City Council', null, 1],
       ['Overland Park - City Council', 'Ward 1', 1],
       ['Phillipsburg - City Treasurer', null, 1],
+      ['Tied Cutoff Town - City Council', null, 1],
     ]);
 
     const goessel = parsed.tallies.find((t) => t.contestName === 'Goessel - City Council');
@@ -242,8 +245,8 @@ describe('ks-local-results HTML parsing and quality guards', () => {
       magnitude: 2,
       writeInTotal: 2,
       candidates: [
-        { name: 'Elena Navarro', partyText: null, votes: 61, writeIn: false },
-        { name: 'Pat Mercer', partyText: null, votes: 12, writeIn: true },
+        { name: 'Elena Navarro', partyText: null, votes: 61, writeIn: false, isWinner: true },
+        { name: 'Pat Mercer', partyText: null, votes: 12, writeIn: true, isWinner: true },
         { name: 'Owen Halvorsen', partyText: null, votes: 9, writeIn: false },
       ],
     });
@@ -255,11 +258,26 @@ describe('ks-local-results HTML parsing and quality guards', () => {
     );
     expect(overlandPark?.writeInTotal).toBe(14);
     expect(overlandPark?.candidates).toEqual([
-      { name: 'Miriam Kovacs', partyText: null, votes: 4210, writeIn: false },
+      { name: 'Miriam Kovacs', partyText: null, votes: 4210, writeIn: false, isWinner: true },
       { name: 'Devon Alvarez', partyText: null, votes: 3890, writeIn: false },
     ]);
 
-    // Every hazardous contest fails closed with its explicit reason.
+    // Tiebreaker star and 1-or-2-vote starred winners are now shown individually!
+    const tiedTown = parsed.tallies.find(
+      (t) => t.contestName === 'Tied Cutoff Town - City Council',
+    );
+    expect(tiedTown?.candidates).toEqual([
+      { name: 'Samir Patel', partyText: null, votes: 31, writeIn: false, isWinner: true },
+      { name: 'Hannah Brooks', partyText: null, votes: 31, writeIn: false },
+    ]);
+    const lowVoteTown = parsed.tallies.find(
+      (t) => t.contestName === 'Low Vote Town - City Council',
+    );
+    expect(lowVoteTown?.candidates).toEqual([
+      { name: 'Tiny Winner', partyText: null, votes: 2, writeIn: true, isWinner: true },
+    ]);
+
+    // Only hidden (-2) counts, starred aggregate write-in lines, unstarred, and empty contests fail closed.
     expect(parsed.withheld).toEqual([
       { heading: 'Hidden Count Town - City Council (Marion County):', reason: 'hidden_vote_count' },
       {
@@ -270,8 +288,6 @@ describe('ks-local-results HTML parsing and quality guards', () => {
         heading: 'WriteIn Winner Town - City Council (Marion County):',
         reason: 'write_in_winner_unnamed',
       },
-      { heading: 'Tied Cutoff Town - City Council (Marion County):', reason: 'tie_at_cutoff' },
-      { heading: 'Low Vote Town - City Council (Marion County):', reason: 'low_vote_winner' },
       { heading: 'Unstarred Town - City Council (Marion County):', reason: 'no_verified_winner' },
       { heading: 'Empty Town - City Council (Marion County):', reason: 'empty_contest' },
     ]);
@@ -1332,5 +1348,167 @@ describe('end-to-end runStateResults and deriveHolders guards', () => {
       people: new Map(),
     });
     expect(derived.officeholders).toEqual([]);
+  });
+
+  it('judges each Kansas winner individually across mixed low-vote councils, Cloud County tiebreaker stars, -2 holds, starred write-in holds, and 2025-over-2023 precedence', () => {
+    const html = `<!doctype html><html><body>
+      <h1>2025 Kansas City Council Results</h1>
+      <h4>Mixed Council Town - City Council (Allen County):</h4><br>
+      Avery Fifty: 54*<br>
+      Blake Fifty: 48*<br>
+      Casey Two (write-in): 2*<br>
+      Devon One (write-in): 1*<br>
+      Ellis Runner: 1<br>
+      <h4>Glasco - City Council (Cloud County):</h4><br>
+      Morgan Clear: 72*<br>
+      Quinn DrawWinner: 41*<br>
+      Riley DrawLoser: 41<br>
+      <h4>Hidden Council - City Council (Sedgwick County):</h4><br>
+      Taylor Visible: 55*<br>
+      Jordan Suppressed: -2<br>
+      <h4>Starred WriteIn - City Council (Marion County):</h4><br>
+      Write-In: 14*<br>
+      Skyler Named: 10<br>
+      <h4>Zero Vote Star - Mayor (Morris County):</h4><br>
+      Zero Winner (write-in): 0*<br>
+    </body></html>`;
+
+    const parsed = parseKsLocalHtmlDetailed(html, '2025-11-04', 'citycouncil');
+    expect(parsed.withheld).toEqual([
+      { heading: 'Hidden Council - City Council (Sedgwick County):', reason: 'hidden_vote_count' },
+      {
+        heading: 'Starred WriteIn - City Council (Marion County):',
+        reason: 'write_in_winner_unnamed',
+      },
+      { heading: 'Zero Vote Star - Mayor (Morris County):', reason: 'low_vote_winner' },
+    ]);
+
+    // Mixed multi-seat council shows 50-vote winners AND 1-or-2-vote starred winners with vote counts preserved.
+    const mixedTally = parsed.tallies.find(
+      (t) => t.contestName === 'Mixed Council Town - City Council',
+    );
+    expect(mixedTally?.candidates).toEqual([
+      { name: 'Avery Fifty', partyText: null, votes: 54, writeIn: false, isWinner: true },
+      { name: 'Blake Fifty', partyText: null, votes: 48, writeIn: false, isWinner: true },
+      { name: 'Casey Two', partyText: null, votes: 2, writeIn: true, isWinner: true },
+      { name: 'Devon One', partyText: null, votes: 1, writeIn: true, isWinner: true },
+      { name: 'Ellis Runner', partyText: null, votes: 1, writeIn: false },
+    ]);
+    if (mixedTally === undefined) throw new Error('expected mixed council tally');
+    const mixedResult = tallyToResult({
+      tally: mixedTally,
+      officeSlug: 'ks-mixed-council-town-city-council',
+      electionKey: null,
+      electionDate: '2025-11-04',
+      kind: 'general',
+      party: null,
+      turnoutClass: 'odd_year_general',
+      magnitude: 4,
+      officeSeats: 4,
+      certified: false,
+      sourceUrl: `${KS_LOCAL_BASE_URL}/complete_elex_20251104_citycouncil.html`,
+      checkedAt: '2026-12-26T16:00:00.000Z',
+    });
+    expect('skipped' in mixedResult).toBe(false);
+    if (!('skipped' in mixedResult)) {
+      expect(mixedResult.candidates.map((c) => [c.name, c.votes, c.winner])).toEqual([
+        ['Avery Fifty', 54, true],
+        ['Blake Fifty', 48, true],
+        ['Casey Two', 2, true],
+        ['Devon One', 1, true],
+        ['Ellis Runner', 1, false],
+      ]);
+    }
+
+    // Cloud County tiebreaker: starred tied candidate is marked winner, unstarred tied candidate is not.
+    const glascoTally = parsed.tallies.find((t) => t.contestName === 'Glasco - City Council');
+    expect(glascoTally?.candidates).toEqual([
+      { name: 'Morgan Clear', partyText: null, votes: 72, writeIn: false, isWinner: true },
+      { name: 'Quinn DrawWinner', partyText: null, votes: 41, writeIn: false, isWinner: true },
+      { name: 'Riley DrawLoser', partyText: null, votes: 41, writeIn: false },
+    ]);
+    if (glascoTally === undefined) throw new Error('expected Glasco tally');
+    const glascoResult = tallyToResult({
+      tally: glascoTally,
+      officeSlug: 'ks-glasco-city-council',
+      electionKey: null,
+      electionDate: '2025-11-04',
+      kind: 'general',
+      party: null,
+      turnoutClass: 'odd_year_general',
+      magnitude: 2,
+      officeSeats: 2,
+      certified: false,
+      sourceUrl: `${KS_LOCAL_BASE_URL}/complete_elex_20251104_citycouncil.html`,
+      checkedAt: '2026-12-26T16:00:00.000Z',
+    });
+    expect('skipped' in glascoResult).toBe(false);
+    if (!('skipped' in glascoResult)) {
+      expect(glascoResult.candidates.map((c) => [c.name, c.votes, c.winner])).toEqual([
+        ['Morgan Clear', 72, true],
+        ['Quinn DrawWinner', 41, true],
+        ['Riley DrawLoser', 41, false],
+      ]);
+    }
+
+    // 2025 takes precedence over 2023 for 2-year seats in deriveHolders.
+    const ksJanRule: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const twoYearMayor = office('ks-sample-two-year-mayor', {
+      title: 'Sample city Mayor',
+      jurisdiction_key: 'census:208118',
+      district_key: 'census:208118',
+      office_type_id: 'mayor',
+      seats: 1,
+      body_size: 1,
+      term_years: 2,
+      partisan: false,
+    });
+    const makeCertified = (date: string, winnerName: string): BResult => ({
+      source_key: `${twoYearMayor.slug}|${date}|general|`,
+      office_key: twoYearMayor.slug,
+      election_key: null,
+      election_date: date,
+      kind: 'general',
+      party: null,
+      turnout_class: 'odd_year_general',
+      total_votes: 100,
+      winner_votes: 60,
+      margin_votes: 20,
+      contested: true,
+      yes_votes: null,
+      no_votes: null,
+      retained: null,
+      candidates: [
+        { name: winnerName, party: null, votes: 60, winner: true },
+        { name: 'Runner Up', party: null, votes: 40, winner: false },
+      ],
+      certified: true,
+      source_url: 'https://example.invalid/official.pdf',
+      checked_at: '2026-12-26T16:00:00.000Z',
+    });
+    const derived = deriveHolders({
+      today: '2026-12-26',
+      state: 'KS',
+      offices: [twoYearMayor],
+      termStarts: new Map([[twoYearMayor.slug, ksJanRule]]),
+      results: [
+        makeCertified('2023-11-07', 'Old Mayor 2023'),
+        makeCertified('2025-11-04', 'Current Mayor 2025'),
+      ],
+      resultsCheckedAt: '2026-12-26T16:00:00.000Z',
+      datasetOf: () => 'ks-county-results',
+      holders: [],
+      people: new Map(),
+    });
+    expect(derived.officeholders).toHaveLength(1);
+    const seatedPerson = derived.people.find(
+      (p) => p.source_key === derived.officeholders[0]?.person_key,
+    );
+    expect(seatedPerson?.name).toBe('Current Mayor 2025');
   });
 });

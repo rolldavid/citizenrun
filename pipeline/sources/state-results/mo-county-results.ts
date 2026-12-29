@@ -1,30 +1,37 @@
 // Missouri county election results (`mo-county-results`):
 // 1. Validates and loads the unified Missouri county results registry
-//    (`data/results/mo-county-results-2026.yaml`) covering all 68 authorities mirrored in
+//    (`data/results/mo-county-results-2026.yaml`) covering authorities mirrored in
 //    `openelections-sources-mo` (pinned commit SHA), direct SmartResults XML / BOE PDF portals,
-//    and 13 direct county clerk sites.
-// 2. Provides a self-verifying arithmetic parser (`parseScannedCountyResultText`) for scanned
-//    county canvass PDFs: scanned contests are accepted ONLY when candidate votes plus write-ins
-//    equal the printed total, no-candidate-filed contests (such as DeKalb County Prosecuting
-//    Attorney in November 2026) are recorded cleanly without winners, and files without an
-//    explicit official/certified banner remain unofficial.
-// 3. Implements the Missouri `StateResultsSource` (`moCountyResults`) for direct county XML and
-//    BOE official PDF portals (St. Charles, Jefferson, Franklin, and St. Louis County), keeping
-//    election-night exports (such as Franklin County's 2026-11-03 XML) strictly uncertified.
-import { readFile } from 'node:fs/promises';
+//    and direct county clerk sites. The county is always the publisher; any volunteer folder is
+//    only the mirror/host.
+// 2. Wires the registry into `moCountyResults` alongside its 6 direct county URLs, deduplicating
+//    authorities by preferring direct county exports over archive mirrors and honoring explicit
+//    `hold_reason` markers (such as Laclede County's corrupt scan text).
+// 3. Routes `pdf_scan` entries (and image-only PDFs) through free local OCR (`pdftoppm` +
+//    `tesseract`) and the self-verifying arithmetic parser (`parseScannedCountyResultText`):
+//    scanned contests are accepted ONLY when candidate votes plus write-ins equal the printed
+//    total, no-candidate-filed contests are recorded cleanly without winners, and files without
+//    an explicit official/certified banner remain unofficial.
+import { execFile } from 'node:child_process';
+import { readFileSync } from 'node:fs';
+import { mkdtemp, readdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { promisify } from 'node:util';
 import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import { stripPiiFromTallies } from './county-archive-loader.ts';
-import { parseCountyCanvassPdf } from './county-canvass-pdf.ts';
+import { extractCanvassPdfLines, parseCountyCanvassLines } from './county-canvass-pdf.ts';
 import { liveVoterTurnoutSummaryUrl, parseMoLiveVoterTurnoutXml } from './mo-st-charles.ts';
 import { cleanCell, decodeText, sortTallies } from './read.ts';
 import { downloadExport } from './store.ts';
 import { ResultsFormatError } from './types.ts';
 import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
+
+const execFileAsync = promisify(execFile);
 
 const SOURCE_ID = 'mo-county-results' as const;
 export const SOURCE_IDS = [SOURCE_ID] as const;
@@ -54,6 +61,14 @@ export type MoCountyResultChannel = z.infer<typeof MoCountyResultChannelSchema>;
 export const MoCountyResultScopeSchema = z.enum(['full_county', 'partial_authority']);
 export type MoCountyResultScope = z.infer<typeof MoCountyResultScopeSchema>;
 
+export const MoCountyResultLayoutSchema = z.enum([
+  'standard',
+  'two_column_total_above',
+  'precinct_columns_no_total',
+  'sovc_precinct_matrix',
+]);
+export type MoCountyResultLayout = z.infer<typeof MoCountyResultLayoutSchema>;
+
 export const MoCountyResultEntrySchema = z
   .object({
     authority: z.string().min(1),
@@ -73,6 +88,9 @@ export const MoCountyResultEntrySchema = z
     source_channel: MoCountyResultChannelSchema,
     commit_sha: z.string().regex(COMMIT_SHA_RE).nullable(),
     scope: MoCountyResultScopeSchema,
+    columns: z.array(z.number().nonnegative()).min(2).optional(),
+    layout: MoCountyResultLayoutSchema.optional(),
+    hold_reason: z.string().min(1).optional(),
     notes: z.string().min(1),
   })
   .strict()
@@ -98,24 +116,49 @@ export type MoCountyResultEntry = z.infer<typeof MoCountyResultEntrySchema>;
 
 const MoCountyResultsRegistrySchema = z.array(MoCountyResultEntrySchema).min(1);
 
+let cachedRegistry: readonly MoCountyResultEntry[] | null = null;
+let cachedRegistryRoot: string | null = null;
+
 /** Loads and validates `data/results/mo-county-results-2026.yaml`. */
 export async function loadMoCountyResultsRegistry(
   root: string = repoRoot(),
 ): Promise<readonly MoCountyResultEntry[]> {
   const path = join(root, MO_COUNTY_RESULTS_FILE);
   const raw = await readFile(path, 'utf8');
-  return parseYamlWith(raw, MO_COUNTY_RESULTS_FILE, MoCountyResultsRegistrySchema);
+  const parsed = parseYamlWith(raw, MO_COUNTY_RESULTS_FILE, MoCountyResultsRegistrySchema);
+  cachedRegistry = parsed;
+  cachedRegistryRoot = root;
+  return parsed;
 }
 
-// --- Direct County Targets -----------------------------------------------------------------------
+/** Synchronous cached loader for `data/results/mo-county-results-2026.yaml`. */
+export function loadMoCountyResultsRegistrySync(
+  root: string = repoRoot(),
+): readonly MoCountyResultEntry[] {
+  if (cachedRegistry !== null && cachedRegistryRoot === root) {
+    return cachedRegistry;
+  }
+  const path = join(root, MO_COUNTY_RESULTS_FILE);
+  const raw = readFileSync(path, 'utf8');
+  const parsed = parseYamlWith(raw, MO_COUNTY_RESULTS_FILE, MoCountyResultsRegistrySchema);
+  cachedRegistry = parsed;
+  cachedRegistryRoot = root;
+  return parsed;
+}
+
+// --- Direct County Targets & Registry Target Resolution ------------------------------------------
 
 export type MoDirectCountyTarget = {
   readonly id: string;
   readonly county: string;
   readonly electionDate: string;
-  readonly kind: 'xml' | 'pdf';
+  readonly kind: 'xml' | 'pdf' | 'pdf_scan';
   readonly url: string;
   readonly fileName: string;
+  readonly columns?: readonly number[] | undefined;
+  readonly layout?: MoCountyResultLayout | undefined;
+  readonly status?: MoCountyResultStatus | undefined;
+  readonly holdReason?: string | undefined;
 };
 
 /** Direct official county result files (SmartResults XML and St. Louis County BOE Official PDF). */
@@ -173,6 +216,168 @@ export const MO_DIRECT_COUNTY_TARGETS: readonly MoDirectCountyTarget[] = Object.
 export const MO_DIRECT_COUNTY_DATES: readonly string[] = Object.freeze(
   [...new Set(MO_DIRECT_COUNTY_TARGETS.map((t) => t.electionDate))].sort(),
 );
+
+const CHANNEL_PRIORITY: Readonly<Record<MoCountyResultChannel, number>> = Object.freeze({
+  direct_county_xml: 4,
+  direct_county_pdf: 3,
+  archive_mirror: 2,
+  direct_county_site: 1,
+});
+
+function slugifyAuthority(authority: string): string {
+  return authority
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, '-')
+    .replace(/^-|-$/gu, '');
+}
+
+function isDirectDownloadableFileUrl(url: string, kind: MoCountyResultKind): boolean {
+  if (kind === 'xml') return /\.xml(?:[?#]|$)/iu.test(url);
+  if (kind === 'pdf_text' || kind === 'pdf_scan') return /\.pdf(?:[?#]|$)/iu.test(url);
+  return false;
+}
+
+/**
+ * Resolves deduplicated fetchable targets from the Missouri county results registry alongside
+ * `MO_DIRECT_COUNTY_TARGETS`, preferring direct county exports over archive mirrors and skipping
+ * entries carrying an explicit `hold_reason` or non-downloadable landing-page URLs.
+ */
+export function resolveMoCountyTargets(
+  entries: readonly MoCountyResultEntry[],
+  date?: string,
+): readonly MoDirectCountyTarget[] {
+  const byAuthorityDate = new Map<
+    string,
+    { readonly priority: number; readonly target: MoDirectCountyTarget }
+  >();
+
+  for (const direct of MO_DIRECT_COUNTY_TARGETS) {
+    if (date !== undefined && direct.electionDate !== date) continue;
+    const key = `${direct.county.toLowerCase()}|${direct.electionDate}`;
+    byAuthorityDate.set(key, { priority: 10, target: direct });
+  }
+
+  for (const entry of entries) {
+    if (date !== undefined && entry.election_date !== date) continue;
+    if (entry.hold_reason !== undefined) continue;
+    if (entry.kind !== 'pdf_text' && entry.kind !== 'pdf_scan' && entry.kind !== 'xml') continue;
+    if (!isDirectDownloadableFileUrl(entry.url, entry.kind)) continue;
+
+    const key = `${entry.authority.toLowerCase()}|${entry.election_date}`;
+    const priority = CHANNEL_PRIORITY[entry.source_channel];
+    const existing = byAuthorityDate.get(key);
+    if (existing !== undefined && existing.priority >= priority) continue;
+
+    const ext = entry.kind === 'xml' ? 'xml' : 'pdf';
+    const slug = slugifyAuthority(entry.authority);
+    const target: MoDirectCountyTarget = {
+      id: `${slug}-${entry.election_date.slice(0, 4)}`,
+      county: entry.authority,
+      electionDate: entry.election_date,
+      kind: entry.kind === 'xml' ? 'xml' : entry.kind === 'pdf_scan' ? 'pdf_scan' : 'pdf',
+      url: entry.url,
+      fileName: `mo-${slug}-${entry.election_date.slice(0, 4)}.${ext}`,
+      columns: entry.columns,
+      layout: entry.layout,
+      status: entry.status,
+    };
+    byAuthorityDate.set(key, { priority, target });
+  }
+
+  return [...byAuthorityDate.values()]
+    .map((v) => v.target)
+    .sort((a, b) =>
+      a.electionDate !== b.electionDate
+        ? a.electionDate < b.electionDate
+          ? -1
+          : 1
+        : a.county < b.county
+          ? -1
+          : a.county > b.county
+            ? 1
+            : 0,
+    );
+}
+
+/** Summarizes active vs held coverage across registry PDF entries for a given election date. */
+export function summarizeMoRegistryCoverage(
+  entries: readonly MoCountyResultEntry[],
+  electionDate = '2026-11-03',
+): {
+  readonly activePdfText: readonly string[];
+  readonly activePdfScan: readonly string[];
+  readonly activeXml: readonly string[];
+  readonly heldWithReason: ReadonlyArray<{ readonly authority: string; readonly reason: string }>;
+  readonly unclassified: readonly string[];
+} {
+  const activePdfText: string[] = [];
+  const activePdfScan: string[] = [];
+  const activeXml: string[] = [];
+  const heldWithReason: { readonly authority: string; readonly reason: string }[] = [];
+  const unclassified: string[] = [];
+
+  for (const entry of entries) {
+    if (entry.election_date !== electionDate) continue;
+    if (entry.hold_reason !== undefined) {
+      heldWithReason.push({ authority: entry.authority, reason: entry.hold_reason });
+      continue;
+    }
+    switch (entry.kind) {
+      case 'pdf_text':
+        activePdfText.push(entry.authority);
+        break;
+      case 'pdf_scan':
+        activePdfScan.push(entry.authority);
+        break;
+      case 'xml':
+        activeXml.push(entry.authority);
+        break;
+      case 'csv':
+      case 'json':
+        break;
+    }
+  }
+  return { activePdfText, activePdfScan, activeXml, heldWithReason, unclassified };
+}
+
+// --- Free Local OCR Helper for Scanned County Canvass PDFs ---------------------------------------
+
+export type MoScanOcrFn = (bytes: Uint8Array) => Promise<string | null>;
+
+/**
+ * Runs local free OCR (`pdftoppm` + `tesseract`) on a scanned Missouri county results PDF.
+ * Returns `null` cleanly when `pdftoppm` or `tesseract` is unavailable in the runtime environment.
+ */
+export async function ocrScannedMoCountyPdf(bytes: Uint8Array): Promise<string | null> {
+  const workDir = await mkdtemp(join(tmpdir(), 'mo-county-scan-ocr-'));
+  try {
+    const pdfPath = join(workDir, 'canvass.pdf');
+    const prefix = join(workDir, 'page');
+    await writeFile(pdfPath, bytes);
+    await execFileAsync('pdftoppm', ['-png', '-r', '200', pdfPath, prefix], {
+      timeout: 60_000,
+    });
+    const files = (await readdir(workDir))
+      .filter((f) => f.startsWith('page-') && f.endsWith('.png'))
+      .sort();
+    if (files.length === 0) return null;
+
+    const pages: string[] = [];
+    for (const file of files) {
+      const fullPath = join(workDir, file);
+      const { stdout } = await execFileAsync('tesseract', [fullPath, 'stdout', '--psm', '6'], {
+        timeout: 45_000,
+        maxBuffer: 8_000_000,
+      });
+      if (stdout.trim() !== '') pages.push(stdout);
+    }
+    return pages.length > 0 ? pages.join('\n') : null;
+  } catch {
+    return null;
+  } finally {
+    await rm(workDir, { recursive: true, force: true });
+  }
+}
 
 // --- Scanned County Results Parser (Arithmetic-Verified) -----------------------------------------
 
@@ -483,23 +688,57 @@ export function parseScannedCountyResultText(
   };
 }
 
-// --- Direct County StateResultsSource Helpers ----------------------------------------------------
+// --- Direct & Registry StateResultsSource Helpers ------------------------------------------------
 
 function isPdfBytes(raw: Uint8Array): boolean {
   return raw.length >= PDF_MAGIC.length && PDF_MAGIC.every((b, i) => raw[i] === b);
 }
 
-function targetForStored(
-  stored: Pick<StoredExport, 'url' | 'objectKey'>,
-): MoDirectCountyTarget | null {
-  const byUrl = MO_DIRECT_COUNTY_TARGETS.find((t) => t.url === stored.url);
-  if (byUrl !== undefined) return byUrl;
-  const byKey = MO_DIRECT_COUNTY_TARGETS.find((t) => stored.objectKey.endsWith(t.fileName));
-  return byKey ?? null;
+function registryEntriesSafe(): readonly MoCountyResultEntry[] {
+  try {
+    return loadMoCountyResultsRegistrySync();
+  } catch {
+    return [];
+  }
 }
 
-function countyFromStored(stored: Pick<StoredExport, 'url' | 'objectKey'>): string | null {
-  const direct = targetForStored(stored);
+function targetForStored(
+  stored: Pick<StoredExport, 'url' | 'objectKey'>,
+  entries: readonly MoCountyResultEntry[] = registryEntriesSafe(),
+): MoDirectCountyTarget | null {
+  const byDirectUrl = MO_DIRECT_COUNTY_TARGETS.find((t) => t.url === stored.url);
+  if (byDirectUrl !== undefined) return byDirectUrl;
+  const byDirectKey = MO_DIRECT_COUNTY_TARGETS.find((t) => stored.objectKey.endsWith(t.fileName));
+  if (byDirectKey !== undefined) return byDirectKey;
+
+  const entryByUrl = entries.find((e) => e.url === stored.url);
+  if (entryByUrl !== undefined) {
+    const slug = slugifyAuthority(entryByUrl.authority);
+    const ext = entryByUrl.kind === 'xml' ? 'xml' : 'pdf';
+    return {
+      id: `${slug}-${entryByUrl.election_date.slice(0, 4)}`,
+      county: entryByUrl.authority,
+      electionDate: entryByUrl.election_date,
+      kind: entryByUrl.kind === 'xml' ? 'xml' : entryByUrl.kind === 'pdf_scan' ? 'pdf_scan' : 'pdf',
+      url: entryByUrl.url,
+      fileName: `mo-${slug}-${entryByUrl.election_date.slice(0, 4)}.${ext}`,
+      columns: entryByUrl.columns,
+      layout: entryByUrl.layout,
+      status: entryByUrl.status,
+      holdReason: entryByUrl.hold_reason,
+    };
+  }
+
+  const resolved = resolveMoCountyTargets(entries);
+  const byResolvedKey = resolved.find((t) => stored.objectKey.endsWith(t.fileName));
+  return byResolvedKey ?? null;
+}
+
+function countyFromStored(
+  stored: Pick<StoredExport, 'url' | 'objectKey'>,
+  entries?: readonly MoCountyResultEntry[],
+): string | null {
+  const direct = targetForStored(stored, entries);
   if (direct !== null) return direct.county;
   const lowered = `${stored.url} ${stored.objectKey}`.toLowerCase();
   if (lowered.includes('stcharles')) return 'St. Charles County';
@@ -511,25 +750,68 @@ function countyFromStored(stored: Pick<StoredExport, 'url' | 'objectKey'>): stri
   return null;
 }
 
+export type MoParseExportOptions = {
+  readonly ocrPdf?: MoScanOcrFn | undefined;
+  readonly entries?: readonly MoCountyResultEntry[] | undefined;
+  readonly columns?: readonly number[] | undefined;
+};
+
 /**
- * Evaluates whether a direct Missouri county export (SmartResults XML or BOE PDF) is certified.
- * Election-night XMLs (such as Franklin County's 2026-11-03 export) and any unofficial/preliminary
- * files strictly return `false`.
+ * Evaluates whether a Missouri county export (SmartResults XML, text PDF, or OCR-verified scan
+ * PDF) is certified. Election-night XMLs (such as Franklin County's 2026-11-03 export), held
+ * entries, and any unofficial/preliminary files strictly return `false`.
  */
 export async function isMoDirectExportCertified(
   stored: Pick<StoredExport, 'url' | 'objectKey' | 'date'>,
   raw: Uint8Array,
+  options?: MoParseExportOptions,
 ): Promise<boolean> {
   const urlCheck = `${stored.url} ${stored.objectKey}`;
   if (SCAN_UNOFFICIAL_RE.test(urlCheck) || SCAN_PRELIMINARY_RE.test(urlCheck)) {
     return false;
   }
 
-  if (isPdfBytes(raw)) {
+  const target = targetForStored(stored, options?.entries);
+  if (target?.holdReason !== undefined || target?.status === 'unofficial') {
+    return false;
+  }
+
+  if (isPdfBytes(raw) || target?.kind === 'pdf_scan') {
+    const county =
+      target?.county ?? countyFromStored(stored, options?.entries) ?? 'Missouri County';
+    const columns = options?.columns ?? target?.columns;
+    const ocrPdf = options?.ocrPdf ?? ocrScannedMoCountyPdf;
+
+    if (target?.kind === 'pdf_scan') {
+      const ocrText = await ocrPdf(raw);
+      if (ocrText === null || ocrText.trim() === '') return false;
+      const scanned = parseScannedCountyResultText(ocrText, {
+        county,
+        electionDate: stored.date,
+        fileHint: `${stored.url} ${stored.objectKey}`,
+      });
+      return scanned.certified && scanned.tallies.length > 0;
+    }
+
     try {
-      const parsed = await parseCountyCanvassPdf(raw, {
+      const lines = await extractCanvassPdfLines(raw, {
         sourceId: SOURCE_ID,
-        jurisdictionText: countyFromStored(stored),
+        columns,
+      });
+      if (lines.length === 0) {
+        const ocrText = await ocrPdf(raw);
+        if (ocrText === null || ocrText.trim() === '') return false;
+        const scanned = parseScannedCountyResultText(ocrText, {
+          county,
+          electionDate: stored.date,
+          fileHint: `${stored.url} ${stored.objectKey}`,
+        });
+        return scanned.certified && scanned.tallies.length > 0;
+      }
+      const parsed = parseCountyCanvassLines(lines, {
+        sourceId: SOURCE_ID,
+        jurisdictionText: county,
+        columns,
         requireExplicitCertification: true,
         requirePrintedTotal: true,
         skipBallotQuestions: true,
@@ -548,7 +830,7 @@ export async function isMoDirectExportCertified(
     ) {
       return false;
     }
-    const county = countyFromStored(stored) ?? 'Missouri County';
+    const county = countyFromStored(stored, options?.entries) ?? 'Missouri County';
     const parsed = parseMoLiveVoterTurnoutXml(raw, {
       county,
       electionDate: stored.date,
@@ -574,17 +856,54 @@ export async function isMoDirectExportCertified(
   }
 }
 
-/** Parses one stored direct Missouri county export (SmartResults XML or BOE Official PDF). */
+/**
+ * Parses one stored Missouri county export (SmartResults XML, text PDF, or scanned PDF via OCR
+ * and arithmetic-verified `parseScannedCountyResultText`). Held entries return empty tallies.
+ */
 export async function parseMoDirectCountyExport(
   stored: Pick<StoredExport, 'url' | 'objectKey' | 'date'>,
   raw: Uint8Array,
+  options?: MoParseExportOptions,
 ): Promise<readonly ContestTally[]> {
-  const county = countyFromStored(stored);
+  const target = targetForStored(stored, options?.entries);
+  if (target?.holdReason !== undefined) {
+    return [];
+  }
+  const county = target?.county ?? countyFromStored(stored, options?.entries);
+  const columns = options?.columns ?? target?.columns;
+  const ocrPdf = options?.ocrPdf ?? ocrScannedMoCountyPdf;
+
+  if (target?.kind === 'pdf_scan') {
+    const ocrText = await ocrPdf(raw);
+    if (ocrText === null || ocrText.trim() === '') return [];
+    const scanned = parseScannedCountyResultText(ocrText, {
+      county: county ?? 'Missouri County',
+      electionDate: stored.date,
+      fileHint: `${stored.url} ${stored.objectKey}`,
+    });
+    return stripPiiFromTallies(scanned.tallies).tallies;
+  }
 
   if (isPdfBytes(raw)) {
-    const parsed = await parseCountyCanvassPdf(raw, {
+    const lines = await extractCanvassPdfLines(raw, {
+      sourceId: SOURCE_ID,
+      columns,
+    });
+    if (lines.length === 0) {
+      // Image-only PDF with no embedded text layer: route through OCR + sum verification.
+      const ocrText = await ocrPdf(raw);
+      if (ocrText === null || ocrText.trim() === '') return [];
+      const scanned = parseScannedCountyResultText(ocrText, {
+        county: county ?? 'Missouri County',
+        electionDate: stored.date,
+        fileHint: `${stored.url} ${stored.objectKey}`,
+      });
+      return stripPiiFromTallies(scanned.tallies).tallies;
+    }
+    const parsed = parseCountyCanvassLines(lines, {
       sourceId: SOURCE_ID,
       jurisdictionText: county,
+      columns,
       requireExplicitCertification: false,
       requirePrintedTotal: true,
       skipBallotQuestions: true,
@@ -612,7 +931,7 @@ export async function parseMoDirectCountyExport(
   return stripPiiFromTallies(tallies).tallies;
 }
 
-/** Missouri direct county results source (`mo-county-results`). */
+/** Missouri direct & registry county results source (`mo-county-results`). */
 export const moCountyResults: StateResultsSource = {
   id: SOURCE_ID,
   state: 'MO',
@@ -621,18 +940,21 @@ export const moCountyResults: StateResultsSource = {
   severalPerDate: true,
   countyScoped: true,
   backfillListedDates: true,
-  parserVersion: 1,
+  parserVersion: 2,
 
   expectedExportUrls(date: string): readonly string[] {
-    return MO_DIRECT_COUNTY_TARGETS.filter((t) => t.electionDate === date).map((t) => t.url);
+    return resolveMoCountyTargets(registryEntriesSafe(), date).map((t) => t.url);
   },
 
-  listDates(): Promise<readonly string[] | null> {
-    return Promise.resolve(MO_DIRECT_COUNTY_DATES);
+  async listDates(): Promise<readonly string[] | null> {
+    const entries = await loadMoCountyResultsRegistry();
+    const targets = resolveMoCountyTargets(entries);
+    return [...new Set([...MO_DIRECT_COUNTY_DATES, ...targets.map((t) => t.electionDate)])].sort();
   },
 
   async fetchDate(ctx: RunContext, date: string): Promise<StoredExport | null> {
-    const targets = MO_DIRECT_COUNTY_TARGETS.filter((t) => t.electionDate === date);
+    const entries = await loadMoCountyResultsRegistry();
+    const targets = resolveMoCountyTargets(entries, date);
     if (targets.length === 0) return null;
 
     let lastStored: StoredExport | null = null;

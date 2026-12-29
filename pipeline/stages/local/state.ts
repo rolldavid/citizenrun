@@ -509,6 +509,7 @@ export const DirectoryHolderSchema = z.strictObject({
   unit_site: SafeUrlSchema.nullable(),
   body_page: SafeUrlSchema.nullable(),
   person_website: SafeUrlSchema.nullable().optional(),
+  vacant: z.boolean().optional(),
   source_url: SafeUrlSchema,
   quote: Text(4000),
   read_on: IsoDateSchema,
