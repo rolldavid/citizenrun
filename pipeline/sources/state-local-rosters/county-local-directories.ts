@@ -64,6 +64,7 @@ import {
 import {
   directoryRow,
   holderName,
+  isTermEndBeyondReaderFloor,
   officialUrl,
   readFailure,
   rowCarriesContact,
@@ -5903,8 +5904,8 @@ export function parseYoloSpecialDistrictsHtml(
       const { electionMonth, electionYears } = parseNextElection(nextElectionRaw);
 
       const isVacant = /^vacant\b/iu.test(officialRaw);
-      // Drop rows whose stated term already ended before the current calendar year.
-      if (termEnd !== null && termEnd < `${opts.readOn.slice(0, 4)}-01`) {
+      // Drop rows whose stated term is past the 1-year reader floor.
+      if (isTermEndBeyondReaderFloor(termEnd, opts.readOn)) {
         continue;
       }
 

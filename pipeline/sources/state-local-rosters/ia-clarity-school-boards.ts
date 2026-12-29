@@ -25,6 +25,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   withoutContact,
   words,
@@ -521,8 +522,8 @@ export function parseIaClaritySchoolSummaries(
           ? null
           : `${String(electionYear + 4)}-12`;
 
-      // Do not seat short-term winners whose 2-year term has already ended before `readOn`.
-      if (w.isShortTerm && termEnd !== null && termEnd < opts.readOn.slice(0, termEnd.length)) {
+      // Do not seat short-term winners whose 2-year term is past the 1-year reader floor.
+      if (w.isShortTerm && isTermEndBeyondReaderFloor(termEnd, opts.readOn)) {
         continue;
       }
 

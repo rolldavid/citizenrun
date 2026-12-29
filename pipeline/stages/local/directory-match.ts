@@ -2529,7 +2529,7 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     'fire_commission',
   ],
   [
-    /^(?:(?:town|city|borough)\s+)?(?:board\s+of\s+)?(?:water\s+pollution\s+control\s+authority|(?:water(?:\s+and\s+|\s*-\s*|\s+)(?:sewer|wastewater)|sewer(?:\s+(?:and|or)\s+|\s*-\s*)water)\s+(?:commission(?:ers?)?|authority|advisory\s+board)|(?:water\s+and\s+)?sewer\s+(?:commission|authority)|water\s+commission)(?:\s+(?:elected\s+)?member)?$/u,
+    /^(?:(?:town|city|borough)\s+)?(?:board\s+of\s+)?(?:water\s+pollution\s+control\s+authority|(?:water(?:\s+and\s+|\s*-\s*|\s+)(?:sewer|wastewater)|sewer(?:\s+(?:and|or)\s+|\s*-\s*)water)\s+(?:commission(?:ers?)?|authority|advisory\s+board))(?:\s+(?:elected\s+)?member)?$/u,
     'water_sewer_commission',
   ],
   [

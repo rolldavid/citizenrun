@@ -566,6 +566,7 @@ describe('the registered sources', () => {
     ]);
     expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
       'ne-sos-results',
+      'ne-canvass-book',
       'ne-county-results',
       'county-archive-official',
     ]);
