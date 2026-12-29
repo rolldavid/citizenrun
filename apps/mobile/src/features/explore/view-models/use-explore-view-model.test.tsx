@@ -2098,6 +2098,35 @@ describe('useExploreViewModel', () => {
     });
   });
 
+  it.each([
+    { name: 'one press shows the whole list', count: 24, total: 24, more: 'all' },
+    { name: 'the list is longer than one press shows', count: 45, total: 45, more: 'next' },
+    { name: 'the list has fewer than were counted', count: 6, total: 5, more: 'next' },
+    { name: 'the list does not say how long it is', count: 5, total: null, more: 'next' },
+  ] as const)('offers to show all only what one press shows: $name', async (row) => {
+    useRoutes({
+      'GET /v1/map/places/d-fixture-county': json(200, {
+        ...COUNTY_PLACE,
+        total: row.count,
+        groups: [{ level: 'county', count: row.count, approximate: 0, types: [] }],
+      } satisfies MapPlace),
+      'GET /v1/offices': ({ query }) =>
+        query.place === undefined
+          ? json(200, officePage([], 0))
+          : json(200, {
+              ...officePage([TREASURER, COMMISSION, WARD_3, SCHOOL], row.total),
+              nextCursor: 'rest',
+            }),
+    });
+    const hook = await withMap();
+    act(() => {
+      propsOf(hook).onSelectionChange(COUNTY_SELECTION, 'press');
+    });
+    const county = (): ExplorePlaceGroup | undefined => dataOf(hook).map.sheet?.byLevel?.groups[0];
+    await until(() => county()?.offices.length === 3);
+    expect(county()).toMatchObject({ count: row.count, more: row.more });
+  });
+
   it('a level whose count is older than its rows still shows them all, and reads a failed page again', async () => {
     let refused = 0;
     useRoutes({

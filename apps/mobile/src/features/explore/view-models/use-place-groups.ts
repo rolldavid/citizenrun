@@ -146,8 +146,10 @@ export function usePlaceGroups(input: {
     const count = Math.max(group.count, read.length);
     // What is read and what the server says is to come decide whether there is more, never the count.
     const further = read.length > shown.length || query.hasNextPage;
-    // "Show all 7" only where 7 is what the presses will show.
-    const wholeCount = query.hasNextPage ? count > read.length : count === read.length;
+    // "Show all 7" only where the list itself has 7, and one press shows them.
+    const listed = query.data?.pages[0]?.total ?? null;
+    const oneFurther = query.hasNextPage ? PLACE_GROUP_PAGE : 0;
+    const wholeCount = listed === count && listed <= read.length + oneFurther;
     const failed = query.data === undefined && query.isError && !query.isFetching;
     const moreFailed = showsAll && query.isFetchNextPageError && !query.isFetchingNextPage;
     return [
