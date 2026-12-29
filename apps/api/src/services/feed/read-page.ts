@@ -46,10 +46,12 @@ import { newestStageResults } from './sources/stage-result.ts';
 import { buildSuggestionViews } from './suggestion-views.ts';
 import type { SuggestionTargetRef } from './suggestion-views.ts';
 
-// L-feed-page (D-532): reads one page of a stored snapshot. The whole window is hydrated with one
-// call per loader and per fact before it is walked, so the number of statements does not grow
-// with the page. An item that may no longer show is dropped here. Nothing is logged: no key,
-// cursor, position or arm leaves this file.
+// L-feed-page (D-532): reads one page of a stored snapshot. What the viewer hid and which posts they
+// may see is read for the whole window. The other facts are read, with one call per loader and per
+// fact, for the shortest stretch that can fill the page, and once more for the rest of the window
+// when that stretch did not, so the number of statements does not grow with the page. An item that
+// may no longer show is dropped here. Nothing is logged: no key, cursor, position or arm leaves
+// this file.
 
 const REPOSTS_SHOWN = 3; // FeedItem repost: reposts holds at most 3
 const WINDOW_FACTOR = 3; // at most 3 * limit items consumed per call
@@ -60,7 +62,14 @@ type ReasonParams = FeedReasonView['params'];
 /** What a page is read with; `record` is made before the transaction opens. */
 export type FeedReadContext = CivicReadContext & Pick<PostViewCtx, 'record'>;
 
-/** Everything the window needs, read before the walk. */
+/** What decides about most items, read for the whole window at once. */
+type Visibility = {
+  hidden: ReadonlySet<string>;
+  /** The posts that pass visiblePost(viewer). */
+  posts: ReadonlySet<string>;
+};
+
+/** Everything a stretch of the window needs, read before it is walked. */
 type Hydrated = {
   hidden: ReadonlySet<string>;
   posts: ReadonlyMap<string, PostView>;
@@ -83,7 +92,7 @@ type Hydrated = {
   issueNames: ReadonlyMap<string, string>;
 };
 
-/** The ids the window names, gathered in one pass. */
+/** The ids a stretch of the window names, gathered in one pass. */
 type WindowIds = {
   keys: Set<string>;
   postIds: Set<string>;
@@ -146,7 +155,7 @@ function reasonOfficeId(item: FeedSnapshotItem): string | null {
   return item.type === 'deadline' ? item.ref.office_id : null;
 }
 
-/** Adds the ids one stored item names to the window's sets. */
+/** Adds the ids one stored item names to the sets. */
 function collect(item: FeedSnapshotItem, ids: WindowIds): void {
   ids.keys.add(item.key);
   switch (item.type) {
@@ -258,9 +267,9 @@ async function visiblePostIds(
   tx: Tx,
   viewerId: string,
   ids: ReadonlySet<string>,
-): Promise<string[]> {
+): Promise<Set<string>> {
   if (ids.size === 0) {
-    return [];
+    return new Set();
   }
   // index: posts_pkey; users_pkey
   const rows = await tx.execute<{ id: string }>(
@@ -270,7 +279,7 @@ async function visiblePostIds(
         where ${vp.id} = any(${sql.param([...ids])}::uuid[]) and ${visiblePost(viewerId, vp, vau)}`,
     'objects',
   );
-  return rows.map((row) => row.id);
+  return new Set(rows.map((row) => row.id));
 }
 
 /**
@@ -358,16 +367,56 @@ async function namesOf(
   return new Map(rows.map((row) => [row.id, row.name]));
 }
 
-/** Reads every fact the window needs, a fixed number of statements whatever its size. */
+function idsOf(items: readonly FeedSnapshotItem[]): WindowIds {
+  const ids = emptyIds();
+  for (const item of items) {
+    collect(item, ids);
+  }
+  return ids;
+}
+
+/** False for an item that toFeedItem drops for what is hidden or for its posts, whatever else is read. */
+function mayShow(item: FeedSnapshotItem, visibility: Visibility): boolean {
+  if (visibility.hidden.has(item.key)) {
+    return false;
+  }
+  if (item.type === 'post' || item.type === 'office_share') {
+    return visibility.posts.has(item.ref.post_id);
+  }
+  return (
+    item.type !== 'repost' ||
+    (visibility.posts.has(item.ref.post_id) &&
+      item.ref.repost_ids.some((id) => visibility.posts.has(id)))
+  );
+}
+
+/** How many items from the start of the window hold `limit` that may show; all of it when fewer do. */
+function firstStretch(
+  window: readonly FeedSnapshotItem[],
+  limit: number,
+  visibility: Visibility,
+): number {
+  let found = 0;
+  for (const [index, item] of window.entries()) {
+    found += mayShow(item, visibility) ? 1 : 0;
+    if (found === limit) {
+      return index + 1;
+    }
+  }
+  return window.length;
+}
+
+/** Reads every other fact a stretch needs, a fixed number of statements whatever its size. */
 async function hydrate(
   tx: Tx,
   viewerId: string,
   ids: WindowIds,
+  visibility: Visibility,
   now: Date,
   civic: FeedReadContext,
 ): Promise<Hydrated> {
-  const hidden = await hiddenKeys(tx, viewerId, ids.keys);
-  const visibleIds = await visiblePostIds(tx, viewerId, ids.postIds);
+  const { hidden } = visibility;
+  const visibleIds = [...ids.postIds].filter((id) => visibility.posts.has(id));
   const postViews = await loadPostViews(tx, viewerId, visibleIds, {
     media: civic.media,
     now,
@@ -691,38 +740,46 @@ export async function readFeedPage(
   // 1. Window.
   const window = snapshot.items.slice(offset, offset + WINDOW_FACTOR * limit);
 
-  // 2. Hydrate the whole window at once.
-  const ids = emptyIds();
-  for (const item of window) {
-    collect(item, ids);
-  }
-  const facts = await hydrate(tx, viewer.id, ids, now, civic);
+  // 2. What decides about most of its items.
+  const named = idsOf(window);
+  const visibility: Visibility = {
+    hidden: await hiddenKeys(tx, viewer.id, named.keys),
+    posts: await visiblePostIds(tx, viewer.id, named.postIds),
+  };
+  const split = firstStretch(window, limit, visibility);
 
-  // 3. Walk the window in order.
+  // 3. Read and walk in order the stretch that can fill the page, then the rest when it did not.
   const items: FeedItem[] = [];
   const returned: FeedSnapshotItem[] = [];
   let consumed = 0;
-  for (const item of window) {
-    if (items.length >= limit) {
+  for (const stretch of [window.slice(0, split), window.slice(split)]) {
+    if (items.length >= limit || stretch.length === 0) {
       break;
     }
-    const position = offset + consumed;
-    consumed += 1;
-    const built = toFeedItem(
-      item,
-      {
-        id: `${snapshot.id}:${String(position)}`,
-        key: item.key,
-        position,
-        snapshotId: snapshot.id,
-        reason: reasonView(item, facts),
-        explore: item.explore,
-      },
-      facts,
-    );
-    if (built !== null) {
-      items.push(built);
-      returned.push(item);
+    const ids = idsOf(stretch.filter((item) => mayShow(item, visibility)));
+    const facts = await hydrate(tx, viewer.id, ids, visibility, now, civic);
+    for (const item of stretch) {
+      if (items.length >= limit) {
+        break;
+      }
+      const position = offset + consumed;
+      consumed += 1;
+      const built = toFeedItem(
+        item,
+        {
+          id: `${snapshot.id}:${String(position)}`,
+          key: item.key,
+          position,
+          snapshotId: snapshot.id,
+          reason: reasonView(item, facts),
+          explore: item.explore,
+        },
+        facts,
+      );
+      if (built !== null) {
+        items.push(built);
+        returned.push(item);
+      }
     }
   }
 
