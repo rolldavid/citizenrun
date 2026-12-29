@@ -9,10 +9,14 @@ import {
   getUser,
   likePost,
   getOffice,
+  getPerson,
   offerHelp,
 } from '@citizenrun/shared/api';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { dmPath, newDmPath } from '@/lib/chat-paths';
+import { openDiscussion } from '@/lib/discuss';
+import type { DiscussionSubject } from '@/lib/discuss';
 import { currentPath } from '@/lib/navigation';
 import type { PendingAction, PendingActionRecord } from '@/lib/pending-action';
 import { askToRun } from '@/lib/run-request';
@@ -42,6 +46,8 @@ function writeOf(action: PendingAction): (() => Promise<unknown>) | null {
     case 'message':
     case 'help':
     case 'run':
+    case 'discuss_office':
+    case 'discuss_person':
       return null;
   }
 }
@@ -68,7 +74,51 @@ async function openThread(action: { userId: string; handle: string }): Promise<P
     claimedPerson: profile.claimedPerson,
     viewer: profile.viewer,
   });
-  return { ok: true, opens: `/messages/to-${profile.id}` };
+  return { ok: true, opens: newDmPath(profile.id) };
+}
+
+type DiscussAction = Extract<PendingAction, { kind: 'discuss_office' | 'discuss_person' }>;
+
+/** The office or person of the press as their public page has them now; a failure's code without one. */
+async function subjectNow(action: DiscussAction): Promise<DiscussionSubject | ErrorCode> {
+  const { slug } = action;
+  if (action.kind === 'discuss_office') {
+    const read = await attempt(() => getOffice(slug));
+    if (!read.ok) return failureCode(read.failure);
+    const { id, title } = read.value;
+    return id === action.officeId
+      ? { kind: 'office', id, slug: read.value.slug, name: title, place: null }
+      : 'not_found';
+  }
+  const read = await attempt(() => getPerson(slug));
+  if (!read.ok) return failureCode(read.failure);
+  const { id, name } = read.value;
+  return id === action.personId
+    ? { kind: 'person', id, slug: read.value.slug, name, place: null }
+    : 'not_found';
+}
+
+/** Joins the chat that was asked for and opens it. A chat the person once left waits for their own press. */
+async function joinDiscussion(action: DiscussAction, client: QueryClient): Promise<PerformOutcome> {
+  const subject = await subjectNow(action);
+  if (typeof subject === 'string') {
+    return { ok: false, code: subject };
+  }
+  const outcome = await openDiscussion(subject);
+  switch (outcome.status) {
+    case 'joined':
+    case 'left_before':
+      void client.invalidateQueries();
+      return { ok: true, opens: null };
+    case 'full':
+    case 'paused':
+    case 'unavailable':
+      return { ok: false, code: 'forbidden' };
+    case 'signIn':
+      return { ok: false, code: 'unauthenticated' };
+    case 'failed':
+      return { ok: false, code: outcome.code };
+  }
 }
 
 /** Offers help. The thread opens with the first message already sent; with no thread the page stays. */
@@ -81,7 +131,7 @@ async function sendHelp(userId: string, client: QueryClient): Promise<PerformOut
   await client.invalidateQueries();
   return {
     ok: true,
-    opens: conversationId === null ? null : `/messages/${conversationId}`,
+    opens: conversationId === null ? null : dmPath(conversationId),
   };
 }
 
@@ -138,6 +188,9 @@ export async function perform(
   }
   if (action.kind === 'message') {
     return openThread(action);
+  }
+  if (action.kind === 'discuss_office' || action.kind === 'discuss_person') {
+    return joinDiscussion(action, client);
   }
   if (action.kind === 'help') {
     return sendHelp(action.userId, client);

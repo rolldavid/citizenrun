@@ -1,4 +1,4 @@
-import { landingPageMeta } from '@citizenrun/shared';
+import { explorePageMeta } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { useLayoutEffect } from 'react';
 import type { JSX } from 'react';
@@ -84,7 +84,7 @@ export function LandingPage({ next }: { next: string | null }): JSX.Element {
     onReady();
   }, [onReady]);
   // The title the server writes for `/`; the title's address and image are no part of it.
-  const { title } = landingPageMeta({
+  const { title } = explorePageMeta({
     // The typed t accepts catalog keys only; the builder passes each key as a plain string.
     t: t as unknown as TFunction,
     origin: '',

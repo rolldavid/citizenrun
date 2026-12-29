@@ -439,7 +439,7 @@ describe('ThreadScreenView', () => {
   it('back leaves for where the thread was opened from, or for the inbox', async () => {
     await draw('threadActive');
     fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
     routerCalls.length = 0;
     setCanGoBack(true);
     fireEvent.click(screen.getByTestId('shell.app-bar-back'));

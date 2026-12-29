@@ -732,11 +732,22 @@ export const SELECTORS = {
     // An item of the tab bar on a phone, and of the rail on a wider window.
     tab: derived('shell.tab', (item: string) => `shell.tab-${item}`),
     rail: derived('shell.rail', (item: string) => `shell.rail-${item}`),
+    // A visitor's "Sign in": in the bar at the top of a phone, and in the rail of a wide window.
+    visitorLogIn: 'shell.visitor-log-in',
+    railLogIn: 'shell.rail-log-in',
     // The person's own button at the rail's foot, which opens the menu with Log out.
     account: 'shell.account',
     // "Open Create": the tab bar's Post item on a phone, the rail's on a wider window.
     createOpenPhone: derived<'post'>('shell.tab', () => 'shell.tab-post'),
     createOpenDesktop: derived<'post'>('shell.rail', () => 'shell.rail-post'),
+  },
+  campaigns: {
+    screen: 'campaigns.screen',
+    search: 'campaigns.search',
+    list: 'campaigns.list',
+    row: 'campaigns.row',
+    view: 'campaigns.view',
+    emptyExplore: 'campaigns.empty-explore',
   },
   system: {
     adultsOnly: 'system.adults-only',

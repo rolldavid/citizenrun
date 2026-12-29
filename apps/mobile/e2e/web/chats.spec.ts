@@ -436,7 +436,7 @@ test('the list reads on as it is scrolled, draws few rows, and keeps its filter'
   page,
 }) => {
   const server = await serve(page);
-  await page.goto('/messages');
+  await page.goto('/chats');
   await expect(page.getByTestId(messages.row).first()).toBeVisible();
   await expect(page.getByTestId(messages.requestsRow)).toBeVisible();
   for (let turn = 0; turn < 12; turn += 1) {
@@ -462,7 +462,7 @@ test('a discussion opens at its end, and older messages move nothing under the e
   page,
 }) => {
   const server = await serve(page);
-  await page.goto(`/messages/discussion/${ROOM}`);
+  await page.goto(`/chats/discussion/${ROOM}`);
   await expect(page.getByText(`Message ${String(HISTORY)}`, { exact: true })).toBeVisible();
   await rest(page);
   // The button to the newest message is there for nobody who is at it.
@@ -500,7 +500,7 @@ test('a discussion opens at its end, and older messages move nothing under the e
 
 test('a discussion with something new opens at that line', async ({ page }) => {
   await serve(page, { lastReadPosition: 200 });
-  await page.goto(`/messages/discussion/${ROOM}`);
+  await page.goto(`/chats/discussion/${ROOM}`);
   await expect(page.getByText('Message 201', { exact: true })).toBeInViewport();
   await expect(page.getByTestId(messages.newLine)).toBeInViewport();
   await rest(page);
@@ -509,7 +509,7 @@ test('a discussion with something new opens at that line', async ({ page }) => {
 
 test('what is written stands at the end at once, and once', async ({ page }) => {
   const server = await serve(page);
-  await page.goto(`/messages/discussion/${ROOM}`);
+  await page.goto(`/chats/discussion/${ROOM}`);
   await expect(page.getByText(`Message ${String(HISTORY)}`, { exact: true })).toBeVisible();
   for (const words of ['First of mine', 'Second of mine']) {
     await page.getByTestId(messages.composer).fill(words);
@@ -526,7 +526,7 @@ test('what is written stands at the end at once, and once', async ({ page }) => 
 
 test('a discussion is left after a question, and joined again by asking', async ({ page }) => {
   await serve(page);
-  await page.goto(`/messages/discussion/${ROOM}`);
+  await page.goto(`/chats/discussion/${ROOM}`);
   await expect(page.getByTestId(messages.composer)).toBeVisible();
   await page.getByTestId(messages.menu).click();
   await page.getByRole('menuitem', { name: 'Leave chat' }).click();
@@ -545,7 +545,7 @@ test('an invitation shows no message and no number, and opens the group once it 
   page,
 }) => {
   const server = await serve(page, GROUP);
-  await page.goto('/messages/requests');
+  await page.goto('/chats/requests');
   const invitation = page.getByTestId(messages.invitation);
   await expect(invitation).toContainText('Neighbors for Cedar Bend');
   await expect(invitation).toContainText('Invited by Lee Fixture');
@@ -553,7 +553,7 @@ test('an invitation shows no message and no number, and opens the group once it 
   await expect(page.getByText('No requests.')).toHaveCount(0);
   await expectNoA11yViolations(page);
   await page.getByTestId(messages.invitationAccept).click();
-  await expect(page).toHaveURL(new RegExp(`/messages/group/${ROOM}$`, 'u'));
+  await expect(page).toHaveURL(new RegExp(`/chats/group/${ROOM}$`, 'u'));
   await expect(page.getByTestId(messages.composer)).toBeVisible();
   expect(server.asked.filter((one) => one.endsWith('/accept'))).toHaveLength(1);
 });
@@ -562,7 +562,7 @@ test('the sheet of a group opens at its first line, and takes somebody out after
   page,
 }) => {
   const server = await serve(page, GROUP);
-  await page.goto(`/messages/group/${ROOM}`);
+  await page.goto(`/chats/group/${ROOM}`);
   await expect(page.getByTestId(messages.composer)).toBeVisible();
   await page.getByTestId(messages.menu).click();
   await page.getByRole('menuitem', { name: 'Group members' }).click();
@@ -592,7 +592,7 @@ test('the sheet of a group opens at its first line, and takes somebody out after
 
 test('an owner leaves a group after somebody else takes it over', async ({ page }) => {
   const server = await serve(page, GROUP);
-  await page.goto(`/messages/group/${ROOM}`);
+  await page.goto(`/chats/group/${ROOM}`);
   await page.getByTestId(messages.menu).click();
   await page.getByRole('menuitem', { name: 'Leave chat' }).click();
   await expect(page.getByRole('heading', { name: 'Choose a new owner' })).toBeVisible();
@@ -603,14 +603,14 @@ test('an owner leaves a group after somebody else takes it over', async ({ page 
     `POST /v1/rooms/${ROOM}/transfer`,
   );
   await page.getByTestId(messages.groupConfirm).click();
-  await expect(page).toHaveURL(/\/messages$/u);
+  await expect(page).toHaveURL(/\/chats$/u);
   const changes = server.asked.filter((one) => /\/(?:transfer|leave)$/u.test(one));
   expect(changes).toEqual([`POST /v1/rooms/${ROOM}/transfer`, `POST /v1/rooms/${ROOM}/leave`]);
 });
 
 test('a group is made from New chat: people first, then its name', async ({ page }) => {
   const server = await serve(page);
-  await page.goto('/messages');
+  await page.goto('/chats');
   await page.getByTestId(messages.newMessage).first().click();
   await page.getByTestId(messages.newGroup).click();
   // A step that is come to is said: its title has the focus.
@@ -621,7 +621,7 @@ test('a group is made from New chat: people first, then its name', async ({ page
   await page.getByTestId(messages.groupName).fill('Library hours');
   await expectNoA11yViolations(page);
   await page.getByTestId(messages.newCreate).click();
-  await expect(page).toHaveURL(new RegExp(`/messages/group/${ROOM}$`, 'u'));
+  await expect(page).toHaveURL(new RegExp(`/chats/group/${ROOM}$`, 'u'));
   await expect(page.getByRole('heading', { level: 1, name: 'Library hours' })).toBeVisible();
   expect(server.asked.filter((one) => one === 'POST /v1/groups')).toHaveLength(1);
 });

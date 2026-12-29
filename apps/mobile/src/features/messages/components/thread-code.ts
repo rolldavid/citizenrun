@@ -4,9 +4,9 @@ import { loadChatParts } from './ready-parts';
 
 // From app/, as the router names its files.
 const ROUTE_FILES = [
-  './messages/[id].tsx',
-  './messages/discussion/[id].tsx',
-  './messages/group/[id].tsx',
+  './chats/dm/[id].tsx',
+  './chats/discussion/[id].tsx',
+  './chats/group/[id].tsx',
 ];
 
 /**

@@ -13,6 +13,7 @@
     "(auth)/sign-in",
     "(auth)/welcome",
     "(tabs)/activity",
+    "(tabs)/campaigns",
     "(tabs)/create",
     "(tabs)/explore",
     "(tabs)/profile",
@@ -26,9 +27,11 @@
     "corrections",
     "how-we-count",
     "measures/[slug]",
-    "messages/[id]",
-    "messages/index",
-    "messages/requests",
+    "chats/discussion/[id]",
+    "chats/dm/[id]",
+    "chats/group/[id]",
+    "chats/index",
+    "chats/requests",
     "office/[slug]/run",
     "settings/about",
     "settings/account",
@@ -232,9 +235,14 @@
       "date": "2026-12-28",
       "question": "D-822"
     },
+    "(tabs)/campaigns": {
+      "bytes": 619000,
+      "date": "2026-12-29",
+      "question": "D-822"
+    },
     "(tabs)/create": {
-      "bytes": 664000,
-      "date": "2026-12-28",
+      "bytes": 598000,
+      "date": "2026-12-29",
       "question": "D-822"
     },
     "(tabs)/explore": {
@@ -267,13 +275,13 @@
       "date": "2026-12-28",
       "question": "D-822"
     },
-    "c/[slug]/record/votes": {
-      "bytes": 644000,
+    "c/[slug]/record/index": {
+      "bytes": 668000,
       "date": "2026-12-28",
       "question": "D-822"
     },
-    "c/[slug]/record/index": {
-      "bytes": 668000,
+    "c/[slug]/record/votes": {
+      "bytes": 644000,
       "date": "2026-12-28",
       "question": "D-822"
     },
@@ -297,17 +305,27 @@
       "date": "2026-12-28",
       "question": "D-822"
     },
-    "messages/[id]": {
+    "chats/discussion/[id]": {
+      "bytes": 635000,
+      "date": "2026-12-29",
+      "question": "D-822"
+    },
+    "chats/dm/[id]": {
       "bytes": 653000,
       "date": "2026-12-28",
       "question": "D-822"
     },
-    "messages/index": {
+    "chats/group/[id]": {
+      "bytes": 635000,
+      "date": "2026-12-29",
+      "question": "D-822"
+    },
+    "chats/index": {
       "bytes": 628000,
       "date": "2026-12-28",
       "question": "D-822"
     },
-    "messages/requests": {
+    "chats/requests": {
       "bytes": 628000,
       "date": "2026-12-28",
       "question": "D-822"
@@ -385,256 +403,274 @@
   },
   "baseline": {
     "(tabs)/index": {
-      "entry": 575542,
-      "common": 5702,
-      "route": 947,
-      "total": 582191
+      "entry": 581729,
+      "common": 0,
+      "route": 445,
+      "total": 582174
     },
     "office/[slug]/index": {
-      "entry": 575542,
-      "common": 90134,
-      "route": 648,
-      "total": 666324
+      "entry": 581729,
+      "common": 89935,
+      "route": 651,
+      "total": 672315
     },
     "c/[slug]/index": {
-      "entry": 575542,
-      "common": 94400,
-      "route": 569,
-      "total": 670511
+      "entry": 581729,
+      "common": 94228,
+      "route": 568,
+      "total": 676525
     },
     "u/[handle]": {
-      "entry": 575542,
-      "common": 88030,
+      "entry": 581729,
+      "common": 88356,
       "route": 574,
-      "total": 664146
+      "total": 670659
     },
     "p/[id]": {
-      "entry": 575542,
-      "common": 76720,
+      "entry": 581729,
+      "common": 75259,
       "route": 565,
-      "total": 652827
+      "total": 657553
     },
     "(auth)/onboarding/handle": {
-      "entry": 575542,
-      "common": 73869,
+      "entry": 581729,
+      "common": 74833,
       "route": 562,
-      "total": 649973
+      "total": 657124
     },
     "(auth)/onboarding/issues": {
-      "entry": 575542,
-      "common": 78130,
-      "route": 559,
-      "total": 654231
+      "entry": 581729,
+      "common": 79090,
+      "route": 558,
+      "total": 661377
     },
     "(auth)/onboarding/location": {
-      "entry": 575542,
-      "common": 182372,
-      "route": 562,
-      "total": 758476
+      "entry": 581729,
+      "common": 183485,
+      "route": 560,
+      "total": 765774
     },
     "(auth)/onboarding/photo": {
-      "entry": 575542,
-      "common": 74608,
-      "route": 559,
-      "total": 650709
+      "entry": 581729,
+      "common": 75597,
+      "route": 560,
+      "total": 657886
     },
     "(auth)/sign-in": {
-      "entry": 575542,
-      "common": 186974,
-      "route": 613,
-      "total": 763129
+      "entry": 581729,
+      "common": 189897,
+      "route": 614,
+      "total": 772240
     },
     "(auth)/welcome": {
-      "entry": 575542,
-      "common": 187546,
-      "route": 612,
-      "total": 763700
+      "entry": 581729,
+      "common": 190469,
+      "route": 613,
+      "total": 772811
     },
     "(tabs)/activity": {
-      "entry": 575542,
-      "common": 34393,
+      "entry": 581729,
+      "common": 34423,
+      "route": 556,
+      "total": 616708
+    },
+    "(tabs)/campaigns": {
+      "entry": 581729,
+      "common": 21714,
       "route": 557,
-      "total": 610492
+      "total": 604000
     },
     "(tabs)/create": {
-      "entry": 575542,
-      "common": 72278,
-      "route": 554,
-      "total": 648374
+      "entry": 581729,
+      "common": 0,
+      "route": 443,
+      "total": 582172
     },
     "(tabs)/explore": {
-      "entry": 575542,
-      "common": 119360,
-      "route": 660,
-      "total": 695562
+      "entry": 581729,
+      "common": 120869,
+      "route": 941,
+      "total": 703539
     },
     "(tabs)/profile": {
-      "entry": 575542,
-      "common": 96215,
+      "entry": 581729,
+      "common": 97145,
       "route": 630,
-      "total": 672387
+      "total": 679504
     },
     "+not-found": {
-      "entry": 575542,
-      "common": 13047,
+      "entry": 581729,
+      "common": 13112,
       "route": 563,
-      "total": 589152
+      "total": 595404
     },
     "c/[slug]/funding": {
-      "entry": 575542,
-      "common": 83335,
+      "entry": 581729,
+      "common": 84054,
       "route": 808,
-      "total": 659685
+      "total": 666591
     },
     "c/[slug]/record/[issueId]": {
-      "entry": 575542,
-      "common": 75102,
-      "route": 743,
-      "total": 651387
+      "entry": 581729,
+      "common": 75807,
+      "route": 742,
+      "total": 658278
     },
     "c/[slug]/record/actions": {
-      "entry": 575542,
-      "common": 49538,
-      "route": 692,
-      "total": 625772
+      "entry": 581729,
+      "common": 49576,
+      "route": 693,
+      "total": 631998
     },
     "c/[slug]/record/index": {
-      "entry": 575542,
-      "common": 76557,
-      "route": 625,
-      "total": 652724
+      "entry": 581729,
+      "common": 77807,
+      "route": 626,
+      "total": 660162
     },
     "c/[slug]/record/votes": {
-      "entry": 575542,
-      "common": 52123,
-      "route": 693,
-      "total": 628358
+      "entry": 581729,
+      "common": 52156,
+      "route": 694,
+      "total": 634579
     },
     "committees/[fecId]": {
-      "entry": 575542,
-      "common": 67628,
-      "route": 692,
-      "total": 643862
+      "entry": 581729,
+      "common": 68345,
+      "route": 688,
+      "total": 650762
     },
     "corrections": {
-      "entry": 575542,
-      "common": 93497,
-      "route": 589,
-      "total": 669628
+      "entry": 581729,
+      "common": 94164,
+      "route": 590,
+      "total": 676483
     },
     "how-we-count": {
-      "entry": 575542,
-      "common": 61087,
-      "route": 618,
-      "total": 637247
+      "entry": 581729,
+      "common": 61791,
+      "route": 617,
+      "total": 644137
     },
     "measures/[slug]": {
-      "entry": 575542,
-      "common": 120143,
+      "entry": 581729,
+      "common": 121641,
       "route": 669,
-      "total": 696354
+      "total": 704039
     },
-    "messages/[id]": {
-      "entry": 575542,
-      "common": 61410,
+    "chats/discussion/[id]": {
+      "entry": 581729,
+      "common": 36940,
+      "route": 559,
+      "total": 619228
+    },
+    "chats/dm/[id]": {
+      "entry": 581729,
+      "common": 62772,
       "route": 573,
-      "total": 637525
+      "total": 645074
     },
-    "messages/index": {
-      "entry": 575542,
-      "common": 36312,
+    "chats/group/[id]": {
+      "entry": 581729,
+      "common": 36940,
+      "route": 557,
+      "total": 619226
+    },
+    "chats/index": {
+      "entry": 581729,
+      "common": 37490,
       "route": 591,
-      "total": 612445
+      "total": 619810
     },
-    "messages/requests": {
-      "entry": 575542,
-      "common": 36312,
+    "chats/requests": {
+      "entry": 581729,
+      "common": 37490,
       "route": 564,
-      "total": 612418
+      "total": 619783
     },
     "office/[slug]/run": {
-      "entry": 575542,
-      "common": 68929,
-      "route": 763,
-      "total": 645234
+      "entry": 581729,
+      "common": 70835,
+      "route": 765,
+      "total": 653329
     },
     "settings/about": {
-      "entry": 575542,
-      "common": 46557,
-      "route": 560,
-      "total": 622659
+      "entry": 581729,
+      "common": 47736,
+      "route": 557,
+      "total": 630022
     },
     "settings/account": {
-      "entry": 575542,
-      "common": 138671,
-      "route": 560,
-      "total": 714773
+      "entry": 581729,
+      "common": 141005,
+      "route": 562,
+      "total": 723296
     },
     "settings/appearance": {
-      "entry": 575542,
-      "common": 35802,
-      "route": 562,
-      "total": 611906
-    },
-    "settings/blocked": {
-      "entry": 575542,
-      "common": 119173,
-      "route": 562,
-      "total": 695277
-    },
-    "settings/calendar": {
-      "entry": 575542,
-      "common": 39654,
-      "route": 561,
-      "total": 615757
-    },
-    "settings/delete-account": {
-      "entry": 575542,
-      "common": 135361,
-      "route": 566,
-      "total": 711469
-    },
-    "settings/export": {
-      "entry": 575542,
-      "common": 131448,
-      "route": 561,
-      "total": 707551
-    },
-    "settings/index": {
-      "entry": 575542,
-      "common": 71091,
-      "route": 555,
-      "total": 647188
-    },
-    "settings/issues": {
-      "entry": 575542,
-      "common": 55325,
-      "route": 558,
-      "total": 631425
-    },
-    "settings/location": {
-      "entry": 575542,
-      "common": 128031,
-      "route": 558,
-      "total": 704131
-    },
-    "settings/notifications": {
-      "entry": 575542,
-      "common": 43806,
+      "entry": 581729,
+      "common": 36992,
       "route": 564,
-      "total": 619912
-    },
-    "settings/privacy": {
-      "entry": 575542,
-      "common": 43184,
-      "route": 559,
       "total": 619285
     },
-    "settings/profile": {
-      "entry": 575542,
-      "common": 69861,
+    "settings/blocked": {
+      "entry": 581729,
+      "common": 120198,
+      "route": 561,
+      "total": 702488
+    },
+    "settings/calendar": {
+      "entry": 581729,
+      "common": 40842,
+      "route": 561,
+      "total": 623132
+    },
+    "settings/delete-account": {
+      "entry": 581729,
+      "common": 137692,
+      "route": 567,
+      "total": 719988
+    },
+    "settings/export": {
+      "entry": 581729,
+      "common": 133778,
+      "route": 558,
+      "total": 716065
+    },
+    "settings/index": {
+      "entry": 581729,
+      "common": 72313,
+      "route": 556,
+      "total": 654598
+    },
+    "settings/issues": {
+      "entry": 581729,
+      "common": 56500,
       "route": 559,
-      "total": 645962
+      "total": 638788
+    },
+    "settings/location": {
+      "entry": 581729,
+      "common": 129331,
+      "route": 559,
+      "total": 711619
+    },
+    "settings/notifications": {
+      "entry": 581729,
+      "common": 44988,
+      "route": 565,
+      "total": 627282
+    },
+    "settings/privacy": {
+      "entry": 581729,
+      "common": 44372,
+      "route": 559,
+      "total": 626660
+    },
+    "settings/profile": {
+      "entry": 581729,
+      "common": 71080,
+      "route": 562,
+      "total": 653371
     }
   }
 }

@@ -692,7 +692,7 @@ describe('what a person does in a room', () => {
     start(20, { kind: 'group', subject: null });
     const { member } = await open('group');
     await run(member().onLeave);
-    expect(routerCalls).toContainEqual({ op: 'replace', path: '/messages' });
+    expect(routerCalls).toContainEqual({ op: 'replace', path: '/chats' });
   });
 
   it('lets the owner of a group choose who takes it over before they leave', async () => {
@@ -772,7 +772,7 @@ describe('what a person does in a room', () => {
       roomId: other,
     });
     await run(member().onDiscuss);
-    expect(routerCalls).toContainEqual({ op: 'replace', path: `/messages/discussion/${other}` });
+    expect(routerCalls).toContainEqual({ op: 'replace', path: `/chats/discussion/${other}` });
   });
 
   it('asks for the addresses of photos on screen, all at once and once', async () => {

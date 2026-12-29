@@ -7,6 +7,8 @@ export type AccountActionKind =
   | 'follow_office'
   | 'bookmark_office'
   | 'follow_person'
+  | 'discuss_office'
+  | 'discuss_person'
   | 'follow_user'
   | 'message'
   | 'help'
@@ -29,6 +31,9 @@ export function signUpWords(
       return { title: t('ui.signUp.saveOffice'), body: t('ui.signUp.saveBody') };
     case 'follow_person':
       return { title: t('ui.signUp.followCandidate'), body: t('ui.signUp.followBody') };
+    case 'discuss_office':
+    case 'discuss_person':
+      return { title: t('ui.signUp.discuss'), body: t('ui.signUp.discussBody') };
     case 'follow_user':
       return { title: t('ui.signUp.followUser', { name }), body: t('ui.signUp.followBody') };
     case 'message':
@@ -64,6 +69,9 @@ export function pendingWords(t: TFunction, kind: AccountActionKind, name: string
       return name === null
         ? t('ui.pending.followPersonPlain')
         : t('ui.pending.followPerson', { name });
+    case 'discuss_office':
+    case 'discuss_person':
+      return name === null ? t('ui.pending.discussPlain') : t('ui.pending.discuss', { name });
     case 'message':
       return name === null ? t('ui.pending.messagePlain') : t('ui.pending.message', { name });
     case 'help':

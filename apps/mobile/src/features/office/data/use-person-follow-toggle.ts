@@ -3,12 +3,21 @@ import { followPerson, getGetPersonQueryKey, unfollowPerson } from '@citizenrun/
 import type { QueryFilters } from '@tanstack/react-query';
 import { useCallback } from 'react';
 
+import { CAMPAIGNS_KEY } from '@/lib/campaigns-key';
+import { reportFollow } from '@/lib/follow-notices';
 import { useOptimisticToggle } from '@/lib/optimistic';
 import { feedCachePlaces } from '@/lib/optimistic-feed';
+import { holdSession } from '@/lib/session-generation';
 
 import { OFFICE_CACHE_FILTERS, patchOfficePersonFollowing } from './office-cache';
 
-type FollowVars = { personId: string; slug: string; following: boolean };
+type FollowVars = {
+  personId: string;
+  slug: string;
+  following: boolean;
+  /** Whether the session of the press is still the one the app is in. */
+  isStillHere: () => boolean;
+};
 
 /** The E-PPL-01 read of this slug alone. */
 function personQuery(slug: string): QueryFilters {
@@ -62,11 +71,26 @@ export function usePersonFollowToggle(): (person: PersonSummary) => void {
       },
       ...feedCachePlaces({ entity: 'person', id: personId, following }),
     ],
-    invalidate: ({ slug }) => [personQuery(slug)],
+    invalidate: ({ slug }) => [personQuery(slug), { queryKey: CAMPAIGNS_KEY }],
+    onSuccess: (response, vars) => {
+      reportFollow({
+        following: vars.following,
+        response,
+        isStillHere: vars.isStillHere,
+        onUndo: () => {
+          toggle({ ...vars, following: true, isStillHere: holdSession() });
+        },
+      });
+    },
   });
   return useCallback(
     (person: PersonSummary) => {
-      toggle({ personId: person.id, slug: person.slug, following: !person.viewer.following });
+      toggle({
+        personId: person.id,
+        slug: person.slug,
+        following: !person.viewer.following,
+        isStillHere: holdSession(),
+      });
     },
     [toggle],
   );

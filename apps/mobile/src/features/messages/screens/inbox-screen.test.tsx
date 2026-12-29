@@ -404,7 +404,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
   it('requests stand in a quiet row over the chats, with what waits', () => {
     draw('inboxReady');
     const row = screen.getByTestId('messages.requests-row');
-    expect(row.getAttribute('href')).toBe('/messages/requests');
+    expect(row.getAttribute('href')).toBe('/chats/requests');
     expect(row.textContent).toContain('Requests');
     expect(row.textContent).toContain('Messages and invitations');
     // Two wait, and the row's name says so.
@@ -437,7 +437,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
     // Opened by its address: Back leads to the chats.
     draw('requestsReady');
     fireEvent.click(screen.getByTestId('shell.app-bar-back'));
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
     resetRouterMock();
     setCanGoBack(true);
     draw('requestsReady');
@@ -446,7 +446,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
     resetRouterMock();
     draw('requestsReady', EXPANDED);
     fireEvent.click(screen.getByTestId('messages.requests-back'));
-    expect(routerCalls.map(({ path }) => path)).toEqual(['/messages']);
+    expect(routerCalls.map(({ path }) => path)).toEqual(['/chats']);
   });
 
   it('new chat', () => {
@@ -796,7 +796,7 @@ describe('the inbox nudge', () => {
     setViewerPresence('signedIn');
     // The announcement bar was closed: nothing holds an inline nudge back.
     storageFake.seed({ 'appBar.closedAt': new Date().toISOString() });
-    setRoute('/messages');
+    setRoute('/chats');
   });
 
   afterEach(() => {
@@ -845,7 +845,7 @@ describe('the inbox nudge', () => {
   });
 
   it('requests get no slot', () => {
-    setRoute('/messages/requests');
+    setRoute('/chats/requests');
     for (const name of ['requestsReady', 'requestsEmpty']) {
       draw(name);
       expect(nudges(), name).toEqual([]);

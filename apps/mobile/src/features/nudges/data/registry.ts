@@ -1,6 +1,7 @@
 import { routeClassOf } from '@citizenrun/shared';
 import type { NudgeId } from '@citizenrun/shared';
 
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { safeInternalPath } from '@/lib/navigation';
 import { getViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
@@ -24,7 +25,7 @@ function isAfterId(id: InlineNudgeId): id is AfterNudgeId {
 
 /** The path the button of a nudge with a fixed screen opens. */
 const FIXED_PATHS: Readonly<Record<Exclude<InlineNudgeId, AfterNudgeId>, string>> = {
-  messages_inbox: '/messages',
+  messages_inbox: CHATS_PATH,
   activity_empty: '/activity',
 };
 

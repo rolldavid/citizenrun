@@ -3,7 +3,7 @@ import { Keyboard } from 'react-native';
 import type { KeyboardEvent } from 'react-native';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
-import { useKeyboardPutAway } from './keyboard';
+import { useKeyboardOpen, useKeyboardPutAway } from './keyboard';
 
 /** What a browser shows of the page: 390 by 714, as an iPhone's does with its bars. */
 function pageView(): EventTarget & { width: number; height: number; scale: number } {
@@ -155,4 +155,71 @@ it("a phone's app hears its keyboard go, once it was up", () => {
   heard.get('keyboardDidHide')?.(event);
   vi.advanceTimersByTime(LATER);
   expect(onAway).toHaveBeenCalledTimes(1);
+});
+
+function open(): {
+  up: () => boolean;
+  size: (height: number, page?: number, scale?: number) => void;
+} {
+  const view = pageView();
+  const { result } = renderHook(() => useKeyboardOpen());
+  return {
+    up: () => result.current,
+    size: (height, page = 714, scale = 1) => {
+      vi.stubGlobal('innerHeight', page);
+      Object.assign(view, { height, scale });
+      act(() => {
+        view.dispatchEvent(new Event('resize'));
+      });
+    },
+  };
+}
+
+it("a browser's keyboard is up while it stands between the page and what is in view", () => {
+  const { up, size } = open();
+  expect(up()).toBe(false);
+  size(384);
+  expect(up()).toBe(true);
+  size(714);
+  expect(up()).toBe(false);
+});
+
+it("a browser's own bars, a smaller window and a zoomed page are no keyboard", () => {
+  const { up, size } = open();
+  size(654);
+  expect(up()).toBe(false);
+  size(400, 400);
+  expect(up()).toBe(false);
+  size(357, 714, 2);
+  expect(up()).toBe(false);
+});
+
+it("a phone's keyboard is up until it begins to leave", () => {
+  const heard = new Map<string, (event: KeyboardEvent) => void>();
+  const event: KeyboardEvent = {
+    duration: 0,
+    easing: 'keyboard',
+    endCoordinates: { screenX: 0, screenY: 0, width: 0, height: 0 },
+  };
+  vi.spyOn(Keyboard, 'addListener').mockImplementation((name, listener) => {
+    heard.set(name, listener);
+    return {
+      remove: () => {
+        heard.delete(name);
+      },
+    };
+  });
+  const { result, unmount } = renderHook(() => useKeyboardOpen());
+  for (const leaves of ['keyboardWillHide', 'keyboardDidHide']) {
+    act(() => {
+      heard.get('keyboardDidShow')?.(event);
+    });
+    expect(result.current).toBe(true);
+    act(() => {
+      heard.get(leaves)?.(event);
+    });
+    expect(result.current).toBe(false);
+  }
+  unmount();
+  expect(heard.size).toBe(0);
 });

@@ -156,7 +156,7 @@ describe('presentRequestRow', () => {
 
   function request(last: Partial<Last> | null, name: string | null = 'Jo Fixture') {
     const entry: ConversationEntry = {
-      href: `/messages/${ID}`,
+      href: `/chats/dm/${ID}`,
       conversation: {
         id: ID,
         other: fixtureUser({ handle: 'test_jo', name, avatar: null }),
@@ -195,7 +195,7 @@ describe('presentRequestRow', () => {
       detail: '@test_jo',
       preview: 'A fixture line.',
       unread: true,
-      href: `/messages/${ID}`,
+      href: `/chats/dm/${ID}`,
     });
     expect(request({}, null)).toMatchObject({ title: '@test_jo', detail: 'dm' });
   });

@@ -4,7 +4,7 @@ import { afterOffer, helpPressEvent } from './help-offer';
 
 describe('help offers', () => {
   it('afterOffer opens the thread when a conversation exists', () => {
-    expect(afterOffer('c1')).toBe('/messages/c1');
+    expect(afterOffer('c1')).toBe('/chats/dm/c1');
   });
 
   it('afterOffer stays when no conversation was opened', () => {

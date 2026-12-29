@@ -470,6 +470,6 @@ describe('a discussion for somebody who is not in it', () => {
     setCanGoBack(false);
     await draw(fixtures.roomOutside);
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
-    expect(routerCalls).toContainEqual({ op: 'replace', path: '/messages' });
+    expect(routerCalls).toContainEqual({ op: 'replace', path: '/chats' });
   });
 });

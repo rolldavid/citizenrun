@@ -10,7 +10,7 @@ import type { SheetToast } from './new-chat.types';
 export type { ChatKind, ChatThread, ChatsFilter };
 
 // SCR-messages, SCR-messages-requests
-export type ConversationEntry = { conversation: ConversationView; href: Href }; // '/messages/<id>'
+export type ConversationEntry = { conversation: ConversationView; href: Href }; // '/chats/dm/<id>'
 
 /** One row of the inbox: a direct message, a group or a discussion. */
 export type ChatEntry = { thread: ChatThread; href: Href };
@@ -50,7 +50,7 @@ export type InboxViewModel = ViewState<{
   /** The device's time zone: the rows tell their time in it. */
   zone: string;
   dmsOpen: FlagState; // Me.flags.dmsOpen
-  selectedId: string | null; // expanded: the thread in the right pane; null on '/messages/to-<user id>' (a pair with no conversation is no row)
+  selectedId: string | null; // expanded: the thread in the right pane; null on '/chats/dm/to-<user id>' (a pair with no conversation is no row)
   inboxHref: Href;
   requestsHref: Href;
   exploreHref: Href;

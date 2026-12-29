@@ -3,6 +3,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useRouter } from 'expo-router';
 import { useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
 import { useMe } from '@/features/system';
 import { assertRouterPath } from '@/lib/router-path';
 import { clearPendingShare, peekPendingShare } from '@/lib/share-handoff';
@@ -13,7 +14,7 @@ import type { ChatsFilter, ChatsUnread } from '../data/chat-types';
 import { chatsKeys, useChats, useChatsUnread } from '../data/use-chats';
 import { useConversations } from '../data/use-conversations';
 
-import { CHATS_PATH, CHAT_REQUESTS_PATH, EXPLORE_PATH } from './chat-paths';
+import { EXPLORE_PATH } from './chat-paths';
 import { chatEntries, conversationEntries, pagedStatus } from './inbox.build';
 import type { InboxReady, InboxRouteInput, InboxToast, InboxViewModel } from './inbox.types';
 import { useKeptFilter } from './kept-filter';

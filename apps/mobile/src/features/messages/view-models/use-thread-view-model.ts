@@ -11,6 +11,7 @@ import { useQueryClient } from '@tanstack/react-query';
 import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH, dmPath } from '@/lib/chat-paths';
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
 import { useAppFocused } from '@/lib/app-activity';
@@ -124,9 +125,6 @@ function freshThread(
   };
 }
 
-const INBOX_PATH = '/messages';
-const REQUESTS_PATH = '/messages/requests';
-
 /** Replaces the route with a path built here. */
 function replaceWith(router: ReturnType<typeof useRouter>, path: string): void {
   assertRouterPath(path);
@@ -176,7 +174,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
   const foundId = newPairUserId === null ? null : (lookupData?.conversation?.id ?? null);
   useEffect(() => {
     if (foundId === null) return;
-    replaceWith(router, `${INBOX_PATH}/${foundId}`);
+    replaceWith(router, dmPath(foundId));
   }, [foundId, router]);
 
   const local = useLocalSends({ conversationId, recipientId: other?.id ?? null });
@@ -229,7 +227,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     if (blockStatus !== 'done' || previous === 'done') return;
     invalidateConversationLists(client);
     void client.invalidateQueries({ queryKey: liveKeys.unreadCounts(), refetchType: 'active' });
-    replaceWith(router, INBOX_PATH);
+    replaceWith(router, CHATS_PATH);
   }, [blockStatus, client, router]);
 
   const [zone] = useState(() => push.deviceTimezone());
@@ -512,7 +510,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     decline().then(
       () => {
         // Declining removes it from Requests and tells the sender nothing.
-        replaceWith(router, REQUESTS_PATH);
+        replaceWith(router, CHAT_REQUESTS_PATH);
       },
       (error: unknown) => {
         showFailure(error);
@@ -529,7 +527,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
 
   const onDeleteConversation = useCallback(() => {
     deleteConversation().then(() => {
-      replaceWith(router, INBOX_PATH);
+      replaceWith(router, CHATS_PATH);
     }, showFailure);
   }, [deleteConversation, router, showFailure]);
 

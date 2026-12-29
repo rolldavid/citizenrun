@@ -13,7 +13,7 @@ const DISCUSSION = {
   time: '10:42 AM',
   unread: false,
   muted: null,
-  href: '/messages/discussion/fixture-school',
+  href: '/chats/discussion/fixture-school',
 } as const;
 
 const DIRECT = {
@@ -23,7 +23,7 @@ const DIRECT = {
   title: 'Dana Okafor',
   preview: 'Let us meet at the library.',
   time: '10:19 AM',
-  href: '/messages/fixture-dana',
+  href: '/chats/dm/fixture-dana',
 } as const;
 
 const GROUP = {
@@ -33,7 +33,7 @@ const GROUP = {
   title: 'Neighbors for Cedar Bend',
   preview: 'Jo · I can bring copies.',
   time: '9:30 AM',
-  href: '/messages/group/fixture-neighbors',
+  href: '/chats/group/fixture-neighbors',
 } as const;
 
 /** A name of 60 characters and a preview of 140. */

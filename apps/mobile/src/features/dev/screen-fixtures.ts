@@ -5,6 +5,8 @@ import { ActivityScreenView } from '@/features/activity';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { ReauthSheet, SignInScreenView, WelcomeScreenView } from '@/features/auth';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { CampaignsScreenView } from '@/features/campaigns';
+import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import { DistrictRevealPin, ExploreScreenView } from '@/features/explore';
 import { exploreFixtures } from '@/features/explore/fixtures';
 import { HomeScreenView, LandingScreenView } from '@/features/feed';
@@ -285,8 +287,8 @@ const REVEAL_SEQUENCE_SHOWN = 6;
 // createElement's types do not count as the `children` the pin's props require.
 const RevealPin = DistrictRevealPin as ComponentType<{ shown: number }>;
 
-/** The shell of the inbox, Requests and a thread: the app's, with Messages as the active item. */
-const MESSAGES_SHELL: ScreenShell = { mode: 'app', active: 'messages' };
+/** The shell of the inbox, Requests and a thread: the app's, with Chats as the active item. */
+const MESSAGES_SHELL: ScreenShell = { mode: 'app', active: 'chats' };
 /** The time the conversation fixtures are written at: under an hour after their newest message. */
 const MESSAGES_FIXTURE_TIME = new Date('2026-11-16T17:00:00.000Z');
 
@@ -421,12 +423,16 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   home: defineScreen(
     HomeScreenView,
     homeFixtures,
-    { mode: 'app', active: 'home' },
+    { mode: 'app', active: null },
     { now: OFFICE_FIXTURE_TIME },
   ),
   'root-layout': defineScreen(RootLayoutView, rootFixtures, { mode: 'own' }),
   // Tab roots: their fixtures' days and deadlines are counted from the day they load.
   activity: defineScreen(ActivityScreenView, activityFixtures, { mode: 'app', active: 'activity' }),
+  campaigns: defineScreen(CampaignsScreenView, campaignsFixtures, {
+    mode: 'app',
+    active: 'campaigns',
+  }),
   profile: defineScreen(OwnProfileScreenView, ownProfileFixtures, {
     mode: 'app',
     active: 'profile',
@@ -589,8 +595,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
     mode: 'app',
     active: null,
   }),
-  // SCR-create at compact is the Post tab's screen; from medium up it is a dialog over the app.
-  create: defineScreen(CreateStillView, createFixtures, { mode: 'app', active: 'post' }),
+  create: defineScreen(CreateStillView, createFixtures, { mode: 'app', active: null }),
   // A post and a user's profile are pushed pages: no navigation item lit on a direct load.
   'p-id': defineScreen(PostScreenView, postFixtures, { mode: 'app', active: null }),
   'u-handle': defineScreen(UserProfileScreenView, userProfileFixtures, {
@@ -713,7 +718,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   landing: defineScreen(
     LandingFixtureView,
     landingFixtures,
-    { mode: 'app', active: 'home' },
+    { mode: 'app', active: null },
     { now: OFFICE_FIXTURE_TIME },
   ),
   // The get-the-app pieces, each alone: the inline nudges, the announcement bar, the right-rail card

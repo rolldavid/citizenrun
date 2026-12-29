@@ -156,11 +156,13 @@ function pendingActionOf(value: unknown): PendingAction | null {
   switch (kind) {
     case 'run':
     case 'follow_office':
-    case 'bookmark_office': {
+    case 'bookmark_office':
+    case 'discuss_office': {
       const officeId = text('officeId');
       return isMatch(officeId, UUID) && isMatch(slug, SLUG) ? { kind, officeId, slug } : null;
     }
-    case 'follow_person': {
+    case 'follow_person':
+    case 'discuss_person': {
       const personId = text('personId');
       return isMatch(personId, UUID) && isMatch(slug, SLUG) ? { kind, personId, slug } : null;
     }

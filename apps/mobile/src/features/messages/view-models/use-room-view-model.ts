@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { useBlockFlow, useReportFlow } from '@/features/safety';
 import { useMe } from '@/features/system';
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { useAppFocused } from '@/lib/app-activity';
 import { liveThread } from '@/lib/realtime';
 import { assertRouterPath } from '@/lib/router-path';
@@ -34,7 +35,7 @@ import { useDiscussionDoor, useRoomActions } from '../data/use-room-actions';
 import { useRoomRead } from '../data/use-room-read';
 import { useRoomSends, useSendsOf } from '../data/use-room-sends';
 
-import { CHATS_PATH, chatPath } from './chat-paths';
+import { chatPath } from './chat-paths';
 import {
   closedOf,
   edgeOf,

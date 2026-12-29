@@ -1,5 +1,6 @@
 import type { JSX } from 'react';
 
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
@@ -8,7 +9,6 @@ import { useInboxT } from '../components/inbox-t';
 import { useChatParts } from '../components/ready-parts';
 import { ThreadStateView } from '../components/thread-states';
 import { useMessagePanes } from '../components/use-message-panes';
-import { CHATS_PATH } from '../view-models/chat-paths';
 import type { RoomViewModel } from '../view-models/room.types';
 import { useRoomViewModel } from '../view-models/use-room-view-model';
 

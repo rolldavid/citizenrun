@@ -18,6 +18,8 @@ export type DraftText = {
 export type PendingAction =
   | { kind: 'run' | 'follow_office' | 'bookmark_office'; officeId: string; slug: string }
   | { kind: 'follow_person'; personId: string; slug: string }
+  | { kind: 'discuss_office'; officeId: string; slug: string }
+  | { kind: 'discuss_person'; personId: string; slug: string }
   | { kind: 'follow_user' | 'message' | 'help'; userId: string; handle: string }
   | { kind: 'like_post' | 'comment'; postId: string };
 

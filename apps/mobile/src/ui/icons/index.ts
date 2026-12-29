@@ -41,8 +41,9 @@ import { LayersIcon } from './layers';
 import { LinkIcon } from './link';
 import { LockIcon } from './lock';
 import { MapIcon } from './map';
+import { ChatsIcon } from './chats';
+import { ChatsFilledIcon } from './chats-filled';
 import { MessagesIcon } from './messages';
-import { MessagesFilledIcon } from './messages-filled';
 import { MinusIcon } from './minus';
 import { MoreIcon } from './more';
 import { MoveIcon } from './move';
@@ -93,7 +94,8 @@ export const ICONS = {
   profile: ProfileIcon,
   profileFilled: ProfileFilledIcon,
   messages: MessagesIcon,
-  messagesFilled: MessagesFilledIcon,
+  chats: ChatsIcon,
+  chatsFilled: ChatsFilledIcon,
   // Post actions and video
   heart: HeartIcon,
   heartFilled: HeartFilledIcon,

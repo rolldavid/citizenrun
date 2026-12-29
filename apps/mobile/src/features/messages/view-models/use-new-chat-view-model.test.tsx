@@ -248,7 +248,7 @@ describe('a direct message', () => {
     await run(() => {
       first.vm().onPick(DANA.id);
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/${WITH_DANA.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${WITH_DANA.id}` }]);
     expect(onClose).toHaveBeenCalledTimes(1);
     expect(recipientFor(DANA.id)).toEqual(DANA);
     first.unmount();
@@ -263,7 +263,7 @@ describe('a direct message', () => {
     await run(() => {
       next.vm().onPick(JO.id);
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/to-${JO.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/to-${JO.id}` }]);
     expect(recipientFor(JO.id)).toEqual(JO);
   });
 
@@ -311,7 +311,7 @@ describe('something shared', () => {
     await run(() => {
       vm().onPick(DANA.id);
     });
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/${WITH_DANA.id}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/dm/${WITH_DANA.id}` }]);
     expect(takePendingShare({ userId: DANA.id })).toBeNull();
     expect(takePendingShare({ conversationId: WITH_DANA.id })).toBe(POST_ITEM);
   });
@@ -420,7 +420,7 @@ describe('a new group', () => {
         inviteeIds: [DANA.id, JO.id],
       },
     ]);
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/group/${ROOM_ID}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/group/${ROOM_ID}` }]);
     expect(onClose).toHaveBeenCalledTimes(1);
     // The room is known before its screen opens.
     expect(queryClient.get().getQueryData(roomKeys.access(ROOM_ID))).toMatchObject({

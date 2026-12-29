@@ -3,6 +3,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
 import { NudgeSlot } from '@/features/nudges';
 import { useNow } from '@/lib/now';
 import { Banner } from '@/ui/components/banner';
@@ -291,7 +292,7 @@ function Loaded({
             empty={emptied(<NoChats data={data} pane={pane} />)}
             onEndReached={chats.list.onEndReached}
             onRetryMore={chats.list.onRetryMore}
-            restoreKey={`/messages#${chats.filter}`}
+            restoreKey={`${CHATS_PATH}#${chats.filter}`}
             testID="messages.inbox"
           />
         ) : (
@@ -318,7 +319,7 @@ function Loaded({
             )}
             onEndReached={conversations.onEndReached}
             onRetryMore={conversations.onRetryMore}
-            restoreKey="/messages/requests#requests"
+            restoreKey={`${CHAT_REQUESTS_PATH}#requests`}
             testID="messages.requests"
           />
         )}

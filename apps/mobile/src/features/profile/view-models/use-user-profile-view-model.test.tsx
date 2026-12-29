@@ -406,7 +406,7 @@ describe('useUserProfileViewModel', () => {
         messageRoutes([{ method: 'GET', path: PROFILE_PATH, reply: json(200, MESSAGEABLE) }]),
       );
       const hook = await mount();
-      expect(dataOf(hook.result.current).messageHref).toBe(`/messages/to-${FIXTURE_BELL_ID}`);
+      expect(dataOf(hook.result.current).messageHref).toBe(`/chats/dm/to-${FIXTURE_BELL_ID}`);
       expect(requestsTo(LOOKUP_PATH)).toHaveLength(1);
       expect(recipientFor(FIXTURE_BELL_ID)?.handle).toBe(HANDLE);
     });
@@ -431,7 +431,7 @@ describe('useUserProfileViewModel', () => {
         ]),
       );
       const hook = await mount();
-      expect(dataOf(hook.result.current).messageHref).toBe(`/messages/to-${FIXTURE_BELL_ID}`);
+      expect(dataOf(hook.result.current).messageHref).toBe(`/chats/dm/to-${FIXTURE_BELL_ID}`);
       act(() => {
         dataOf(hook.result.current).menu.onBlock?.();
       });
@@ -470,7 +470,7 @@ describe('useUserProfileViewModel', () => {
         type: 'user',
         user: { id: FIXTURE_BELL_ID, handle: HANDLE },
       });
-      expect(routerCalls.at(-1)).toMatchObject({ path: '/messages?share=1' });
+      expect(routerCalls.at(-1)).toMatchObject({ path: '/chats?share=1' });
       expect(dataOf(hook.result.current).shareMenu.open).toBe(false);
     });
 

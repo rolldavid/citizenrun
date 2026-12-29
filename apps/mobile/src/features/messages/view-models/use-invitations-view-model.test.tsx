@@ -109,7 +109,7 @@ describe('useInvitationsViewModel', () => {
     expect(stub.requests.filter(({ method }) => method === 'POST').map(({ path }) => path)).toEqual(
       [`/v1/invitations/${ONE.id}/accept`],
     );
-    expect(routerCalls).toEqual([{ op: 'push', path: `/messages/group/${ROOM_ID}` }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: `/chats/group/${ROOM_ID}` }]);
     expect(vm().items.map(({ id }) => id)).not.toContain(ONE.id);
     expect(vm().answering).toBeNull();
   });

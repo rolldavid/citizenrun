@@ -80,7 +80,7 @@ function conversation(
 }
 
 function entry(item: ConversationView): ConversationEntry {
-  return { conversation: item, href: `/messages/${item.id}` };
+  return { conversation: item, href: `/chats/dm/${item.id}` };
 }
 
 type Subject = NonNullable<ChatThread['subject']>;
@@ -273,8 +273,8 @@ const READY_DATA: InboxReady = {
   zone: 'America/New_York',
   dmsOpen: { enabled: true, message: null },
   selectedId: null,
-  inboxHref: '/messages',
-  requestsHref: '/messages/requests',
+  inboxHref: '/chats',
+  requestsHref: '/chats/requests',
   exploreHref: '/explore',
   onRefresh: noop,
   toast: null,

@@ -74,7 +74,7 @@ describe('the inbox fixtures', () => {
       }
       for (const entry of data.conversations.items) {
         expect(UserSummarySchema.parse(entry.conversation.other)).toEqual(entry.conversation.other);
-        expect(entry.href).toBe(`/messages/${entry.conversation.id}`);
+        expect(entry.href).toBe(`/chats/dm/${entry.conversation.id}`);
         expect(entry.conversation.other.avatar).toBeNull();
       }
     }

@@ -2,6 +2,7 @@ import { assertNever } from '@citizenrun/shared';
 import type { SharedItem } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
+import { CHATS_SHARE_PATH } from '@/lib/chat-paths';
 import { captureFeedReporter, navigateTo } from '@/lib/navigation';
 import type { FeedOrigin } from '@/lib/navigation';
 import { setPendingShare } from '@/lib/share-handoff';
@@ -30,9 +31,6 @@ export type ShareMenuOpenOptions = {
   /** The extra items of the opening; none when absent. */
   extras?: ShareMenuExtras;
 };
-
-/** The path "Send in a message" opens: the recipient picker in sharing mode. */
-const SEND_IN_MESSAGE_PATH = '/messages?share=1';
 
 export const SHARE_IMAGE_WAIT_MS = 1_000; // share menu: how long it waits for an office image before opening
 
@@ -286,7 +284,7 @@ export function useShareMenu(): {
         case 'sendInMessage':
           if (extras.sendInMessage === null) return;
           setPendingShare(extras.sendInMessage);
-          navigateTo(SEND_IN_MESSAGE_PATH);
+          navigateTo(CHATS_SHARE_PATH);
           return;
         default:
           assertNever(id);

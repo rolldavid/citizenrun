@@ -192,7 +192,7 @@ describe("Message to a claimed profile's owner", () => {
     const id = ownerId(5);
     const owner = ownerSummary(id);
     const hook = await loaded({ ...DANA, claimedBy: owner }, ownerProfile(id, true));
-    expect(readyOf(hook.result.current).messageHref).toBe(`/messages/to-${id}`);
+    expect(readyOf(hook.result.current).messageHref).toBe(`/chats/dm/to-${id}`);
     await waitFor(() => {
       expect(recipientFor(id)).toEqual(owner);
     });

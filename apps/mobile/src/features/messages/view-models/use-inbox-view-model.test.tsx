@@ -258,12 +258,12 @@ describe('useInboxViewModel', () => {
     expect(ok.box).toBe('requests');
     expect(ok.selectedId).toBe(WITH_DANA.id);
     expect(ok.conversations.items).toEqual([
-      { conversation: WITH_DANA, href: `/messages/${WITH_DANA.id}` },
+      { conversation: WITH_DANA, href: `/chats/dm/${WITH_DANA.id}` },
     ]);
     expect(ok.conversations.status).toBe('end');
     expect(ok.dmsOpen).toEqual({ enabled: true, message: null });
-    expect(ok.inboxHref).toBe('/messages');
-    expect(ok.requestsHref).toBe('/messages/requests');
+    expect(ok.inboxHref).toBe('/chats');
+    expect(ok.requestsHref).toBe('/chats/requests');
     expect(ok.toast).toBeNull();
     // On Requests the inbox is not asked for.
     expect(
@@ -293,8 +293,8 @@ describe('useInboxViewModel', () => {
     const ready = data(hook.result.current);
     expect(ready.chats.filter).toBe('all');
     expect(ready.chats.list.items.map(({ href }) => href)).toEqual([
-      `/messages/discussion/${OFFICE_CHAT.id}`,
-      `/messages/group/${GROUP_CHAT.id}`,
+      `/chats/discussion/${OFFICE_CHAT.id}`,
+      `/chats/group/${GROUP_CHAT.id}`,
     ]);
     expect(ready.chats.list.status).toBe('ready');
     // On the inbox with the picker closed, no box of messages is asked for.
@@ -353,7 +353,7 @@ describe('useInboxViewModel', () => {
     await run(() => {
       data(hook.result.current).chats.onFilter('group');
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
     hook.rerender(INBOX);
     await flush();
     expect(data(hook.result.current).chats.filter).toBe('group');

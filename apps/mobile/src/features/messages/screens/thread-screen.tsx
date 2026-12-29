@@ -1,5 +1,6 @@
 import type { JSX } from 'react';
 
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import { head } from '@/platform/head';
@@ -12,7 +13,7 @@ import type { ThreadViewModel } from '../view-models/thread.types';
 import { useThreadViewModel } from '../view-models/use-thread-view-model';
 
 /** Where Back leads when the thread was opened by its address. */
-const INBOX = '/messages';
+const INBOX = CHATS_PATH;
 
 /** Leaves the thread: back to where it was opened from, or to the inbox. */
 function leave(): void {

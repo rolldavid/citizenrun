@@ -1,13 +1,14 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ConversationLookup, ErrorCode, UserSummary } from '@citizenrun/shared';
 
+import { newDmPath } from '@/lib/chat-paths';
 import type { ShareTarget } from '@/lib/share-handoff';
 import type { Href, UserEntry } from '@/lib/view-models/common.types';
 
 import type { ConversationPage } from '../data/use-conversations';
 import type { RecipientSearch } from '../data/use-recipient-search';
 
-import { CHATS_PATH, chatPath } from './chat-paths';
+import { chatPath } from './chat-paths';
 import { userEntryFor } from './inbox.build';
 import type { GroupNameError } from './new-chat.types';
 
@@ -91,7 +92,7 @@ export function pickOutcome(lookup: ConversationLookup, userId: string): PickOut
       return { kind: 'refuse', code: 'messages_not_allowed' };
     case 'active':
     case 'request':
-      return { kind: 'open', href: `${CHATS_PATH}/to-${userId}`, target: { userId } };
+      return { kind: 'open', href: newDmPath(userId), target: { userId } };
     case null:
       return { kind: 'refuse', code: 'not_found' };
   }

@@ -1,12 +1,13 @@
 import type { SharedItem, UserSummary } from '@citizenrun/shared';
 
+import { CHATS_PATH, CHAT_REQUESTS_PATH } from '@/lib/chat-paths';
 import type { Paged, UserEntry } from '@/lib/view-models/common.types';
 import { userHref } from '@/lib/view-models/user-href';
 
 import type { ChatsList } from '../data/chats-list';
 import type { ConversationPage } from '../data/use-conversations';
 
-import { CHATS_PATH, CHAT_REQUESTS_PATH, chatOf, chatPath } from './chat-paths';
+import { chatOf, chatPath } from './chat-paths';
 import type { ChatEntry, ConversationEntry, InboxRouteInput } from './inbox.types';
 
 // SCR-messages, SCR-messages-requests: the pure rules of the inbox and Requests.

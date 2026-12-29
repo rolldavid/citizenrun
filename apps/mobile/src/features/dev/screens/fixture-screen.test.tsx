@@ -6,6 +6,7 @@ import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/de
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import { exploreFixtures } from '@/features/explore/fixtures';
 import { homeFixtures, landingFixtures } from '@/features/feed/fixtures';
 import {
@@ -255,7 +256,7 @@ describe('FixtureView', () => {
     renderWithProviders(<FixtureView screen="inApp" fixture="stubReady" registry={REGISTRY} />);
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
     expect(screen.getByTestId('shell.rail-explore').getAttribute('aria-current')).toBe('page');
-    expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBeNull();
+    expect(screen.getByTestId('shell.rail-campaigns').getAttribute('aria-current')).toBeNull();
     expect(screen.getByRole('main').contains(screen.getByTestId('stub.label'))).toBe(true);
   });
 
@@ -270,15 +271,15 @@ describe('FixtureView', () => {
     }
   });
 
-  it('draws a Home fixture of the default registry inside the shell, with Home active', async () => {
+  it('draws a Campaigns fixture of the default registry inside the shell, with Campaigns active', async () => {
     setViewport(...EXPANDED);
-    renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
-    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
-    expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBe('page');
+    renderWithProviders(<FixtureView screen="campaigns" fixture="campaignsReady" />);
+    expect(await screen.findByTestId('campaigns.screen')).toBeTruthy();
+    expect(screen.getByTestId('shell.rail-campaigns').getAttribute('aria-current')).toBe('page');
     cleanup();
     setViewport(...COMPACT);
-    renderWithProviders(<FixtureView screen="home" fixture="homeFeed" />);
-    expect(await screen.findByTestId('feed.screen')).toBeTruthy();
+    renderWithProviders(<FixtureView screen="campaigns" fixture="campaignsReady" />);
+    expect(await screen.findByTestId('campaigns.screen')).toBeTruthy();
     expect(screen.queryByTestId('shell.rail')).toBeNull();
   });
 
@@ -316,6 +317,7 @@ describe('the registry', () => {
       explore: [...Object.keys(exploreFixtures), 'exploreMapStore'].sort(),
       'root-layout': Object.keys(rootFixtures).sort(),
       activity: Object.keys(activityFixtures).sort(),
+      campaigns: Object.keys(campaignsFixtures).sort(),
       profile: Object.keys(ownProfileFixtures).sort(),
       'not-found': Object.keys(notFoundFixtures).sort(),
       'system-update': Object.keys(systemUpdateFixtures).sort(),
@@ -386,16 +388,17 @@ describe('the registry', () => {
   });
 
   it('names the shell of each screen', () => {
-    expect(SCREEN_FIXTURES.home?.shell).toEqual({ mode: 'app', active: 'home' });
+    expect(SCREEN_FIXTURES.home?.shell).toEqual({ mode: 'app', active: null });
+    expect(SCREEN_FIXTURES.campaigns?.shell).toEqual({ mode: 'app', active: 'campaigns' });
     expect(SCREEN_FIXTURES.settings?.shell).toEqual({ mode: 'app', active: 'profile' });
     expect(SCREEN_FIXTURES.activity?.shell).toEqual({ mode: 'app', active: 'activity' });
-    expect(SCREEN_FIXTURES.messages?.shell).toEqual({ mode: 'app', active: 'messages' });
+    expect(SCREEN_FIXTURES.messages?.shell).toEqual({ mode: 'app', active: 'chats' });
     expect(SCREEN_FIXTURES['messages-requests']?.shell).toEqual({
       mode: 'app',
-      active: 'messages',
+      active: 'chats',
     });
-    expect(SCREEN_FIXTURES['messages-id']?.shell).toEqual({ mode: 'app', active: 'messages' });
-    expect(SCREEN_FIXTURES['messages-split']?.shell).toEqual({ mode: 'app', active: 'messages' });
+    expect(SCREEN_FIXTURES['messages-id']?.shell).toEqual({ mode: 'app', active: 'chats' });
+    expect(SCREEN_FIXTURES['messages-split']?.shell).toEqual({ mode: 'app', active: 'chats' });
     expect(SCREEN_FIXTURES.welcome?.shell).toEqual({ mode: 'bare' });
     expect(SCREEN_FIXTURES['root-layout']?.shell).toEqual({ mode: 'own' });
     expect(SCREEN_FIXTURES['not-found']?.shell).toBeUndefined();

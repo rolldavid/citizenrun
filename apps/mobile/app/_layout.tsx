@@ -23,6 +23,9 @@ import { RunHost } from '@/features/run/root';
 import {
   AdultsOnlyScreen,
   AgreementsHost,
+  FollowNotices,
+  openCreate,
+  RetiredPageNotice,
   RootLayoutScreenView,
   SystemErrorScreenView,
   SignUpHost,
@@ -43,11 +46,11 @@ import {
   routePathOf,
 } from '@/lib/hero-push';
 import { getI18n } from '@/lib/i18n';
-import { requestSearchFocus } from '@/lib/navigation';
 import { RootErrorBoundary } from '@/lib/root-error-boundary';
 import { assertRouterPath } from '@/lib/router-path';
 import { useScreenRestart } from '@/lib/screen-restart';
 import { useSessionEnds } from '@/lib/session-generation';
+import { useStartViewRemoval } from '@/lib/use-start-view-removal';
 import { head } from '@/platform/head';
 import { links } from '@/platform/links';
 import type { PageKeyEvent } from '@/platform/links';
@@ -62,8 +65,8 @@ import { ThemeProvider } from '@/ui/theme';
 import { HeroTransitionProvider } from '@/ui/transition';
 import type { HeroKind } from '@/ui/transition';
 
-// The native splash stays up until the first screen has something to show. The root view-model lets it
-// go, or Home does where Home is that screen (D-195).
+// The native splash stays up until the first screen has something to show; the root view-model lets it
+// go (D-195).
 void SplashScreen.preventAutoHideAsync();
 
 // The route files a shared transition opens, with the layout above each, as the router's own
@@ -107,10 +110,6 @@ export default function RootLayout() {
     },
     [router],
   );
-  const { onNavigate } = vm;
-  const openPost = useCallback(() => {
-    onNavigate('post');
-  }, [onNavigate]);
   // One system screen at a time: three take the navigator's place, and the fourth is a sheet over it.
   const systemScreen =
     vm.system === 'update' ? (
@@ -120,6 +119,7 @@ export default function RootLayout() {
     ) : vm.system === 'suspended' && vm.suspendedScreen !== null ? (
       <SuspendedScreenView vm={vm.suspendedScreen} />
     ) : null;
+  useStartViewRemoval(pathname, systemScreen !== null);
   const overlay = vm.system === 'agreements' ? <AgreementsHost /> : null;
   // The shell's banner while the account is suspended; it appeals where SCR-system-suspended does.
   const banner =
@@ -137,7 +137,7 @@ export default function RootLayout() {
             <head.FocusSource />
             <FontsProvider ready={vm.fontsReady}>
               <ShortcutProvider subscribeKeyDown={subscribeKeyDown}>
-                <SearchShortcutDefault onNavigate={vm.onNavigate} enabled={vm.shell.searchKey} />
+                <SearchShortcutDefault onSearch={vm.onSearch} enabled={vm.shell.searchKey} />
                 <HeroTransitionProvider
                   push={heroPush}
                   release={releaseHeroPush}
@@ -167,7 +167,9 @@ export default function RootLayout() {
                           />
                         ) : null}
                       </Fragment>
-                      <SignUpHost onPost={openPost} />
+                      <SignUpHost onPost={openCreate} />
+                      <FollowNotices />
+                      <RetiredPageNotice />
                       <ShareHost />
                       <FinishedActionSlot />
                     </RootLayoutScreenView>
@@ -187,14 +189,13 @@ export default function RootLayout() {
 
 /**
  * SCR-root-layout's / default: where no search field holds the key, it opens Explore with its
- * search focused. In the app shell and on the landing page; on sign-in and the system screens the key
- * does nothing.
+ * search focused. On sign-in and the system screens the key does nothing.
  */
 export function SearchShortcutDefault({
-  onNavigate,
+  onSearch,
   enabled,
 }: {
-  onNavigate: (item: 'explore') => void;
+  onSearch: () => void;
   enabled: boolean;
 }): null {
   const { t } = useTranslation('common');
@@ -202,10 +203,7 @@ export function SearchShortcutDefault({
     {
       key: '/',
       description: t('ui.shortcuts.search'),
-      handler: () => {
-        requestSearchFocus();
-        onNavigate('explore');
-      },
+      handler: onSearch,
     },
     enabled,
   );

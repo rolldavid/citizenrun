@@ -8445,6 +8445,21 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'sign-in-sign-in-for-campaigns',
+    path: '/dev/screens/sign-in/signInForCampaigns',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-for-discussion',
+    path: '/dev/screens/sign-in/signInForDiscussion',
+    auth: 'none',
+  },
+  {
+    id: 'sign-in-sign-in-for-discuss',
+    path: '/dev/screens/sign-in/signInForDiscuss',
+    auth: 'none',
+  },
+  {
     id: 'sign-in-sign-in-methods-no-apple',
     path: '/dev/screens/sign-in/signInMethodsNoApple',
     auth: 'none',
@@ -9441,6 +9456,71 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'nudges-get-app-bar-reserved-slot',
     path: '/dev/screens/nudges/getAppBarReservedSlot',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-ready',
+    path: '/dev/screens/campaigns/campaignsReady',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-all-kinds',
+    path: '/dev/screens/campaigns/campaignsAllKinds',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-people',
+    path: '/dev/screens/campaigns/campaignsPeople',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-nothing-followed',
+    path: '/dev/screens/campaigns/campaignsNothingFollowed',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-no-match',
+    path: '/dev/screens/campaigns/campaignsNoMatch',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-empty-filter',
+    path: '/dev/screens/campaigns/campaignsEmptyFilter',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-unavailable',
+    path: '/dev/screens/campaigns/campaignsUnavailable',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-more-failed',
+    path: '/dev/screens/campaigns/campaignsMoreFailed',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-stale',
+    path: '/dev/screens/campaigns/campaignsStale',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-loading',
+    path: '/dev/screens/campaigns/campaignsLoading',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-error',
+    path: '/dev/screens/campaigns/campaignsError',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-offline',
+    path: '/dev/screens/campaigns/campaignsOffline',
+    auth: 'none',
+  },
+  {
+    id: 'campaigns-campaigns-all-kinds-x130',
+    path: '/dev/screens/campaigns/campaignsAllKinds?textScale=1.3',
     auth: 'none',
   },
   // The landing page live from the seeded sample, with the announcement bar and the footer.

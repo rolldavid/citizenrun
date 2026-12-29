@@ -452,7 +452,7 @@ describe('useShareSheet', () => {
       vm(hook).onMessage?.();
     });
     expect(peekPendingShare()).toEqual({ type: 'office', office: sharedOffice.details.office });
-    expect(navigateTo).toHaveBeenCalledWith('/messages?share=1');
+    expect(navigateTo).toHaveBeenCalledWith('/chats?share=1');
     hook.unmount();
     const person = mount({ type: 'person', key: sharedPerson.key, known: sharedPerson });
     expect(vm(person).onMessage).toBeNull();

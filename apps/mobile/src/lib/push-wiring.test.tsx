@@ -283,7 +283,7 @@ describe('usePushWiring', () => {
     await settle();
     expect(routerCalls).toEqual([
       { op: 'dismissTo', path: '/office/county-treasurer' },
-      { op: 'push', path: '/messages' },
+      { op: 'push', path: '/chats' },
     ]);
   });
 
@@ -332,7 +332,7 @@ describe('usePushWiring', () => {
       pushFake.emitOpen({ url: '/\\evil.example', nid: null, t: 'deadline_changed' });
     });
     await settle();
-    expect(routerCalls).toEqual([{ op: 'push', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/explore' }]);
   });
 
   it('the cold-start tap waits for the navigator', async () => {

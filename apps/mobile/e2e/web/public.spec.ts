@@ -23,11 +23,11 @@ import { postOfSeed02 } from './helpers/posts.ts';
 import { readSeedFacts } from './helpers/seed-facts.ts';
 import { shot } from './helpers/shot.ts';
 
-// TEST-e2e-public: what a visitor with no session finds on the web, the landing page and the public
+// TEST-e2e-public: what a visitor with no session finds on the web, the start in Explore and the public
 // pages with their footer, the announcement bar, the keyboard, and where "Open in app" leads; and
 // that the inbox's nudge shows once a visit to a member. In all four projects.
 
-const { appbar, feed, landing, messages, office, person, profile, shell } = SELECTORS;
+const { appbar, explore, messages, office, person, profile, shell } = SELECTORS;
 const publicIds = SELECTORS.public;
 
 const CASE_TIMEOUT_MS = 180_000;
@@ -224,15 +224,21 @@ test.beforeEach(async ({ page }) => {
   await freezeClock(page);
 });
 
-test('landing', async ({ page }) => {
+/** A visitor's "Sign in", in the bar of a phone or in the rail of a wide window. */
+function waysIn(page: Page, testInfo: TestInfo): Locator {
+  return page.getByTestId(isDesktop(testInfo) ? shell.railLogIn : shell.visitorLogIn);
+}
+
+test('the start', async ({ page }, testInfo) => {
   await page.goto('/');
-  await expect(page.getByTestId(landing.logIn)).toBeVisible();
-  await expect(page.getByTestId(landing.card)).toBeVisible();
-  await expect(page.getByTestId(landing.zip)).toBeVisible();
+  await expect(page).toHaveURL((url) => url.pathname === '/explore' && url.search === '');
+  await expect(waysIn(page, testInfo)).toBeVisible();
+  await expect(page.getByTestId(explore.gridList)).toBeVisible();
+  await expect(page.getByTestId(explore.searchField)).toBeVisible();
   await expect(page.getByTestId(appbar.close)).toBeVisible();
   await page.waitForLoadState('networkidle');
   await expectNoA11yViolations(page);
-  await shot(page, 'landing');
+  await shot(page, 'start');
 });
 
 /** The elements that draw a line outside themselves, as the frame of the focus does. */
@@ -339,7 +345,7 @@ test('nudges', async ({ page, browser }, testInfo) => {
     const prompt = nudge(inbox, 'messages_inbox').filter({ visible: true });
     const firstRow = inbox.getByTestId(messages.row).filter({ visible: true }).first();
 
-    await inbox.goto('/messages');
+    await inbox.goto('/chats');
     await expect(firstRow).toBeVisible();
     await expect(inbox.getByTestId(appbar.close)).toBeVisible();
     await closeAppBar(inbox);
@@ -348,22 +354,13 @@ test('nudges', async ({ page, browser }, testInfo) => {
     expect(boxesIntersect(await boxOf(prompt), await boxOf(firstRow))).toBe(false);
     await expectNoA11yViolations(inbox);
 
-    // Away and back without loading the page again: the same visit. A phone's inbox has no tab bar,
-    // so the way to Activity and back leads through Home.
-    if (isDesktop(testInfo)) {
-      await inbox.getByTestId(shell.rail.id('activity')).click();
-    } else {
-      await inbox.getByTestId(shell.appBarBack).click();
-      await inbox.getByTestId(shell.tab.id('activity')).click();
-    }
+    // Away and back without loading the page again: the same visit. The menu stands
+    // beside or under the inbox.
+    const menu = isDesktop(testInfo) ? shell.rail : shell.tab;
+    await inbox.getByTestId(menu.id('activity')).filter({ visible: true }).click();
     await expect.poll(() => new URL(inbox.url()).pathname).toBe('/activity');
-    if (isDesktop(testInfo)) {
-      await inbox.getByTestId(shell.rail.id('messages')).click();
-    } else {
-      await inbox.getByTestId(shell.tab.id('home')).click();
-      await inbox.getByTestId(feed.messagesButton).click();
-    }
-    await expect.poll(() => new URL(inbox.url()).pathname).toBe('/messages');
+    await inbox.getByTestId(menu.id('chats')).filter({ visible: true }).click();
+    await expect.poll(() => new URL(inbox.url()).pathname).toBe('/chats');
     await expect(firstRow).toBeVisible();
     await inbox.waitForLoadState('networkidle');
     await expect(prompt).toHaveCount(0);
@@ -382,9 +379,9 @@ test('nudges', async ({ page, browser }, testInfo) => {
 
 test('content security policy', async ({ page }, testInfo) => {
   await page.goto('/');
-  await expect(page.getByTestId(landing.logIn)).toBeVisible();
+  await expect(waysIn(page, testInfo)).toBeVisible();
   await page.waitForLoadState('networkidle');
-  await expectNoCspViolations(page, 'the landing page');
+  await expectNoCspViolations(page, 'the start');
   for (const target of await publicPages(page.request, testInfo)) {
     await openPublic(page, target);
     await closeAppBar(page);

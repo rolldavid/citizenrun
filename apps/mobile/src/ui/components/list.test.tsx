@@ -1197,12 +1197,12 @@ describe('List', () => {
     flash.standIn = true;
     cleanup();
     renderWithProviders(
-      <ShellLayout {...SHELL_STATES.signedIn} active="home" breakpoint="compact">
+      <ShellLayout {...SHELL_STATES.signedIn} active="explore" breakpoint="compact">
         <List<Row> {...STATES.anchoredBottom} />
       </ShellLayout>,
     );
     flash.scrollToOffset.mockClear();
-    emitReselect('home');
+    emitReselect('explore');
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
   });
 
@@ -1748,33 +1748,33 @@ describe('List', () => {
   it('scrolls to the top on a reselect of its tab', () => {
     setViewport(...COMPACT);
     flash.standIn = true;
-    const inShell = (active: 'home' | 'explore'): JSX.Element => (
+    const inShell = (active: 'explore' | 'campaigns'): JSX.Element => (
       <ShellLayout {...SHELL_STATES.signedIn} active={active} breakpoint="compact">
         <List<Row> {...STATES.ready} />
       </ShellLayout>
     );
     cleanup();
-    const view = renderWithProviders(inShell('home'));
+    const view = renderWithProviders(inShell('explore'));
     flash.scrollToOffset.mockClear();
-    emitReselect('explore');
+    emitReselect('campaigns');
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
-    emitReselect('home');
+    emitReselect('explore');
     expect(flash.scrollToOffset).toHaveBeenCalledTimes(1);
     expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: true });
     // It keeps the tab it first drew under while another is the active one.
-    view.rerender(inShell('explore'));
-    emitReselect('explore');
+    view.rerender(inShell('campaigns'));
+    emitReselect('campaigns');
     expect(flash.scrollToOffset).toHaveBeenCalledTimes(1);
-    emitReselect('home');
+    emitReselect('explore');
     expect(flash.scrollToOffset).toHaveBeenCalledTimes(2);
 
     // Under reduced motion it jumps.
-    draw(inShell('home'), { reducedMotion: true });
-    emitReselect('home');
+    draw(inShell('explore'), { reducedMotion: true });
+    emitReselect('explore');
     expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 0, animated: false });
     // Outside any shell there is no tab to choose again.
     drawState('ready');
-    emitReselect('home');
+    emitReselect('explore');
     expect(flash.scrollToOffset).not.toHaveBeenCalled();
   });
 

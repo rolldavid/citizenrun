@@ -4,6 +4,7 @@ import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
 
+import { CHATS_PATH } from '@/lib/chat-paths';
 import { dismissTo, goBack } from '@/lib/navigation';
 import { drawnState } from '@/lib/on-demand';
 import type { DrawnState } from '@/lib/on-demand';
@@ -18,7 +19,6 @@ import { useFocusOnMount } from '@/ui/focus';
 import type { AppBarProps } from '@/ui/shells/app-bar';
 import { size, space } from '@/ui/tokens';
 
-import { CHATS_PATH } from '../view-models/chat-paths';
 import type { InboxViewModel } from '../view-models/inbox.types';
 import { useKeptFilter } from '../view-models/kept-filter';
 import { NewChatContext } from '../view-models/new-chat-start';

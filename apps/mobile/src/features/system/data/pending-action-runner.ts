@@ -59,6 +59,14 @@ async function carryOut(
     : { ok: false, code: failureCode(code.failure) };
 }
 
+const OPENS_ITS_PAGE: ReadonlySet<PendingAction['kind']> = new Set([
+  'comment',
+  'message',
+  'run',
+  'discuss_office',
+  'discuss_person',
+]);
+
 // The person whose press is being done. One who has gone holds up nobody else.
 let running: (() => boolean) | null = null;
 // The kept press whose code is on its way, by the instant it was made.
@@ -107,9 +115,9 @@ async function finish(
     });
     return;
   }
-  // A comment and a message are finished by the page they open, and a Run by the question, so they
-  // report nothing.
-  if (action.kind !== 'comment' && action.kind !== 'message' && action.kind !== 'run') {
+  // A comment, a message and a chat are finished by the page they open, and a Run by the question, so
+  // they report nothing.
+  if (!OPENS_ITS_PAGE.has(action.kind)) {
     setPendingActionResult({ action, status: 'done', errorCode: null, onRetry, onDismiss });
   }
   if (outcome.opens !== null) {

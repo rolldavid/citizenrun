@@ -341,7 +341,7 @@ export const userBlockError = ready(
 // The viewer may message this account and has no conversation with it yet: the new-pair route.
 const CAN_MESSAGE: Partial<ReadyData> = {
   profile: { ...BELL, canMessage: true },
-  messageHref: `/messages/to-${FIXTURE_BELL_ID}`,
+  messageHref: `/chats/dm/to-${FIXTURE_BELL_ID}`,
 };
 
 export const userCanMessage = ready(readyData(CAN_MESSAGE)) satisfies UserProfileViewModel;

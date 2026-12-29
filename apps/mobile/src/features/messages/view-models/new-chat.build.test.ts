@@ -128,13 +128,13 @@ describe('pickOutcome', () => {
     const found: ConversationLookup = { conversation: existing, startMode: null };
     expect(pickOutcome(found, user(1).id)).toEqual({
       kind: 'open',
-      href: `/messages/${existing.id}`,
+      href: `/chats/dm/${existing.id}`,
       target: { conversationId: existing.id },
     });
     for (const startMode of ['active', 'request'] as const) {
       expect(pickOutcome({ conversation: null, startMode }, OTHER)).toEqual({
         kind: 'open',
-        href: `/messages/to-${OTHER}`,
+        href: `/chats/dm/to-${OTHER}`,
         target: { userId: OTHER },
       });
     }

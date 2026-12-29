@@ -1,10 +1,9 @@
-import { navigateTo, navTargetFor } from '@/lib/navigation';
+import { RETIRED_CREATE_PATH } from '@citizenrun/shared';
+
+import { navigateTo } from '@/lib/navigation';
 import type { Breakpoint } from '@/lib/navigation';
 
-import { openCreateDialog } from './create-dialog-store';
-
-/** Opens Create for a signed-in person: its screen on a phone, its dialog from medium up (PC6B-10). */
-export function openCreate(breakpoint: Breakpoint): void {
-  if (breakpoint === 'compact') navigateTo(navTargetFor('post', true));
-  else openCreateDialog();
+/** Posting has ended (D-1175): the feed's button leads where the old address does, and says so. */
+export function openCreate(_breakpoint?: Breakpoint): void {
+  navigateTo(RETIRED_CREATE_PATH);
 }

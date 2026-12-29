@@ -28,6 +28,7 @@ import type {
   ViewTransitionOutcome,
   ViewTransitionRequest,
 } from './types';
+import { removeView } from './hand-focus';
 import { isTransitionName, viewTransitionCss } from './view-transition';
 
 const TEXT_FIELD_TAGS: readonly string[] = ['INPUT', 'TEXTAREA', 'SELECT'];
@@ -178,14 +179,18 @@ function whenQuiet(work: () => void): Unsubscribe {
   };
 }
 
-/** What stands under `params` and `mode` for each route of L-public-page-data. */
+/** What stands under `params`, `mode` and `data` for each route of L-public-page-data. */
 const PAGE_DATA_SHAPES = {
-  office: { param: 'slug', mode: 'placeholder' },
-  person: { param: 'slug', mode: 'placeholder' },
-  user: { param: 'handle', mode: 'initial' },
-  post: { param: 'id', mode: 'initial' },
-  landing: { param: null, mode: 'initial' },
-} as const satisfies Record<PublicPageData['route'], { param: string | null; mode: string }>;
+  office: { param: 'slug', list: null, mode: 'placeholder' },
+  person: { param: 'slug', list: null, mode: 'placeholder' },
+  user: { param: 'handle', list: null, mode: 'initial' },
+  post: { param: 'id', list: null, mode: 'initial' },
+  landing: { param: null, list: 'offices', mode: 'initial' },
+  explore: { param: null, list: 'items', mode: 'initial' },
+} as const satisfies Record<
+  PublicPageData['route'],
+  { param: string; list: null; mode: string } | { param: null; list: string; mode: string }
+>;
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
   return typeof value === 'object' && value !== null;
@@ -205,7 +210,7 @@ function isPageData(value: unknown): value is PublicPageData {
     return false;
   }
   return shape.param === null
-    ? Array.isArray(data['offices'])
+    ? Array.isArray(data[shape.list])
     : typeof params[shape.param] === 'string';
 }
 
@@ -583,8 +588,9 @@ export const links: Links = {
   },
   readPublicPageData: readPageData,
   pageViewer: readPageViewer,
-  removePublicHero: () => {
-    document.getElementById('os-hero')?.remove();
+  removePublicHero: (list) => {
+    const view = document.getElementById('os-hero');
+    if (view !== null) removeView(view, list);
   },
   keepAddress,
   sendBeacon: beacon,

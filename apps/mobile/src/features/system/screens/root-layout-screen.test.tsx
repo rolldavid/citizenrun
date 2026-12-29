@@ -129,11 +129,11 @@ function NavProbe(): JSX.Element {
       testID="probe.nav"
       onClick={() => {
         nav.onNavigate('profile');
-        nav.onReselect('home');
+        nav.onReselect('explore');
       }}
     >
       <View testID="probe.nav-active">{nav.active}</View>
-      <View testID="probe.nav-activity">{nav.unreadActivity}</View>
+      <View testID="probe.nav-activity">{nav.unread.activity}</View>
     </View>
   );
 }
@@ -197,15 +197,15 @@ describe('RootLayoutScreenView', () => {
     draw('rootSignedInAccount');
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
     // The icon rail shows no label.
-    expect(screen.getByTestId('shell.rail-home').textContent).toBe('');
+    expect(screen.getByTestId('shell.rail-explore').textContent).toBe('');
 
     sized(EXPANDED);
     draw('rootSignedInAccount');
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
-    const home = screen.getByTestId('shell.rail-home');
-    expect(home.textContent).toBe('Home');
+    const home = screen.getByTestId('shell.rail-explore');
+    expect(home.textContent).toBe('Explore');
     expect(home.getAttribute('aria-current')).toBe('page');
-    expect(screen.getByTestId('shell.rail-explore').getAttribute('aria-current')).toBeNull();
+    expect(screen.getByTestId('shell.rail-campaigns').getAttribute('aria-current')).toBeNull();
     // One page: the shell's slot is the main landmark, and Home's list of offices stands in it.
     // A list of cards has no heading of its own, so the page has no second title to compete.
     expect(screen.getAllByRole('main')).toHaveLength(1);
@@ -228,7 +228,7 @@ describe('RootLayoutScreenView', () => {
     expect(screen.queryByTestId('shell.visitor-bar')).toBeNull();
     expect(screen.getByTestId('shell.rail-explore').getAttribute('aria-current')).toBe('page');
     expect(screen.getByTestId('shell.rail-sign-up')).toBeTruthy();
-    for (const gone of ['home', 'post', 'activity', 'messages', 'profile', 'settings']) {
+    for (const gone of ['campaigns', 'chats', 'activity', 'profile', 'settings']) {
       expect(screen.queryByTestId(`shell.rail-${gone}`)).toBeNull();
     }
   });
@@ -373,7 +373,7 @@ describe('RootLayoutScreenView', () => {
     expect(stack.contains(sheet)).toBe(false);
     expect(home.closest('[aria-hidden="true"]')).toBeNull();
     expect(screen.getByTestId('shell.rail')).toBeTruthy();
-    expect(screen.getByTestId('shell.rail-home').getAttribute('aria-current')).toBe('page');
+    expect(screen.getByTestId('shell.rail-explore').getAttribute('aria-current')).toBe('page');
     expect(screen.queryByTestId('system.adults-only')).toBeNull();
     expect(screen.queryByTestId('system.update')).toBeNull();
 
@@ -421,7 +421,7 @@ describe('RootLayoutScreenView', () => {
     const chosen: string[] = [];
     const vm: RootViewModel = {
       ...fixtures.rootSignedIn,
-      shell: { ...fixtures.rootSignedIn.shell, unread: { messages: 0, activity: 3 } },
+      shell: { ...fixtures.rootSignedIn.shell, unread: { chats: 0, activity: 3 } },
       onNavigate: (item: NavItem) => chosen.push(`navigate ${item}`),
       onReselect: (item: NavItem) => chosen.push(`reselect ${item}`),
     };
@@ -436,12 +436,12 @@ describe('RootLayoutScreenView', () => {
     );
     expect(screen.getByTestId('probe.nav-activity').textContent).toBe('3');
     fireEvent.click(screen.getByTestId('probe.nav'));
-    expect(chosen).toEqual(['navigate profile', 'reselect home']);
+    expect(chosen).toEqual(['navigate profile', 'reselect explore']);
 
     // A pushed route with no tab under it has no active item, and the count follows the view-model.
     view.rerender(
       <RootLayoutScreenView
-        vm={{ ...vm, shell: { ...vm.shell, active: null, unread: { messages: 0, activity: 0 } } }}
+        vm={{ ...vm, shell: { ...vm.shell, active: null, unread: { chats: 0, activity: 0 } } }}
         systemScreen={null}
         overlay={null}
       >
@@ -546,7 +546,7 @@ describe('RootLayoutScreenView', () => {
     view.rerender(titled(bare, true));
     view.rerender(titled(fixtures.rootSignedIn, false));
     expect(document.activeElement).toBe(heading);
-    const home = screen.getByTestId('shell.rail-home');
+    const home = screen.getByTestId('shell.rail-explore');
     home.focus();
     view.rerender(titled(fixtures.rootSignedIn, false));
     expect(document.activeElement).toBe(home);
@@ -736,8 +736,8 @@ describe('RootLayoutScreenView', () => {
     };
     cleanup();
     renderWithProviders(probed(vm));
+    fireEvent.click(screen.getByTestId('shell.rail-campaigns'));
     fireEvent.click(screen.getByTestId('shell.rail-explore'));
-    fireEvent.click(screen.getByTestId('shell.rail-home'));
-    expect(chosen).toEqual(['navigate explore', 'reselect home']);
+    expect(chosen).toEqual(['navigate campaigns', 'reselect explore']);
   });
 });

@@ -9,7 +9,7 @@ import {
   committeePageMeta,
   cutAtSentenceEnd,
   cutAtWord,
-  landingPageMeta,
+  explorePageMeta,
   measurePageMeta,
   methodPageMeta,
   notFoundPageMeta,
@@ -551,15 +551,15 @@ describe('the public page heads', () => {
     );
   });
 
-  it('landing meta', () => {
-    const meta = landingPageMeta(
+  it('explore meta: the words of the site, and one address whatever the query', () => {
+    const meta = explorePageMeta(
       ctx({ image: { hash: HASH, alt: 'See the offices you could run for.' } }),
     );
     expect(meta.title).toBe('Fixture App: find an office you could run for');
     expect(meta.description).toBe(
       'See the elected offices you could run for: what each pays, the votes it takes to win and when filing closes.',
     );
-    expect(meta.canonicalUrl).toBe('https://app.example.test/');
+    expect(meta.canonicalUrl).toBe('https://app.example.test/explore');
     expect(meta.image).toEqual({
       url: `https://app.example.test/og/default/site.png?v=${HASH}`,
       width: 1200,

@@ -4,6 +4,7 @@ import type { CreateShareResponse, ErrorCode, SharedItem, SharedThing } from '@c
 import { useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useReducer, useRef, useState } from 'react';
 
+import { CHATS_SHARE_PATH } from '@/lib/chat-paths';
 import {
   captureFeedReporter,
   currentPath,
@@ -25,9 +26,6 @@ import { closeShare, keepWords, keptWords, waitForAccount, waitForAnswer } from 
 
 import { initialShareSheetState, shareSheetReducer } from './share-sheet.state';
 import type { ShareProblem, ShareSheetViewModel } from './share-sheet.types';
-
-/** The path "Send in a message" opens: the recipient picker in sharing mode. */
-const SEND_IN_MESSAGE_PATH = '/messages?share=1';
 
 /** What the window tells once it is over; the host says it in a toast. */
 export type ShareNews =
@@ -282,7 +280,7 @@ export function useShareSheet(
         : () => {
             setPendingShare(item);
             closeShare();
-            navigateTo(SEND_IN_MESSAGE_PATH);
+            navigateTo(CHATS_SHARE_PATH);
           },
     onCopy:
       share.copySupported && link !== null

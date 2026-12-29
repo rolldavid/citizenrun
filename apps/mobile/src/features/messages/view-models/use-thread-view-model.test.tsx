@@ -305,7 +305,7 @@ describe('useThreadViewModel', () => {
     answer({ lookup: json(200, { conversation: thread(), startMode: null }) });
     const hook = await render(`to-${OTHER_ID}`);
     expect(hook.result.current.status).toBe('loading');
-    expect(routerCalls).toEqual([{ op: 'replace', path: `/messages/${ID}` }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/dm/${ID}` }]);
   });
 
   it('a direct load of to-<id> with no remembered user is not found', async () => {
@@ -880,7 +880,7 @@ describe('useThreadViewModel', () => {
     await run(() => {
       data(declined.result.current).composer.onDecline();
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages/requests' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats/requests' }]);
   });
 
   it('block closes the thread', async () => {
@@ -892,7 +892,7 @@ describe('useThreadViewModel', () => {
     await run(() => {
       data(hook.result.current).block.onConfirm();
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/messages' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/chats' }]);
     await flush();
     expect(routerCalls).toHaveLength(1);
     hook.unmount();

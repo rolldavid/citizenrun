@@ -1015,8 +1015,8 @@ describe('The claimed state and the people who offered to help', () => {
     expect(messages.map((each) => each.getAttribute('href'))).toEqual(
       offers.map((row) =>
         row.offer.conversationId === null
-          ? '/messages/to-' + row.offer.user.id
-          : '/messages/' + row.offer.conversationId,
+          ? '/chats/dm/to-' + row.offer.user.id
+          : '/chats/dm/' + row.offer.conversationId,
       ),
     );
     // It follows the runs of the tab.

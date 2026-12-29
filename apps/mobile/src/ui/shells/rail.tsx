@@ -1,9 +1,10 @@
-import { assertNever } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 import { ScrollView, View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
+import { badgeOf, NAV_ITEMS } from '@/lib/nav-items';
+import type { NavBadges, NavItemId } from '@/lib/nav-items';
 import { AccountMenu } from '@/ui/components/account-menu';
 import { Button } from '@/ui/components/button';
 import { CountBadge } from '@/ui/components/count-badge';
@@ -19,7 +20,7 @@ import { elevationStyle } from '@/ui/elevation';
 import { useTheme } from '@/ui/theme';
 import { radius, rule, size, space, z } from '@/ui/tokens';
 
-import type { NavItemId } from './app-shell';
+import { CHATS_BADGE, navIcon, useNavWords } from './nav-look';
 import type { ShellViewer } from './viewer';
 import { useBreakpoint } from './use-breakpoint';
 
@@ -30,27 +31,21 @@ export type RailProps = {
   onNavigate: (item: NavItemId) => void;
   /** The active item was chosen again. */
   onReselect: (item: NavItemId) => void;
-  unread: { messages: number; activity: number };
+  unread: NavBadges;
   /** Whose rail it is: it decides the destinations and the foot. */
   viewer: ShellViewer;
+  /** The way to search, where the page has no search field of its own; null where it has one. */
+  search: RailSearch | null;
 };
 
-/** A row of the rail: a destination, or "How we count", which is no tab of the app. */
-type RailEntryId = NavItemId | 'method';
+/** Search is no destination: a small control over them, with the key that does the same. */
+export type RailSearch = { onPress: () => void; hasKey: boolean };
 
 /** What a person with an account sees under the mark, in order. */
-const ACCOUNT_ENTRIES: readonly RailEntryId[] = [
-  'home',
-  'explore',
-  'post',
-  'activity',
-  'messages',
-  'profile',
-];
+const ACCOUNT_ENTRIES: readonly NavItemId[] = NAV_ITEMS.map(({ id }) => id);
 /** A visitor's: only what works without an account. */
-const VISITOR_ENTRIES: readonly RailEntryId[] = ['explore'];
-const VISITOR_METHOD_ENTRIES: readonly RailEntryId[] = [...VISITOR_ENTRIES, 'method'];
-const NO_ENTRIES: readonly RailEntryId[] = [];
+const VISITOR_ENTRIES: readonly NavItemId[] = ['explore'];
+const NO_ENTRIES: readonly NavItemId[] = [];
 
 // Above the content beside it, so a tooltip that is wider than the rail is not drawn under it.
 const RAIL: ViewStyle = {
@@ -79,9 +74,20 @@ const PERSON_ROOM_ICONS: ViewStyle = { minHeight: size.target };
 const RAIL_ICONS: ViewStyle = { ...RAIL, width: size.railIcon };
 const RAIL_LABELED: ViewStyle = { ...RAIL, width: size.rail, paddingHorizontal: space.x3 };
 
-const MARK_ICONS: ViewStyle = { alignItems: 'center', marginBottom: space.x8 };
+const MARK_ICONS: ViewStyle = { alignItems: 'center', marginBottom: space.x3 };
 // The mark starts where the icons under it start.
-const MARK_LABELED: ViewStyle = { paddingHorizontal: space.x3, marginBottom: space.x8 };
+const MARK_LABELED: ViewStyle = { paddingHorizontal: space.x3, marginBottom: space.x3 };
+// The room of Search is there on every page, so the destinations never move.
+const SEARCH_ROOM: ViewStyle = { minHeight: size.target, marginBottom: space.x3 };
+const SEARCH_ROOM_ICONS: ViewStyle = { ...SEARCH_ROOM, alignItems: 'center' };
+const SEARCH_ROW: ViewStyle = {
+  minHeight: size.target,
+  flexDirection: 'row',
+  alignItems: 'center',
+  gap: space.x3,
+  paddingHorizontal: space.x3,
+  borderRadius: radius.control,
+};
 
 const ITEMS: ViewStyle = { gap: space.x1 };
 const SCROLLED: ViewStyle = { ...ITEMS, paddingVertical: space.x2 };
@@ -93,7 +99,8 @@ const FOOT_ROOM = {
   visitor: size.listRowMin * 3,
 } as const;
 /** The rail's own room over and under the rows and the foot, with the mark. */
-const CHROME_ROOM = space.x6 + size.chipSmall + space.x8 + space.x4 * 2 + space.x1;
+const CHROME_ROOM =
+  space.x6 + size.chipSmall + space.x3 * 2 + size.target + space.x4 * 2 + space.x1;
 
 // As wide as the rail. The width is its own: the tooltip round a cell is as large as the cell, and
 // does not stretch it.
@@ -146,37 +153,18 @@ const SQUARE_BADGE: ViewStyle = {
 };
 const ICON_BOX: ViewStyle = { width: size.icon.standard, height: size.icon.standard };
 
-/** The id of the Messages badge: the one count a journey reads on the way into Messages. */
-const MESSAGES_BADGE = 'messages.unread-badge';
+/** The key that opens search, as it stands on a keyboard. */
+const SEARCH_KEY = '/';
 
 // A visitor's one standing prompt.
 const PROMPT: ViewStyle = { padding: space.rowPadding, borderRadius: radius.row, gap: space.x2 };
 
-function iconOf(item: RailEntryId | 'settings', active: boolean): IconName {
-  switch (item) {
-    case 'home':
-      return active ? 'homeFilled' : 'home';
-    case 'explore':
-      return active ? 'exploreFilled' : 'explore';
-    case 'post':
-      return 'plus';
-    case 'activity':
-      return active ? 'activityFilled' : 'activity';
-    case 'messages':
-      return active ? 'messagesFilled' : 'messages';
-    case 'profile':
-      return active ? 'profileFilled' : 'profile';
-    case 'method':
-      return 'info';
-    case 'settings':
-      return 'settings';
-    default:
-      return assertNever(item);
-  }
+function iconOf(item: NavItemId | 'settings', active: boolean): IconName {
+  return item === 'settings' ? 'settings' : navIcon(item, active);
 }
 
 type RailItemProps = {
-  item: RailEntryId | 'settings';
+  item: NavItemId | 'settings';
   variant: RailProps['variant'];
   isActive: boolean;
   /** The word the labeled rail shows, and the tooltip of a cell of the icons rail. */
@@ -202,17 +190,15 @@ function RailItem({
   const layout = useBreakpoint();
   // True when text is drawn larger than the type roles give it, by the app's scale or the system's.
   const tight = count > 0 && theme.textScale * layout.fontScale > 1;
-  // Post opens the create dialog: it is no place to go.
-  const role = item === 'post' ? 'button' : 'link';
   const testID = `shell.rail-${item}`;
   const icon = <Icon name={iconOf(item, isActive)} tone={isActive ? 'brand' : 'primary'} />;
-  const badgeId = item === 'messages' ? { testID: MESSAGES_BADGE } : {};
+  const badgeId = item === 'chats' ? { testID: CHATS_BADGE } : {};
 
   if (variant === 'labeled') {
     return (
       <View>
         <Pressable
-          role={role}
+          role="link"
           current={isActive}
           label={name}
           testID={testID}
@@ -261,7 +247,7 @@ function RailItem({
       <View style={SLOT_ICONS}>
         <View style={SQUARE_BOX}>
           <Pressable
-            role={role}
+            role="link"
             current={isActive}
             label={name}
             testID={testID}
@@ -295,6 +281,48 @@ function RailItem({
         </View>
       </View>
     </Tooltip>
+  );
+}
+
+/** The way to search. The key beside the word is a hint for the eye: a screen reader hears the name. */
+function SearchControl({
+  variant,
+  search,
+}: {
+  variant: RailProps['variant'];
+  search: RailSearch;
+}): JSX.Element {
+  const { t } = useTranslation('common');
+  const label = t('ui.nav.search');
+  if (variant === 'icons') {
+    return (
+      <IconButton icon="search" label={label} testID="shell.rail-search" onPress={search.onPress} />
+    );
+  }
+  return (
+    <Pressable
+      role="button"
+      label={label}
+      testID="shell.rail-search"
+      feedback="moveAndFill"
+      hover="fill"
+      radius={radius.control}
+      onPress={search.onPress}
+    >
+      <View style={SEARCH_ROW}>
+        <Icon name="search" tone="secondary" />
+        <View style={ROW_LABEL}>
+          <Text role="body" tone="secondary" numberOfLines={1}>
+            {label}
+          </Text>
+        </View>
+        {search.hasKey ? (
+          <Text role="caption" tone="secondary" hidden>
+            {SEARCH_KEY}
+          </Text>
+        ) : null}
+      </View>
+    </Pressable>
   );
 }
 
@@ -365,55 +393,28 @@ export function Rail({
   onReselect,
   unread,
   viewer,
+  search,
 }: RailProps): JSX.Element {
   const theme = useTheme();
   const layout = useBreakpoint();
   const { t } = useTranslation(['common', 'settings']);
+  const words = useNavWords();
   const labeled = variant === 'labeled';
   const entries =
     viewer.kind === 'unknown'
       ? NO_ENTRIES
       : viewer.kind === 'visitor'
-        ? viewer.onHowWeCount === null
-          ? VISITOR_ENTRIES
-          : VISITOR_METHOD_ENTRIES
+        ? VISITOR_ENTRIES
         : ACCOUNT_ENTRIES;
   // On a settings page the Settings row is where the person is, not the tab it was opened from.
   const current = viewer.kind === 'account' && viewer.inSettings ? null : active;
 
-  const labelOf = (item: RailEntryId): string => {
-    switch (item) {
-      case 'home':
-        return t('common:ui.nav.home');
-      case 'explore':
-        return t('common:ui.nav.explore');
-      case 'post':
-        return t('common:ui.nav.post');
-      case 'activity':
-        return t('common:ui.nav.activity');
-      case 'messages':
-        return t('common:ui.nav.messages');
-      case 'profile':
-        return t('common:ui.nav.profile');
-      case 'method':
-        // The method page's own catalog loads with that page; the rail stands on every page.
-        return t('common:ui.nav.method');
-      default:
-        return assertNever(item);
-    }
+  const countOf = (item: NavItemId): number => {
+    const entry = NAV_ITEMS.find(({ id }) => id === item);
+    return entry === undefined ? 0 : badgeOf(entry, unread);
   };
 
-  const countOf = (item: RailEntryId): number => {
-    if (item === 'messages') return unread.messages;
-    if (item === 'activity') return unread.activity;
-    return 0;
-  };
-
-  const choose = (item: RailEntryId): void => {
-    if (item === 'method') {
-      if (viewer.kind === 'visitor') viewer.onHowWeCount?.();
-      return;
-    }
+  const choose = (item: NavItemId): void => {
     // C-AppShell's handler sends the reselect signal, so the rail sends none itself.
     if (item === current) {
       onReselect(item);
@@ -425,18 +426,15 @@ export function Rail({
 
   const settings = t('settings:title');
   const rows = entries.map((item) => {
-    const label = labelOf(item);
     const count = countOf(item);
     return (
       <RailItem
         key={item}
         item={item}
         variant={variant}
-        isActive={
-          item === 'method' ? viewer.kind === 'visitor' && viewer.onMethodPage : item === current
-        }
-        label={label}
-        name={count > 0 ? t('common:ui.nav.itemUnread', { item: label, count }) : label}
+        isActive={item === current}
+        label={words.label(item)}
+        name={words.name(item, count)}
         count={count}
         onPress={() => {
           choose(item);
@@ -461,6 +459,9 @@ export function Rail({
       <View style={[EDGE, { backgroundColor: theme.color.ruleSoft }]} pointerEvents="none" />
       <View style={labeled ? MARK_LABELED : MARK_ICONS}>
         <Lockup form={labeled ? 'full' : 'mark'} capHeight={size.wordmarkCap.rail} />
+      </View>
+      <View style={labeled ? SEARCH_ROOM : SEARCH_ROOM_ICONS}>
+        {search === null ? null : <SearchControl variant={variant} search={search} />}
       </View>
       {scrolls ? (
         <ScrollView

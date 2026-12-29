@@ -379,7 +379,7 @@ describe('useCreateViewModel', () => {
     act(() => {
       hook.result.current.onPost('  A fixture caption  ');
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
     // The files belong to the upload now: leaving releases nothing.
     hook.unmount();
     expect(ops('release')).toHaveLength(0);
@@ -394,7 +394,7 @@ describe('useCreateViewModel', () => {
       hook.result.current.onPost('');
     });
     expect(onClose).toHaveBeenCalledTimes(1);
-    expect(routerCalls).toEqual([{ op: 'push', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'push', path: '/explore' }]);
   });
 
   it('posting from the dialog over Home only closes it, pushing no second Home', async () => {
@@ -499,7 +499,7 @@ describe('useCreateViewModel', () => {
     // The prepared files when going back to the crop, then the picked ones.
     expect(ops('release')).toHaveLength(2);
     expect(storageFake.calls).toContainEqual({ op: 'remove', key: 'draft:post' });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/' }]);
+    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
   });
 
   it('a discard while the slides are made stops the work, and nothing comes back', async () => {

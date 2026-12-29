@@ -33,7 +33,7 @@ describe('WelcomeScreen', () => {
     expect(fixtures.welcomeDefault).toBe(signInMethods);
     renderWithProviders(<WelcomeScreenView vm={fixtures.welcomeDefault} />);
     expect(screen.getAllByRole('heading', { level: 1 }).map((node) => node.textContent)).toEqual([
-      'Sign up or log in',
+      'Sign up or sign in',
     ]);
     expect(screen.getByRole('img', { name: BRAND.displayName })).toBeTruthy();
     expect(screen.getByTestId('auth.email-field')).toBeTruthy();

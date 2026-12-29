@@ -465,10 +465,10 @@ describe('Toast', () => {
       <ToastHost>
         <AppShell
           mode={mode}
-          active="home"
+          active="explore"
           onNavigate={() => undefined}
           onReselect={() => undefined}
-          unread={{ activity: 0, messages: 0 }}
+          unread={{ activity: 0, chats: 0 }}
           viewer={ACCOUNT}
           topBar={null}
           banner={null}
