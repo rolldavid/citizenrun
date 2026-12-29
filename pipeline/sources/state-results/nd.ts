@@ -302,11 +302,20 @@ export function createNdResults(deps: NdResultsDeps): HistorySource {
       if (pageUrl === null) return null;
       // The export comes back only in a browser session: a run with none asks for nothing, and the
       // date's stored export, if any, is read.
-      if (!deps.hasBrowser(ctx)) return null;
+      if (!deps.hasBrowser(ctx)) {
+        ctx.log.warn('results_export.no_browser', {
+          state: 'ND',
+          source: SOURCE_ID,
+          election_date: date,
+          reason: 'no_browser',
+          host: HOST,
+        });
+        return null;
+      }
       const page = await fetchPage(ctx, source, pageUrl);
       if (page === null) return null;
       if (ndPageElection(decodeText(page.bytes))?.date !== date) {
-        throw new ResultsFetchError(SOURCE_ID, 'election_not_on_page');
+        throw new ResultsFetchError(SOURCE_ID, 'election_not_on_page', HOST);
       }
       const bytes = await pressExport(ctx, deps, pageUrl);
       const sha256 = sha256Of(bytes);

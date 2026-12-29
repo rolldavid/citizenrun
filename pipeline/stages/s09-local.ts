@@ -4126,6 +4126,16 @@ export function placeDirectoryRows(input: {
         periodHeldEndedOn = wiTurnover.termEndedOn;
       }
     }
+    if (row.directory === WI_CIRCUIT_CLERKS_PDF.key) {
+      const wiTurnover = turnoverForTermEnd(WI_CIRCUIT_TERM_END);
+      if (wiTurnover.status === 'expired') {
+        noteDrop(row, 'not_current');
+        continue;
+      }
+      if (wiTurnover.status === 'held') {
+        periodHeldEndedOn = wiTurnover.termEndedOn;
+      }
+    }
     if (row.directory === WI_WCMEA_CORONERS.key) {
       const coronerTurnover = turnoverForTermEnd(WI_CORONER_TERM_END);
       const coronerInScope =

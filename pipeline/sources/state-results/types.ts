@@ -258,10 +258,12 @@ export class ResultsFetchError extends Error {
   override readonly name = 'ResultsFetchError';
   readonly source: string;
   readonly reason: string;
+  readonly host: string | null;
 
-  constructor(source: string, reason: string) {
+  constructor(source: string, reason: string, host?: string | null) {
     super(`${source}: ${reason}`);
     this.source = source;
     this.reason = reason;
+    this.host = host ?? null;
   }
 }

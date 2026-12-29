@@ -164,7 +164,7 @@ export async function extractCanvassPdfLines(
 }
 
 const SOV_FIRST_COL_HEADER_RE =
-  /^(?:Precinct(?:\s+Name)?|Jurisdiction|County|District|Township\s*\/\s*City|City\s*\/\s*Township|Ward\s*\/\s*Precinct|Polling\s+Place)$/iu;
+  /^(?:Precinct(?:\s+Name)?|Jurisdiction|County|District|Reporting\s+Unit|Municipalit(?:y|ies)|Municipal\s+Unit|Town\s*\/\s*Village\s*\/\s*City|City\s*\/\s*Village\s*\/\s*Town|County\s*\/\s*Municipality|Township\s*\/\s*City|City\s*\/\s*Township|Ward\s*\/\s*Precinct|Polling\s+Place)$/iu;
 const SOV_TOTAL_ROW_LABEL_RE =
   /^(?:Total(?:\s+Votes)?|Totals?|County\s+Total|Grand\s+Total|District\s+Total|Jurisdiction\s+Total|Cumulative(?:\s+Total)?|All\s+Precincts(?:\s+Total)?):?$/iu;
 const SOV_COUNT_OR_PCT_CELL_RE = /^(?:\d{1,3}(?:,\d{3})*|\d+|\d{1,3}(?:\.\d+)?%|-|—|\*)$/u;

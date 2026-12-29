@@ -27,6 +27,7 @@ import {
   ND_ENR_PARTY_NAMES,
   createNdEnrResults,
   ndEnrContestParty,
+  ndEnrDownloadUrl,
   ndEnrNameAndArea,
   ndEnrPageUrl,
   ndEnrResults,
@@ -41,6 +42,8 @@ const DIR = join(import.meta.dirname, '../../__fixtures__/state-results/nd');
 const GENERAL = '2026-11-03';
 const PRIMARY = '2026-06-09';
 const GENERAL_URL = 'https://resultsnd.sos.nd.gov/#election=348';
+const GENERAL_DOWNLOAD_URL =
+  'https://resultsnd.sos.nd.gov/results/north-dakota/348/FullDataFile.json';
 
 function fixture(date: string): Uint8Array {
   return new Uint8Array(readFileSync(join(DIR, `full-election-${date}-cut.json`)));
@@ -300,18 +303,23 @@ const ENV: PipelineEnv = Object.freeze({
   isCi: false,
 });
 
-/** A fetcher the reader must never use: the export is pressed in the browser session only. */
-function noFetcher(): Fetcher & { urls: string[] } {
+/** A fetcher whose direct download fails so browser-fallback tests exercise the browser path. */
+function failingDownloadFetcher(
+  result: Awaited<ReturnType<Fetcher['download']>> = {
+    kind: 'error',
+    status: 503,
+    reason: 'http_status',
+  },
+): Fetcher & { urls: string[] } {
   const urls: string[] = [];
-  const refuse = (url: string) => {
-    urls.push(url);
-    return Promise.reject(new Error('the reader requests nothing outside its browser session'));
-  };
   return {
     urls,
-    fetch: (req) => refuse(req.url),
-    download: (req) => refuse(req.url),
-    stream: (req) => refuse(req.url),
+    fetch: () => Promise.reject(new Error('unexpected page fetch')),
+    download: (req) => {
+      urls.push(req.url);
+      return Promise.resolve(result);
+    },
+    stream: () => Promise.reject(new Error('unexpected stream')),
   };
 }
 
@@ -338,7 +346,7 @@ function fakeSession(body: Uint8Array, error?: Error) {
   return { session, steps, closed: () => closed };
 }
 
-function runOf(fetcher: Fetcher = noFetcher()) {
+function runOf(fetcher: Fetcher = failingDownloadFetcher()) {
   const bucket = createMemoryBucket();
   const ctx = createRunContext({
     env: ENV,
@@ -351,16 +359,69 @@ function runOf(fetcher: Fetcher = noFetcher()) {
 }
 
 describe('nd-enr-results fetch', () => {
-  it('names each recorded election’s page', () => {
+  it('names each recorded election’s page and direct download URL', () => {
     expect(ndEnrPageUrl(GENERAL)).toBe(GENERAL_URL);
     expect(ndEnrPageUrl(PRIMARY)).toBe('https://resultsnd.sos.nd.gov/#election=346');
+    expect(ndEnrDownloadUrl(GENERAL)).toBe(GENERAL_DOWNLOAD_URL);
+    expect(ndEnrDownloadUrl(PRIMARY)).toBe(
+      'https://resultsnd.sos.nd.gov/results/north-dakota/346/FullDataFile.json',
+    );
     // The elections before 2026 are on the older site (`nd-results`).
     expect(ndEnrPageUrl('2024-11-05')).toBeNull();
+    expect(ndEnrDownloadUrl('2024-11-05')).toBeNull();
     expect(Object.keys(ND_ENR_ELECTIONS)).toEqual([PRIMARY, GENERAL]);
   });
 
-  it('declines the cookie banner, presses the full election’s JSON export and stores it', async () => {
-    const fetcher = noFetcher();
+  it('downloads the full election JSON directly without opening a browser session', async () => {
+    const body = fixture(GENERAL);
+    const bucket = createMemoryBucket();
+    const seen: Parameters<Fetcher['download']>[0][] = [];
+    const fetcher: Fetcher = {
+      fetch: () => Promise.reject(new Error('unexpected page fetch')),
+      async download(req, key) {
+        seen.push(req);
+        const written = await bucket.putBytes(key, body, 'application/json');
+        return {
+          kind: 'ok',
+          finalUrl: req.url,
+          status: 200,
+          contentType: 'application/json',
+          etag: '"nd-v1"',
+          lastModified: null,
+          sha256: written.sha256,
+          bytes: written.bytes,
+          cacheKey: key,
+        };
+      },
+      stream: () => Promise.reject(new Error('unexpected stream')),
+    };
+    const fake = fakeSession(body);
+    const source = createNdEnrResults({
+      hasBrowser: () => false,
+      openSession: () => Promise.resolve(fake.session),
+    });
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-16T15:00:00Z'),
+      bucket,
+      fetcher,
+      log: captureLogger().log,
+    });
+    const stored = await source.fetchDate(ctx, GENERAL, null);
+    expect(fake.steps).toEqual([]);
+    expect(seen).toHaveLength(1);
+    expect(seen[0]).toMatchObject({
+      url: GENERAL_DOWNLOAD_URL,
+      class: 'adapter',
+      state: 'ND',
+      maxBytes: 200_000_000,
+    });
+    expect(stored?.url).toBe(GENERAL_DOWNLOAD_URL);
+    expect(await bucket.getBytes(stored?.objectKey ?? '')).toEqual(body);
+  });
+
+  it('falls back to declining the cookie banner and pressing the JSON export when direct download fails', async () => {
+    const fetcher = failingDownloadFetcher();
     const { bucket, ctx } = runOf(fetcher);
     const fake = fakeSession(fixture(GENERAL));
     const source = createNdEnrResults({
@@ -368,7 +429,7 @@ describe('nd-enr-results fetch', () => {
       openSession: () => Promise.resolve(fake.session),
     });
     const stored = await source.fetchDate(ctx, GENERAL, null);
-    expect(fetcher.urls).toEqual([]);
+    expect(fetcher.urls).toEqual([GENERAL_DOWNLOAD_URL]);
     expect(fake.steps).toEqual([
       {
         pageUrl: GENERAL_URL,
@@ -384,12 +445,14 @@ describe('nd-enr-results fetch', () => {
       'datasets/nd-enr-results-20261103/2026-12-16/full-election-2026-11-03.json',
     );
     expect(await bucket.getBytes(stored?.objectKey ?? '')).toEqual(fixture(GENERAL));
-    // The same answer again is not stored again.
+    // Same day: daily cap does not re-fetch or re-store.
     await expect(source.fetchDate(ctx, GENERAL, stored)).resolves.toBeNull();
   });
 
-  it('a run with no browser, or a date the site does not hold, asks for nothing', async () => {
-    const { ctx } = runOf();
+  it('a run with no browser on a 404, or a date the site does not hold, stores nothing', async () => {
+    const { ctx } = runOf(
+      failingDownloadFetcher({ kind: 'error', status: 404, reason: 'http_status' }),
+    );
     const fake = fakeSession(fixture(GENERAL));
     const none = createNdEnrResults({
       hasBrowser: () => false,
@@ -417,7 +480,7 @@ describe('nd-enr-results fetch', () => {
       openSession: () => Promise.resolve(fakeSession(fixture(GENERAL)).session),
     });
     await expect(other.fetchDate(ctx, PRIMARY, null)).rejects.toThrow(
-      new ResultsFetchError('nd-enr-results', 'election_not_on_page'),
+      new ResultsFetchError('nd-enr-results', 'election_not_on_page', 'resultsnd.sos.nd.gov'),
     );
     const page = createNdEnrResults({
       hasBrowser: () => true,
@@ -425,7 +488,7 @@ describe('nd-enr-results fetch', () => {
         Promise.resolve(fakeSession(new TextEncoder().encode('<html></html>')).session),
     });
     await expect(page.fetchDate(ctx, GENERAL, null)).rejects.toThrow(
-      new ResultsFetchError('nd-enr-results', 'not_an_export'),
+      new ResultsFetchError('nd-enr-results', 'not_an_export', 'resultsnd.sos.nd.gov'),
     );
     const refused = fakeSession(new Uint8Array(), new BrowserExportError('challenge', 'http_403'));
     const challenged = createNdEnrResults({
@@ -433,7 +496,7 @@ describe('nd-enr-results fetch', () => {
       openSession: () => Promise.resolve(refused.session),
     });
     await expect(challenged.fetchDate(ctx, GENERAL, null)).rejects.toThrow(
-      new ResultsFetchError('nd-enr-results', 'challenge:http_403'),
+      new ResultsFetchError('nd-enr-results', 'challenge:http_403', 'resultsnd.sos.nd.gov'),
     );
     expect(refused.closed()).toBe(1);
     expect(bucket.keys()).toEqual([]);
