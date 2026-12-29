@@ -518,7 +518,7 @@ describe('Wyoming, the merged template', () => {
       ['2028-05-02', 'general', null],
     ]);
     expect(datesOf(municipal, MILLS, 'Mills town Mayor')).toEqual([]);
-    expect(datesOf(municipal, CASPER, 'Casper city Council, Ward 1')).toEqual([]);
+    expect(datesOf(municipal, CASPER, 'Casper city Council, Ward 1')).toEqual(MUNICIPAL);
     // Trustees at each general election (22-22-102(a)).
     const schools = family('schools');
     expect(

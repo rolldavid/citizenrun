@@ -635,6 +635,11 @@ describe('Idaho statute pass, statewide', () => {
       ],
       ['registered_voter', 'elector of Idaho at the time of the election', ART_III_6],
       ['other', 'United States citizen', SECT_34_614],
+      [
+        'other',
+        'not convicted of a felony without restoration of the rights of citizenship',
+        'https://legislature.idaho.gov/statutesrules/idconst/ArtVI/Sect3/',
+      ],
     ];
     for (const type of ['state-senate', 'state-house']) {
       expect(

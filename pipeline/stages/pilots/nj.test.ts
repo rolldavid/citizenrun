@@ -452,7 +452,7 @@ describe('New Jersey, the merged template', () => {
       [
         'Trenton City School District Board of Education',
         'school-board',
-        9,
+        1,
         false,
         'tiger:unsd:3416290',
       ],
@@ -461,7 +461,7 @@ describe('New Jersey, the merged template', () => {
       [
         'Freehold Regional School District Board of Education',
         'school-board',
-        9,
+        1,
         false,
         'tiger:scsd:3405610',
       ],

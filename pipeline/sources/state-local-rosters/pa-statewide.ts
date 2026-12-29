@@ -213,9 +213,7 @@ function needsCountyReview(county: string, role: string) {
   );
 }
 
-function classMetadata(
-  kind: string,
-): {
+function classMetadata(kind: string): {
   readonly unitKind: DirectoryUnitKind;
   readonly suffix: RegExp;
   readonly validId: (id: string) => boolean;

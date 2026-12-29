@@ -1884,6 +1884,11 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
       - key: warwick-school-committee-district
         office_type: school-board
         applies_to:
