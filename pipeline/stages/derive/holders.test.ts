@@ -2516,11 +2516,12 @@ describe('derived holders', () => {
   describe('Indiana statutory holdover on January 1 turnover', () => {
     const JAN_1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
 
-    it('keeps a sitting Indiana township trustee and county council member on 2 January 2027 and past day 60 when nobody won in 2026 (including when absent from the 2026 file)', () => {
+    it('keeps a sitting Indiana county council member and town clerk on 2 January 2027 while NOT auto-carrying 2022 township trustees under IC 3-13-10-6.5', () => {
       const IN_TRUSTEE = 'in-adams-township-trustee-allen';
       const IN_COUNTY_COUNCIL = 'in-harrison-county-council-district-1';
       const IN_REPLACED_TRUSTEE = 'in-cedar-creek-township-trustee-allen';
       const IN_TIED_CLERK = 'in-shipshewana-town-clerk-treasurer';
+      const IN_SCHOOL_BOARD = 'in-adams-central-school-board-district-1';
 
       const offices = [
         office(IN_TRUSTEE, { office_type_id: 'township-officer', seats: 1, term_years: 4 }),
@@ -2535,6 +2536,7 @@ describe('derived holders', () => {
           term_years: 4,
         }),
         office(IN_TIED_CLERK, { office_type_id: 'city-officer', seats: 1, term_years: 4 }),
+        office(IN_SCHOOL_BOARD, { office_type_id: 'school-board', seats: 1, term_years: 4 }),
       ];
       const termStarts = new Map<string, TermStartRule>(offices.map((o) => [o.slug, JAN_1]));
 
@@ -2552,8 +2554,12 @@ describe('derived holders', () => {
         result(IN_TIED_CLERK, '2022-11-08', {
           candidates: [{ name: 'Dana Ellis', party: 'republican', votes: 310, winner: true }],
         }),
+        result(IN_SCHOOL_BOARD, '2022-11-08', {
+          candidates: [{ name: 'Morgan Holloway', party: null, votes: 1450, winner: true }],
+        }),
         // 2026 certified results:
-        // - IN_TRUSTEE is absent from the 2026 results file altogether (nobody ran).
+        // - IN_TRUSTEE is absent from the 2026 results file (nobody elected -> IC 3-13-10-6.5 requires county confirmation).
+        // - IN_SCHOOL_BOARD is absent from the 2026 results file (statutory holdover under IC 20-23-4-30).
         // - IN_COUNTY_COUNCIL appears with 0 candidates (nobody filed / nobody won).
         result(IN_COUNTY_COUNCIL, '2026-11-03', {
           candidates: [],
@@ -2584,13 +2590,14 @@ describe('derived holders', () => {
         const byOffice = new Map(out.officeholders.map((h) => [h.office_key, h]));
         const personByKey = new Map(out.people.map((p) => [p.source_key, p]));
 
-        // Absent-from-2026-file trustee keeps sitting member (not emptied).
-        const trusteeHolder = byOffice.get(IN_TRUSTEE);
-        expect(personByKey.get(trusteeHolder?.person_key ?? '')?.name).toBe('Pat Morgan');
-        expect(trusteeHolder?.term_ended_on).toBe('2027-01-01');
-        expect(trusteeHolder?.field_meta['term_ended_on']?.rule_citation).toContain(
-          'IC 3-13-10-6.5',
-        );
+        // Zero-winner 2026 Indiana township trustee does NOT auto-carry 2022 holder without 2027 confirmation.
+        expect(byOffice.get(IN_TRUSTEE)).toBeUndefined();
+
+        // Absent-from-2026-file school board seat keeps sitting member under statutory holdover.
+        const schoolHolder = byOffice.get(IN_SCHOOL_BOARD);
+        expect(personByKey.get(schoolHolder?.person_key ?? '')?.name).toBe('Morgan Holloway');
+        expect(schoolHolder?.term_ended_on).toBe('2027-01-01');
+        expect(schoolHolder?.field_meta['term_ended_on']?.rule_citation).toContain('IC 20-23-4-30');
 
         // Zero-candidate county council seat keeps sitting member (not emptied on Jan 1).
         const councilHolder = byOffice.get(IN_COUNTY_COUNCIL);
@@ -2616,19 +2623,25 @@ describe('derived holders', () => {
       }
     });
 
-    it('keeps unambiguous holdovers on multi-seat Indiana township boards without duplicating a re-elected member or guessing when ambiguous', () => {
-      const UNCONTESTED_BOARD = 'in-perry-township-board-allen';
-      const PARTIAL_REELECT_BOARD = 'in-wayne-township-board-allen';
-      const PARTIAL_AMBIGUOUS_BOARD = 'in-jackson-township-board-allen';
+    it('keeps unambiguous holdovers on multi-seat Indiana boards without auto-carrying zero-winner township boards under IC 3-13-10-6.5', () => {
+      const UNCONTESTED_BOARD = 'in-perry-school-board-allen';
+      const PARTIAL_REELECT_BOARD = 'in-wayne-school-board-allen';
+      const PARTIAL_AMBIGUOUS_BOARD = 'in-jackson-school-board-allen';
+      const ZERO_WINNER_TOWNSHIP_BOARD = 'in-bath-township-board-franklin';
 
       const offices = [
-        office(UNCONTESTED_BOARD, { office_type_id: 'township-board', seats: 3, term_years: 4 }),
+        office(UNCONTESTED_BOARD, { office_type_id: 'school-board', seats: 3, term_years: 4 }),
         office(PARTIAL_REELECT_BOARD, {
-          office_type_id: 'township-board',
+          office_type_id: 'school-board',
           seats: 3,
           term_years: 4,
         }),
         office(PARTIAL_AMBIGUOUS_BOARD, {
+          office_type_id: 'school-board',
+          seats: 3,
+          term_years: 4,
+        }),
+        office(ZERO_WINNER_TOWNSHIP_BOARD, {
           office_type_id: 'township-board',
           seats: 3,
           term_years: 4,
@@ -2659,7 +2672,16 @@ describe('derived holders', () => {
             { name: 'Carol White', party: null, votes: 360, winner: true },
           ],
         }),
+        result(ZERO_WINNER_TOWNSHIP_BOARD, '2022-11-08', {
+          candidates: [
+            { name: 'Alice Brown', party: null, votes: 210, winner: true },
+            { name: 'Bob Green', party: null, votes: 195, winner: true },
+            { name: 'Carol White', party: null, votes: 180, winner: true },
+          ],
+        }),
         // 2026: UNCONTESTED_BOARD is absent from the file completely.
+        // ZERO_WINNER_TOWNSHIP_BOARD had zero winners in 2026 -> must NOT auto-carry 2022 holders.
+        result(ZERO_WINNER_TOWNSHIP_BOARD, '2026-11-03', { candidates: [] }),
         // PARTIAL_REELECT_BOARD: only Alice Brown ran and was re-elected (2 open seats, 2 remaining incumbents).
         result(PARTIAL_REELECT_BOARD, '2026-11-03', {
           candidates: [{ name: 'Alice Brown', party: null, votes: 510, winner: true }],
@@ -2686,8 +2708,10 @@ describe('derived holders', () => {
           .map((h) => personByKey.get(h.person_key)?.name)
           .sort();
 
-      // Absent 3-seat board keeps all 3 sitting members.
+      // Absent 3-seat school board keeps all 3 sitting members.
       expect(namesFor(UNCONTESTED_BOARD)).toEqual(['Alice Brown', 'Bob Green', 'Carol White']);
+      // Zero-winner 2026 township board does NOT auto-carry 2022 holders under IC 3-13-10-6.5.
+      expect(namesFor(ZERO_WINNER_TOWNSHIP_BOARD)).toEqual([]);
 
       // Re-elected Alice sits in the new term (no duplicate seat), while Bob and Carol hold over.
       expect(namesFor(PARTIAL_REELECT_BOARD)).toEqual(['Alice Brown', 'Bob Green', 'Carol White']);

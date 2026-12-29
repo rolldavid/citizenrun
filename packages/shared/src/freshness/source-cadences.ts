@@ -1433,6 +1433,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://kitcarsoncounty.colorado.gov/',
     'https://kitsapdemocrats.org/pcos/',
     'https://ksrods.com/contact-information/',
+    'https://kydlgweb.ky.gov/Entities/16_CityHome.cfm',
     'https://lacity.gov/government/city-charter-rules-and-codes',
     'https://lakecountydemocrats.org/about-us/dcc-members/',
     'https://lamourecountynd.com/pdf/townships/Township-Contact-List-2026.pdf',

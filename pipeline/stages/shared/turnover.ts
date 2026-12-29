@@ -11,13 +11,13 @@ export const UNCONFIRMED_HOLDOVER_DAYS = 90;
 
 /**
  * Indiana local and county office types covered by statutory and constitutional holdover
- * until a successor is elected and qualified (Ind. Const. art. 15, § 3; IC 3-13-9-5.6;
- * IC 3-13-10-6.5). Excludes General Assembly members (explicitly excluded by art. 15, § 3),
- * federal offices, and party committee offices.
+ * until a successor is elected and qualified (Ind. Const. art. 15, § 3; IC 3-13-9-5.6).
+ * Excludes General Assembly members (explicitly excluded by art. 15, § 3), federal offices,
+ * party committee offices, and township offices (under IC 3-13-10-6.5 the county commissioners
+ * decide by December 31 who stays on or is appointed, so 2022 township holders never auto-carry
+ * past term end without 2027 minutes or county confirmation).
  */
 export const IN_STATUTORY_HOLDOVER_CITATIONS: Readonly<Record<string, string>> = {
-  'township-officer': 'Ind. Const. art. 15, § 3; IC 3-13-10-6.5; IC 36-6-4-2',
-  'township-board': 'Ind. Const. art. 15, § 3; IC 3-13-10-6.5; IC 36-6-6-3',
   'city-council': 'Ind. Const. art. 15, § 3; IC 3-13-9-5.6; IC 36-5-2-3',
   'city-officer': 'Ind. Const. art. 15, § 3; IC 3-13-9-5.6; IC 36-5-6-3(b)',
   mayor: 'Ind. Const. art. 15, § 3; IC 36-4-5-2(e)',
@@ -37,8 +37,12 @@ export const IN_STATUTORY_HOLDOVER_OFFICE_TYPES: ReadonlySet<string> = new Set(
   Object.keys(IN_STATUTORY_HOLDOVER_CITATIONS),
 );
 
-/** States and office types where statute explicitly prohibits holdover past term end. */
+/** States and office types where statute prohibits automatic holdover past term end without confirmation. */
 const NO_HOLDOVER_CITATIONS: Readonly<Record<string, Readonly<Record<string, string>>>> = {
+  IN: {
+    'township-board': 'IC 3-13-10-6.5',
+    'township-officer': 'IC 3-13-10-6.5',
+  },
   MI: {
     'township-board': 'MCL 168.362',
     'township-officer': 'MCL 168.362',
@@ -71,7 +75,6 @@ export function statutoryHoldoverPolicy(
     if (citation !== undefined) {
       return { mode: 'hold_until_successor', citation };
     }
-    return { mode: 'default' };
   }
   const noHoldoverCitation = NO_HOLDOVER_CITATIONS[code]?.[officeTypeId];
   if (noHoldoverCitation !== undefined) {

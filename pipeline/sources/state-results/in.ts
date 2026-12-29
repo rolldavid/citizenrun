@@ -2,9 +2,13 @@
 // parses official Indiana Election Night Reporting (`enr.indianavoters.in.gov`) election packages
 // (`settings.json` + `OffCatC_*_A.json` category files) into `ContestTally` rows.
 //
-// Strict certification gate: every election payload must carry `Root.Certified === 'T'` in
-// `settings.json` (and match the expected ISO election date when supplied) before any contest
-// tally or precinct committeeman winner is accepted.
+// Certification policy:
+// - State-certified offices under IC 3-12-5 (federal, statewide, General Assembly, judges, and
+//   prosecuting attorneys) strictly require `Root.Certified === 'T'` in `settings.json`.
+// - After county canvass completes (IC 3-12-4-9), if `settings.json` still carries
+//   `Root.Certified === 'F'`, county, city, town, township, and school local contests may be read
+//   with an explicit county-declared / state-mark-pending note while daily checks continue until
+//   `Certified` flips to `'T'` and clears the note automatically.
 import { Readable } from 'node:stream';
 import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
 import { readDelimited } from '../../lib/csv.ts';
@@ -24,14 +28,33 @@ const SOURCE_ID = SOURCE_IDS[0];
 
 export const IN_ENR_BASE_URL = 'https://enr.indianavoters.in.gov';
 export const IN_CERTIFIED_LABEL = 'Certified=T';
+export const IN_COUNTY_DECLARED_NOTE =
+  'declared by the county board, state mark not yet given' as const;
+export const IN_UNOPPOSED_PRIMARY_NOTE =
+  'unopposed municipal primary nominee, no November general contest (IC 3-10-6-7.5)' as const;
+export const IN_2022_GENERAL_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2022General/data/settings.json';
+export const IN_2023_PRIMARY_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2023Primary/data/settings.json';
+export const IN_2023_PRIMARY_CSV_URL =
+  'https://enr.indianavoters.in.gov/archive/2023Primary/download/AllOfficeResults.csv';
+export const IN_2023_GENERAL_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2023General/data/settings.json';
 export const IN_2024_PRIMARY_CSV_URL =
   'https://enr.indianavoters.in.gov/archive/2024Primary/download/AllOfficeResults.csv';
+export const IN_2024_GENERAL_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/archive/2024General/data/settings.json';
 export const IN_2026_PRIMARY_CSV_URL =
   'https://enr.indianavoters.in.gov/archive/2026Primary/download/AllOfficeResults.csv';
 export const IN_2024_PRIMARY_SETTINGS_URL =
   'https://enr.indianavoters.in.gov/archive/2024Primary/data/settings.json';
 export const IN_2026_PRIMARY_SETTINGS_URL =
   'https://enr.indianavoters.in.gov/archive/2026Primary/data/settings.json';
+export const IN_2026_GENERAL_SETTINGS_URL =
+  'https://enr.indianavoters.in.gov/site/data/settings.json';
+
+/** Minimum calendar days after election day before county canvass (IC 3-12-4-9 / IC 3-12-5-1, 2nd Monday). */
+const IN_COUNTY_CANVASS_DAYS = 13;
 
 const NAMED_WRITE_IN = /^(.+?)\s*\(W\/I\)$/iu;
 const NON_PARTY_ABBREV: ReadonlySet<string> = new Set(['', 'N', 'NP', 'NONPARTISAN', 'O']);
@@ -109,14 +132,104 @@ export type InEnrBundleDoc = {
   readonly categories: readonly InEnrCategoryDoc[];
 };
 
+export type InCertificationStatus = 'state_certified' | 'county_declared_pending_state_mark';
+
 export type ValidatedInSettings = {
   readonly electionDate: string;
   readonly electionType: 'G' | 'P' | 'S';
   readonly electionLabel: string;
-  readonly certified: true;
+  readonly certified: boolean;
+  readonly certificationStatus: InCertificationStatus;
+  readonly writeTime: string | null;
   readonly partyById: ReadonlyMap<string, string>;
   readonly partyByAbbrev: ReadonlyMap<string, string>;
 };
+
+export type ValidateInSettingsOptions = {
+  /**
+   * When true, permits `Root.Certified === 'F'` after county canvass (IC 3-12-4-9) so county,
+   * city, town, township, and school local contests can be read with an explicit county-declared
+   * note while keeping strict `Certified === 'T'` for state-certified offices (IC 3-12-5).
+   */
+  readonly allowCountyDeclaredLocal?: boolean;
+};
+
+/** Parses an ISO date prefix (`YYYY-MM-DD`) from an Indiana ENR `WriteTime` timestamp. */
+function parseWriteTimeIsoDate(raw: string | undefined): string | null {
+  const text = cleanCell(raw);
+  const match = /^(\d{4}-\d{2}-\d{2})(?:$|T|\s)/iu.exec(text);
+  if (match?.[1] === undefined) return null;
+  return IsoDateSchema.safeParse(match[1]).success ? match[1] : null;
+}
+
+function isoDayNumber(iso: string): number {
+  const [y, m, d] = iso.split('-').map(Number);
+  return Math.floor(Date.UTC(y ?? 0, (m ?? 1) - 1, d ?? 1) / 86_400_000);
+}
+
+/**
+ * True when an Indiana ENR `WriteTime` is on or after completion of the county canvass window
+ * (13 days after election day under IC 3-12-4-9 / IC 3-12-5-1). Returns false when `WriteTime`
+ * is missing or precedes canvass completion so election-night files are never treated as county-declared.
+ */
+export function isAfterInCountyCanvass(electionDate: string, writeTime: string | null): boolean {
+  if (writeTime === null) return false;
+  const writeDate = parseWriteTimeIsoDate(writeTime);
+  if (writeDate === null) return false;
+  return isoDayNumber(writeDate) - isoDayNumber(electionDate) >= IN_COUNTY_CANVASS_DAYS;
+}
+
+/**
+ * True when `settings.json` should continue to be checked daily because the state `Certified`
+ * mark has not yet flipped to `'T'`. Clears automatically once `Certified === 'T'`.
+ */
+export function shouldRecheckInCertification(settings: ValidatedInSettings): boolean {
+  return !settings.certified;
+}
+
+export type InCertificationScope = 'state' | 'local' | 'unknown';
+
+const IN_CLERK_OF_CIRCUIT_COURT_RE =
+  /\b(?:clerk\s+of\s+(?:the\s+)?circuit\s+court|circuit\s+court\s+clerk)\b/iu;
+
+const IN_STATE_CERTIFIED_RE =
+  /\b(?:president|vice\s+president|u\.?s\.?\s+senat(?:or|e)|united\s+states\s+senat(?:or|e)|u\.?s\.?\s+rep(?:resentative)?|united\s+states\s+rep(?:resentative)?|representative\s+in\s+congress|congressional\s+district|governor|lieutenant\s+governor|lt\.?\s+governor|attorney\s+general|secretary\s+of\s+state|state\s+comptroller|auditor\s+of\s+state|state\s+auditor|treasurer\s+of\s+state|state\s+treasurer|state\s+senat(?:or|e)|state\s+rep(?:resentative)?|state\s+house|supreme\s+court|court\s+of\s+appeals|tax\s+court|prosecuting\s+attorney|judge|justice|circuit\s+court|superior\s+court|probate\s+court|small\s+claims\s+court|city\s+court|town\s+court|precinct\s+committeem(?:an|en|ember)|convention\s+delegate|public\s+question|constitutional\s+amendment|referendum)\b/iu;
+
+const IN_LOCAL_COUNTY_DECLARED_RE =
+  /\b(?:county\s+commiss?ion|board\s+of\s+(?:county\s+)?commissioners|commissioner\b|county\s+council|county\s+auditor|\bauditor\b|county\s+recorder|\brecorder\b|county\s+treasurer|\btreasurer\b|county\s+sheriff|\bsheriff\b|county\s+coroner|\bcoroner\b|county\s+surveyor|\bsurveyor\b|county\s+assessor|\bassessor\b|county\s+clerk|clerk\s+of\s+(?:the\s+)?circuit\s+court|circuit\s+court\s+clerk|\bmayor\b|common\s+council|city[- ]county\s+council|city\s+council|town\s+council|town\s+board|city\s+clerk|town\s+clerk|clerk[- ]?treasurer|township\s+trustee|\btrustee\b|township\s+(?:advisory\s+|adivosry\s+)?board|advisory\s+board|township\s+assessor|township\s+constable|school\s+board|board\s+of\s+school\s+trustees|board\s+of\s+education|school\s+corp(?:oration)?|community\s+schools?)\b/iu;
+
+const IN_LOCAL_CATEGORY_RE =
+  /\b(?:county\s+(?:commissioner|council|auditor|recorder|treasurer|sheriff|coroner|surveyor|assessor)|clerk\s+of\s+the\s+circuit\s+court|mayor|city[- ]county|city\s+common\s+council|city\s+clerk|town\s+council|town\s+clerk|township\s+(?:trustee|board|assessor|constable)|school\s+board)\b/iu;
+
+/**
+ * Classifies an Indiana ENR contest under Indiana certification law:
+ * - `'state'`: state-certified offices under IC 3-12-5 (federal, statewide, General Assembly,
+ *   all judges, and prosecuting attorneys) plus party/referendum items — strictly gated on `Certified === 'T'`.
+ * - `'local'`: county, city, town, township, and school contests declared by county election
+ *   boards under IC 3-12-4-9.
+ * - `'unknown'`: unrecognized titles, held back under `Certified === 'F'` (fail-closed).
+ */
+export function classifyInCertificationScope(
+  contestName: string,
+  categoryName?: string | null,
+): InCertificationScope {
+  const title = cleanCell(contestName);
+  const category = cleanCell(categoryName ?? '');
+  const combined = category !== '' ? `${title} ${category}` : title;
+  if (combined === '') return 'unknown';
+
+  // Clerk of the Circuit Court is a county office under IC 3-12-4-9, not a judicial office.
+  if (IN_CLERK_OF_CIRCUIT_COURT_RE.test(combined) && !/\bjudge\b/iu.test(combined)) {
+    return 'local';
+  }
+  if (IN_STATE_CERTIFIED_RE.test(combined)) {
+    return 'state';
+  }
+  if (IN_LOCAL_CATEGORY_RE.test(category) || IN_LOCAL_COUNTY_DECLARED_RE.test(title)) {
+    return 'local';
+  }
+  return 'unknown';
+}
 
 function asArray<T>(value: T | readonly T[] | null | undefined): readonly T[] {
   if (value === null || value === undefined) return [];
@@ -144,12 +257,16 @@ export function parseInElectionDate(raw: string | undefined): string | null {
 }
 
 /**
- * Validates an Indiana ENR `settings.json` payload, strictly requiring `Root.Certified === 'T'`
- * and (when provided) matching `expectedDate`. Throws `ResultsFormatError` otherwise.
+ * Validates an Indiana ENR `settings.json` payload. By default strictly requires
+ * `Root.Certified === 'T'` and (when provided) matching `expectedDate`. When
+ * `options.allowCountyDeclaredLocal` is true, also accepts `Root.Certified === 'F'` after county
+ * canvass (`WriteTime` >= 13 days after election day) so county-declared local contests (IC 3-12-4-9)
+ * can be read with an explicit pending-state-mark note while keeping state-certified offices gated.
  */
 export function validateInSettings(
   input: string | Uint8Array | InEnrSettingsDoc,
   expectedDate?: string,
+  options?: ValidateInSettingsOptions,
 ): ValidatedInSettings {
   const rawDoc: unknown =
     typeof input === 'string' || input instanceof Uint8Array
@@ -168,14 +285,35 @@ export function validateInSettings(
     );
   }
 
-  // Strict Certified === 'T' guard: never accept uncertified ('F'), empty, or missing payloads.
-  assertCertifiedElection(SOURCE_ID, {
-    flag: root.Certified,
-    accepted: ['T'],
-    expectedDate,
-    actualDate: electionDate,
-    label: 'Root.Certified',
-  });
+  const writeTime = cleanCell(root.WriteTime) || null;
+  const rawCert = typeof root.Certified === 'string' ? root.Certified.trim() : null;
+  const allowLocalFallback =
+    options?.allowCountyDeclaredLocal === true &&
+    rawCert === 'F' &&
+    isAfterInCountyCanvass(electionDate, writeTime);
+
+  if (allowLocalFallback) {
+    if (expectedDate !== undefined && electionDate !== expectedDate) {
+      throw new ResultsFormatError(
+        SOURCE_ID,
+        `election payload date ${electionDate} does not match expected ${expectedDate}`,
+      );
+    }
+  } else {
+    // Strict Certified === 'T' guard: never accept uncertified ('F'), empty, or missing payloads.
+    assertCertifiedElection(SOURCE_ID, {
+      flag: root.Certified,
+      accepted: ['T'],
+      expectedDate,
+      actualDate: electionDate,
+      label: 'Root.Certified',
+    });
+  }
+
+  const certified = rawCert === 'T';
+  const certificationStatus: InCertificationStatus = certified
+    ? 'state_certified'
+    : 'county_declared_pending_state_mark';
 
   const rawType = cleanCell(root.ElectionType).toUpperCase();
   const electionType: 'G' | 'P' | 'S' =
@@ -204,7 +342,9 @@ export function validateInSettings(
     electionDate,
     electionType,
     electionLabel,
-    certified: true,
+    certified,
+    certificationStatus,
+    writeTime,
     partyById,
     partyByAbbrev,
   };
@@ -265,6 +405,64 @@ function writeInName(choice: string): string | null {
   return NAMED_WRITE_IN.exec(choice.trim())?.[1]?.trim() ?? null;
 }
 
+/**
+ * True when an ENR race carries explicit candidate `isWinner` flags that contradict the vote
+ * counts (e.g. a lower-vote or tied candidate is marked winner over an unmarked candidate with
+ * equal/more votes, more winners are marked than seats, or all candidates are explicitly marked
+ * non-winners despite positive votes). Such contests are held (`holdWinner: true`).
+ */
+export function hasInWinnerMarkVoteConflict(
+  candidates: readonly ContestTally['candidates'][number][],
+  magnitude: number | null,
+): boolean {
+  const withFlag = candidates.filter((c) => c.isWinner !== undefined);
+  if (withFlag.length === 0) return false;
+  const markedWinners = candidates.filter((c) => c.isWinner === true);
+  const nonWinners = candidates.filter((c) => c.isWinner !== true);
+  if (markedWinners.length === 0) {
+    // Explicit `isWinner: false` on every candidate despite positive votes contradicts vote counts.
+    return (
+      withFlag.length === candidates.length && candidates.some((c) => !c.writeIn && c.votes > 0)
+    );
+  }
+  if (magnitude !== null && markedWinners.length > magnitude) {
+    return true;
+  }
+  const minWinnerVotes = Math.min(...markedWinners.map((c) => c.votes));
+  const maxNonWinnerVotes = nonWinners.reduce((max, c) => Math.max(max, c.votes), -1);
+  if (maxNonWinnerVotes > minWinnerVotes) return true;
+  if (maxNonWinnerVotes === minWinnerVotes && maxNonWinnerVotes > 0) return true;
+  return false;
+}
+
+function isPersonAsTitleRace(contestName: string, candidates: readonly RawCandidate[]): boolean {
+  const normTitle = cleanCell(contestName)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+  if (normTitle === '') return false;
+  return candidates.some((candidate) => {
+    const normCand = cleanCell(candidate.NAME_ON_BALLOT)
+      .replace(NAMED_WRITE_IN, '$1')
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/gu, ' ')
+      .trim();
+    return normCand !== '' && normCand === normTitle;
+  });
+}
+
+function decorateInTally(tally: ContestTally, settings: ValidatedInSettings): ContestTally {
+  const holdWinner =
+    tally.holdWinner === true || hasInWinnerMarkVoteConflict(tally.candidates, tally.magnitude);
+  const certificationNote = settings.certified ? undefined : IN_COUNTY_DECLARED_NOTE;
+  if (!holdWinner && certificationNote === undefined) return tally;
+  return {
+    ...tally,
+    ...(holdWinner ? { holdWinner: true } : {}),
+    ...(certificationNote !== undefined ? { certificationNote } : {}),
+  };
+}
+
 /** Maps each `OFFICEID` to the set of counties (`Locality` regions) where it appears on the ballot. */
 function officeCountiesOf(doc: InEnrCategoryDoc): ReadonlyMap<string, ReadonlySet<string>> {
   const map = new Map<string, Set<string>>();
@@ -309,6 +507,7 @@ export function parseInCategoryJson(
   const races = asArray(doc.Root?.StatewideSummary?.Race);
   if (races.length === 0) return [];
 
+  const categoryName = cleanCell(doc.Root?.OfficeCategory?.OFFICE_CATEGORY_NAME);
   const countiesByOffice = officeCountiesOf(doc);
   const tallies: ContestTally[] = [];
 
@@ -317,13 +516,24 @@ export function parseInCategoryJson(
     if (contestName === '') {
       throw new ResultsFormatError(SOURCE_ID, 'an Indiana ENR race has no OFFICE_TITLE');
     }
+    const candidates = asArray(race.Candidates?.Candidate);
+    if (candidates.length === 0) continue;
+    // Skip malformed races where a county clerk entered a candidate's name as OFFICE_TITLE
+    // (e.g. Jay County assessor person-title quirk).
+    if (isPersonAsTitleRace(contestName, candidates)) continue;
+    // When Certified === 'F' (post-canvass local fallback), keep state-certified offices
+    // (IC 3-12-5: federal, statewide, legislature, judges, prosecutors) strictly gated.
+    if (
+      !settings.certified &&
+      classifyInCertificationScope(contestName, categoryName) !== 'local'
+    ) {
+      continue;
+    }
     const officeId = cleanCell(race.OFFICEID);
     const counties = officeId !== '' ? countiesByOffice.get(officeId) : undefined;
     const singleCounty =
       counties !== undefined && counties.size === 1 ? ([...counties][0] ?? null) : null;
     const magnitude = parseSeats(race.NumofSeats);
-    const candidates = asArray(race.Candidates?.Candidate);
-    if (candidates.length === 0) continue;
 
     if (settings.electionType === 'P') {
       // Indiana primary ENR combines all parties under one Race; split by candidate party.
@@ -355,7 +565,7 @@ export function parseInCategoryJson(
       for (const acc of byParty.values()) {
         const built = acc.tally(SOURCE_ID, singleCounty);
         if (built.candidates.length > 0 || built.writeInTotal > 0) {
-          tallies.push(built);
+          tallies.push(decorateInTally(built, settings));
         }
       }
     } else {
@@ -379,7 +589,7 @@ export function parseInCategoryJson(
       }
       const built = acc.tally(SOURCE_ID, singleCounty);
       if (built.candidates.length > 0 || built.writeInTotal > 0) {
-        tallies.push(built);
+        tallies.push(decorateInTally(built, settings));
       }
     }
   }
@@ -388,10 +598,15 @@ export function parseInCategoryJson(
   return sortTallies(tallies);
 }
 
-/** Parses a JSON bundle `{ settings, categories }` with strict `Certified === 'T'` enforcement. */
+/**
+ * Parses a JSON bundle `{ settings, categories }`. Accepts `Certified === 'T'` for all contests,
+ * or `Certified === 'F'` after county canvass strictly for county-declared local contests
+ * (IC 3-12-4-9) while keeping state-certified offices (IC 3-12-5) gated.
+ */
 export function parseInEnrBundle(
   input: string | Uint8Array | InEnrBundleDoc,
   expectedDate?: string,
+  options?: ValidateInSettingsOptions,
 ): { readonly settings: ValidatedInSettings; readonly tallies: readonly ContestTally[] } {
   const rawBundle: unknown =
     typeof input === 'string' || input instanceof Uint8Array
@@ -409,13 +624,22 @@ export function parseInEnrBundle(
     );
   }
 
-  const settings = validateInSettings(rawBundle['settings'], expectedDate);
+  const allowCountyDeclaredLocal = options?.allowCountyDeclaredLocal ?? true;
+  const settings = validateInSettings(rawBundle['settings'], expectedDate, {
+    allowCountyDeclaredLocal,
+  });
   const all: ContestTally[] = [];
   for (const category of rawBundle['categories'] as readonly unknown[]) {
     if (!isRecord(category)) {
       throw new ResultsFormatError(SOURCE_ID, 'Indiana ENR bundle contains a non-object category');
     }
     all.push(...parseInCategoryJson(category, settings));
+  }
+  if (!settings.certified && all.length === 0) {
+    throw new ResultsFormatError(
+      SOURCE_ID,
+      'Indiana ENR payload is not state-certified (Certified=F) and has no county-declared local contests',
+    );
   }
   all.sort((a, b) => byteOrder(a.partyText ?? '', b.partyText ?? ''));
   return { settings, tallies: sortTallies(all) };
@@ -429,16 +653,19 @@ function isZipBytes(raw: Uint8Array): boolean {
 
 /**
  * Parses a stored Indiana ENR export — either a ZIP archive containing `settings.json` plus
- * `OffCatC_*_A.json` files, or a single JSON bundle `{ settings, categories }`. Rejects any
- * payload whose `settings.json` does not explicitly state `Certified === 'T'`.
+ * `OffCatC_*_A.json` files, or a single JSON bundle `{ settings, categories }`. State-certified
+ * offices strictly require `Certified === 'T'`; county-declared local contests may be read after
+ * county canvass when `Certified === 'F'` with an explicit pending-state-mark note.
  */
 export async function parseInExport(
   raw: Uint8Array,
   expectedDate?: string,
+  options?: ValidateInSettingsOptions,
 ): Promise<{ readonly settings: ValidatedInSettings; readonly tallies: readonly ContestTally[] }> {
   if (!isZipBytes(raw)) {
-    return parseInEnrBundle(raw, expectedDate);
+    return parseInEnrBundle(raw, expectedDate, options);
   }
+  const allowCountyDeclaredLocal = options?.allowCountyDeclaredLocal ?? true;
   return withZip(SOURCE_ID, raw, async (zip) => {
     const settingsEntry = zip.names.find(
       (name) => (name.split('/').at(-1) ?? '').toLowerCase() === 'settings.json',
@@ -446,7 +673,9 @@ export async function parseInExport(
     if (settingsEntry === undefined) {
       throw new ResultsFormatError(SOURCE_ID, 'Indiana ENR archive is missing settings.json');
     }
-    const settings = validateInSettings(await zip.read(settingsEntry), expectedDate);
+    const settings = validateInSettings(await zip.read(settingsEntry), expectedDate, {
+      allowCountyDeclaredLocal,
+    });
     const categoryEntries = zip.names
       .filter((name) => /^OffCatC_\d+_A\.json$/iu.test(name.split('/').at(-1) ?? ''))
       .sort(byteOrder);
@@ -460,9 +689,85 @@ export async function parseInExport(
     for (const entry of categoryEntries) {
       all.push(...parseInCategoryJson(await zip.read(entry), settings));
     }
+    if (!settings.certified && all.length === 0) {
+      throw new ResultsFormatError(
+        SOURCE_ID,
+        'Indiana ENR archive is not state-certified (Certified=F) and has no county-declared local contests',
+      );
+    }
     all.sort((a, b) => byteOrder(a.partyText ?? '', b.partyText ?? ''));
     return { settings, tallies: sortTallies(all) };
   });
+}
+
+const IN_MUNICIPAL_PRIMARY_OFFICE_RE =
+  /\b(?:mayor|common\s+council|city[- ]county\s+council|city\s+council|town\s+council|town\s+board|city\s+clerk|town\s+clerk|clerk[- ]?treasurer|city\s+(?:court\s+)?judge|town\s+(?:court\s+)?judge)\b/iu;
+
+function defaultInContestKey(tally: ContestTally): string {
+  const county = cleanCell(tally.jurisdictionText ?? '').toLowerCase();
+  const name = cleanCell(tally.contestName)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/gu, ' ')
+    .trim();
+  return `${county}|${name}`;
+}
+
+/**
+ * Selects unopposed municipal primary nominees (e.g. from the certified May 2, 2023 municipal
+ * primary under IC 3-10-6-7.5) ONLY for offices that have NO contest in the corresponding
+ * November municipal general election file and where only one party fielded primary candidates.
+ * Any office present in the November general file, contested across multiple parties, or held
+ * for a winner-mark conflict is excluded.
+ */
+export function selectInUnopposedMunicipalPrimaryWinners(input: {
+  readonly primaryTallies: readonly ContestTally[];
+  readonly generalTallies: readonly ContestTally[];
+  /** Optional office-slug resolver; falls back to normalized `(county, contestName)`. */
+  readonly resolveOfficeKey?: (tally: ContestTally) => string | null;
+}): readonly ContestTally[] {
+  const keyOf = (tally: ContestTally): string | null =>
+    input.resolveOfficeKey ? input.resolveOfficeKey(tally) : defaultInContestKey(tally);
+
+  const generalKeys = new Set<string>();
+  for (const tally of input.generalTallies) {
+    const key = keyOf(tally);
+    if (key !== null) generalKeys.add(key);
+  }
+
+  const primaryByOffice = new Map<string, ContestTally[]>();
+  for (const tally of input.primaryTallies) {
+    if (!IN_MUNICIPAL_PRIMARY_OFFICE_RE.test(tally.contestName)) continue;
+    const key = keyOf(tally);
+    if (key === null || generalKeys.has(key)) continue;
+    const list = primaryByOffice.get(key) ?? [];
+    list.push(tally);
+    primaryByOffice.set(key, list);
+  }
+
+  const selected: ContestTally[] = [];
+  for (const group of primaryByOffice.values()) {
+    // Only take nominees when a single party fielded candidates (no opposing-party rival).
+    const activeParties = new Set(
+      group
+        .filter((t) => t.candidates.some((c) => !c.writeIn))
+        .map((t) => (t.partyText ?? '').trim().toLowerCase()),
+    );
+    if (activeParties.size !== 1) continue;
+    if (group.length !== 1) continue;
+    const [sole] = group;
+    if (sole === undefined || sole.holdWinner === true) continue;
+    const nonWriteIns = sole.candidates.filter((c) => !c.writeIn);
+    if (nonWriteIns.length === 0) continue;
+    const hasWinner =
+      nonWriteIns.some((c) => c.isWinner === true) || nonWriteIns.some((c) => c.votes > 0);
+    if (!hasWinner) continue;
+    selected.push({
+      ...sole,
+      certificationNote: IN_UNOPPOSED_PRIMARY_NOTE,
+    });
+  }
+
+  return sortTallies(selected);
 }
 
 export const SOURCE: StateResultsSource = {
@@ -472,7 +777,7 @@ export const SOURCE: StateResultsSource = {
   status: 'terms',
   resolver: 'inventory',
   certifiedLabel: IN_CERTIFIED_LABEL,
-  parserVersion: 1,
+  parserVersion: 2,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(null);
@@ -489,7 +794,9 @@ export const SOURCE: StateResultsSource = {
   async certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
     try {
       const parsed = await parseInExport(raw, stored.date);
-      return parsed.tallies.length > 0;
+      // Only return true once the statewide `Certified === 'T'` mark has been posted so daily
+      // re-checks keep running while local results carry the county-declared note.
+      return parsed.settings.certified && parsed.tallies.length > 0;
     } catch {
       return false;
     }

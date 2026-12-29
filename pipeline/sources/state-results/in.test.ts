@@ -1,14 +1,21 @@
 import { describe, expect, it } from 'vitest';
 import { storedZip } from '../../lib/zip.fixtures.ts';
 import {
+  IN_COUNTY_DECLARED_NOTE,
+  IN_UNOPPOSED_PRIMARY_NOTE,
   SOURCE,
+  classifyInCertificationScope,
+  hasInWinnerMarkVoteConflict,
   inCommitteemanContestKey,
+  isAfterInCountyCanvass,
   parseInCategoryJson,
   parseInCommitteemanOffice,
   parseInElectionDate,
   parseInEnrBundle,
   parseInExport,
   parseInPrecinctCommitteemenCsv,
+  selectInUnopposedMunicipalPrimaryWinners,
+  shouldRecheckInCertification,
   validateInSettings,
 } from './in.ts';
 import type { InEnrCategoryDoc, InEnrSettingsDoc } from './in.ts';
@@ -440,7 +447,7 @@ describe('Indiana ENR results parser', () => {
       },
     ]);
 
-    // Uncertified 2026 file (`Certified: 'F'`) must remain rejected.
+    // Uncertified 2026 file (`Certified: 'F'`) must remain rejected under strict validation.
     const uncertified2026: InEnrSettingsDoc = {
       Root: {
         CurrentElection: '11/03/2026',
@@ -449,6 +456,427 @@ describe('Indiana ENR results parser', () => {
       },
     };
     expect(() => validateInSettings(uncertified2026, '2026-11-03')).toThrow(ResultsFormatError);
+  });
+
+  it('reads county-declared local contests with note when Certified=F after county canvass while keeping state-certified offices strictly gated', async () => {
+    const postCanvassSettings: InEnrSettingsDoc = {
+      Root: {
+        WriteTime: '2026-12-11T14:22:00.000',
+        CurrentElection: '11/03/2026',
+        ElectionType: 'G',
+        Certified: 'F',
+        ...(IN_2024_GENERAL_SETTINGS.Root?.PolParties === undefined
+          ? {}
+          : { PolParties: IN_2024_GENERAL_SETTINGS.Root.PolParties }),
+      },
+    };
+    const electionNightSettings: InEnrSettingsDoc = {
+      Root: {
+        ...postCanvassSettings.Root,
+        WriteTime: '2026-11-04T02:15:00.000',
+      },
+    };
+    const certifiedSettings: InEnrSettingsDoc = {
+      Root: {
+        ...postCanvassSettings.Root,
+        WriteTime: '2027-02-10T10:00:00.000',
+        Certified: 'T',
+      },
+    };
+
+    const mixedLocalAndStateCat: InEnrCategoryDoc = {
+      Root: {
+        StatewideSummary: {
+          Race: [
+            {
+              OFFICEID: '3001',
+              OFFICE_TITLE: 'United States Representative, 4th District',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Alex Harbor', PARTY: 'R', TOTAL: 145000, isWinner: true },
+                ],
+              },
+            },
+            {
+              OFFICEID: '3002',
+              OFFICE_TITLE: 'Prosecuting Attorney Of Allen County, 38th Judicial Circuit',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Jordan Mercer', PARTY: 'R', TOTAL: 98000, isWinner: true },
+                ],
+              },
+            },
+            {
+              OFFICEID: '3003',
+              OFFICE_TITLE: 'Judge Of The Allen Circuit Court, 38th Judicial Circuit',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Taylor Quinlan', PARTY: 'R', TOTAL: 97000, isWinner: true },
+                ],
+              },
+            },
+            {
+              OFFICEID: '3004',
+              OFFICE_TITLE: 'Allen County Council, District 2',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Casey Rowan', PARTY: 'R', TOTAL: 21500, isWinner: true },
+                ],
+              },
+            },
+            {
+              OFFICEID: '3005',
+              OFFICE_TITLE: 'Allen County Clerk of the Circuit Court',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Riley Sutton', PARTY: 'R', TOTAL: 89000, isWinner: true },
+                ],
+              },
+            },
+            {
+              OFFICEID: '3006',
+              OFFICE_TITLE: 'Fort Wayne Community Schools School Board, District 2',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Morgan Kestrel', PARTY: 'N', TOTAL: 14200, isWinner: true },
+                ],
+              },
+            },
+            {
+              OFFICEID: '3007',
+              OFFICE_TITLE: 'Abington Township Trustee',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Devon Alder', PARTY: 'R', TOTAL: 410, isWinner: true },
+                ],
+              },
+            },
+            // Jay County assessor person-as-title quirk: OFFICE_TITLE matches the candidate name.
+            {
+              OFFICEID: '3008',
+              OFFICE_TITLE: 'Pat Holloway',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Pat Holloway', PARTY: 'R', TOTAL: 6100, isWinner: true },
+                ],
+              },
+            },
+            // Winner-mark vs vote-count discrepancy: lower-vote candidate marked winner -> held.
+            {
+              OFFICEID: '3009',
+              OFFICE_TITLE: 'Advance Town Council Member',
+              NumofSeats: '1',
+              Candidates: {
+                Candidate: [
+                  { NAME_ON_BALLOT: 'Quinn Linden', PARTY: 'R', TOTAL: 185, isWinner: false },
+                  { NAME_ON_BALLOT: 'Avery Briar', PARTY: 'D', TOTAL: 140, isWinner: true },
+                ],
+              },
+            },
+          ],
+        },
+        OfficeCategory: {
+          OFFICECATEGORYID: '1099',
+          OFFICE_CATEGORY_NAME: 'Mixed Races',
+          Regions: {
+            Region: [
+              {
+                MAP_JURISDICTION_TYPE: 'Locality',
+                MAP_JURISDICTION_NAME: 'Allen',
+                Races: {
+                  Race: [
+                    { OFFICEID: '3002' },
+                    { OFFICEID: '3003' },
+                    { OFFICEID: '3004' },
+                    { OFFICEID: '3005' },
+                    { OFFICEID: '3006' },
+                  ],
+                },
+              },
+              {
+                MAP_JURISDICTION_TYPE: 'Locality',
+                MAP_JURISDICTION_NAME: 'Wayne',
+                Races: { Race: { OFFICEID: '3007' } },
+              },
+              {
+                MAP_JURISDICTION_TYPE: 'Locality',
+                MAP_JURISDICTION_NAME: 'Jay',
+                Races: { Race: { OFFICEID: '3008' } },
+              },
+              {
+                MAP_JURISDICTION_TYPE: 'Locality',
+                MAP_JURISDICTION_NAME: 'Boone',
+                Races: { Race: { OFFICEID: '3009' } },
+              },
+            ],
+          },
+        },
+      },
+    };
+
+    expect(isAfterInCountyCanvass('2026-11-03', '2026-12-11T14:22:00.000')).toBe(true);
+    expect(isAfterInCountyCanvass('2026-11-03', '2026-11-04T02:15:00.000')).toBe(false);
+    expect(isAfterInCountyCanvass('2026-11-03', null)).toBe(false);
+
+    // Election-night Certified=F is rejected even for local races.
+    expect(() =>
+      parseInEnrBundle(
+        { settings: electionNightSettings, categories: [mixedLocalAndStateCat] },
+        '2026-11-03',
+      ),
+    ).toThrow(ResultsFormatError);
+
+    // Post-canvass Certified=F reads ONLY county-declared local contests with explicit note.
+    const pending = parseInEnrBundle(
+      { settings: postCanvassSettings, categories: [mixedLocalAndStateCat] },
+      '2026-11-03',
+    );
+    expect(pending.settings.certified).toBe(false);
+    expect(pending.settings.certificationStatus).toBe('county_declared_pending_state_mark');
+    expect(shouldRecheckInCertification(pending.settings)).toBe(true);
+    expect(pending.tallies.map((t) => t.contestName)).toEqual([
+      'Abington Township Trustee',
+      'Advance Town Council Member',
+      'Allen County Clerk of the Circuit Court',
+      'Allen County Council, District 2',
+      'Fort Wayne Community Schools School Board, District 2',
+    ]);
+    for (const t of pending.tallies) {
+      expect(t.certificationNote).toBe(IN_COUNTY_DECLARED_NOTE);
+    }
+    // Winner-mark conflict contest is held; valid local contests are not held.
+    expect(
+      pending.tallies.find((t) => t.contestName === 'Advance Town Council Member')?.holdWinner,
+    ).toBe(true);
+    expect(
+      pending.tallies.find((t) => t.contestName === 'Allen County Council, District 2')?.holdWinner,
+    ).toBeUndefined();
+
+    // Once Certified flips to 'T', state-certified races are accepted, note clears, and daily re-check stops.
+    const finalParsed = parseInEnrBundle(
+      { settings: certifiedSettings, categories: [mixedLocalAndStateCat] },
+      '2026-11-03',
+    );
+    expect(finalParsed.settings.certified).toBe(true);
+    expect(shouldRecheckInCertification(finalParsed.settings)).toBe(false);
+    // 8 valid races (person-as-title race #3008 is still skipped).
+    expect(finalParsed.tallies).toHaveLength(8);
+    expect(finalParsed.tallies.every((t) => t.certificationNote === undefined)).toBe(true);
+    expect(finalParsed.tallies.some((t) => t.contestName.includes('Prosecuting Attorney'))).toBe(
+      true,
+    );
+
+    // SOURCE.certifiedStored stays false while Certified=F (daily recheck) and flips true when Certified=T.
+    const stored: StoredExport = {
+      date: '2026-11-03',
+      objectKey: 'datasets/in-results-20261103/2026-12-29/2026General.zip',
+      url: 'https://enr.indianavoters.in.gov/site/data/settings.json',
+      sha256: '1'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-29T00:00:00Z',
+    };
+    const pendingZip = storedZip([
+      { name: 'settings.json', data: Buffer.from(JSON.stringify(postCanvassSettings), 'utf8') },
+      {
+        name: 'OffCatC_1099_A.json',
+        data: Buffer.from(JSON.stringify(mixedLocalAndStateCat), 'utf8'),
+      },
+    ]);
+    const finalZip = storedZip([
+      { name: 'settings.json', data: Buffer.from(JSON.stringify(certifiedSettings), 'utf8') },
+      {
+        name: 'OffCatC_1099_A.json',
+        data: Buffer.from(JSON.stringify(mixedLocalAndStateCat), 'utf8'),
+      },
+    ]);
+    expect(await SOURCE.certifiedStored?.(stored, pendingZip)).toBe(false);
+    expect(await SOURCE.certifiedStored?.(stored, finalZip)).toBe(true);
+
+    // Scope classifier sanity checks.
+    expect(classifyInCertificationScope('United States Senator')).toBe('state');
+    expect(classifyInCertificationScope('Indiana State Senator, District 12')).toBe('state');
+    expect(
+      classifyInCertificationScope('Prosecuting Attorney Of Adams County, 26th Judicial Circuit'),
+    ).toBe('state');
+    expect(classifyInCertificationScope('Judge, Carmel City Court')).toBe('state');
+    expect(classifyInCertificationScope('Allen County Clerk of the Circuit Court')).toBe('local');
+    expect(classifyInCertificationScope('Warren County Council, District 1')).toBe('local');
+    expect(classifyInCertificationScope('Unknown Mystery Heading')).toBe('unknown');
+
+    // Direct winner-mark conflict detector checks.
+    expect(
+      hasInWinnerMarkVoteConflict(
+        [
+          { name: 'One', partyText: 'Republican', votes: 100, writeIn: false, isWinner: false },
+          { name: 'Two', partyText: 'Democratic', votes: 80, writeIn: false, isWinner: false },
+        ],
+        1,
+      ),
+    ).toBe(true);
+  });
+
+  it('selects May 2, 2023 municipal primary unopposed nominees ONLY when November 2023 general has no contest for that office', () => {
+    const primary2023 = parseInEnrBundle(
+      {
+        settings: {
+          Root: {
+            CurrentElection: '05/02/2023',
+            ElectionType: 'P',
+            Certified: 'T',
+            ...(IN_2024_GENERAL_SETTINGS.Root?.PolParties === undefined
+              ? {}
+              : { PolParties: IN_2024_GENERAL_SETTINGS.Root.PolParties }),
+          },
+        },
+        categories: [
+          {
+            Root: {
+              StatewideSummary: {
+                Race: [
+                  // Unopposed single-party municipal nominee with NO November contest -> TAKEN.
+                  {
+                    OFFICEID: '4001',
+                    OFFICE_TITLE: 'Winona Lake Town Clerk-Treasurer',
+                    NumofSeats: '1',
+                    Candidates: {
+                      Candidate: [
+                        { NAME_ON_BALLOT: 'Robin Alder', PARTY: 'R', TOTAL: 412, isWinner: true },
+                      ],
+                    },
+                  },
+                  // Office WITH a November 2023 general contest -> SKIPPED.
+                  {
+                    OFFICEID: '4002',
+                    OFFICE_TITLE: 'Carmel Mayor',
+                    NumofSeats: '1',
+                    Candidates: {
+                      Candidate: [
+                        { NAME_ON_BALLOT: 'Casey Mercer', PARTY: 'R', TOTAL: 8200, isWinner: true },
+                      ],
+                    },
+                  },
+                  // Two parties fielded candidates in the primary -> SKIPPED even if absent from stub general.
+                  {
+                    OFFICEID: '4003',
+                    OFFICE_TITLE: 'Lapel Town Clerk-Treasurer',
+                    NumofSeats: '1',
+                    Candidates: {
+                      Candidate: [
+                        { NAME_ON_BALLOT: 'Jordan Briar', PARTY: 'R', TOTAL: 205, isWinner: true },
+                        { NAME_ON_BALLOT: 'Taylor Sutton', PARTY: 'D', TOTAL: 144, isWinner: true },
+                      ],
+                    },
+                  },
+                ],
+              },
+              OfficeCategory: {
+                OFFICECATEGORYID: '1040',
+                OFFICE_CATEGORY_NAME: 'Municipal Primary',
+                Regions: {
+                  Region: [
+                    {
+                      MAP_JURISDICTION_TYPE: 'Locality',
+                      MAP_JURISDICTION_NAME: 'Kosciusko',
+                      Races: { Race: { OFFICEID: '4001' } },
+                    },
+                    {
+                      MAP_JURISDICTION_TYPE: 'Locality',
+                      MAP_JURISDICTION_NAME: 'Hamilton',
+                      Races: { Race: { OFFICEID: '4002' } },
+                    },
+                    {
+                      MAP_JURISDICTION_TYPE: 'Locality',
+                      MAP_JURISDICTION_NAME: 'Madison',
+                      Races: { Race: { OFFICEID: '4003' } },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        ],
+      },
+      '2023-05-02',
+    ).tallies;
+
+    const general2023 = parseInEnrBundle(
+      {
+        settings: {
+          Root: {
+            CurrentElection: '11/07/2023',
+            ElectionType: 'G',
+            Certified: 'T',
+            ...(IN_2024_GENERAL_SETTINGS.Root?.PolParties === undefined
+              ? {}
+              : { PolParties: IN_2024_GENERAL_SETTINGS.Root.PolParties }),
+          },
+        },
+        categories: [
+          {
+            Root: {
+              StatewideSummary: {
+                Race: [
+                  {
+                    OFFICEID: '5001',
+                    OFFICE_TITLE: 'Carmel Mayor',
+                    NumofSeats: '1',
+                    Candidates: {
+                      Candidate: [
+                        {
+                          NAME_ON_BALLOT: 'Casey Mercer',
+                          PARTY: 'R',
+                          TOTAL: 12000,
+                          isWinner: true,
+                        },
+                        {
+                          NAME_ON_BALLOT: 'Morgan Vance',
+                          PARTY: 'D',
+                          TOTAL: 9500,
+                          isWinner: false,
+                        },
+                      ],
+                    },
+                  },
+                ],
+              },
+              OfficeCategory: {
+                OFFICECATEGORYID: '1041',
+                OFFICE_CATEGORY_NAME: 'Municipal General',
+                Regions: {
+                  Region: [
+                    {
+                      MAP_JURISDICTION_TYPE: 'Locality',
+                      MAP_JURISDICTION_NAME: 'Hamilton',
+                      Races: { Race: { OFFICEID: '5001' } },
+                    },
+                  ],
+                },
+              },
+            },
+          },
+        ],
+      },
+      '2023-11-07',
+    ).tallies;
+
+    const selected = selectInUnopposedMunicipalPrimaryWinners({
+      primaryTallies: primary2023,
+      generalTallies: general2023,
+    });
+    expect(selected).toHaveLength(1);
+    expect(selected[0]?.contestName).toBe('Winona Lake Town Clerk-Treasurer');
+    expect(selected[0]?.partyText).toBe('Republican');
+    expect(selected[0]?.certificationNote).toBe(IN_UNOPPOSED_PRIMARY_NOTE);
+    expect(selected[0]?.candidates[0]?.name).toBe('Robin Alder');
   });
 });
 
