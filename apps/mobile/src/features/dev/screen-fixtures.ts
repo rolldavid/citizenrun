@@ -5,6 +5,8 @@ import { ActivityScreenView } from '@/features/activity';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { ReauthSheet, SignInScreenView, WelcomeScreenView } from '@/features/auth';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { CampaignsScreenView } from '@/features/campaigns';
+import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import { DistrictRevealPin, ExploreScreenView } from '@/features/explore';
 import { exploreFixtures } from '@/features/explore/fixtures';
 import { HomeScreenView, LandingScreenView } from '@/features/feed';
@@ -413,6 +415,7 @@ export const SCREEN_FIXTURES: Readonly<Record<string, ScreenRegistryEntry>> = {
   'root-layout': defineScreen(RootLayoutView, rootFixtures, { mode: 'own' }),
   // Tab roots: their fixtures' days and deadlines are counted from the day they load.
   activity: defineScreen(ActivityScreenView, activityFixtures, { mode: 'app', active: 'activity' }),
+  campaigns: defineScreen(CampaignsScreenView, campaignsFixtures, { mode: 'app', active: null }),
   profile: defineScreen(OwnProfileScreenView, ownProfileFixtures, {
     mode: 'app',
     active: 'profile',

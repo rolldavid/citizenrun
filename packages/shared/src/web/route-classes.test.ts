@@ -16,6 +16,7 @@ const CASES: ReadonlyArray<[string, RouteClass]> = [
   ['/onboarding/issues', 'onboarding'],
   ['/onboarding/location', 'onboarding'],
   ['/create', 'session'],
+  ['/campaigns', 'session'],
   ['/activity', 'session'],
   ['/profile', 'session'],
   ['/messages', 'session'],
@@ -131,6 +132,7 @@ describe('routeClassOf', () => {
       ],
       session: [
         '/create',
+        '/campaigns',
         '/activity',
         '/profile',
         '/messages',

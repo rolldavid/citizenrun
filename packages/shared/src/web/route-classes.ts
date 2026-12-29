@@ -44,6 +44,7 @@ export const ROUTE_CLASSES: readonly RouteClassRow[] = [
     routeClass: 'session',
     patterns: [
       '/create',
+      '/campaigns',
       '/activity',
       '/profile',
       '/messages',

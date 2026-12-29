@@ -6,6 +6,7 @@ import { SCREEN_FIXTURES, defineScreen, defineStaticScreen } from '@/features/de
 import type { ScreenRegistryEntry } from '@/features/dev/screen-fixtures';
 import { activityFixtures } from '@/features/activity/fixtures';
 import { reauthFixtures, signInFixtures, welcomeFixtures } from '@/features/auth/fixtures';
+import { campaignsFixtures } from '@/features/campaigns/fixtures';
 import { exploreFixtures } from '@/features/explore/fixtures';
 import { homeFixtures, landingFixtures } from '@/features/feed/fixtures';
 import {
@@ -316,6 +317,7 @@ describe('the registry', () => {
       explore: [...Object.keys(exploreFixtures), 'exploreMapStore'].sort(),
       'root-layout': Object.keys(rootFixtures).sort(),
       activity: Object.keys(activityFixtures).sort(),
+      campaigns: Object.keys(campaignsFixtures).sort(),
       profile: Object.keys(ownProfileFixtures).sort(),
       'not-found': Object.keys(notFoundFixtures).sort(),
       'system-update': Object.keys(systemUpdateFixtures).sort(),

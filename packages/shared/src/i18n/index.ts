@@ -18,6 +18,7 @@ import { calendar } from './en/calendar.ts';
 import { run } from './en/run.ts';
 import { forms } from './en/forms.ts';
 import { activity } from './en/activity.ts';
+import { campaigns } from './en/campaigns.ts';
 import { post } from './en/post.ts';
 import { safety } from './en/safety.ts';
 import { messages } from './en/messages.ts';
@@ -58,6 +59,7 @@ export const RESOURCES = {
     run,
     forms,
     activity,
+    campaigns,
     post,
     safety,
     messages,
@@ -89,6 +91,7 @@ export const NAMESPACES = [
   'run',
   'forms',
   'activity',
+  'campaigns',
   'post',
   'safety',
   'messages',

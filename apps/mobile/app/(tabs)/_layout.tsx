@@ -19,6 +19,7 @@ export default function TabsLayout() {
       >
         <Tabs.Screen name="index" />
         <Tabs.Screen name="explore" />
+        <Tabs.Screen name="campaigns" />
         <Tabs.Screen name="create" />
         <Tabs.Screen name="activity" />
         <Tabs.Screen name="profile" />
