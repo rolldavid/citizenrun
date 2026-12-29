@@ -1846,6 +1846,40 @@ describe('List', () => {
     expect(onVisibleChange).toHaveBeenLastCalledWith(['office-4', 'office-5']);
   });
 
+  it('a message of a thread that is longer than the list is seen once it fills half of the list', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const onVisibleChange = vi.fn();
+    const rows = STATES.ready.items;
+    draw(<List<Row> {...STATES.ready} anchor="bottom" onVisibleChange={onVisibleChange} />);
+    const [pair] = handed<Row>().viewabilityConfigCallbackPairs ?? [];
+    expect(pair?.viewabilityConfig).toEqual({
+      viewAreaCoveragePercentThreshold: 50,
+      minimumViewTime: 0,
+    });
+    const fills = (at: readonly number[]): void => {
+      act(() => {
+        pair?.onViewableItemsChanged?.({
+          viewableItems: at.flatMap((index) => {
+            const row = rows[index];
+            return row === undefined ? [] : [token(row, index)];
+          }),
+          changed: [],
+        });
+      });
+    };
+    // Neither measure takes back what the other sees.
+    fills([2]);
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-3']);
+    see(
+      [rows[1]].filter((row) => row !== undefined),
+      rows,
+    );
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-2', 'office-3']);
+    fills([]);
+    expect(onVisibleChange).toHaveBeenLastCalledWith(['office-2']);
+  });
+
   it('video viewability is 60%', () => {
     setViewport(...COMPACT);
     flash.standIn = true;

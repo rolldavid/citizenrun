@@ -141,6 +141,9 @@ const VIDEO_VISIBILITY = { itemVisiblePercentThreshold: video.visibleThreshold }
 const VIDEO_COVERAGE = { viewAreaCoveragePercentThreshold: video.visibleThreshold };
 // The feed tracker times its own continuous second. FlashList otherwise delays each change.
 const ITEM_VISIBILITY = { itemVisiblePercentThreshold: 50, minimumViewTime: 0 };
+// A message longer than twice the list never shows half of itself: it is seen once it fills half of
+// the list.
+const ITEM_COVERAGE = { viewAreaCoveragePercentThreshold: 50, minimumViewTime: 0 };
 
 /**
  * A list anchored to its bottom keeps its last item in view when one arrives while the reader is
@@ -838,6 +841,40 @@ export function List<T>({
     onVisibleChange(next);
   }, [items, keyOf, onVisibleChange]);
 
+  // What each of the two measures last reported: an item is seen by either.
+  const measured = useRef<{ shown: readonly ViewToken<T>[]; filling: readonly ViewToken<T>[] }>({
+    shown: [],
+    filling: [],
+  });
+  const report = (measure: 'shown' | 'filling', tokens: readonly ViewToken<T>[]): void => {
+    measured.current = { ...measured.current, [measure]: tokens };
+    const seen = new Map<number, string>();
+    for (const { index, item } of [...measured.current.filling, ...measured.current.shown]) {
+      if (index !== null) seen.set(index, keyOf(item));
+    }
+    const indices = [...seen.keys()].sort((a, b) => a - b);
+    const keys = indices.map((index) => seen.get(index) ?? '');
+    visible.current = { indices, keys };
+    onVisibleChange?.(keys);
+  };
+  const latestReport = useRef(report);
+  useEffect(() => {
+    latestReport.current = report;
+  });
+  // Of a thread alone. React Native refuses a pairs array that changes between renders.
+  const [filling] = useState<VideoPairs<T> | null>(() =>
+    bottom && onVisibleChange !== undefined
+      ? [
+          {
+            viewabilityConfig: ITEM_COVERAGE,
+            onViewableItemsChanged: ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
+              latestReport.current('filling', viewableItems);
+            },
+          },
+        ]
+      : null,
+  );
+
   const wasAtTop = useRef<boolean | null>(null);
   // Whether the list rests at its top: an item that arrives before the first is then shown, where
   // a reader further down keeps the items in view where they are.
@@ -1095,17 +1132,12 @@ export function List<T>({
         onVisibleChange === undefined && !keyboardItems
           ? null
           : ({ viewableItems }: { viewableItems: ViewToken<T>[] }) => {
-              const keys = viewableItems.map((token) => keyOf(token.item));
-              visible.current = {
-                indices: viewableItems.flatMap((token) =>
-                  token.index === null ? [] : [token.index],
-                ),
-                keys,
-              };
-              onVisibleChange?.(keys);
+              report('shown', viewableItems);
             }
       }
-      {...(activation.pairs === null ? {} : { viewabilityConfigCallbackPairs: activation.pairs })}
+      {...(filling === null && activation.pairs === null
+        ? {}
+        : { viewabilityConfigCallbackPairs: filling ?? activation.pairs ?? [] })}
       scrollEventThrottle={16}
       onScroll={(event: NativeSyntheticEvent<NativeScrollEvent>) => {
         const { contentOffset, contentSize, layoutMeasurement } = event.nativeEvent;
