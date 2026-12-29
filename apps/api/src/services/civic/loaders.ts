@@ -29,6 +29,7 @@ import {
   termPayCents,
   toFieldMeta,
   toPartyLabel,
+  soleRunOf,
 } from '@citizenrun/shared';
 import type {
   CampaignLinkView,
@@ -170,8 +171,15 @@ function countedVotes(votes: VoteCounts): VoteCounts {
     : votes;
 }
 
-/** The newest general result (L-office-summary step 8b); null when the office has none. */
-function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
+/**
+ * The newest general result (L-office-summary step 8b); null when the office has none. The answer has no
+ * names, so whether nobody else ran is decided here; where the row names nobody who stood (soleRunOf),
+ * `contested` is sent as not known, and no reader says more than the row does.
+ */
+function lastResultOf(
+  row: OfficeSummaryRow,
+  log: Pick<Logger, 'warn'>,
+): OfficeSummary['lastResult'] {
   if (row.lastResultId === null || row.lastResultElectionDate === null) {
     return null;
   }
@@ -181,6 +189,24 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
     marginVotes: row.lastResultMarginVotes,
   });
   const { totalVotes: total, marginVotes: margin } = counted;
+  const race = {
+    contested: row.lastResultContested,
+    candidates: row.lastResultCandidates,
+    totalVotes: total,
+    winnerVotes: counted.winnerVotes,
+  };
+  const sole = soleRunOf({
+    ...race,
+    noVote: resultNoVote(
+      {
+        ...race,
+        id: row.lastResultId,
+        sourceUrl: row.lastResultSourceUrl,
+        noVote: row.lastResultNoVote,
+      },
+      log,
+    ),
+  });
   return {
     resultId: row.lastResultId,
     electionDate: row.lastResultElectionDate,
@@ -192,7 +218,8 @@ function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
       margin !== null && total !== null && total > 0
         ? roundHalfAwayFromZero((100 * margin) / total, 1)
         : null,
-    contested: row.lastResultContested,
+    contested: race.contested === false && sole === null ? null : race.contested,
+    nobodyElseRan: sole === 'nobody_else',
     certified: row.lastResultCertified ?? false,
     sourceUrl: sendableAddress(row.lastResultSourceUrl),
     checkedAt: row.lastResultCheckedAt,
@@ -393,10 +420,12 @@ export function winLineOf(
         ? null
         : { rateBp, baseKind: row.retentionTurnoutBasis };
   } else if (general !== null) {
-    if (general.contested === false) {
+    const sole = soleRunOf(general);
+    if (sole !== null) {
       result = {
         kind: 'unopposed',
         year: yearOf(general.electionDate),
+        nobodyElseRan: sole === 'nobody_else',
         certified: general.certified,
       };
     } else if (general.marginVotes !== null) {
@@ -689,7 +718,7 @@ function toOfficeSummary(
     featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
     openSeat: row.openSeat,
-    lastResult: lastResultOf(row),
+    lastResult: lastResultOf(row, input.ctx.log),
     electoral: electoralOf(row, input.ctx),
     fieldMeta,
     retiredAt: row.retiredAt,

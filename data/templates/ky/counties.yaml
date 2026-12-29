@@ -1339,6 +1339,578 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'constables-3'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Bath|Boone|Boyd|Campbell|Carlisle|Carroll|Estill|Grant|Graves|Greenup|Hickman|Jackson|Johnson|Kenton|Lyon|McCracken|Magoffin|Marshall|Mason|Montgomery|Owsley|Perry|Webster|Wolfe) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx'
+            quote: 'Kentucky State Board of Elections 2026 General Recap Sheets (and KACo County Officials Directory for Magoffin): each listed county has 3 magisterial districts electing 1 constable per district under Ky. Const. sec. 99.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheets'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables-4'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Breathitt|Bullitt|Caldwell|Calloway|Casey|Cumberland|Floyd|Fulton|Gallatin|Hancock|Knott|Larue|Lawrence|Lee|Leslie|Lewis|Lincoln|Livingston|McCreary|Madison|Metcalfe|Owen|Pendleton|Rowan|Trimble|Wayne|Whitley) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx'
+            quote: 'Kentucky State Board of Elections 2026 General Recap Sheets (2022 recap for Rowan; KACo County Officials Directory for Breathitt): each listed county has 4 magisterial districts electing 1 constable per district under Ky. Const. sec. 99.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheets'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables-5'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Allen|Ballard|Bell|Butler|Carter|Garrard|Green|Harlan|Hart|Henderson|Knox|Letcher|Marion|Martin|Menifee|Monroe|Morgan|Muhlenberg|Nelson|Nicholas|Ohio|Powell|Pulaski|Robertson|Rockcastle|Russell|Spencer|Todd|Union) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 5
+            source_url: 'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx'
+            quote: 'Kentucky State Board of Elections 2026 General Recap Sheets (and KACo County Officials Directory for Robertson): each listed county has 5 magisterial districts electing 1 constable per district under Ky. Const. sec. 99.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheets'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables-6'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Anderson|Boyle|Breckinridge|Clark|Clay|Clinton|Crittenden|Edmonson|Fleming|Franklin|Grayson|Henry|Jessamine|Laurel|Logan|Meade|Mercer|Pike|Taylor|Warren|Washington) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 6
+            source_url: 'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx'
+            quote: 'Kentucky State Board of Elections 2026 General Recap Sheets: each listed county has 6 magisterial districts electing 1 constable per district under Ky. Const. sec. 99.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheets'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables-7'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Adair|Barren|Bourbon|Elliott|Hopkins|Scott|Shelby|Trigg) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 7
+            source_url: 'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx'
+            quote: 'Kentucky State Board of Elections 2026 General Recap Sheets: each listed county has 7 magisterial districts electing 1 constable per district under Ky. Const. sec. 99.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheets'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables-8'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Bracken|Christian|Hardin|Harrison|Oldham|Woodford) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 8
+            source_url: 'https://elect.ky.gov/results/2020-2029/Pages/2026General-Recap-Sheets.aspx'
+            quote: 'Kentucky State Board of Elections 2026 General Recap Sheets: each listed county has 8 magisterial districts electing 1 constable per district under Ky. Const. sec. 99.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheets'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'daviess-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Daviess County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Daviess.pdf'
+            quote: 'Daviess County 2026 General Election Recap Sheet: CONSTABLE Central Magisterial District, CONSTABLE Eastern Magisterial District, CONSTABLE Western Magisterial District.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheet (Daviess County)'
+          label_pattern: null
+          district_labels:
+            - 'Central District'
+            - 'Eastern District'
+            - 'Western District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'mclean-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^McLean County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/McLean.pdf'
+            quote: 'McLean County 2026 General Election Recap Sheet: Northeast, Northwest, Southeast, and Southwest Magisterial Districts.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheet (McLean County)'
+          label_pattern: null
+          district_labels:
+            - 'Northeast District'
+            - 'Northwest District'
+            - 'Southeast District'
+            - 'Southwest District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'simpson-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Simpson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 4
+            source_url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Simpson.pdf'
+            quote: 'Simpson County 2026 General Election Recap Sheet: CONSTABLE East Magisterial District, CONSTABLE North Magisterial District, CONSTABLE South Magisterial District, CONSTABLE West Magisterial District.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheet (Simpson County)'
+          label_pattern: null
+          district_labels:
+            - 'East District'
+            - 'North District'
+            - 'South District'
+            - 'West District'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
   - key: 'municipality'
     offices:
       - key: 'jefferson-county-clerk'
@@ -2413,6 +2985,130 @@ government_types:
             source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
             quote: 'Additional Requirement: must receive a passing grade of 70% or more on a written examination prepared and administered by the Administrative Office of the Courts.'
             citation: 'State Board of Elections, Qualifications & Filing Fees: Circuit Court Clerk'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'jefferson-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Louisville/Jefferson County metro government$'
+          population_min: null
+          population_max: null
+        title: 'Jefferson County Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Jefferson.pdf'
+            quote: 'Jefferson County 2026 General Election Recap Sheet: CONSTABLE - DISTRICT 1, CONSTABLE - DISTRICT 2, CONSTABLE - DISTRICT 3.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheet (Jefferson County)'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'fayette-constables'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^Lexington-Fayette urban county$'
+          population_min: null
+          population_max: null
+        title: 'Fayette County Constable, {label}'
+        seats:
+          arrangement: 'by_district'
+          count: null
+          district_count:
+            value: 3
+            source_url: 'https://elect.ky.gov/results/2020-2029/2026ElectionReports/GeneralRecaps/Fayette.pdf'
+            quote: 'Fayette County 2026 General Election Recap Sheet: CONSTABLE District 1, CONSTABLE District 2, CONSTABLE District 3.'
+            citation: 'Ky. Const. sec. 99; KY SBE 2026 General Recap Sheet (Fayette County)'
+          label_pattern: 'District {n}'
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: null
+            nth_weekday:
+              n: 1
+              weekday: 'mon'
+            year_offset: 1
+          source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=108'
+          quote: "and in each Justice's District one Justice of the Peace and one Constable, who shall enter upon the discharge of the duties of their offices on the first Monday in January after their election, and who shall hold their offices four years until the election and qualification of their successors."
+          citation: 'Ky. Const. sec. 99'
+        schedule: 'ky_county_quadrennial'
+        track_set: 'ky_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://apps.legislature.ky.gov/law/statutes/statute.aspx?id=57002'
+          quote: "candidates for offices to be voted for by the electors of one (1) county or of a district less than one (1) county, except candidates for members of Congress, members of the General Assembly, and Commonwealth's attorneys, shall file their nomination papers with the county clerk of the county not earlier than the first Wednesday after the first Monday in November of the year preceding the year the office will appear on the ballot and not later than the first Friday following the first Monday in January preceding the day fixed by law for holding the primary."
+          citation: 'KRS 118.165(1)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '24'
+            source_url: 'https://apps.legislature.ky.gov/Law/Constitution/Constitution/ViewConstitution?rsn=110'
+            quote: 'Constables shall possess the same qualifications as Sheriffs, and their jurisdictions shall be coextensive with the counties in which they reside.'
+            citation: 'Ky. Const. sec. 101; Ky. Const. sec. 100'
+          - kind: 'residency'
+            value: 'resided in Kentucky 2 years, and in the county and district 1 year before the election'
+            source_url: 'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx'
+            quote: 'At the time of election, must be at least 24 years of age, a citizen of Kentucky, has resided in the State 2 years, and 1 year next preceding his election in the county and district in which he is a candidate.'
+            citation: 'Ky. Const. sec. 100, 101 (State Board of Elections, Qualifications & Filing Fees)'
         job_restrictions: []
         district: null
         wikidata_position: null

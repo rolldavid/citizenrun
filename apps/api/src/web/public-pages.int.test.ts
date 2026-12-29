@@ -18,7 +18,12 @@ import {
   insertUser,
 } from '@citizenrun/db/testing';
 import type { OfficeRow, PersonRow, UserRow } from '@citizenrun/db';
-import { PUBLIC_HERO_CSS, PublicPageDataSchema, formatDate } from '@citizenrun/shared';
+import {
+  PUBLIC_HERO_CSS,
+  PublicPageDataSchema,
+  brandVariant,
+  formatDate,
+} from '@citizenrun/shared';
 import type { PublicPageData } from '@citizenrun/shared';
 import { slideDesign } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -42,22 +47,15 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const HOURLY = 'public, max-age=3600, s-maxage=3600';
 const RENDER_TIMEOUT_MS = 120_000;
 const COOKIE_NAME = '__Host-os_session';
+const APP_NAME = brandVariant('development').displayName;
 const ORIGIN = 'https://app.example.test';
 const DATA_BLOCK = /<script type="application\/json" id="os-page-data">([\s\S]*?)<\/script>/;
 const STRUCTURED = /<script type="application\/ld\+json">([\s\S]*?)<\/script>/g;
 const SOURCE_URL = 'https://www.sos.example.test/calendar';
 const NOINDEX_META = '<meta name="robots" content="noindex">';
 const INDEX_META = '<meta name="robots" content="index">';
-const FACT_TERMS = [
-  'Pay',
-  'Next vote',
-  'Filing deadline',
-  'Filing fee',
-  'Signatures required',
-  'Where to file',
-  'Who holds it now',
-  'Candidates',
-];
+// The rows of this file's elections have no source for their day, so no next vote is said.
+const FACT_TERMS = ['Who holds it now', 'Filing deadline', 'Candidates'];
 // Owner values of a deployed environment, all fixtures (never real).
 const DEPLOYED_FIXTURE_VALUES = {
   RESEND_API_KEY: 're_fixture_0000000000',
@@ -375,7 +373,7 @@ describe('the office page', () => {
     expect(none.html).not.toContain('apple-itunes-app');
   });
 
-  it('the hero states every deadline with its proof', async () => {
+  it('the hero states the facts, and nothing of where they were read', async () => {
     const { office } = await liveOffice();
     const { html } = await page(`/office/${office.slug}`);
     const hero = heroOf(html);
@@ -401,22 +399,13 @@ describe('the office page', () => {
     expect(hero).toContain(
       `<img src="/og/office/${office.id}.png?format=share&amp;theme=light&amp;v=${image.shareLightHash}" width="1080" height="1350" alt="${escapeHtml(image.alt)}" fetchpriority="high" decoding="async">`,
     );
-    const lines = /<ul class="os-hero__lines">([\s\S]*?)<\/ul>/.exec(hero)?.[1] ?? '';
-    expect(lines).toBe(
-      image.altSentences
-        .slice(1)
-        .map((line) => `<li>${escapeHtml(line)}</li>`)
-        .join(''),
-    );
-    expect(image.altSentences.length).toBeGreaterThan(1);
     expect([...hero.matchAll(/<dt>([^<]*)<\/dt>/g)].map((match) => match[1])).toEqual(FACT_TERMS);
     const deadline = /<dt>Filing deadline<\/dt><dd>([\s\S]*?)<\/dd>/.exec(hero)?.[1] ?? '';
-    expect(deadline).toContain(`${formatDate(day(20), 'en', 'weekday')} at 12:00 noon Central`);
-    expect(deadline).toContain('<span class="os-hero__confidence">Medium confidence</span>');
-    expect(deadline).toContain(
-      `<a class="os-hero__source" href="${SOURCE_URL}" rel="nofollow noopener noreferrer">sos.example.test</a>`,
+    expect(deadline).toBe(`${formatDate(day(20), 'en', 'weekday')} at 12:00 noon Central`);
+    // Neither where a fact was read nor how sure it is (D-1175).
+    expect(hero).not.toMatch(
+      /sos\.example\.test|os-hero__(?:source|confidence|lines)|confidence|not known|Confirm with/iu,
     );
-    expect(hero).toContain('<p class="os-hero__note">Confirm with your election office.</p>');
     expect(hero).toContain('aria-label="Facts about this office"');
   });
 
@@ -451,7 +440,7 @@ describe('the office page', () => {
     expect(data.route === 'office' ? data.data.candidatesCount : null).toBe(32);
   });
 
-  it('an unknown deadline says so', async () => {
+  it('a deadline and candidates nobody knows have no row', async () => {
     const db = testApp.deps.db;
     const unknown = await countyOffice();
     await insertElection(db, { officeId: unknown.id, electionDate: day(120) }, ctx());
@@ -467,10 +456,8 @@ describe('the office page', () => {
       ctx(),
     );
     const unknownHero = heroOf((await page(`/office/${unknown.slug}`)).html);
-    const unknownDeadline =
-      /<dt>Filing deadline<\/dt><dd>([\s\S]*?)<\/dd>/.exec(unknownHero)?.[1] ?? '';
-    expect(unknownDeadline).toBe('Filing deadline not known yet');
-    expect(unknownHero).toContain('<dt>Candidates</dt><dd>Who has filed is not known yet.</dd>');
+    expect(unknownHero).not.toMatch(/<dt>(?:Filing deadline|Candidates)<\/dt>/u);
+    expect(unknownHero).toContain('<h1 class="os-hero__title">County Clerk</h1>');
     const closedHero = heroOf((await page(`/office/${closed.slug}`)).html);
     expect(/<dt>Filing deadline<\/dt><dd>([\s\S]*?)<\/dd>/.exec(closedHero)?.[1]).toBe(
       'Filing closed',
@@ -614,7 +601,7 @@ describe('the candidate page', () => {
       [filed.person, `${filed.person.name} filed for ${place}.`],
       [won.person, `${won.person.name} won the election for ${place}.`],
       [holder, `${holder.name} holds the office of ${place}.`],
-      [nobody, `${nobody.name}, from public records.`],
+      [nobody, `${nobody.name} on ${APP_NAME}.`],
     ] as const;
     for (const [person, description] of cases) {
       const result = await page(`/c/${person.slug}`);

@@ -181,7 +181,6 @@ export * from './campaign-money';
 export * from './outside-totals';
 export * from './money-history';
 export * from './track-record';
-export * from './race-outside';
 export * from './under-review';
 export * from './committee-header';
 export * from './committee-facts';

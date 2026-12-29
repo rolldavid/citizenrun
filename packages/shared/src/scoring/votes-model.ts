@@ -196,7 +196,7 @@ export function votesModelEstimate(
 }
 
 /**
- * `contested` of the office's newest results (every kind) dated before `beforeDate`, keeping only
+ * `hadOpponent` of the office's newest results (every kind) dated before `beforeDate`, keeping only
  * the certified ones when any is: true or false when they all agree, null when they differ, one is
  * null, or there is no earlier result. The trainer applies the same rule to its export lines.
  */
@@ -216,10 +216,10 @@ export function contestedLast(
   }
   const latest = earlier.filter((r) => r.electionDate === newest);
   const kept = latest.some((r) => r.certified) ? latest.filter((r) => r.certified) : latest;
-  if (kept.every((r) => r.contested === true)) {
+  if (kept.every((r) => r.hadOpponent === true)) {
     return true;
   }
-  if (kept.every((r) => r.contested === false)) {
+  if (kept.every((r) => r.hadOpponent === false)) {
     return false;
   }
   return null;

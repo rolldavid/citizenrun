@@ -7,6 +7,7 @@ import {
   capitalized,
   comingVoteLine,
   contactLinkLabel,
+  disputedWindow,
   filingWindowState,
   filledAt,
   firstSentence,
@@ -17,6 +18,7 @@ import {
   formatWholeMoney,
   formatNumber,
   isAbout,
+  noDateText,
   officePlace,
   partyLabel,
   payMinimum,
@@ -45,7 +47,6 @@ import type { DisplayValue } from '@/ui/display-value';
 import {
   deadlineDate,
   deadlineInputOfElection,
-  disputedWindow,
   joinDots,
   partyWords,
   formatList,
@@ -306,15 +307,25 @@ export function presentNextDate(
       testID: OFFICE_TEST_IDS.nextDate,
     };
   }
-  return state === 'disputed'
-    ? {
-        label: t('office:now.closes'),
-        value: t('common:dateUnavailable'),
+  if (state === 'disputed') {
+    return {
+      label: t('office:now.closes'),
+      value: t('common:dateUnavailable'),
+      line: null,
+      daysLeft: null,
+      testID: OFFICE_TEST_IDS.nextDate,
+    };
+  }
+  const why = noDateText(office, t, ctx.locale);
+  return why === null
+    ? null
+    : {
+        label: t('office:now.nextElection'),
+        value: why,
         line: null,
         daysLeft: null,
         testID: OFFICE_TEST_IDS.nextDate,
-      }
-    : null;
+      };
 }
 
 export type OpenSeat = { title: string; line: string | null };

@@ -114,6 +114,7 @@ export function useRunPlanViewModel(slug: string): RunPlanViewModel {
     declarationId: declarationId ?? '',
     officeId,
     officeSlug: slug,
+    office: declaration.data?.declaration.office ?? null,
     officeHref,
   });
   const formList = forms.data?.items;

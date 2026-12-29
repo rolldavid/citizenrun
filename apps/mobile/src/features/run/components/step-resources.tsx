@@ -45,6 +45,8 @@ function formLabel(source: NonNullable<ReturnType<typeof officialFilingLink>>, t
   }
 }
 
+const FORM_ID = 'run.step-form';
+
 type FormRowProps = {
   entry: RunFormEntry;
   t: TFunction;
@@ -58,7 +60,7 @@ type FormRowProps = {
  */
 function FormRow({ entry, t, onFill }: FormRowProps): JSX.Element {
   const row = presentFormRow(entry.form, t);
-  const id = `run.step-form-${entry.form.id}`;
+  const id = `${FORM_ID}-${entry.form.id}`;
   return (
     <ListRow
       form="inCard"

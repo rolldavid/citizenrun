@@ -9,6 +9,7 @@ import {
   TRACK_ODD_YEAR,
   TRACK_STATE,
   VOTES_NOW,
+  federalFunding,
 } from '@/lib/view-models/__fixtures__/track-record';
 
 import { presentTrackRecord } from './present-track-record';
@@ -45,6 +46,25 @@ describe('a track record', () => {
       'Of the money from individuals, 25% came from donors who gave $200 or less',
     );
     expect(present(TRACK_STATE)?.money?.label).toBe('Contributions');
+  });
+
+  it('says the day of the reports of a federal campaign alone', () => {
+    const { period } = TRACK_KNOWN.funding;
+    if (period === null) throw new Error('the period is known');
+    const lines = (level: typeof period.level) =>
+      present({ votes: null, funding: { status: 'known', period: { ...period, level } } })?.money
+        ?.lines;
+    expect(lines('federal')).toContain('Reports through Sep 30, 2026');
+    expect(lines('state')?.join(' ')).not.toContain('through');
+  });
+
+  it('says of a person with several campaigns that some may not be in the total', () => {
+    const some = 'Some of their campaigns in this period may not be in these amounts.';
+    const record = { votes: null, funding: federalFunding({ severalCampaigns: true }) };
+    for (const form of ['card', 'row'] as const) {
+      expect(present(record, form)?.money?.lines[0]).toBe(some);
+      expect(present(TRACK_KNOWN, form)?.money?.lines).not.toContain(some);
+    }
   });
 
   it('gifts of too few people leave the total alone, and nothing is called not known', () => {

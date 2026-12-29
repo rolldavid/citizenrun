@@ -105,10 +105,10 @@ import { Meter } from '@/ui/components/meter';
 import { MeterInputs } from '@/ui/components/meter-inputs';
 import { MoneyGroupHeading } from '@/ui/components/money-group-heading';
 import { CampaignMoney } from '@/ui/components/campaign-money';
+import { CampaignTotals } from '@/ui/components/campaign-totals';
 import { GiftFigures } from '@/ui/components/gift-figures';
 import { MoneyHistory } from '@/ui/components/money-history';
 import { OutsideTotals } from '@/ui/components/outside-totals';
-import { RaceOutside } from '@/ui/components/race-outside';
 import { TrackRecord } from '@/ui/components/track-record';
 import { MoneyRow } from '@/ui/components/money-row';
 import { MoneyRowDetail } from '@/ui/components/money-row-detail';
@@ -362,10 +362,10 @@ import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures'
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
 import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
 import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures';
+import * as campaignTotalsFixtures from '@/ui/components/campaign-totals.fixtures';
 import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
 import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
 import * as outsideTotalsFixtures from '@/ui/components/outside-totals.fixtures';
-import * as raceOutsideFixtures from '@/ui/components/race-outside.fixtures';
 import * as trackRecordFixtures from '@/ui/components/track-record.fixtures';
 import * as moneyRowFixtures from '@/ui/components/money-row.fixtures';
 import * as noticeFixtures from '@/ui/components/notice.fixtures';
@@ -3090,11 +3090,11 @@ const GALLERY_SECTIONS: readonly GallerySection[] = [
   ),
   section('C-ReceiptLinks', 'receipt-links', 'wide', ReceiptLinks, receiptLinksFixtures),
   section('C-FundingFooter', 'funding-footer', 'wide', FundingFooter, fundingFooterFixtures),
+  section('C-CampaignTotals', 'campaign-totals', 'full', CampaignTotals, campaignTotalsFixtures),
   section('C-CampaignMoney', 'campaign-money', 'wide', CampaignMoney, campaignMoneyFixtures),
   section('C-GiftFigures', 'gift-figures', 'wide', GiftFigures, giftFiguresFixtures),
   section('C-MoneyHistory', 'money-history', 'wide', MoneyHistory, moneyHistoryFixtures),
   section('C-OutsideTotals', 'outside-totals', 'wide', OutsideTotals, outsideTotalsFixtures),
-  section('C-RaceOutside', 'race-outside', 'wide', RaceOutside, raceOutsideFixtures),
   section('C-TrackRecord', 'track-record', 'wide', TrackRecord, trackRecordFixtures),
   section('C-FundingPointer', 'funding-pointer', 'wide', FundingPointer, fundingPointerFixtures),
   section('C-UnderReview', 'under-review', 'wide', UnderReview, underReviewFixtures),

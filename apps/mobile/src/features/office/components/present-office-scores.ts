@@ -4,11 +4,11 @@ import {
   formatDate,
   formatNumber,
   leanLabel,
-  nobodyElseRan,
   partyLabel,
   resultPeople,
   resultSeatOf,
   seatsNotKnown,
+  soleRunOf,
   voteKindText,
 } from '@citizenrun/shared';
 import type { OfficeDetail, ResultSeat, ResultView, TFunction } from '@citizenrun/shared';
@@ -189,9 +189,7 @@ export function presentResultPeople(
   // only that others ran is said, so the one person on it is not taken for the only one.
   let note: string | null = null;
   if (noVoteOf(result) === null) {
-    if (gap === 'no_votes' && nobodyElseRan(result)) {
-      note = t('office:results.uncontested');
-    } else if (people.length === 1 && result.contested === true) {
+    if (people.length === 1 && result.contested === true) {
       note = t('office:results.othersRan');
     }
   }
@@ -313,10 +311,11 @@ export function presentResults(
     if (result.kind === 'retention') {
       marginCell = kept === null ? null : whole(kept, DEPTH_TEST_IDS.officeResultRetention);
     } else {
+      const sole = soleRunOf(result);
       marginCell =
-        result.contested === false
+        sole !== null
           ? words(
-              nobodyElseRan(result)
+              sole === 'nobody_else'
                 ? t('office:results.uncontested')
                 : t('office:results.noneListed'),
             )

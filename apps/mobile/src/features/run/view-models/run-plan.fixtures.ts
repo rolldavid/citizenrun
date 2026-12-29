@@ -45,6 +45,8 @@ const BASE: PlanReady = {
     oneTap: true,
     updates: false,
     status: 'idle',
+    said: 'idle',
+    tally: { added: 0, done: 0, changed: 0, total: 0 },
     events: calendarEventsOf(BASE_PLAN),
     onAdd: noop,
     onDownload: noop,
@@ -64,6 +66,8 @@ const BASE: PlanReady = {
   onOpenSource: noop,
   onOpenContact: () => Promise.resolve('opened'),
 };
+
+const DATES = BASE.calendar.events.length;
 
 /** The base with another plan; the calendar's dates follow the plan. */
 function withPlan(plan: RunPlan, rest: Partial<PlanReady> = {}): PlanReady {
@@ -512,7 +516,49 @@ export const runPlanWeb = ready({
 
 export const runPlanCalendarAdded = ready({
   ...BASE,
-  calendar: { ...BASE.calendar, status: 'added', updates: false },
+  calendar: {
+    ...BASE.calendar,
+    status: 'added',
+    said: 'added',
+    tally: { added: DATES, done: DATES, changed: 0, total: DATES },
+    updates: false,
+  },
+}) satisfies RunPlanViewModel;
+
+export const runPlanCalendarPartial = ready({
+  ...BASE,
+  calendar: {
+    ...BASE.calendar,
+    status: 'partial',
+    said: 'partial',
+    tally: { added: 2, done: 2, changed: 0, total: DATES },
+  },
+}) satisfies RunPlanViewModel;
+
+export const runPlanCalendarChanged = ready({
+  ...BASE,
+  calendar: {
+    ...BASE.calendar,
+    status: 'changed',
+    said: 'changed',
+    tally: { added: 0, done: DATES - 1, changed: 1, total: DATES },
+  },
+}) satisfies RunPlanViewModel;
+
+export const runPlanCalendarAlready = ready({
+  ...BASE,
+  calendar: {
+    ...BASE.calendar,
+    status: 'already',
+    said: 'already',
+    tally: { added: 0, done: DATES, changed: 0, total: DATES },
+  },
+}) satisfies RunPlanViewModel;
+
+/** Android, where the app corrects its own events. */
+export const runPlanCalendarUnchecked = ready({
+  ...BASE,
+  calendar: { ...BASE.calendar, status: 'unchecked', said: 'unchecked', updates: true },
 }) satisfies RunPlanViewModel;
 
 /** The plan's own report dates among its dates, one of them disputed, and a day only expected. */
@@ -543,7 +589,7 @@ export const runPlanReports = ready(
 
 export const runPlanCalendarBlocked = ready({
   ...BASE,
-  calendar: { ...BASE.calendar, status: 'blocked' },
+  calendar: { ...BASE.calendar, status: 'blocked', said: 'blocked' },
 }) satisfies RunPlanViewModel;
 
 export const runPlanSaving = ready({ ...BASE, saving: 'public' }) satisfies RunPlanViewModel;

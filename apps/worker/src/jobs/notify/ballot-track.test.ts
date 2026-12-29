@@ -1,7 +1,9 @@
+import { isTrackKind, trackSelected } from '@citizenrun/shared';
+import type { TrackKind } from '@citizenrun/shared';
 import { BALLOT_TRACK_CASES } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { isTrackKind, reminderElectionId, trackSelected } from './ballot-track.ts';
-import type { ElectionFacts, TrackKind } from './ballot-track.ts';
+import { reminderElectionId } from './ballot-track.ts';
+import type { ElectionFacts } from './ballot-track.ts';
 
 const TODAY = '2027-03-18';
 const STORED = '0195d2c4-7a10-7c3e-9a51-000000000001';

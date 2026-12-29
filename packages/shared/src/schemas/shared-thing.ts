@@ -98,7 +98,12 @@ export const ShareStatementSchema = z
     statement('share.result_won', { ...RESULT, winner: z.string().nullable(), count: Count }),
     /** Decided by `count` votes, with several seats or their number not known: no single winner. */
     statement('share.result_decided', { ...RESULT, count: Count }),
-    statement('share.result_unopposed', { ...RESULT, winner: z.string().nullable() }),
+    /** No other candidate is listed; `nobodyElseRan`, where the votes bear out that nobody else ran. */
+    statement('share.result_unopposed', {
+      ...RESULT,
+      winner: z.string().nullable(),
+      nobodyElseRan: z.boolean(),
+    }),
     /** A yes or no vote on keeping the holder. */
     statement('share.result_retention', {
       ...RESULT,

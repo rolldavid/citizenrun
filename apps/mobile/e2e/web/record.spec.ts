@@ -629,10 +629,11 @@ function registerJourney(topicSteps: boolean): void {
           const row = userPage.getByTestId(record.vote.id(String(P.rowIndex)));
           await expect(row).toBeVisible();
           const rollCall = P.row.links.find((link) => link.kind === 'roll_call');
-          if (rollCall === undefined || P.row.label === null) {
+          const target = P.row.reportTargets.find((each) => each.targetType === 'measure_label');
+          if (rollCall === undefined || target === undefined) {
             throw new Error('the row has no label or no roll-call link');
           }
-          const { targetType, targetKey } = P.row.label.reportTarget;
+          const { targetType, targetKey } = target;
           // The app has no control for it: the report is sent as the page's account.
           const response = await userPage.request.post(operationPath('createRecordReport'), {
             headers: await apiHeaders(userPage),

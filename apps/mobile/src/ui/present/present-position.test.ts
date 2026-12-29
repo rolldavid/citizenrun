@@ -34,7 +34,7 @@ const BASIS: Basis = { votes: 6, bills: 0, statements: 2 };
 const WORDS = 'Rents here have outrun paychecks for a decade.';
 // What the fixed rule says of the invented record: the count, the newest vote, the person's words.
 const RULE_TEXT =
-  'Carol Wynn has 6 recorded votes on Housing costs. Voted yes on Fixture Ord. 2026-14, "A fixture ordinance", on January 8, 2026. Has said: "Rents here have outrun paychecks for a decade." (example.test, October 1, 2026).';
+  'Carol Wynn has 6 recorded votes on Housing costs. Voted yes on Fixture Ord. 2026-14, "A fixture ordinance", on January 8, 2026. Has said: "Rents here have outrun paychecks for a decade." (October 1, 2026).';
 
 /** The one view the mapper makes of an entry. */
 function viewOf(position: Parameters<typeof positionsOf>[0]): PositionView {
@@ -120,7 +120,7 @@ describe('presentPosition', () => {
     expect(props.quotes).toEqual([
       {
         text: WORDS,
-        date: 'Oct 1, 2026',
+        date: 'Thu, Oct 1, 2026',
         url: 'https://example.test/fixture-words/carol-wynn',
       },
     ]);

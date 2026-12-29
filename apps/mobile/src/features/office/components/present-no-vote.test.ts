@@ -77,7 +77,7 @@ describe('a race that no vote decided', () => {
     });
     expect(people(uncounted)).toMatchObject({
       rows: [{ votes: null, share: null }],
-      note: 'Nobody else ran',
+      note: null,
     });
     expect(people({ ...uncounted, contested: true })).toMatchObject({
       rows: [{ votes: null }],
@@ -120,7 +120,13 @@ describe('a race that no vote decided', () => {
     const marginOf = (result: ResultView) =>
       presentResults({ ...office, results: [result] }, t, ctx, onOpen)?.rows[0]?.cells['margin'];
     expect(marginOf(voted)).toEqual({ text: 'Nobody else ran', about: false });
-    expect(marginOf(uncounted)).toEqual({ text: 'Nobody else ran', about: false });
+    expect(marginOf(declared)).toEqual({ text: 'Nobody else ran', about: false });
+    // A winner with no votes and no law on file: who is listed is all that is known.
+    expect(marginOf(uncounted)).toEqual({ text: 'No other candidate listed', about: false });
+    const unmarked = (uncounted.candidates ?? []).map((one) => ({ ...one, winner: false }));
+    for (const candidates of [unmarked, []]) {
+      expect(marginOf({ ...uncounted, candidates })).toBeNull();
+    }
     // Votes went to somebody the list does not name.
     expect(marginOf({ ...voted, totalVotes: 31000 })).toEqual({
       text: 'No other candidate listed',

@@ -70,17 +70,6 @@ export const common = {
     closesOnAt: 'Closes {{date}} at {{time}}.',
     opensOn: 'Opens {{date}}.',
     closedOn: 'Closed {{date}}.',
-    conflict:
-      'Two sources give different dates: {{computed}} under {{citation}}, and {{scraped}} from {{domain}}. The earlier date is shown.',
-    conflictNoCitation:
-      'Two sources give different dates: {{computed}} by the rule, and {{scraped}} from {{domain}}. The earlier date is shown.',
-    stepConflict:
-      'Two sources give different dates. The rule in {{citation}} gives {{computed}}. {{domain}} lists {{scraped}}.',
-    stepConflictNoCitation:
-      'Two sources give different dates. The rule gives {{computed}}. {{domain}} lists {{scraped}}.',
-    stepConflictPlain: 'Two sources give different dates, {{computed}} and {{scraped}}.',
-    conflictPlain:
-      'Two sources give different dates: {{computed}} and {{scraped}}. The earlier date is shown.',
   },
   /** A person's line where they run for the office and do not hold it. */
   runningFor: 'Running for {{office}}',
@@ -154,15 +143,10 @@ export const common = {
       webAlternative:
         'Push notifications come to the phone app. On the web, get deadline reminders by email.',
     },
+    // The words of what an add came to, and of the dates that stay, load with what says them
+    // (`on-demand/common.ts`).
     calendar: {
       add: 'Add to calendar',
-      added_one: 'Added {{count}} date to your calendar.',
-      added_other: 'Added {{count}} dates to your calendar.',
-      noUpdatesIos:
-        "If a filing date changes, we'll tell you. Update the event in your calendar yourself.",
-      blocked:
-        'Calendar access is off for this app. Turn it on in Settings, or download the calendar file.',
-      failed: "We couldn't add the dates. Try again, or download the calendar file.",
       download: 'Download calendar file',
       subscribe: 'Subscribe to your deadlines',
       subscribeNote:
@@ -396,9 +380,6 @@ export const common = {
     quotes: 'In their own words',
     read: 'Read the whole statement',
   },
-  win: {
-    whereWeLook: 'Where we look:',
-  },
   qualifier: {
     upTo: 'up to',
     upToValue: 'up to {{value}}',
@@ -622,7 +603,6 @@ export const common = {
     },
     eligibility: {
       row: '{{requirement}}. {{status}}',
-      rowUnknown: '{{requirement}}. Not known yet. {{status}}',
     },
     petition: {
       ofNeeded_one: 'of {{needed}} signature',

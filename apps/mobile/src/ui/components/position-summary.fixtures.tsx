@@ -12,7 +12,7 @@ const TEXT =
 const QUOTES = [
   {
     text: 'Rents here have outrun paychecks for a decade.',
-    date: 'Oct 1, 2026',
+    date: 'Thu, Oct 1, 2026',
     url: 'https://carolwynn.example/housing',
   },
   {

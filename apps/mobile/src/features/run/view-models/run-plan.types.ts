@@ -15,7 +15,12 @@ import type { RunCalendarEvent } from '../data/calendar-events';
 import type { RunCalendarFlow, RunPlanFill, RunPlanPush } from '../data/run-flows.types';
 
 export type { RunCalendarEvent } from '../data/calendar-events';
-export type { RunCalendarTexts, RunPlanFill, RunPlanPush } from '../data/run-flows.types';
+export type {
+  RunCalendarRepeat,
+  RunCalendarTexts,
+  RunPlanFill,
+  RunPlanPush,
+} from '../data/run-flows.types';
 export type { FormFillValues, FormSource } from '@/platform/pdf';
 
 export type RunFormEntry = {

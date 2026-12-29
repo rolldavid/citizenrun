@@ -161,7 +161,7 @@ export type PersonLine = {
   values: { office: string; place: string; party: string };
   officeId: string;
   officeHref: string;
-  /** "In office since 2019", "Filed · Election on Nov 2, 2027"; null where nothing is known. */
+  /** "In office since 2019", "Filed · Election on Tue, Nov 2, 2027"; null where nothing is known. */
   under: string | null;
 };
 
@@ -175,6 +175,9 @@ export type PersonHeaderParts = Omit<
 };
 
 const dayOf = (date: string, ctx: PresentCtx): string => formatDate(date, ctx.locale, 'medium');
+/** The day of an election, with its weekday. */
+const electionDayOf = (date: string, ctx: PresentCtx): string =>
+  formatDate(date, ctx.locale, 'weekdayMedium');
 
 /**
  * What a seat held now says of its term. A term that ran out by the office's own calendar, or that
@@ -208,7 +211,7 @@ function nextElectionOf({ depth }: PersonReadyData, ctx: PresentCtx): string | n
 /** How far a candidacy got, and its election day. */
 function raceWords(race: PersonCandidacyView, t: TFunction, ctx: PresentCtx): string {
   const status = statusWord(race.status, t);
-  const day = t('profile:timeline.election', { date: dayOf(race.electionDate, ctx) });
+  const day = t('profile:timeline.election', { date: electionDayOf(race.electionDate, ctx) });
   return status === null ? day : joinDots([status, day], t);
 }
 
@@ -259,7 +262,10 @@ export function presentPersonLines(
         party,
         next === null
           ? service
-          : joinDots([service, t('profile:person.nextElection', { date: dayOf(next, ctx) })], t),
+          : joinDots(
+              [service, t('profile:person.nextElection', { date: electionDayOf(next, ctx) })],
+              t,
+            ),
       ),
     );
   }

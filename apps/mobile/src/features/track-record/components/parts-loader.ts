@@ -1,14 +1,28 @@
 import { loadRecordCatalogs } from '@citizenrun/shared';
-import { useEffect, useState } from 'react';
+import { useEffect, useSyncExternalStore } from 'react';
 
 import type * as PartsModule from './parts';
 
-/** The track record and the race's outside spending, with the presenters they are worded by. */
+/** The track record, with the presenters it is worded by. */
 export type TrackRecordParts = typeof PartsModule;
 
 /** The parts, once loaded with the record and funding catalogs; null before. */
 let loaded: TrackRecordParts | null = null;
 let loading: Promise<TrackRecordParts> | null = null;
+/** The last load did not come through, and none is under way. */
+let failed = false;
+const waiting = new Set<() => void>();
+
+function settle(): void {
+  for (const tell of waiting) tell();
+}
+
+function subscribe(tell: () => void): () => void {
+  waiting.add(tell);
+  return () => {
+    waiting.delete(tell);
+  };
+}
 
 /**
  * Loads the parts and their catalogs, once. Only a page with something to draw asks for them, so no
@@ -18,31 +32,34 @@ export function loadTrackRecordParts(): Promise<TrackRecordParts> {
   loading ??= Promise.all([import('./parts'), loadRecordCatalogs()]).then(
     ([parts]) => {
       loaded = parts;
+      failed = false;
+      settle();
       return parts;
     },
     (error: unknown) => {
       loading = null;
+      failed = true;
+      settle();
       throw error;
     },
   );
   return loading;
 }
 
-/** The parts when `wanted` and loaded, else null; the caller draws again once they have loaded. */
-export function useTrackRecordParts(wanted: boolean): TrackRecordParts | null {
-  const [, setLoaded] = useState(loaded !== null);
+const partsNow = (): TrackRecordParts | null => loaded;
+const failedNow = (): boolean => failed;
+
+/** The parts when `wanted` and loaded, and whether their load failed; the caller draws again then. */
+export function useTrackRecordLoad(wanted: boolean): {
+  parts: TrackRecordParts | null;
+  failed: boolean;
+} {
+  const parts = useSyncExternalStore(subscribe, partsNow, partsNow);
+  const didFail = useSyncExternalStore(subscribe, failedNow, failedNow);
   useEffect(() => {
-    if (!wanted || loaded !== null) return undefined;
-    let live = true;
-    loadTrackRecordParts().then(
-      () => {
-        if (live) setLoaded(true);
-      },
-      () => undefined,
-    );
-    return () => {
-      live = false;
-    };
+    if (wanted && loaded === null) {
+      loadTrackRecordParts().catch(() => undefined);
+    }
   }, [wanted]);
-  return wanted ? loaded : null;
+  return { parts: wanted ? parts : null, failed: didFail };
 }

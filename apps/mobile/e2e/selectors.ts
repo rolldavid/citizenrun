@@ -238,14 +238,6 @@ export const SELECTORS = {
     postsMore: 'office.posts-more',
     // A declared runner's row menu, which offers Report.
     runnerMenu: 'office.runner-menu',
-    proofSheet: 'office.proof-sheet',
-    // "What it takes to win": the block, and each part by its key (`last_result`, `money`, ...).
-    winPath: 'office.win-path',
-    winPart: derived('office.win-part', (key: string) => `office.win-part-${key}`),
-    // A holder's or candidate's row control, from 0 in order; its positions by issue; its links.
-    personOpen: derived('office.person-open', (n: string) => `office.person-open-${n}`),
-    position: derived('office.position', (part: string) => `office.position-${part}`),
-    support: derived('office.support', (n: string) => `office.support-${n}`),
     electoral: 'office.electoral',
     resultTurnout: 'office.result-turnout',
     resultRetention: 'office.result-retention',
@@ -276,9 +268,8 @@ export const SELECTORS = {
     // follows Run stands over it.
     alertsEmail: 'run.alerts-email',
     stepSheet: 'run.step-sheet',
-    stepSource: 'run.step-source',
-    // A paperwork row's button that opens the form sheet, by the form's id.
-    formFill: derived('run.form', (formId: string) => `run.form-${formId}-fill`),
+    // The button of a form in its step's sheet that opens the form sheet, by the form's id.
+    formFill: derived('run.step-form', (formId: string) => `run.step-form-${formId}-fill`),
     fillSheet: 'run.fill-sheet',
     // One field of the form sheet per source, written with `_` as `-`.
     fillField: derived('run.fill-field', (source: string) => {

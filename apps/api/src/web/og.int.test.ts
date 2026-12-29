@@ -18,7 +18,6 @@ import {
   insertCandidacy,
   insertDistrict,
   insertElection,
-  insertFinanceFilerLink,
   insertJurisdiction,
   insertMoneyPersonCycle,
   insertMoneyScope,
@@ -29,7 +28,6 @@ import {
   insertPost,
   insertPostMedia,
   insertRecordBody,
-  insertRecordHold,
   insertRepost,
   insertSuppression,
   insertTileVersion,
@@ -61,7 +59,6 @@ import {
   personPreviewStatus,
   previewImageMeta,
   renderOg,
-  ogCacheKey,
 } from './og.ts';
 import type { OgParams, OgSource } from './og.ts';
 
@@ -209,11 +206,7 @@ async function renderOf(id: string, options: { photoSlotEnabled: boolean }): Pro
 }
 
 /** A House seat whose holder's campaign raised money, in the bucket's zone, with the money shown. */
-async function officeWithMoney(): Promise<{
-  officeId: string;
-  personId: string;
-  personKey: string;
-}> {
+async function officeWithMoney(): Promise<{ officeId: string; personId: string }> {
   const { db, clock } = testApp.deps;
   const jurisdiction = await insertJurisdiction(db, { kind: 'state', timezone: ZONE });
   const district = await insertDistrict(db, { jurisdictionId: jurisdiction.id, level: 'federal' });
@@ -234,10 +227,10 @@ async function officeWithMoney(): Promise<{
     totalReceiptsCents: 91_000_000,
   });
   await turnRecordSwitches(db, clock, { funding: true });
-  return { officeId: office.id, personId: person.id, personKey: person.sourceKey };
+  return { officeId: office.id, personId: person.id };
 }
 
-/** The line about the money raised, as the office's share image has it now; null without one. */
+/** The win line of the office's share image as it is now; null without one. */
 async function winLineOf(officeId: string): Promise<string | null> {
   const source = await loadOgSource(testApp.deps, paramsOf(officeId));
   if (source === null) {
@@ -257,105 +250,24 @@ async function winLineOf(officeId: string): Promise<string | null> {
   );
 }
 
-describe('an image that states money', () => {
+describe("a holder's money", () => {
   it(
-    'loses the line and gets another key when the one campaign link of the person is held',
-    async () => {
-      const { db } = testApp.deps;
-      const { officeId, personId, personKey } = await officeWithMoney();
-      const link = await insertFinanceFilerLink(db, {
-        person: { id: personId, sourceKey: personKey },
-        cycle: 2026,
-        filerKind: 'fec_committee',
-        fecCommitteeId: 'C99088002',
-        committeeName: 'Fixture for House',
-        fecCommitteeType: 'H',
-        fecDesignation: 'P',
-        linkKind: 'campaign',
-        campaignGroup: 'house',
-      });
-      expect(await winLineOf(officeId)).toBe('Fixture Holder raised $910,000');
-      const shown = await send(shareUrl(officeId));
-      expect(shown.headers.get('cache-control')).toBe('no-store');
-      const before = renderLines();
-
-      // Funding stays on: only this link is looked into.
-      await insertRecordHold(db, {
-        targetType: 'finance_link',
-        targetKey: link.sourceKey,
-        personId,
-      });
-      expect(await winLineOf(officeId)).toBeNull();
-      const held = await send(shareUrl(officeId));
-      expect(held.status).toBe(200);
-      expect(etagOf(held)).not.toBe(etagOf(shown));
-      // Drawn anew: the picture kept from before the hold is not the one that is sent.
-      expect(renderLines()).toBe(before + 1);
-      // The old address, with the old key in it, gives today's image.
-      expect(etagOf(await send(shareUrl(officeId, { v: etagOf(shown) })))).toBe(etagOf(held));
-    },
-    RENDER_TIMEOUT_MS,
-  );
-
-  it(
-    'is drawn once, kept in the process alone, and drawn anew when the money is held',
+    'is in no picture of the office or of the person, which are kept like any other',
     async () => {
       const { officeId, personId } = await officeWithMoney();
       const source = await loadOgSource(testApp.deps, paramsOf(officeId));
-      if (source === null) {
-        throw new Error('the fixture office has a source');
-      }
-      const model = buildShareModel(
-        officeData(source),
-        createI18n().getFixedT('en') as unknown as TFunction,
-        { locale: 'en', now: new Date(START) },
-        {
-          photoDataUri: null,
-          link: source.link,
-          brand: { displayName: BRAND.displayName, slug: BRAND.slug },
-        },
-      );
-      expect(model.canvas.winLine).toBe('Fixture Holder raised $910,000');
-
-      // An image under this very key in the bucket, as an earlier version may have left, is not read.
-      const input = await buildOgInput(testApp.deps, paramsOf(officeId));
-      if (!input.found) {
-        throw new Error('the fixture office was found above');
-      }
-      const params = paramsOf(officeId);
-      const old = Buffer.from('an old image');
-      const oldKey = ogCacheKey({ ...params, ...input, encoding: 'png' });
-      await putTestObject('media', oldKey, old, 'image/png');
-      expect(same(await bodyOf(await send(shareUrl(officeId))), old)).toBe(false);
-
+      expect(source === null ? null : officeData(source).office.winLine.money).not.toBeNull();
+      expect(await winLineOf(officeId)).toBeNull();
       for (const path of [
         shareUrl(officeId),
-        shareUrl(officeId, { v: etagOf(await send(shareUrl(officeId))) }, 'webp'),
         `/og/office/${officeId}.png`,
         `/og/person/${personId}.png`,
       ]) {
-        const first = await send(path);
-        const before = renderLines();
-        for (const response of [first, await send(path)]) {
-          expect(response.status, path).toBe(200);
-          expect(response.headers.get('cache-control'), path).toBe('no-store');
-        }
-        // The second look at the same picture costs nothing.
-        expect(renderLines(), path).toBe(before);
+        const response = await send(path);
+        expect(response.status, path).toBe(200);
+        expect(response.headers.get('cache-control'), path).toBe(HOURLY);
       }
-      expect(await listTestKeys('media', 'og/')).toEqual([oldKey]);
-
-      const shown = await send(shareUrl(officeId));
-      const before = renderLines();
-
-      await turnRecordSwitches(testApp.deps.db, testApp.deps.clock, { funding: false });
-      resetRecordContextCache();
-      const held = await send(shareUrl(officeId));
-      // Another key, and drawn for it: the picture kept in the process is not the one that is sent.
-      expect(etagOf(held)).not.toBe(etagOf(shown));
-      expect(renderLines()).toBe(before + 1);
-      expect(held.headers.get('cache-control')).toBe(HOURLY);
-      expect(await listTestKeys('media', 'og/')).toHaveLength(2);
+      expect(await listTestKeys('media', 'og/')).toHaveLength(3);
     },
     RENDER_TIMEOUT_MS,
   );

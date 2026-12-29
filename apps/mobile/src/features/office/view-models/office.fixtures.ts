@@ -46,6 +46,7 @@ import {
   TRACK_NOT_KNOWN,
   TRACK_STATE,
 } from '@/lib/view-models/__fixtures__/track-record';
+import { CAMPAIGNS_KNOWN, SEAT_KNOWN } from '@/lib/view-models/__fixtures__/race-campaigns';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { PublicPageChrome } from '@/features/nudges';
@@ -624,8 +625,11 @@ const OFFICE: OfficeDetail = {
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
   unnamedSeats: null,
+  noDate: null,
   incomingWinners: null,
   lastBallot: null,
+  raceCampaigns: { status: 'not_known', measure: 'raised', campaigns: [], unread: 0 },
+  seatCampaigns: { measure: 'raised', races: [] },
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -1189,6 +1193,24 @@ export const officeClosed: OfficeViewModel = ready(
 
 export const officeNoElection: OfficeViewModel = ready(
   withOffice({ ...NO_ELECTION, fieldMeta: fieldMetaWithout('filingDeadline') }),
+);
+
+/** The day is not known, and the law says when in the year the vote is. */
+export const officeNoDateWindow: OfficeViewModel = ready(
+  withOffice({
+    ...NO_ELECTION,
+    noDate: { reason: 'window', from: '01-01', to: '02-29' },
+    fieldMeta: {
+      ...fieldMetaWithout('filingDeadline'),
+      noDate: {
+        ...proof(
+          'https://legislature.example/statutes/district-meetings',
+          'An annual meeting of the electors of the district shall be held in the month of January or February.',
+        ),
+        ruleCitation: 'Fixture Code 2-1907',
+      },
+    },
+  }),
 );
 
 export const officePlaceholder: OfficeViewModel = (() => {
@@ -2553,6 +2575,32 @@ export const officeTrackRecords: OfficeViewModel = withDepth(
 );
 export const officeRaceOutside: OfficeViewModel = withDepth([TRACK_KNOWN, TRACK_STATE], RACE_KNOWN);
 
+/** The same office with the campaign money of its race and of its last races as given. */
+function withCampaigns(
+  base: OfficeViewModel,
+  raceCampaigns: OfficeDetail['raceCampaigns'],
+  seatCampaigns: OfficeDetail['seatCampaigns'],
+): OfficeViewModel {
+  const data = dataOf(base);
+  // The people of the race are those the page lists, under the ids it knows them by.
+  const known = [CAROL_WYNN, LUIS_MARRERO, DANA_OKAFOR];
+  const campaigns = raceCampaigns.campaigns.map((each) => ({
+    ...each,
+    personId: known.find(({ name }) => name === each.name)?.id ?? each.personId,
+  }));
+  return ready({
+    ...data,
+    office: { ...data.office, raceCampaigns: { ...raceCampaigns, campaigns }, seatCampaigns },
+  });
+}
+
+// Everything the answer holds of the campaign money of a race and of the last races for its seat.
+export const officeRaceMoney: OfficeViewModel = withCampaigns(
+  officeRaceOutside,
+  CAMPAIGNS_KNOWN,
+  SEAT_KNOWN,
+);
+
 export const officeMapStill = ready(officeReadyData, false, true);
 export const officeMapApproximate = ready(
   withOffice({ district: { ...OFFICE.district, geometryQuality: 'county_approx' } }),
@@ -2662,6 +2710,7 @@ const LAST_RESULT_REGISTERED: OfficeLastResult = {
   marginVotes: 1903,
   marginPoints: 5.5,
   contested: true,
+  nobodyElseRan: false,
   certified: true,
   sourceUrl: RESULTS_SOURCE,
   checkedAt: CHECKED_AT,

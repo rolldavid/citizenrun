@@ -29,7 +29,8 @@ import type { I18nOptions } from './create.ts';
 // record, funding and method ones, which only the money screens, the office page's funding lines and
 // the About screen's two rows read: those three load on demand through loadRecordCatalogs(), so no
 // route that draws none of them carries them (D-448). The words of the share window and of shared
-// cards (`en/on-demand/`) load through loadShareCatalogs(). The full root (index.ts) holds all of
+// cards (`en/on-demand/`) load through loadShareCatalogs(), those of the phone's calendar through
+// loadCalendarWords(). The full root (index.ts) holds all of
 // them from the start, for the API, the worker and the tests, and joins the words only the server
 // writes (`en/server/`: emails, pushes, alerts and its own pages), which the app never holds.
 
@@ -114,6 +115,8 @@ const shares = onDemand(async () => {
   return { cards: sharedCards, share: shareWindow };
 });
 
+const calendarWords = onDemand(() => import('./device-calendar-catalog.ts'));
+
 /**
  * A new i18next instance, initialised synchronously, with every catalog the app holds from the
  * start and the words that have loaded since; an instance made before they do is given them as
@@ -121,7 +124,7 @@ const shares = onDemand(async () => {
  */
 export function createI18n(options?: I18nOptions): i18n {
   const instance = initI18n({ en: { ...CORE } }, Object.keys(CORE), options);
-  for (const group of [records.held(), shares.held()]) {
+  for (const group of [records.held(), shares.held(), calendarWords.held()]) {
     if (group !== null) join(instance, group);
   }
   made.add(instance);
@@ -144,4 +147,9 @@ export function recordCatalogsLoaded(): boolean {
  */
 export function loadShareCatalogs(): Promise<void> {
   return shares.load();
+}
+
+/** Loads the words of the phone's calendar once, for the run plan's content and the dates that stay. */
+export function loadCalendarWords(): Promise<void> {
+  return calendarWords.load();
 }

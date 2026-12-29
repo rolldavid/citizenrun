@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__bexar__precinct.csv",
+  "fetchedAt": "2026-12-27T09:45:49.228Z",
+  "sha256": "e1f729fbc4212f4c0ba6a40c8cecdaea0524c28d668d0061fd177f9d1592e8d6",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "5e0e3c48ca2467a1a021d5b6b3ec0b5795c9a8a97d86e328ecffc05220beafeb",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

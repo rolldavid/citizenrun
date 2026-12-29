@@ -66,7 +66,7 @@ const UNCLAIMED = {
   lines: [
     line(
       'Running for County Treasurer · Fixture Wren County, ZZ · Independent',
-      'Filed · Election on Nov 2, 2027',
+      'Filed · Election on Tue, Nov 2, 2027',
     ),
   ],
   meta: null,
@@ -86,7 +86,7 @@ const CLAIMED = {
   lines: [
     line(
       'Running for County Treasurer · Fixture Wren County, ZZ · Independent',
-      'Qualified · Election on Nov 2, 2027',
+      'Qualified · Election on Tue, Nov 2, 2027',
     ),
   ],
   meta: '@test_dana · 31 followers',
@@ -171,7 +171,7 @@ export const STATES = {
     lines: [
       line(
         'County Treasurer · Fixture Wren County, ZZ',
-        'In office since 2019 · Next election Nov 2, 2027',
+        'In office since 2019 · Next election Tue, Nov 2, 2027',
       ),
     ],
     photoCredit: 'Fixture Photographer, CC BY 4.0, cropped',
@@ -184,7 +184,7 @@ export const STATES = {
     ...UNCLAIMED,
     lines: [
       line('Council member · Fixture Wren County, ZZ', 'In office since 2023', 'Council president'),
-      line('Running for Mayor · Fixture Wren County, ZZ', 'Filed · Election on Nov 2, 2027'),
+      line('Running for Mayor · Fixture Wren County, ZZ', 'Filed · Election on Tue, Nov 2, 2027'),
     ],
     linkTestID: 'gallery.candidate-header-duty-link',
     testID: 'gallery.candidate-header-duty',
@@ -203,7 +203,7 @@ export const STATES = {
     lines: [
       line(
         'Running for County Treasurer and Clerk of the Board of Equalization, Fixture Wren County · Fixture Wren County, ZZ · Fixture Working Families',
-        'Qualified · Election on Nov 2, 2027',
+        'Qualified · Election on Tue, Nov 2, 2027',
       ),
     ],
     ...claimedButtons(

@@ -33,8 +33,10 @@ const DES_MOINES = 'census:190201';
 const DM_SCHOOL = 'census:190301';
 const DMACC = 'census:190401';
 const POLK_SWCD = 'census:190501';
-const POLK_WASHINGTON_TWP = 'census:190601';
-const LINN_WASHINGTON_TWP = 'census:190602';
+const POLK_WASHINGTON_TWP = 'tiger:cousub:1915394595';
+const LINN_WASHINGTON_TWP = 'tiger:cousub:1911394592';
+const OSCEOLA = 'census:190143';
+const OSCEOLA_BAKER_TWP = 'tiger:cousub:1914390150';
 
 const PARSE: ParseContext = {
   state: 'IA',
@@ -68,6 +70,7 @@ const PARSE: ParseContext = {
       kind: 'special_district',
       parentKey: POLK,
     },
+    { key: OSCEOLA, name: 'Osceola County', kind: 'county', parentKey: 'state:IA' },
     {
       key: POLK_WASHINGTON_TWP,
       name: 'Washington township',
@@ -78,7 +81,13 @@ const PARSE: ParseContext = {
       key: LINN_WASHINGTON_TWP,
       name: 'Washington township',
       kind: 'township',
-      parentKey: LINN,
+      parentKey: null,
+    },
+    {
+      key: OSCEOLA_BAKER_TWP,
+      name: 'Baker township',
+      kind: 'township',
+      parentKey: OSCEOLA,
     },
   ],
   districts: [
@@ -161,34 +170,6 @@ const PARSE: ParseContext = {
       'Polk County Treasurer',
       'tiger:county:19153',
       POLK,
-    ),
-    office(
-      'ia-polk-washington-twp-trustees',
-      'township-board',
-      'Washington township Board of Trustees',
-      `parent_fallback:${POLK_WASHINGTON_TWP}`,
-      POLK_WASHINGTON_TWP,
-    ),
-    office(
-      'ia-polk-washington-twp-clerk',
-      'township-officer',
-      'Washington township Clerk',
-      `parent_fallback:${POLK_WASHINGTON_TWP}`,
-      POLK_WASHINGTON_TWP,
-    ),
-    office(
-      'ia-linn-washington-twp-trustees',
-      'township-board',
-      'Washington township Board of Trustees',
-      `parent_fallback:${LINN_WASHINGTON_TWP}`,
-      LINN_WASHINGTON_TWP,
-    ),
-    office(
-      'ia-linn-washington-twp-clerk',
-      'township-officer',
-      'Washington township Clerk',
-      `parent_fallback:${LINN_WASHINGTON_TWP}`,
-      LINN_WASHINGTON_TWP,
     ),
     office(
       'ia-polk-recorder',
@@ -295,6 +276,34 @@ const PARSE: ParseContext = {
       'tiger:place:1921000',
       DES_MOINES,
     ),
+    office(
+      'ia-polk-washington-twp-trustees',
+      'township-board',
+      'Washington township Board of Trustees',
+      POLK_WASHINGTON_TWP,
+      POLK_WASHINGTON_TWP,
+    ),
+    office(
+      'ia-polk-washington-twp-clerk',
+      'township-officer',
+      'Washington township Clerk',
+      POLK_WASHINGTON_TWP,
+      POLK_WASHINGTON_TWP,
+    ),
+    office(
+      'ia-linn-washington-twp-trustees',
+      'township-board',
+      'Washington township Board of Trustees',
+      LINN_WASHINGTON_TWP,
+      LINN_WASHINGTON_TWP,
+    ),
+    office(
+      'ia-linn-washington-twp-clerk',
+      'township-officer',
+      'Washington township Clerk',
+      LINN_WASHINGTON_TWP,
+      LINN_WASHINGTON_TWP,
+    ),
   ],
   elections: [],
   tracks: [],
@@ -397,12 +406,14 @@ const CASES: readonly {
     rule: 'township-trustee',
     office: 'Washington Township Trustee',
     jurisdiction: 'Polk County',
+    date: '2022-11-08',
     slug: 'ia-polk-washington-twp-trustees',
   },
   {
     rule: 'township-clerk',
     office: 'Washington Township Clerk',
     jurisdiction: 'Polk County',
+    date: '2022-11-08',
     slug: 'ia-polk-washington-twp-clerk',
   },
 ];
@@ -503,22 +514,6 @@ describe('ia results contest map', () => {
         PARSE,
       ),
     ).toBe('ia-polk-auditor');
-    // Same-name Iowa townships resolve strictly inside their parent county and refuse missing county.
-    expect(
-      resolveOffice(row('Washington Township Trustee', { jurisdiction: 'Linn County' }), PARSE),
-    ).toBe('ia-linn-washington-twp-trustees');
-    expect(resolveOffice(row('Washington Township Clerk', { jurisdiction: 'Linn' }), PARSE)).toBe(
-      'ia-linn-washington-twp-clerk',
-    );
-    expect(
-      resolveOffice(row('Washington Township Trustee', { jurisdiction: null }), PARSE),
-    ).toBeNull();
-    expect(
-      resolveOffice(
-        row('Washington Township Trustee To Fill a Vacancy', { jurisdiction: 'Polk County' }),
-        PARSE,
-      ),
-    ).toBe('ia-polk-washington-twp-trustees');
     expect(resolveOffice(row('DMACC Director District 4'), PARSE)).toBe('ia-dmacc-d4');
     expect(resolveOffice(row('Des Moines CSD School Board'), PARSE)).toBe('ia-dm-school-board');
     expect(resolveOffice(row('Des Moines School Director At-Large'), PARSE)).toBe(
@@ -534,6 +529,42 @@ describe('ia results contest map', () => {
     expect(
       resolveOffice(row('Polk County Soil and Water Conservation District Commissioners'), PARSE),
     ).toBe('ia-polk-swcd');
+    // Iowa township contests of 2022/2024/2026 resolve strictly within their county (via parentKey
+    // or COUSUB county FIPS), handle vacancy/Twp./typo forms, and refuse missing county or appointed counties.
+    expect(
+      resolveOffice(
+        row('Washington Twp. Trustee', { jurisdiction: 'Linn County', date: '2022-11-08' }),
+        PARSE,
+      ),
+    ).toBe('ia-linn-washington-twp-trustees');
+    expect(
+      resolveOffice(
+        row('Washington Township Clerk', { jurisdiction: 'Linn', date: '2026-11-03' }),
+        PARSE,
+      ),
+    ).toBe('ia-linn-washington-twp-clerk');
+    expect(
+      resolveOffice(
+        row('Washington Township Trustee To Fill a Vacancy', {
+          jurisdiction: 'Polk County',
+          date: '2024-11-05',
+        }),
+        PARSE,
+      ),
+    ).toBe('ia-polk-washington-twp-trustees');
+    expect(
+      resolveOffice(
+        row('Washington Township Trustee', { jurisdiction: null, date: '2022-11-08' }),
+        PARSE,
+      ),
+    ).toBeNull();
+    // Appointed Osceola County township has no elected office and returns null.
+    expect(
+      resolveOffice(
+        row('Baker Township Trustee', { jurisdiction: 'Osceola County', date: '2022-11-08' }),
+        PARSE,
+      ),
+    ).toBeNull();
   });
 
   it('rejects presidential, judicial retention, public measures, placeholders, and out-of-range seats', () => {

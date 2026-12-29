@@ -214,12 +214,11 @@ export const profile = {
     personFiled: '{{name}} filed for {{office}}, {{place}}.',
     personWon: '{{name}} won the election for {{office}}, {{place}}.',
     personHolder: '{{name}} holds the office of {{office}}, {{place}}.',
-    personTermEnded:
-      '{{name}} held the office of {{office}}, {{place}}. Term ended, successor not confirmed.',
+    personTermEnded: '{{name}} held the office of {{office}}, {{place}}. The term has ended.',
     // The last day has passed and nothing says who holds the office since.
     personTermRan: '{{name}}, {{office}}, {{place}}. Term ran to {{date}}.',
     personLastKnown: '{{name}} is the last known holder of the office of {{office}}, {{place}}.',
-    personOther: '{{name}}, from public records.',
+    personOther: '{{name}} on {{appName}}.',
     userTitle: '{{displayName}} (@{{handle}}) | {{appName}}',
     userDescription: 'See posts by @{{handle}} on {{appName}}.',
     photoAlt: 'Photo of {{name}}',

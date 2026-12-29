@@ -15,17 +15,6 @@ const t = pageTranslator('Fixture App');
 // A translator that answers each key as written: proves where a word comes from.
 const echo: TFunction = (key) => key;
 
-const TERMS = [
-  'Pay',
-  'Next vote',
-  'Filing deadline',
-  'Filing fee',
-  'Signatures required',
-  'Where to file',
-  'Who holds it now',
-  'Candidates',
-];
-
 const electionFixture: ElectionView = {
   id: '0195d2c4-7a1e-7c3b-9f00-1b2c3d4e6f99',
   officeId: officeDetailFixture.id,
@@ -55,13 +44,57 @@ function fact(term: string, overrides: Partial<OfficeDetail>): string {
   return facts(overrides).get(term) ?? '';
 }
 
+/** An office of which each of the facts is known. */
+const KNOWN: Partial<OfficeDetail> = {
+  officeholders: [holderFixture(personSummaryFixture)],
+  upcomingElections: [electionFixture],
+  filingDeadline: { date: '2027-03-03', time: null, timezone: 'America/Chicago' },
+  filingStatus: 'open',
+  payKind: 'salary',
+  payAmountCents: 5_200_000,
+  payPeriod: 'year',
+  candidates: [candidateFixture(personSummaryFixture, 'filed')],
+  candidatesCount: 1,
+};
+
 describe('the office facts', () => {
-  it('has the eight terms in order', () => {
-    expect(officeFacts(officeDetailFixture, t, NOW).map((row) => row.term)).toEqual(TERMS);
+  it('stand in the order of the page of the app, and a fact nobody knows has no row', () => {
+    expect([...facts(KNOWN).keys()]).toEqual([
+      'Who holds it now',
+      'Next vote',
+      'Filing deadline',
+      'Pay',
+      'Candidates',
+    ]);
+    expect(officeFacts(officeDetailFixture, t, NOW)).toEqual([]);
+  });
+
+  it('say nothing of where they were read, how sure they are, what a filing asks or of a holder', () => {
+    const said = JSON.stringify(
+      officeFacts(
+        {
+          ...officeDetailFixture,
+          ...KNOWN,
+          filingFeeCents: 5_000,
+          signaturesRequired: 1_250,
+          whereToFile: 'the county clerk',
+          fieldMeta: {
+            filingDeadline: fixtureProof('low'),
+            payAmountCents: fixtureProof('high'),
+            filingFeeCents: fixtureProof('high'),
+          },
+        },
+        t,
+        NOW,
+      ),
+    );
+    expect(said).not.toMatch(
+      /href|example\.test|confidence|not known|\$50|1,250|county clerk|raised|Voted/iu,
+    );
   });
 
   it('states the pay with the deal line', () => {
-    expect(fact('Pay', {})).toBe('Pay not known yet.');
+    expect(facts({}).has('Pay')).toBe(false);
     expect(fact('Pay', { payKind: 'none', payAmountCents: 0, payPeriod: null })).toBe('Unpaid.');
     expect(
       fact('Pay', {
@@ -84,48 +117,32 @@ describe('the office facts', () => {
     );
   });
 
-  it("says the law's minimum after a pay that is not known, in the law's words and with their source", () => {
+  it("says the law's minimum as the law's where the pay is not known, and never as the pay", () => {
     const atLeast = {
       payMinCents: 3_000_000,
       payMinPeriod: 'year',
-      fieldMeta: {
-        payMinCents: {
-          ...fixtureProof('high'),
-          sourceUrl: 'https://www.example.test/code?a=1&b=2',
-          quote: 'not less than <b>$30,000</b> a year',
-        },
-      },
+      fieldMeta: { payMinCents: fixtureProof('high') },
     } as const;
-    expect(fact('Pay', atLeast)).toBe(
-      'Pay not known yet. By law, the pay is at least $30,000 a year. ' +
-        '“not less than &lt;b&gt;$30,000&lt;/b&gt; a year” ' +
-        '<a class="os-hero__source" href="https://www.example.test/code?a=1&amp;b=2" rel="nofollow noopener noreferrer">example.test</a>',
-    );
-    // With no proof on file the sentence stands alone, and a known pay stands without it.
-    expect(fact('Pay', { ...atLeast, fieldMeta: {} })).toBe(
-      'Pay not known yet. By law, the pay is at least $30,000 a year.',
-    );
+    expect(fact('Pay', atLeast)).toBe('By law, the pay is at least $30,000 a year.');
     expect(
       fact('Pay', { ...atLeast, payKind: 'salary', payAmountCents: 5_200_000, payPeriod: 'year' }),
     ).toBe('Pays $52,000 a year.');
   });
 
-  it('says that the number of seats is not known beside whoever is on file', () => {
-    const who = (over: Partial<OfficeDetail>) =>
-      fact('Who holds it now', { seatsKnown: false, ...over });
-    expect(who({})).toBe('None listed. How many people hold this office is not known yet.');
-    expect(who({ officeholders: [holderFixture(personSummaryFixture)] })).toBe(
-      'Fixture Person. How many people hold this office is not known yet.',
-    );
-    // Of a placeholder nothing is known, and the page says so once: beside a holder only.
-    expect(who({ placeholder: true })).toBe('None listed');
-    expect(who({ placeholder: true, officeholders: [holderFixture(personSummaryFixture)] })).toBe(
-      'Fixture Person. How many people hold this office is not known yet.',
-    );
-    const junior = { ...personSummaryFixture, name: 'Fixture Person Jr.' };
-    expect(who({ officeholders: [holderFixture(junior)] })).toBe(
-      'Fixture Person Jr. How many people hold this office is not known yet.',
-    );
+  it('never states a pay its sources differ on', () => {
+    const differ = {
+      ...fixtureProof('high'),
+      conflict: [{ value: '6000000', sourceUrl: null, checkedAt: '2026-11-15T09:00:00.000Z' }],
+    };
+    const paid = { payKind: 'salary', payAmountCents: 5_200_000, payPeriod: 'year' } as const;
+    expect(facts({ ...paid, fieldMeta: { payAmountCents: differ } }).has('Pay')).toBe(false);
+    expect(
+      facts({
+        payMinCents: 3_000_000,
+        payMinPeriod: 'year',
+        fieldMeta: { payMinCents: differ },
+      }).has('Pay'),
+    ).toBe(false);
   });
 
   it('names nobody as the holder past the last day of their term without saying so', () => {
@@ -139,7 +156,7 @@ describe('the office facts', () => {
     expect(who({ termEnd: '2027-01-20', fieldMeta: read })).toBe('Fixture Person');
     // The mark says more than the day, and a day before the first is another term's.
     expect(who({ termEnd: '2027-01-04', termEndedOn: '2027-01-04', fieldMeta: read })).toBe(
-      'Fixture Person (term ended, successor not confirmed)',
+      'Fixture Person (term ended)',
     );
     expect(who({ termEnd: '2022-12-31', fieldMeta: read })).toBe('Fixture Person');
     // A default with no source states no day; one whose page is kept back does.
@@ -151,13 +168,31 @@ describe('the office facts', () => {
     expect(who({ termEnd: '2027-01-04', fieldMeta: { termEnd: kept } })).toBe(ran);
   });
 
-  it('says how many holders are not known in the words of the app', () => {
-    const who = (over: Partial<OfficeDetail>) => fact('Who holds it now', { ...over });
+  it('a name another source disputes is the last known holder, never the holder of today', () => {
+    const holder = holderFixture(personSummaryFixture);
+    const nameProof = {
+      disputed: true,
+    } as unknown as NonNullable<OfficeDetail['officeholders'][number]['nameProof']>;
+    expect(fact('Who holds it now', { officeholders: [{ ...holder, nameProof }] })).toBe(
+      'Fixture Person (last known holder)',
+    );
+  });
+
+  it('says how many more hold a seat after the names, and nothing where nobody is known', () => {
     const one = { officeholders: [holderFixture(personSummaryFixture)], seats: 3 };
-    expect(who({ ...one, holdersNotKnown: 2 })).toBe('Fixture Person, 2 holders not known yet');
-    expect(who({ ...one, holdersNotKnown: 1 })).toBe('Fixture Person, 1 holder not known yet');
-    expect(who({ seats: 3, holdersNotKnown: 3 })).toBe('3 holders not known yet');
-    expect(who({ seats: 1, holdersNotKnown: 1 })).toBe('Holder not known yet');
+    expect(fact('Who holds it now', { ...one, holdersNotKnown: 2 })).toBe(
+      'Fixture Person, 2 more holders not listed',
+    );
+    expect(fact('Who holds it now', { ...one, holdersNotKnown: 1 })).toBe(
+      'Fixture Person, 1 more holder not listed',
+    );
+    for (const nobody of [
+      { seats: 3, holdersNotKnown: 3 },
+      { seats: 1, holdersNotKnown: 1 },
+      { seatsKnown: false },
+    ]) {
+      expect(facts(nobody).has('Who holds it now')).toBe(false);
+    }
   });
 
   it('says why a seat has no name in the words of the app', () => {
@@ -176,7 +211,7 @@ describe('the office facts', () => {
       checkedAt: '2026-11-15T09:00:00.000Z',
     };
     const who = (over: Partial<OfficeDetail>) => fact('Who holds it now', { ...over });
-    expect(who({ seats: 1, unnamedSeats: [vacant] })).toBe('Vacant as of Nov 10, 2026');
+    expect(who({ seats: 1, unnamedSeats: [vacant] })).toBe('Vacant in Nov 2026');
     expect(
       who({
         officeholders: [holderFixture(personSummaryFixture)],
@@ -184,36 +219,22 @@ describe('the office facts', () => {
         unnamedSeats: [vacant],
         holdersNotKnown: 1,
       }),
-    ).toBe('Fixture Person, &lt;Ward 2&gt;: Vacant as of Nov 10, 2026, 1 holder not known yet');
+    ).toBe('Fixture Person, &lt;Ward 2&gt;: Vacant in Nov 2026, 1 more holder not listed');
   });
 
-  it('speaks of an ended office in the past, and of nothing as still looked for (D-1111)', () => {
-    const who = (over: Partial<OfficeDetail>) =>
-      fact('Who held it last', {
-        endedOn: '2026-06-30',
-        ended: { on: '2026-06-30', successor: null, fieldMeta: {} },
-        holdersNotKnown: 2,
-        ...over,
-      });
-    expect(who({ seatsKnown: false, officeholders: [holderFixture(personSummaryFixture)] })).toBe(
-      'Fixture Person. How many people held this office is not known.',
-    );
-    expect(who({ seatsKnown: true, officeholders: [holderFixture(personSummaryFixture)] })).toBe(
-      'Fixture Person',
-    );
-    expect(who({ seatsKnown: false })).toBe(
-      'None listed. How many people held this office is not known.',
-    );
+  it('speaks of an ended office in the past, and of nothing else (D-1111)', () => {
+    const ended = {
+      ...KNOWN,
+      endedOn: '2026-06-30',
+      ended: { on: '2026-06-30', successor: null, fieldMeta: {} },
+      holdersNotKnown: 2,
+      seatsKnown: false,
+    };
+    expect([...facts(ended)]).toEqual([['Who held it last', 'Fixture Person']]);
+    expect([...facts({ ...ended, officeholders: [] })]).toEqual([]);
   });
 
-  it('where to file begins with a capital, and its words are else as they were read', () => {
-    expect(fact('Where to file', { whereToFile: 'the county clerk. Use room 2.' })).toBe(
-      'The county clerk. Use room 2.',
-    );
-    expect(fact('Where to file', { whereToFile: null })).toBe('not known yet');
-  });
-
-  it('names the next vote by its kind with a long date and its source, also after filing closed', () => {
+  it('names the next vote by its kind with a long date, also after filing closed', () => {
     const next = (
       kind: ElectionView['kind'],
       values: Partial<ElectionView> = {},
@@ -224,26 +245,21 @@ describe('the office facts', () => {
         upcomingElections: [{ ...electionFixture, electionDate: '2027-11-02', kind, ...values }],
         ...office,
       });
-    const source = ` <a class="os-hero__source" href="${String(electionFixture.electionDateMeta?.sourceUrl)}" rel="nofollow noopener noreferrer">example.test</a>`;
-    expect(next('primary')).toBe(`Primary, November 2, 2027${source}`);
-    expect(next('general')).toBe(`General election, November 2, 2027${source}`);
-    expect(next('retention')).toBe(`Retention vote, November 2, 2027${source}`);
+    expect(next('primary')).toBe(`Primary, November 2, 2027`);
+    expect(next('general')).toBe(`General election, November 2, 2027`);
+    expect(next('retention')).toBe(`Retention vote, November 2, 2027`);
     expect(next('general_runoff', { candidatesCount: 0 })).toBe(
-      `Runoff if one is needed, November 2, 2027${source}`,
+      `Runoff if one is needed, November 2, 2027`,
     );
     // The state's own page on where to vote stands beside it, once, and only while the vote is near.
     const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
     const near = { electionDate: '2027-05-04' };
     expect(next('general', near, { voterInfoUrl })).toBe(
-      `General election, May 4, 2027${source} <a class="os-hero__source" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where to vote</a>`,
+      `General election, May 4, 2027 <a class="os-hero__source" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where to vote</a>`,
     );
-    expect(next('general', near, { voterInfoUrl: null })).toBe(
-      `General election, May 4, 2027${source}`,
-    );
-    expect(next('general', {}, { voterInfoUrl })).toBe(
-      `General election, November 2, 2027${source}`,
-    );
-    expect(fact('Next vote', { filingStatus: 'no_election', voterInfoUrl })).toBe('not known yet');
+    expect(next('general', near, { voterInfoUrl: null })).toBe(`General election, May 4, 2027`);
+    expect(next('general', {}, { voterInfoUrl })).toBe(`General election, November 2, 2027`);
+    expect(facts({ filingStatus: 'no_election', voterInfoUrl }).has('Next vote')).toBe(false);
     const workedOut = {
       ...fixtureProof('low'),
       sourceUrl: null,
@@ -253,8 +269,8 @@ describe('the office facts', () => {
       'General election, expected November 2, 2027',
     );
     // The day has no source, or has passed where the office is.
-    expect(next('general', { electionDateMeta: null })).toBe('not known yet');
-    expect(next('general', { electionDate: '2027-01-19' })).toBe('not known yet');
+    expect(next('general', { electionDateMeta: null })).toBe('');
+    expect(next('general', { electionDate: '2027-01-19' })).toBe('');
   });
 
   it('names the people of the last ballot until its result is known, and calls nobody the winner', () => {
@@ -279,61 +295,82 @@ describe('the office facts', () => {
       },
     });
     const won = facts(ballot([ran('won', 'Ada <b>Fixture'), ran('on_ballot', 'Bo Fixture')]));
-    expect([...won.keys()]).toEqual([...TERMS, 'On the ballot']);
+    expect([...won.keys()]).toEqual(['On the ballot']);
     expect(won.get('On the ballot')).toBe(
-      'January 12, 2027: Ada &lt;b&gt;Fixture, Bo Fixture. The vote count is not known yet.',
+      'January 12, 2027: Ada &lt;b&gt;Fixture, Bo Fixture. The vote count is not in yet.',
     );
     expect(
       fact(
         'On the ballot',
         ballot([ran('on_ballot', 'Ada Fixture'), ran('on_ballot', 'Bo Fixture')]),
       ),
-    ).toBe('January 12, 2027: Ada Fixture, Bo Fixture. The results are not known yet.');
+    ).toBe('January 12, 2027: Ada Fixture, Bo Fixture. The results are not in yet.');
     // One who is only on file as having filed: the list says no more than that.
     expect(
       fact('Filed to run', ballot([ran('filed', 'Ada Fixture'), ran('on_ballot', 'Bo Fixture')])),
     ).toContain('Ada Fixture, Bo Fixture');
   });
 
-  it('says that the next vote is not known yet, whatever the status is', () => {
-    expect(fact('Next vote', { filingStatus: 'no_election' })).toBe('not known yet');
-    expect(fact('Next vote', { filingStatus: 'dates_not_known' })).toBe('not known yet');
+  it('says why the next vote has no date, as the app does, and nothing where there is no reason', () => {
+    const window = { reason: 'window' as const, from: '05-22', to: '09-08' };
+    expect(
+      fact('Next vote', {
+        filingStatus: 'no_election',
+        upcomingElections: [],
+        noDate: window,
+        fieldMeta: { noDate: fixtureProof('high') },
+      }),
+    ).toBe('Yearly election, usually between May 22 and September 8');
+    for (const filingStatus of ['no_election', 'dates_not_known'] as const) {
+      expect(facts({ filingStatus }).has('Next vote'), filingStatus).toBe(false);
+    }
   });
 
-  it('states the deadline with its confidence and source', () => {
-    const timed = fact('Filing deadline', {
-      filingDeadline: { date: '2027-03-03', time: '12:00', timezone: 'America/Chicago' },
-      filingStatus: 'open',
-      fieldMeta: { filingDeadline: fixtureProof('medium') },
-    });
-    expect(timed).toBe(
-      'Wednesday, March 3, 2027 at 12:00 noon Central ' +
-        '<span class="os-hero__confidence">Medium confidence</span> ' +
-        '<a class="os-hero__source" href="https://www.Example.TEST/fixture-calendar" rel="nofollow noopener noreferrer">example.test</a>',
+  it('states the deadline with its hour, however sure it is', () => {
+    const said = (over: Partial<OfficeDetail>) =>
+      fact('Filing deadline', {
+        filingDeadline: { date: '2027-03-03', time: '12:00', timezone: 'America/Chicago' },
+        filingStatus: 'open',
+        ...over,
+      });
+    for (const confidence of ['high', 'medium', 'low'] as const) {
+      expect(said({ fieldMeta: { filingDeadline: fixtureProof(confidence) } })).toBe(
+        'Wednesday, March 3, 2027 at 12:00 noon Central',
+      );
+    }
+    expect(said({ filingDeadline: { date: '2027-03-03', time: null, timezone: null } })).toBe(
+      'Wednesday, March 3, 2027',
     );
-    const untimed = fact('Filing deadline', {
-      filingDeadline: { date: '2027-03-03', time: null, timezone: 'America/Chicago' },
-      filingStatus: 'open',
-      fieldMeta: { filingDeadline: fixtureProof('high') },
-    });
-    expect(untimed).toContain(
-      'Wednesday, March 3, 2027 <span class="os-hero__confidence">High confidence</span>',
+  });
+
+  it('never states a closing day or an hour its sources differ on', () => {
+    const said = (field: 'closes_on' | 'closes_time', computed: string, scraped: string) => {
+      const claim = (value: string) => ({
+        value,
+        sourceUrl: null,
+        checkedAt: '2026-11-15T09:00:00.000Z',
+      });
+      const deadlineConflict = [
+        { field, computed: claim(computed), scraped: claim(scraped) },
+      ] as unknown as ElectionView['deadlineConflict'];
+      return facts({
+        filingDeadline: { date: '2027-03-03', time: '12:00', timezone: 'America/Chicago' },
+        filingStatus: 'open',
+        nextElectionDetail: { ...electionFixture, deadlineConflict },
+      }).get('Filing deadline');
+    };
+    expect(said('closes_on', '2027-03-03', '2027-03-05')).toBeUndefined();
+    expect(said('closes_time', '12:00', '17:00')).toBe('Wednesday, March 3, 2027');
+    expect(said('closes_on', '2027-03-03', '2027-03-03')).toBe(
+      'Wednesday, March 3, 2027 at 12:00 noon Central',
     );
-    const low = fact('Filing deadline', {
-      filingDeadline: { date: '2027-03-03', time: null, timezone: null },
-      filingStatus: 'open',
-      fieldMeta: { filingDeadline: { ...fixtureProof('low'), sourceUrl: null, quote: null } },
-    });
-    expect(low).toBe(
-      'Wednesday, March 3, 2027 <span class="os-hero__confidence">Low confidence</span>',
-    );
+  });
+
+  it('says that filing has closed, and nothing of a day that is not known', () => {
     expect(fact('Filing deadline', { filingStatus: 'closed' })).toBe('Filing closed');
-    expect(fact('Filing deadline', { filingStatus: 'no_election' })).toBe(
-      'Next election not known yet.',
-    );
-    expect(fact('Filing deadline', { filingStatus: 'dates_not_known' })).toBe(
-      'Filing deadline not known yet',
-    );
+    for (const filingStatus of ['no_election', 'dates_not_known', 'not_open_yet'] as const) {
+      expect(facts({ filingStatus }).has('Filing deadline'), filingStatus).toBe(false);
+    }
   });
 
   it('looks for no day of an office no longer listed, nor of a seat filled at a caucus', () => {
@@ -347,10 +384,9 @@ describe('the office facts', () => {
       expect(said.get('Filing deadline')).toBe(why);
       expect(said.has('Next vote')).toBe(false);
     }
-    expect(facts({ upcomingElections: [] }).get('Next vote')).toBe('not known yet');
   });
 
-  it('looks for a filing deadline where the next election of a party seat is known', () => {
+  it('says of a party seat that nobody files for it, unless its next election is known', () => {
     const seat = {
       partySelection: 'party_meeting',
       filingStatus: 'dates_not_known',
@@ -362,63 +398,13 @@ describe('the office facts', () => {
         party: null,
       },
     } as const;
-    expect(fact('Filing deadline', seat)).toBe('Filing deadline not known yet');
+    expect(facts(seat).has('Filing deadline')).toBe(false);
     expect(fact('Filing deadline', { ...seat, nextElection: null })).toBe(
       'Filled at a party meeting, not by filing.',
     );
   });
 
-  it('asks nothing about filing for a seat filled at a party meeting', () => {
-    const FILING = ['Filing fee', 'Signatures required', 'Where to file'];
-    const seat: Partial<OfficeDetail> = {
-      partySelection: 'party_meeting',
-      filingStatus: 'no_election',
-      filingDeadline: null,
-      filingFeeCents: null,
-      signaturesRequired: null,
-      whereToFile: null,
-      nextElection: null,
-      upcomingElections: [],
-    };
-    const said = facts(seat);
-    expect(FILING.filter((term) => said.has(term))).toEqual([]);
-    expect(said.has('Who holds it now')).toBe(true);
-    // What is on file is kept, and every other office says what is not known.
-    expect(facts({ ...seat, filingFeeCents: 5_000 }).get('Filing fee')).toBe('$50');
-    const other = facts({ ...seat, partySelection: null });
-    expect(FILING.map((term) => other.get(term))).toEqual([
-      'not known yet',
-      'not known yet',
-      'not known yet',
-    ]);
-  });
-
-  it('states the fee and the signatures', () => {
-    expect(fact('Filing fee', {})).toBe('not known yet');
-    expect(fact('Filing fee', { filingFeeCents: 0 })).toBe('No fee');
-    expect(fact('Filing fee', { filingFeeCents: 5_000 })).toBe('$50');
-    expect(
-      fact('Filing fee', {
-        filingFeeCents: 5_000,
-        fieldMeta: { filingFeeCents: fixtureProof('low') },
-      }),
-    ).toBe('about $50');
-    expect(fact('Signatures required', {})).toBe('not known yet');
-    expect(fact('Signatures required', { signaturesRequired: 1_250 })).toBe('1,250');
-    expect(
-      fact('Signatures required', {
-        signaturesRequired: 1_250,
-        fieldMeta: { signaturesRequired: fixtureProof('low') },
-      }),
-    ).toBe('about 1,250');
-  });
-
-  it('states where to file, the holders and the candidates', () => {
-    expect(fact('Where to file', {})).toBe('not known yet');
-    expect(fact('Where to file', { whereToFile: 'Clerk & Recorder <office>' })).toBe(
-      'Clerk &amp; Recorder &lt;office&gt;',
-    );
-    expect(fact('Who holds it now', {})).toBe('None listed');
+  it('states the holders and the candidates', () => {
     expect(
       fact('Who holds it now', {
         officeholders: [
@@ -454,21 +440,12 @@ describe('the office facts', () => {
     ).toContain('<li>Fixture Person, filed</li><li>Other &lt;b&gt;Person, won</li>');
   });
 
-  it('never says that nobody has filed: with no list on file, who has is not known', () => {
-    for (const filingStatus of ['dates_not_known', 'not_open_yet', 'open', 'closed'] as const) {
-      expect(fact('Candidates', { filingStatus }), filingStatus).toBe(
-        'Who has filed is not known yet.',
-      );
+  it('never says that nobody has filed: with no list on file there is no row', () => {
+    for (const filingStatus of ['dates_not_known', 'open', 'closed', 'no_election'] as const) {
+      expect(facts({ filingStatus }).has('Candidates'), filingStatus).toBe(false);
     }
-    // With no coming election on file there is nothing to file for: the deadline says so.
-    expect(facts({ filingStatus: 'no_election' }).has('Candidates')).toBe(false);
     // Somebody is on file, but the row cannot be read.
-    expect(fact('Candidates', { filingStatus: 'no_election', candidatesCount: 1 })).toBe(
-      'Who has filed is not known yet.',
-    );
-    // The words are the app's own.
-    const row = officeFacts(officeDetailFixture, echo, NOW).at(-1);
-    expect(row?.definition).toBe('office:running.none');
+    expect(facts({ candidatesCount: 1 }).has('Candidates')).toBe(false);
   });
 
   it('names each candidate under the election they stand in', () => {
@@ -537,11 +514,15 @@ describe('the office facts', () => {
     expect(rest).toContain('<li>Runner 32, filed</li></ul></details>');
     expect(said(20, 20)).not.toContain('<details');
     // More than the page reads, or one it cannot read: counted, and not named.
-    expect(said(32, 40)).toContain('</details><span class="os-hero__group">And 8 more</span>');
+    // The page read fewer than there are: 20 it names, 12 in the list below and 8 more are the 40.
+    const cut = said(32, 40);
+    expect(cut).toContain('<summary>The next 12 of 40</summary>');
+    expect(cut.split('</summary>')[1]?.match(/<li>/gu)).toHaveLength(12);
+    expect(cut).toContain('</details><span class="os-hero__group">And 8 more</span>');
     expect(said(19, 20)).toMatch(/<\/ul><span class="os-hero__group">And 1 more<\/span>$/u);
   });
 
-  it('names whoever was elected and does not hold the office yet, with the page of the result', () => {
+  it('names whoever was elected and does not hold the office yet', () => {
     const day = {
       names: ['Ada <b>Fixture', 'Bo Fixture'],
       takesOfficeOn: '2027-02-01',
@@ -556,21 +537,31 @@ describe('the office facts', () => {
       sourceUrl: null,
     };
     const rows = officeFacts(
-      { ...officeDetailFixture, incomingWinners: { ...day, earlier: [earlier] } },
+      { ...officeDetailFixture, ...KNOWN, incomingWinners: { ...day, earlier: [earlier] } },
       t,
       NOW,
     );
-    expect(rows.map(({ term }) => term)).toEqual([
-      ...TERMS.slice(0, 7),
+    expect(rows.slice(0, 3).map(({ term }) => term)).toEqual([
+      'Who holds it now',
       'Election result',
-      'Candidates',
+      'Next vote',
     ]);
-    expect(rows[7]?.definition).toBe(
+    expect(rows[1]?.definition).toBe(
       'Ada &lt;b&gt;Fixture, Bo Fixture: Elected, term begins on Feb 1, 2027 ' +
-        '<a class="os-hero__source" href="https://www.results.example.test/runoff" rel="nofollow noopener noreferrer">results.example.test</a> ' +
-        'Cy Fixture: Elected for the term that began on Jan 4, 2027, not yet confirmed in office',
+        'Cy Fixture: Elected for the term that began on Jan 4, 2027',
     );
     expect(facts({}).has('Election result')).toBe(false);
+  });
+
+  it('says what it takes to win, with nothing of the money or the record of a person', () => {
+    const { winPath } = officeDetailFixture;
+    const said = facts({
+      winPath: {
+        ...winPath,
+        votes: { ...winPath.votes, status: 'known', votesToWin: 2_200, decidedIn: null },
+      },
+    });
+    expect(said.get('What it takes to win')).toBe('About 2,200 votes should win it next time.');
   });
 
   it('counts the people of the last ballot whom the answer does not send', () => {
@@ -593,7 +584,7 @@ describe('the office facts', () => {
       peopleCount: 63,
     };
     expect(fact('On the ballot', { lastBallot })).toBe(
-      'January 12, 2027: Fixture Person and 62 more. The results are not known yet.',
+      'January 12, 2027: Fixture Person and 62 more. The results are not in yet.',
     );
   });
 });

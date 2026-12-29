@@ -13,7 +13,6 @@ export {
   deadlineDate,
   deadlineInputOfElection,
   deadlineInputOfTrack,
-  disputedWindow,
   presentDeadlineBlock,
 } from './present-deadline-block';
 export type { DeadlineInput } from './present-deadline-block';
@@ -54,7 +53,6 @@ export { presentRowCard } from './present-row-card';
 export { presentMapPlaceOffice } from './present-map-place-office';
 export { presentMapSheetOffice } from './present-map-sheet-office';
 export type { MapSheetOffice } from './present-map-sheet-office';
-export { presentWinLine } from './present-win';
 export { presentPosition } from './present-position';
 export type { PositionBind, PositionContext } from './present-position';
 export { presentRoleLine } from './present-over-time';

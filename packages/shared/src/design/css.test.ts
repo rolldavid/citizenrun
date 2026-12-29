@@ -42,8 +42,8 @@ const FONT_FACE_LINES = [
 ];
 
 const TOKENS_CSS_LINES = [
-  ':root{color-scheme:light;--bg:#F6F7FC;--surface:#FFFFFF;--well:#E4E8F6;--track:#E4E8F6;--text:#111433;--text-secondary:#565B7A;--rule:#747BA0;--rule-soft:#E0E4F0;--brand:#2747F5;--brand-hover:#1E3AD6;--on-brand:#FFFFFF;--brand-text:#2747F5;--accent:#D92D3A;--accent-hover:#C42532;--on-accent:#FFFFFF;--highlight:#FF6A5C;--on-highlight:#111433;--success:#0B7A4B;--danger:#AA1466;--focus-ring:#7A3FF2;--inverse-bg:#111433;--inverse-text:#F2F4FF;--inverse-hover:#23274D;--tint-blue:#E6EBFF;--on-tint-blue:#2747F5;--on-hero:#FFFFFF;--on-hero-secondary:#E4E8FF;--hero-ink:#1D2FBF;--gradient-hero:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-featured:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-ring:linear-gradient(135deg,#2747F5 0%,#E24A3E 100%);--gradient-progress-card:linear-gradient(135deg,#FFFFFF 40%,#E6EBFF 100%);--shadow-row:0 1px 2px 0 rgba(17,20,51,0.05),0 10px 22px -16px rgba(17,20,51,0.30);--shadow-card:0 1px 2px 0 rgba(17,20,51,0.05),0 14px 30px -14px rgba(39,71,245,0.28);--shadow-overlay:0 2px 6px 0 rgba(17,20,51,0.08),0 24px 48px -16px rgba(17,20,51,0.35);--shadow-brand:0 12px 24px -12px rgba(39,71,245,0.80);--shadow-run:0 14px 26px -12px rgba(217,45,58,0.60);--shadow-featured:0 20px 36px -20px rgba(39,71,245,0.75);--elevation-flat:none;--elevation-raised:var(--shadow-row);--elevation-card:var(--shadow-card);--elevation-overlay:var(--shadow-overlay);--glow-coral:radial-gradient(circle,rgba(255,106,92,0.9) 0%,rgba(255,106,92,0) 68%);--glow-sky:radial-gradient(circle,rgba(110,215,255,0.45) 0%,rgba(110,215,255,0) 70%);--font-sans:"Plus Jakarta Sans","Plus Jakarta Sans Fallback","Helvetica Neue",Arial,sans-serif;--radius-small:8px;--radius-tile:14px;--radius-control:16px;--radius-row:20px;--radius-card:28px;--radius-hero:36px;--radius-full:9999px}',
-  '@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0C0F24;--surface:#171B38;--well:#272C52;--track:#1F2447;--text:#F2F4FF;--text-secondary:#A9AFD0;--rule:#737BAB;--rule-soft:#2B3058;--brand:#3F5BFF;--brand-hover:#4A64FF;--on-brand:#FFFFFF;--brand-text:#9CACFF;--accent:#D92D3A;--accent-hover:#CB2734;--on-accent:#FFFFFF;--highlight:#FF6A5C;--on-highlight:#111433;--success:#5FD6A2;--danger:#F68CBC;--focus-ring:#A48BFF;--inverse-bg:#F2F4FF;--inverse-text:#111433;--inverse-hover:#E0E4F0;--tint-blue:#1E2757;--on-tint-blue:#9CACFF;--on-hero:#FFFFFF;--on-hero-secondary:#E4E8FF;--hero-ink:#1D2FBF;--gradient-hero:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-featured:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-ring:linear-gradient(135deg,#6F86FF 0%,#FF6A5C 100%);--gradient-progress-card:linear-gradient(135deg,#171B38 40%,#1E2757 100%);--shadow-row:0 10px 22px -16px rgba(0,0,0,0.80);--shadow-card:0 14px 30px -14px rgba(0,0,0,0.70);--shadow-overlay:0 24px 48px -16px rgba(0,0,0,0.85);--shadow-brand:0 12px 24px -12px rgba(63,91,255,0.70);--shadow-run:0 14px 26px -12px rgba(217,45,58,0.60);--shadow-featured:0 20px 36px -20px rgba(39,71,245,0.75)}}',
+  ':root{color-scheme:light;--bg:#F6F7FC;--surface:#FFFFFF;--well:#E4E8F6;--track:#E4E8F6;--text:#111433;--text-secondary:#565B7A;--rule:#747BA0;--rule-soft:#E0E4F0;--brand:#2747F5;--brand-hover:#1E3AD6;--on-brand:#FFFFFF;--brand-text:#2747F5;--accent:#D92D3A;--accent-hover:#C42532;--on-accent:#FFFFFF;--highlight:#FF6A5C;--on-highlight:#111433;--success:#0B7A4B;--danger:#AA1466;--focus-ring:#7A3FF2;--inverse-bg:#111433;--inverse-text:#F2F4FF;--inverse-hover:#23274D;--tint-blue:#E6EBFF;--on-tint-blue:#2747F5;--on-hero:#FFFFFF;--on-hero-secondary:#E4E8FF;--hero-ink:#1D2FBF;--gradient-hero:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-featured:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-ring:linear-gradient(135deg,#2747F5 0%,#E24A3E 100%);--gradient-progress-card:linear-gradient(135deg,#FFFFFF 40%,#E6EBFF 100%);--gradient-mark-start:#2747F5;--gradient-mark-end:#7A3FF2;--shadow-row:0 1px 2px 0 rgba(17,20,51,0.05),0 10px 22px -16px rgba(17,20,51,0.30);--shadow-card:0 1px 2px 0 rgba(17,20,51,0.05),0 14px 30px -14px rgba(39,71,245,0.28);--shadow-overlay:0 2px 6px 0 rgba(17,20,51,0.08),0 24px 48px -16px rgba(17,20,51,0.35);--shadow-brand:0 12px 24px -12px rgba(39,71,245,0.80);--shadow-run:0 14px 26px -12px rgba(217,45,58,0.60);--shadow-featured:0 20px 36px -20px rgba(39,71,245,0.75);--elevation-flat:none;--elevation-raised:var(--shadow-row);--elevation-card:var(--shadow-card);--elevation-overlay:var(--shadow-overlay);--glow-coral:radial-gradient(circle,rgba(255,106,92,0.9) 0%,rgba(255,106,92,0) 68%);--glow-sky:radial-gradient(circle,rgba(110,215,255,0.45) 0%,rgba(110,215,255,0) 70%);--font-sans:"Plus Jakarta Sans","Plus Jakarta Sans Fallback","Helvetica Neue",Arial,sans-serif;--radius-small:8px;--radius-tile:14px;--radius-control:16px;--radius-row:20px;--radius-card:28px;--radius-hero:36px;--radius-full:9999px}',
+  '@media (prefers-color-scheme:dark){:root{color-scheme:dark;--bg:#0C0F24;--surface:#171B38;--well:#272C52;--track:#1F2447;--text:#F2F4FF;--text-secondary:#A9AFD0;--rule:#737BAB;--rule-soft:#2B3058;--brand:#3F5BFF;--brand-hover:#4A64FF;--on-brand:#FFFFFF;--brand-text:#9CACFF;--accent:#D92D3A;--accent-hover:#CB2734;--on-accent:#FFFFFF;--highlight:#FF6A5C;--on-highlight:#111433;--success:#5FD6A2;--danger:#F68CBC;--focus-ring:#A48BFF;--inverse-bg:#F2F4FF;--inverse-text:#111433;--inverse-hover:#E0E4F0;--tint-blue:#1E2757;--on-tint-blue:#9CACFF;--on-hero:#FFFFFF;--on-hero-secondary:#E4E8FF;--hero-ink:#1D2FBF;--gradient-hero:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-featured:linear-gradient(120deg,#1E44F0 0%,#6B3DF2 50%,#2A49F3 100%);--gradient-ring:linear-gradient(135deg,#6F86FF 0%,#FF6A5C 100%);--gradient-progress-card:linear-gradient(135deg,#171B38 40%,#1E2757 100%);--gradient-mark-start:#6F86FF;--gradient-mark-end:#A48BFF;--shadow-row:0 10px 22px -16px rgba(0,0,0,0.80);--shadow-card:0 14px 30px -14px rgba(0,0,0,0.70);--shadow-overlay:0 24px 48px -16px rgba(0,0,0,0.85);--shadow-brand:0 12px 24px -12px rgba(63,91,255,0.70);--shadow-run:0 14px 26px -12px rgba(217,45,58,0.60);--shadow-featured:0 20px 36px -20px rgba(39,71,245,0.75)}}',
 ];
 
 const DOCUMENT_PAGE_RULE_LINES = [
@@ -57,6 +57,9 @@ const DOCUMENT_PAGE_RULE_LINES = [
   'header{display:flex;align-items:center;min-height:48px;border-bottom:1px solid var(--rule-soft)}',
   'header a{font:700 16px/22px var(--font-sans);color:var(--text);text-decoration:none;min-height:44px;display:inline-flex;align-items:center;gap:8px}',
   'header svg{flex:none}',
+  'header stop{stop-color:var(--gradient-mark-start)}',
+  'header stop+stop{stop-color:var(--gradient-mark-end)}',
+  '@media (forced-colors:active){header path{fill:currentColor}}',
   'header a:hover,header a:focus-visible{text-decoration-line:underline}',
   'main{padding-top:32px;padding-bottom:48px}',
   'main>div{margin-top:24px}',
@@ -122,18 +125,16 @@ const PUBLIC_HERO_RULE_LINES = [
   '.os-hero__avatar{order:-1;width:80px;height:80px;border-radius:50%;background:var(--well);object-fit:cover}',
   '.os-hero__title{font:700 28px/32px var(--font-sans);letter-spacing:-0.025em}',
   '.os-hero__subtitle,.os-hero__author{font:400 13px/18px var(--font-sans);color:var(--text-secondary)}',
-  '.os-hero__lines{list-style:none;padding:8px 0 0;font:700 28px/32px var(--font-sans);letter-spacing:-0.025em}',
   '.os-hero__caption{padding-top:8px}',
   '.os-hero__timeline{list-style:none;padding:8px 0 0;font:600 14px/18px var(--font-sans)}',
-  '.os-hero__timeline li{padding:8px 0;border-top:1px solid var(--rule-soft)}',
+  '.os-hero__timeline li{padding:8px 0}',
   '.os-hero__link a,.os-hero__source{color:var(--brand-text);text-decoration:underline;text-decoration-thickness:1px;text-underline-offset:0.18em}',
-  '.os-hero__facts{margin-top:24px;border-top:1px solid var(--rule-soft);padding-top:12px}',
+  '.os-hero__facts{margin-top:16px}',
   '.os-hero__facts dl{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr);gap:0 16px}',
-  '.os-hero__facts dt,.os-hero__facts dd{padding:12px 0;border-top:1px solid var(--rule-soft)}',
+  '.os-hero__facts dt,.os-hero__facts dd{padding:12px 0}',
   '.os-hero__facts dt{color:var(--text-secondary)}',
   '.os-hero__facts dd{font-weight:600;text-align:right}',
-  '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
-  '.os-hero__confidence,.os-hero__source{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary);text-align:right}',
+  '.os-hero__source{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary);text-align:right}',
   '.os-hero__group{display:block;font:600 12px/16px var(--font-sans);color:var(--text-secondary)}',
   '.os-hero__names{list-style:none;padding:0}',
   '.os-hero__names li{padding-top:4px}',
@@ -160,13 +161,11 @@ const PUBLIC_HERO_SELECTORS = [
   '.os-hero__title',
   '.os-hero__subtitle',
   '.os-hero__author',
-  '.os-hero__lines',
   '.os-hero__caption',
   '.os-hero__timeline',
   '.os-hero__link',
   '.os-hero__source',
   '.os-hero__facts',
-  '.os-hero__confidence',
   '.os-hero__group',
   '.os-hero__names',
   '.os-hero__more',
@@ -398,7 +397,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('document page rules equal the contract text', () => {
-    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(53);
+    expect(DOCUMENT_PAGE_RULE_LINES.length).toBe(56);
     expect(DOCUMENT_PAGE_CSS.startsWith(DOCUMENT_PAGE_HEAD)).toBe(true);
     expect(documentPageRules().split('\n')).toEqual(DOCUMENT_PAGE_RULE_LINES);
     expect(documentPageRules()).toBe(DOCUMENT_PAGE_RULE_LINES.join('\n'));
@@ -476,7 +475,7 @@ describe('server CSS from tokens', () => {
   });
 
   it('PUBLIC_HERO_CSS is the hero stylesheet, exactly', () => {
-    expect(PUBLIC_HERO_RULE_LINES.length).toBe(43);
+    expect(PUBLIC_HERO_RULE_LINES.length).toBe(41);
     expect(publicHeroRules().split('\n')).toEqual(PUBLIC_HERO_RULE_LINES);
     // Joined as the document page joins its parts: one line feed between the properties and each rule.
     expect(PUBLIC_HERO_CSS).toBe([tokensCss(), ...PUBLIC_HERO_RULE_LINES].join('\n'));
@@ -595,7 +594,6 @@ describe('server CSS from tokens', () => {
         'markInnerDisc',
         'markInnerRing',
         'markRing',
-        'markTile',
         'name',
         'paragraph',
         'rule',
@@ -603,6 +601,13 @@ describe('server CSS from tokens', () => {
     );
     expect(EMAIL_STYLES.body).toContain(fixed.emailBg);
     expect(EMAIL_STYLES.body).toContain(fixed.ink);
+    // The logo's mark: cobalt circles, parted by rings in the email's own ground.
+    for (const disc of ['markDisc', 'markInnerDisc', 'markDot'] as const) {
+      expect(EMAIL_STYLES[disc]).toContain(`background:${fixed.cobalt}`);
+    }
+    for (const ring of ['markRing', 'markInnerRing'] as const) {
+      expect(EMAIL_STYLES[ring]).toContain(`background:${fixed.emailBg}`);
+    }
     // One cobalt button with a white label; no mono anywhere.
     expect(EMAIL_STYLES.button).toContain(`background:${color.light.brand}`);
     expect(EMAIL_STYLES.button).toContain(`color:${color.light.onBrand}`);

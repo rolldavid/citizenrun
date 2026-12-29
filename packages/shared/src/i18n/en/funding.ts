@@ -1,8 +1,8 @@
 export const funding = {
   money: {
     raised: "{{name}}'s campaign reported raising {{totalCents, money}} in {{cycle, cycle}}.",
-    raised_campaigns:
-      "{{name}}'s campaigns together reported raising {{totalCents, money}} in {{cycle, cycle}}.",
+    // Of a person with several campaigns, whose total may not hold every one of them.
+    raised_campaigns: '{{name}} reported raising {{totalCents, money}} in {{cycle, cycle}}.',
     direct:
       '{{committee}} gave {{amountCents, money}} to {{recipientCommittee}} in {{cycle, cycle}}, net of refunds and voided contributions.',
     limit_multicandidate:
@@ -220,8 +220,8 @@ export const funding = {
     sources_few: 'Too few donors in any one industry to show this.',
     sources_no_count:
       'The reports do not say how many donors gave, so their industries are not shown.',
-    own_money: "{{name}}'s own money in the campaign, as reported. A loan may be paid back later.",
-    own_money_none: '{{name}} reported putting no money of their own into the campaign.',
+    own_money: "{{name}}'s own money, as reported. A loan may be paid back later.",
+    own_money_none: '{{name}} reported putting in no money of their own.',
     cash_on_hand: "{{name}}'s campaign had {{amountCents, money}} on {{asOf, date}}.",
     gifts_donors:
       'About {{donorCount, number}} donors gave {{giftCount, number}} itemized gifts, in reports through {{through, date}}.',
@@ -400,6 +400,33 @@ export const funding = {
       given: 'Own gifts',
       lent: 'Own loans',
     },
+    glance: {
+      spent: 'Spent',
+      owes: 'The campaign owes {{amount}}.',
+      // Of a person with several campaigns.
+      owesSeveral: 'Debts reported: {{amount}}.',
+      notKnown: 'Spending and cash on hand are not known yet.',
+      spendingNotKnown: 'Spending is not known yet.',
+      someMissing: 'Some of their campaigns in this period may not be in these amounts.',
+      day: 'From reports through {{date}}',
+      open: 'What is behind these amounts',
+      close: 'Hide what is behind these amounts',
+      from: 'Where it came from',
+      own: 'Own money',
+      owesHead: 'Owes',
+      committees: 'Committees',
+      ofTotal: '{{share}} of the total',
+      homeState: 'From their state',
+      homeDistrict: 'From their district',
+      ofNamed: "Of the named gifts with the giver's state on file",
+      ofNamedUnsure:
+        "Of the named gifts with the giver's state on file; the district is not known for {{share}}",
+      given: 'Gifts',
+      lent: 'Loans',
+      repaid: 'Loans paid back',
+      debts: 'Debts',
+      begins: 'The amounts begin on {{date}}.',
+    },
     agrees: "The reports' summary pages agree with this total: {{host}}",
     source: 'Source: {{host}}',
     whereCovered: 'Where campaign money is covered',
@@ -455,34 +482,6 @@ export const funding = {
       showAll_one: 'Show the 1 campaign',
       showAll_other: 'Show all {{count, number}} campaigns',
     },
-    race: {
-      note: 'What others spent for or against the people in this race. Their campaigns did not receive it.',
-      total: 'Independent spending in the race',
-      totalSoFar: 'Independent spending in the race, from the spenders identified so far',
-      countedAll_one: 'Counted for the 1 candidate in this race, {{year}} election year.',
-      countedAll_other:
-        'Counted for all {{count, number}} candidates in this race, {{year}} election year.',
-      noneFor: 'No spending for the people counted is listed',
-      noneAgainst: 'No spending against the people counted is listed',
-      countedEveryone_one: 'Counted for the 1 candidate in this race.',
-      countedEveryone_other: 'Counted for all {{count, number}} candidates in this race.',
-      listDiffers_one:
-        'This covers 1 person. The list above counts a person once for each election they are in, so its number can differ.',
-      listDiffers_other:
-        'This covers {{count, number}} people. The list above counts a person once for each election they are in, so its number can differ.',
-      showAll_one: 'Show the 1 person',
-      showAll_other: 'Show all {{count, number}} people',
-      short_one:
-        '1 of {{listed, number}} people is listed here. A person left out may still have outside spending.',
-      short_other:
-        '{{count, number}} of {{listed, number}} people are listed here. A person left out may still have outside spending.',
-      othersNone_one: 'No independent spending appears for the 1 other person so far.',
-      othersNone_other: 'No independent spending appears for the other {{count, number}} so far.',
-      unknown: 'Not known yet: {{names}}.',
-      notKnown: 'Outside spending in this race is not known yet.',
-      unnamed_one: '1 more person in this race is not known yet.',
-      unnamed_other: '{{count, number}} more people in this race are not known yet.',
-    },
     level: { federal: 'Federal', state: 'State', local: 'Local' },
     bars: {
       committees: 'Bars compare each committee with the largest.',
@@ -508,7 +507,6 @@ export const funding = {
     newerLines: 'Some lines need a newer version of the app.',
     notFound: { title: 'That page is not available.' },
     topicRows: 'Rows of the committees named on the topic line.',
-    topicLine: { unchecked: 'Could not be checked yet' },
     scope: { federal: 'Federal', system: 'Filed with {{system}}' },
     state: {
       seeAll: 'See all on the state site',
@@ -522,20 +520,14 @@ export const funding = {
       facts: 'Reported facts',
       totals: 'Reported totals',
       transfers: 'Transfers to other committees',
-      status: 'Filing status',
       registrant: 'Lobbying registration',
-      changes: 'Changes',
       reportedCaption: 'As the committee reported',
-      shownCaption: 'Rows shown here',
       reachCaption: 'Current officeholders with a row of {{floorCents, money}} or more',
       reachNote: 'Counts of officeholders, by chamber. No names are listed here.',
-      notShown:
-        'Its rows are not shown: our reading of its filings did not match the total it reported.',
-      noChanges: 'No changes recorded.',
       topics: 'Topics',
       sources: 'Where money comes from',
       campaignOf:
-        "This is a campaign committee of {{name}}. The whole campaign's money is shown together on their page.",
+        'This is a campaign committee of {{name}}. Campaign money is shown on their page.',
       campaignLink: "{{name}}'s funding",
       lobbying: 'State lobbying',
       lobbyingBy: 'As {{employer}} reported to {{state}}',
@@ -543,8 +535,6 @@ export const funding = {
       lobbyingPay: 'Pay to lobbyists',
       lobbyingExpenses: 'Expenses',
       lobbyingNotKnown: 'Not known yet',
-      lobbyingConflict:
-        '{{year}}: another list of the state gives {{amount}} for both together. Both figures are shown as filed.',
     },
     basis: { reviewed: 'Reviewed {{date, date}}' },
     field: {
@@ -564,7 +554,6 @@ export const funding = {
       independent: 'Independent spending',
       kind: 'Kind',
       amount: 'Amount',
-      rows: 'Rows',
       house: 'House',
       senate: 'Senate',
       to: 'To',
@@ -587,11 +576,6 @@ export const funding = {
       W: 'Corporation without capital stock',
       other: 'Other',
     },
-    connectedSource: {
-      bulk_cm: "From the FEC's committee file",
-      form1: 'From its Form 1',
-      api: "From the FEC's API",
-    },
     channel: {
       direct: "A committee's own contribution",
       earmarked_through: 'Earmarked through a committee',
@@ -605,32 +589,6 @@ export const funding = {
       bundled_3l: 'Reported on Form 3L',
       state_direct: 'State contribution',
       state_ie: 'State independent spending',
-    },
-    status: {
-      reconciled: "Read from its own filings. Every filing's rows equal its own summary line.",
-      complete: "The FEC's itemized rows match the total it reported.",
-      lagging: 'The FEC has not itemized all of the total it reported yet.',
-      over_itemised:
-        "The FEC's itemized rows exceed the total it reported on this line. We have not found why.",
-      no_report: 'It has filed no report covering this period.',
-      not_yet_due: 'Its first report for this period is not due yet.',
-      unreconciled:
-        'Our reading of its filings did not match the total it reported, so its rows are not shown.',
-      held: 'Its rows are held until a check is finished.',
-    },
-    spendStatus: {
-      reconciled:
-        "Independent spending read from its own filings. Every filing's rows equal its own summary line.",
-      complete: "The FEC's itemized spending rows match the total it reported.",
-      lagging: 'The FEC has not itemized all of its reported spending yet.',
-      over_itemised:
-        "The FEC's itemized spending rows exceed the total it reported. We have not found why.",
-      no_report: 'It has filed no spending report covering this period.',
-      not_yet_due: 'Its first report for this period is not due yet.',
-      unreconciled:
-        'Our reading of its spending filings did not match the total it reported, so its rows are not shown.',
-      held: 'Its spending rows are held until a check is finished.',
-      partial: 'Shown from its notices and the reports the FEC has itemized so far.',
     },
   },
 } as const;

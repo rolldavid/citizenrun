@@ -2,9 +2,6 @@ import { createI18n } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
-import { winLineOf } from '@/lib/view-models/win';
-
-import { WIN_LINE_BUDGET } from './office-win-line';
 import {
   FIXTURE_NOW,
   LAST_RESULT_FIXTURES,
@@ -14,7 +11,6 @@ import {
 } from './office-summary.fixtures';
 import { presentLastResult } from './present-last-result';
 import { presentOfficeRow } from './present-office-row';
-import { presentWinLine } from './present-win';
 
 // The closing text is pure and lives in C-DeadlineLine's file. The parts that draw the line load
 // modules only a page or a phone can, and this project has neither; the text needs none of them.
@@ -29,8 +25,6 @@ const ctx = { locale: 'en', now: FIXTURE_NOW };
 const ZONES = ['America/Los_Angeles', 'Pacific/Honolulu', 'UTC'] as const;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
-/** What stands between two clauses of a win line. */
-const SEPARATOR = ' · ';
 /** A contested general on record. */
 const WON_BY = LAST_RESULT_FIXTURES.wonBy.lastResult;
 
@@ -126,9 +120,7 @@ describe('presentOfficeRow', () => {
 
   it("the win line in the result line's place", () => {
     const civic = presentOfficeRow(WIN_LINE_FIXTURES.civic, t, ctx);
-    expect(civic.win).toBe(
-      'Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win · $50 fee · 0 signatures',
-    );
+    expect(civic.win).toBe('Unopposed in 2024 · 31.0% turnout · About 2,100 votes to win');
     // The line stands where the last result stood: nothing else of the office changes with it.
     const { win: _line, ...withLine } = civic;
     const { win: _none, ...without } = presentOfficeRow(OFFICE_FIXTURES.known, t, ctx);
@@ -145,33 +137,22 @@ describe('presentOfficeRow', () => {
     );
     // Neither a line nor a result: no row.
     expect(presentOfficeRow(OFFICE_FIXTURES.known, t, ctx).win).toBeNull();
-    // A ballot clause with nothing in it says nothing, so the result stands.
+    // A line that holds no more than a fee says nothing here, so the result stands.
     const hollow = {
       ...OFFICE_FIXTURES.known,
       lastResult: WON_BY,
       winLine: {
         ...OFFICE_FIXTURES.known.winLine,
-        ballot: { deadline: null, feeCents: null, signatures: null },
+        ballot: { deadline: null, feeCents: 5_000, signatures: 25 },
       },
     };
     expect(presentOfficeRow(hollow, t, ctx).win).toBe('Won by 10.4 points (5,400 votes) in 2024.');
   });
 
   it('a long win line keeps every figure whole', () => {
-    const whole = presentWinLine(winLineOf(WIN_LINE_FIXTURES.long), t, ctx.locale) ?? '';
-    const clauses = whole.split(SEPARATOR);
-    const drawn = presentOfficeRow(WIN_LINE_FIXTURES.long, t, ctx).win ?? '';
-    const kept = drawn.split(SEPARATOR);
-    // Shorter than the whole line, within its room, and made of whole clauses in their order.
-    expect(drawn.length).toBeLessThan(whole.length);
-    expect(drawn.length).toBeLessThanOrEqual(WIN_LINE_BUDGET.row);
-    expect(drawn).not.toMatch(/…|\.\.\./u);
-    expect(kept.every((clause) => clauses.includes(clause))).toBe(true);
-    expect(kept).toEqual(clauses.filter((clause) => kept.includes(clause)));
-    // Clauses leave from the end; the ballot clause, the last of the line, is the last to go.
-    expect(drawn.startsWith('Won by 3,402 votes in 2024 · 31.0% turnout')).toBe(true);
-    expect(drawn.endsWith('$1,250 fee · 1,500 signatures')).toBe(true);
-    expect(drawn).not.toMatch(/Voted yes|raised/u);
+    expect(presentOfficeRow(WIN_LINE_FIXTURES.long, t, ctx).win).toBe(
+      'Won by 3,402 votes in 2024 · 31.0% turnout · 12,100 votes to win',
+    );
   });
 
   it("a holder's money and record are never in the line, whatever the API sends", () => {

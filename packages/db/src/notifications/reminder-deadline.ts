@@ -1,0 +1,191 @@
+// The deadline a stored reminder names when it is sent or listed, read from current rows.
+import { filingWindowState, isTrackKind, trackSelected } from '@citizenrun/shared';
+import { sql } from 'drizzle-orm';
+import type { Db, Tx } from '../client.ts';
+
+export type Confidence = 'high' | 'medium' | 'low';
+
+/** One filing track of a reminder's election. */
+export type ReminderTrack = {
+  track: string;
+  closesOn: string | null;
+  /** `HH:MM`; null unless a source states the hour. */
+  closesTime: string | null;
+  confidence: string;
+  sourceUrl: string | null;
+};
+
+/** A reminder's election as it stands now, with every one of its tracks, by kind. */
+export type ReminderElection = {
+  id: string;
+  retired: boolean;
+  partisan: boolean | null;
+  filingDeadline: string | null;
+  filingDeadlineTime: string | null;
+  tracks: ReminderTrack[];
+};
+
+/** What a stored reminder counted to. */
+export type StoredDeadline = { closesOn: string; closesTime: string | null };
+
+/** The deadline to name, and the confidence and source of the track that holds it. */
+export type CurrentDeadline = StoredDeadline & {
+  track: { confidence: Confidence; sourceUrl: string | null } | null;
+};
+
+function isConfidence(value: string): value is Confidence {
+  return value === 'high' || value === 'medium' || value === 'low';
+}
+
+/** The elections of the reminders, by id, in one statement. */
+export async function loadReminderElections(
+  db: Db | Tx,
+  electionIds: readonly string[],
+): Promise<Map<string, ReminderElection>> {
+  if (electionIds.length === 0) {
+    return new Map();
+  }
+  // index: elections_pkey, offices_pkey, filing_tracks_track_key
+  const rows = await db.execute<ReminderElection>(
+    sql`select e.id, e.retired_at is not null as retired, o.partisan,
+               e.filing_deadline::text as "filingDeadline",
+               to_char(e.filing_deadline_time, 'HH24:MI') as "filingDeadlineTime",
+               coalesce((select json_agg(json_build_object(
+                           'track', t.track,
+                           'closesOn', t.closes_on::text,
+                           'closesTime', to_char(t.closes_time, 'HH24:MI'),
+                           'confidence', t.confidence,
+                           'sourceUrl', t.source_url) order by t.track)
+                         from filing_tracks t where t.election_id = e.id), '[]'::json) as tracks
+        from elections e join offices o on o.id = e.office_id
+        where e.id = any(${sql.param(electionIds)}::uuid[])`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row]));
+}
+
+function compareText(a: string, b: string): number {
+  return a < b ? -1 : a > b ? 1 : 0;
+}
+
+type DatedTrack = ReminderTrack & { closesOn: string };
+
+function isDated(track: ReminderTrack): track is DatedTrack {
+  return track.closesOn !== null;
+}
+
+function deadlineOf(date: StoredDeadline, track: ReminderTrack | undefined): CurrentDeadline {
+  return {
+    closesOn: date.closesOn,
+    closesTime: date.closesTime,
+    track:
+      track !== undefined && isConfidence(track.confidence)
+        ? { confidence: track.confidence, sourceUrl: track.sourceUrl }
+        : null,
+  };
+}
+
+/**
+ * Whether filing has closed at `now` by the rule every page shows (L-filing-window-state): at the closing
+ * minute in the office's zone, and with no closing hour on file after the end of the day (D-081).
+ */
+export function reminderClosed(deadline: StoredDeadline, zone: string | null, now: Date): boolean {
+  const { closesOn, closesTime } = deadline;
+  return filingWindowState({ opensOn: null, closesOn, closesTime, zone }, now).state === 'closed';
+}
+
+/**
+ * The whole seconds from `now` until `reminderClosed`, rounded up, and `atMost` when it stays open
+ * that long. Found by asking the rule itself, so a night on which clocks change is no special case.
+ */
+export function secondsUntilClosed(
+  deadline: StoredDeadline,
+  zone: string | null,
+  now: Date,
+  atMost: number,
+): number {
+  const closedAfter = (seconds: number): boolean =>
+    reminderClosed(deadline, zone, new Date(now.getTime() + seconds * 1000));
+  let low = 0;
+  let high = atMost;
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2);
+    if (closedAfter(middle)) {
+      high = middle;
+    } else {
+      low = middle + 1;
+    }
+  }
+  return low;
+}
+
+const DAY_MS = 86_400_000;
+
+// Whole days between two `YYYY-MM-DD` dates, whichever is first.
+function daysApart(a: string, b: string): number {
+  return Math.abs(Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / DAY_MS;
+}
+
+/**
+ * The deadline a reminder names now (D-1115); `today` is the calendar date in the office's zone.
+ * For an open declaration, the track its ballot line selects: the one still closing on the stored
+ * date, the declarer's own before the incumbent track. When no selected track closes that day any
+ * more, the date moved: of the tracks still open, the own ones first, the one closing nearest to
+ * the stored date. A closed track is taken only when every one has closed, and the caller then
+ * skips the reminder. With no declaration, or no such track, the election's headline deadline; for
+ * a follower a track still closing on the stored date goes before a headline that moved off it.
+ * Null when the election is retired or states no date any more: a date no row holds is not sent.
+ * An election that is not held keeps the stored values.
+ */
+export function currentDeadline(
+  election: ReminderElection | undefined,
+  stored: StoredDeadline,
+  declaration: { ballotLine: string | null } | null,
+  today: string,
+): CurrentDeadline | null {
+  if (election === undefined) {
+    return deadlineOf(stored, undefined);
+  }
+  if (election.retired) {
+    return null;
+  }
+  const { tracks } = election;
+  if (declaration !== null) {
+    const kinds = tracks.map((row) => row.track);
+    const selected = tracks.filter(
+      (row) =>
+        isTrackKind(row.track) &&
+        trackSelected(declaration.ballotLine, election.partisan, row.track, kinds),
+    );
+    if (selected.length > 0) {
+      const byKind = (a: DatedTrack, b: DatedTrack): number =>
+        Number(a.track === 'incumbent') - Number(b.track === 'incumbent');
+      const dated = selected.filter(isDated);
+      const [unmoved] = dated.filter((row) => row.closesOn === stored.closesOn).sort(byKind);
+      const open = dated.filter((row) => row.closesOn >= today);
+      const [moved] = (open.length > 0 ? open : dated).sort(
+        (a, b) =>
+          byKind(a, b) ||
+          daysApart(a.closesOn, stored.closesOn) - daysApart(b.closesOn, stored.closesOn) ||
+          compareText(a.closesOn, b.closesOn) ||
+          compareText(a.track, b.track),
+      );
+      const chosen = unmoved ?? moved;
+      return chosen === undefined ? null : deadlineOf(chosen, chosen);
+    }
+  }
+  const { filingDeadline } = election;
+  if (declaration === null && filingDeadline !== stored.closesOn) {
+    const kept = tracks.filter(isDated).find((row) => row.closesOn === stored.closesOn);
+    if (kept !== undefined) {
+      return deadlineOf(kept, kept);
+    }
+  }
+  if (filingDeadline === null) {
+    return null;
+  }
+  return deadlineOf(
+    { closesOn: filingDeadline, closesTime: election.filingDeadlineTime },
+    tracks.find((row) => row.closesOn === filingDeadline),
+  );
+}

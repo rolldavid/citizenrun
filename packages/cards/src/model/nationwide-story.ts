@@ -55,8 +55,9 @@ function sourcesOf(data: NationwideStoryData, t: TFunction, ctx: CardContext): S
 }
 
 /**
- * The model of the story page: the statement over the office type's drawing, then the seats up and
- * the seats with no filer when both are known, and one source line. Null for an office type with
+ * The model of the story page: the statement over the office type's drawing, then the seats up when
+ * known, and one source line. A stored story may still carry seats with no filer, which no filing on file
+ * proves (D-1173): they are never drawn. Null for an office type with
  * no story sentence, which this build does not know or the catalog leaves out.
  */
 export function buildStoryModel(
@@ -68,7 +69,7 @@ export function buildStoryModel(
   if (statement === null) {
     return null;
   }
-  const { officeType, offices, seatsUp, unfiledSeats } = data;
+  const { officeType, offices, seatsUp } = data;
   const sources = sourcesOf(data, t, ctx);
   const withoutFacts: HeadlineModel['bottom'] =
     sources.length === 0 ? { kind: 'none' } : { kind: 'sources', sources };
@@ -77,14 +78,11 @@ export function buildStoryModel(
     top: { kind: 'statement', text: statement, steps: 'headlineStory' },
     middle: { kind: 'art', illustrationId: illustrationFor(officeType.id) },
     bottom:
-      seatsUp === null || unfiledSeats === null
+      seatsUp === null
         ? withoutFacts
         : {
             kind: 'facts',
-            facts: [
-              countFact(seatsUp, t('cards:fact.seatsUp'), t, ctx),
-              countFact(unfiledSeats, t('cards:fact.noFiler'), t, ctx),
-            ],
+            facts: [countFact(seatsUp, t('cards:fact.seatsUp'), t, ctx)],
             sources,
           },
   };

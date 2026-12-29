@@ -2,25 +2,24 @@
 // escaped HTML fragments, or plain text the caller escapes.
 import {
   assertNever,
-  capitalized,
   comingVoteLine,
   comingVotesOf,
   contactLinkLabel,
   dealLine,
+  disputedWindow,
   filledAt,
   formatDate,
   formatLocalTime,
-  formatMoney,
   formatNumber,
   incomingDayText,
   isAbout,
   localDateTimeIn,
+  noDateText,
   officePlace,
   partyLabel,
   payMinimum,
   payMinimumSentence,
   holdersNotKnownText,
-  saysSeatsNotKnown,
   unnamedSeatLines,
   termRunOut,
   outcomeOnFile,
@@ -28,9 +27,11 @@ import {
   wereOnBallot,
   whereToVoteUrl,
 } from '@citizenrun/shared';
+import { winPathSentences } from '@citizenrun/shared/win-path';
 import type {
   CandidacyStatus,
   CandidacyView,
+  FieldMeta,
   OfficeDetail,
   OfficeRef,
   OfficeSummary,
@@ -85,12 +86,37 @@ export function heroImg(
   );
 }
 
+/** Whether the page may state a value: its sources agree on it. Where they do not, it says nothing. */
+function agreed(proof: FieldMeta | undefined): boolean {
+  return (proof?.conflict?.length ?? 0) === 0;
+}
+
 /**
- * The pay sentence, "up to" where only the law's maximum is known. Where only its minimum is, the pay
- * is not known, and the minimum follows as the law's, with its words and their source (D-1111).
+ * The pay sentence, "up to" where only the law's maximum is known. Where only its minimum is, that
+ * is said as the law's and never as the pay (D-1111). No row where neither is known.
  */
-function payFact(detail: OfficeDetail, t: TFunction): string {
-  const { payMaxCents, payMaxPeriod } = detail;
+function payFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+  const { payMaxCents, payMaxPeriod, fieldMeta } = detail;
+  const term = t('office:publicPage.factPay');
+  const minimum = payMinimum(detail);
+  if (minimum !== null) {
+    return agreed(fieldMeta.payMinCents)
+      ? [{ term, definition: escapeHtml(payMinimumSentence(minimum, t, LOCALE)) }]
+      : [];
+  }
+  const payMax =
+    detail.payAnnualCents !== null || payMaxCents === null || payMaxPeriod === null
+      ? null
+      : { cents: payMaxCents, period: payMaxPeriod };
+  const known = detail.payKind === 'none' || detail.payAmountCents !== null;
+  const proof = known
+    ? detail.payKind === 'none'
+      ? fieldMeta.payKind
+      : fieldMeta.payAmountCents
+    : fieldMeta.payMaxCents;
+  if ((!known && payMax === null) || !agreed(proof)) {
+    return [];
+  }
   const [pay = ''] = dealLine(
     {
       pay: {
@@ -98,39 +124,21 @@ function payFact(detail: OfficeDetail, t: TFunction): string {
         period: detail.payPeriod,
         kind: detail.payKind,
         benefits: detail.benefits,
-        about: isAbout(detail.payAmountCents, detail.fieldMeta.payAmountCents ?? null, null),
+        about: isAbout(detail.payAmountCents, fieldMeta.payAmountCents ?? null, null),
       },
       // Only the pay sentence is used.
       hours: { perWeek: null, fullTime: null, about: false },
       impact: null,
       votes: { value: null, about: false },
-      payMax:
-        detail.payAnnualCents !== null || payMaxCents === null || payMaxPeriod === null
-          ? null
-          : { cents: payMaxCents, period: payMaxPeriod },
+      payMax,
     },
     t,
     LOCALE,
   );
-  const minimum = payMinimum(detail);
-  if (minimum === null) {
-    return escapeHtml(pay);
-  }
-  const parts = [escapeHtml(pay), escapeHtml(payMinimumSentence(minimum, t, LOCALE))];
-  const proof = detail.fieldMeta.payMinCents;
-  if (proof !== undefined) {
-    if (proof.quote !== null) {
-      parts.push(escapeHtml(t('common:ui.sources.quote', { quote: proof.quote })));
-    }
-    const domain = proof.sourceUrl === null ? null : sourceDomain(proof.sourceUrl);
-    if (proof.sourceUrl !== null && domain !== null) {
-      parts.push(heroLink(proof.sourceUrl, domain, 'os-hero__source'));
-    }
-  }
-  return parts.join(' ');
+  return [{ term, definition: escapeHtml(pay) }];
 }
 
-/** The next vote, where one is looked for: its kind and day, the same rule and words as the app's page, with its source. */
+/** The next vote, its kind and day by the rule and in the words of the app's page, and where to vote once it is near. */
 function nextVoteFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   const term = t('office:publicPage.factNextVote');
   const today = localDateTimeIn(detail.jurisdiction.timezone, now).date;
@@ -138,34 +146,15 @@ function nextVoteFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFac
   const [vote] = votes;
   if (vote === undefined) {
     // No day is looked for where none is to come: the deadline's fact says why.
-    return noDeadlineText(detail, t) === null
-      ? [{ term, definition: escapeHtml(t('common:notKnownYet')) }]
-      : [];
+    const why = noDeadlineText(detail, t) === null ? noDateText(detail, t, LOCALE) : null;
+    return why === null ? [] : [{ term, definition: escapeHtml(why) }];
   }
   const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
-  const url = vote.election.electionDateMeta?.sourceUrl ?? null;
-  const domain = url === null ? null : sourceDomain(url);
-  if (url !== null && domain !== null) {
-    parts.push(heroLink(url, domain, 'os-hero__source'));
-  }
   const where = whereToVoteUrl(detail.voterInfoUrl, votes, detail.jurisdiction.timezone, now);
   if (where !== null) {
     parts.push(heroLink(where, t('office:vote.where'), 'os-hero__source'));
   }
   return [{ term, definition: parts.join(' ') }];
-}
-
-function confidenceWord(confidence: 'high' | 'medium' | 'low', t: TFunction): string {
-  switch (confidence) {
-    case 'high':
-      return t('office:publicPage.confidenceHigh');
-    case 'medium':
-      return t('office:publicPage.confidenceMedium');
-    case 'low':
-      return t('office:publicPage.confidenceLow');
-    default:
-      return assertNever(confidence);
-  }
 }
 
 /**
@@ -186,76 +175,32 @@ function noDeadlineText(detail: OfficeDetail, t: TFunction): string | null {
   }
 }
 
-function deadlineFact(detail: OfficeDetail, t: TFunction): string {
+/**
+ * The day filing closes, or that it has, or why no one files; no row where the day is not known or
+ * its sources differ on it. An hour they differ on is left out.
+ */
+function deadlineFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+  const term = t('office:publicPage.factDeadline');
   const deadline = detail.filingDeadline;
   if (deadline === null) {
-    const why = noDeadlineText(detail, t);
-    if (why !== null) {
-      return escapeHtml(why);
-    }
-    switch (detail.filingStatus) {
-      case 'closed':
-        return escapeHtml(t('cards:deadline.closed'));
-      case 'no_election':
-        return escapeHtml(t('common:ui.closing.none'));
-      case 'dates_not_known':
-      case 'not_open_yet':
-      case 'open':
-      case 'opens_not_known':
-        return escapeHtml(t('cards:deadline.unknown'));
-      default:
-        return assertNever(detail.filingStatus);
-    }
+    const why =
+      noDeadlineText(detail, t) ??
+      (detail.filingStatus === 'closed' ? t('cards:deadline.closed') : null);
+    return why === null ? [] : [{ term, definition: escapeHtml(why) }];
+  }
+  const disputed = disputedWindow(detail.nextElectionDetail?.deadlineConflict ?? null);
+  if (disputed.closes) {
+    return [];
   }
   const date = formatDate(deadline.date, LOCALE, 'weekday');
   const when =
-    deadline.time === null
+    deadline.time === null || disputed.hour
       ? date
       : t('office:publicPage.deadlineAt', {
           date,
           time: formatLocalTime(deadline.time, deadline.timezone, t),
         });
-  const parts = [escapeHtml(when)];
-  const proof = detail.fieldMeta.filingDeadline;
-  if (proof !== undefined) {
-    parts.push(
-      `<span class="os-hero__confidence">${escapeHtml(confidenceWord(proof.confidence, t))}</span>`,
-    );
-    const domain = proof.sourceUrl === null ? null : sourceDomain(proof.sourceUrl);
-    if (proof.sourceUrl !== null && domain !== null) {
-      parts.push(heroLink(proof.sourceUrl, domain, 'os-hero__source'));
-    }
-  }
-  return parts.join(' ');
-}
-
-function feeFact(detail: OfficeDetail, t: TFunction): string {
-  const fee = detail.filingFeeCents;
-  if (fee === null) {
-    return escapeHtml(t('common:notKnownYet'));
-  }
-  if (fee === 0) {
-    return escapeHtml(t('office:filing.noFee'));
-  }
-  const value = formatMoney(fee, LOCALE);
-  return escapeHtml(
-    isAbout(fee, detail.fieldMeta.filingFeeCents ?? null, null)
-      ? t('common:aboutValue', { value })
-      : value,
-  );
-}
-
-function signaturesFact(detail: OfficeDetail, t: TFunction): string {
-  const signatures = detail.signaturesRequired;
-  if (signatures === null) {
-    return escapeHtml(t('common:notKnownYet'));
-  }
-  const value = formatNumber(signatures, LOCALE);
-  return escapeHtml(
-    isAbout(signatures, detail.fieldMeta.signaturesRequired ?? null, null)
-      ? t('common:aboutValue', { value })
-      : value,
-  );
+  return [{ term, definition: escapeHtml(when) }];
 }
 
 function candidateLine(name: string, status: CandidacyStatus, t: TFunction): string {
@@ -302,7 +247,7 @@ export function officialLinks(detail: OfficeDetail, t: TFunction): string {
 
 /**
  * What the page of an office says first once its government has ended (D-1111): the last day, the
- * successor where a source gives one, linked to the same office there, and the source of the day.
+ * successor where a source gives one, linked to the same office there.
  * '' for every other office.
  */
 export function endedNotice(detail: OfficeDetail, t: TFunction): string {
@@ -310,7 +255,7 @@ export function endedNotice(detail: OfficeDetail, t: TFunction): string {
   if (ended === null) {
     return '';
   }
-  const { successor, fieldMeta } = ended;
+  const { successor } = ended;
   const parts = [
     escapeHtml(t('office:notice.ended', { date: formatDate(ended.on, LOCALE, 'long') })),
   ];
@@ -322,40 +267,39 @@ export function endedNotice(detail: OfficeDetail, t: TFunction): string {
       parts.push(`<a href="/office/${escapeHtml(successor.office.slug)}">${escapeHtml(words)}</a>`);
     }
   }
-  for (const url of new Set([fieldMeta.on?.sourceUrl, fieldMeta.successor?.sourceUrl])) {
-    const domain = url == null ? null : sourceDomain(url);
-    if (url != null && domain !== null) {
-      parts.push(heroLink(url, t('office:notice.source', { domain }), null));
-    }
-  }
   return `<p class="os-hero__note os-hero__link">${parts.join(' ')}</p>`;
 }
 
 /**
- * The holders as one line: the names, why seats have no name, then how many seats have a holder
- * nobody can name. Where the app's page says that the number of seats is not known, its sentence
- * follows. Of an office whose government has ended nothing is said to be still looked for (D-1111).
+ * The holders as one line: the names, why seats have no name, then how many more are not listed. No
+ * row where nobody is known. Of an office whose government has ended only its last holders are said
+ * (D-1111).
  */
-function holdersText(names: readonly string[], detail: OfficeDetail, t: TFunction): string {
+function holdersFact(
+  term: string,
+  names: readonly string[],
+  detail: OfficeDetail,
+  t: TFunction,
+): OfficeFact[] {
   const ended = detail.ended !== null;
-  const notKnown = holdersNotKnownText(detail, ended ? 0 : detail.holdersNotKnown, t);
-  const answers = ended ? [] : unnamedSeatLines(detail, t, LOCALE);
-  const parts = [...names, ...answers.map(({ text }) => text)];
-  if (notKnown !== null) {
-    parts.push(notKnown);
-  } else if (parts.length === 0) {
-    parts.push(t('office:publicPage.noneListed'));
+  const parts = [...names];
+  if (!ended) {
+    parts.push(...unnamedSeatLines(detail, t, LOCALE).map(({ text }) => text));
+    const more = names.length === 0 ? null : holdersNotKnownText(detail.holdersNotKnown, t);
+    if (more !== null) {
+      parts.push(more);
+    }
+    if (parts.length === 0 && detail.openSeat === 'vacant') {
+      parts.push(t('office:unnamed.vacant'));
+    }
   }
-  const holders = parts.join(', ');
-  if (!saysSeatsNotKnown(detail)) {
-    return holders;
-  }
-  // A name may end with the period of "Jr.".
-  const seats = ended ? t('office:holder.seatsNotKnownEnded') : t('office:holder.seatsNotKnown');
-  return `${holders}${holders.endsWith('.') ? '' : '.'} ${seats}`;
+  return parts.length === 0 ? [] : [{ term, definition: escapeHtml(parts.join(', ')) }];
 }
 
-/** A holder's name, with what is known of a term that is over: its mark, or the day it ran to. */
+/**
+ * A holder's name, with what is known of a term that is over: its mark, or the day it ran to. Where
+ * another source names somebody else, nobody is said to hold the office for certain.
+ */
 function holderText(
   holder: OfficeDetail['officeholders'][number],
   detail: OfficeDetail,
@@ -366,6 +310,9 @@ function holderText(
   if (holder.termEndedOn !== null) {
     return t('office:publicPage.holderTermEnded', { name });
   }
+  if (holder.nameProof?.disputed === true) {
+    return t('office:publicPage.holderLastKnown', { name });
+  }
   const ran = termRunOut(holder, detail.jurisdiction.timezone, now);
   if (ran === null) {
     return name;
@@ -375,23 +322,15 @@ function holderText(
     : t('office:publicPage.holderTermRan', { name, date: formatDate(ran.on, LOCALE, 'medium') });
 }
 
-/** The page behind a row, after its words; '' where the row names none that can be linked. */
-function sourceAfter(url: string | null): string {
-  const domain = url === null ? null : sourceDomain(url);
-  return url === null || domain === null ? '' : ` ${heroLink(url, domain, 'os-hero__source')}`;
-}
-
-/** After the holders, whoever was elected and does not hold the office yet, in the app's words, each day with its page. */
+/** After the holders, whoever was elected and does not hold the office yet, in the app's words. */
 function incomingFact(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   const { incomingWinners } = detail;
   if (incomingWinners === null) {
     return [];
   }
   const zone = detail.jurisdiction.timezone;
-  const days = [incomingWinners, ...incomingWinners.earlier].map(
-    (day) =>
-      escapeHtml(`${day.names.join(', ')}: ${incomingDayText(day, zone, now, t, LOCALE)}`) +
-      sourceAfter(day.sourceUrl),
+  const days = [incomingWinners, ...incomingWinners.earlier].map((day) =>
+    escapeHtml(`${day.names.join(', ')}: ${incomingDayText(day, zone, now, t, LOCALE)}`),
   );
   return [{ term: t('office:incoming.result'), definition: days.join(' ') }];
 }
@@ -455,8 +394,7 @@ const FIRST_CANDIDATES = 20;
 
 /**
  * Everyone on file for the coming elections, each with their status under the election they stand in.
- * An empty list proves nothing: who has filed is then not known, and nothing is said where no coming
- * election is on file to file for.
+ * An empty list proves nothing, so it has no row: nobody is said to have not filed.
  */
 function candidatesFact(
   detail: OfficeDetail,
@@ -466,17 +404,17 @@ function candidatesFact(
   const term = t('office:publicPage.factCandidates');
   const total = Math.max(detail.candidatesCount, candidates.length);
   if (candidates.length === 0) {
-    return total === 0 && detail.filingStatus === 'no_election'
-      ? []
-      : [{ term, definition: escapeHtml(t('office:running.none')) }];
+    return [];
   }
   const rest = candidates.slice(FIRST_CANDIDATES);
   const parts = [candidateGroups(candidates.slice(0, FIRST_CANDIDATES), detail, t)];
   if (rest.length > 0) {
-    const summary = t('office:publicPage.candidatesRest', {
-      rest: formatNumber(total - FIRST_CANDIDATES, LOCALE),
-      total: formatNumber(total, LOCALE),
-    });
+    // The number of the names below it: they are the others only where the page read everyone.
+    const count = { rest: formatNumber(rest.length, LOCALE), total: formatNumber(total, LOCALE) };
+    const summary =
+      total > candidates.length
+        ? t('office:publicPage.candidatesNext', count)
+        : t('office:publicPage.candidatesRest', count);
     parts.push(
       `<details class="os-hero__more"><summary>${escapeHtml(summary)}</summary>${candidateGroups(rest, detail, t)}</details>`,
     );
@@ -519,42 +457,22 @@ function lastBallotFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
   ];
 }
 
-/**
- * What filing for the office asks. Of a seat filled at a caucus or a meeting of the party, for which
- * no one files, only what is on file: nothing of a filing is said to be still looked for.
- */
-function filingFacts(detail: OfficeDetail, t: TFunction): OfficeFact[] {
-  const { filingFeeCents, signaturesRequired, whereToFile } = detail;
-  const files = filledAt(detail) === null || detail.filingDeadline !== null;
-  const facts: (OfficeFact & { known: boolean })[] = [
-    {
-      term: t('office:publicPage.factFee'),
-      definition: feeFact(detail, t),
-      known: filingFeeCents !== null,
-    },
-    {
-      term: t('office:publicPage.factSignatures'),
-      definition: signaturesFact(detail, t),
-      known: signaturesRequired !== null,
-    },
-    {
-      term: t('office:publicPage.factWhereToFile'),
-      definition: escapeHtml(
-        whereToFile === null ? t('common:notKnownYet') : capitalized(whereToFile),
-      ),
-      known: whereToFile !== null,
-    },
-  ];
-  return facts
-    .filter(({ known }) => files || known)
-    .map(({ term, definition }) => ({ term, definition }));
+/** What it takes to win: the last result with its turnout, then the votes that should win it next. */
+function winFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+  const { result, votes } = winPathSentences(detail.winPath, detail, t, LOCALE);
+  const said = [...result, ...votes];
+  return said.length === 0
+    ? []
+    : [{ term: t('office:section.win'), definition: escapeHtml(said.join(' ')) }];
 }
 
 /**
- * The eight facts of the office hero, in 03e section 10.3's order, then the last ballot while its
- * result is not known. Officeholders and filed
- * candidates are people from public records; no user is ever named here (INV-56). An office whose
- * government has ended has one: who held it last (D-1111).
+ * The facts of the office hero, in the order of the app's page: who holds it, the coming dates, the
+ * pay, who runs, and how it is won. A fact nobody knows has no row, and none says where it was read
+ * (D-1175); what a filing asks stands in the run plan, and a person's money and record on that
+ * person's page (D-1179). Officeholders and filed candidates are people from public records; no user
+ * is ever named here (INV-56). An office whose government has ended has one: who held it last
+ * (D-1111).
  */
 export function officeFacts(
   detail: OfficeDetail,
@@ -565,32 +483,27 @@ export function officeFacts(
 ): OfficeFact[] {
   if (detail.ended !== null) {
     // Nothing of a run is offered for a government that has ended: who held the office is what stays.
-    return [
-      {
-        term: t('office:publicPage.factHoldersLast'),
-        definition: escapeHtml(
-          holdersText(
-            detail.officeholders.map(({ person }) => person.name),
-            detail,
-            t,
-          ),
-        ),
-      },
-    ];
+    return holdersFact(
+      t('office:publicPage.factHoldersLast'),
+      detail.officeholders.map(({ person }) => person.name),
+      detail,
+      t,
+    );
   }
-  const holders = detail.officeholders.map((holder) => holderText(holder, detail, t, now));
   return [
-    { term: t('office:publicPage.factPay'), definition: payFact(detail, t) },
-    ...nextVoteFacts(detail, t, now),
-    { term: t('office:publicPage.factDeadline'), definition: deadlineFact(detail, t) },
-    ...filingFacts(detail, t),
-    {
-      term: t('office:publicPage.factHolders'),
-      definition: escapeHtml(holdersText(holders, detail, t)),
-    },
+    ...holdersFact(
+      t('office:publicPage.factHolders'),
+      detail.officeholders.map((holder) => holderText(holder, detail, t, now)),
+      detail,
+      t,
+    ),
     ...incomingFact(detail, t, now),
+    ...nextVoteFacts(detail, t, now),
+    ...deadlineFact(detail, t),
+    ...payFact(detail, t),
     ...candidatesFact(detail, candidates, t),
     ...lastBallotFact(detail, t),
+    ...winFact(detail, t),
   ];
 }
 

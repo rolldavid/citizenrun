@@ -14,11 +14,9 @@ import type { SetFigure } from '@/ui/components/figure-set';
 import type { GiftFiguresProps } from '@/ui/components/gift-figures';
 import type { MoneyHistoryEntryProps, MoneyHistoryProps } from '@/ui/components/money-history';
 import type { OutsideKind, OutsideTotalsProps } from '@/ui/components/outside-totals';
-import type { RaceOutsidePerson, RaceOutsideProps } from '@/ui/components/race-outside';
 import type { SourceLineProps } from '@/ui/components/source-line';
 
 import type { FundingT, PresentCtx } from './present-funding';
-import { formatList } from './list';
 import { presentLine, presentLines } from './present-line';
 
 // The depth of campaign money (D-1117): gift figures, small donors, outside spending, every period on
@@ -69,27 +67,6 @@ export type HistoryEntryShape = {
   sourceUrl: string | null;
 };
 
-/** What this presenter reads of a race's outside spending. The API's race is one. */
-export type RaceOutsideShape = {
-  status: 'known' | 'not_known' | 'off';
-  candidates: readonly {
-    personId: string;
-    /** An older answer sends neither. */
-    name?: string;
-    slug?: string | null;
-    cycle?: number | null;
-    /** The day the spending file read for them runs through; null or absent where none was read. */
-    through?: string | null;
-    totals: readonly OutsideTotalShape[];
-    none: RenderedLine | null;
-  }[];
-  support: { cents: number; line: RenderedLine } | null;
-  oppose: { cents: number; line: RenderedLine } | null;
-  counted: RenderedLine | null;
-  /** The official page the race's spending can be checked on; an older answer sends none. */
-  sourceUrl?: string | null | undefined;
-};
-
 /** The campaign period an amount is of. Outside the federal level `cycle` is an election year. */
 export type PeriodShape = {
   level: 'federal' | 'state' | 'local';
@@ -132,7 +109,7 @@ export function presentSourceLine(
   url: string | null | undefined,
   t: FundingT,
   testID: string,
-  words: 'source' | 'rule' | 'cash' | 'agrees' = 'source',
+  words: 'source' | 'rule' | 'cash' | 'agrees' | ((host: string) => string) = 'source',
 ): SourceLineProps | null {
   if (url === null || url === undefined) {
     return null;
@@ -142,6 +119,9 @@ export function presentSourceLine(
     return null;
   }
   const host = parsed.domain;
+  if (typeof words === 'function') {
+    return { text: words(host), url, testID };
+  }
   const text = {
     source: () => t('funding:ui.source', { host }),
     rule: () => t('funding:ui.gifts.rule', { host }),
@@ -155,7 +135,7 @@ const COVERED_HREF = '/how-we-count#places';
 const NOT_COVERED = 'money.not_covered';
 
 /** The way from a money line that is not known yet to the places whose campaign money is covered. */
-function presentCoveredLink(t: FundingT, testID: string): SourceLineProps {
+export function presentCoveredLink(t: FundingT, testID: string): SourceLineProps {
   return { text: t('funding:ui.whereCovered'), url: COVERED_HREF, inApp: true, testID };
 }
 
@@ -632,173 +612,5 @@ export function presentMoneyHistory(
       testID,
     },
     dropped: entries.reduce((sum, each) => sum + each.dropped, 0),
-  };
-}
-
-/** The name of a person of the race: as sent, or, from an older server, as their own lines say it. */
-function nameOf(candidate: RaceOutsideShape['candidates'][number]): string | null {
-  if (candidate.name !== undefined) {
-    return candidate.name;
-  }
-  const said = [...candidate.totals.map((total) => total.line), candidate.none].map(
-    (line) => line?.values['name'],
-  );
-  return said.find((name): name is string => typeof name === 'string' && name !== '') ?? null;
-}
-
-/** A number a line was sent with; null for a line without it. */
-function numberOf(line: RenderedLine | null, value: string): number | null {
-  const sent = line?.values[value];
-  return typeof sent === 'number' ? sent : null;
-}
-
-/**
- * Outside spending in a race: the total for and the total against, as sent and never added, how many
- * people they count, then the people of the race in the order sent. The people are the answer's own
- * and are not matched to any other list. A long race starts with the people who have spending and
- * those it has something of their own to say of; the people not known yet are named in one line, and
- * what holds for the rest is said only when nobody with spending, or not known, is left unnamed.
- * `listedAbove` is how many entries the page's own list has. Null when the race lists nobody.
- */
-export function presentRaceOutside(
-  race: RaceOutsideShape,
-  t: FundingT,
-  ctx: PresentCtx,
-  { listedAbove, testID }: { listedAbove: number | null; testID: string },
-): RaceOutsideProps | null {
-  if (race.status === 'off' || race.candidates.length === 0) {
-    return null;
-  }
-  // The answer reads no more than so many people; its own count has everyone.
-  const listed = Math.max(race.candidates.length, numberOf(race.counted, 'listed') ?? 0);
-  // A row under review may be of any person and either side, so no side of anyone is denied then.
-  const review = race.counted?.template === RACE_REVIEW;
-  const read = race.candidates.map((candidate) => {
-    const { kinds } = presentOutsideKinds(candidate.totals, t, ctx, {
-      checked: !review && typeof candidate.through === 'string',
-    });
-    const none = kinds.length > 0 || candidate.none === null ? null : candidate.none;
-    const said = none === null || none.template === IE_UNCHECKED ? null : presentLine(none, t);
-    return {
-      candidate,
-      name: nameOf(candidate),
-      kinds,
-      line: said,
-      noneReported: said !== null && NONE_REPORTED.includes(none?.template ?? ''),
-      // Nothing this build can say of the person is not a "none".
-      unknown: kinds.length === 0 && said === null,
-    };
-  });
-  const named = read.flatMap((each) => (each.name === null ? [] : [{ ...each, name: each.name }]));
-  const unnamed = read.length - named.length;
-  const nothingKnown = race.status === 'not_known' && read.every(({ unknown }) => unknown);
-  const long = named.length > RACE_FIRST;
-  const cards = named.filter((each) => !long || (!each.noneReported && !each.unknown));
-  const first = new Set(cards.slice(0, RACE_FIRST));
-  const unknown = long ? named.filter((each) => each.unknown) : [];
-  const unknownNamed = unknown.slice(0, RACE_FIRST);
-  const people: RaceOutsidePerson[] = named.map((each, index) => ({
-    id: each.candidate.personId,
-    name: each.name,
-    href:
-      each.candidate.slug === undefined || each.candidate.slug === null
-        ? null
-        : `/c/${each.candidate.slug}`,
-    kinds: each.kinds,
-    line: each.line,
-    unknown: each.unknown,
-    first: first.has(each),
-    testID: `${testID}-${String(index)}`,
-  }));
-  const quiet = named.filter((each) => each.noneReported && !first.has(each)).length;
-  const shown = first.size + unknownNamed.length;
-  const leftOut =
-    long &&
-    (cards.length > first.size || unknown.length > unknownNamed.length || listed > read.length);
-  const under = [
-    ...(unknownNamed.length === 0
-      ? []
-      : [
-          t('funding:ui.race.unknown', {
-            names: formatList(
-              unknownNamed.map((each) => each.name),
-              t as unknown as TFunction,
-            ),
-          }),
-        ]),
-    ...(shown === 0
-      ? // Nobody stands above: the totals and their count say it.
-        []
-      : leftOut
-        ? [
-            t('funding:ui.race.short', {
-              count: shown,
-              listed,
-            }),
-          ]
-        : quiet > 0
-          ? [t('funding:ui.race.othersNone', { count: quiet })]
-          : []),
-  ];
-
-  const total = race.support?.line ?? race.oppose?.line ?? null;
-  // What a state's own filings give comes from the spenders identified so far, and says so.
-  const ofState = total?.template.startsWith(RACE_STATE) === true;
-  const label = ofState ? t('funding:ui.race.totalSoFar') : t('funding:ui.race.total');
-  const words = {
-    support: t('funding:ui.race.noneFor'),
-    oppose: t('funding:ui.race.noneAgainst'),
-  };
-  const side = (id: Side, sent: { cents: number; line: RenderedLine } | null): SetFigure[] => {
-    if (sent === null) {
-      return [emptySide(id, race.status === 'known' && !review && !ofState, words, label, t)];
-    }
-    const said = presentLine(sent.line, t);
-    return said === null
-      ? [emptySide(id, false, words, label, t)]
-      : [{ id, label: sideLabel(id, t), value: formatMoney(sent.cents, ctx.locale), said }];
-  };
-  const counted = race.counted === null ? null : presentLine(race.counted, t);
-  // A race with no total of either side is a federal one: its period is its people's.
-  const cycle =
-    race.status === 'known' && total === null
-      ? Math.max(0, ...race.candidates.map((each) => each.cycle ?? 0))
-      : 0;
-  const period = periodOf(total, t, ctx) ?? (cycle > 0 ? cycleLabel(cycle) : null);
-  const year = numberOf(total, 'year');
-  // Without a count sent, a known race counts everyone in it.
-  const coversAll = race.status === 'known' && race.counted === null;
-  return {
-    title: t('funding:ui.outside.title'),
-    note: t('funding:ui.race.note'),
-    notKnown: nothingKnown ? t('funding:ui.race.notKnown') : null,
-    coverageLink: nothingKnown ? presentCoveredLink(t, `${testID}-covered`) : null,
-    totals: {
-      label: period === null ? label : t('funding:ui.outside.period', { kind: label, period }),
-      figures: [...side('support', race.support), ...side('oppose', race.oppose)],
-      lines: [
-        ...(coversAll
-          ? [
-              year === null
-                ? t('funding:ui.race.countedEveryone', { count: read.length })
-                : t('funding:ui.race.countedAll', { count: read.length, year }),
-            ]
-          : counted === null
-            ? []
-            : [counted]),
-        ...(listedAbove === null || listedAbove === listed
-          ? []
-          : [t('funding:ui.race.listDiffers', { count: listed })]),
-      ],
-      source: presentSourceLine(race.sourceUrl, t, `${testID}-source`),
-    },
-    people,
-    under,
-    hasMore: people.some((each) => !each.first),
-    unnamed: unnamed === 0 ? null : t('funding:ui.race.unnamed', { count: unnamed }),
-    showAll: t('funding:ui.race.showAll', { count: named.length }),
-    showFewer: t('funding:ui.showFewer'),
-    toggleTestID: `${testID}-all`,
-    testID,
   };
 }

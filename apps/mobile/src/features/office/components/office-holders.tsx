@@ -63,7 +63,7 @@ export function OfficeHolders({ data, t, ctx }: OfficeBlockProps): JSX.Element {
   const more =
     holders.length === 0 || sentOrNull(office.endedOn) !== null
       ? null
-      : holdersNotKnownText(office, sentOrNull(office.holdersNotKnown) ?? 0, t);
+      : holdersNotKnownText(sentOrNull(office.holdersNotKnown) ?? 0, t);
   const under = holders.length === 0 ? ROWS : REST;
   return (
     <View>

@@ -46,6 +46,7 @@ const CH144 = `${ELECTION_CODE_URL}/EL.144.htm`;
 const CH145 = `${ELECTION_CODE_URL}/EL.145.htm`;
 const CH172 = `${ELECTION_CODE_URL}/EL.172.htm`;
 const GOV_662 = 'https://tcss.legis.texas.gov/resources/GV/htm/GV.662.htm';
+const TX_6 = 'https://tcss.legis.texas.gov/resources/TX/htm/TX.6.htm';
 const USC_6103 = 'https://uscode.house.gov/us/usc/t5/s6103/';
 
 function cite(citation: string, sourceUrl: string, quote: string, validFrom: IsoDate): Citation {
@@ -244,6 +245,24 @@ const DISTRICT_FILED_WITH = cite(
   CH144,
   "Except as otherwise provided by law, an application for a place on the ballot must be filed with the secretary of the political subdivision's governing body or, if the governing body has no secretary, with the governing body's presiding officer.",
   '1986-01-01',
+);
+const APPRAISAL_FILED_WITH = cite(
+  'Tex. Tax Code § 6.032(b)',
+  TX_6,
+  'An application for a place on the ballot must be filed with the county clerk or, for counties having the position, the county elections administrator of the county in which the appraisal district is established and be accompanied by a filing fee prescribed by Subsection (c) of this section or a petition in lieu of the filing fee that satisfies the requirements prescribed by Section 141.062, Election Code, and Subsection (d) of this section.',
+  '2025-06-20',
+);
+const APPRAISAL_FEE = cite(
+  'Tex. Tax Code § 6.032(c)',
+  TX_6,
+  'The filing fee for a place on the ballot is: (1) $400 for a county with a population of 200,000 or more; or (2) $200 for a county with a population of less than 200,000.',
+  '2023-10-12',
+);
+const APPRAISAL_PETITION_IN_LIEU = cite(
+  'Tex. Tax Code § 6.032(d)',
+  TX_6,
+  'The minimum number of signatures that must appear on the petition authorized by Subsection (b) is the lesser of: (1) 500; or (2) two percent of the total vote received in the county by all the candidates for governor in the most recent gubernatorial general election, unless that number is less than 50, in which case the required number of signatures is the lesser of: (A) 50; or (B) 20 percent of that total vote.',
+  '2023-10-12',
 );
 
 // --- canvass (D-322) ---
@@ -855,8 +874,40 @@ function independentTrack(office: OfficeRef, generalYear: number): TrackOut {
 function localTrack(office: OfficeRef, electionDay: IsoDate): TrackOut {
   const deadline = lastDay(daysBefore(electionDay, 78));
   const isCity = office.jurisdictionKind === 'city';
+  const isAppraisal = office.templateKey === 'appraisal-district-director';
   const closing = isCity ? CITY_FILING : DISTRICT_FILING_UNIFORM;
   const hour = isCity ? CITY_FILING : DISTRICT_FILING;
+  if (isAppraisal) {
+    const fee: Computed<FeeRule> | null =
+      office.population === null
+        ? null
+        : {
+            value: {
+              kind: 'fixed',
+              cents: office.population >= COUNTY_TIER_POPULATION ? 40_000 : 20_000,
+            },
+            citation: APPRAISAL_FEE,
+          };
+    return {
+      ...emptyTrack('nonpartisan', { value: deadline, citation: closing }),
+      opensOn: { value: daysBefore(deadline, 30), citation: hour },
+      closesTime: { value: '17:00', citation: hour },
+      fee,
+      signatures: { value: { kind: 'none' }, citation: APPRAISAL_FILED_WITH },
+      alternatives: [
+        {
+          kind: 'petition_in_lieu_of_fee',
+          signatures: fixedSignatures(500, APPRAISAL_PETITION_IN_LIEU),
+        },
+      ],
+      whereToFile: {
+        value:
+          'the county clerk or, for counties having the position, the county elections administrator of the county in which the appraisal district is established',
+        citation: APPRAISAL_FILED_WITH,
+      },
+      withdrawalDeadline: { value: daysBefore(electionDay, 71), citation: LOCAL_WITHDRAWAL },
+    };
+  }
   return {
     ...emptyTrack('nonpartisan', { value: deadline, citation: closing }),
     opensOn: { value: daysBefore(deadline, 30), citation: hour },

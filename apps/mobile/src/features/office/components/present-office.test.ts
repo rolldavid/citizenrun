@@ -204,6 +204,21 @@ describe('the one date to come', () => {
     ).toMatchObject({ label: 'Filing closes', value: 'Date unavailable', daysLeft: null });
   });
 
+  it('says who sets the day, or when in the year it falls, where that is why there is no date', () => {
+    const { office } = dataOf(fixtures.officeNoDateWindow);
+    expect(presentNextDate(office, t, ctx)).toMatchObject({
+      label: 'Next election',
+      value: 'Yearly election, usually in January or February',
+      daysLeft: null,
+    });
+    const of = (reason: NonNullable<OfficeDetail['noDate']>['reason']) =>
+      presentNextDate({ ...office, noDate: { reason, from: null, to: null } }, t, ctx);
+    expect(of('set_locally')?.value).toMatch(/^(?:The \S+ sets its own e|E)lection day/u);
+    // A year nobody knows is no fact of the office.
+    expect(of('year_unknown')).toBeNull();
+    expect(of('part_unknown')).toBeNull();
+  });
+
   it('is nothing where no date is known, and on an office that is no longer there', () => {
     expect(presentNextDate(UNKNOWN, t, ctx)).toBeNull();
     expect(presentNextDate(dataOf(fixtures.officeRetired).office, t, ctx)).toBeNull();

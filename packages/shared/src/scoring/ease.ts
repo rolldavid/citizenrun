@@ -171,10 +171,10 @@ function newestDays(results: readonly ScoringResult[], days: number): ScoringRes
 /** Whether anybody had an opponent in the contests of one day, the certified ones when any is; null when one that would decide it is not known. */
 function contestedOn(day: readonly ScoringResult[]): boolean | null {
   const kept = day.some((r) => r.certified) ? day.filter((r) => r.certified) : day;
-  if (kept.some((r) => r.contested === true)) {
+  if (kept.some((r) => r.hadOpponent === true)) {
     return true;
   }
-  return kept.every((r) => r.contested === false) ? false : null;
+  return kept.every((r) => r.hadOpponent === false) ? false : null;
 }
 
 function uncontestedRow(input: EaseInputs, weights: EaseWeights): EaseInputRow {
@@ -183,7 +183,7 @@ function uncontestedRow(input: EaseInputs, weights: EaseWeights): EaseInputRow {
   if (newest === undefined || cycles.length < UNCONTESTED_CYCLES || cycles.includes(null)) {
     return unknownRow('uncontested');
   }
-  const value = cycles.filter((contested) => contested === false).length / UNCONTESTED_CYCLES;
+  const value = cycles.filter((opposed) => opposed === false).length / UNCONTESTED_CYCLES;
   return knownRow('uncontested', value, weights.weights.uncontested * value, {
     sourceUrl: newest.sourceUrl,
     checkedAt: newest.checkedAt,

@@ -67,7 +67,8 @@ import {
 } from './office-detail.ts';
 import { officeFundingPointer, officeRecordPointers } from './record-pointers.ts';
 import type { OfficeDetailRow, OfficeholderInput } from './office-detail.ts';
-import { officeRaceOutside } from '../funding/office-race.ts';
+import { officeRaceMoney } from '../funding/office-race.ts';
+import { loadSeatCampaigns } from '../funding/seat-campaigns.ts';
 import { officeMoneyScopeOf } from '../funding/office-scope.ts';
 import { resolveOffice } from './resolve-office.ts';
 import { answeredSeats, loadSeatFacts, unnamedSeatsOf } from './unnamed-seats.ts';
@@ -126,6 +127,7 @@ async function readDetailRow(db: Db, officeId: string): Promise<DetailRead | nul
                o.where_to_file as "whereToFile",
                o.body_page_url as "bodyPageUrl",
                o.contact_url as "contactUrl",
+               o.no_date as "noDate",
                o.eligibility,
                o.unnamed_seats as "unnamedSeats",
                (select jsonb_object_agg(x.source_key, jsonb_build_object('slug', x.slug, 'title', x.title))
@@ -704,7 +706,8 @@ export async function loadOfficeDetail(
     [holders, candidates],
     recordPointers,
     trackRecords,
-    raceOutside,
+    raceMoney,
+    seatCampaigns,
     viewerIssues,
     runners,
     runnersCount,
@@ -735,9 +738,12 @@ export async function loadOfficeDetail(
     listedRead.then(({ context, listed, standings }) =>
       loadTrackRecords(db, context, { people: listed, standings }),
     ),
-    // Outside spending in the race, of everyone in it, in the candidate list's order (D-1117).
+    // The money of the race, of everyone in it, in the candidate list's order (D-1117).
     Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
-      officeRaceOutside(db, context, { office: { ...summary, id: officeId, moneyScope }, today }),
+      officeRaceMoney(db, context, { office: { ...summary, id: officeId, moneyScope }, today }),
+    ),
+    Promise.all([recordCtx, moneyScopeRead]).then(([context, moneyScope]) =>
+      loadSeatCampaigns(db, context, { officeId, moneyScope, today }),
     ),
     viewerIssuesRead,
     listDeclaredRunners(db, {
@@ -846,7 +852,8 @@ export async function loadOfficeDetail(
       candidatesCount: candidates.count,
       recordPointers,
       trackRecords,
-      raceOutside,
+      raceMoney,
+      seatCampaigns,
       positions,
       fundingPointer,
       declaredRunners: runners.items,

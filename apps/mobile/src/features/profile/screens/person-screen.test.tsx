@@ -1011,7 +1011,7 @@ describe('PersonScreenView', () => {
     setViewport(...COMPACT);
     drawThatYear(fixtures.personTermEnds);
     const under = screen.getByTestId('person.under-office');
-    expect(under.textContent).toBe('In office since 2019 · Next election Apr 6, 2027');
+    expect(under.textContent).toBe('In office since 2019 · Next election Tue, Apr 6, 2027');
     expect(under.style.whiteSpace).not.toBe('nowrap');
     expect(under.style.textOverflow).toBe('');
     // The end of the term stands with the offices held.
@@ -2725,7 +2725,7 @@ describe('On your issues and the campaign links', () => {
     expect(button.getAttribute('role') ?? button.tagName.toLowerCase()).toBe('button');
     fireEvent.click(button);
     expect(within(housing).getByText(`“${QUOTE}”`)).toBeTruthy();
-    expect(within(housing).getByText('Oct 1, 2026')).toBeTruthy();
+    expect(within(housing).getByText('Thu, Oct 1, 2026')).toBeTruthy();
     const page = screen.getByTestId('person.position-rent-housing-quote-1');
     expect(page.getAttribute('href')).toBe('https://example.test/fixture-words/carol-wynn');
     expect(page.getAttribute('target')).toBe('_blank');

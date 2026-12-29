@@ -34,14 +34,9 @@ describe('saysSeatsNotKnown', () => {
 describe('holdersNotKnownText', () => {
   const t = englishT();
 
-  it('counts the holders, and says it plainly of an office of one', () => {
-    expect(holdersNotKnownText({ seats: 7 }, 3, t)).toBe('3 holders not known yet');
-    expect(holdersNotKnownText({ seats: 7 }, 1, t)).toBe('1 holder not known yet');
-    expect(holdersNotKnownText({ seats: 1 }, 1, t)).toBe('Holder not known yet');
-    // One seat is only what is on file where the number of seats is not known.
-    expect(holdersNotKnownText({ seats: 1, seatsKnown: false }, 1, t)).toBe(
-      '1 holder not known yet',
-    );
-    expect(holdersNotKnownText({ seats: 1 }, 0, t)).toBeNull();
+  it('counts the holders whom the page does not name', () => {
+    expect(holdersNotKnownText(3, t)).toBe('3 more holders not listed');
+    expect(holdersNotKnownText(1, t)).toBe('1 more holder not listed');
+    expect(holdersNotKnownText(0, t)).toBeNull();
   });
 });

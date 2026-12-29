@@ -23,7 +23,7 @@ import type { OfficeCardProps } from '@/ui/components/office-card';
 
 import { issueShortName } from './issue-short-name';
 import { officePayMaximum } from './office-row-parts';
-import { officeWinLine, WIN_LINE_BUDGET } from './office-win-line';
+import { officeWinLine } from './office-win-line';
 import { deadlineDate } from './present-deadline-block';
 import { presentOfficeToggles, presentRunSlot } from './present-run-slot';
 
@@ -323,7 +323,7 @@ export function presentOfficeCard(
     ease: scored ? meter(t('office:meter.easeName'), office.ease, easePhrase(office, t)) : null,
     impact: scored ? meter(t('office:meter.impactName'), impact, impactPhrase(office, t)) : null,
     ...closingAndCost(office, t, ctx, card.canvasCloses),
-    winLine: officeWinLine(office, t, ctx, WIN_LINE_BUDGET.card),
+    winLine: officeWinLine(office, t, ctx),
     source: {
       confidence,
       text: sourceText(confidence, t),

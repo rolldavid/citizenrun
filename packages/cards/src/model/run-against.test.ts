@@ -16,13 +16,7 @@ import { measureText, setStrictGlyphs } from '../layout-text.ts';
 import { runAgainstFitProblems } from '../regions/fit.ts';
 import { dataOf, deadlineOn, modelOf, officeWith, t } from '../regions/testing/support.ts';
 import { officeSourceLines } from '../text/source-line.ts';
-import {
-  altText,
-  altTextSentences,
-  buildRunAgainstModel,
-  drawsMoneyOrRecord,
-  WIN_LINE_STYLE,
-} from './run-against.ts';
+import { altText, altTextSentences, buildRunAgainstModel, WIN_LINE_STYLE } from './run-against.ts';
 import type { RunAgainstData } from './run-against.ts';
 
 beforeAll(() => {
@@ -196,7 +190,7 @@ describe('buildRunAgainstModel', () => {
 
 /** An invented card line: an unopposed win, the turnout, the votes to win and the way onto the ballot. */
 const CIVIC_LINE: OfficeSummary['winLine'] = {
-  result: { kind: 'unopposed', year: 2024, certified: true },
+  result: { kind: 'unopposed', year: 2024, nobodyElseRan: true, certified: true },
   turnout: { rateBp: 3100, baseKind: 'registered' },
   votes: { votesToWin: 2100, estimated: true },
   ballot: {
@@ -255,7 +249,7 @@ describe('the win line', () => {
     const short = winLineOf({ ...CIVIC_LINE, turnout: null, ballot: null });
     expect(short).toBe('Unopposed in 2024 · About 2,100 votes to win');
     expect(short).toBe(
-      winLineText({ ...CIVIC_LINE, turnout: null, ballot: null }, 1, t, FIXTURE_CTX.locale),
+      winLineText({ ...CIVIC_LINE, turnout: null, ballot: null }, t, FIXTURE_CTX.locale),
     );
     // Nothing else of the model changes with it.
     const { winLine: _line, ...withLine } = modelOf(
@@ -263,23 +257,14 @@ describe('the win line', () => {
     );
     const { winLine: _none, ...without } = modelOf(RUN_AGAINST_FIXTURES.known);
     expect(withLine).toEqual(without);
-    // The money clause is drawn as it is sent, where the line has room for it.
-    const { money } = MONEY_RECORD_LINE;
+    // A holder's money and record are of the person: an office that has nothing else has no line.
     expect(
-      winLineOf({
-        ...MONEY_RECORD_LINE,
-        result: null,
-        turnout: null,
-        votes: null,
-        ballot: null,
-        record: null,
-        money: money === null ? null : { ...money, benchmarkCents: null },
-      }),
-    ).toBe('Dana Okafor raised $152,000');
+      winLineOf({ ...MONEY_RECORD_LINE, result: null, turnout: null, votes: null, ballot: null }),
+    ).toBeNull();
   });
 
   it('a long line leaves out whole clauses from the end', () => {
-    const whole = winLineText(MONEY_RECORD_LINE, 1, t, FIXTURE_CTX.locale) ?? '';
+    const whole = winLineText(MONEY_RECORD_LINE, t, FIXTURE_CTX.locale) ?? '';
     const clauses = whole.split(SEPARATOR);
     const drawn = winLineOf(MONEY_RECORD_LINE) ?? '';
     const kept = drawn.split(SEPARATOR);
@@ -288,45 +273,10 @@ describe('the win line', () => {
     // What is drawn is the line's first clauses, each whole: nothing is cut and nothing reordered.
     expect(kept.length).toBeGreaterThan(0);
     expect(kept).toEqual(clauses.slice(0, kept.length));
-    expect(drawn).not.toMatch(/…|\.\.\./u);
+    expect(drawn).not.toMatch(/…|\.\.\.|raised|Voted/u);
     // One more clause would leave the measure.
     const next = clauses.slice(0, kept.length + 1).join(SEPARATOR);
     expect(measureText(next, WIN_LINE_STYLE)).toBeGreaterThan(CANVAS.measure);
-    // A clause too wide to stand alone leaves the canvas without a line: it is never cut to fit.
-    const wide = winLineOf({
-      ...MONEY_RECORD_LINE,
-      result: null,
-      turnout: null,
-      votes: null,
-      ballot: null,
-      money: null,
-      record:
-        MONEY_RECORD_LINE.record === null
-          ? null
-          : {
-              ...MONEY_RECORD_LINE.record,
-              topicName: 'Property taxes, fair assessment and the county appraisal district',
-            },
-    });
-    expect(wide).toBeNull();
-  });
-
-  it('says whether the drawn line states money or a record', () => {
-    const drawn = (winLine: OfficeSummary['winLine'], over: Partial<OfficeSummary> = {}): boolean =>
-      drawsMoneyOrRecord(officeWith({ winLine, ...over }), t, FIXTURE_CTX);
-    const { money, record } = MONEY_RECORD_LINE;
-    const none = { ...CIVIC_LINE, result: null, turnout: null, votes: null, ballot: null };
-    const raised = {
-      ...none,
-      money: money === null ? null : { ...money, benchmarkCents: null },
-    };
-    expect(drawn(raised)).toBe(true);
-    expect(drawn({ ...none, record })).toBe(true);
-    expect(drawn(CIVIC_LINE)).toBe(false);
-    // Both clauses are left out of a line that is too wide with them, and of an ended office.
-    expect(winLineOf(MONEY_RECORD_LINE)).not.toMatch(/raised|Voted/u);
-    expect(drawn(MONEY_RECORD_LINE)).toBe(false);
-    expect(drawn(raised, { endedOn: '2026-01-01' })).toBe(false);
   });
 
   it('no win line draws nothing', () => {

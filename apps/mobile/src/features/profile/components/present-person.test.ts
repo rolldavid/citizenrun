@@ -129,7 +129,7 @@ describe('presentPersonHeader', () => {
     expect(linesOf(running)).toEqual([
       [
         expect.stringMatching(/^Running for Mayor\u00a0· Fixture Alder City/u) as string,
-        'Qualified · Election on Nov 2, 2027',
+        'Qualified · Election on Tue, Nov 2, 2027',
       ],
     ]);
     expect(headerOf(running).lines[0]?.officeHref).toBe(`/office/${newestOf(CLAIMED).office.slug}`);
@@ -167,7 +167,7 @@ describe('presentPersonHeader', () => {
     );
     expect(linesOf(again)[1]).toEqual([
       'Running to stay in office',
-      'Qualified · Election on Nov 2, 2027',
+      'Qualified · Election on Tue, Nov 2, 2027',
     ]);
   });
 
@@ -226,7 +226,7 @@ describe('presentPersonHeader', () => {
         status: 'runoff' as CandidacyStatus,
       })),
     });
-    expect(underOf(newer)).toBe('Election on Nov 2, 2027');
+    expect(underOf(newer)).toBe('Election on Tue, Nov 2, 2027');
   });
 
   it('nobody runs in a race that is over, was left or was never filed for', () => {
@@ -243,7 +243,7 @@ describe('presentPersonHeader', () => {
       const over = withPerson(noSeat, {
         candidacies: noSeat.person.candidacies.map((each) => ({ ...each, status })),
       });
-      expect(underOf(over), status).toBe(`${label} · Election on Nov 2, 2027`);
+      expect(underOf(over), status).toBe(`${label} · Election on Tue, Nov 2, 2027`);
       expect(lineOf(over), status).toMatch(/^County Treasurer\u00a0· Fixture Wren County/u);
     }
     // On the day of the election the person still runs, in every place that votes; after it, not,
@@ -268,7 +268,7 @@ describe('presentPersonHeader', () => {
       depth: { ...said.depth, nextElection: { ...said.depth.nextElection, value, ...over } },
     });
     expect(underOf(withNext('2027-04-06'), IN_TERM.now)).toBe(
-      'In office since 2019 · Next election Apr 6, 2027',
+      'In office since 2019 · Next election Tue, Apr 6, 2027',
     );
     expect(underOf(withNext(null), IN_TERM.now)).toBe('In office since 2019');
     const proof = {
@@ -784,7 +784,7 @@ describe('presentPersonPositions', () => {
     expect(housing.quotes).toEqual([
       {
         text: 'Fixture words on keeping assessments fair for renters.',
-        date: 'Oct 1, 2026',
+        date: 'Thu, Oct 1, 2026',
         url: 'https://example.test/fixture-words/carol-wynn',
       },
     ]);

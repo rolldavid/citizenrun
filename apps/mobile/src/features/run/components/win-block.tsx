@@ -37,9 +37,11 @@ export function WinBlock({ data, t, ctx }: BlockProps): JSX.Element | null {
             value={value}
             label={t('run:win.label')}
             itemKey={`run:${data.declaration.id}:win`}
-            accessibilityLabel={t(value.about ? 'run:win.accessibleAbout' : 'run:win.accessible', {
-              value: value.text,
-            })}
+            accessibilityLabel={
+              value.about
+                ? t('run:win.accessibleAbout', { value: value.text })
+                : t('run:win.accessible', { value: value.text })
+            }
             testID="run.win"
           />
           <View style={UNDER}>

@@ -501,6 +501,7 @@ describe('OfficeScreenView', () => {
     const reasons = [
       ['officeClosed', 'Filing closed'],
       ['officeNoElection', 'No date yet'],
+      ['officeNoDateWindow', 'No date yet'],
       ['officePlaceholder', 'No filing details yet'],
       ['officeRetired', 'No longer listed'],
       ['officeEnded', 'Government ended'],
@@ -1833,6 +1834,18 @@ describe('OfficeScreenView', () => {
     expect(screen.queryByTestId('office.notice-successor')).toBeNull();
   });
 
+  it('an office whose law leaves the day open says when in the year', () => {
+    for (const viewport of [COMPACT, EXPANDED]) {
+      setViewport(viewport[0], viewport[1]);
+      draw(fixtures.officeNoDateWindow);
+      const next = screen.getByTestId('office.next-date').textContent;
+      expect(next).toContain('Next election');
+      expect(next).toContain('Yearly election, usually in January or February');
+      expect(screen.queryByTestId('office.notice-no-election')).toBeNull();
+      expect(document.body.textContent).not.toMatch(/not known|looking for|shall be held/iu);
+    }
+  });
+
   it('a party seat filled at a caucus has no deadline', () => {
     setViewport(...COMPACT);
     draw(fixtures.officePartySelection);
@@ -1997,9 +2010,9 @@ describe('the office in depth', () => {
     draw(fixtures.officeNoVoteHeld);
     openPart('results');
     fireEvent.click(screen.getByTestId(`office.results-${uncounted?.id ?? ''}`));
-    const sheet = screen.getByTestId('office.result-sheet');
-    expect(sheet.textContent).toContain('Nobody else ran');
-    expect(sheet.textContent).not.toMatch(/without a vote|\b0 votes/u);
+    const sheet = screen.getByTestId('office.result-sheet').textContent;
+    expect(sheet).toContain('Fixture Holder');
+    expect(sheet).not.toMatch(/nobody else ran|without a vote|not known|\b0 votes/iu);
   });
 
   it("the President's page says how it is won", { timeout: 15_000 }, () => {
@@ -2986,6 +2999,7 @@ describe('the office page at medium and expanded widths', () => {
 
 describe("a person's money and record on the office page", () => {
   it.each([
+    'officeRaceMoney',
     'officeRaceOutside',
     'officeTrackRecords',
     'officeFundingPointers',

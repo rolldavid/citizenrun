@@ -7,6 +7,7 @@ import {
   formatMoney,
   formatNumber,
   partyLabel,
+  disputedWindow,
 } from '@citizenrun/shared';
 import type {
   BallotLine,
@@ -33,7 +34,6 @@ import {
   deadlineDate,
   deadlineInputOfElection,
   deadlineInputOfTrack,
-  disputedWindow,
   officialRuleUrl,
 } from '@/ui/present';
 import type { DeadlineInput, EligibilityCheck } from '@/ui/present';
@@ -379,7 +379,7 @@ export function presentCalendarTexts(
       continue;
     }
     const closing =
-      event.closesTime !== null && event.timezone !== null
+      event.closesTime !== null
         ? t('calendar:closesAt', { time: formatLocalTime(event.closesTime, event.timezone, t) })
         : t('calendar:closingTimeNotKnown');
     byKey[key] = { title, notes: `${closing}\n${caution}` };

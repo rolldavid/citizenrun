@@ -1,12 +1,12 @@
 import { formatDate } from '@citizenrun/shared';
 import type { TFunction, WinRecordTopic } from '@citizenrun/shared';
+import { recordTopicSentences } from '@citizenrun/shared/win-path';
 import type { CardContext } from '@citizenrun/cards';
 
 import type { PositionView } from '@/lib/view-models/win.types';
 import type { PositionSummaryProps } from '@/ui/components/position-summary';
 
 import { sourceDomain } from './present-sources';
-import { recordSentences } from './present-win';
 
 // A person's position on one issue as C-PositionSummary draws it (D-943, D-948). A model's
 // sentences are data and are drawn as sent; a fixed rule's are the record sentences, rendered from the
@@ -47,7 +47,7 @@ function textOf(view: PositionView, t: TFunction, ctx: PositionContext): string 
   if (view.summary !== null) {
     return view.summary.sentences.map((sentence) => sentence.text).join(' ');
   }
-  return recordSentences(ctx.personName, topicOf(view), t, ctx.locale).join(' ');
+  return recordTopicSentences(ctx.personName, topicOf(view), t, ctx.locale).join(' ');
 }
 
 /**
@@ -67,7 +67,7 @@ function quotesOf(view: PositionView, ctx: PositionContext): Quote[] {
               ownWords !== null &&
               ownWords.quote === quote.text &&
               ownWords.sourceUrl === quote.sourceUrl
-                ? formatDate(ownWords.pageDate, ctx.locale, 'medium')
+                ? formatDate(ownWords.pageDate, ctx.locale, 'weekdayMedium')
                 : null,
             url: quote.sourceUrl,
           },

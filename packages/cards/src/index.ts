@@ -21,7 +21,7 @@ export {
   markFor,
   markSizeOnTile,
 } from './brand/mark.ts';
-export type { MarkOnProps, MarkOutline, MarkSvgProps } from './brand/mark.ts';
+export type { MarkGradient, MarkOnProps, MarkOutline, MarkSvgProps } from './brand/mark.ts';
 export { WORDMARK, WordmarkSvg } from './brand/wordmark.ts';
 export type { WordmarkSvgProps } from './brand/wordmark.ts';
 export {
@@ -57,7 +57,6 @@ export type { ThumbModel } from './model/thumbnail.ts';
 export {
   altTextSentences as runAgainstAltTextSentences,
   buildRunAgainstModel,
-  drawsMoneyOrRecord,
   runAgainstAltText,
 } from './model/run-against.ts';
 export type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';

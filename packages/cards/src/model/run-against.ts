@@ -7,8 +7,10 @@ import {
   seatsNotKnown,
   sentOrNull,
   openSeatCertainty,
+  soleRunOf,
 } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
+import type { OfficeLine } from '@citizenrun/shared/win-path';
 import type {
   OfficeSummary,
   OpenSeatCertainty,
@@ -63,27 +65,23 @@ export type RunAgainstModel = {
 export const WIN_LINE_STYLE = { face: 'regular', size: CANVAS.type.small } as const;
 
 /** The clauses a line wider than the measure leaves out, in order: whole, from the end. */
-const LEFT_OUT_FROM_END = ['ballot', 'record', 'money', 'votes', 'turnout'] as const;
+const LEFT_OUT_FROM_END = ['ballot', 'votes', 'turnout'] as const;
 
 /**
- * The win line of an office as a canvas draws it: the clauses the API sends, worded by L-win-path,
- * on one line. A line wider than the measure leaves out whole clauses from the end, so no figure
- * is cut; a clause the API sends null is never drawn, and one clause too wide to stand alone
- * leaves the canvas without a line. `sourced` is true where the text states a figure of a campaign's
- * money or of a record.
+ * The win line of an office as a canvas draws it: what the API sends of the office, worded by
+ * L-win-path, on one line, and nothing of the money or the record of whoever holds it (D-1179). A
+ * line wider than the measure leaves out whole clauses from the end, so no figure is cut; a clause
+ * the API sends null is never drawn, and one clause too wide to stand alone leaves the canvas without
+ * a line.
  */
-function winLineOf(
-  office: OfficeSummary,
-  t: TFunction,
-  ctx: CardContext,
-): { text: string; sourced: boolean } | null {
+function winLineOf(office: OfficeSummary, t: TFunction, ctx: CardContext): string | null {
   // An ended office invites nobody to run (D-1111).
   if (sentOrNull(office.endedOn) !== null) {
     return null;
   }
   const fits = (text: string): boolean => measureText(text, WIN_LINE_STYLE) <= CANVAS.measure;
-  let line = office.winLine;
-  let text = winLineText(line, office.seats, t, ctx.locale);
+  let line: OfficeLine = office.winLine;
+  let text = winLineText(line, t, ctx.locale);
   for (const clause of LEFT_OUT_FROM_END) {
     if (text === null || fits(text)) {
       break;
@@ -92,21 +90,14 @@ function winLineOf(
       continue;
     }
     const shorter = { ...line, [clause]: null };
-    const said = winLineText(shorter, office.seats, t, ctx.locale);
+    const said = winLineText(shorter, t, ctx.locale);
     if (said === null) {
       break;
     }
     line = shorter;
     text = said;
   }
-  return text !== null && fits(text)
-    ? { text, sourced: line.money !== null || line.record !== null }
-    : null;
-}
-
-/** Whether an office's canvas may draw a figure of money or of a record, which can be held (INV-82). */
-export function drawsMoneyOrRecord(office: OfficeSummary, t: TFunction, ctx: CardContext): boolean {
-  return winLineOf(office, t, ctx)?.sourced === true;
+  return text !== null && fits(text) ? text : null;
 }
 
 /** The most source lines a canvas has room for. */
@@ -135,7 +126,12 @@ function statusOf(data: RunAgainstData): Status | null {
   if (result === null) {
     return null;
   }
-  if (result.contested === false) {
+  // Where votes went to names not listed, nothing true is short enough for the sticker.
+  const sole = soleRunOf(result);
+  if (sole === 'none_listed') {
+    return null;
+  }
+  if (sole === 'nobody_else') {
     return { kind: 'uncontested', year: result.electionDate.slice(0, 4) };
   }
   const { marginVotes, totalVotes } = result;
@@ -231,7 +227,7 @@ export function buildRunAgainstModel(
     big,
     facts,
     sources: canvasSourceLines(office, t, ctx),
-    winLine: winLineOf(office, t, ctx)?.text ?? null,
+    winLine: winLineOf(office, t, ctx),
   };
 }
 
