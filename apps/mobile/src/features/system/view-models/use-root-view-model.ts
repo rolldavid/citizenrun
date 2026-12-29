@@ -3,7 +3,6 @@ import { onlineManager } from '@tanstack/react-query';
 import * as SplashScreen from 'expo-splash-screen';
 import { useEffect, useReducer, useRef, useState } from 'react';
 
-import { useUnreadMessageCounts } from '@/features/messages';
 import { noteStorageHydrated, useGetAppBar } from '@/features/nudges/root';
 import { reportClientError } from '@/lib/client-errors';
 import { watchDailyLimit } from '@/lib/daily-limit';
@@ -55,6 +54,7 @@ import {
   useThemeChoice,
   useUpgradeBlocked,
 } from '../data/system-state';
+import { useChatsUnread } from '../data/use-chats-unread';
 
 import {
   closeCreateDialog,
@@ -66,7 +66,6 @@ import { buildShell, guardSessionOf, movedPageHoldsSplash, systemScreenFor } fro
 import type { NavItem, RootViewModel } from './root.types';
 import { buildSuspended } from './suspended.build';
 import { markContinued } from './suspension-visit';
-import { messagesBadgeCount } from './unread-badges';
 
 /** The root layout's values: boot, theme, fonts, the system screen and the shell (SCR-root-layout). */
 export function useRootViewModel(): RootViewModel {
@@ -161,10 +160,10 @@ export function useRootViewModel(): RootViewModel {
   // Signed out nothing is unread; Me's count is never null.
   const unreadActivity = me === null ? 0 : me.unreadNotifications;
   const guardSession = guardSessionOf(g.presence, me);
-  // E-MSG-12 answers 403 until onboarding is done.
-  const unreadMessageCounts = useUnreadMessageCounts({
-    enabled: guardSession.kind === 'ready' && guardSession.onboardingStep === 'done',
-  });
+  // The counts answer 403 until onboarding is done.
+  const unreadChats = useChatsUnread(
+    guardSession.kind === 'ready' && guardSession.onboardingStep === 'done',
+  );
   // The announcement bar: on the web, not on dev routes, not over the update screen; a closed bar keeps
   // the top bar only for its reserved slot on a taken-over public page.
   const bar = useGetAppBar();
@@ -181,7 +180,7 @@ export function useRootViewModel(): RootViewModel {
     session: guardSession,
     me,
     unreadActivity,
-    unreadChats: messagesBadgeCount(unreadMessageCounts),
+    unreadChats,
     showGetAppBar,
     keysSupported: links.keysSupported,
   });

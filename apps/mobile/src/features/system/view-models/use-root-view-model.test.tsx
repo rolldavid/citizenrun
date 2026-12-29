@@ -1054,24 +1054,33 @@ describe('useRootViewModel', () => {
     expect(routerCalls).toEqual([]);
   });
 
-  it('the Chats badge counts unread active conversations once onboarding is done', async () => {
+  it('the Chats badge counts every chat with something new once onboarding is done', async () => {
     sessionFake.scriptPresence('present');
     stub.use([
       meRoute(),
       {
         method: 'GET',
-        path: '/v1/messages/unread-count',
-        reply: json(200, { messages: 4, requests: 2 }),
+        path: '/v1/chats/unread',
+        reply: json(200, {
+          dms: 1,
+          groups: 1,
+          discussions: 2,
+          requests: 2,
+          invitations: 1,
+          threads: 4,
+          refreshSeconds: 60,
+        }),
       },
     ]);
     const { result } = await readyHook();
     await waitFor(() => {
       expect(result.current.shell.unread).toEqual({ chats: 4, activity: 0 });
     });
-    expect(requestsTo('GET', '/v1/messages/unread-count')).toHaveLength(1);
+    expect(requestsTo('GET', '/v1/chats/unread')).toHaveLength(1);
+    expect(requestsTo('GET', '/v1/messages/unread-count')).toEqual([]);
   });
 
-  it('asks for no message counts during sign-up', async () => {
+  it('asks for no counts of chats during sign-up', async () => {
     sessionFake.scriptPresence('present');
     stub.use([meRoute(fixtureMe({ onboardingStep: 'issues' }))]);
     const { result } = await readyHook();
@@ -1079,7 +1088,7 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.signedIn).toBe(true);
     });
     await settle();
-    expect(requestsTo('GET', '/v1/messages/unread-count')).toEqual([]);
+    expect(requestsTo('GET', '/v1/chats/unread')).toEqual([]);
     expect(result.current.shell.unread.chats).toBe(0);
   });
 

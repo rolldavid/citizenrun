@@ -4,7 +4,6 @@ import type { GuardResult } from '@/lib/navigation';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
 
 import { agreementsNeeded, buildShell, guardSessionOf, systemScreenFor } from './root.build';
-import { messagesBadgeCount } from './unread-badges';
 import { markContinued, resetSuspensionVisit } from './suspension-visit';
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
@@ -499,7 +498,7 @@ describe('buildShell', () => {
       session: signedIn,
       me: fixtureMe(),
       unreadActivity: 2,
-      unreadChats: messagesBadgeCount({ messages: 3, requests: 5 }),
+      unreadChats: 3,
       showGetAppBar: false,
       keysSupported: true,
     });
