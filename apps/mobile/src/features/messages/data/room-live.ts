@@ -2,6 +2,7 @@ import { ApiError } from '@citizenrun/shared';
 import type { RoomView } from '@citizenrun/shared';
 import type { QueryClient } from '@tanstack/react-query';
 
+import { isAppFocused } from '@/lib/app-activity';
 import { holdLive } from '@/lib/realtime/live-session';
 import { whenFree } from '@/lib/when-free';
 
@@ -67,6 +68,8 @@ export function createRoomLive(
   // A part that is read anew makes every page asked for before it one of another part.
   let part = 0;
   let isLive = holdLive(client);
+  // Between begin and stop: what fails outside of that is not asked again by itself.
+  let isRunning = false;
   let busy = false;
   let again = false;
   let waitUntil = 0;
@@ -98,8 +101,11 @@ export function createRoomLive(
       if (!isLive()) return null;
       if (part !== mine) return read() ?? null;
       const window = windowOf(page);
+      const known = read()?.revision ?? 0;
       client.setQueryData<RoomWindow>(queryKey, window);
       forgetArrived(client, [...page.messages, ...page.pending]);
+      // It may hold words that were taken back since: the changes after it are asked for at once.
+      if (page.revision < known) await catchUp();
       return window;
     } catch (error) {
       if (part !== mine && isLive()) return read() ?? null;
@@ -175,7 +181,7 @@ export function createRoomLive(
     }
   };
 
-  const catchUp = async (): Promise<void> => {
+  async function catchUp(): Promise<void> {
     if (busy) {
       again = true;
       return;
@@ -183,9 +189,11 @@ export function createRoomLive(
     if (read() === undefined || !isLive()) return;
     const wait = Math.max(waitUntil, restUntil) - Date.now();
     if (wait > 0) {
+      if (!isRunning) return;
       timer ??= setTimeout(() => {
         timer = null;
-        void catchUp();
+        // Whoever comes back to the app asks then.
+        if (isAppFocused()) void catchUp();
       }, wait);
       return;
     }
@@ -204,7 +212,7 @@ export function createRoomLive(
       again = false;
       await catchUp();
     }
-  };
+  }
 
   return {
     first: async (from, signal) => {
@@ -217,6 +225,12 @@ export function createRoomLive(
         () => !signal.aborted,
       );
       forgetArrived(client, [...page.messages, ...page.pending]);
+      if (page.revision < (read()?.revision ?? 0)) {
+        // As in goTo, once this answer stands.
+        setTimeout(() => {
+          void catchUp();
+        }, 0);
+      }
       return windowOf(page);
     },
     goTo,
@@ -241,9 +255,12 @@ export function createRoomLive(
       epoch = next;
     },
     begin: () => {
+      isRunning = true;
       isLive = holdLive(client);
     },
     stop: () => {
+      isRunning = false;
+      again = false;
       if (timer !== null) clearTimeout(timer);
       timer = null;
     },

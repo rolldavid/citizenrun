@@ -216,8 +216,10 @@ describe('what the open room does with a word of the socket', () => {
     expect(open.asks).toBe(2);
     // The server says it may have missed something: the same without a new socket.
     open.known = 15;
+    const before = sent.length;
     liveRooms.reader()?.opened();
     await run(1_000);
+    expect(sent.slice(before)).toMatchObject([{ type: 'watch', roomId: A }]);
     confirm(15);
     await run(4_000);
     expect(open.asks).toBe(2);

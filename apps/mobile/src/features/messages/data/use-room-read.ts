@@ -4,6 +4,7 @@ import type { QueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef } from 'react';
 import type { RefObject } from 'react';
 
+import { isAppFocused, subscribeAppReturn } from '@/lib/app-activity';
 import { holdLive } from '@/lib/realtime/live-session';
 import { holdSession } from '@/lib/session-generation';
 import { whenFree } from '@/lib/when-free';
@@ -71,7 +72,9 @@ function tell(now: Reading, room: RefObject<RoomView | null>, client: QueryClien
       now.failures += 1;
       now.restUntil = Date.now() + pause;
       now.timer ??= setTimeout(() => {
-        tell(now, room, client);
+        now.timer = null;
+        // Whoever comes back to the app tells it then.
+        if (isAppFocused()) tell(now, room, client);
       }, pause);
     },
   );
@@ -81,7 +84,7 @@ function tell(now: Reading, room: RefObject<RoomView | null>, client: QueryClien
  * Tells the server how far a room was read: at once for the first message that is new, then at most
  * every ten seconds, and what is left as the reader goes. The marks on this device follow at once, and
  * go back where the server did not hear of it: it is told again while the room is open, after pauses
- * that grow.
+ * that grow until the network or the app comes back.
  */
 export function useRoomRead(room: RoomView | null): {
   /** The newest message that was on screen. */
@@ -130,7 +133,17 @@ export function useRoomRead(room: RoomView | null): {
   useEffect(() => {
     const now = state.current;
     now.isOpen = true;
+    const stopReturn = subscribeAppReturn(() => {
+      if (now.failures === 0) return;
+      // The mark of the list is still back where it was.
+      now.failures = 1;
+      now.restUntil = 0;
+      if (now.reached <= now.told) return;
+      if (now.timer !== null) clearTimeout(now.timer);
+      now.timer = setTimeout(leave, Math.max(0, now.at + READ_EVERY_MS - Date.now()));
+    });
     return () => {
+      stopReturn();
       now.isOpen = false;
       leave();
     };

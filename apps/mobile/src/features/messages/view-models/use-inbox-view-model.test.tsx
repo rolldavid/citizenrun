@@ -5,6 +5,7 @@ import type { ReactNode } from 'react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { writeMeToCache } from '@/features/system';
+import { liveRooms } from '@/lib/realtime/live-rooms';
 import { sessionOwner } from '@/lib/session-generation';
 import { peekPendingShare, resetShareHandoff, setPendingShare } from '@/lib/share-handoff';
 import { fixtureMe } from '@/lib/view-models/__fixtures__/common';
@@ -15,6 +16,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { storageFake } from '@/test/platform/storage';
+import { setScreenFocused } from '@/test/router';
 import { resetRouterMock, routerCalls, routerModule } from '@/test/router-mock';
 
 import type { ChatKind, ChatThread, ChatsPage, ChatsUnread } from '../data/chat-types';
@@ -220,6 +222,8 @@ afterEach(() => {
   vi.restoreAllMocks();
   resetRouterMock();
   queryClientFake.setOnline(true);
+  queryClientFake.setFocused(true);
+  setScreenFocused(true);
 });
 
 describe('useInboxViewModel', () => {
@@ -271,6 +275,33 @@ describe('useInboxViewModel', () => {
         .slice(before)
         .map((request) => request.query),
     ).toEqual([{ box: 'requests' }]);
+  });
+
+  it('hears of groups that are not open while it is on screen, and only then', async () => {
+    answer({ unread: {} });
+    const { unmount } = await render();
+    expect(liveRooms.reader()).not.toBeNull();
+    for (const show of [
+      (isFront: boolean) => {
+        queryClientFake.setFocused(isFront);
+      },
+      (isFront: boolean) => {
+        setScreenFocused(isFront);
+      },
+    ]) {
+      await run(() => {
+        show(false);
+      });
+      await advance(1_500);
+      expect(liveRooms.reader()).toBeNull();
+      await run(() => {
+        show(true);
+      });
+      expect(liveRooms.reader()).not.toBeNull();
+    }
+    unmount();
+    await advance(1_500);
+    expect(liveRooms.reader()).toBeNull();
   });
 
   it('counts default to zero', async () => {

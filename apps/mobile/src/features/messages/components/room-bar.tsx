@@ -13,6 +13,8 @@ import type { AppBarProps } from '@/ui/shells/app-bar';
 import { useTheme } from '@/ui/theme';
 import { rule, size, space } from '@/ui/tokens';
 
+import type { RoomMember } from '../view-models/room.types';
+
 import { useInboxT } from './inbox-t';
 import type { RoomHead } from './present-room';
 import { THREAD_COLUMN } from './thread-column';
@@ -84,9 +86,12 @@ export function roomAppBarProps(input: {
 
 /** Under the bar of a room, always in sight: who reads it, and the way to the record of a discussion. */
 export function AudienceStrip({
+  audience,
   recordHref,
   gutter,
 }: {
+  /** Who can read it, as the server says it. */
+  audience: RoomMember['room']['audience'];
   /** Null in a group, which is about no record. */
   recordHref: Href | null;
   gutter: number;
@@ -106,7 +111,9 @@ export function AudienceStrip({
       <View style={[STRIP, { paddingHorizontal: gutter }]}>
         <View style={SENTENCE}>
           <Text role="caption" tone="secondary">
-            {recordHref === null ? t('messages:room.audienceGroup') : t('messages:room.audience')}
+            {audience === 'invited_members'
+              ? t('messages:room.audienceGroup')
+              : t('messages:room.audience')}
           </Text>
         </View>
         {recordHref === null ? null : (

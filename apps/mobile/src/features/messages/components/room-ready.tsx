@@ -208,7 +208,11 @@ function MemberRoom({
         onRetry={onRefresh}
         testID="messages.thread-screen"
       >
-        <AudienceStrip recordHref={vm.recordHref} gutter={layout.gutter} />
+        <AudienceStrip
+          audience={vm.room.audience}
+          recordHref={vm.recordHref}
+          gutter={layout.gutter}
+        />
         {/* The list runs the whole width of the pane, and each line of it keeps the gutter. */}
         <View style={[FILL, { marginHorizontal: -layout.gutter }]}>
           <RoomList

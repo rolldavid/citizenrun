@@ -254,6 +254,26 @@ describe('a room as it is read', () => {
     expect(member().entries[4]?.message).toMatchObject({ status: 'removed', body: null });
   });
 
+  it('asks at once what has changed where the newest part is older than what is known', async () => {
+    start(100, { lastReadPosition: 20 });
+    const { member } = await open();
+    const before = json(200, {
+      messages: range(81, 100).map((place) => roomMessage(place)),
+      pending: [],
+      hasBefore: true,
+      hasAfter: false,
+      before: 81,
+      after: 100,
+      revision: server.room.revision,
+    });
+    server.put(roomMessage(95, { status: 'removed', author: null, body: null }));
+    await advance(10_000);
+    server.instead[`GET ${PATH}/messages`] = before;
+    await run(member().onNewest);
+    expect(places(member().entries)).toEqual(range(81, 100));
+    expect(member().entries[14]?.message).toMatchObject({ status: 'removed', body: null });
+  });
+
   it('counts as new what arrives, and nothing that is only read further on', async () => {
     start(60, { lastReadPosition: 20 });
     const { member } = await open();
@@ -344,6 +364,109 @@ describe('a room as it is read', () => {
       queryClientFake.setOnline(true);
     });
     expect(asked('GET', `${PATH}/changes`).length).toBeGreaterThan(failed);
+  });
+
+  it('leaves half of each pause after failed questions to chance', async () => {
+    const pauses: number[] = [];
+    for (const chance of [0, 0.999]) {
+      vi.mocked(Math.random).mockReturnValue(chance);
+      start(20);
+      const { unmount } = await open();
+      const count = () => asked('GET', `${PATH}/changes`).length;
+      server.instead[`GET ${PATH}/changes`] = apiError(500, 'internal');
+      const from = count();
+      while (count() < from + 2) await advance(100);
+      const second = Date.now();
+      while (count() < from + 3) await advance(100);
+      pauses.push(Date.now() - second);
+      unmount();
+      queryClient.get().clear();
+    }
+    // The second pause is twenty seconds at most, and ten at least.
+    expect(pauses[0]).toBeGreaterThan(9_000);
+    expect(pauses[0]).toBeLessThan(11_500);
+    expect(pauses[1]).toBeGreaterThan(19_000);
+  });
+
+  it('asks one question at a time, and once more for all that was said meanwhile', async () => {
+    start(20);
+    const { data } = await open();
+    const count = () => asked('GET', `${PATH}/changes`).length;
+    let answer: () => void = () => undefined;
+    server.instead[`GET ${PATH}/changes`] = {
+      kind: 'held',
+      ready: new Promise<void>((resolve) => {
+        answer = resolve;
+      }),
+      reply: json(200, {
+        changed: [],
+        removedIds: [],
+        revision: server.room.revision,
+        more: false,
+        reset: false,
+      }),
+    };
+    const before = count();
+    await run(data().onRefresh);
+    await run(data().onRefresh);
+    await run(data().onRefresh);
+    expect(count()).toBe(before + 1);
+    server.instead[`GET ${PATH}/changes`] = null;
+    await run(() => {
+      answer();
+    });
+    expect(count()).toBe(before + 2);
+  });
+
+  it('asks nothing in the background after a question that failed there', async () => {
+    start(20);
+    const { data } = await open();
+    const count = () => asked('GET', `${PATH}/changes`).length;
+    let answer: () => void = () => undefined;
+    server.instead[`GET ${PATH}/changes`] = {
+      kind: 'held',
+      ready: new Promise<void>((resolve) => {
+        answer = resolve;
+      }),
+      reply: apiError(500, 'internal'),
+    };
+    await run(data().onRefresh);
+    await run(data().onRefresh);
+    act(() => {
+      queryClientFake.setFocused(false);
+    });
+    await run(() => {
+      answer();
+    });
+    const failed = count();
+    await advance(10 * 60_000);
+    expect(count()).toBe(failed);
+    server.instead[`GET ${PATH}/changes`] = null;
+    await run(() => {
+      queryClientFake.setFocused(true);
+    });
+    expect(count()).toBe(failed + 1);
+  });
+
+  it('hears of its room from the socket while it is in front, and not in the background', async () => {
+    start(20);
+    const { unmount } = await open();
+    expect(liveRooms.reader()).not.toBeNull();
+    act(() => {
+      queryClientFake.setFocused(false);
+    });
+    await advance(1_500);
+    expect(liveRooms.reader()).toBeNull();
+    act(() => {
+      queryClientFake.setFocused(true);
+    });
+    expect(liveRooms.reader()).not.toBeNull();
+    act(() => {
+      setScreenFocused(false);
+    });
+    await advance(1_500);
+    expect(liveRooms.reader()).toBeNull();
+    unmount();
   });
 
   it('asks nothing of itself while the socket tells of the room, and asks again when that ends', async () => {
@@ -470,6 +593,69 @@ describe('a room as it is read', () => {
     expect(unread()).toEqual([false]);
     await advance(60_000);
     expect(tries()).toBe(3);
+  });
+
+  it('tells a failed mark at once as the network is back, however long the pause had grown', async () => {
+    start(42, { lastReadPosition: 40 });
+    const { member } = await open();
+    server.instead[`POST ${PATH}/read`] = apiError(500, 'internal');
+    const tries = () => asked('POST', `${PATH}/read`).length;
+    await run(() => {
+      member().onVisible([roomMessage(42).id]);
+    });
+    // 7.5, 15 and 30 seconds, and a minute of which ten seconds have gone.
+    await advance(65_000);
+    expect(tries()).toBe(4);
+    server.instead[`POST ${PATH}/read`] = null;
+    await run(() => {
+      queryClientFake.setOnline(false);
+      queryClientFake.setOnline(true);
+    });
+    expect(tries()).toBe(5);
+    expect(member().room.lastReadPosition).toBe(42);
+  });
+
+  it('does not tell a failed mark again once the room was left', async () => {
+    start(42, { lastReadPosition: 40 });
+    const { member, unmount } = await open();
+    server.instead[`POST ${PATH}/read`] = apiError(500, 'internal');
+    act(() => {
+      member().onVisible([roomMessage(42).id]);
+    });
+    unmount();
+    await advance();
+    const tries = asked('POST', `${PATH}/read`).length;
+    expect(tries).toBeGreaterThan(0);
+    await advance(10 * 60_000);
+    expect(asked('POST', `${PATH}/read`)).toHaveLength(tries);
+  });
+
+  it('tells what is left as the app goes to the background, and repeats nothing there', async () => {
+    start(100, { lastReadPosition: 40 });
+    const { member } = await open();
+    const told = () =>
+      asked('POST', `${PATH}/read`).map(({ body }) => (body as { position: number }).position);
+    await run(() => {
+      member().onVisible([roomMessage(42).id]);
+    });
+    await run(() => {
+      member().onVisible([roomMessage(45).id]);
+    });
+    expect(told()).toEqual([42]);
+    server.instead[`POST ${PATH}/read`] = apiError(500, 'internal');
+    act(() => {
+      queryClientFake.setFocused(false);
+    });
+    await advance();
+    expect(told()).toEqual([42, 45]);
+    await advance(10 * 60_000);
+    expect(told()).toEqual([42, 45]);
+    server.instead[`POST ${PATH}/read`] = null;
+    act(() => {
+      queryClientFake.setFocused(true);
+    });
+    await advance();
+    expect(told()).toEqual([42, 45, 45]);
   });
 
   it('tells nothing as read while the app is in the background', async () => {
@@ -673,6 +859,27 @@ describe('a message that is written', () => {
     ).toEqual(['One', 'Two']);
   });
 
+  it('stays under what is held where an earlier way to the end is given up after a later one failed', async () => {
+    start(100, { lastReadPosition: 20 });
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = { kind: 'hang' };
+    server.instead[`GET ${PATH}/messages`] = apiError(503, 'unavailable', { retryAfterSeconds: 2 });
+    await run(() => {
+      member().composer.onSend('One');
+    });
+    server.instead[`GET ${PATH}/messages`] = apiError(500, 'internal');
+    await run(() => {
+      member().composer.onSend('Two');
+    });
+    const last = () =>
+      member()
+        .entries.slice(-2)
+        .map(({ message }) => message.body);
+    expect(last()).toEqual(['One', 'Two']);
+    await advance(3_000);
+    expect(last()).toEqual(['One', 'Two']);
+  });
+
   it('is shown in the newest part as soon as that can be read', async () => {
     start(100, { lastReadPosition: 20 });
     const { member } = await open();
@@ -794,6 +1001,30 @@ describe('a message that is written', () => {
     expect(last).toMatchObject({ body: 'Yes', sendKey: failed?.key });
     expect(last).not.toHaveProperty('replyToId');
     expect(member().entries.at(-1)).toMatchObject({ key: failed?.key, local: null });
+  });
+
+  it('sends one again without an answer whose message is known to be gone, before the server refuses it', async () => {
+    start(20);
+    const { member } = await open();
+    await run(() => {
+      member().composer.onReply(roomMessage(19).id);
+    });
+    server.instead[`POST ${PATH}/messages`] = apiError(422, 'invalid_request');
+    await run(() => {
+      member().composer.onSend('Yes');
+    });
+    const failed = member().entries.at(-1);
+    expect(failed?.local).toMatchObject({ status: 'failed', isReplyRefused: false });
+    server.take(roomMessage(19).id);
+    await advance(10_000);
+    server.instead[`POST ${PATH}/messages`] = null;
+    const before = asked('POST', `${PATH}/messages`).length;
+    await run(() => {
+      member().onRetry(failed?.key ?? '');
+    });
+    const tries = asked('POST', `${PATH}/messages`).slice(before);
+    expect(tries).toHaveLength(1);
+    expect(tries[0]?.body).not.toHaveProperty('replyToId');
   });
 
   it('holds back the next one in a room with a pause between two', async () => {

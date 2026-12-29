@@ -193,6 +193,10 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   useEffect(() => {
     onSeen(entries.map(pictureAt), visible.current);
   }, [entries, onSeen]);
+  // What is left is told as the app goes to the background: it may not come back.
+  useEffect(() => {
+    if (!appFocused) tellRead();
+  }, [appFocused, tellRead]);
   useFocusEffect(
     useCallback(() => {
       liveThread.set(roomId);
@@ -226,7 +230,8 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
         return;
       }
       void live.goTo(null).then((came) => {
-        setIsCut(came === null && hasSent);
+        // Once the newest part is here nothing is cut off, and only then.
+        if (came === null && hasSent) setIsCut(true);
         if (came !== null || hasSent) next();
         if (came === null) showToast({ kind: 'error', code: 'unavailable' });
       });

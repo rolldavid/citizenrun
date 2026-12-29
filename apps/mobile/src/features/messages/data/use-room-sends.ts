@@ -12,7 +12,8 @@ import { busyFor } from '@/lib/when-free';
 import type { LocalAttachment, RoomMessageInput, RoomMessageView, RoomReply } from './chat-types';
 import { noteSent, releaseLocalFile } from './local-files';
 import { roomRequests } from './room-requests';
-import { withSent } from './room-window';
+import { isGone, withSent } from './room-window';
+import type { RoomWindow } from './room-window';
 import { changeRoom, changeWindow, roomKeys } from './room-store';
 
 // What one writes into a room is drawn from its mutation until the server has answered. Its text
@@ -170,7 +171,13 @@ export function useRoomSends(roomId: string): RoomSends {
       const [first] = failed;
       if (first === undefined) return null;
       const send = sendOf(first);
-      if (!isReplyRefused(first.state.error)) return send;
+      const { replyTo } = send.local;
+      const window = client.getQueryData<RoomWindow>(roomKeys.messages(send.roomId));
+      const isAnswerGone =
+        replyTo !== null &&
+        window !== undefined &&
+        isGone(window, { id: replyTo.messageId, position: replyTo.position });
+      if (!isAnswerGone && !isReplyRefused(first.state.error)) return send;
       const { replyToId: _, ...input } = send.input;
       return { ...send, input, local: { ...send.local, replyTo: null } };
     },
