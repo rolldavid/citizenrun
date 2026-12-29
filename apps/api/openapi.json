@@ -713,32 +713,6 @@
           "ended"
         ]
       },
-      "CampaignOfficeRef": {
-        "type": [
-          "object",
-          "null"
-        ],
-        "properties": {
-          "slug": {
-            "type": "string"
-          },
-          "title": {
-            "type": "string"
-          },
-          "placeName": {
-            "type": "string"
-          },
-          "state": {
-            "type": "string"
-          }
-        },
-        "required": [
-          "slug",
-          "title",
-          "placeName",
-          "state"
-        ]
-      },
       "CampaignPerson": {
         "type": "object",
         "properties": {
@@ -770,7 +744,30 @@
             ]
           },
           "office": {
-            "$ref": "#/components/schemas/CampaignOfficeRef"
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "slug": {
+                "type": "string"
+              },
+              "title": {
+                "type": "string"
+              },
+              "placeName": {
+                "type": "string"
+              },
+              "state": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "slug",
+              "title",
+              "placeName",
+              "state"
+            ]
           },
           "also": {
             "type": [
@@ -786,7 +783,27 @@
                 ]
               },
               "office": {
-                "$ref": "#/components/schemas/CampaignOfficeRef"
+                "type": "object",
+                "properties": {
+                  "slug": {
+                    "type": "string"
+                  },
+                  "title": {
+                    "type": "string"
+                  },
+                  "placeName": {
+                    "type": "string"
+                  },
+                  "state": {
+                    "type": "string"
+                  }
+                },
+                "required": [
+                  "slug",
+                  "title",
+                  "placeName",
+                  "state"
+                ]
               }
             },
             "required": [

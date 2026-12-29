@@ -35,15 +35,16 @@ export const QueryCampaignsBodySchema = z
 
 export type QueryCampaignsBody = z.infer<typeof QueryCampaignsBodySchema>;
 
-/** The office a person's row speaks of. */
-export const CampaignOfficeRefSchema = z
-  .object({
-    slug: z.string(),
-    title: z.string(),
-    placeName: z.string(),
-    state: z.string(),
-  })
-  .meta({ id: 'CampaignOfficeRef' });
+/**
+ * The office a person's row speaks of. No name of its own in the API document: used once with null and
+ * once without, a named shape would allow null in both places.
+ */
+export const CampaignOfficeRefSchema = z.object({
+  slug: z.string(),
+  title: z.string(),
+  placeName: z.string(),
+  state: z.string(),
+});
 
 export type CampaignOfficeRef = z.infer<typeof CampaignOfficeRefSchema>;
 

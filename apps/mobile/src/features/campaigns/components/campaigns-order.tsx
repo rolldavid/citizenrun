@@ -49,6 +49,7 @@ export function CampaignsOrder({ order }: { order: CampaignsViewModel['order'] }
       <View style={PLACE}>
         <Pressable
           ref={anchor}
+          role="button"
           label={t('campaigns:order.button', { order: inForce })}
           radius={radius.small}
           hover="fill"
