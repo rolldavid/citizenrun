@@ -70,6 +70,7 @@ import {
   parseTnVanBurenLocalDirectory,
   parseTnWpCardDirectory,
 } from './south-local-tn.ts';
+import { parseScUpperSavannahRegionalDirectoryPdf } from './sc-upper-savannah.ts';
 import { readFailure, type DirectoryRead, type DirectoryRow } from './types.ts';
 
 export * from './south-local-shared.ts';
@@ -159,6 +160,13 @@ export async function readSouthLocalDirectory(
         break;
       case 'tn-unicoi-local-directory':
         rows = parseTnUnicoiLocalDirectoryPdf(pages, parseCtx);
+        break;
+      case 'sc-upper-savannah-regional-directory':
+        rows = parseScUpperSavannahRegionalDirectoryPdf(pages, {
+          directory: entry.directory,
+          sourceUrl: fetched.finalUrl,
+          readOn: ctx.today,
+        });
         break;
       default:
         return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };

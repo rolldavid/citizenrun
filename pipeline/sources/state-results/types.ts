@@ -119,6 +119,7 @@ export type ResultsSourceId =
   | 'il-sbe-results'
   | 'in-results'
   | 'ma-sos-results'
+  | 'md-municipal-results'
   | 'md-sbe-results'
   | 'md-sbe-results-dem'
   | 'md-sbe-results-rep'
@@ -150,6 +151,7 @@ export type ResultsSourceId =
   | 'wi-county-canvass'
   | 'wi-dane-results'
   | 'wv-sos-results'
+  | 'wy-november-canvass'
   | 'wy-sos-results'
   | 'enhanced-voting'
   | `${Lowercase<StateCode>}-county-results`;

@@ -98,6 +98,7 @@ import {
 import { laResults } from './la.ts';
 import { SOURCE as maSosResults } from './ma.ts';
 import { MD_SOURCES } from './md.ts';
+import { mdMunicipalResults } from './md-municipal.ts';
 import { SOURCE as meSosResults } from './me.ts';
 import { SOURCE as miSosResults } from './mi.ts';
 import { SOURCE as mnSosResults } from './mn.ts';
@@ -154,6 +155,7 @@ import { wiCountyCanvassResults } from './wi-county-canvass.ts';
 import { wiDaneCountyResults } from './dane-county-wi.ts';
 import { SOURCE as wvSosResults } from './wv.ts';
 import { SOURCE as wySosResults } from './wy.ts';
+import { wyNovemberCanvass } from './wy-november-canvass.ts';
 import { canReadStored, fromOwnerSave, reviewedFor } from './verified-saves.ts';
 import { appendAll } from '../../lib/arrays.ts';
 
@@ -221,7 +223,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   KY: [kySbeResults, kyWkytResults],
   LA: [laResults],
   MA: [maSosResults],
-  MD: MD_SOURCES,
+  MD: [...MD_SOURCES, mdMunicipalResults],
   ME: [meSosResults],
   MI: [miSosResults],
   MN: [mnSosResults],
@@ -251,7 +253,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   WA: [waResults],
   WI: [wiWecResults, wiDaneCountyResults, wiCountyCanvassResults],
   WV: [wvSosResults],
-  WY: [wySosResults],
+  WY: [wySosResults, wyNovemberCanvass],
 };
 
 function listed<T extends StateCode>(states: readonly T[], state: StateCode): state is T {

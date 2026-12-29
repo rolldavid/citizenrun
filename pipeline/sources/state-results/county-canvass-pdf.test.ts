@@ -685,5 +685,118 @@ describe('county-canvass-pdf', () => {
         jurisdictionText: 'St. Louis County',
       });
     });
+
+    it('strips repeated page headers, discards stray Overvotes/turnout lines above titles, holds only conflicting vote-for contests, and keeps post-total sums closed', () => {
+      const lines = [
+        'Summary Results Report',
+        'OFFICIAL RESULTS',
+        'Meadow County General Election Summary',
+        'November 3, 2026',
+        'Page 1 of 3',
+        'COUNTY SHERIFF',
+        'Vote For 1',
+        'TOTAL VOTE %',
+        'REP Jordan Ellis 1,200 100.00%',
+        'Total Votes Cast 1,200 100.00%',
+        'Contest Totals 1,250',
+        'Overvotes 0',
+        'Voter Turnout - Total 64.20%',
+        'Page 2 of 3',
+        'Summary Results Report',
+        'OFFICIAL RESULTS',
+        'Meadow County General Election Summary',
+        'COUNCIL MEMBER TOWN OF CEDAR',
+        'Vote For 2',
+        'TOTAL VOTE %',
+        'NP Morgan Hale 410 55.41%',
+        'NP Taylor Finch 330 44.59%',
+        'Total Votes Cast 740 100.00%',
+        'Contest Totals 760',
+        'COUNCIL MEMBER TOWN OF CEDAR',
+        'Vote For 1',
+        'TOTAL VOTE %',
+        'NP Casey Nolan 390 100.00%',
+        'Total Votes Cast 390 100.00%',
+        'Contest Totals 400',
+        'Page 3 of 3',
+        'Summary Results Report',
+        'OFFICIAL RESULTS',
+        'Meadow County General Election Summary',
+        'TOWN OF MAPLE COUNCIL 2YR',
+        'Vote For 1',
+        'TOTAL VOTE %',
+        'NP Avery Quinn 200 90.91%',
+        'Write-In Totals 20 9.09%',
+        'Total Votes Cast 220 100.00%',
+        'Write-In: Robin Shaw 12 5.45%',
+        'Write-In: Jamie Mercer 8 3.64%',
+        'Overvotes 0',
+        'Undervotes 5',
+        'Contest Totals 225',
+      ];
+
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Meadow County',
+        requireExplicitCertification: true,
+        requirePrintedTotal: true,
+      });
+
+      // Sheriff and Maple Council 2YR both survive cleanly without repeated page headers or Overvotes/turnout prefixing.
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'COUNTY SHERIFF',
+        'TOWN OF MAPLE COUNCIL 2YR',
+      ]);
+      // Conflicting duplicate heading with Vote For 2 vs Vote For 1 is held back alone instead of rejecting the file.
+      expect(parsed.withheld).toHaveLength(2);
+      expect(parsed.withheld.every((w) => w.verification === 'withheld_conflicting_vote_for')).toBe(
+        true,
+      );
+      const maple = parsed.contests.find(
+        (c) => c.tally.contestName === 'TOWN OF MAPLE COUNCIL 2YR',
+      );
+      expect(maple?.verification).toBe('verified');
+      expect(maple?.flags.shortTerm).toBe(true);
+      expect(maple?.tally.writeInTotal).toBe(20);
+      expect(maple?.printedTotalVotes).toBe(220);
+      expect(maple?.computedTotalVotes).toBe(220);
+    });
+
+    it('ignores ballots-cast and generic Write-in lines instead of misreading them as candidate winners', () => {
+      const lines = [
+        'Official Results',
+        'November 3, 2026 General Election',
+        'Ballots Cast - Total 1,000',
+        'City of Pine Council Position 1',
+        'Vote For 1',
+        'TOTAL',
+        'NP Riley Carson 480',
+        'Write-in 20',
+        'Total Votes 500',
+        'Overvotes 0',
+        'City of Pine Council Position 2',
+        'Vote For 1',
+        'TOTAL',
+        'NP Devon Brooks 450',
+        'Write-in 15',
+        'Total Votes 465',
+        'City of Pine Council Position 3',
+        'Vote For 1',
+        'TOTAL',
+        'NP Parker Wells 430',
+        'Write-in 10',
+        'Total Votes 440',
+      ];
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Pine County',
+        requirePrintedTotal: true,
+      });
+      expect(parsed.withheld).toHaveLength(0);
+      expect(parsed.tallies).toHaveLength(3);
+      expect(parsed.tallies.map((t) => t.candidates.map((c) => c.name))).toEqual([
+        ['Riley Carson'],
+        ['Devon Brooks'],
+        ['Parker Wells'],
+      ]);
+    });
   });
 });

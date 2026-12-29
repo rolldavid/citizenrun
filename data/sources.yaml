@@ -78680,3 +78680,95 @@
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: wy-november-canvass
+  kind: adapter
+  name: 'Wyoming official November county canvass summary reports'
+  publisher: 'Wyoming County Clerks (Big Horn, Park, and Niobrara Counties)'
+  url: https://www.bighorncountywy.gov/images/Official_General_Election_Summary_Report_2026.pdf
+  terms_url: https://www.bighorncountywy.gov/
+  terms_read_on: 2026-12-29
+  basis: 'Official November 3, 2026 general election county canvass summary PDFs published directly by the Big Horn, Park, and Niobrara County Clerks under Wyoming Public Records Act; excludes Revize-hosted counties (Crook, Sheridan, Sweetwater) which are loaded offline only.'
+  licence_spdx: null
+  attribution: 'Big Horn, Park, and Niobrara County Clerks (Wyoming)'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [www.bighorncountywy.gov, parkcounty-wy.gov, niobraracounty.org]
+  results_host: true
+  state: WY
+  certified_label: 'OFFICIAL RESULTS'
+  fetch_class: adapter
+  notes: 'Reads the three open-host Wyoming November 2026 Electionware official summary PDFs (Big Horn, Park, Niobrara) with explicit certification and printed-total verification; holds conflicting vote-for contests individually, preserves 2YR unexpired seats separately from 4-year seats, and leaves unnamed write-in winners open.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Official Wyoming county November general election canvass summaries',
+      every_days: 730,
+    }
+
+- id: md-municipal-results
+  kind: adapter
+  name: 'Maryland municipal election results and archive'
+  publisher: 'Maryland State Board of Elections'
+  url: https://elections.maryland.gov/elections/municipal/2026/index.html
+  terms_url: https://elections.maryland.gov/privacy.html
+  terms_read_on: 2026-12-29
+  basis: 'Official municipal election result filings, unopposed cancellation notices, and historical municipal results archive posted by the Maryland State Board of Elections; no restriction on public automated reading or reuse.'
+  licence_spdx: null
+  attribution: 'Maryland State Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  hosts: [elections.maryland.gov]
+  results_host: true
+  state: MD
+  certified_label: Official
+  fetch_class: adapter
+  notes: 'Reads Maryland municipal election index pages for 2026 and 2027 plus the 2020-2025 municipal archive strictly under /elections/archive/municipal_results/; parses results tables only (ignoring letterhead), handles Canceled unopposed notices, holds ties open, checks archive term expiry, and distinguishes primary, general, special, and runoff papers.'
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    {
+      name: 'Maryland State Board of Elections municipal election results index',
+      every_days: 7,
+    }
+
+- id: ca-fresno-special-district-directory
+  kind: crawl_host
+  name: 'Fresno County Special District Board Member Roster'
+  publisher: 'Fresno County Clerk / Registrar of Voters'
+  url: https://www2.fresnocountyca.gov/2850/post/bdmember.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Fresno County Clerk / Registrar of Voters public PDF roster of 44 special district governing boards on www2.fresnocountyca.gov; streams PDF transiently in memory, strips all postal addresses, phones, and emails, emits vacant seats explicitly, and drops expired terms.'
+  licence_spdx: null
+  attribution: 'Fresno County Clerk / Registrar of Voters'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: CA
+  county_geoid: '06019'
+  hosts: [www2.fresnocountyca.gov]
+  fetch_class: adapter
+  notes: 'Uses www2.fresnocountyca.gov directly (never www.fresnocountyca.gov); refreshes weekly to capture board changes, decodes E/AE/AB/AD/EX codes, and tags cross-county irrigation districts (Alta, Laguna, Orange Cove, Central California) as Fresno-only partial slices.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sc-upper-savannah-regional-directory
+  kind: crawl_host
+  name: 'Upper Savannah Regional Directory'
+  publisher: 'Upper Savannah Council of Governments'
+  url: https://www.uppersavannah.com/wp-content/uploads/2026/04/REG2026-1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public regional council of governments directory PDF covering 30 local governments across Abbeville, Edgefield, Greenwood, Laurens, McCormick, and Saluda counties; skips legislator pages containing home addresses and strips all contact fields at parse time.'
+  licence_spdx: null
+  attribution: 'Upper Savannah Council of Governments'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SC
+  county_geoid: '45047'
+  hosts: [www.uppersavannah.com]
+  fetch_class: adapter
+  notes: 'April 2026 edition (asOf 2026-04-01); reads Mayor and Council Members through Departments only, emits Abbeville vacant mayor explicitly, never reads legislator pages, and yields county council seats to newer November 3, 2026 county election results.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

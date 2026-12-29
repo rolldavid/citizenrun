@@ -532,6 +532,7 @@ describe('runStateResults', () => {
       'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
+      'md-municipal-results',
       'md-sbe-results',
       'md-sbe-results-dem',
       'md-sbe-results-np',
@@ -582,6 +583,7 @@ describe('runStateResults', () => {
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
+      'wy-november-canvass',
       'wy-sos-results',
     ]);
   });

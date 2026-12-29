@@ -413,6 +413,7 @@ describe('the register files', () => {
       'ky-wkyt-results',
       'la-results',
       'ma-sos-results',
+      'md-municipal-results',
       'md-sbe-results',
       'md-sbe-results-dem',
       'md-sbe-results-np',
@@ -470,6 +471,7 @@ describe('the register files', () => {
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
+      'wy-november-canvass',
       'wy-sos-results',
     ]);
   });
@@ -915,9 +917,11 @@ describe('sourceHostRules', () => {
       'menardcountyil.gov',
       'miboecfr.nictusa.com',
       'montgomerycountyil.gov',
+      'niobraracounty.org',
       'nm.elstats.civera.com',
       'nm.elstats3.civera.com',
       'oceana.mi.us',
+      'parkcounty-wy.gov',
       'platinumelectionresults.com',
       'pollresults.net',
       'presqueislecounty.org',
@@ -966,6 +970,7 @@ describe('sourceHostRules', () => {
       'www.alpenacounty.org',
       'www.antrimcountymi.gov',
       'www.aselectionoffice.gov',
+      'www.bighorncountywy.gov',
       'www.boe.ohio.gov',
       'www.cheboygancounty.net',
       'www.co.marion.or.us',
@@ -4084,8 +4089,8 @@ describe('data/county-local-directories.yaml', () => {
     const ks = byState('KS');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(470);
-    expect(ca).toHaveLength(16);
+    expect(entries).toHaveLength(472);
+    expect(ca).toHaveLength(17);
     expect(wi).toHaveLength(39);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(28);
@@ -4101,7 +4106,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('OR')).toHaveLength(4);
     expect(byState('GA')).toHaveLength(15);
     expect(byState('MT')).toHaveLength(2);
-    expect(byState('SC')).toHaveLength(4);
+    expect(byState('SC')).toHaveLength(5);
     expect(byState('VA')).toHaveLength(4);
     expect(byState('WY')).toHaveLength(13);
     expect(byState('AZ')).toHaveLength(1);
@@ -4116,18 +4121,18 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(470);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(472);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
     expect(entries.filter((entry) => entry.shape === 'mo_local_book')).toHaveLength(16);
     expect(entries.filter((entry) => entry.shape === 'ca_voter_feed')).toHaveLength(2);
-    expect(entries.filter((entry) => entry.shape === 'ca_registrar_directory')).toHaveLength(4);
+    expect(entries.filter((entry) => entry.shape === 'ca_registrar_directory')).toHaveLength(5);
     expect(entries.filter((entry) => entry.shape === 'fl_soe_directory')).toHaveLength(31);
     expect(entries.filter((entry) => entry.shape === 'midatlantic_local_directory')).toHaveLength(
       18,
     );
-    expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(43);
+    expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(44);
     expect(entries.filter((entry) => entry.shape === 'id_or_local_directory')).toHaveLength(6);
     expect(entries.filter((entry) => entry.shape === 'wy_budget_forms')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'wy_county_directory')).toHaveLength(10);
