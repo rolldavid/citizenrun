@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__travis__precinct.csv",
+  "fetchedAt": "2026-12-27T09:45:51.936Z",
+  "sha256": "c842d7bdbd778080971298f895eaa03e9f9b627212480df6b790fe2b3417bdb8",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "a03de19098971b39f2da8f0656b10c7140a913f007cae23a6c35f6834d0571df",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

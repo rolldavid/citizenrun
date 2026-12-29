@@ -51,6 +51,10 @@ import {
   KS_WYANDOTTE_PRECINCT_COMMITTEE,
   readWyandotteCommittee,
 } from '../../../sources/state-local-rosters/ks-party-batch1.ts';
+import {
+  KS_IKE_LAB_COUNTY_OFFICERS,
+  readKsIkeLabCountyOfficers,
+} from '../../../sources/state-local-rosters/ks-ike-lab-county-officers.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   ...ksTownships.map((s): DirectoryReader => [s.key, (ctx) => readKsTownships(ctx, s)]),
@@ -75,6 +79,7 @@ export const READERS: readonly DirectoryReader[] = [
   [KS_KSDE_SCHOOL_BOARDS.key, (ctx) => readKansasKsdeSchoolBoards(ctx)],
   [KS_EVEN_YEAR_CITIES_SOURCE.key, (ctx) => readKsEvenYearCities(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'KS')],
+  [KS_IKE_LAB_COUNTY_OFFICERS.key, (ctx) => readKsIkeLabCountyOfficers(ctx)],
   ...countyLocalDirectoryReaders('KS'),
 ];
 

@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__hunt__precinct.csv",
+  "fetchedAt": "2026-12-27T10:12:33.907Z",
+  "sha256": "03d730c7d080a15b8d996fcaac578d4c076aac075c8cbe56dd255706df560c6f",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "c5ee9b642e2f69a7a92759c9ffbe95ef0d95750d5d886f5366db8ce4c99cfb35",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

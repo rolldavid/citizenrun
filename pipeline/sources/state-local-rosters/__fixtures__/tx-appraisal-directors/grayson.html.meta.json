@@ -1,0 +1,12 @@
+{
+  "url": "https://graysonappraisal.org/board-members/",
+  "fetchedAt": "2026-12-27T09:45:47.682Z",
+  "sha256": "1d17c5908534bab452145a763238414917a39c37e1efefe60659ca7a2df06ae9",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "fb616361aedfa1c9ceffbe681ca47041a582d8f309ab25f0b9cc609f5da96e2a",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "url": "https://wcmea.com/find-your-coroner-or-medical-examiner/manitowoc-county",
+  "fetchedAt": "2026-12-27T10:03:23.029Z",
+  "sha256": "d37ac8d3996715c2931ee0e4ee1bbb33496e5d57df7c4c48013d81a1689623d8",
+  "contentType": "text/html",
+  "originalSha256": "6f8aac5a06a45255255317b04688226726dd412df2e8d8d8df1a19abfa4de20e",
+  "transformations": [
+    "Extracted county profile article keeping only county heading, Name, and Title fields",
+    "Removed all address, phone, fax, dispatch, and email contact fields"
+  ]
+}

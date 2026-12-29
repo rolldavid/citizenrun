@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__collin__precinct.csv",
+  "fetchedAt": "2026-12-27T09:45:49.362Z",
+  "sha256": "28f9e17c66a49425d88222e24c7d10b7b37c5165c27c9dab584fb5adc3c84f49",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "d7b0a93cf1aafe7991ea5e457b3130548196eee7c60818079a61929d94912501",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}
