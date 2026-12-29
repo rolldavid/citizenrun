@@ -7,8 +7,9 @@ import type { SQL } from 'drizzle-orm';
  * Replaces the user's `user_districts` rows by `districtIds`; an empty list forgets them. The user's
  * row is locked first, so a second change sent at the same time waits for this one and then replaces
  * its districts instead of adding to them. When the set of districts changes, the suggestions made
- * from the old ones go with them; the next J-suggestions.build writes new ones. True when what the feed reads of the location is changed:
- * the set of districts, or a stale mark that the caller now clears. No id is ever logged.
+ * from the old ones go with them; the next J-suggestions.build writes new ones. True when what the
+ * feed reads of the location is changed: the set of districts, or a stale mark that the caller now
+ * clears. No id is ever logged.
  */
 export async function replaceDistricts(
   tx: Tx,
