@@ -46,7 +46,6 @@ const STATE_NAMES = [
   'labeledLoading',
   'labeledLongName',
   'labeledVisitor',
-  'labeledVisitorMethod',
   'iconsVisitor',
   'labeledUnknown',
   'iconsActivityOnly',
@@ -227,7 +226,6 @@ describe('Rail', () => {
     expect(STATES.labeledInSettings.viewer.inSettings).toBe(true);
     expect(STATES.labeledLoading.viewer.account).toBeNull();
     expect(STATES.labeledVisitor.viewer.kind).toBe('visitor');
-    expect(STATES.labeledVisitorMethod.viewer.onMethodPage).toBe(true);
     expect(STATES.iconsVisitor).toMatchObject({ variant: 'icons', viewer: { kind: 'visitor' } });
     expect(STATES.labeledUnknown.viewer.kind).toBe('unknown');
     expect(STATES.iconsActivityOnly).toMatchObject({
@@ -820,22 +818,15 @@ describe('Rail', () => {
   });
 
   it('a visitor has what works without an account and one prompt', () => {
-    const viewer = { ...VISITOR, onHowWeCount: vi.fn(), onSignUp: vi.fn(), onLogIn: vi.fn() };
+    const viewer = { ...VISITOR, onSignUp: vi.fn(), onLogIn: vi.fn() };
     const rail = drawRail({ ...STATES.labeledVisitor, viewer });
     expect(
       [...rail.querySelectorAll('[data-testid]')].map((part) => part.getAttribute('data-testid')),
-    ).toEqual([
-      'shell.rail-explore',
-      'shell.rail-method',
-      'shell.rail-sign-up',
-      'shell.rail-log-in',
-    ]);
+    ).toEqual(['shell.rail-explore', 'shell.rail-sign-up', 'shell.rail-log-in']);
     expect(item('explore').getAttribute('aria-current')).toBe('page');
     expect(screen.queryByTestId('shell.account')).toBeNull();
-    fireEvent.click(screen.getByTestId('shell.rail-method'));
     fireEvent.click(screen.getByTestId('shell.rail-sign-up'));
     fireEvent.click(screen.getByTestId('shell.rail-log-in'));
-    expect(viewer.onHowWeCount).toHaveBeenCalledTimes(1);
     expect(viewer.onSignUp).toHaveBeenCalledTimes(1);
     expect(viewer.onLogIn).toHaveBeenCalledTimes(1);
 
@@ -843,23 +834,13 @@ describe('Rail', () => {
     drawState('iconsVisitor');
     expect(screen.getByRole('button', { name: 'Sign up' })).toBeDefined();
     expect(screen.queryByTestId('shell.rail-log-in')).toBeNull();
-
-    drawState('labeledVisitorMethod');
-    expect(screen.getByTestId('shell.rail-method').getAttribute('aria-current')).toBe('page');
-    expect(item('explore').getAttribute('aria-current')).toBeNull();
-  });
-
-  it('has no row for a page that is not open', () => {
-    drawRail({ ...STATES.labeledVisitor, viewer: { ...VISITOR, onHowWeCount: null } });
-    expect(screen.queryByTestId('shell.rail-method')).toBeNull();
-    expect(item('explore')).toBeDefined();
   });
 
   it('names every row from the catalogs the app starts with', () => {
     const i18n = createI18n();
     for (const namespace of RECORD_NAMESPACES) i18n.removeResourceBundle('en', namespace);
     renderWithProviders(<Rail {...STATES.labeledVisitor} />, { i18n });
-    expect(screen.getByTestId('shell.rail-method').textContent).toBe('How we count');
+    expect(item('explore').textContent).toBe('Explore');
   });
 
   it('draws the mark alone until it is known who is here', () => {

@@ -19,10 +19,9 @@ const FILE: Record<ServerIcon, string> = {
   chevronDown: 'chevron-down',
   exploreFilled: 'explore-filled',
   campaigns: 'bookmark',
-  chats: 'messages',
+  chats: 'chats',
   activity: 'activity',
   profile: 'profile',
-  info: 'info',
 };
 
 describe("the server's icons", () => {

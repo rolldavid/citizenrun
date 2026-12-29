@@ -97,15 +97,6 @@ export const STATES = {
     onNavigate: () => undefined,
     onReselect: () => undefined,
   },
-  labeledVisitorMethod: {
-    variant: 'labeled',
-    active: null,
-    unread: { chats: 0, activity: 0 },
-    viewer: { ...VISITOR, onMethodPage: true },
-    search: null,
-    onNavigate: () => undefined,
-    onReselect: () => undefined,
-  },
   iconsVisitor: {
     variant: 'icons',
     active: 'explore',

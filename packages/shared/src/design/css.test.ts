@@ -475,6 +475,22 @@ describe('server CSS from tokens', () => {
     expect(rules.split('\n').slice(-4)).toEqual(handOver);
   });
 
+  it('EXPLORE_HERO_CSS hides the app beneath the view, and draws what only the app answers as not ready', () => {
+    const ruleOf = (selector: string): string => {
+      const line = EXPLORE_HERO_CSS.split('\n').find((one) => one.startsWith(`${selector}{`));
+      return line ?? '';
+    };
+    expect(EXPLORE_HERO_CSS).toContain('#os-hero~#root{visibility:hidden}');
+    for (const selector of ['.os-explore__field', '.os-explore__button', '.os-explore__zip']) {
+      expect(ruleOf(selector), selector).toContain('background:var(--well)');
+      expect(ruleOf(selector), selector).toContain('color:var(--text-secondary)');
+    }
+    for (const selector of ['.os-explore__views .os-explore__view--on', '.os-explore__zip b']) {
+      expect(ruleOf(selector), selector).toContain('color:var(--text-secondary)');
+      expect(ruleOf(selector), selector).not.toContain('--brand');
+    }
+  });
+
   it('EXPLORE_HERO_CSS declares what it uses in both themes and hands over as the other heroes do', () => {
     expect(EXPLORE_HERO_CSS.startsWith(tokensCss())).toBe(true);
     const rules = EXPLORE_HERO_CSS.slice(tokensCss().length + 1);

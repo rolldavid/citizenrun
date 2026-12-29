@@ -130,12 +130,6 @@ function endLocalCalls() {
   return sessionFake.calls.filter((call) => call.op === 'endLocal');
 }
 
-const CORRECTIONS_ROUTE: StubRoute = {
-  method: 'GET',
-  path: '/v1/corrections',
-  reply: json(200, { items: [], nextCursor: null }),
-};
-
 function requestsTo(method: string, path: string) {
   return stub.requests.filter((request) => request.method === method && request.path === path);
 }
@@ -789,21 +783,16 @@ describe('useRootViewModel', () => {
     sessionFake.scriptPresence('absent');
     setViewport(1440, 900);
     setRoute('/explore');
-    stub.use([CORRECTIONS_ROUTE]);
     const { result } = await readyHook();
-    await waitFor(() => {
-      expect(result.current.onHowWeCount).not.toBeNull();
-    });
-    for (const press of ['onHowWeCount', 'onSignUp', 'onLogIn'] as const) {
+    for (const press of ['onSignUp', 'onLogIn'] as const) {
       act(() => {
         setRoute('/explore');
       });
       act(() => {
-        result.current[press]?.();
+        result.current[press]();
       });
     }
     expect(routerCalls).toEqual([
-      { op: 'push', path: '/how-we-count' },
       { op: 'push', path: '/sign-in?next=%2Fexplore' },
       { op: 'push', path: '/sign-in?next=%2Fexplore' },
     ]);
@@ -838,30 +827,13 @@ describe('useRootViewModel', () => {
     visitor.unmount();
   });
 
-  it('offers a visitor no way to pages that are not open, and asks once and only where it draws one', async () => {
+  it("asks nothing of the server for a visitor's rail", async () => {
     sessionFake.scriptPresence('absent');
     setViewport(1440, 900);
     setRoute('/explore');
-    stub.use([{ ...CORRECTIONS_ROUTE, reply: apiError(404, 'not_found') }]);
-    const { result, unmount } = await readyHook();
-    await waitFor(() => {
-      expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
-    });
-    await settle();
-    expect(result.current.onHowWeCount).toBeNull();
-    act(() => {
-      setRoute('/search');
-    });
-    await settle();
-    expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
-    unmount();
-
-    // A phone has no rail, and an account's rail no such row.
-    queryClientFake.reset();
-    setViewport(390, 844);
     await readyHook();
     await settle();
-    expect(requestsTo('GET', '/v1/corrections')).toHaveLength(1);
+    expect(requestsTo('GET', '/v1/corrections')).toHaveLength(0);
   });
 
   it("leads the account menu's rows, and logs out once", async () => {

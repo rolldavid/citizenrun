@@ -27,7 +27,7 @@ export type RootViewModel = {
       image: { key: string; url: string } | null;
     } | null;
     /** The page a row of the rail that is no tab leads to, while it is open. */
-    page: 'settings' | 'method' | null;
+    page: 'settings' | null;
     /** Whether `/` opens Explore's search: wherever there is a shell. */
     searchKey: boolean;
     /** Whether the rail shows its way to search: where the page has no search field of its own. */
@@ -43,8 +43,6 @@ export type RootViewModel = {
   onReselect: (item: NavItem) => void;
   /** Explore with its search field ready to type in. */
   onSearch: () => void;
-  /** Null while the page is not open to be linked. */
-  onHowWeCount: (() => void) | null;
   onSignUp: () => void; // comes back to the page it was pressed on
   onLogIn: () => void; // comes back to the page it was pressed on
   onSettings: () => void;

@@ -12,7 +12,7 @@ export function navIcon(item: NavItemId, active: boolean): IconName {
     case 'campaigns':
       return active ? 'bookmarkFilled' : 'bookmark';
     case 'chats':
-      return active ? 'messagesFilled' : 'messages';
+      return active ? 'chatsFilled' : 'chats';
     case 'activity':
       return active ? 'activityFilled' : 'activity';
     case 'profile':

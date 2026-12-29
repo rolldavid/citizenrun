@@ -7,8 +7,7 @@ import {
   buildOfficeThumb,
   canvasColorsFrom,
   foldForCanvas,
-  markFor,
-  markSizeOnTile,
+  MARK_BESIDE_NAME,
   newFilingAltText,
   runAgainstAltText,
   WORDMARK,
@@ -28,6 +27,7 @@ import {
   START_PATH,
 } from '@citizenrun/shared';
 import type { ColorToken, OfficeSummary, TFunction } from '@citizenrun/shared';
+import { brandMark } from '../brand-header.ts';
 import { escapeHtml } from '../escape.ts';
 import type { PageContext } from './context.ts';
 import type { ExploreFirstItem } from './explore-first.ts';
@@ -126,13 +126,13 @@ const SMALL = size.icon.small;
 const MEDIUM = size.icon.medium;
 const STANDARD = size.icon.standard;
 
-function lockup(appName: string): string {
-  const mark = markFor(markSizeOnTile(size.chipSmall));
-  const side = String(Math.round(markSizeOnTile(size.chipSmall) * 10) / 10);
+/** The mark and the name as the app's lockup draws them in its bar and in its rail. */
+function lockup(appName: string, where: 'bar' | 'rail'): string {
+  const capHeight = where === 'bar' ? size.wordmarkCap.appBar : size.wordmarkCap.rail;
+  const mark = brandMark(Math.round(capHeight * MARK_BESIDE_NAME.side), `os-mark-${where}`);
   const [width, height] = [String(WORDMARK.width), String(WORDMARK.height)];
   return (
-    `<div class="os-explore__lockup" role="img" aria-label="${escapeHtml(appName)}"><span class="os-explore__tile">` +
-    `<svg width="${side}" height="${side}" viewBox="0 0 ${String(mark.size)} ${String(mark.size)}" aria-hidden="true"><path fill-rule="evenodd" d="${mark.d}"/></svg></span>` +
+    `<div class="os-explore__lockup" role="img" aria-label="${escapeHtml(appName)}">${mark}` +
     `<svg class="os-explore__name" viewBox="0 0 ${width} ${height}" aria-hidden="true"><path d="${WORDMARK.d}"/></svg></div>`
   );
 }
@@ -160,14 +160,11 @@ const PLACES = [
   { icon: 'activity', path: '/activity', label: 'common:ui.nav.activity' },
   { icon: 'profile', path: '/profile', label: 'common:ui.nav.profile' },
 ] as const;
-/** What the rail of a visitor holds: the page they are on, and how the app counts. */
-const VISITOR_PLACES = [
-  PLACES[0],
-  { icon: 'info', path: '/how-we-count', label: 'common:ui.nav.method' },
-] as const;
+/** What the rail of a visitor holds: the page that works without an account. */
+const VISITOR_PLACES = [PLACES[0]] as const;
 
 function place(
-  { icon, path, label }: (typeof PLACES | typeof VISITOR_PLACES)[number],
+  { icon, path, label }: (typeof PLACES)[number],
   block: 'place' | 'tab',
   t: TFunction,
 ): string {
@@ -190,11 +187,11 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
   const { viewer, cells } = input;
   const { t, appName } = ctx;
   const main = escapeHtml(t('common:ui.nav.main'));
-  const mark = lockup(appName);
   const visitor = viewer === 'visitor';
   const words = (key: string): string => escapeHtml(t(key));
   const places = visitor ? VISITOR_PLACES : PLACES;
-  // What only the app can answer is drawn and not said: a screen reader meets no control that is dead.
+  // What only the app can answer is drawn as not ready and not said: a screen reader meets no control
+  // that is dead, and nobody types where nothing listens.
   const controls =
     '<div class="os-explore__controls" aria-hidden="true">' +
     `<div class="os-explore__field">${serverIcon('search', MEDIUM)}<span class="os-explore__short">${words('explore:search.shortPlaceholder')}</span>` +
@@ -216,9 +213,9 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
   return (
     '<div id="os-hero" class="os-explore">' +
     (visitor
-      ? `<nav class="os-explore__bar" aria-label="${main}">${mark}<div class="os-explore__ways">${ways(t, ['sign-in', 'sign-up'])}</div></nav>`
+      ? `<nav class="os-explore__bar" aria-label="${main}">${lockup(appName, 'bar')}<div class="os-explore__ways">${ways(t, ['sign-in', 'sign-up'])}</div></nav>`
       : '') +
-    `<div class="os-explore__page"><nav class="os-explore__rail" aria-label="${main}">${mark}` +
+    `<div class="os-explore__page"><nav class="os-explore__rail" aria-label="${main}">${lockup(appName, 'rail')}` +
     `<div class="os-explore__places">${places.map((one) => place(one, 'place', t)).join('')}</div>` +
     (visitor
       ? `<a class="os-explore__enter" href="${escapeHtml(SIGN_IN)}" aria-label="${words('common:ui.visitor.signUp')}">${serverIcon('profile', STANDARD)}</a>` +

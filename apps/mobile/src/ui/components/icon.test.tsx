@@ -53,7 +53,8 @@ const SET = [
   'profile',
   'profileFilled',
   'messages',
-  'messagesFilled',
+  'chats',
+  'chatsFilled',
   'heart',
   'heartFilled',
   'comment',
@@ -193,7 +194,7 @@ describe('Icon', () => {
   });
 
   it("the set is exactly C-Icon's 79 names", () => {
-    expect(SET).toHaveLength(79);
+    expect(SET).toHaveLength(80);
     expect(Object.keys(ICONS)).toEqual([...SET]);
     expect(ICON_NAMES).toEqual([...SET]);
   });

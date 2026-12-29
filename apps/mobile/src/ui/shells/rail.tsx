@@ -41,15 +41,11 @@ export type RailProps = {
 /** Search is no destination: a small control over them, with the key that does the same. */
 export type RailSearch = { onPress: () => void; hasKey: boolean };
 
-/** A row of the rail: a destination, or "How we count", which is no tab of the app. */
-type RailEntryId = NavItemId | 'method';
-
 /** What a person with an account sees under the mark, in order. */
-const ACCOUNT_ENTRIES: readonly RailEntryId[] = NAV_ITEMS.map(({ id }) => id);
+const ACCOUNT_ENTRIES: readonly NavItemId[] = NAV_ITEMS.map(({ id }) => id);
 /** A visitor's: only what works without an account. */
-const VISITOR_ENTRIES: readonly RailEntryId[] = ['explore'];
-const VISITOR_METHOD_ENTRIES: readonly RailEntryId[] = [...VISITOR_ENTRIES, 'method'];
-const NO_ENTRIES: readonly RailEntryId[] = [];
+const VISITOR_ENTRIES: readonly NavItemId[] = ['explore'];
+const NO_ENTRIES: readonly NavItemId[] = [];
 
 // Above the content beside it, so a tooltip that is wider than the rail is not drawn under it.
 const RAIL: ViewStyle = {
@@ -163,13 +159,12 @@ const SEARCH_KEY = '/';
 // A visitor's one standing prompt.
 const PROMPT: ViewStyle = { padding: space.rowPadding, borderRadius: radius.row, gap: space.x2 };
 
-function iconOf(item: RailEntryId | 'settings', active: boolean): IconName {
-  if (item === 'method') return 'info';
+function iconOf(item: NavItemId | 'settings', active: boolean): IconName {
   return item === 'settings' ? 'settings' : navIcon(item, active);
 }
 
 type RailItemProps = {
-  item: RailEntryId | 'settings';
+  item: NavItemId | 'settings';
   variant: RailProps['variant'];
   isActive: boolean;
   /** The word the labeled rail shows, and the tooltip of a cell of the icons rail. */
@@ -409,27 +404,17 @@ export function Rail({
     viewer.kind === 'unknown'
       ? NO_ENTRIES
       : viewer.kind === 'visitor'
-        ? viewer.onHowWeCount === null
-          ? VISITOR_ENTRIES
-          : VISITOR_METHOD_ENTRIES
+        ? VISITOR_ENTRIES
         : ACCOUNT_ENTRIES;
   // On a settings page the Settings row is where the person is, not the tab it was opened from.
   const current = viewer.kind === 'account' && viewer.inSettings ? null : active;
 
-  // The method page's own catalog loads with that page; the rail stands on every page.
-  const labelOf = (item: RailEntryId): string =>
-    item === 'method' ? t('common:ui.nav.method') : words.label(item);
-
-  const countOf = (item: RailEntryId): number => {
+  const countOf = (item: NavItemId): number => {
     const entry = NAV_ITEMS.find(({ id }) => id === item);
     return entry === undefined ? 0 : badgeOf(entry, unread);
   };
 
-  const choose = (item: RailEntryId): void => {
-    if (item === 'method') {
-      if (viewer.kind === 'visitor') viewer.onHowWeCount?.();
-      return;
-    }
+  const choose = (item: NavItemId): void => {
     // C-AppShell's handler sends the reselect signal, so the rail sends none itself.
     if (item === current) {
       onReselect(item);
@@ -441,18 +426,15 @@ export function Rail({
 
   const settings = t('settings:title');
   const rows = entries.map((item) => {
-    const label = labelOf(item);
     const count = countOf(item);
     return (
       <RailItem
         key={item}
         item={item}
         variant={variant}
-        isActive={
-          item === 'method' ? viewer.kind === 'visitor' && viewer.onMethodPage : item === current
-        }
-        label={label}
-        name={item === 'method' ? label : words.name(item, count)}
+        isActive={item === current}
+        label={words.label(item)}
+        name={words.name(item, count)}
         count={count}
         onPress={() => {
           choose(item);

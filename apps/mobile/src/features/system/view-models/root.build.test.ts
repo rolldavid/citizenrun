@@ -381,16 +381,12 @@ describe('buildShell', () => {
   });
 
   it('a visitor is in Explore on every page that is no row of their own', () => {
-    for (const path of ['/explore', '/office/fixture-office', '/u/carol_wynn']) {
+    for (const path of ['/explore', '/office/fixture-office', '/u/carol_wynn', '/how-we-count']) {
       expect(buildShell({ ...asVisitor, path }), path).toMatchObject({
         mode: 'app',
         active: 'explore',
       });
     }
-    expect(buildShell({ ...asVisitor, path: '/how-we-count' })).toMatchObject({
-      active: null,
-      page: 'method',
-    });
   });
 
   it('the settings pages are the Settings row', () => {

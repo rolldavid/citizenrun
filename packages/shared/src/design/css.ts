@@ -615,6 +615,8 @@ function exploreHeroRules(): string[] {
   const gap = space.x2;
   const hairline = `${px(rule.hairline)} solid var(--rule-soft)`;
   const raised = `background:var(--surface);box-shadow:var(--elevation-raised)`;
+  // What only the app answers stands in the look of a control that is not ready until it is there.
+  const waits = 'background:var(--well);color:var(--text-secondary);cursor:default';
   const small = `display:inline-flex;align-items:center;justify-content:center;min-height:${px(size.buttonSmall)};padding:0 ${px(space.x2 + rule.hairline)};border-radius:${px(radius.full)};font:${cssFont('label')}`;
   const primary = 'background:var(--brand);color:var(--on-brand);box-shadow:var(--shadow-brand)';
   const wide = `display:flex;align-items:center;justify-content:center;min-height:${px(size.button)};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')}`;
@@ -635,8 +637,9 @@ function exploreHeroRules(): string[] {
     ':where(#os-hero svg){display:block;flex:none}',
     // The bar of a visitor on a phone.
     `.os-explore__bar{display:flex;flex:none;align-items:center;justify-content:space-between;gap:${px(gap)};min-height:${px(size.visitorBar)};padding:0 ${px(space.x2)} 0 ${px(space.x4)};border-bottom:${hairline}}`,
-    `.os-explore__lockup{display:flex;align-items:center;gap:${px(gap)};fill:var(--text)}`,
-    `.os-explore__tile{display:flex;flex:none;align-items:center;justify-content:center;width:${px(size.chipSmall)};height:${px(size.chipSmall)};border-radius:${px(radius.small)};background:var(--gradient-avatar);fill:var(--on-hero)}`,
+    `.os-explore__lockup{display:flex;align-items:center;min-height:${px(size.chipSmall)};gap:${px(gap)};fill:var(--text)}`,
+    '.os-explore__lockup stop{stop-color:var(--gradient-mark-start)}',
+    '.os-explore__lockup stop+stop{stop-color:var(--gradient-mark-end)}',
     `.os-explore__name{height:${px(size.wordmarkCap.appBar)};width:auto}`,
     `.os-explore__ways{display:flex;align-items:center;gap:${px(space.x1)}}`,
     `.os-explore__ways a{${small}}`,
@@ -654,10 +657,10 @@ function exploreHeroRules(): string[] {
     '.os-explore__page{display:flex;flex:1;min-width:0;min-height:0;flex-direction:row}',
     '.os-explore__main{display:flex;flex:1;min-width:0;min-height:0;flex-direction:column}',
     `.os-explore__controls{display:flex;flex:none;align-items:center;gap:${px(gap)};padding:${px(space.x2)} var(--side)}`,
-    `.os-explore__field{display:flex;flex:1;min-width:0;align-items:center;gap:${px(gap)};height:${px(size.input)};padding:0 ${px(space.x4)};border-radius:${px(radius.control)};color:var(--text-secondary);${raised}}`,
+    `.os-explore__field{display:flex;flex:1;min-width:0;align-items:center;gap:${px(gap)};height:${px(size.input)};padding:0 ${px(space.x4)};border-radius:${px(radius.control)};${waits}}`,
     '.os-explore__field span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis}',
     '.os-explore__long{display:none}',
-    `.os-explore__button{display:flex;flex:none;align-items:center;justify-content:center;gap:${px(gap)};min-width:${px(size.button)};height:${px(size.button)};border:${hairline};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')};${raised}}`,
+    `.os-explore__button{display:flex;flex:none;align-items:center;justify-content:center;gap:${px(gap)};min-width:${px(size.button)};height:${px(size.button)};border:${hairline};border-radius:${px(radius.control)};font:${cssFont('bodyStrong')};${waits}}`,
     `.os-explore__topics{display:flex;flex:none;gap:${px(gap)};height:${px(size.chip)};padding:0 var(--side);overflow:hidden}`,
     `.os-explore__topics i{flex:none;width:${px(2 * size.target)};height:${px(size.chip)};border-radius:${px(radius.small)};background:var(--well)}`,
     // Beside the field where the window has room for both, and under the row of controls elsewhere.
@@ -667,15 +670,15 @@ function exploreHeroRules(): string[] {
     '.os-explore__results{flex:1;min-height:0}',
     `.os-explore__line{display:flex;align-items:center;gap:${px(space.x3)};min-height:${px(size.target)};padding:${px(space.x3)} var(--side) ${px(space.x2)}}`,
     `.os-explore__title{flex:1;min-width:0;${cssRole('label')}}`,
-    `.os-explore__views{display:flex;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};background:var(--well)}`,
+    `.os-explore__views{display:flex;gap:${px(space.pip)};padding:${px(inset)};border-radius:${px(radius.control)};${waits}}`,
     `.os-explore__views span{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.segmented)};padding:0 ${px(space.x3)};border-radius:${px(radius.control - inset)};font:${cssFont('label')}}`,
-    `.os-explore__views .os-explore__view--on{${primary}}`,
+    '.os-explore__views .os-explore__view--on{background:var(--surface);color:var(--text-secondary)}',
     // The field for a ZIP code, which only the app reads.
     `.os-explore__ask{padding:0 var(--side) ${px(space.x3)}}`,
     `.os-explore__prompt{${cssRole('label')}}`,
-    `.os-explore__zip{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.landing.fieldHeight)};padding:0 ${px(gap)} 0 ${px(space.x4)};border-radius:${px(radius.row)};color:var(--text-secondary);${raised}}`,
+    `.os-explore__zip{display:flex;align-items:center;gap:${px(gap)};min-height:${px(size.landing.fieldHeight)};padding:0 ${px(gap)} 0 ${px(space.x4)};border-radius:${px(radius.row)};${waits}}`,
     '.os-explore__zip span{flex:1}',
-    `.os-explore__zip b{${wide};padding:0 ${px(space.x4 + rule.hairline)};${primary}}`,
+    `.os-explore__zip b{${wide};padding:0 ${px(space.x4 + rule.hairline)};background:var(--surface);color:var(--text-secondary)}`,
     // The tiles, edge to edge on a narrow phone.
     `.os-explore__grid{display:grid;grid-template-columns:1fr 1fr;gap:${px(space.pip)};padding:0;list-style:none}`,
     '.os-explore__cell{aspect-ratio:4/5;overflow:hidden;background:var(--well)}',
@@ -730,6 +733,9 @@ function exploreHeroRules(): string[] {
       `.os-explore__results{width:${px(four)}}.os-explore__grid{grid-template-columns:repeat(4,1fr)}`,
     ),
     ...TAKE_OVER_RULES,
+    // The view covers the window, so the app beneath it is drawn when the view goes: nothing of it can be
+    // reached, read out or seen to move before.
+    '#os-hero~#root{visibility:hidden}',
     // With scripting off the whole list can be read.
     '@media (scripting:none){#os-hero{height:auto;overflow:visible}}',
   ];

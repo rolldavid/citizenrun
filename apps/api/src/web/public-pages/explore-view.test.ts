@@ -97,6 +97,29 @@ describe('exploreView', () => {
     }
   });
 
+  it('offers a visitor the one place that works without an account', () => {
+    const html = exploreView({ viewer: 'visitor', cells: '' }, CTX);
+    expect(linksOf(html)).toEqual([
+      ...Array<string>(2).fill('/sign-in?next=%2Fexplore'),
+      '/explore',
+      ...Array<string>(3).fill('/sign-in?next=%2Fexplore'),
+    ]);
+  });
+
+  it('draws the mark as the app does: beside the name, without a ground, under its own name', () => {
+    for (const viewer of ['visitor', 'account'] as const) {
+      const html = exploreView({ viewer, cells }, CTX);
+      const ids = [...html.matchAll(/ id="([^"]+)"/g)].map((match) => match[1]);
+      expect(new Set(ids).size).toBe(ids.length);
+      const marks = [
+        ...html.matchAll(/<svg width="(\d+)"[^>]*><defs><linearGradient id="([^"]+)"/g),
+      ];
+      // The bar of a phone, then the rail.
+      expect(marks.map((match) => match[1])).toEqual(viewer === 'visitor' ? ['26', '30'] : ['30']);
+      for (const [, , id] of marks) expect(html).toContain(`fill="url(#${id ?? ''})"`);
+    }
+  });
+
   it('gives an account the five places in their order, and no way in', () => {
     const html = exploreView({ viewer: 'account', cells: exploreCells(null, CTX, NOW) }, CTX);
     const five = ['/explore', '/campaigns', '/chats', '/activity', '/profile'];

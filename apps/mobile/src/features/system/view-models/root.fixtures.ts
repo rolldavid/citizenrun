@@ -30,7 +30,6 @@ export const rootStarting = {
   onNavigate: noop,
   onReselect: noop,
   onSearch: noop,
-  onHowWeCount: noop,
   onSignUp: noop,
   onLogIn: noop,
   onSettings: noop,

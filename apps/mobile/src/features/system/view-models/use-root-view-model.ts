@@ -22,7 +22,6 @@ import {
   trackCurrentPath,
 } from '@/lib/navigation';
 import type { GuardSession } from '@/lib/navigation';
-import { useMethodPagesOpen } from '@/lib/method-pages';
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
 import { followVisitorPath, setPendingActionResult } from '@/lib/pending-action';
 import { usePushWiring } from '@/lib/push-wiring';
@@ -42,7 +41,6 @@ import { queryClient } from '@/platform/query-client';
 import { session } from '@/platform/session';
 import { storage } from '@/platform/storage';
 import { FONT_FACES } from '@/ui/fonts';
-import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import { runColdStartAgeCheck } from '../data/age-signal';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
@@ -80,7 +78,6 @@ export function useRootViewModel(): RootViewModel {
   const fontsReady = useFontsReadyAnswer();
   const g = useGuardState();
   const { path, me, routeClass } = g;
-  const { breakpoint } = useBreakpoint();
   const createDialogOpen = useCreateDialogOpen();
   const createDialogBehind = useCreateDialogBehind(path);
   // The suspension visit is memory outside React; Continue renders again through this.
@@ -189,11 +186,6 @@ export function useRootViewModel(): RootViewModel {
     keysSupported: links.keysSupported,
   });
 
-  // Only a visitor's rail links the page, and only a wide window has the rail.
-  const methodOpen = useMethodPagesOpen(
-    shell.viewer === 'visitor' && shell.mode === 'app' && breakpoint !== 'compact',
-  );
-
   // What the shell knows of the session, for the features that read it (the nudge events, the landing page).
   const viewerPresence = viewerPresenceOf(
     g.input.session.kind === 'pending' && assumedPresence === 'absent'
@@ -248,7 +240,6 @@ export function useRootViewModel(): RootViewModel {
       openItem('explore', shell.viewer === 'account');
     },
     onCloseCreateDialog: closeCreateDialog,
-    onHowWeCount: methodOpen ? openHowWeCount : null,
     onSignUp: signInFromHere,
     onLogIn: signInFromHere,
     onSettings: () => {
@@ -268,10 +259,6 @@ function openItem(item: NavItem, hasAccount: boolean): void {
   const target = navTargetFor(item, hasAccount);
   if (target === tabRootFor(item)) openDestination(item);
   else navigateTo(target);
-}
-
-function openHowWeCount(): void {
-  navigateTo('/how-we-count');
 }
 
 /** Opens sign-in, which comes back to the page the person is on. */

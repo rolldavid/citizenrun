@@ -135,8 +135,6 @@ function viewerOf(vm: RootViewModel): ShellViewer {
     case 'visitor':
       return {
         kind: 'visitor',
-        onMethodPage: vm.shell.page === 'method',
-        onHowWeCount: vm.onHowWeCount,
         onSignUp: vm.onSignUp,
         onLogIn: vm.onLogIn,
       };
