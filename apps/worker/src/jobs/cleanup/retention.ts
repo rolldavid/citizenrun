@@ -18,6 +18,7 @@ import {
   selectPurgeableRoomMessages,
   selectStillPurgeable,
   selectUnsettledAttachments,
+  UPLOAD_SETTLED_MS,
 } from '@citizenrun/db';
 import {
   BLOCKED_PHOTO_KEEP_HOURS,
@@ -29,6 +30,7 @@ import {
   SESSION_ABSOLUTE_MAX_MS,
   uuidFloor,
 } from '@citizenrun/shared';
+import type { SweepAllowance, SweepPlace } from '@citizenrun/shared';
 import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
 import {
@@ -190,6 +192,7 @@ export type RetentionRuleId =
   | 'H10'
   | 'H11'
   | 'H12'
+  | 'H13'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -239,7 +242,7 @@ export type RetentionRule = {
   id: RetentionRuleId;
   scope: 'hourly' | 'nightly' | 'weekly';
   tables: readonly string[];
-  run(ctx: JobContext, now: Date): Promise<number>;
+  run(ctx: JobContext, now: Date, allow: SweepAllowance | null): Promise<number>;
 };
 
 // `now` minus `ms`, as a bound timestamptz: every statement compares with the job's one instant.
@@ -1941,6 +1944,41 @@ async function refuseLeftWaiting(ctx: JobContext, id: string, now: Date): Promis
   });
 }
 
+// T-uploads: an address takes an original for a few minutes, also after the first one was dealt with and
+// deleted. Whatever came since goes once no more can come, with no copy: nobody has seen it. The later
+// time on the row says that this was done.
+const H13: RetentionRule = {
+  id: 'H13',
+  scope: 'hourly',
+  tables: ['uploads'],
+  run: (ctx, now) =>
+    runBatches(async () => {
+      const settled = sql`make_interval(secs => ${UPLOAD_SETTLED_MS / 1000})`;
+      // A row stays a week once its object is gone (N3), so the table is small. index: none
+      const rows = await ctx.db.execute<{ id: string; key: string }>(
+        sql`select id::text as id, key from uploads
+            where object_deleted_at < created_at + ${settled}
+              and created_at < ${before(now, UPLOAD_SETTLED_MS)}
+            order by id limit ${DELETE_BATCH_MAX}`,
+        'objects',
+      );
+      if (rows.length === 0) {
+        return 0;
+      }
+      await deleteMediaObjects(
+        ctx.storage.media,
+        rows.map(({ key }) => key),
+        'restricted',
+        mediaOptions(ctx, now),
+      );
+      return changed(
+        ctx,
+        sql`update uploads set object_deleted_at = ${instant(now)}
+            where id in ${rows.map(({ id }) => id)} and object_deleted_at < created_at + ${settled}`,
+      );
+    }, ctx),
+};
+
 // T-chat_attachments: the row of a refused attachment of a direct message that was removed fourteen
 // days ago and holds nothing else, which N28 does not find.
 const N43: RetentionRule = {
@@ -1966,7 +2004,7 @@ export const SWEEP_BRAKE_SHARE = 0.02; // J-cleanup.retention W1
 const SWEEP_ALERT_THROTTLE_SECONDS = 86_400; // J-ops.alert: sweep_stopped
 
 type Sweep = {
-  place: 'chats' | 'incoming';
+  place: SweepPlace;
   prefix: string;
   /** Of these keys those nothing needs now. */
   find: (ctx: JobContext, keys: readonly string[], now: Date) => Promise<LeftObject[]>;
@@ -1987,7 +2025,7 @@ const SWEEPS: readonly Sweep[] = [
       })),
   },
   {
-    // Originals: one sent again to its address after it was dealt with, or whose deletion failed.
+    // Originals: one whose deletion failed, or that came when H13 had been and its row was gone.
     place: 'incoming',
     prefix: INCOMING_PREFIX,
     find: async (ctx, keys, now) =>
@@ -2001,8 +2039,14 @@ const SWEEPS: readonly Sweep[] = [
 ];
 
 // One place of the store. More than a run ever leaves behind means that the sweep is wrong and not the
-// store, as after a restore of an older backup: it deletes nothing then, and says so.
-async function sweepPlace(ctx: JobContext, now: Date, sweep: Sweep): Promise<number> {
+// store, as after a restore of an older backup: it deletes nothing then, and says so. An admin who has
+// looked lets one run past that, up to the number they were told.
+async function sweepPlace(
+  ctx: JobContext,
+  now: Date,
+  sweep: Sweep,
+  allowed: number | null,
+): Promise<number> {
   const olderThan = now.getTime() - ORPHANED_OBJECT_MS;
   const left: string[] = [];
   let objects = 0;
@@ -2024,7 +2068,8 @@ async function sweepPlace(ctx: JobContext, now: Date, sweep: Sweep): Promise<num
   if (keys.length > 0) {
     await compare();
   }
-  const most = Math.max(SWEEP_BRAKE_OBJECTS, Math.floor(objects * SWEEP_BRAKE_SHARE));
+  const usual = Math.max(SWEEP_BRAKE_OBJECTS, Math.floor(objects * SWEEP_BRAKE_SHARE));
+  const most = Math.max(usual, allowed ?? 0);
   if (left.length > most) {
     await ctx.enqueue(
       'ops.alert',
@@ -2032,7 +2077,15 @@ async function sweepPlace(ctx: JobContext, now: Date, sweep: Sweep): Promise<num
         kind: 'sweep_stopped',
         values: { place: sweep.place, found: left.length, objects, threshold: most },
       },
-      { throttle: { seconds: SWEEP_ALERT_THROTTLE_SECONDS, key: `sweep_stopped:${sweep.place}` } },
+      // Whoever let it past the brake hears at once that there is more by now.
+      allowed === null
+        ? {
+            throttle: {
+              seconds: SWEEP_ALERT_THROTTLE_SECONDS,
+              key: `sweep_stopped:${sweep.place}`,
+            },
+          }
+        : {},
     );
     return 0;
   }
@@ -2064,10 +2117,12 @@ const W1: RetentionRule = {
   id: 'W1',
   scope: 'weekly',
   tables: [],
-  run: async (ctx, now) => {
+  run: async (ctx, now, allow) => {
     let deleted = 0;
     for (const sweep of SWEEPS) {
-      deleted += await sweepPlace(ctx, now, sweep);
+      if (allow === null || allow.place === sweep.place) {
+        deleted += await sweepPlace(ctx, now, sweep, allow?.objects ?? null);
+      }
     }
     return deleted;
   },
@@ -2216,6 +2271,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H9,
   H10,
   H12,
+  H13,
   // Last of the hour: it throws when the store refused a file, and holds up no other rule.
   H11,
   N1,
@@ -2276,11 +2332,12 @@ export const cleanupRetention: JobDefinition<'cleanup.retention'> = {
   async handle(payload, ctx) {
     // Read once: every statement of the run binds this instant.
     const now = ctx.now.call(ctx);
+    const allow = 'allow' in payload ? payload.allow : null;
     for (const rule of RETENTION_RULES) {
       if (rule.scope !== payload.scope) {
         continue;
       }
-      const rows = await rule.run(ctx, now);
+      const rows = await rule.run(ctx, now, allow);
       ctx.log.info('retention.rule_done', { rule: rule.id, rows });
     }
   },

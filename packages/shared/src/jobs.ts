@@ -601,6 +601,14 @@ export const LegalHoldPayloadSchema = z
 
 export const LegalDestroyPayloadSchema = z.object({ holdId: Id, adminId: Id }).strict();
 
+/** The places of the store J-cleanup.retention W1 reads. */
+export const SWEEP_PLACES = ['chats', 'incoming'] as const;
+export type SweepPlace = (typeof SWEEP_PLACES)[number];
+export const SweepAllowanceSchema = z
+  .object({ place: z.enum(SWEEP_PLACES), objects: z.int().min(1).max(10_000_000) })
+  .strict();
+export type SweepAllowance = z.infer<typeof SweepAllowanceSchema>;
+
 export const ReportsSlaPayloadSchema = z.object({ scope: z.enum(['hourly', 'digest']) }).strict();
 
 export const AiLedgerSyncPayloadSchema = Empty;
@@ -651,7 +659,11 @@ export const JOB_PAYLOADS = {
   // skipDeferral: D-492.
   'account.delete': z.object({ userId: Id, skipDeferral: z.boolean().default(false) }).strict(),
   'account.export': z.object({ exportId: Id }).strict(),
-  'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly', 'weekly']) }).strict(),
+  'cleanup.retention': z.union([
+    z.object({ scope: z.enum(['hourly', 'nightly', 'weekly']) }).strict(),
+    // An admin lets the weekly sweep of one place past its brake, up to this many objects.
+    z.object({ scope: z.literal('weekly'), allow: SweepAllowanceSchema }).strict(),
+  ]),
   'uploads.cleanup': z.discriminatedUnion('scope', [
     z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),

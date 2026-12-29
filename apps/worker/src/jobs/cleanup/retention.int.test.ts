@@ -124,6 +124,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   H7: 'H7 feed snapshots after 24 hours',
   H8: 'H8 deletes blocked message photos after 24 hours',
   H9: 'H9 unfinished sign-ups are deleted',
+  H13: 'H13 what came to the address of an original after it was dealt with',
   N1: 'N1 expired sessions and sessions past a year',
   N2: 'N2 released handles after their hold',
   N3: 'N3 upload rows a week after their object is gone',
@@ -184,7 +185,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   restore_credentials: { none: 'ends with its session' },
   auth_challenges: { rules: ['H2'] },
   reserved_handles: { rules: ['N2'] },
-  uploads: { rules: ['H4', 'N3'] },
+  uploads: { rules: ['H4', 'H13', 'N3'] },
   early_media: { none: 'follows its upload' },
   rate_limits: { rules: ['H1'] },
   usage_counters: { rules: ['N7'] },
@@ -3502,6 +3503,102 @@ describe('J-cleanup.retention', () => {
     ]);
   });
 
+  it(RULE_CASES.H13, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const db = getTestDb();
+    const userId = (await insertUser(db)).id;
+    const sent = async (ageMs: number, deletedAfterMs: number | null, purpose: 'post' | 'chat') => {
+      const createdAt = shift(now, -ageMs);
+      const objectDeletedAt = deletedAfterMs === null ? null : shift(createdAt, deletedAfterMs);
+      const upload = await insertUpload(db, {
+        userId,
+        purpose,
+        createdAt,
+        consumedAt: createdAt,
+        objectDeletedAt,
+      });
+      await putObject(upload.key);
+      return upload;
+    };
+    const again = [await sent(66 * MINUTE_MS, 0, 'post'), await sent(DAY_MS, MINUTE_MS, 'chat')];
+    // Its address still takes one; still waiting for its job.
+    const soon = await sent(64 * MINUTE_MS, MINUTE_MS, 'post');
+    const waiting = await sent(DAY_MS, null, 'post');
+    const kept = [soon.key, waiting.key];
+    captureLogs().clear();
+
+    await runScope('hourly', clock);
+
+    expect(await stillStored([...again.map(({ key }) => key), ...kept])).toEqual(kept);
+    expect(ruleRows()['H13']).toBe(2);
+    expect(await uploadDeletedAt(waiting.id)).toBeNull();
+    expect(await listTestKeys('media', 'trash/')).toEqual([]);
+
+    captureLogs().clear();
+    clock.advance(2 * MINUTE_MS);
+    await runScope('hourly', clock);
+    // The first two once and no more.
+    expect(ruleRows()['H13']).toBe(1);
+    expect(await stillStored(kept)).toEqual([waiting.key]);
+  });
+
+  it('501 originals sent again are gone within hours, and the weekly sweep has nothing to stop at', async () => {
+    const clock = new FakeClock();
+    const db = getTestDb();
+    const userId = (await insertUser(db)).id;
+    const at = clock.now();
+    for (let count = 0; count < 501; count += 1) {
+      const upload = await insertUpload(db, {
+        userId,
+        purpose: 'post',
+        createdAt: at,
+        consumedAt: at,
+        objectDeletedAt: at,
+      });
+      await putObject(upload.key);
+    }
+    clock.advance(2 * HOUR_MS);
+    await runScope('hourly', clock);
+    expect(await listTestKeys('media', 'incoming/')).toEqual([]);
+    clock.advance(3 * DAY_MS);
+    await runScope('weekly', clock);
+    expect(await peekQueue('ops.alert')).toEqual([]);
+  });
+
+  it('an admin lets the sweep past its brake in one place, up to the number of the alert', async () => {
+    const clock = new FakeClock();
+    const [strayInChats, strayOriginal] = [
+      `chats/${newId()}/file`,
+      `incoming/${newId()}/${newId()}.jpg`,
+    ];
+    await putObject(strayInChats);
+    await putObject(strayOriginal);
+    const pretended = Array.from({ length: 500 }, () => `incoming/${newId()}/${newId()}.jpg`);
+    clock.advance(3 * DAY_MS);
+    await pretendStored('incoming/', pretended);
+    const allowed = async (objects: number) => {
+      const allow = { place: 'incoming' as const, objects };
+      await runJob(cleanupRetention, { scope: 'weekly', allow }, { clock });
+      return stillStored([strayInChats, strayOriginal]);
+    };
+
+    // There is one more than allowed by now: nothing goes, and each such run says so.
+    const all = [strayInChats, strayOriginal];
+    expect(await allowed(500)).toEqual(all);
+    expect(await allowed(500)).toEqual(all);
+    const alerts = await peekQueue('ops.alert');
+    expect(alerts.map((job) => job.data)).toEqual(
+      [1, 2].map(() => ({
+        kind: 'sweep_stopped',
+        values: { place: 'incoming', found: 501, objects: 501, threshold: 500 },
+      })),
+    );
+
+    expect(await allowed(501)).toEqual([strayInChats]);
+    expect(await peekQueue('ops.alert')).toHaveLength(2);
+  });
+
   it('the weekly sweep takes 500 in one run, and more out of many', async () => {
     const clock = new FakeClock();
     const stray = `incoming/${newId()}/${newId()}.jpg`;
@@ -3665,6 +3762,12 @@ describe('J-cleanup.retention', () => {
     await insertSession(userId, { expiresAt: shift(now, DAY_MS) });
     await insertReservedHandle(shift(now, -MINUTE_MS));
     await insertReservedHandle(shift(now, DAY_MS));
+    const sentAgainCreated = shift(now, -2 * HOUR_MS);
+    await insertUpload(getTestDb(), {
+      createdAt: sentAgainCreated,
+      consumedAt: sentAgainCreated,
+      objectDeletedAt: shift(sentAgainCreated, MINUTE_MS),
+    });
     const oldUploadCreated = shift(now, -8 * DAY_MS);
     await insertUpload(getTestDb(), {
       createdAt: oldUploadCreated,
@@ -3938,6 +4041,7 @@ describe('J-cleanup.retention', () => {
       'H9',
       'H10',
       'H12',
+      'H13',
       'H11',
     ]);
     captureLogs().clear();

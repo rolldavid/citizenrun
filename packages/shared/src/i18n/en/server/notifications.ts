@@ -355,7 +355,7 @@ export const notifications = {
     // `place` is the folder of the store the sweep read: chats or incoming.
     sweepStopped: {
       subject: '[{{appName}} {{env}}] The weekly clean-up of files stopped itself',
-      body: 'In {{place}}/ the weekly clean-up found {{found}} of {{objects}} files that nothing seems to need. More than {{threshold}} at once is unusual, so it deleted none. Check whether an older backup of the database was restored, or a job stopped deleting its files, before the next run.',
+      body: 'In {{place}}/ the weekly clean-up found {{found}} of {{objects}} files that nothing seems to need. More than {{threshold}} at once is unusual, so it deleted none. Check whether an older backup of the database was restored, or a job stopped deleting its files. If the files may go, an admin can let one run delete up to {{found}}; until then it deletes none here.',
     },
     legalHoldExpiring: {
       subject: '[{{appName}} {{env}}] A legal hold reached its end date',
