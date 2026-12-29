@@ -64608,7 +64608,7 @@
   robots_checked_on: 2026-12-26
   ci_status: unknown
   state: CA
-  hosts: [www.lavote.gov, content.lavote.gov]
+  hosts: [www.lavote.gov, content.lavote.gov, results.lavote.gov]
   robots_decisions:
     - {
         url: 'https://www.lavote.gov/Apps/CandidateList/Index?id=4348',
@@ -64634,8 +64634,20 @@
         rule: null,
         checked_on: 2026-12-26,
       }
+    - {
+        url: 'https://results.lavote.gov/text-results/4338',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
+    - {
+        url: 'https://results.lavote.gov/text-results/4348',
+        decision: absent,
+        rule: null,
+        checked_on: 2026-12-28,
+      }
   fetch_class: adapter
-  notes: 'Verified live 2026-12-26: www.lavote.gov/robots.txt returns 404 (absent) and content.lavote.gov/robots.txt returns 400 from S3/CloudFront (absent). Joins November 2026 (4348) and November 2024 (4324) candidate filing lists with certified BIFF5 .xls Statement of Votes Cast zips under one directory key while discarding all candidate addresses, phones, emails and occupations.'
+  notes: 'Verified live 2026-12-28: www.lavote.gov/robots.txt and results.lavote.gov/robots.txt return 404 (absent), and content.lavote.gov/robots.txt returns 400 from S3/CloudFront (absent). Joins November 2024 (4324), June 2026 (4338), and November 2026 (4348) candidate filing lists, certified BIFF5 .xls Statement of Votes Cast zips, and results.lavote.gov text-results pages under one directory key while discarding all candidate addresses, phones, emails and occupations.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

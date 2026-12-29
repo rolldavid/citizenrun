@@ -137,16 +137,35 @@ export type PdfStraightenResult = {
 };
 
 export type RosterGuardCode =
-  'right_page' | 'seat_capacity' | 'office_word_as_name' | 'place_heading_parity' | 'contact_pii';
+  | 'right_page'
+  | 'seat_capacity'
+  | 'over_seat_book'
+  | 'office_word_as_name'
+  | 'place_heading_parity'
+  | 'contact_pii';
+
+export type RosterGuardStoppedRowEvent = {
+  readonly word: string;
+  readonly list: string;
+  readonly office: string;
+};
 
 export type RosterGuardViolation = {
   readonly guard: RosterGuardCode;
   readonly message: string;
   readonly rowIndex?: number;
+  /** Offending word or phrase that stopped a name-guard row (never a personal name). */
+  readonly word?: string;
+  /** Directory/list key of the stopped row or held office. */
+  readonly list?: string;
+  /** Office title or body name of the stopped row or held office. */
+  readonly office?: string;
 };
 
 export type RosterGuardResult = {
   readonly ok: boolean;
+  /** True when any office in the read received more names than twice its seat count. */
+  readonly holdBook: boolean;
   readonly violations: readonly RosterGuardViolation[];
 };
 
@@ -169,6 +188,8 @@ export type RosterGuardInput = {
   readonly resolveSeatCapacity?: (row: DirectoryRow) => number | null;
   /** Expected count or list of place headings printed on the document. */
   readonly expectedPlaceHeadings?: number | readonly string[];
+  /** Optional structured callback invoked for every row stopped by the name guard (no personal names). */
+  readonly onStoppedRow?: (event: RosterGuardStoppedRowEvent) => void;
 };
 
 /** Normalizes text for deterministic hashing and comparison. */
@@ -869,14 +890,602 @@ const OFFICE_WORD_SET: ReadonlySet<string> = new Set([
 
 /**
  * Real surnames that happen to match an office word: permitted strictly in the surname slot
- * when no non-surname token is an office word (e.g. "Mary Ward", "Thomas Judge").
+ * when no non-surname token is an office word (e.g. "Mary Ward", "Thomas Judge", "Morgan Officer").
  */
 const ALLOWED_SURNAME_WORDS: ReadonlySet<string> = new Set([
   'alderman',
   'constable',
   'judge',
   'justice',
+  'officer',
   'ward',
+]);
+
+/**
+ * Real first names that happen to match an office word: permitted in the first-name slot when
+ * followed by a real surname and no other office/non-person word (e.g. "Ward Bennett", "Justice Parker").
+ */
+const ALLOWED_FIRST_NAME_WORDS: ReadonlySet<string> = new Set(['justice', 'ward']);
+
+/**
+ * Unified page, navigation, menu, placeholder, and desk/department words shared across all
+ * readers. A candidate string whose non-suffix tokens are ALL in `PAGE_WORD_SET` or
+ * `OFFICE_WORD_SET` is rejected as a non-person phrase, while real people who carry one of these
+ * words alongside a genuine name (e.g. "Sarah Parks", "Ward Bennett", "Morgan Officer") pass.
+ */
+export const PAGE_WORD_SET: ReadonlySet<string> = new Set([
+  'about',
+  'above',
+  'accessibility',
+  'address',
+  'administration',
+  'administrative',
+  'administrator',
+  'adult',
+  'advocacy',
+  'affairs',
+  'agenda',
+  'agendas',
+  'aging',
+  'airport',
+  'alert',
+  'alerts',
+  'all',
+  'ambulance',
+  'and',
+  'animal',
+  'announced',
+  'annual',
+  'application',
+  'apply',
+  'appointed',
+  'appraiser',
+  'archive',
+  'archives',
+  'as',
+  'asked',
+  'assessment',
+  'assignments',
+  'assistance',
+  'at',
+  'audits',
+  'available',
+  'ballot',
+  'be',
+  'behavioral',
+  'bids',
+  'bio',
+  'biography',
+  'birth',
+  'brochure',
+  'budget',
+  'building',
+  'buildings',
+  'bureau',
+  'business',
+  'businesses',
+  'by',
+  'calendar',
+  'candidate',
+  'care',
+  'career',
+  'careers',
+  'carolina',
+  'center',
+  'certificate',
+  'certificates',
+  'chart',
+  'child',
+  'children',
+  'circuit',
+  'citizen',
+  'citizens',
+  'civic',
+  'civil',
+  'claim',
+  'click',
+  'closures',
+  'code',
+  'commission',
+  'commissioners',
+  'committees',
+  'communication',
+  'communications',
+  'community',
+  'connect',
+  'conservation',
+  'constituent',
+  'contact',
+  'content',
+  'control',
+  'cooperative',
+  'coordinator',
+  'copyright',
+  'correction',
+  'corrections',
+  'counsel',
+  'court',
+  'courthouse',
+  'courts',
+  'crime',
+  'current',
+  'currently',
+  'daily',
+  'death',
+  'deeds',
+  'defender',
+  'delinquent',
+  'democratic',
+  'department',
+  'departments',
+  'deputy',
+  'designated',
+  'details',
+  'determined',
+  'development',
+  'directions',
+  'directory',
+  'disclaimer',
+  'dispatch',
+  'districts',
+  'division',
+  'divisions',
+  'document',
+  'documents',
+  'dog',
+  'domestic',
+  'download',
+  'drug',
+  'duty',
+  'east',
+  'economic',
+  'eighth',
+  'elected',
+  'election',
+  'elections',
+  'email',
+  'emergency',
+  'employee',
+  'employees',
+  'employment',
+  'ends',
+  'enforcement',
+  'environmental',
+  'estate',
+  'event',
+  'events',
+  'examiner',
+  'executive',
+  'expires',
+  'extension',
+  'facebook',
+  'facilities',
+  'facts',
+  'family',
+  'faq',
+  'faqs',
+  'fax',
+  'fifth',
+  'file',
+  'filed',
+  'files',
+  'finance',
+  'financial',
+  'fire',
+  'first',
+  'follow',
+  'for',
+  'foreclosure',
+  'form',
+  'former',
+  'forms',
+  'fourth',
+  'frequently',
+  'full',
+  'gallery',
+  'general',
+  'get',
+  'goals',
+  'governing',
+  'government',
+  'governor',
+  'hall',
+  'handbook',
+  'heads',
+  'health',
+  'help',
+  'helpful',
+  'here',
+  'historical',
+  'history',
+  'holiday',
+  'holidays',
+  'home',
+  'homepage',
+  'hours',
+  'housing',
+  'human',
+  'if',
+  'in',
+  'index',
+  'information',
+  'initiative',
+  'initiatives',
+  'inspector',
+  'interest',
+  'investigator',
+  'jersey',
+  'job',
+  'jobs',
+  'judges',
+  'judicial',
+  'jury',
+  'juvenile',
+  'know',
+  'land',
+  'landfill',
+  'language',
+  'large',
+  'latest',
+  'law',
+  'learn',
+  'legal',
+  'legislator',
+  'library',
+  'license',
+  'licenses',
+  'licensing',
+  'link',
+  'links',
+  'list',
+  'live',
+  'local',
+  'location',
+  'locations',
+  'login',
+  'lookup',
+  'mail',
+  'main',
+  'maintenance',
+  'management',
+  'manager',
+  'manual',
+  'map',
+  'maps',
+  'marriage',
+  'measures',
+  'media',
+  'medical',
+  'meet',
+  'meeting',
+  'meetings',
+  'members',
+  'memorial',
+  'mental',
+  'menu',
+  'minutes',
+  'mission',
+  'mobile',
+  'monthly',
+  'more',
+  'motor',
+  'museum',
+  'navigation',
+  'new',
+  'news',
+  'newsletter',
+  'newspaper',
+  'newspapers',
+  'next',
+  'no',
+  'non',
+  'north',
+  'not',
+  'notice',
+  'notices',
+  'noxious',
+  'of',
+  'office',
+  'offices',
+  'official',
+  'officials',
+  'one',
+  'online',
+  'open',
+  'opportunities',
+  'ordinance',
+  'ordinances',
+  'other',
+  'our',
+  'overview',
+  'page',
+  'parking',
+  'parks',
+  'partisan',
+  'party',
+  'passport',
+  'past',
+  'pay',
+  'payment',
+  'payments',
+  'permit',
+  'permits',
+  'phone',
+  'photo',
+  'photos',
+  'places',
+  'plan',
+  'planning',
+  'points',
+  'police',
+  'policy',
+  'polling',
+  'portal',
+  'post',
+  'powered',
+  'press',
+  'prev',
+  'previous',
+  'print',
+  'privacy',
+  'probate',
+  'probation',
+  'procedure',
+  'procedures',
+  'process',
+  'procurement',
+  'profile',
+  'program',
+  'programs',
+  'project',
+  'projects',
+  'property',
+  'proposals',
+  'public',
+  'purchasing',
+  'questions',
+  'quick',
+  'read',
+  'real',
+  'record',
+  'records',
+  'recreation',
+  'recycling',
+  'redemption',
+  'registrar',
+  'registration',
+  'related',
+  'relations',
+  'releases',
+  'report',
+  'reports',
+  'represent',
+  'representative',
+  'representing',
+  'represents',
+  'republican',
+  'request',
+  'requests',
+  'rescue',
+  'reserved',
+  'resident',
+  'residents',
+  'resolution',
+  'resolutions',
+  'resources',
+  'results',
+  'right',
+  'rights',
+  'road',
+  'room',
+  'safety',
+  'sale',
+  'sales',
+  'same',
+  'sample',
+  'sanitation',
+  'scam',
+  'schedule',
+  'seal',
+  'search',
+  'second',
+  'section',
+  'security',
+  'select',
+  'senator',
+  'send',
+  'senior',
+  'service',
+  'services',
+  'serving',
+  'settlement',
+  'seventh',
+  'sewer',
+  'share',
+  'shelter',
+  'site',
+  'sitemap',
+  'sixth',
+  'size',
+  'skip',
+  'social',
+  'society',
+  'soil',
+  'solid',
+  'south',
+  'special',
+  'staff',
+  'state',
+  'statement',
+  'states',
+  'statistics',
+  'statute',
+  'statutes',
+  'strategic',
+  'street',
+  'submit',
+  'subscribe',
+  'summary',
+  'superior',
+  'support',
+  'switch',
+  'system',
+  'table',
+  'tax',
+  'taxes',
+  'team',
+  'technology',
+  'telephone',
+  'term',
+  'terms',
+  'text',
+  'the',
+  'third',
+  'three',
+  'title',
+  'to',
+  'topics',
+  'tour',
+  'transit',
+  'translate',
+  'transportation',
+  'trash',
+  'twitter',
+  'two',
+  'united',
+  'upcoming',
+  'us',
+  'use',
+  'utilities',
+  'vehicle',
+  'vehicles',
+  'veteran',
+  'veterans',
+  'victim',
+  'video',
+  'videos',
+  'view',
+  'virtual',
+  'vision',
+  'visitor',
+  'visitors',
+  'vital',
+  'vote',
+  'voter',
+  'voters',
+  'voting',
+  'warning',
+  'waste',
+  'watch',
+  'water',
+  'we',
+  'weather',
+  'web',
+  'website',
+  'weekly',
+  'weights',
+  'west',
+  'what',
+  'where',
+  'works',
+  'write',
+  'york',
+  'you',
+  'your',
+  'youth',
+  'zoning',
+]);
+
+/**
+ * Unambiguous non-person website/navigation/bureaucracy tokens that never appear as a real
+ * person's name even when paired with a county or place name (e.g. "Susquehanna Juvenile Probation").
+ */
+const STRONG_NON_PERSON_WORDS: ReadonlySet<string> = new Set([
+  'accessibility',
+  'administration',
+  'administrative',
+  'advocacy',
+  'agendas',
+  'ambulance',
+  'announced',
+  'assignments',
+  'assistance',
+  'behavioral',
+  'biography',
+  'brochure',
+  'calendar',
+  'certificates',
+  'closures',
+  'committees',
+  'communications',
+  'conservation',
+  'constituent',
+  'cooperative',
+  'copyright',
+  'corrections',
+  'courthouse',
+  'delinquent',
+  'departments',
+  'designated',
+  'determined',
+  'directory',
+  'disclaimer',
+  'dispatch',
+  'documents',
+  'download',
+  'elections',
+  'employment',
+  'enforcement',
+  'environmental',
+  'expires',
+  'extension',
+  'facebook',
+  'faq',
+  'faqs',
+  'foreclosure',
+  'gallery',
+  'homepage',
+  'inspector',
+  'juvenile',
+  'landfill',
+  'licenses',
+  'login',
+  'lookup',
+  'maintenance',
+  'meetings',
+  'memorial',
+  'minutes',
+  'navigation',
+  'newsletter',
+  'newspapers',
+  'notices',
+  'opportunities',
+  'ordinances',
+  'payments',
+  'permits',
+  'portal',
+  'probation',
+  'procurement',
+  'purchasing',
+  'recreation',
+  'recycling',
+  'redemption',
+  'registrar',
+  'registration',
+  'releases',
+  'resources',
+  'sanitation',
+  'scam',
+  'sitemap',
+  'statistics',
+  'subscribe',
+  'translate',
+  'transportation',
+  'twitter',
+  'utilities',
+  'veterans',
+  'website',
+  'zoning',
 ]);
 
 const SUFFIX_TOKENS: ReadonlySet<string> = new Set([
@@ -973,10 +1582,14 @@ function nameTokens(fullName: string): string[] {
 }
 
 /**
- * Guard 3 helper: returns the offending office word if a holder name embeds a title or office
- * word, while permitting genuine surnames such as `Ward` and `Judge` in the surname position and
- * stripping trailing board/office role suffixes (e.g. `"Jane Doe Chairperson"`) when a full person
- * name remains.
+ * Guard 3 helper: returns the offending office or page/menu word if a holder name embeds a title,
+ * office word, or non-person navigation/desk phrase, while permitting:
+ * - genuine surnames (`Ward`, `Judge`, `Justice`, `Officer`, `Alderman`, `Constable`) in the
+ *   surname slot (including `Ward` inside a double/hyphenated surname);
+ * - `Ward` and `Justice` in the first-name slot when followed by a real surname and no other
+ *   office/non-person word;
+ * - trailing board/office role suffixes (e.g. `"Jane Doe Chairperson"`) when a full person name
+ *   remains.
  */
 export function findOfficeWordInName(fullName: string, parsedLast?: string | null): string | null {
   const stripped = stripTrailingOfficeRole(fullName);
@@ -991,16 +1604,85 @@ export function findOfficeWordInName(fullName: string, parsedLast?: string | nul
     end -= 1;
   }
 
-  const surnameToken =
-    effectiveLast !== undefined && effectiveLast !== null
-      ? (nameTokens(effectiveLast).at(-1) ?? tokens[end] ?? '')
-      : (tokens[end] ?? '');
+  const coreTokens = tokens.slice(0, end + 1);
+  if (coreTokens.length === 0) return null;
+
+  // 1. Unified all-page/office-words rule: reject when every token is a page/menu/desk/office word.
+  if (coreTokens.every((t) => PAGE_WORD_SET.has(t) || OFFICE_WORD_SET.has(t))) {
+    return coreTokens.find((t) => OFFICE_WORD_SET.has(t)) ?? coreTokens[0] ?? null;
+  }
+
+  // 2. Unambiguous non-person website/navigation/bureaucracy word anywhere in the name.
+  for (const token of coreTokens) {
+    if (STRONG_NON_PERSON_WORDS.has(token)) {
+      return token;
+    }
+  }
+
+  // Identify surname slot tokens (handles both single surnames and double/hyphenated surnames like
+  // "Ward-Miller", "Smith-Ward", or parsedLast "Ward Miller").
+  const parsedLastTokens =
+    effectiveLast !== undefined && effectiveLast !== null ? nameTokens(effectiveLast) : [];
+  const lastRawWord = normalizeText(effectiveName)
+    .split(/\s+/u)
+    .filter((w) => !SUFFIX_TOKENS.has(w.toLowerCase().replace(/\.$/u, '')))
+    .at(-1);
+  const hyphenLastParts =
+    lastRawWord !== undefined && lastRawWord.includes('-') ? nameTokens(lastRawWord) : [];
+  const doubleSurnameStartIndex =
+    parsedLastTokens.length >= 2 &&
+    coreTokens.length >= parsedLastTokens.length &&
+    parsedLastTokens.every(
+      (pt, idx) => coreTokens[coreTokens.length - parsedLastTokens.length + idx] === pt,
+    )
+      ? coreTokens.length - parsedLastTokens.length
+      : hyphenLastParts.length >= 2 &&
+          coreTokens.length >= hyphenLastParts.length &&
+          hyphenLastParts.every(
+            (pt, idx) => coreTokens[coreTokens.length - hyphenLastParts.length + idx] === pt,
+          )
+        ? coreTokens.length - hyphenLastParts.length
+        : end;
+
+  const surnameToken = parsedLastTokens.at(-1) ?? coreTokens[end] ?? '';
 
   for (let i = 0; i <= end; i += 1) {
-    const token = tokens[i];
+    const token = coreTokens[i];
     if (token === undefined || !OFFICE_WORD_SET.has(token)) continue;
-    const isSurnamePosition = i === end && token === surnameToken;
-    if (isSurnamePosition && ALLOWED_SURNAME_WORDS.has(token)) {
+
+    // Permit allowed surnames in the final surname slot.
+    if (i === end && token === surnameToken && ALLOWED_SURNAME_WORDS.has(token)) {
+      continue;
+    }
+    // Permit `Ward` inside a double or hyphenated surname (including space-separated double
+    // surnames like "Elena Ward Miller" where `holderName` parses `last` as "Miller") when
+    // surrounded by genuine non-office, non-page, non-numeric name tokens.
+    if (
+      token === 'ward' &&
+      ((i >= doubleSurnameStartIndex &&
+        doubleSurnameStartIndex < end &&
+        coreTokens
+          .slice(doubleSurnameStartIndex, end + 1)
+          .some(
+            (part, offset) => doubleSurnameStartIndex + offset !== i && !OFFICE_WORD_SET.has(part),
+          )) ||
+        (i >= 1 &&
+          i < end &&
+          coreTokens.every(
+            (part, idx) =>
+              idx === i ||
+              (!/^\d+$/u.test(part) && !OFFICE_WORD_SET.has(part) && !PAGE_WORD_SET.has(part)),
+          )))
+    ) {
+      continue;
+    }
+    // Permit `Ward` and `Justice` in the first-name slot when followed by real alphabetic non-office words.
+    if (
+      i === 0 &&
+      ALLOWED_FIRST_NAME_WORDS.has(token) &&
+      end >= 1 &&
+      coreTokens.slice(1).every((rest) => !/^\d+$/u.test(rest) && !OFFICE_WORD_SET.has(rest))
+    ) {
       continue;
     }
     return token;
@@ -1076,7 +1758,14 @@ export function validateRosterRead(input: RosterGuardInput): RosterGuardResult {
 
   const officeBuckets = new Map<
     string,
-    { readonly unitLabel: string; readonly officeLabel: string; count: number; capacity: number }
+    {
+      readonly directory: string;
+      readonly unitLabel: string;
+      readonly officeLabel: string;
+      count: number;
+      capacity: number | null;
+      bookSeats: number | null;
+    }
   >();
 
   input.rows.forEach((row, rowIndex) => {
@@ -1090,45 +1779,80 @@ export function validateRosterRead(input: RosterGuardInput): RosterGuardResult {
     }
 
     if (row.holder !== null) {
-      // Guard 3: Office-Word-as-Name Guard.
+      const officeLabel = normalizeText(row.officeTitle ?? row.bodyName ?? '');
+      // Guard 3: Office-Word-as-Name & Unified Menu/Page-Word Guard.
       const offendingWord = findOfficeWordInName(row.holder.full, row.holder.last);
       if (offendingWord !== null) {
+        const stoppedEvent: RosterGuardStoppedRowEvent = {
+          word: offendingWord,
+          list: row.directory,
+          office: officeLabel,
+        };
+        input.onStoppedRow?.(stoppedEvent);
         violations.push({
           guard: 'office_word_as_name',
           rowIndex,
-          message: `row ${String(rowIndex)} holder name contains office word "${offendingWord}"`,
+          word: offendingWord,
+          list: row.directory,
+          office: officeLabel,
+          message: `row ${String(rowIndex)} stopped in ${row.directory} (${officeLabel || 'unknown office'}) on word "${offendingWord}"`,
         });
+        return;
       }
 
-      // Guard 2 accumulation.
-      const officeLabel = normalizeText(row.officeTitle ?? row.bodyName ?? '');
+      // Guard 2 & over-seat book guard accumulation.
       const officeKey = officeLabel.toLowerCase();
       const resolvedCapacity =
         input.resolveSeatCapacity?.(row) ?? normalizedCapacities.get(officeKey) ?? null;
+      const bookSeats =
+        resolvedCapacity ?? (row.bodySize !== null && row.bodySize >= 1 ? row.bodySize : null);
 
-      if (resolvedCapacity !== null && resolvedCapacity >= 1 && officeKey !== '') {
+      if (
+        ((resolvedCapacity !== null && resolvedCapacity >= 1) || bookSeats !== null) &&
+        officeKey !== ''
+      ) {
         const placeKey = normalizePlaceKey(row.unit.name, row.unit.county);
-        const bucketKey = `${placeKey}|${officeKey}`;
+        const bucketKey = `${row.directory}|${placeKey}|${officeKey}`;
         const existing = officeBuckets.get(bucketKey);
         if (existing === undefined) {
           officeBuckets.set(bucketKey, {
+            directory: row.directory,
             unitLabel: row.unit.name,
             officeLabel,
             count: 1,
-            capacity: resolvedCapacity,
+            capacity: resolvedCapacity !== null && resolvedCapacity >= 1 ? resolvedCapacity : null,
+            bookSeats,
           });
         } else {
           existing.count += 1;
+          if (existing.capacity === null && resolvedCapacity !== null && resolvedCapacity >= 1) {
+            existing.capacity = resolvedCapacity;
+          }
+          if (existing.bookSeats === null && bookSeats !== null) {
+            existing.bookSeats = bookSeats;
+          }
         }
       }
     }
   });
 
+  let holdBook = false;
   for (const bucket of officeBuckets.values()) {
-    if (bucket.count > bucket.capacity) {
+    if (bucket.capacity !== null && bucket.count > bucket.capacity) {
       violations.push({
         guard: 'seat_capacity',
+        list: bucket.directory,
+        office: bucket.officeLabel,
         message: `${bucket.unitLabel} ${bucket.officeLabel} has ${String(bucket.count)} holders for ${String(bucket.capacity)} template seat(s)`,
+      });
+    }
+    if (bucket.bookSeats !== null && bucket.count > bucket.bookSeats * 2) {
+      holdBook = true;
+      violations.push({
+        guard: 'over_seat_book',
+        list: bucket.directory,
+        office: bucket.officeLabel,
+        message: `${bucket.unitLabel} ${bucket.officeLabel} has ${String(bucket.count)} names (> 2x ${String(bucket.bookSeats)} seat(s)); holding book`,
       });
     }
   }
@@ -1176,6 +1900,7 @@ export function validateRosterRead(input: RosterGuardInput): RosterGuardResult {
 
   return {
     ok: violations.length === 0,
+    holdBook,
     violations,
   };
 }

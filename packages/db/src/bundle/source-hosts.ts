@@ -1692,6 +1692,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'results.elections.myflorida.com',
   'results.enr.clarityelections.com',
   'results.gbsvote.com',
+  'results.lavote.gov',
   'results.okelections.gov',
   'results.okelections.us',
   'results.saccounty.gov',

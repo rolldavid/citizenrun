@@ -4779,6 +4779,60 @@ export function placeDirectoryRows(input: {
       });
     }
   }
+  // Hold any county local directory book in which one sized office receives more unique names
+  // than twice its seats (catches run-on desk/staff tables before any row from that book lands).
+  const officeBySlug = new Map(input.offices.map((office) => [office.slug, office] as const));
+  const countyBookOfficeNames = new Map<string, Set<string>>();
+  for (const holding of holdings) {
+    if (
+      holding.kind !== 'directory' ||
+      holding.directory === undefined ||
+      !COUNTY_LOCAL_DIRECTORY_KEYS.has(holding.directory)
+    ) {
+      continue;
+    }
+    const bucketKey = `${holding.directory}\u0000${holding.officeKey}`;
+    let names = countyBookOfficeNames.get(bucketKey);
+    if (names === undefined) {
+      names = new Set<string>();
+      countyBookOfficeNames.set(bucketKey, names);
+    }
+    names.add(holding.name.trim().toLowerCase());
+  }
+  const overSeatHeldBooks = new Set<string>();
+  for (const [bucketKey, names] of countyBookOfficeNames) {
+    const sep = bucketKey.indexOf('\u0000');
+    const directory = bucketKey.slice(0, sep);
+    const officeSlug = bucketKey.slice(sep + 1);
+    const office = officeBySlug.get(officeSlug);
+    if (office === undefined) continue;
+    const record = input.records?.get(officeSlug);
+    if (
+      record !== undefined &&
+      (record.placeholder || record.seats_known === false || record.seat_count_known === false)
+    ) {
+      continue;
+    }
+    if (names.size > office.seats * 2) {
+      overSeatHeldBooks.add(directory);
+    }
+  }
+  const finalHoldings =
+    overSeatHeldBooks.size === 0
+      ? holdings
+      : holdings.filter((holding) => {
+          if (
+            holding.kind === 'directory' &&
+            holding.directory !== undefined &&
+            overSeatHeldBooks.has(holding.directory)
+          ) {
+            return false;
+          }
+          return true;
+        });
+  if (overSeatHeldBooks.size > 0) {
+    bump('directory_over_seat_book_held', overSeatHeldBooks.size);
+  }
   const zeroYields: RosterZeroYield[] = [];
   for (const [office, entry] of [...zeroYieldCandidates.entries()].sort(([a], [b]) =>
     byteOrder(a, b),
@@ -4796,7 +4850,7 @@ export function placeDirectoryRows(input: {
     (a, b) => byteOrder(a.directory, b.directory) || byteOrder(a.reason, b.reason),
   );
   return {
-    holdings,
+    holdings: finalHoldings,
     facts,
     meetingRules,
     attempts,
@@ -4811,16 +4865,12 @@ export function placeDirectoryRows(input: {
 
 /**
  * Expands a partial edition date (`YYYY` -> `YYYY-01-01`, `YYYY-MM` -> `YYYY-MM-01`) into a full
- * ISO date so `as_of` stays populated and conservative (never omitted as "read today"). New York
- * county local directories with partial dates stay unexpanded until their staff-word filter lands.
+ * ISO date so `as_of` stays populated and conservative (never omitted as "read today").
  */
 function normalizeDirectoryAsOf(row: DirectoryRow): string | undefined {
   if (row.asOf === null) return undefined;
   const trimmed = row.asOf.trim();
   if (/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return trimmed;
-  if (row.unit.state === 'NY' && COUNTY_LOCAL_DIRECTORY_KEYS.has(row.directory)) {
-    return trimmed;
-  }
   if (/^\d{4}-\d{2}$/.test(trimmed)) return `${trimmed}-01`;
   if (/^\d{4}$/.test(trimmed)) return `${trimmed}-01-01`;
   return trimmed;
@@ -8754,7 +8804,28 @@ async function runRosters(
             role: row.role ?? stripped.role,
           };
         });
-        const guard = validateRosterRead({ rows: cleanedRows });
+        const guard = validateRosterRead({
+          rows: cleanedRows,
+          onStoppedRow: ({ word, list, office }) => {
+            ctx.log.warn('local.directory_guard_stopped_row', {
+              state,
+              word,
+              list,
+              office,
+            });
+          },
+        });
+        if (guard.holdBook) {
+          counts['directory_guard_book_held'] = (counts['directory_guard_book_held'] ?? 0) + 1;
+          ctx.log.warn('local.directory_guard_book_held', {
+            state,
+            list: key,
+            offices: guard.violations
+              .filter((v) => v.guard === 'over_seat_book')
+              .map((v) => v.office ?? ''),
+          });
+          return;
+        }
         const blockedIndices = new Set<number>();
         if (!guard.ok) {
           for (const violation of guard.violations) {
