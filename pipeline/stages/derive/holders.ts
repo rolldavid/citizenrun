@@ -123,6 +123,7 @@ export type ContestTermOverride = {
   readonly start: string | null;
   readonly end: string | null;
   readonly end_year?: number | null;
+  readonly seat_label?: string | null;
 };
 
 export type SeatClaim =
@@ -2474,15 +2475,48 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       if (results.length > 0) bump(counts, 'ct_minority_rep_skipped');
       continue;
     }
+    // Normalizes a seat label for seat-scoped short-term comparison on multi-seat boards.
+    const normalizeResultSeat = (raw: string | null | undefined): string | null => {
+      if (raw === null || raw === undefined) return null;
+      const cleaned = raw
+        .trim()
+        .toLowerCase()
+        .replace(/^seat:/u, '')
+        .replace(/[_-]+/gu, ' ')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      return cleaned === '' ? null : cleaned;
+    };
+    const rawSeatLabelOfResult = (res: BResult): string | null => {
+      const fromTerm = input.contestTerms?.get(res.source_key)?.seat_label ?? null;
+      if (fromTerm !== null && fromTerm.trim() !== '') return fromTerm.trim();
+      const parts = res.source_key.split('|');
+      const extra = parts[4]?.trim() ?? '';
+      if (extra === '' || UNEXPIRED_KEY.test(extra)) return null;
+      if (
+        /^(?:seat|district|ward|place|position|pos|post|chair|slot|area|precinct)[:\- ]/iu.test(
+          extra,
+        )
+      ) {
+        return extra.replace(/^seat:/iu, '').trim();
+      }
+      return null;
+    };
     // A certified special or unexpired-term election held strictly before the first day of a
     // regular term filled only the remainder of the prior term and says nothing about the new
-    // term. On a multi-seat board, a special election without a printed end date (or whose printed
+    // term. On a multi-seat board, a seat-labeled short-term contest ends only the older holder
+    // of that same seat label; an unlabeled special without a printed end date (or whose printed
     // end matches a prior cohort's term end) holds that prior cohort because we do not know which
     // sitting member left.
     const shortTermAffectsCohort = (
+      cohortSeatLabel: string | null,
       cohortTermEnd: string | null,
+      specialSeatLabel: string | null,
       specialTerm: ContestTermOverride | undefined,
     ): boolean => {
+      if (specialSeatLabel !== null && cohortSeatLabel !== null) {
+        return specialSeatLabel === cohortSeatLabel;
+      }
       const printedEnd = specialTerm?.end ?? null;
       const printedEndYear =
         specialTerm?.end_year ?? (printedEnd !== null ? Number(printedEnd.slice(0, 4)) : null);
@@ -2503,18 +2537,29 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
       electionDate: string,
       termStartDay: string | null = null,
       cohortTermEnd: string | null = null,
+      cohortSeatLabel: string | null = null,
     ) =>
       results.some((result) => {
+        const specialTerm = input.contestTerms?.get(result.source_key);
+        const isSpecialOrShort =
+          result.kind === 'special' ||
+          UNEXPIRED_KEY.test(result.source_key) ||
+          specialTerm?.kind === 'short';
         if (
           !result.certified ||
-          !(result.kind === 'special' || UNEXPIRED_KEY.test(result.source_key)) ||
+          !isSpecialOrShort ||
           result.election_date <= electionDate ||
           (termStartDay !== null && result.election_date < termStartDay)
         ) {
           return false;
         }
         if (office.seats > 1) {
-          return shortTermAffectsCohort(cohortTermEnd, input.contestTerms?.get(result.source_key));
+          return shortTermAffectsCohort(
+            cohortSeatLabel,
+            cohortTermEnd,
+            normalizeResultSeat(rawSeatLabelOfResult(result)),
+            specialTerm,
+          );
         }
         return true;
       });
@@ -2677,10 +2722,18 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
               : claim.basis === 'window_start'
                 ? (claim.startWindow?.earliest ?? null)
                 : null;
+          const cohortSeatLabel = normalizeResultSeat(rawSeatLabelOfResult(candidateResult));
           // A certified special or unexpired-term election on or after term start supersedes the
           // prior regular cohort on single-seat offices and holds affected prior cohorts on
-          // multi-seat boards when the special does not identify which member left.
-          if (hasSpecialOrUnexpiredForTerm(candidateResult.election_date, termStartDay, claim.to)) {
+          // multi-seat boards when the special affects that seat or cohort.
+          if (
+            hasSpecialOrUnexpiredForTerm(
+              candidateResult.election_date,
+              termStartDay,
+              claim.to,
+              cohortSeatLabel,
+            )
+          ) {
             if (office.seats === 1) break;
             continue;
           }
@@ -2719,7 +2772,25 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
           continue;
         }
         if (claim.state === 'expired') {
-          if (hasSpecialOrUnexpiredForTerm(candidateResult.election_date)) {
+          const cohortSeatLabel = normalizeResultSeat(rawSeatLabelOfResult(candidateResult));
+          const expiredPreview =
+            contestTerm?.end !== null && contestTerm?.end !== undefined
+              ? contestTerm.end
+              : (expiredClaimEnd(
+                  candidateResult,
+                  electing,
+                  rule,
+                  effectiveTermYears,
+                  nextRegularElectionDate,
+                )?.end ?? null);
+          if (
+            hasSpecialOrUnexpiredForTerm(
+              candidateResult.election_date,
+              null,
+              expiredPreview,
+              cohortSeatLabel,
+            )
+          ) {
             if (office.seats === 1) break;
             continue;
           }
@@ -2885,7 +2956,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
 
       if (
         pending !== null &&
-        !hasSpecialOrUnexpiredForTerm(pending.result.election_date, pending.termStartDay)
+        !hasSpecialOrUnexpiredForTerm(
+          pending.result.election_date,
+          pending.termStartDay,
+          null,
+          normalizeResultSeat(rawSeatLabelOfResult(pending.result)),
+        )
       ) {
         const pendingEntries = pendingSameDay.flatMap((cohort) =>
           resultWinners(cohort.result).map((winner) => ({ cohort, winner })),
@@ -2946,7 +3022,12 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         if (
           termUnknown !== null &&
           sourced.length === 0 &&
-          !hasSpecialOrUnexpiredForTerm(termUnknown.election_date)
+          !hasSpecialOrUnexpiredForTerm(
+            termUnknown.election_date,
+            null,
+            null,
+            normalizeResultSeat(rawSeatLabelOfResult(termUnknown)),
+          )
         ) {
           const unknownWinners = resultWinners(termUnknown);
           if (unknownWinners.length > 0) {
@@ -3625,13 +3706,15 @@ export function deriveHolders(input: HoldersInput): HoldersOutput {
         }
         people.set(person.source_key, person);
         for (const alias of personAliases) aliases.set(alias.source_key, alias);
+        const derivedSeatLabel =
+          input.contestTerms?.get(sourceResult.source_key)?.seat_label ?? null;
         officeholders.set(
           holderKey,
           BOfficeholderSchema.parse({
             source_key: holderKey,
             office_key: office.slug,
             person_key: person.source_key,
-            seat_label: null,
+            seat_label: derivedSeatLabel,
             since: effectiveSinceValue,
             until: null,
             term_end: resolvedTermEnd,

@@ -715,6 +715,56 @@ export const UT_SCHOOL_RUN_PLANS: readonly RunPlanGroup[] = [
   },
 ];
 
+// ---------------------------------------------------------------------------------------------
+// Certification (D-322): a local board of education is canvassed by the county board of
+// canvassers no sooner than 7 calendar days and no later than 14 calendar days after the election
+// (Utah Code 20A-4-301(1)(b)). State Board of Education districts may be canvassed by a single
+// county or by the state board of canvassers when multi-county, so they remain unruled here.
+
+const LOCAL_CANVASS_PRIOR_FROM: IsoDate = '2018-01-01';
+const LOCAL_CANVASS_2025_FROM: IsoDate = '2025-05-07';
+
+const LOCAL_CANVASS_PRIOR = cite(
+  'Utah Code 20A-4-301(1)(b)',
+  'Title20A/Chapter4/20A-4-S301.html',
+  'The board of county canvassers shall meet to canvass the returns at the usual place of meeting of the county legislative body, at a date and time determined by the county clerk that is no sooner than seven days after the election and no later than 14 days after the election.',
+  LOCAL_CANVASS_PRIOR_FROM,
+  '2025-05-06',
+);
+const LOCAL_CANVASS = cite(
+  'Utah Code 20A-4-301(1)(b)',
+  'Title20A/Chapter4/C20A-4-S301_2025050720250507.html',
+  'The board of county canvassers shall meet to canvass the returns at the usual place of meeting of the county legislative body, at a date and time determined by the county clerk that is no sooner than seven calendar days after the day of the election and no later than 14 calendar days after the day of the election.',
+  LOCAL_CANVASS_2025_FROM,
+);
+
+function certificationDate(
+  office: OfficeRef,
+  contest: ContestRef,
+  holidays: StateHolidays,
+): Computed<IsoDate> | null {
+  if (office.schedule !== UT_SCHOOL_BOARD) {
+    return null;
+  }
+  if (contest.kind !== 'primary' && contest.kind !== 'general') {
+    return null;
+  }
+  if (contest.date < LOCAL_CANVASS_PRIOR_FROM) {
+    return null;
+  }
+  const last = addDays(contest.date, 14);
+  const due = roll(last, 'next_business_day', calendarOf(holidays, yearOf(last)));
+  const prior = contest.date < LOCAL_CANVASS_2025_FROM;
+  const baseCitation = prior ? LOCAL_CANVASS_PRIOR : LOCAL_CANVASS;
+  const rollCitation =
+    contest.date >= DEADLINE_ROLL.validFrom
+      ? DEADLINE_ROLL
+      : contest.date >= DEADLINE_ROLL_2019.validFrom && prior
+        ? DEADLINE_ROLL_2019
+        : baseCitation;
+  return computed(due, due === last ? baseCitation : rollCitation);
+}
+
 /** Utah's school and education family. */
 export const utSchoolsPart: StateRulesPart = {
   family: 'schools',
@@ -724,9 +774,7 @@ export const utSchoolsPart: StateRulesPart = {
   contests,
   filingTracks: (input, holidays) =>
     withUtahFilingOfficer(input.office, input.contest.date, filingTracks(input, holidays)),
-  // A local board is canvassed by its county and a State Board of Education district by its county
-  // or, when it spans counties, by the state board of canvassers (Utah Code 20A-4-301, 20A-4-306):
-  // which one is not in the office reference, so no day is given.
-  certificationDate: () => null,
+  certificationDate: ({ office, contest }, holidays) =>
+    certificationDate(office, contest, holidays),
   runPlan: selectPlan,
 };

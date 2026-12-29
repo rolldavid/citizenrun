@@ -4162,4 +4162,190 @@ describe('verified board sizes', () => {
       sourceState: 'CA,TX',
     });
   });
+
+  it('carries the template term_years onto graduated placeholder offices and lets size-row term_years win when it differs', () => {
+    const utCouncilSlug = 'ut-west-jordan-city-council';
+    const utSchoolSlug = 'ut-davis-school-district-board-of-education';
+    const overrideTermSlug = 'ut-vineyard-city-council';
+    const template = {
+      state: 'UT',
+      schema_version: 1,
+      checked_at: '2026-12-20T00:00:00.000Z',
+      grounded: {
+        'government_types.0.offices.0.term_years': {
+          grounded: true,
+          reason: 'grounded',
+          checked_at: '2026-12-20T00:00:00.000Z',
+          text_sha256: 'a'.repeat(64),
+        },
+        'government_types.1.offices.0.term_years': {
+          grounded: true,
+          reason: 'grounded',
+          checked_at: '2026-12-20T00:00:00.000Z',
+          text_sha256: 'b'.repeat(64),
+        },
+      },
+      template: {
+        schema_version: 1,
+        state: 'UT',
+        government_types: [
+          {
+            key: 'municipality',
+            kind: 'city',
+            offices: [
+              {
+                key: 'city-council',
+                office_type: 'city-council',
+                term_years: {
+                  value: 4,
+                  source_url:
+                    'https://le.utah.gov/xcode/Title10/Chapter3/C10-3-S201_1800010118000101.html',
+                  quote:
+                    'The officers elected shall continue in the office to which they were elected for four years',
+                  citation: 'Utah Code 10-3-201(1)',
+                },
+              },
+            ],
+          },
+          {
+            key: 'school-district',
+            kind: 'school_district',
+            offices: [
+              {
+                key: 'local-board-of-education',
+                office_type: 'school-board',
+                term_years: {
+                  value: 4,
+                  source_url:
+                    'https://le.utah.gov/xcode/Title20A/Chapter14/C20A-14-S203_2025121120260208.html',
+                  quote:
+                    'The term of office for an individual elected to a local board of education is four years',
+                  citation: 'Utah Code 20A-14-203(2)(a)',
+                },
+              },
+            ],
+          },
+        ],
+        special_districts: [],
+        statewide: [],
+        party_committee: { offices: [] },
+      },
+    } as unknown as Parameters<typeof applyVerifiedBoardSizes>[0]['template'];
+
+    const data = verifiedBoardSizesForState(
+      {
+        schema_version: 1,
+        sources: [
+          { url: 'https://electionresults.utah.gov/cdn/results/Utah/export-general11042025.json' },
+        ],
+        sizes: [
+          {
+            state: 'UT',
+            unit_key: 'census:490101',
+            office_type_id: 'city-council',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'UT',
+            unit_key: 'census:490200',
+            office_type_id: 'school-board',
+            seats: 7,
+            basis: 'official_source',
+            source: 0,
+          },
+          {
+            state: 'UT',
+            unit_key: 'census:490105',
+            office_type_id: 'city-council',
+            seats: 5,
+            basis: 'official_source',
+            source: 0,
+            term_years: 2,
+          },
+        ],
+        removals: [],
+      },
+      'UT',
+    );
+
+    const out = applyVerifiedBoardSizes({
+      data,
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      template,
+      offices: [
+        sampleOffice({
+          slug: utCouncilSlug,
+          jurisdiction_key: 'census:490101',
+          office_type_id: 'city-council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleOffice({
+          slug: utSchoolSlug,
+          jurisdiction_key: 'census:490200',
+          office_type_id: 'school-board',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleOffice({
+          slug: overrideTermSlug,
+          jurisdiction_key: 'census:490105',
+          office_type_id: 'city-council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: utCouncilSlug,
+          template_key: 'city-council',
+          jurisdiction_key: 'census:490101',
+          office_type_id: 'city-council',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleRef({
+          slug: utSchoolSlug,
+          template_key: 'local-board-of-education',
+          jurisdiction_key: 'census:490200',
+          office_type_id: 'school-board',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+        sampleRef({
+          slug: overrideTermSlug,
+          template_key: 'city-council',
+          jurisdiction_key: 'census:490105',
+          office_type_id: 'city-council',
+          seats: 1,
+          body_size: null,
+          term_years: null,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    const council = out.offices.find((o) => o.slug === utCouncilSlug);
+    const school = out.offices.find((o) => o.slug === utSchoolSlug);
+    const override = out.offices.find((o) => o.slug === overrideTermSlug);
+    expect(council?.term_years).toBe(4);
+    expect(council?.field_meta['term_years']?.rule_citation).toBe('Utah Code 10-3-201(1)');
+    expect(out.officeRefs.find((r) => r.slug === utCouncilSlug)?.term_years).toBe(4);
+    expect(school?.term_years).toBe(4);
+    expect(school?.field_meta['term_years']?.rule_citation).toBe('Utah Code 20A-14-203(2)(a)');
+    expect(out.officeRefs.find((r) => r.slug === utSchoolSlug)?.term_years).toBe(4);
+    // Size-row term_years overrides the template's 4-year term.
+    expect(override?.term_years).toBe(2);
+    expect(out.officeRefs.find((r) => r.slug === overrideTermSlug)?.term_years).toBe(2);
+  });
 });
