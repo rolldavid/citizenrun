@@ -151,9 +151,36 @@ export type LocalBuild = {
   readonly output: 'read' | 'missing' | 'stale';
 };
 
-/** A person key the loader can resolve: one of the full bundle's people, or a filing key. */
+/** A person key the records edition holds in its full bundle people table. */
 export function knownPerson(people: PeopleFacts, personKey: string): boolean {
-  return people.known.has(personKey) || personKey.startsWith('filing:');
+  return people.known.has(personKey);
+}
+
+/**
+ * Compares every vote and member row against `people.known`, omitting rows whose person is absent
+ * from the full edition and returning per-category omitted counts so one missing person never
+ * stops a records edition.
+ */
+export function filterKnownRecordRows(
+  people: PeopleFacts,
+  input: {
+    readonly votes: readonly BMemberVote[];
+    readonly members: readonly BRecordBodyMember[];
+  },
+): {
+  readonly votes: BMemberVote[];
+  readonly members: BRecordBodyMember[];
+  readonly votesOmitted: number;
+  readonly membersOmitted: number;
+} {
+  const votes = input.votes.filter((vote) => people.known.has(vote.person_key));
+  const members = input.members.filter((member) => people.known.has(member.person_key));
+  return {
+    votes,
+    members,
+    votesOmitted: input.votes.length - votes.length,
+    membersOmitted: input.members.length - members.length,
+  };
 }
 
 /** The scope's local bodies, in `sort` order. */
@@ -443,13 +470,13 @@ export async function buildLocalBodies(
     priorOffice.links_applied += applied.counts.links_applied;
     priorOffice.person_unknown += applied.counts.person_unknown;
     priorOffice.moved += applied.counts.moved;
-    // 2.7 Only people the loader can resolve.
+    // 2.7 Only people the full edition holds.
     const keptVotes = applied.votes.filter((vote) => knownPerson(inputs.people, vote.person_key));
-    const peopleMissing = applied.votes.length - keptVotes.length;
+    const votesMissing = applied.votes.length - keptVotes.length;
     // 2.8 Members, over every roll call of the body in the output.
     const current = currentOfficesOf(inputs.people, entry);
     const earliest = bodyAsOfMin(bodyRollCalls.map((row) => row.vote_date));
-    const members = localBodyMembers(entry.key, {
+    const rawMembers = localBodyMembers(entry.key, {
       body: { key: entry.key, windowFrom: windowFrom ?? earliest ?? today },
       chamberRollCalls: bodyRollCalls.map((row) => ({
         key: row.source_key,
@@ -465,6 +492,13 @@ export async function buildLocalBodies(
       current,
       priorOffice: applied.windows,
     });
+    const verified = filterKnownRecordRows(inputs.people, {
+      votes: keptVotes,
+      members: rawMembers,
+    });
+    const members = verified.members;
+    const verifiedVotes = verified.votes;
+    const peopleMissing = votesMissing + verified.votesOmitted + verified.membersOmitted;
     // 2.10 Stage and row; a local body is never directed (records_gate_07; L-19).
     const share = completeShare(members);
     const bodyChecks: BodyChecks = {
@@ -500,7 +534,7 @@ export async function buildLocalBodies(
       versions: versions.map(bundleVersion),
       labels,
       rollCalls: rollCallsB,
-      memberVotes: keptVotes,
+      memberVotes: verifiedVotes,
       members,
       measures: [...measuresB.values()],
       sponsors: [],
@@ -520,7 +554,7 @@ export async function buildLocalBodies(
     // 2.12 What goes out: roll calls only on measures with a tag, inside the window.
     const sent = bodyOutput({
       rollCalls: rollCallsB.filter((rollCall) => measuresB.has(rollCall.measure_key)),
-      memberVotes: keptVotes,
+      memberVotes: verifiedVotes,
       labels: labels.filter((label) => measuresB.has(label.measure_key)),
       sponsors: [],
     });

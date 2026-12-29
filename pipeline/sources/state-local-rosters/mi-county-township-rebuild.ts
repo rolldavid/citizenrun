@@ -605,6 +605,7 @@ export function miCountyDirectoryProfile(
     expected_kinds: ['township', 'city', 'village'],
     county_board: null,
     column_split: false,
+    title_after_name: false,
     name_order: 'first_last',
     max_bytes: config.maxBytes ?? null,
     notes: null,
@@ -633,6 +634,7 @@ export function parseMiCountyDirectoryPdf(
   const profile = miCountyDirectoryProfile(config);
   const groupedPages = pages.map((page) => groupPdfLines(page, 2));
   const lines = extractPdfTextLines(groupedPages, profile.column_split, profile.shape === 'table');
+  const dropOverSeatBodiesOnly = config.key === 'mi-barry-directory';
   const parsed = parseCountyLocalDirectory({
     entry: profile,
     lines,
@@ -640,6 +642,7 @@ export function parseMiCountyDirectoryPdf(
     readOn: source.readOn,
     ...(options.units !== undefined ? { units: options.units } : {}),
     ...(options.seatLimits !== undefined ? { seatLimits: options.seatLimits } : {}),
+    ...(dropOverSeatBodiesOnly ? { dropOverSeatBodiesOnly: true } : {}),
   });
 
   if (parsed.diagnostics.guardFailed || parsed.rows.length === 0) {
@@ -664,7 +667,11 @@ export async function readMiCountyDirectory(
   units?: readonly BJurisdiction[],
 ): Promise<DirectoryRead> {
   const profile = miCountyDirectoryProfile(config);
-  return readCountyLocalDirectory(ctx, profile, units !== undefined ? { units } : {});
+  const dropOverSeatBodiesOnly = config.key === 'mi-barry-directory';
+  return readCountyLocalDirectory(ctx, profile, {
+    ...(units !== undefined ? { units } : {}),
+    ...(dropOverSeatBodiesOnly ? { dropOverSeatBodiesOnly: true } : {}),
+  });
 }
 
 /** Reader tuples for wiring every Michigan county/GIS rebuild source into stage 9. */

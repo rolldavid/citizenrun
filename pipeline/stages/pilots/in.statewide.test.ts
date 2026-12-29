@@ -408,8 +408,9 @@ describe('Indiana statute pass, statewide', () => {
     for (const key of ['governor', 'lieutenant-governor', 'attorney-general']) {
       expect(entry(key).term_start, key).toBeNull();
     }
+    // Ind. Const. art. 4, sec. 3: legislators' terms begin the day after general election.
     for (const chamber of merged.template.template.legislature) {
-      expect(chamber.term_start, chamber.office_type).toBeNull();
+      expect(chamber.term_start?.citation, chamber.office_type).toBe('Ind. Const. art. 4, sec. 3');
     }
   });
 });

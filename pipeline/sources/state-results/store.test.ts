@@ -13,6 +13,7 @@ import { storedZip } from '../../lib/zip.fixtures.ts';
 import { captureLogger } from '../../testing/capture-log.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
+  CONTEST_NAME_MAX,
   ExportSidecarSchema,
   TalliesFileSchema,
   carriesLabel,
@@ -289,6 +290,69 @@ describe('readDateTallies', () => {
     // One export read alone rejects when it is not of its format.
     const bad = exports.find((s) => s.objectKey.endsWith('42003-detail.zip')) as StoredExport;
     await expect(readTallies(ctx, county, bad)).rejects.toThrow(ResultsFormatError);
+  });
+
+  it('accepts optional jointContestKey in ContestTallySchema and caches it cleanly', async () => {
+    const bucket = createMemoryBucket();
+    await store(bucket, 'clarity-enr', '30001-joint.html', '2022-11-10', 'MT', 'MT');
+    const source: StateResultsSource = {
+      ...fakeSource('clarity-enr', { state: 'MT' }),
+      parse: () =>
+        Promise.resolve([
+          {
+            ...tallyOf('Clerk and Recorder'),
+            jointContestKey: 'Clerk and Recorder / Surveyor',
+          },
+          {
+            ...tallyOf('Surveyor'),
+            jointContestKey: 'Clerk and Recorder / Surveyor',
+          },
+        ]),
+    };
+    const ctx = context(bucket);
+    const exports = await listStoredExports(ctx, source);
+    const first = await readDateTallies(ctx, source, DATE, exports);
+    expect(first.failed).toEqual([]);
+    expect(first.read[0]?.tallies.map((t) => [t.contestName, t.jointContestKey])).toEqual([
+      ['Clerk and Recorder', 'Clerk and Recorder / Surveyor'],
+      ['Surveyor', 'Clerk and Recorder / Surveyor'],
+    ]);
+    // Cache hit reads back jointContestKey without re-parsing.
+    const second = await readDateTallies(ctx, source, DATE, exports);
+    expect(second.read[0]?.tallies[0]?.jointContestKey).toBe('Clerk and Recorder / Surveyor');
+  });
+
+  it('holds individual contests whose name exceeds 500 chars with a structured warning instead of failing the state', async () => {
+    const bucket = createMemoryBucket();
+    await store(bucket, 'clarity-enr', '17001-ballot.csv', '2022-11-10', 'IL', 'IL');
+    const longName = `Referendum ${'X'.repeat(CONTEST_NAME_MAX + 50)}`;
+    const source: StateResultsSource = {
+      ...fakeSource('clarity-enr', { state: 'IL' }),
+      parse: () =>
+        Promise.resolve([tallyOf('County Clerk'), tallyOf(longName), tallyOf('Sheriff')]),
+    };
+    const captured = captureLogger();
+    const ctx = createRunContext({
+      env: ENV,
+      now: new Date('2026-12-14T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log: captured.log,
+    });
+    const exports = await listStoredExports(ctx, source);
+    const result = await readDateTallies(ctx, source, DATE, exports);
+    expect(result.failed).toEqual([]);
+    expect(result.read[0]?.tallies.map((t) => t.contestName)).toEqual(['County Clerk', 'Sheriff']);
+    expect(
+      captured.lines.some(
+        (line) =>
+          line.parsed['level'] === 'warn' &&
+          line.parsed['event'] === 'results_export.contest_name_too_long' &&
+          line.parsed['state'] === 'IL' &&
+          line.parsed['held'] === 1 &&
+          line.parsed['max_length'] === CONTEST_NAME_MAX,
+      ),
+    ).toBe(true);
   });
 });
 

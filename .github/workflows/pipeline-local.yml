@@ -134,9 +134,10 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      # The judges read unpacks CourtListener's bulk files with the system bzip2
-      # (pipeline/sources/courtlistener.ts), which the Playwright image lacks.
-      - run: apt-get update && apt-get install -y --no-install-recommends bzip2
+      # The judges read unpacks CourtListener's bulk files with system bzip2, and scanned local
+      # forms (such as Colorado OSA exemption PDFs and Connecticut certificates) use pdftoppm and
+      # tesseract, which the Playwright image lacks.
+      - run: apt-get update && apt-get install -y --no-install-recommends bzip2 poppler-utils tesseract-ocr
       - env:
           STATE: ${{ matrix.state }}
           LEGISTAR_BUDGET: ${{ needs.plan.outputs.budget }}

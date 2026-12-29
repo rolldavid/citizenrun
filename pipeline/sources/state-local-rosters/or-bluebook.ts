@@ -5,8 +5,11 @@
 // Only the county name, validated official county website, sitting elected officials with an
 // explicit term-end year, and term-end year are read; county seat street addresses, phone numbers,
 // and email addresses are ignored at parse and every output row passes `cleanRows`.
+import { BResultSchema, nameKeyReadings, parseName } from '@citizenrun/shared';
 import { load } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
+import { StoredDirectoriesSchema, readRosterState } from '../../stages/local/state.ts';
+import { loadStageRows } from '../../stages/shared/stage-io.ts';
 import {
   cleanRows,
   countsOf,
@@ -180,6 +183,77 @@ function stripPrintHyphens(text: string): string {
   return words(text.replace(/[\u00AD\u00AC]/gu, ''));
 }
 
+/** First Monday of January for `year` (ORS 204.010 county officer term start). */
+export function firstMondayOfJanuary(year: number): string {
+  const jan1Day = new Date(Date.UTC(year, 0, 1)).getUTCDay();
+  const day = 1 + ((8 - jan1Day) % 7);
+  return `${String(year).padStart(4, '0')}-01-${String(day).padStart(2, '0')}`;
+}
+
+/**
+ * Upcoming odd-year Oregon county handover date when `readOn` falls in the post-election /
+ * pre-swearing-in window (November of an even year through the day before the first Monday of
+ * the following January); otherwise null.
+ */
+function upcomingOrCountyHandover(readOn: string): string | null {
+  const year = Number(readOn.slice(0, 4));
+  if (!Number.isInteger(year)) return null;
+  if (year % 2 === 0 && readOn >= `${String(year)}-11-01`) {
+    return firstMondayOfJanuary(year + 1);
+  }
+  if (year % 2 === 1) {
+    const handover = firstMondayOfJanuary(year);
+    if (readOn < handover) return handover;
+  }
+  return null;
+}
+
+export type OrBlueBookParseOptions = {
+  /** Prior Blue Book holders keyed by lowercase county name -> normalized name readings. */
+  readonly previousHoldersByCounty?: ReadonlyMap<string, ReadonlySet<string>>;
+  /** Certified/reported November election winners keyed by lowercase county name (or `'*'`) -> normalized name readings. */
+  readonly novWinnersByCounty?: ReadonlyMap<string, ReadonlySet<string>>;
+};
+
+function personNameReadings(raw: string): readonly string[] {
+  return nameKeyReadings(parseName(raw, 'auto'));
+}
+
+function inferOrBlueBookTermStart(input: {
+  readonly countyName: string;
+  readonly holderFull: string;
+  readonly termYear: number;
+  readonly readOn: string;
+  readonly options?: OrBlueBookParseOptions;
+}): string | null {
+  const fourYearStart = firstMondayOfJanuary(input.termYear - 4);
+  if (fourYearStart > input.readOn) return fourYearStart;
+
+  const handover = upcomingOrCountyHandover(input.readOn);
+  if (handover === null || input.options === undefined) return null;
+
+  const countyKey = input.countyName.toLowerCase();
+  const readings = personNameReadings(input.holderFull);
+  if (readings.length === 0) return null;
+
+  const countyWinners = input.options.novWinnersByCounty?.get(countyKey);
+  const statewideWinners = input.options.novWinnersByCounty?.get('*');
+  if (readings.some((r) => countyWinners?.has(r) === true || statewideWinners?.has(r) === true)) {
+    return handover;
+  }
+
+  const priorCountyHolders = input.options.previousHoldersByCounty?.get(countyKey);
+  if (
+    priorCountyHolders !== undefined &&
+    priorCountyHolders.size > 0 &&
+    !readings.some((r) => priorCountyHolders.has(r))
+  ) {
+    return handover;
+  }
+
+  return null;
+}
+
 /** Canonical Oregon county officer title for exact placement against Oregon county templates. */
 export function oregonBlueBookTitle(unitName: string, role: string): string | null {
   if (!COUNTY_LABEL_RE.test(unitName)) return null;
@@ -234,6 +308,7 @@ export function parseOregonBlueBookCountyPage(
   countyName: string,
   pageUrl: string,
   readOn: string,
+  options?: OrBlueBookParseOptions,
 ): { readonly rows: DirectoryRow[]; readonly unread: number } {
   const $ = load(html);
   const rows: DirectoryRow[] = [];
@@ -302,12 +377,20 @@ export function parseOregonBlueBookCountyPage(
       const dedupeKey = `${role}|${parsed.full.toLowerCase()}`;
       if (seenMultiHolders.has(dedupeKey)) return;
       seenMultiHolders.add(dedupeKey);
+      const termStart = inferOrBlueBookTermStart({
+        countyName,
+        holderFull: parsed.full,
+        termYear,
+        readOn,
+        ...(options !== undefined ? { options } : {}),
+      });
       rows.push(
         directoryRow({
           directory: OR_BLUEBOOK_COUNTIES.key,
           unit: { state: 'OR', name: countyName, kind: 'county', county: null },
           officeTitle: role,
           holder: parsed,
+          termStart,
           termEnd: termYearStr,
           selection: 'elected',
           unitSite: countySite,
@@ -385,12 +468,20 @@ export function parseOregonBlueBookCountyPage(
         }
 
         seenSingleRoles.add(role);
+        const termStart = inferOrBlueBookTermStart({
+          countyName,
+          holderFull: parsed.full,
+          termYear,
+          readOn,
+          ...(options !== undefined ? { options } : {}),
+        });
         rows.push(
           directoryRow({
             directory: OR_BLUEBOOK_COUNTIES.key,
             unit: { state: 'OR', name: countyName, kind: 'county', county: null },
             officeTitle: role,
             holder: parsed,
+            termStart,
             termEnd: termYearStr,
             selection: 'elected',
             unitSite: countySite,
@@ -427,6 +518,41 @@ export async function readOregonBlueBookCounties(ctx: RunContext): Promise<Direc
   let documents = 1;
   let unread = 0;
 
+  let parseOptions: OrBlueBookParseOptions | undefined;
+  const upcomingHandover = upcomingOrCountyHandover(ctx.today);
+  if (upcomingHandover !== null) {
+    const previousHoldersByCounty = new Map<string, Set<string>>();
+    const novWinnersByCounty = new Map<string, Set<string>>();
+    const stored = await readRosterState(ctx, 'OR', 'directories', StoredDirectoriesSchema).catch(
+      () => null,
+    );
+    for (const row of stored?.payload.rows ?? []) {
+      if (row.directory !== OR_BLUEBOOK_COUNTIES.key || row.name === null) continue;
+      if (row.term_start !== null && row.term_start >= upcomingHandover) continue;
+      const countyKey = row.unit_name.toLowerCase();
+      const set = previousHoldersByCounty.get(countyKey) ?? new Set<string>();
+      for (const reading of personNameReadings(row.name)) set.add(reading);
+      previousHoldersByCounty.set(countyKey, set);
+    }
+    const electionYear = Number(upcomingHandover.slice(0, 4)) - 1;
+    const novPrefix = `${String(electionYear)}-11-`;
+    const results =
+      (await loadStageRows(ctx, 's07-results', 'OR', 'results', BResultSchema).catch(() => null)) ??
+      [];
+    const allWinners = new Set<string>();
+    for (const result of results) {
+      if (result.kind !== 'general' || !result.election_date.startsWith(novPrefix)) continue;
+      for (const candidate of result.candidates ?? []) {
+        if (!candidate.winner) continue;
+        for (const reading of personNameReadings(candidate.name)) allWinners.add(reading);
+      }
+    }
+    if (allWinners.size > 0) novWinnersByCounty.set('*', allWinners);
+    if (previousHoldersByCounty.size > 0 || novWinnersByCounty.size > 0) {
+      parseOptions = { previousHoldersByCounty, novWinnersByCounty };
+    }
+  }
+
   for (const target of targets) {
     const res = await fetchBody(ctx, target.url, {
       class: 'adapter',
@@ -445,7 +571,13 @@ export async function readOregonBlueBookCounties(ctx: RunContext): Promise<Direc
 
     documents += 1;
     const html = Buffer.from(res.bytes).toString('utf8');
-    const parsed = parseOregonBlueBookCountyPage(html, target.countyName, res.finalUrl, ctx.today);
+    const parsed = parseOregonBlueBookCountyPage(
+      html,
+      target.countyName,
+      res.finalUrl,
+      ctx.today,
+      parseOptions,
+    );
     rawRows.push(...parsed.rows);
     unread += parsed.unread;
   }

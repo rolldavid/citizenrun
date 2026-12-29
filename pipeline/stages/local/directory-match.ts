@@ -65,49 +65,8 @@ const CONSOLIDATED_COUNTY_CITY_ALIASES: Readonly<
   duval: [{ state: 'FL', cityKey: 'jacksonville' }],
 };
 
-// State-scoped consolidated city-county and city-parish place keys where Census lists one merged
-// municipal/county unit under a compound name while statewide directories cite the constituent
-// county, parish, or city name. Matched only after zero direct matches and only on a unique unit.
-const CONSOLIDATED_STATE_ALIASES: Readonly<
-  Record<string, Readonly<Record<string, readonly string[]>>>
-> = {
-  GA: {
-    bibb: ['maconbibb'],
-    chattahoochee: ['cussetachattahoochee'],
-    clarke: ['athensclarke'],
-    columbusmuscogee: ['columbus'],
-    muscogee: ['columbus'],
-    quitman: ['georgetownquitman'],
-    richmond: ['augustarichmond'],
-  },
-  IN: {
-    marion: ['indianapolis'],
-  },
-  KS: {
-    wyandotte: ['kansas', 'kansascity'],
-  },
-  KY: {
-    fayette: ['lexingtonfayette'],
-    jefferson: ['louisvillejefferson'],
-  },
-  LA: {
-    eastbatonrouge: ['batonrouge'],
-    lafayette: ['lafayette'],
-    terrebonne: ['houma', 'terrebonne'],
-  },
-  MT: {
-    deerlodge: ['anacondadeerlodge'],
-    silverbow: ['buttesilverbow'],
-  },
-  TN: {
-    davidson: ['nashvilledavidson'],
-    hartsville: ['hartsvilletrousdale'],
-    lynchburg: ['lynchburgmoore'],
-    moore: ['lynchburgmoore'],
-    nashville: ['nashvilledavidson'],
-    trousdale: ['hartsvilletrousdale'],
-  },
-};
+import { CONSOLIDATED_STATE_ALIASES } from '../../lib/consolidated-aliases.ts';
+export { CONSOLIDATED_STATE_ALIASES } from '../../lib/consolidated-aliases.ts';
 
 const PARTY_UNIT_CUE =
   /^(.+?)\s+(democratic|republican|libertarian|green|conservative|working\s+families)\s+(?:party(?:\s+(?:state\s+)?(?:central|executive)\s+committee)?|(?:state\s+(?:central|executive)|central|executive|county|town|ward|city|municipal|state)\s+committee|committee)$/iu;
@@ -1646,13 +1605,31 @@ export function isNationalPresidentRow(
   return row.unit_kind === 'county' && NATIONAL_PRESIDENT_TITLE.test(title);
 }
 
+const UNIT_TYPE_PREFIX_RE = /^(?:(?:city|town|village|borough|township|county|parish)\s+of\s+)/iu;
+const UNIT_TYPE_SUFFIX_RE =
+  /\s+(?:city|town|village|borough|township|charter\s+township|county|parish|municipality)$/iu;
+
+function stripUnitNameFromText(text: string, unitName: string | null | undefined): string {
+  const raw = unitName?.trim() ?? '';
+  if (raw === '') return text;
+  const base = raw.replace(UNIT_TYPE_PREFIX_RE, '').replace(UNIT_TYPE_SUFFIX_RE, '').trim();
+  if (base.length < 2) return text;
+  const escaped = base
+    .split(/\s+/u)
+    .map((part) => part.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&'))
+    .join('\\s+');
+  return text.replace(new RegExp(`\\b${escaped}\\b`, 'giu'), ' ');
+}
+
 /** Classifies a directory row's office title/body into mayor, county executive, governing-body member, or null. */
 export function classifyDirectoryRole(
   row: Pick<DirectoryHolder, 'office_title' | 'body_name' | 'role'> & {
     readonly unit_kind?: DirectoryHolder['unit_kind'];
+    readonly unit_name?: DirectoryHolder['unit_name'];
   },
   unitKind?: BJurisdiction['kind'],
   unitState?: string,
+  unitName?: string,
 ): 'mayor' | 'executive' | 'member' | null {
   const title = row.office_title ?? '';
   const body = row.body_name ?? '';
@@ -1681,11 +1658,20 @@ export function classifyDirectoryRole(
     return 'member';
   }
   const named = `${title} ${body}`;
-  if (ALWAYS_OTHER_BODY_WORDS.test(named)) return null;
-  if (unitKind !== 'special_district' && GENERAL_UNIT_OTHER_BODY_WORDS.test(named)) return null;
+  // Strip the municipality/county's own name before testing side-board words (park, water, light,
+  // harbor, etc.) so places like Winter Park, Oak Park, and Menlo Park keep their city council.
+  const effectiveUnitName = unitName ?? row.unit_name;
+  const namedForSideBoardCheck = stripUnitNameFromText(named, effectiveUnitName);
+  if (ALWAYS_OTHER_BODY_WORDS.test(namedForSideBoardCheck)) return null;
+  if (
+    unitKind !== 'special_district' &&
+    GENERAL_UNIT_OTHER_BODY_WORDS.test(namedForSideBoardCheck)
+  ) {
+    return null;
+  }
   if (
     (unitKind === 'city' || unitKind === 'township' || unitKind === 'county') &&
-    GENERAL_PURPOSE_SPECIALIZED_BOARD_WORDS.test(named)
+    GENERAL_PURPOSE_SPECIALIZED_BOARD_WORDS.test(namedForSideBoardCheck)
   ) {
     return null;
   }

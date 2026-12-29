@@ -42,20 +42,27 @@ function hostOf(hostUri: string): string {
   return authority.replace(TRAILING_PORT, '');
 }
 
-/** The phone API origin by PM-session's order, or null when none can be found. */
+/**
+ * The phone API origin by PM-session's order, or null when none can be found. The build has already
+ * settled it (app.config.ts): without one, a build that names another variant's API never falls back
+ * to its own site.
+ */
 export function resolvePhoneApiOrigin(input: {
   extraApiOrigin: unknown;
   variant: unknown;
+  apiVariant: unknown;
   hostUri: unknown;
 }): string | null {
-  const { extraApiOrigin, variant, hostUri } = input;
-  if (typeof extraApiOrigin === 'string' && extraApiOrigin !== '') {
-    return extraApiOrigin;
+  const { extraApiOrigin, variant, apiVariant, hostUri } = input;
+  const origin = typeof extraApiOrigin === 'string' ? extraApiOrigin.trim() : '';
+  if (origin !== '') {
+    return origin;
   }
-  if (isVariantName(variant) && brandVariant(variant).host !== null) {
-    return siteOrigin(variant);
+  const backend = typeof apiVariant === 'string' && apiVariant !== '' ? apiVariant : variant;
+  if (isVariantName(backend) && brandVariant(backend).host !== null) {
+    return siteOrigin(backend);
   }
-  if (variant === 'development' && typeof hostUri === 'string') {
+  if (backend === 'development' && typeof hostUri === 'string') {
     const host = hostOf(hostUri);
     if (host !== '') {
       return 'http://' + host + ':' + String(DEV_API_PORT);

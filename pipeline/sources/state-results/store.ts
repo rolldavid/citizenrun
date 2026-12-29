@@ -23,6 +23,9 @@ import type { ContestTally, ResultsState, StateResultsSource, StoredExport } fro
 /** The largest export the store takes (results exports stream to the bucket, PIPE-fetch). */
 export const EXPORT_MAX_BYTES = 200_000_000;
 
+/** Maximum accepted contest name length; longer incoming contest names are held individually. */
+export const CONTEST_NAME_MAX = 500;
+
 /** `<same key>.json` beside each stored export. */
 export const ExportSidecarSchema = z.strictObject({
   url: z.string().min(1).max(2048),
@@ -43,7 +46,7 @@ export function verifiedAtOf(stored: Pick<StoredExport, 'fetchedAt' | 'verifiedA
 }
 
 const ContestTallySchema = z.strictObject({
-  contestName: z.string().min(1).max(500),
+  contestName: z.string().min(1).max(CONTEST_NAME_MAX),
   jurisdictionText: z.string().min(1).max(200).nullable(),
   districtText: z.string().min(1).max(300).nullable(),
   partyText: z.string().min(1).max(100).nullable(),
@@ -80,6 +83,7 @@ const ContestTallySchema = z.strictObject({
     .optional(),
   retentionCandidate: z.string().min(1).max(300).nullable().optional(),
   unopposedNoVotes: z.boolean().optional(),
+  jointContestKey: z.string().min(1).max(1000).nullable().optional(),
   certifiedWinners: z.array(z.string().min(1).max(300)).optional(),
   holdWinner: z.boolean().optional(),
   unitCode: z.string().min(1).max(30).nullable().optional(),
@@ -577,10 +581,28 @@ export async function readDateTallies(
       if (fromOwnerSave(stored) && !matchesHash(raw, stored.sha256)) {
         throw new ResultsFormatError(source.id, 'the reviewed results file has changed');
       }
-      const tallies =
+      const parsedTallies =
         source.parseStored === undefined
           ? await source.parse(raw, stored.date)
           : await source.parseStored(stored, raw);
+      const oversized = parsedTallies.filter(
+        (tally) => tally.contestName.length > CONTEST_NAME_MAX,
+      );
+      const tallies =
+        oversized.length === 0
+          ? parsedTallies
+          : parsedTallies.filter((tally) => tally.contestName.length <= CONTEST_NAME_MAX);
+      if (oversized.length > 0) {
+        ctx.log.warn('results_export.contest_name_too_long', {
+          state: source.state,
+          source: source.id,
+          date: stored.date,
+          file: stored.objectKey,
+          held: oversized.length,
+          max_length: CONTEST_NAME_MAX,
+          longest: Math.max(...oversized.map((tally) => tally.contestName.length)),
+        });
+      }
       let certifiedStated = await statesCertified(source, stored, raw);
       if (
         !certifiedStated &&
