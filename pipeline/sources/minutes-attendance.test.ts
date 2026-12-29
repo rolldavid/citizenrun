@@ -12,14 +12,18 @@ import {
 } from '../records/minutes-index.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
 import {
+  CONSECUTIVE_MEETINGS_COUNT,
   MINUTES_ATTENDANCE_PROMPT_VERSION,
   MINUTES_ATTENDANCE_SOURCE_ID,
   ODW_ATTRIBUTION,
   ODW_LICENSE_SPDX,
   ODW_MANIFEST_URL,
   ODW_PACK_BASE_URL,
+  attendanceTextHasPii,
   buildMinutesAttendancePrompt,
+  directoryReadFromAttendanceRows,
   extractAttendanceBlock,
+  extractionFromAgreedAttendance,
   hasExplicitMemberTitle,
   isGoverningMinutesBody,
   isRejectedAttendanceEntry,
@@ -28,6 +32,7 @@ import {
   parseOdwMinutesIndex,
   readOdwMinutesIndex,
   scrubAttendancePii,
+  serializeMinutesAttendanceRow,
   verifyAttendanceAgainstQuote,
 } from './minutes-attendance.ts';
 import type { MinutesAttendanceExtraction } from './minutes-attendance.ts';
@@ -1075,5 +1080,237 @@ describe('two-meeting join, strict member guards, and PII stripping', () => {
       expect(row.quote).not.toContain('PO Box 99');
       expect(row.quote).not.toContain('123-45-6789');
     }
+  });
+
+  it('rejects single-meeting-only names and single-meeting bodies when minMeetings is 2 while keeping absent-then-present members', () => {
+    const m1Quote =
+      'In Attendance: Mayor Rory Swensen, Councilmember Lynn Wood (Excused), Councilmember Brandon Brady, Councilmember Matt Boyer. Staff: Halle Mosher, City Recorder; Don Sargent, Community Development Director.';
+    const m2Quote =
+      'In Attendance: Mayor Rory Swensen, Councilmember Lynn Wood, Councilmember Brandon Brady, Councilmember Matt Boyer, Councilmember Single Only. Staff: Halle Mosher, City Recorder. Public Commenter: One Off Guest.';
+
+    const m1Extraction = extractionFromAgreedAttendance({
+      bodyName: 'City Council',
+      meetingDate: '2026-10-26',
+      attendance: {
+        present: ['Rory Swensen', 'Brandon Brady', 'Matt Boyer', 'Halle Mosher', 'Don Sargent'],
+        absent: ['Lynn Wood'],
+        quote: m1Quote,
+      },
+    });
+    const m2Extraction = extractionFromAgreedAttendance({
+      bodyName: 'City Council',
+      meetingDate: '2026-11-09',
+      attendance: {
+        present: [
+          'Rory Swensen',
+          'Lynn Wood',
+          'Brandon Brady',
+          'Matt Boyer',
+          'Single Only',
+          'Halle Mosher',
+          'One Off Guest',
+        ],
+        absent: [],
+        quote: m2Quote,
+      },
+    });
+
+    // Single meeting alone is rejected under minMeetings: 2.
+    const singleOnly = joinConsecutiveMeetingAttendance({
+      unit: SAMPLE_UNIT,
+      bodyName: 'City Council',
+      knownSeatCount: 4,
+      readOn: TODAY,
+      minMeetings: CONSECUTIVE_MEETINGS_COUNT,
+      meetings: [
+        {
+          meetingDate: '2026-11-09',
+          sourceUrl: 'https://www.cedarvilleoh.gov/minutes/2026-11-09.pdf',
+          minutesText: `Cedarville City Council\n${m2Quote}\nAdjourned.`,
+          extraction: m2Extraction,
+        },
+      ],
+    });
+    expect(singleOnly.acceptedBy).toBe('rejected');
+    expect(singleOnly.rejectionReason).toBe('insufficient_meetings');
+    expect(singleOnly.rows).toEqual([]);
+
+    // Two consecutive meetings keep all 4 corroborated members (including Lynn Wood, absent m1 /
+    // present m2) and reject Single Only (1 meeting), staff/recorder, and public commenters.
+    const twoMeetings = joinConsecutiveMeetingAttendance({
+      unit: SAMPLE_UNIT,
+      bodyName: 'City Council',
+      knownSeatCount: 4,
+      readOn: TODAY,
+      minMeetings: CONSECUTIVE_MEETINGS_COUNT,
+      meetings: [
+        {
+          meetingDate: '2026-10-26',
+          sourceUrl: 'https://www.cedarvilleoh.gov/minutes/2026-10-26.pdf',
+          minutesText: `Cedarville City Council\n${m1Quote}\nAdjourned.`,
+          extraction: m1Extraction,
+        },
+        {
+          meetingDate: '2026-11-09',
+          sourceUrl: 'https://www.cedarvilleoh.gov/minutes/2026-11-09.pdf',
+          minutesText: `Cedarville City Council\n${m2Quote}\nAdjourned.`,
+          extraction: m2Extraction,
+        },
+      ],
+    });
+    expect(twoMeetings.acceptedBy).toBe('explicit_title');
+    expect(twoMeetings.counts.rejectedSingleMeeting).toBe(1);
+    expect(twoMeetings.rows.map((r) => r.holder?.full)).toEqual([
+      'Brandon Brady',
+      'Lynn Wood',
+      'Matt Boyer',
+      'Rory Swensen',
+    ]);
+
+    // Round-trip through persisted output serialization preserves zero-PII DirectoryRead.
+    const serialized = twoMeetings.rows
+      .map(serializeMinutesAttendanceRow)
+      .filter((r) => r !== null);
+    expect(serialized).toHaveLength(4);
+    const rebuilt = directoryReadFromAttendanceRows(serialized);
+    expect(rebuilt.kind).toBe('ok');
+    if (rebuilt.kind === 'ok') {
+      expect(rebuilt.rows.map((r) => r.holder?.full)).toEqual([
+        'Brandon Brady',
+        'Lynn Wood',
+        'Matt Boyer',
+        'Rory Swensen',
+      ]);
+      expect(rebuilt.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    }
+  });
+
+  it('rejects hyphenated Pro-Tem surname-only entries, bail bond boards, and strips street-address fragments cleanly', () => {
+    // Hyphenated "Mayor Pro-Tem Fabbro" must never produce "Pro-Tem Fabbro" as a person name.
+    const surnameOnly = joinConsecutiveMeetingAttendance({
+      unit: SAMPLE_UNIT,
+      bodyName: 'City Council',
+      knownSeatCount: 5,
+      readOn: TODAY,
+      minMeetings: CONSECUTIVE_MEETINGS_COUNT,
+      meetings: [
+        {
+          meetingDate: '2026-10-05',
+          sourceUrl: 'https://www.cedarvilleoh.gov/minutes/2026-10-05.pdf',
+          extraction: extractionFromAgreedAttendance({
+            bodyName: 'City Council',
+            meetingDate: '2026-10-05',
+            attendance: {
+              present: ['Mayor Damm', 'Mayor Pro-Tem Fabbro', 'Councilor Mecham'],
+              absent: [],
+              quote: 'Members present: Mayor Damm; Mayor Pro-Tem Fabbro; Councilor Mecham.',
+            },
+          }),
+        },
+        {
+          meetingDate: '2026-11-02',
+          sourceUrl: 'https://www.cedarvilleoh.gov/minutes/2026-11-02.pdf',
+          extraction: extractionFromAgreedAttendance({
+            bodyName: 'City Council',
+            meetingDate: '2026-11-02',
+            attendance: {
+              present: ['Mayor Damm', 'Mayor Pro-Tem Fabbro', 'Councilor Mecham'],
+              absent: [],
+              quote: 'Members present: Mayor Damm; Mayor Pro-Tem Fabbro; Councilor Mecham.',
+            },
+          }),
+        },
+      ],
+    });
+    expect(surnameOnly.rows).toEqual([]);
+
+    // Non-governing boards seen in live indices are strictly refused.
+    expect(isGoverningMinutesBody('Randall County Bail Bond Board')).toBe(false);
+    expect(isGoverningMinutesBody('Board of Assessors')).toBe(false);
+    expect(isGoverningMinutesBody('Conservation Commission')).toBe(false);
+
+    // Street address scrubbing removes full "Street"/"Avenue" without leaving "REET"/"nue" tails.
+    const scrubbed = scrubAttendancePii(
+      'Meeting held at 10 North Main Street, Coalville, UT 84017 and 400 NE Baker Avenue, Yamhill, OR 97128.',
+    );
+    expect(scrubbed.cleaned).not.toMatch(/\b(?:REET|reet|nue)\b/u);
+    expect(attendanceTextHasPii(scrubbed.cleaned)).toBe(false);
+  });
+
+  it('parses live odw-meeting-pages schema (page_url + dated minutes_url), strips meeting-location PII from body names, and excludes voted governments', async () => {
+    const dirZip = makeZip({
+      'odw-governments.csv': [
+        'government_id,state,name,gov_type,is_active,website_url',
+        '183794,OR,COUNTY OF YAMHILL,county,1,https://www.yamhillcounty.gov',
+        '100001,AL,COUNTY OF AUTAUGA,county,1,https://www.autaugaco.org',
+        '100999,AL,CITY OF VOTED,municipal,1,https://www.votedcity.gov',
+      ].join('\n'),
+    });
+    const meetingsZip = makeZip({
+      'odw-meetings.csv': [
+        'meeting_id,government_id,body,meeting_date,minutes_url,cancelled',
+        '1,183794,"Board of Commissioners - Meeting Location: 400 NE Baker Street, Gov. Services Building",2026-10-22,https://www.yamhillcounty.gov/minutes/2026-10-22.pdf,0',
+        '2,183794,"Board of Commissioners - Meeting Location: 400 NE Baker Street, Gov. Services Building",2026-10-15,https://www.yamhillcounty.gov/minutes/2026-10-15.pdf,0',
+        '3,100999,City Council,2026-11-01,https://www.votedcity.gov/minutes/2026-11-01.pdf,0',
+      ].join('\n'),
+      'odw-meeting-pages.csv': [
+        'extraction_id,government_id,page_url,meeting_date,minutes_url,body,page_title',
+        '10,100001,http://www.autaugaco.org/commission/minutes/,2026-10-06,http://www.autaugaco.org/docs/oct-06-2026.pdf,,Agenda for 10/06/2026',
+        '11,100001,http://www.autaugaco.org/commission/minutes/,2026-09-15,http://www.autaugaco.org/docs/sep-15-2026.pdf,,Agenda for 09/15/2026',
+        // Blank body with planning page title -> refused.
+        '12,100001,http://www.autaugaco.org/planning/minutes/,2026-10-01,http://www.autaugaco.org/docs/planning.pdf,,Planning Commission Minutes',
+      ].join('\n'),
+      'odw-votes.csv': ['vote_id,government_id', 'v1,100999'].join('\n'),
+    });
+
+    const manifest = JSON.stringify({
+      schema_version: '1.0',
+      build_date: '2026-12-27',
+      built_at: '2026-12-27T04:45:05.000Z',
+      files: [
+        {
+          name: 'odw-directory-csv.zip',
+          pack: 'directory',
+          format: 'csv',
+          rows: 3,
+          bytes: dirZip.length,
+          sha256: sha256Hex(dirZip),
+          content_sha256: sha256Hex('dir-live-schema'),
+        },
+        {
+          name: 'odw-meetings-csv.zip',
+          pack: 'meetings',
+          format: 'csv',
+          rows: 6,
+          bytes: meetingsZip.length,
+          sha256: sha256Hex(meetingsZip),
+          content_sha256: sha256Hex('meet-live-schema'),
+        },
+      ],
+    });
+
+    const h = makeStreamingHarness({
+      [ODW_MANIFEST_URL]: { status: 200, body: Buffer.from(manifest, 'utf8') },
+      [`${ODW_PACK_BASE_URL}odw-directory-csv.zip`]: { status: 200, body: dirZip },
+      [`${ODW_PACK_BASE_URL}odw-meetings-csv.zip`]: { status: 200, body: meetingsZip },
+    });
+
+    const res = await readOdwMinutesIndex(h.ctx, { excludeVotedGovernments: true });
+    expect(res.kind).toBe('ok');
+    if (res.kind !== 'ok') return;
+
+    // 100999 excluded via odw-votes.csv; planning page refused; Yamhill & Autauga kept with 2 meetings each.
+    expect(res.index.counts.governments).toBe(2);
+    expect(res.index.counts.bodiesWithTwoMeetings).toBe(2);
+    expect(res.index.counts.skippedExcluded).toBe(1);
+    expect(res.index.counts.skippedNonGoverning).toBe(1);
+
+    const yamhill = res.index.entries.find((e) => e.governmentId === '183794');
+    expect(yamhill?.bodyName).toBe('Board of Commissioners');
+    expect(attendanceTextHasPii(yamhill?.seed.bodyName ?? '')).toBe(false);
+
+    const autauga = res.index.entries.find((e) => e.governmentId === '100001');
+    expect(autauga?.indexUrl).toBe('https://www.autaugaco.org/commission/minutes/');
+    expect(autauga?.recentMeetings.map((m) => m.meetingDate)).toEqual(['2026-10-06', '2026-09-15']);
   });
 });

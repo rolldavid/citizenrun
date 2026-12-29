@@ -167,4 +167,62 @@ describe('party inventory', () => {
     await bucket.putBytes(body + '.csv', csv(a.replace('A,', 'B,')), 'text/csv');
     expect(await read()).toEqual({ invalid_capture: 1 });
   });
+
+  it('accepts per-year ScheduledRaces.aspx?y=YEAR captures and selects the even-year PCO export', async () => {
+    const bucket = createMemoryBucket();
+    const pcoBytes = csv(a);
+    const oddYearBytes = csv(
+      'City of Example,Example,Example,Council Position 1,"4-year Regular term, Nonpartisan",Alex Stone,$50.00',
+    );
+    const putYear = async (year: number, bytes: Uint8Array, customUrl?: string) => {
+      const base = `raw/filings/WA/2026-12-26/wa-scheduled-races/200000Z-${String(year)}`;
+      await bucket.putBytes(base + '.csv', bytes, 'text/csv');
+      await bucket.putJson(
+        base + '.json',
+        SnapshotSidecarSchema.parse({
+          url: customUrl ?? `https://voter.votewa.gov/ScheduledRaces.aspx?y=${String(year)}`,
+          fetched_at: '2026-12-26T20:00:00.000Z',
+          status: 200,
+          bytes: bytes.length,
+          sha256: bodySha256(bytes),
+          etag: null,
+          last_modified: null,
+        }),
+        SnapshotSidecarSchema,
+      );
+    };
+
+    for (const year of [2026, 2027, 2028, 2029, 2030, 2031, 2032]) {
+      await putYear(year, year % 2 === 0 ? pcoBytes : oddYearBytes);
+    }
+
+    // In Dec 2026, picks the 2026 even-year export; in Jan 2027, picks the 2028 even-year export.
+    expect(
+      await waSchedule(bucket, new Date('2026-12-27T10:00:00Z'), [office], [unit]),
+    ).toMatchObject({ source_rows: 1, exact_labels: 1 });
+    expect(
+      await waSchedule(bucket, new Date('2027-01-01T10:00:00Z'), [office], [unit]),
+    ).toMatchObject({ source_rows: 1, exact_labels: 1 });
+
+    // Rejects a mismatched year URL or an unexpected host.
+    const badBucket = createMemoryBucket();
+    const base = 'raw/filings/WA/2026-12-26/wa-scheduled-races/200000Z-2028';
+    await badBucket.putBytes(base + '.csv', pcoBytes, 'text/csv');
+    await badBucket.putJson(
+      base + '.json',
+      SnapshotSidecarSchema.parse({
+        url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2026',
+        fetched_at: '2026-12-26T20:00:00.000Z',
+        status: 200,
+        bytes: pcoBytes.length,
+        sha256: bodySha256(pcoBytes),
+        etag: null,
+        last_modified: null,
+      }),
+      SnapshotSidecarSchema,
+    );
+    expect(await waSchedule(badBucket, new Date('2026-12-27T10:00:00Z'), [office], [unit])).toEqual(
+      { invalid_capture: 1 },
+    );
+  });
 });

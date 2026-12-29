@@ -1,0 +1,10 @@
+{
+  "url": "https://minnesotatra.org/about/board/trustees",
+  "fetchedAt": "2026-12-27T12:15:00.000Z",
+  "sha256": "e94aa9c05c5eb093da4c1d29397e8818e3efee537a435818a4fcdfc4b177f1a3",
+  "contentType": "text/html",
+  "originalSha256": "7e0798b3fe9b6580907af370cbfb3093604536171585e4a6b2f141393a3e56bb",
+  "transformations": [
+    "Extracted main content from live TRA current trustees page and stripped scripts, styles, Cloudflare emails, and phones"
+  ]
+}

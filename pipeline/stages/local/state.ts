@@ -508,6 +508,7 @@ export const DirectoryHolderSchema = z.strictObject({
   meeting_schedule: Text(1000).nullable(),
   unit_site: SafeUrlSchema.nullable(),
   body_page: SafeUrlSchema.nullable(),
+  person_website: SafeUrlSchema.nullable().optional(),
   source_url: SafeUrlSchema,
   quote: Text(4000),
   read_on: IsoDateSchema,

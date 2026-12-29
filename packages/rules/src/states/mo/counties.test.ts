@@ -32,6 +32,7 @@ import {
   MO_COUNTY_PARTISAN,
   MO_COUNTY_PRESIDENTIAL,
   MO_COUNTY_RUN_PLAN_TYPES,
+  MO_COUNTY_YEARS_UNSTATED,
   moCountiesPart,
   moPrimaryDay,
 } from './counties.ts';
@@ -122,7 +123,12 @@ describe('Missouri counties family rules', () => {
   it('ids carry the family prefix', () => {
     expect(moCountiesPart.family).toBe('counties');
     const ids = [...moCountiesPart.schedules, ...moCountiesPart.trackSets];
-    expect(ids).toEqual([MO_COUNTY_MIDTERM, MO_COUNTY_PRESIDENTIAL, MO_COUNTY_PARTISAN]);
+    expect(ids).toEqual([
+      MO_COUNTY_MIDTERM,
+      MO_COUNTY_PRESIDENTIAL,
+      MO_COUNTY_YEARS_UNSTATED,
+      MO_COUNTY_PARTISAN,
+    ]);
     // Each is named by an entry of data/templates/mo/counties.yaml: the fragment's own test
     // (pipeline/stages/pilots/mo.counties.test.ts) checks it, since this package reads no file.
     for (const id of ids) {
@@ -309,6 +315,16 @@ describe('Missouri counties family rules', () => {
       '2028-08-08',
       '2028-11-07',
     ]);
+    const unstated = { ...office(SHERIFF, 'unstated'), schedule: MO_COUNTY_YEARS_UNSTATED };
+    for (const year of [2024, 2026, 2027, 2028]) {
+      expect(rules.contests({ office: unstated, year })).toEqual([]);
+    }
+    const nonpartisan = { ...office(PRESIDING_COMMISSIONER, 'clay'), partisan: false };
+    expect(refs(rules.contests({ office: nonpartisan, year: 2026 }))).toEqual([
+      { date: '2026-08-04', kind: 'primary', party: null },
+      { date: '2026-11-03', kind: 'general', party: null },
+    ]);
+    expect(rules.contests({ office: nonpartisan, year: 2026 })[0]?.electsOutright).toBe(true);
   });
 
   it('county pay keys on assessed valuation: countyPay gives no amount', () => {

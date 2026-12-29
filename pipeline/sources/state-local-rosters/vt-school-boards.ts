@@ -622,89 +622,30 @@ function extractStJohnsbury($: CheerioAPI): ExtractedEntry[] {
   return entries;
 }
 
-/**
- * Strict structured-list fallback for synthetic or simplified board HTML: accepts ONLY list items
- * (`li`) that explicitly state a term expiration or ward/district seat beside the name (never bare
- * links, menu items, or unlabelled text).
- */
-function extractStructuredListFallback($: CheerioAPI, board: VtSchoolBoardSpec): ExtractedEntry[] {
-  const entries: ExtractedEntry[] = [];
-  const items: { readonly heading: boolean; readonly text: string; readonly linkName: string }[] =
-    [];
-  $('h1, h2, h3, h4, li').each((_, el) => {
-    const tag = el.tagName.toLowerCase();
-    const text = words($(el).text());
-    if (text === '' || text.length > 240) return;
-    const linkName = tag === 'li' ? words($(el).children('a, p').find('a').first().text()) : '';
-    items.push({ heading: tag.startsWith('h'), text, linkName });
-  });
-
-  let scoped = items;
-  if (board.sectionHeading !== undefined) {
-    const startIdx = items.findIndex(
-      (item) => item.heading && board.sectionHeading?.test(item.text) === true,
-    );
-    if (startIdx < 0) return entries;
-    const collected: typeof items = [];
-    for (const item of items.slice(startIdx + 1)) {
-      if (item.heading && board.stopHeading?.test(item.text) === true) break;
-      if (!item.heading) collected.push(item);
-    }
-    scoped = collected;
-  }
-
-  for (const item of scoped) {
-    if (item.heading || EXCLUDED_LINE_RE.test(item.text)) continue;
-    const termEnd = parseTermEnd(item.text);
-    const seat = parseSeat(item.text);
-    // Require an explicit term expiration or ward/district seat on every fallback entry.
-    if (termEnd === null && seat === null) continue;
-    entries.push({
-      rawName: item.linkName !== '' ? item.linkName : item.text,
-      role: parseRole(item.text),
-      seat,
-      termEnd,
-      contextText: item.text,
-    });
-  }
-  return entries;
-}
-
 function extractEntriesForBoard($: CheerioAPI, board: VtSchoolBoardSpec): ExtractedEntry[] {
-  let entries: ExtractedEntry[];
+  // Each verified Vermont school board page runs ONLY its own explicit per-page extractor.
+  // Never fall back to generic list or text scraping if a page's markup changes; fail closed so
+  // navigation/menu words or misparsed columns can never overwrite March town-meeting winners.
   switch (board.layout) {
     case 'mmuusd':
-      entries = extractMmuusd($);
-      break;
+      return extractMmuusd($);
     case 'lamoillesouth':
-      entries = extractLamoilleSouth($, board);
-      break;
+      return extractLamoilleSouth($, board);
     case 'mtnviews':
-      entries = extractMountainViews($);
-      break;
+      return extractMountainViews($);
     case 'kingdomeast':
-      entries = extractKingdomEast($);
-      break;
+      return extractKingdomEast($);
     case 'bsdvt':
-      entries = extractBurlington($);
-      break;
+      return extractBurlington($);
     case 'svsu':
-      entries = extractSvsu($, board);
-      break;
+      return extractSvsu($, board);
     case 'csdvt':
-      entries = extractTableCellByCell($);
-      break;
+      return extractTableCellByCell($);
     case 'hsdvt':
-      entries = extractHartford($);
-      break;
+      return extractHartford($);
     case 'stjsd':
-      entries = extractStJohnsbury($);
-      break;
+      return extractStJohnsbury($);
   }
-  if (entries.length > 0) return entries;
-  const fromTables = extractTableCellByCell($);
-  if (fromTables.length > 0) return fromTables;
-  return extractStructuredListFallback($, board);
 }
 
 /**
@@ -730,16 +671,16 @@ export function parseVtSchoolBoardHtml(
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seen = new Set<string>();
-  const currentYear = source.readOn.slice(0, 4);
   const currentMonth = source.readOn.slice(0, 7);
 
   for (const entry of rawEntries) {
     if (EXCLUDED_LINE_RE.test(entry.contextText) || EXCLUDED_LINE_RE.test(entry.rawName)) continue;
 
     if (entry.termEnd !== null) {
-      const expired =
-        entry.termEnd.length === 7 ? entry.termEnd < currentMonth : entry.termEnd < currentYear;
-      if (expired) continue;
+      // Vermont school director terms end at annual Town Meeting Day in March (16 V.S.A. § 423(a)),
+      // so a year-only expiration such as `2027` expires after March 2027.
+      const endMonth = entry.termEnd.length === 7 ? entry.termEnd : `${entry.termEnd}-03`;
+      if (endMonth < currentMonth) continue;
     }
 
     const candidateText = cleanPersonName(entry.rawName);

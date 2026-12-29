@@ -26,9 +26,33 @@ import type { ContestTally } from './types.ts';
 export const SOURCE_IDS = ['mo-st-charles-results'] as const;
 const SOURCE_NAME = SOURCE_IDS[0];
 
+export const MO_LIVE_VOTER_TURNOUT_BASE_URL = 'https://www.livevoterturnout.com/ENR';
 export const MO_ST_CHARLES_BASE_URL = 'https://www.livevoterturnout.com/ENR/stcharlesmoenr';
 export const MO_ST_CHARLES_AUG_2026_URL =
   'https://www.livevoterturnout.com/ENR/stcharlesmoenr/32/summary_32.xml';
+
+export type MoLiveVoterTurnoutTenant = 'stcharlesmoenr' | 'jeffersonmoenr' | 'franklinmoenr';
+
+export const MO_LIVE_VOTER_TURNOUT_COUNTIES: Readonly<Record<MoLiveVoterTurnoutTenant, string>> =
+  Object.freeze({
+    stcharlesmoenr: 'St. Charles County',
+    jeffersonmoenr: 'Jefferson County',
+    franklinmoenr: 'Franklin County',
+  });
+
+/** Builds `https://www.livevoterturnout.com/ENR/<tenant>/<n>/summary_<n>.xml`. */
+export function liveVoterTurnoutSummaryUrl(
+  tenant: MoLiveVoterTurnoutTenant,
+  electionNumber: number,
+): string {
+  if (!Number.isInteger(electionNumber) || electionNumber <= 0) {
+    throw new ResultsFormatError(
+      SOURCE_NAME,
+      'Missouri LiveVoterTurnout election number must be a positive integer',
+    );
+  }
+  return `${MO_LIVE_VOTER_TURNOUT_BASE_URL}/${tenant}/${String(electionNumber)}/summary_${String(electionNumber)}.xml`;
+}
 
 const MAX_XML_BYTES = 10_000_000;
 
@@ -40,7 +64,7 @@ export function stCharlesSummaryUrl(electionNumber: number): string {
       'St. Charles election number must be a positive integer',
     );
   }
-  return `${MO_ST_CHARLES_BASE_URL}/${String(electionNumber)}/summary_${String(electionNumber)}.xml`;
+  return liveVoterTurnoutSummaryUrl('stcharlesmoenr', electionNumber);
 }
 
 export type StCharlesWinner = {
@@ -56,6 +80,9 @@ export type StCharlesWinner = {
 export type StCharlesParseResult = {
   readonly electionName: string | null;
   readonly electionDate: string | null;
+  readonly generatedDate: string | null;
+  readonly isElectionNight: boolean;
+  readonly jurisdiction: string;
   readonly contentHash: string;
   readonly tallies: readonly ContestTally[];
   readonly winners: readonly StCharlesWinner[];
@@ -247,30 +274,32 @@ export function deriveStCharlesVoteWinners(
  */
 export function parseStCharlesSummaryXml(
   raw: Uint8Array | string,
-  opts: { readonly electionDate?: string | null } = {},
+  opts: { readonly electionDate?: string | null; readonly jurisdiction?: string } = {},
 ): StCharlesParseResult {
+  const jurisdiction = opts.jurisdiction ?? 'St. Charles County';
   const xmlText = prepareXmlPayload(SOURCE_NAME, raw);
   let parsed: unknown;
   try {
     parsed = parseXml(xmlText);
   } catch {
-    throw new ResultsFormatError(SOURCE_NAME, 'St. Charles County XML could not be parsed');
+    throw new ResultsFormatError(SOURCE_NAME, `${jurisdiction} XML could not be parsed`);
   }
   if (!isXmlNode(parsed)) {
-    throw new ResultsFormatError(SOURCE_NAME, 'St. Charles County XML root is missing');
+    throw new ResultsFormatError(SOURCE_NAME, `${jurisdiction} XML root is missing`);
   }
 
   const rootEntry = Object.entries(parsed).find(
     ([key, val]) => !key.startsWith('?') && isXmlNode(val),
   );
   if (rootEntry === undefined || !isXmlNode(rootEntry[1])) {
-    throw new ResultsFormatError(SOURCE_NAME, 'St. Charles County XML root element is missing');
+    throw new ResultsFormatError(SOURCE_NAME, `${jurisdiction} XML root element is missing`);
   }
   const root = rootEntry[1];
 
   const flatRows = collectFlatRows(root);
   let electionName = xmlField(root, ['ElectionName', 'ElectionTitle', 'Title']);
   let electionDate = xmlField(root, ['ElectionDate', 'Date']) ?? opts.electionDate ?? null;
+  const generatedDate = xmlField(root, ['GeneratedDate', 'LastUpdated', 'RunDate']);
   let droppedWriteIns = 0;
   let droppedContact = 0;
 
@@ -315,7 +344,7 @@ export function parseStCharlesSummaryXml(
         xmlField(row, ['VoteFor', 'NumPositions', 'Seats', 'NumberToElect']),
       );
 
-      // Explicitly ignore ContestantWinner (always "N" in St. Charles County summary XML).
+      // Explicitly ignore ContestantWinner (always "N" in LiveVoterTurnout summary XML).
       const acc =
         byRace.get(raceId) ??
         new ContestAccumulator(contestName, {
@@ -333,7 +362,7 @@ export function parseStCharlesSummaryXml(
           namedWriteIn: null,
           partyText: null,
           votes,
-          place: 'St. Charles County',
+          place: jurisdiction,
           magnitude,
         });
         continue;
@@ -344,7 +373,7 @@ export function parseStCharlesSummaryXml(
         namedWriteIn: null,
         partyText,
         votes,
-        place: 'St. Charles County',
+        place: jurisdiction,
         magnitude,
       });
     }
@@ -355,7 +384,7 @@ export function parseStCharlesSummaryXml(
         .map((acc) => acc.tally(SOURCE_NAME)),
     );
   } else {
-    const nested = parseSmartResultsXml(xmlText, { jurisdiction: 'St. Charles County' });
+    const nested = parseSmartResultsXml(xmlText, { jurisdiction });
     electionName = nested.electionName;
     electionDate = nested.electionDate ?? electionDate;
     const sanitizedTallies: ContestTally[] = [];
@@ -377,6 +406,7 @@ export function parseStCharlesSummaryXml(
       });
       sanitizedTallies.push({
         ...tally,
+        jurisdictionText: tally.jurisdictionText ?? jurisdiction,
         candidates: cleanCandidates,
       });
     }
@@ -384,16 +414,23 @@ export function parseStCharlesSummaryXml(
   }
 
   if (tallies.length === 0) {
-    throw new ResultsFormatError(
-      SOURCE_NAME,
-      'St. Charles County XML contains no readable contests',
-    );
+    throw new ResultsFormatError(SOURCE_NAME, `${jurisdiction} XML contains no readable contests`);
   }
 
   const { winners, tiedContests, zeroVoteContests } = deriveStCharlesVoteWinners(
     tallies,
     raceIdsByContest,
   );
+
+  const generatedDay =
+    generatedDate !== null && /^\d{4}-\d{2}-\d{2}/u.test(generatedDate)
+      ? generatedDate.slice(0, 10)
+      : null;
+  const isElectionNight =
+    generatedDay !== null &&
+    electionDate !== null &&
+    /^\d{4}-\d{2}-\d{2}$/u.test(electionDate) &&
+    generatedDay <= electionDate;
 
   const contentHash = createHash('sha256')
     .update(
@@ -411,6 +448,9 @@ export function parseStCharlesSummaryXml(
   return {
     electionName,
     electionDate,
+    generatedDate,
+    isElectionNight,
+    jurisdiction,
     contentHash,
     tallies,
     winners,
@@ -419,6 +459,20 @@ export function parseStCharlesSummaryXml(
     tiedContests,
     zeroVoteContests,
   };
+}
+
+/**
+ * Parses a Missouri LiveVoterTurnout `summary_<n>.xml` payload for any supported county tenant
+ * (`stcharlesmoenr`, `jeffersonmoenr`, `franklinmoenr`).
+ */
+export function parseMoLiveVoterTurnoutXml(
+  raw: Uint8Array | string,
+  opts: { readonly county: string; readonly electionDate?: string | null },
+): StCharlesParseResult {
+  return parseStCharlesSummaryXml(raw, {
+    jurisdiction: opts.county,
+    ...(opts.electionDate !== undefined ? { electionDate: opts.electionDate } : {}),
+  });
 }
 
 /**

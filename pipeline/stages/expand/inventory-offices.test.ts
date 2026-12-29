@@ -883,4 +883,123 @@ describe('inventoryOffices', () => {
     expect(out.offices).toHaveLength(1);
     expect(out.offices[0]?.title).toBe('Acadia Parish Constable, Ward 2');
   });
+
+  it('keeps Kansas whole-unit multi-seat school boards and city councils intact when ballot inventory names numbered positions', () => {
+    const usd512 = unit('census:213512', 'school_district', 'Shawnee Mission Public Schools', {
+      countyGeoid: '20091',
+      ownDistrictKey: 'tiger:unsd:2010512',
+      exactViaKeys: ['tiger:unsd:2010512'],
+    });
+    const city1 = unit('census:164800', 'city', 'Sample City', {
+      countyGeoid: '20121',
+      ownDistrictKey: 'tiger:place:2099999',
+      exactViaKeys: ['tiger:place:2099999'],
+    });
+    const makeKsRow = (
+      unitKey: string,
+      officeTypeId: 'school-board' | 'city-council',
+      label: string | null,
+      title: string,
+      date: string,
+      magnitude: number,
+    ): InventoryRow => ({
+      key: `KS|${unitKey}|${officeTypeId}|${label === null ? 'all' : label.toLowerCase().replaceAll(' ', '-')}`,
+      state: 'KS',
+      jurisdiction_key: unitKey,
+      office_type_id: officeTypeId,
+      label,
+      title,
+      body_text: title,
+      magnitudes: [magnitude],
+      special_only: false,
+      contests: [
+        {
+          source: 'ks-local-results',
+          election_date: date,
+          kind: 'general',
+          office_text: title,
+          district_text: label,
+          source_url: NEW_URL,
+          magnitude,
+        },
+      ],
+      first_seen: date,
+      last_seen: date,
+    });
+    const positionRows = [1, 2, 3, 4, 5, 6, 7].map((n) =>
+      makeKsRow(
+        usd512.key,
+        'school-board',
+        `POSITION ${String(n)}`,
+        `Shawnee Mission Public Schools Board of Education, Position ${String(n)}`,
+        n % 2 === 1 ? '2023-11-07' : '2025-11-04',
+        1,
+      ),
+    );
+    const wardRows = [1, 2, 3, 4].map((n) =>
+      makeKsRow(
+        city1.key,
+        'city-council',
+        `WARD ${String(n)}`,
+        `Sample City Council, Ward ${String(n)}`,
+        '2025-11-04',
+        1,
+      ),
+    );
+    const out = plan({
+      state: 'KS',
+      units: new Map([
+        [usd512.key, usd512],
+        [city1.key, city1],
+      ]),
+      rows: [...positionRows, ...wardRows],
+      unitOffices: new Map([
+        [
+          usd512.key,
+          [
+            {
+              officeTypeId: 'school-board',
+              placeholder: false,
+              fromPlaceholderEntry: false,
+              slug: 'ks-shawnee-mission-usd-512-board-of-education',
+              title: 'Shawnee Mission Public Schools Board of Education',
+              districtKey: usd512.ownDistrictKey,
+              seats: 7,
+              bodySize: 7,
+              templateKey: 'board-of-education',
+              termYears: 4,
+              partisan: false,
+              schedule: 'ks_school_board',
+              trackSet: 'ks_school_nonpartisan',
+            },
+          ],
+        ],
+        [
+          city1.key,
+          [
+            {
+              officeTypeId: 'city-council',
+              placeholder: false,
+              fromPlaceholderEntry: false,
+              slug: 'ks-sample-city-city-council',
+              title: 'Sample City Council',
+              districtKey: city1.ownDistrictKey,
+              seats: 5,
+              bodySize: 5,
+              templateKey: 'city-council',
+              termYears: 4,
+              partisan: false,
+              schedule: 'ks_municipal',
+              trackSet: 'ks_municipal_nonpartisan',
+            },
+          ],
+        ],
+      ]),
+    });
+
+    // Neither USD 512 nor Sample City Council is split into per-position offices, so position-less
+    // state rosters keep placing all board members onto the whole-unit template office.
+    expect(out.replacedPlaceholders).toEqual([]);
+    expect(out.offices).toHaveLength(0);
+  });
 });

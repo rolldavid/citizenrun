@@ -1,0 +1,10 @@
+{
+  "url": "https://www.in.gov/sos/elections/files/rpt_CandidateListPrimary_Short2.13.pdf",
+  "fetchedAt": "2026-12-27T11:49:00.000Z",
+  "sha256": "eac9b86ebddc43295a2e8f0bfad72815aa2ac83d85426a9d3ea4c4b49c376fac",
+  "contentType": "application/json",
+  "originalSha256": "4113568300c889046b12f26300ae1af2f015ada2c1d6353f0e1357b3dbceea7e",
+  "transformations": [
+    "extracted positioned PdfItem coordinates from the PRECINCT COMMITTEEMAN section for 20 representative lone-filer rows across 8 counties with zero PII"
+  ]
+}

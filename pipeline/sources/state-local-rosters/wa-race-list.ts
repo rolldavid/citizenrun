@@ -25,6 +25,7 @@
 //    date.
 import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
+import { middleConflict, parseName, suffixConflict } from '@citizenrun/shared';
 import { parse } from 'csv-parse/sync';
 import { z } from 'zod';
 import {
@@ -35,8 +36,10 @@ import {
 import { indexRawFilings, snapshotsOfDay } from '../../filings/raw-snapshot.ts';
 import { aspnetExport } from '../../lib/fetch/recipes/aspnet-export.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { samePersonName } from '../../stages/derive/moved-seats.ts';
 import { repoRoot } from '../../stages/shared/repo.ts';
 import { byteOrder } from './judicial-helpers-batch2.ts';
+import { compatibleGivenName } from './party-table.ts';
 import { cleanRows, countsOf, directoryRow, holderName, words } from './types.ts';
 import type {
   DirectoryRead,
@@ -173,6 +176,10 @@ export type WaSeatDisclosureCandidate = {
   readonly holderName: string;
   readonly firstDay: string | null;
   readonly source: 'race_list' | 'disclosure';
+  /** True when the scheduled race is a Short & Full or Unexpired term (appointee seat). */
+  readonly shortOrUnexpired?: boolean | undefined;
+  /** Optional ISO date cutoff for the prior seated vote when evaluating short/unexpired races. */
+  readonly lastVoteCutoff?: string | undefined;
 };
 
 export type WaSeatReconciliationOutcome = {
@@ -459,30 +466,110 @@ export function parseWaTermField(raw: string): ParsedWaTerm {
   return { termYears, kind, partisan };
 }
 
-/** Normalizes a VoteWA seat/position label from the `Office` column. */
+const ENTITY_DISTRICT_PREFIX_RE =
+  /^(?:(?:county|public|rural|regional|metropolitan|fire(?:\s+protection)?|hospital|cemetery|park(?:\s*(?:&|and)\s*recreation)?|port|public\s+utility|utility|water(?:\s*(?:&|and)\s*sewer)?|sewer|school|irrigation|drainage|diking|flood|airport|library|pool)\s+)+dist(?:rict)?\.?\s*(?:no\s*\.?|#)?\s*0*[0-9]+[a-z]?\b[\s,;:-]*/iu;
+
+/**
+ * Normalizes a VoteWA seat/position label from the `Office` column.
+ *
+ * Strips leading entity-district numbers (e.g. `"Hospital District 1 Commissioner Pos. #2"`,
+ * `"Fire District No. 1 Commissioner No. 3"`) so an entity's district number is never mistaken
+ * for a seat label, and recognizes `Position`/`Pos.`/`Seat`/`Dept.`, `Ward`, `At-Large`,
+ * `#N`/`No. N`, explicit subdistricts (`Commissioner District N`, `Director Dist. N`,
+ * `Council Residency District N`, `Subdivision N`), and numbered role suffixes (`Council 4`,
+ * `Commissioner (2)`).
+ */
 export function extractWaSeatLabel(office: string): string | null {
   const clean = words(office);
-  const distPos = /\b(?:commissioner\s+)?district\s*(?:no\.?|#)?\s*0*([0-9]+[a-z]?)\b/iu.exec(
-    clean,
-  );
-  if (distPos?.[1] !== undefined) {
-    return `District ${distPos[1]}`;
+  const stripped = clean.replace(ENTITY_DISTRICT_PREFIX_RE, '').trim() || clean;
+
+  // 1. At-Large seats (including numbered forms like "Director At-Large No. 1",
+  //    "SCHOOL DIRECTOR #04 At Large", "At Large- AL#1", "School Director AL5").
+  if (/\bat[\s-]+large\b|\bal#?\s*0*[0-9]+\b|\b[0-9]+\s+al\b/iu.test(stripped)) {
+    const numMatch =
+      /(?:(?:\bpos(?:i?tion|\.)?|\bseat|\bno\s*\.?|\bnumber|\bal#?)\s*|#)\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
+        stripped,
+      );
+    if (numMatch?.[1] !== undefined) {
+      return `At-Large ${numMatch[1].toUpperCase()}`;
+    }
+    const afterAtLarge = /\bat[\s-]+large[\s,;-]*(?:\(?0*([0-9]+[a-z]?)\)?|\(?([a-z])\)?)\b/iu.exec(
+      stripped,
+    );
+    if (afterAtLarge !== null) {
+      const token = afterAtLarge[1] ?? afterAtLarge[2];
+      if (token !== undefined) return `At-Large ${token.toUpperCase()}`;
+    }
+    const trailingAl = /\b0*([0-9]+)\s+al\b/iu.exec(stripped);
+    if (trailingAl?.[1] !== undefined) {
+      return `At-Large ${trailingAl[1].toUpperCase()}`;
+    }
+    return 'At-Large';
   }
+
+  // 2. Explicit Position / Pos. / Seat / Dept. / Department (handles "Pos (2)", "Postion 1"),
+  //    preserving a preceding Ward or Subdistrict qualifier so multi-ward/district positions
+  //    such as "Council Ward 1 Position 1" and "Council Ward 2 Position 1" stay distinct.
   const pos =
-    /\b(?:position|pos\.?|seat|dept\.?|department)\s*(?:no\.?|#)?\s*0*([0-9]+[a-z]?)\b/iu.exec(
-      clean,
+    /\b(?:pos(?:i?tion|\.)?|seat|dept\.?|department)\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
+      stripped,
     );
   if (pos?.[1] !== undefined) {
+    const beforePos = stripped.slice(0, pos.index);
+    const wardPrefix = /\bward\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
+      beforePos,
+    );
+    if (wardPrefix?.[1] !== undefined) {
+      return `Ward ${wardPrefix[1]} Position ${pos[1]}`;
+    }
+    const distPrefix =
+      /\b(?:(?:residency|commissioner|director|council|sub-?)\s+)?dist(?:rict)?\.?\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
+        beforePos,
+      );
+    if (distPrefix?.[1] !== undefined) {
+      return `District ${distPrefix[1]} Position ${pos[1]}`;
+    }
     return `Position ${pos[1]}`;
   }
-  const ward = /\bward\s*(?:no\.?|#)?\s*0*([0-9]+[a-z]?)\b/iu.exec(clean);
+
+  // 3. Explicit Ward.
+  const ward = /\bward\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(stripped);
   if (ward?.[1] !== undefined) {
     return `Ward ${ward[1]}`;
   }
-  if (/\bat[\s-]+large\b/iu.test(clean)) {
-    const suffix = /\bat[\s-]+large\s*(?:position|pos\.?|seat|#)?\s*([a-z0-9]+)\b/iu.exec(clean);
-    return suffix?.[1] !== undefined ? `At-Large ${suffix[1].toUpperCase()}` : 'At-Large';
+
+  // 4. Explicit Subdistrict / Commissioner District / Director District / Residency District / Subdivision.
+  const subDist =
+    /\b(?:(?:county\s+)?commissioner|director|council(?:\s*member|member|man|woman|person)?|sub)[\s,;:-]+(?:(?:residency\s+)?dist(?:rict)?\.?|subdivision)\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
+      stripped,
+    );
+  if (subDist?.[1] !== undefined) {
+    return `District ${subDist[1]}`;
   }
+  const explicitSub =
+    /\b(?:sub-?dist(?:rict)?\.?|subdivision|residency\s+dist(?:rict)?\.?)\s*(?:no\s*\.?|number|#)?\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(
+      stripped,
+    );
+  if (explicitSub?.[1] !== undefined) {
+    return `District ${explicitSub[1]}`;
+  }
+
+  // 5. Explicit Number ("Council #4", "Commissioner No. 3", "Columbia County Commissioner No .2").
+  const numOnly = /(?:(?:\bno\s*\.?|\bnumber)\s*|#)\s*\(?0*([0-9]+[a-z]?)\)?\b/iu.exec(stripped);
+  if (numOnly?.[1] !== undefined) {
+    return `Position ${numOnly[1]}`;
+  }
+
+  // 6. Parenthesized or trailing bare number after a role word ("Council (4)", "Commissioner 3",
+  //    "PUD Comm (1)", "Judge - District Court 1", "Cemetery Commissioner 2 (San Juan)").
+  const roleNum =
+    /\b(?:council(?:\s*member|member|man|woman|person)?|comm(?:issioner|\.)?|director|trustee|supervisor|judge|district\s+court)\s*\(?0*([0-9]+[a-z]?)\)?(?:\s*\([^)]+\))?$/iu.exec(
+      stripped,
+    );
+  if (roleNum?.[1] !== undefined) {
+    return `Position ${roleNum[1]}`;
+  }
+
   return null;
 }
 
@@ -651,12 +738,19 @@ export function parseWaRaceListCsv(
   return rows;
 }
 
+function normalizeOfficeKey(raw: string): string {
+  return words(raw)
+    .toLowerCase()
+    .replace(/[–—\u2011]/gu, '-')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
 function canonicalSeatKey(row: WaScheduledRaceRow): string {
   const unitPart =
     row.censusUnitKey ??
     `${normalizeCountyName(row.leadCounty)}|${row.kind}|${normalizeDistrictKey(row.district)}`;
-  const seatPart = (row.seat ?? row.office).toLowerCase();
-  return `${unitPart}|${seatPart}`;
+  return `${unitPart}|${row.kind}|${normalizeOfficeKey(row.office)}`;
 }
 
 /**
@@ -839,20 +933,37 @@ function normalizedNameKey(name: string): string {
     .trim();
 }
 
+export function sameReconciledPerson(a: string, b: string): boolean {
+  if (normalizedNameKey(a) === normalizedNameKey(b)) return true;
+  const pa = parseName(a);
+  const pb = parseName(b);
+  if (samePersonName(pa, pb)) return true;
+  return (
+    compatibleGivenName(pa, pb) &&
+    !suffixConflict(pa.suffix, pb.suffix) &&
+    !middleConflict(pa.middle, pb.middle)
+  );
+}
+
 /**
  * Reconciles Washington state race list seats against Washington PDC disclosure seats
  * **seat by seat** (never whole-board newest scrape date):
- * - When both name the same person on a seat -> `agreed`.
+ * - When both name the same person on a seat (including standard nickname/formal-name pairs and
+ *   two-part surnames via `sameReconciledPerson`) -> `agreed`.
  * - When they name different people on the same seat -> the person with the strictly later first
  *   day (`firstDay` / `since` / `termStart`) wins THAT seat (`disclosure_wins` preserves an
  *   appointee whose start date is after the last election; `race_list_wins` seats a winner elected
  *   after the disclosure holder's start date).
+ * - When the race list row is for a short or unexpired term (which has no prior election first
+ *   day because the current occupant was appointed to fill a vacancy) and the disclosure holder
+ *   began at or before the last seated vote -> `race_list_wins`.
  * - When dates are equal or missing on a disputed seat -> `needs_site_check` (never silently
  *   overwriting a sitting appointee with a weekly scrape timestamp).
  */
 export function reconcileWaBoardSeats(
   raceSeats: readonly WaSeatDisclosureCandidate[],
   disclosureSeats: readonly WaSeatDisclosureCandidate[],
+  options?: { readonly readOn?: string | undefined },
 ): readonly WaSeatReconciliationOutcome[] {
   const bySeat = new Map<
     string,
@@ -898,7 +1009,7 @@ export function reconcileWaBoardSeats(
     }
     if (race === undefined || disclosure === undefined) continue;
 
-    if (normalizedNameKey(race.holderName) === normalizedNameKey(disclosure.holderName)) {
+    if (sameReconciledPerson(race.holderName, disclosure.holderName)) {
       outcomes.push({
         seatKey,
         seatLabel: race.seatLabel ?? disclosure.seatLabel,
@@ -936,6 +1047,22 @@ export function reconcileWaBoardSeats(
       }
     }
 
+    if (race.shortOrUnexpired === true && race.firstDay === null && disclosure.firstDay !== null) {
+      const cutoff =
+        race.lastVoteCutoff ??
+        (options?.readOn !== undefined ? `${options.readOn.slice(0, 4)}-01-01` : null);
+      if (cutoff !== null && disclosure.firstDay <= cutoff) {
+        outcomes.push({
+          seatKey,
+          seatLabel: race.seatLabel ?? disclosure.seatLabel,
+          status: 'race_list_wins',
+          winner: race,
+          runnerUp: disclosure,
+        });
+        continue;
+      }
+    }
+
     outcomes.push({
       seatKey,
       seatLabel: race.seatLabel ?? disclosure.seatLabel,
@@ -950,6 +1077,109 @@ export function reconcileWaBoardSeats(
 }
 
 const YEAR_PART_RE = /-(\d{4})\.csv$/u;
+
+const SUPERIOR_POSITION_NUM_RE = /\bposition\s*0*(\d+)\b/iu;
+
+function canonicalWaSuperiorDistrictKey(district: string, county: string): string | null {
+  const cleaned = words(district)
+    .replace(/\s+superior\s+court$/iu, '')
+    .replace(/\s+county$/iu, '')
+    .trim();
+  const raw =
+    cleaned !== ''
+      ? cleaned
+      : words(county)
+          .replace(/\s+county$/iu, '')
+          .trim();
+  if (raw === '') return null;
+  const low = raw.toLowerCase();
+  if (low.includes('benton') || low.includes('franklin')) return 'Benton and Franklin';
+  if (low.includes('ferry') || low.includes('pend oreille') || low.includes('stevens')) {
+    return 'Ferry, Pend Oreille and Stevens';
+  }
+  if (low.includes('asotin') || low.includes('columbia') || low.includes('garfield')) {
+    return 'Asotin, Columbia and Garfield';
+  }
+  if (low.includes('klickitat') || low.includes('skamania')) return 'Klickitat and Skamania';
+  if (low.includes('pacific') || low.includes('wahkiakum')) return 'Pacific and Wahkiakum';
+  // Title-case each word cleanly (handles uppercase variants like "WHITMAN").
+  return raw
+    .split(/\s+/u)
+    .map((part) =>
+      part.length > 0 ? part.charAt(0).toUpperCase() + part.slice(1).toLowerCase() : '',
+    )
+    .join(' ');
+}
+
+/**
+ * Extracts sitting Washington Superior Court judge position numbers from VoteWA scheduled-race
+ * exports (`districtName -> judgeFullLower -> positionNumber`), respecting the statutory term
+ * start guard on `readOn` and preferring the most recent active term when multiple years name a
+ * seat.
+ */
+export function extractWaSuperiorCourtPositions(
+  exportsByYear: readonly { readonly year: number; readonly csvText: string }[],
+  readOn: string,
+): ReadonlyMap<string, ReadonlyMap<string, number>> {
+  const byDistrict = new Map<
+    string,
+    Map<string, { readonly position: number; readonly termStart: string }>
+  >();
+
+  const sortedExports = [...exportsByYear].sort((a, b) => a.year - b.year);
+  for (const exp of sortedExports) {
+    const parsed = parseWaRaceListCsv(exp.csvText, {
+      scheduledYear: exp.year,
+      readOn,
+    });
+    for (const row of parsed) {
+      if (row.kind !== 'court' || row.holder === null || row.seat === null) continue;
+      if (!/\bsuperior\s+court\b/iu.test(`${row.district} ${row.office}`)) continue;
+      const posMatch = SUPERIOR_POSITION_NUM_RE.exec(row.seat);
+      if (posMatch?.[1] === undefined) continue;
+      const position = Number(posMatch[1]);
+      if (!Number.isInteger(position) || position < 1) continue;
+      const districtKey = canonicalWaSuperiorDistrictKey(row.district, row.county);
+      if (districtKey === null) continue;
+
+      const judgeKey = row.holder.full.toLowerCase();
+      const termStart = row.termStartDate ?? '';
+      let map = byDistrict.get(districtKey);
+      if (map === undefined) {
+        map = new Map();
+        byDistrict.set(districtKey, map);
+      }
+      const existing = map.get(judgeKey);
+      if (existing === undefined || termStart >= existing.termStart) {
+        map.set(judgeKey, { position, termStart });
+      }
+    }
+  }
+
+  const result = new Map<string, ReadonlyMap<string, number>>();
+  for (const [districtKey, entries] of byDistrict) {
+    const positions = new Map<string, number>();
+    for (const [judgeKey, entry] of entries) {
+      positions.set(judgeKey, entry.position);
+    }
+    if (positions.size > 0) {
+      result.set(districtKey, positions);
+    }
+  }
+  return result;
+}
+
+/**
+ * Loads Superior Court judge position numbers from the newest stored `wa-scheduled-races`
+ * snapshots in `ctx.bucket`. Returns an empty map when no snapshots are stored yet.
+ */
+export async function loadWaSuperiorCourtPositions(
+  ctx: RunContext,
+): Promise<ReadonlyMap<string, ReadonlyMap<string, number>>> {
+  const exportsByYear = await readStoredExports(ctx);
+  if (exportsByYear.length === 0) return new Map();
+  return extractWaSuperiorCourtPositions(exportsByYear, ctx.today);
+}
 
 /** Loads the newest stored per-year VoteWA ScheduledRaces CSVs from the pipeline bucket. */
 async function readStoredExports(

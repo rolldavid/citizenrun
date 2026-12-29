@@ -104,7 +104,7 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Library of Congress: https://api.congress.gov/
 - Wikimedia Foundation: https://en.wikipedia.org/
 - Wikimedia Foundation: https://commons.wikimedia.org/
-- Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display): https://data.capitol.texas.gov/
+- Texas Legislative Council, Precincts26G, November 2026 general, CC BY (selected counties, reprojected and simplified for display): https://data.capitol.texas.gov/
 - Washington Secretary of State, 2026 general election precincts: https://www.sos.wa.gov/
 - Colorado Department of Local Affairs: https://storage.googleapis.com/
 - Arkansas GIS Office: https://gis.arkansas.gov/
@@ -203,3 +203,4 @@ The compiled data in this bundle is licensed under the Creative Commons Attribut
 - Vermont Secretary of State, Elections Division: https://static.electionresults.vermont.gov/
 - Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts: https://services3.arcgis.com/
 - Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries: https://gisdata.in.gov/
+- Wyoming Department of Audit Public Funds Division: https://audit.wyo.gov/

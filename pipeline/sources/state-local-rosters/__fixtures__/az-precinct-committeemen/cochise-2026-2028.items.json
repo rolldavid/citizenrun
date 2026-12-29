@@ -1,0 +1,1710 @@
+[
+  [
+    {
+      "x": 13,
+      "y": 580,
+      "str": "Current as of 12/11/2026",
+      "width": 105
+    },
+    {
+      "x": 295,
+      "y": 580,
+      "str": "2026-2028 Democratic Precinct Committeemen",
+      "width": 200
+    },
+    {
+      "x": 700,
+      "y": 580,
+      "str": "Cochise County, AZ",
+      "width": 79
+    },
+    {
+      "x": 15,
+      "y": 537,
+      "str": "Prec #",
+      "width": 25
+    },
+    {
+      "x": 32,
+      "y": 537,
+      "str": "Prec. Name",
+      "width": 51
+    },
+    {
+      "x": 135,
+      "y": 537,
+      "str": "NTE",
+      "width": 15
+    },
+    {
+      "x": 175,
+      "y": 537,
+      "str": "Last Name",
+      "width": 57
+    },
+    {
+      "x": 254,
+      "y": 537,
+      "str": "First Name",
+      "width": 58
+    },
+    {
+      "x": 315,
+      "y": 539,
+      "str": "Middle",
+      "width": 24
+    },
+    {
+      "x": 368,
+      "y": 537,
+      "str": "City",
+      "width": 21
+    },
+    {
+      "x": 421,
+      "y": 537,
+      "str": "State",
+      "width": 27
+    },
+    {
+      "x": 460,
+      "y": 538,
+      "str": "ZIP",
+      "width": 16
+    },
+    {
+      "x": 490,
+      "y": 539,
+      "str": "Appointment Date",
+      "width": 64
+    },
+    {
+      "x": 15,
+      "y": 522,
+      "str": "01",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 522,
+      "str": "BE BENSON",
+      "width": 55
+    },
+    {
+      "x": 143,
+      "y": 522,
+      "str": "4",
+      "width": 4
+    },
+    {
+      "x": 158,
+      "y": 523,
+      "str": "Hernandez",
+      "width": 55
+    },
+    {
+      "x": 251,
+      "y": 523,
+      "str": "Belinda",
+      "width": 37
+    },
+    {
+      "x": 318,
+      "y": 523,
+      "str": "M",
+      "width": 9
+    },
+    {
+      "x": 15,
+      "y": 508,
+      "str": "01",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 508,
+      "str": "BE BENSON",
+      "width": 55
+    },
+    {
+      "x": 15,
+      "y": 493,
+      "str": "01",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 493,
+      "str": "BE BENSON",
+      "width": 55
+    },
+    {
+      "x": 15,
+      "y": 479,
+      "str": "01",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 479,
+      "str": "BE BENSON",
+      "width": 55
+    },
+    {
+      "x": 15,
+      "y": 465,
+      "str": "02",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 465,
+      "str": "BE J-SIX",
+      "width": 38
+    },
+    {
+      "x": 143,
+      "y": 465,
+      "str": "3",
+      "width": 4
+    },
+    {
+      "x": 158,
+      "y": 465,
+      "str": "Dorenkamp",
+      "width": 58
+    },
+    {
+      "x": 251,
+      "y": 465,
+      "str": "Milessia",
+      "width": 40
+    },
+    {
+      "x": 15,
+      "y": 450,
+      "str": "02",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 450,
+      "str": "BE J-SIX",
+      "width": 38
+    },
+    {
+      "x": 158,
+      "y": 451,
+      "str": "Woodburn",
+      "width": 52
+    },
+    {
+      "x": 251,
+      "y": 451,
+      "str": "Brent",
+      "width": 27
+    },
+    {
+      "x": 15,
+      "y": 437,
+      "str": "02",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 437,
+      "str": "BE J-SIX",
+      "width": 38
+    },
+    {
+      "x": 158,
+      "y": 437,
+      "str": "Brown",
+      "width": 32
+    },
+    {
+      "x": 251,
+      "y": 437,
+      "str": "Georgia",
+      "width": 40
+    },
+    {
+      "x": 382,
+      "y": 26,
+      "str": "Page 1",
+      "width": 28
+    }
+  ],
+  [
+    {
+      "x": 13,
+      "y": 580,
+      "str": "Current as of 12/11/2026",
+      "width": 105
+    },
+    {
+      "x": 295,
+      "y": 580,
+      "str": "2026-2028 Democratic Precinct Committeemen",
+      "width": 200
+    },
+    {
+      "x": 700,
+      "y": 580,
+      "str": "Cochise County, AZ",
+      "width": 79
+    },
+    {
+      "x": 15,
+      "y": 537,
+      "str": "Prec #",
+      "width": 25
+    },
+    {
+      "x": 32,
+      "y": 537,
+      "str": "Prec. Name",
+      "width": 51
+    },
+    {
+      "x": 135,
+      "y": 537,
+      "str": "NTE",
+      "width": 15
+    },
+    {
+      "x": 175,
+      "y": 537,
+      "str": "Last Name",
+      "width": 57
+    },
+    {
+      "x": 254,
+      "y": 537,
+      "str": "First Name",
+      "width": 58
+    },
+    {
+      "x": 315,
+      "y": 539,
+      "str": "Middle",
+      "width": 24
+    },
+    {
+      "x": 368,
+      "y": 537,
+      "str": "City",
+      "width": 21
+    },
+    {
+      "x": 421,
+      "y": 537,
+      "str": "State",
+      "width": 27
+    },
+    {
+      "x": 460,
+      "y": 538,
+      "str": "ZIP",
+      "width": 16
+    },
+    {
+      "x": 490,
+      "y": 539,
+      "str": "Appointment Date",
+      "width": 64
+    },
+    {
+      "x": 15,
+      "y": 493,
+      "str": "24",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 493,
+      "str": "ST DAVID",
+      "width": 43
+    },
+    {
+      "x": 143,
+      "y": 493,
+      "str": "3",
+      "width": 4
+    },
+    {
+      "x": 158,
+      "y": 494,
+      "str": "White",
+      "width": 29
+    },
+    {
+      "x": 251,
+      "y": 494,
+      "str": "Laura",
+      "width": 29
+    },
+    {
+      "x": 15,
+      "y": 479,
+      "str": "24",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 479,
+      "str": "ST DAVID",
+      "width": 43
+    },
+    {
+      "x": 158,
+      "y": 480,
+      "str": "Thomas",
+      "width": 41
+    },
+    {
+      "x": 251,
+      "y": 480,
+      "str": "Alan",
+      "width": 22
+    },
+    {
+      "x": 15,
+      "y": 465,
+      "str": "24",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 465,
+      "str": "ST DAVID",
+      "width": 43
+    },
+    {
+      "x": 158,
+      "y": 465,
+      "str": "Thomas",
+      "width": 41
+    },
+    {
+      "x": 251,
+      "y": 465,
+      "str": "Nancy",
+      "width": 32
+    },
+    {
+      "x": 382,
+      "y": 26,
+      "str": "Page 4",
+      "width": 28
+    }
+  ],
+  [
+    {
+      "x": 13,
+      "y": 580,
+      "str": "Current as of 12/11/2026",
+      "width": 105
+    },
+    {
+      "x": 295,
+      "y": 580,
+      "str": "2026-2028 Democratic Precinct Committeemen",
+      "width": 200
+    },
+    {
+      "x": 700,
+      "y": 580,
+      "str": "Cochise County, AZ",
+      "width": 79
+    },
+    {
+      "x": 15,
+      "y": 537,
+      "str": "Prec #",
+      "width": 25
+    },
+    {
+      "x": 32,
+      "y": 537,
+      "str": "Prec. Name",
+      "width": 51
+    },
+    {
+      "x": 135,
+      "y": 537,
+      "str": "NTE",
+      "width": 15
+    },
+    {
+      "x": 175,
+      "y": 537,
+      "str": "Last Name",
+      "width": 57
+    },
+    {
+      "x": 254,
+      "y": 537,
+      "str": "First Name",
+      "width": 58
+    },
+    {
+      "x": 315,
+      "y": 539,
+      "str": "Middle",
+      "width": 24
+    },
+    {
+      "x": 368,
+      "y": 537,
+      "str": "City",
+      "width": 21
+    },
+    {
+      "x": 421,
+      "y": 537,
+      "str": "State",
+      "width": 27
+    },
+    {
+      "x": 460,
+      "y": 538,
+      "str": "ZIP",
+      "width": 16
+    },
+    {
+      "x": 490,
+      "y": 539,
+      "str": "Appointment Date",
+      "width": 64
+    },
+    {
+      "x": 15,
+      "y": 522,
+      "str": "52",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 522,
+      "str": "THREE CANYONS",
+      "width": 80
+    },
+    {
+      "x": 158,
+      "y": 523,
+      "str": "Lancaster",
+      "width": 49
+    },
+    {
+      "x": 251,
+      "y": 523,
+      "str": "Joan",
+      "width": 24
+    },
+    {
+      "x": 15,
+      "y": 508,
+      "str": "53",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 508,
+      "str": "GREENBUSH",
+      "width": 59
+    },
+    {
+      "x": 143,
+      "y": 508,
+      "str": "1",
+      "width": 4
+    },
+    {
+      "x": 15,
+      "y": 493,
+      "str": "54",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 493,
+      "str": "PARKER",
+      "width": 38
+    },
+    {
+      "x": 143,
+      "y": 493,
+      "str": "1",
+      "width": 4
+    },
+    {
+      "x": 15,
+      "y": 479,
+      "str": "55",
+      "width": 9
+    },
+    {
+      "x": 32,
+      "y": 479,
+      "str": "MONTEZUMA",
+      "width": 60
+    },
+    {
+      "x": 143,
+      "y": 479,
+      "str": "1",
+      "width": 4
+    },
+    {
+      "x": 382,
+      "y": 26,
+      "str": "Page 7",
+      "width": 28
+    }
+  ],
+  [
+    {
+      "x": 13,
+      "y": 759,
+      "str": "Current as of 12/11/2026",
+      "width": 114
+    },
+    {
+      "x": 503,
+      "y": 759,
+      "str": "2026-2028 Democratic Precinct Committeemen",
+      "width": 217
+    },
+    {
+      "x": 1125,
+      "y": 759,
+      "str": "Cochise County, AZ",
+      "width": 86
+    },
+    {
+      "x": 188,
+      "y": 728,
+      "str": "Last Name",
+      "width": 61
+    },
+    {
+      "x": 264,
+      "y": 728,
+      "str": "First Name",
+      "width": 62
+    },
+    {
+      "x": 333,
+      "y": 729,
+      "str": "Middle",
+      "width": 26
+    },
+    {
+      "x": 384,
+      "y": 728,
+      "str": "City",
+      "width": 23
+    },
+    {
+      "x": 433,
+      "y": 728,
+      "str": "State",
+      "width": 29
+    },
+    {
+      "x": 478,
+      "y": 728,
+      "str": "ZIP",
+      "width": 17
+    },
+    {
+      "x": 513,
+      "y": 728,
+      "str": "Appointed",
+      "width": 59
+    },
+    {
+      "x": 15,
+      "y": 713,
+      "str": "Prec #",
+      "width": 27
+    },
+    {
+      "x": 31,
+      "y": 713,
+      "str": "Prec. Name",
+      "width": 54
+    },
+    {
+      "x": 161,
+      "y": 713,
+      "str": "NTE",
+      "width": 16
+    },
+    {
+      "x": 15,
+      "y": 697,
+      "str": "01",
+      "width": 10
+    },
+    {
+      "x": 31,
+      "y": 697,
+      "str": "BE BENSON",
+      "width": 58
+    },
+    {
+      "x": 166,
+      "y": 697,
+      "str": "1",
+      "width": 4
+    },
+    {
+      "x": 15,
+      "y": 202,
+      "str": "33",
+      "width": 10
+    },
+    {
+      "x": 31,
+      "y": 202,
+      "str": "SV ESTATES",
+      "width": 61
+    },
+    {
+      "x": 166,
+      "y": 202,
+      "str": "1",
+      "width": 4
+    },
+    {
+      "x": 179,
+      "y": 201,
+      "str": "Dalton-Webb",
+      "width": 71
+    },
+    {
+      "x": 261,
+      "y": 201,
+      "str": "Eli",
+      "width": 13
+    },
+    {
+      "x": 15,
+      "y": 31,
+      "str": "44",
+      "width": 10
+    },
+    {
+      "x": 31,
+      "y": 31,
+      "str": "TOMBSTONE",
+      "width": 63
+    },
+    {
+      "x": 166,
+      "y": 31,
+      "str": "1",
+      "width": 4
+    },
+    {
+      "x": 597,
+      "y": 26,
+      "str": "Page 8",
+      "width": 30
+    }
+  ],
+  [
+    {
+      "x": 13,
+      "y": 759,
+      "str": "Current as of 12/11/2026",
+      "width": 114
+    },
+    {
+      "x": 503,
+      "y": 759,
+      "str": "2026-2028 Democratic Precinct Committeemen",
+      "width": 217
+    },
+    {
+      "x": 1125,
+      "y": 759,
+      "str": "Cochise County, AZ",
+      "width": 86
+    },
+    {
+      "x": 15,
+      "y": 744,
+      "str": "45",
+      "width": 10
+    },
+    {
+      "x": 31,
+      "y": 744,
+      "str": "WEBB",
+      "width": 30
+    },
+    {
+      "x": 166,
+      "y": 744,
+      "str": "1",
+      "width": 4
+    },
+    {
+      "x": 15,
+      "y": 713,
+      "str": "47",
+      "width": 10
+    },
+    {
+      "x": 31,
+      "y": 713,
+      "str": "WI KANSAS SETTLEMENT",
+      "width": 124
+    },
+    {
+      "x": 166,
+      "y": 713,
+      "str": "1",
+      "width": 4
+    },
+    {
+      "x": 179,
+      "y": 712,
+      "str": "Yokem",
+      "width": 37
+    },
+    {
+      "x": 261,
+      "y": 712,
+      "str": "Brice",
+      "width": 27
+    },
+    {
+      "x": 15,
+      "y": 590,
+      "str": "55",
+      "width": 10
+    },
+    {
+      "x": 31,
+      "y": 589,
+      "str": "MONTEZUMA",
+      "width": 64
+    },
+    {
+      "x": 166,
+      "y": 589,
+      "str": "0",
+      "width": 4
+    },
+    {
+      "x": 597,
+      "y": 26,
+      "str": "Page 9",
+      "width": 30
+    }
+  ],
+  [
+    {
+      "x": 13,
+      "y": 759,
+      "str": "Current as of 12/11/2026",
+      "width": 108
+    },
+    {
+      "x": 509,
+      "y": 759,
+      "str": "2026-2028 Democratic Precinct Committeemen",
+      "width": 205
+    },
+    {
+      "x": 1130,
+      "y": 759,
+      "str": "Cochise County, AZ",
+      "width": 81
+    },
+    {
+      "x": 376,
+      "y": 751,
+      "str": "M",
+      "width": 9
+    },
+    {
+      "x": 460,
+      "y": 751,
+      "str": "Sta",
+      "width": 18
+    },
+    {
+      "x": 27,
+      "y": 745,
+      "str": "#",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 745,
+      "str": "Precinct Name",
+      "width": 79
+    },
+    {
+      "x": 168,
+      "y": 744,
+      "str": "NTE",
+      "width": 23
+    },
+    {
+      "x": 222,
+      "y": 744,
+      "str": "Last Name",
+      "width": 58
+    },
+    {
+      "x": 309,
+      "y": 744,
+      "str": "First Name",
+      "width": 59
+    },
+    {
+      "x": 412,
+      "y": 744,
+      "str": "City",
+      "width": 22
+    },
+    {
+      "x": 496,
+      "y": 744,
+      "str": "ZIP",
+      "width": 18
+    },
+    {
+      "x": 558,
+      "y": 744,
+      "str": "Appointed",
+      "width": 56
+    },
+    {
+      "x": 375,
+      "y": 737,
+      "str": "id",
+      "width": 10
+    },
+    {
+      "x": 464,
+      "y": 737,
+      "str": "te",
+      "width": 10
+    },
+    {
+      "x": 27,
+      "y": 729,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 729,
+      "str": "BE BENSON",
+      "width": 66
+    },
+    {
+      "x": 176,
+      "y": 729,
+      "str": "7",
+      "width": 6
+    },
+    {
+      "x": 198,
+      "y": 729,
+      "str": "Brooks",
+      "width": 36
+    },
+    {
+      "x": 307,
+      "y": 729,
+      "str": "Ron",
+      "width": 21
+    },
+    {
+      "x": 27,
+      "y": 715,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 715,
+      "str": "BE BENSON",
+      "width": 66
+    },
+    {
+      "x": 198,
+      "y": 714,
+      "str": "Post",
+      "width": 23
+    },
+    {
+      "x": 307,
+      "y": 714,
+      "str": "Debra",
+      "width": 31
+    },
+    {
+      "x": 27,
+      "y": 700,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 700,
+      "str": "BE BENSON",
+      "width": 66
+    },
+    {
+      "x": 198,
+      "y": 700,
+      "str": "Scott",
+      "width": 26
+    },
+    {
+      "x": 307,
+      "y": 700,
+      "str": "George",
+      "width": 38
+    },
+    {
+      "x": 27,
+      "y": 685,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 685,
+      "str": "BE BENSON",
+      "width": 66
+    },
+    {
+      "x": 198,
+      "y": 685,
+      "str": "Comaduran",
+      "width": 60
+    },
+    {
+      "x": 307,
+      "y": 685,
+      "str": "John",
+      "width": 25
+    },
+    {
+      "x": 27,
+      "y": 670,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 670,
+      "str": "BE BENSON",
+      "width": 66
+    },
+    {
+      "x": 198,
+      "y": 670,
+      "str": "Dempster",
+      "width": 49
+    },
+    {
+      "x": 307,
+      "y": 670,
+      "str": "Larry",
+      "width": 26
+    },
+    {
+      "x": 27,
+      "y": 656,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 656,
+      "str": "BE BENSON",
+      "width": 66
+    },
+    {
+      "x": 27,
+      "y": 641,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 641,
+      "str": "BE BENSON",
+      "width": 66
+    },
+    {
+      "x": 27,
+      "y": 213,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 213,
+      "str": "COCHISE STRONGHOLD",
+      "width": 136
+    },
+    {
+      "x": 176,
+      "y": 212,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 198,
+      "y": 213,
+      "str": "Antenori",
+      "width": 42
+    },
+    {
+      "x": 307,
+      "y": 213,
+      "str": "Frank",
+      "width": 29
+    },
+    {
+      "x": 375,
+      "y": 213,
+      "str": "R",
+      "width": 8
+    },
+    {
+      "x": 27,
+      "y": 198,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 198,
+      "str": "COCHISE STRONGHOLD",
+      "width": 136
+    },
+    {
+      "x": 198,
+      "y": 198,
+      "str": "Antenori III",
+      "width": 55
+    },
+    {
+      "x": 307,
+      "y": 198,
+      "str": "Frank",
+      "width": 29
+    },
+    {
+      "x": 27,
+      "y": 183,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 183,
+      "str": "COCHISE STRONGHOLD",
+      "width": 136
+    },
+    {
+      "x": 198,
+      "y": 183,
+      "str": "Johnson",
+      "width": 43
+    },
+    {
+      "x": 307,
+      "y": 183,
+      "str": "Karen",
+      "width": 30
+    },
+    {
+      "x": 27,
+      "y": 169,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 169,
+      "str": "COCHISE STRONGHOLD",
+      "width": 136
+    },
+    {
+      "x": 198,
+      "y": 168,
+      "str": "Johnson",
+      "width": 43
+    },
+    {
+      "x": 307,
+      "y": 168,
+      "str": "Alan",
+      "width": 23
+    },
+    {
+      "x": 27,
+      "y": 154,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 154,
+      "str": "COCHISE STRONGHOLD",
+      "width": 136
+    },
+    {
+      "x": 198,
+      "y": 154,
+      "str": "Larson",
+      "width": 35
+    },
+    {
+      "x": 307,
+      "y": 154,
+      "str": "Nolan",
+      "width": 30
+    },
+    {
+      "x": 27,
+      "y": 139,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 139,
+      "str": "COCHISE STRONGHOLD",
+      "width": 136
+    },
+    {
+      "x": 198,
+      "y": 139,
+      "str": "Sweatt",
+      "width": 35
+    },
+    {
+      "x": 307,
+      "y": 139,
+      "str": "Greg",
+      "width": 25
+    },
+    {
+      "x": 27,
+      "y": 124,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 124,
+      "str": "COCHISE STRONGHOLD",
+      "width": 136
+    },
+    {
+      "x": 198,
+      "y": 124,
+      "str": "Spencer",
+      "width": 43
+    },
+    {
+      "x": 307,
+      "y": 124,
+      "str": "Mark",
+      "width": 25
+    },
+    {
+      "x": 27,
+      "y": 109,
+      "str": "8",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 109,
+      "str": "COCHISE STRONGHOLD",
+      "width": 136
+    },
+    {
+      "x": 198,
+      "y": 109,
+      "str": "Spencer",
+      "width": 43
+    },
+    {
+      "x": 307,
+      "y": 109,
+      "str": "Stefanie",
+      "width": 42
+    },
+    {
+      "x": 595,
+      "y": 26,
+      "str": "Page 10",
+      "width": 33
+    }
+  ],
+  [
+    {
+      "x": 13,
+      "y": 759,
+      "str": "Current as of 12/11/2026",
+      "width": 108
+    },
+    {
+      "x": 509,
+      "y": 759,
+      "str": "2026-2028 Democratic Precinct Committeemen",
+      "width": 205
+    },
+    {
+      "x": 1130,
+      "y": 759,
+      "str": "Cochise County, AZ",
+      "width": 81
+    },
+    {
+      "x": 376,
+      "y": 751,
+      "str": "M",
+      "width": 9
+    },
+    {
+      "x": 460,
+      "y": 751,
+      "str": "Sta",
+      "width": 18
+    },
+    {
+      "x": 27,
+      "y": 745,
+      "str": "#",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 745,
+      "str": "Precinct Name",
+      "width": 79
+    },
+    {
+      "x": 168,
+      "y": 744,
+      "str": "NTE",
+      "width": 23
+    },
+    {
+      "x": 222,
+      "y": 744,
+      "str": "Last Name",
+      "width": 58
+    },
+    {
+      "x": 309,
+      "y": 744,
+      "str": "First Name",
+      "width": 59
+    },
+    {
+      "x": 412,
+      "y": 744,
+      "str": "City",
+      "width": 22
+    },
+    {
+      "x": 496,
+      "y": 744,
+      "str": "ZIP",
+      "width": 18
+    },
+    {
+      "x": 558,
+      "y": 744,
+      "str": "Appointed",
+      "width": 56
+    },
+    {
+      "x": 375,
+      "y": 737,
+      "str": "id",
+      "width": 10
+    },
+    {
+      "x": 464,
+      "y": 737,
+      "str": "te",
+      "width": 10
+    },
+    {
+      "x": 24,
+      "y": 183,
+      "str": "34",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 183,
+      "str": "SV HOPI",
+      "width": 46
+    },
+    {
+      "x": 176,
+      "y": 183,
+      "str": "6",
+      "width": 6
+    },
+    {
+      "x": 198,
+      "y": 183,
+      "str": "Gowan",
+      "width": 36
+    },
+    {
+      "x": 307,
+      "y": 183,
+      "str": "Jessica",
+      "width": 38
+    },
+    {
+      "x": 24,
+      "y": 169,
+      "str": "34",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 169,
+      "str": "SV HOPI",
+      "width": 46
+    },
+    {
+      "x": 198,
+      "y": 168,
+      "str": "Gowan",
+      "width": 36
+    },
+    {
+      "x": 307,
+      "y": 168,
+      "str": "Aiden",
+      "width": 29
+    },
+    {
+      "x": 24,
+      "y": 154,
+      "str": "34",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 154,
+      "str": "SV HOPI",
+      "width": 46
+    },
+    {
+      "x": 198,
+      "y": 154,
+      "str": "Gowan Jr.",
+      "width": 52
+    },
+    {
+      "x": 307,
+      "y": 154,
+      "str": "David",
+      "width": 29
+    },
+    {
+      "x": 24,
+      "y": 139,
+      "str": "34",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 139,
+      "str": "SV HOPI",
+      "width": 46
+    },
+    {
+      "x": 198,
+      "y": 139,
+      "str": "Gowan Sr.",
+      "width": 54
+    },
+    {
+      "x": 307,
+      "y": 139,
+      "str": "David",
+      "width": 29
+    },
+    {
+      "x": 24,
+      "y": 124,
+      "str": "34",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 124,
+      "str": "SV HOPI",
+      "width": 46
+    },
+    {
+      "x": 198,
+      "y": 124,
+      "str": "Wenc",
+      "width": 30
+    },
+    {
+      "x": 307,
+      "y": 124,
+      "str": "Anthony",
+      "width": 42
+    },
+    {
+      "x": 24,
+      "y": 109,
+      "str": "34",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 109,
+      "str": "SV HOPI",
+      "width": 46
+    },
+    {
+      "x": 198,
+      "y": 109,
+      "str": "Wisniewski",
+      "width": 57
+    },
+    {
+      "x": 307,
+      "y": 109,
+      "str": "Jenifer",
+      "width": 34
+    },
+    {
+      "x": 595,
+      "y": 26,
+      "str": "Page 13",
+      "width": 33
+    }
+  ],
+  [
+    {
+      "x": 13,
+      "y": 759,
+      "str": "Current as of 12/11/2026",
+      "width": 108
+    },
+    {
+      "x": 509,
+      "y": 759,
+      "str": "2026-2028 Democratic Precinct Committeemen",
+      "width": 205
+    },
+    {
+      "x": 1130,
+      "y": 759,
+      "str": "Cochise County, AZ",
+      "width": 81
+    },
+    {
+      "x": 376,
+      "y": 751,
+      "str": "M",
+      "width": 9
+    },
+    {
+      "x": 460,
+      "y": 751,
+      "str": "Sta",
+      "width": 18
+    },
+    {
+      "x": 27,
+      "y": 745,
+      "str": "#",
+      "width": 6
+    },
+    {
+      "x": 49,
+      "y": 745,
+      "str": "Precinct Name",
+      "width": 79
+    },
+    {
+      "x": 168,
+      "y": 744,
+      "str": "NTE",
+      "width": 23
+    },
+    {
+      "x": 222,
+      "y": 744,
+      "str": "Last Name",
+      "width": 58
+    },
+    {
+      "x": 309,
+      "y": 744,
+      "str": "First Name",
+      "width": 59
+    },
+    {
+      "x": 412,
+      "y": 744,
+      "str": "City",
+      "width": 22
+    },
+    {
+      "x": 496,
+      "y": 744,
+      "str": "ZIP",
+      "width": 18
+    },
+    {
+      "x": 558,
+      "y": 744,
+      "str": "Appointed",
+      "width": 56
+    },
+    {
+      "x": 375,
+      "y": 737,
+      "str": "id",
+      "width": 10
+    },
+    {
+      "x": 464,
+      "y": 737,
+      "str": "te",
+      "width": 10
+    },
+    {
+      "x": 24,
+      "y": 228,
+      "str": "53",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 228,
+      "str": "GREENBUSH",
+      "width": 72
+    },
+    {
+      "x": 176,
+      "y": 227,
+      "str": "2",
+      "width": 6
+    },
+    {
+      "x": 198,
+      "y": 227,
+      "str": "Bias",
+      "width": 22
+    },
+    {
+      "x": 307,
+      "y": 227,
+      "str": "Lloyd",
+      "width": 27
+    },
+    {
+      "x": 24,
+      "y": 213,
+      "str": "53",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 213,
+      "str": "GREENBUSH",
+      "width": 72
+    },
+    {
+      "x": 198,
+      "y": 213,
+      "str": "McMahon",
+      "width": 50
+    },
+    {
+      "x": 307,
+      "y": 213,
+      "str": "Kollean",
+      "width": 38
+    },
+    {
+      "x": 24,
+      "y": 198,
+      "str": "54",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 198,
+      "str": "PARKER",
+      "width": 47
+    },
+    {
+      "x": 176,
+      "y": 198,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 198,
+      "y": 198,
+      "str": "Spain",
+      "width": 29
+    },
+    {
+      "x": 307,
+      "y": 198,
+      "str": "Dorothy",
+      "width": 40
+    },
+    {
+      "x": 24,
+      "y": 183,
+      "str": "55",
+      "width": 13
+    },
+    {
+      "x": 49,
+      "y": 183,
+      "str": "MONTEZUMA",
+      "width": 74
+    },
+    {
+      "x": 176,
+      "y": 183,
+      "str": "1",
+      "width": 6
+    },
+    {
+      "x": 595,
+      "y": 26,
+      "str": "Page 16",
+      "width": 33
+    }
+  ]
+]

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.talonpointemetrodistrict.com/board-members",
+  "fetchedAt": "2026-12-27T11:54:01.047Z",
+  "sha256": "1a5114afe93bacc228725d440db0afe04f2bab45afaa19499858d25ae58ad3af",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "0ac2b36f087f56ffc21f6df168525660e96fa8930e0f96b737e40ce6293fb603",
+  "transformations": [
+    "Removed script, style, noscript, svg, iframe, meta, link, and comment elements while preserving real page HTML structure.",
+    "Redacted all email addresses, phone numbers, and street or mailing addresses to ensure zero PII in the saved fixture."
+  ]
+}

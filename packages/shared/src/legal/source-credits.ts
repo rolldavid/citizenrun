@@ -98,7 +98,7 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Library of Congress', url: 'https://api.congress.gov/' },
   { name: 'Wikimedia Foundation', url: 'https://en.wikipedia.org/' },
   { name: 'Wikimedia Foundation', url: 'https://commons.wikimedia.org/' },
-  { name: 'Texas Legislative Council, Precincts26P, March 2026 primary, CC BY (selected counties, reprojected and simplified for display)', url: 'https://data.capitol.texas.gov/' },
+  { name: 'Texas Legislative Council, Precincts26G, November 2026 general, CC BY (selected counties, reprojected and simplified for display)', url: 'https://data.capitol.texas.gov/' },
   { name: 'Washington Secretary of State, 2026 general election precincts', url: 'https://www.sos.wa.gov/' },
   { name: 'Colorado Department of Local Affairs', url: 'https://storage.googleapis.com/' },
   { name: 'Arkansas GIS Office', url: 'https://gis.arkansas.gov/' },
@@ -197,4 +197,5 @@ export const SOURCE_CREDITS: readonly { name: string; url: string | null }[] = [
   { name: 'Vermont Secretary of State, Elections Division', url: 'https://static.electionresults.vermont.gov/' },
   { name: 'Michigan Department of State, Bureau of Elections, and Center for Shared Solutions, 2026 Voting Precincts', url: 'https://services3.arcgis.com/' },
   { name: 'Indiana General Assembly, Indiana Election Division, and Indiana Geographic Information Office, 2026 Voting District Boundaries', url: 'https://gisdata.in.gov/' },
+  { name: 'Wyoming Department of Audit Public Funds Division', url: 'https://audit.wyo.gov/' },
 ] as const;
