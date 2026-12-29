@@ -17,6 +17,7 @@ export * from './geo.ts';
 export * from './users.ts';
 export * from './user-profile.ts';
 export * from './help.ts';
+export * from './campaigns.ts';
 export * from './slide.ts';
 export * from './shares.ts';
 export * from './posts.ts';

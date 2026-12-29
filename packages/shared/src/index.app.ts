@@ -75,6 +75,8 @@ export * from './schemas/geo.ts';
 export * from './schemas/users.ts';
 // The candidate journey reads a help offer's shape; the app calls the help endpoints through the client.
 export type { HelpOfferView } from './schemas/help.ts';
+// The shapes of the Campaigns page, as types only.
+export type * from './schemas/campaigns.ts';
 export * from './schemas/run.ts';
 export * from './schemas/notifications.ts';
 // The live-update frames and their constants: the app's socket reads both.

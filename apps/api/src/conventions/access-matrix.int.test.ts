@@ -72,6 +72,8 @@ const CIVIC_ROUTES: ReadonlyArray<readonly [string, string, string]> = [
   ['listOfficeTypes', 'optional', 'ref.read'],
   ['setLocation', 'user', 'me.location'],
   ['clearLocation', 'user', 'me.location'],
+  ['queryCampaigns', 'onboarded', 'campaigns_read'],
+  ['clearUnavailableCampaigns', 'onboarded', 'me.write'],
   ['listOffices', 'optional', 'explore_list'],
   ['queryOffices', 'optional', 'explore_list'],
   ['listExplore', 'optional', 'explore_list'],

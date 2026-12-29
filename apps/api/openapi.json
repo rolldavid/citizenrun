@@ -528,6 +528,56 @@
           "line"
         ]
       },
+      "CampaignItem": {
+        "oneOf": [
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "office"
+                ]
+              },
+              "followedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "office": {
+                "$ref": "#/components/schemas/CampaignOffice"
+              }
+            },
+            "required": [
+              "kind",
+              "followedAt",
+              "office"
+            ]
+          },
+          {
+            "type": "object",
+            "properties": {
+              "kind": {
+                "type": "string",
+                "enum": [
+                  "person"
+                ]
+              },
+              "followedAt": {
+                "type": "string",
+                "format": "date-time"
+              },
+              "person": {
+                "$ref": "#/components/schemas/CampaignPerson"
+              }
+            },
+            "required": [
+              "kind",
+              "followedAt",
+              "person"
+            ]
+          }
+        ]
+      },
       "CampaignLinkView": {
         "type": "object",
         "properties": {
@@ -572,6 +622,240 @@
           "sourceUrl",
           "reachable",
           "checkedAt"
+        ]
+      },
+      "CampaignOffice": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "officeTypeId": {
+            "type": "string"
+          },
+          "level": {
+            "type": "string",
+            "enum": [
+              "local",
+              "county",
+              "state",
+              "federal",
+              "special"
+            ]
+          },
+          "state": {
+            "type": "string"
+          },
+          "placeName": {
+            "type": "string"
+          },
+          "districtName": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "seats": {
+            "type": "integer"
+          },
+          "seatsKnown": {
+            "type": "boolean"
+          },
+          "holder": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "name": {
+                "type": "string"
+              }
+            },
+            "required": [
+              "name"
+            ]
+          },
+          "holders": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 1
+          },
+          "vacant": {
+            "type": "boolean"
+          },
+          "ended": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "title",
+          "officeTypeId",
+          "level",
+          "state",
+          "placeName",
+          "districtName",
+          "seats",
+          "seatsKnown",
+          "holder",
+          "holders",
+          "vacant",
+          "ended"
+        ]
+      },
+      "CampaignOfficeRef": {
+        "type": [
+          "object",
+          "null"
+        ],
+        "properties": {
+          "slug": {
+            "type": "string"
+          },
+          "title": {
+            "type": "string"
+          },
+          "placeName": {
+            "type": "string"
+          },
+          "state": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "slug",
+          "title",
+          "placeName",
+          "state"
+        ]
+      },
+      "CampaignPerson": {
+        "type": "object",
+        "properties": {
+          "id": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "slug": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "photo": {
+            "$ref": "#/components/schemas/Media"
+          },
+          "status": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "holds",
+              "elected",
+              "runs",
+              "held",
+              "ran",
+              null
+            ]
+          },
+          "office": {
+            "$ref": "#/components/schemas/CampaignOfficeRef"
+          },
+          "also": {
+            "type": [
+              "object",
+              "null"
+            ],
+            "properties": {
+              "status": {
+                "type": "string",
+                "enum": [
+                  "elected",
+                  "runs"
+                ]
+              },
+              "office": {
+                "$ref": "#/components/schemas/CampaignOfficeRef"
+              }
+            },
+            "required": [
+              "status",
+              "office"
+            ]
+          }
+        },
+        "required": [
+          "id",
+          "slug",
+          "name",
+          "photo",
+          "status",
+          "office",
+          "also"
+        ]
+      },
+      "CampaignsFilter": {
+        "type": "string",
+        "enum": [
+          "all",
+          "offices",
+          "people"
+        ],
+        "default": "all"
+      },
+      "CampaignsOrder": {
+        "type": "string",
+        "enum": [
+          "recent",
+          "name",
+          "offices_first",
+          "people_first"
+        ],
+        "default": "recent"
+      },
+      "CampaignsPage": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/CampaignItem"
+            }
+          },
+          "nextCursor": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 512
+          },
+          "hasFollows": {
+            "type": "boolean"
+          },
+          "unavailable": {
+            "type": [
+              "integer",
+              "null"
+            ],
+            "minimum": 0
+          }
+        },
+        "required": [
+          "items",
+          "nextCursor",
+          "hasFollows",
+          "unavailable"
         ]
       },
       "CandidacyStatus": {
@@ -822,6 +1106,18 @@
           "status",
           "code",
           "sendTo"
+        ]
+      },
+      "ClearUnavailableCampaignsResponse": {
+        "type": "object",
+        "properties": {
+          "cleared": {
+            "type": "integer",
+            "minimum": 0
+          }
+        },
+        "required": [
+          "cleared"
         ]
       },
       "ClientErrorFrame": {
@@ -18027,6 +18323,33 @@
           "text"
         ]
       },
+      "QueryCampaignsBody": {
+        "type": "object",
+        "properties": {
+          "q": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 100
+          },
+          "filter": {
+            "$ref": "#/components/schemas/CampaignsFilter"
+          },
+          "order": {
+            "$ref": "#/components/schemas/CampaignsOrder"
+          },
+          "cursor": {
+            "type": "string",
+            "maxLength": 512
+          },
+          "limit": {
+            "type": "integer",
+            "minimum": 1,
+            "maximum": 50,
+            "default": 25
+          }
+        },
+        "additionalProperties": false
+      },
       "QueryExploreBody": {
         "type": "object",
         "properties": {
@@ -31821,6 +32144,213 @@
           },
           "403": {
             "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/campaigns/clear-unavailable": {
+      "post": {
+        "operationId": "clearUnavailableCampaigns",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "me.write"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "How many follows were removed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ClearUnavailableCampaignsResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The client header is missing or malformed.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended or not set up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/me/campaigns/query": {
+      "post": {
+        "operationId": "queryCampaigns",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "campaigns_read",
+          "bodyLimitBytes": 4096
+        },
+        "x-errors": [
+          "invalid_request",
+          "invalid_cursor",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "onboarding_incomplete",
+          "payload_too_large",
+          "upgrade_required",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/QueryCampaignsBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "One page of the followed offices and people, with the number that can no longer be shown on the first page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CampaignsPage"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request or the cursor is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended or not set up.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "The body is over 4,096 bytes.",
             "content": {
               "application/json": {
                 "schema": {
