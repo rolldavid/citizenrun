@@ -14,7 +14,7 @@ import { pageContextOf } from './context.ts';
 export const EXPLORE_FIRST_KEEP_MS = 300_000;
 /** The age from which the next one is read while the last is still handed out. */
 export const EXPLORE_FIRST_RENEW_MS = 240_000;
-/** How long after a failed read the list is read again. */
+/** How long after a read that failed, or gave a stand-in, the list is read again. */
 export const EXPLORE_FIRST_RETRY_MS = 60_000;
 /** How long a visitor waits for a read; then the page goes out without a list, and the app asks for it. */
 export const EXPLORE_FIRST_WAIT_MS = 2_000;
@@ -97,8 +97,14 @@ export function exploreFirstSource(deps: Deps, env: ApiEnv): ExploreFirstSource 
       if (kept !== null && kept.readAt.getTime() > now.getTime()) {
         return kept;
       }
+      // Everyone's offices of an earlier hour: they replace no page that may still go out, and the
+      // list is read again soon.
+      const isStandIn = page.standIn === true;
+      nextRead = now.getTime() + (isStandIn ? EXPLORE_FIRST_RETRY_MS : EXPLORE_FIRST_RENEW_MS);
+      if (isStandIn && kept?.page != null && isYoung(kept.readAt.getTime(), now)) {
+        return kept;
+      }
       kept = { page, image: is, readAt: now };
-      nextRead = now.getTime() + EXPLORE_FIRST_RENEW_MS;
     } catch (error) {
       if (kept === null || !isYoung(kept.readAt.getTime(), now)) {
         kept = { page: null, image: is, readAt: now };

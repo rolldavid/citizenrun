@@ -69,9 +69,47 @@ describe('exploreFirstSource', () => {
       viewerId: null,
       home: null,
       issue: null,
+      allIssues: true,
       scope: null,
       state: null,
       cursor: null,
+    });
+  });
+
+  it('hands on what the list says of its parts', async () => {
+    const items = [{ kind: 'office', phase: 'nation' }] as never;
+    exploreGrid.mockResolvedValue({ items, nextCursor: null, state: null });
+    const { page } = await exploreFirstSource(newDeps(), ENV).get(at(0));
+    expect(page).toEqual({ items, nextCursor: null, state: null });
+  });
+
+  it('a stand-in replaces no page that may still go out, and the list is read again soon', async () => {
+    const standIn = { ...answer('kept for a busy hour'), standIn: true as const };
+    exploreGrid
+      .mockResolvedValueOnce(answer('one'))
+      .mockResolvedValueOnce(standIn)
+      .mockResolvedValueOnce(answer('two'));
+    const source = exploreFirstSource(newDeps(), ENV);
+    await source.get(at(0));
+    await source.get(at(EXPLORE_FIRST_RENEW_MS));
+    // The read that began with that request is over before the next one asks.
+    await new Promise(setImmediate);
+    const next = await source.get(at(EXPLORE_FIRST_RENEW_MS + EXPLORE_FIRST_RETRY_MS - 1));
+    expect(next.page?.nextCursor).toBe('one');
+    expect(exploreGrid).toHaveBeenCalledTimes(2);
+    expect((await source.get(at(EXPLORE_FIRST_KEEP_MS))).page?.nextCursor).toBe('two');
+  });
+
+  it('a stand-in is better than no list, and says what it is', async () => {
+    const standIn = { ...answer('kept for a busy hour'), standIn: true as const };
+    exploreGrid.mockResolvedValueOnce(standIn).mockResolvedValueOnce(answer('two'));
+    const source = exploreFirstSource(newDeps(), ENV);
+    expect((await source.get(at(0))).page).toEqual(standIn);
+    expect((await source.get(at(EXPLORE_FIRST_RETRY_MS - 1))).page).toEqual(standIn);
+    await source.get(at(EXPLORE_FIRST_RETRY_MS));
+    await vi.waitFor(async () => {
+      const { page } = await source.get(at(EXPLORE_FIRST_RETRY_MS));
+      expect(page?.nextCursor).toBe('two');
     });
   });
 

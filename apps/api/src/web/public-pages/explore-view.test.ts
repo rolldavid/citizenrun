@@ -51,6 +51,15 @@ describe('exploreCells', () => {
     expect(new Set(ids).size).toBe(ids.length);
   });
 
+  it('says an open seat only where a source states it, never where it is only likely', () => {
+    const drawn = (openSeat: OfficeSummary['openSeat']): string =>
+      exploreCells([{ kind: 'office', office: { ...OFFICE, openSeat } }], CTX, NOW);
+    expect(drawn('vacant')).toContain('Open seat');
+    for (const guess of ['term_limited', 'not_running'] as const) {
+      expect(drawn(guess)).toBe(drawn(null));
+    }
+  });
+
   it('leads a candidate to their page', () => {
     const person = { ...personSummaryFixture, slug: 'fixture-person' };
     const html = exploreCells([candidate(candidateFixture(person, 'filed'))], CTX, NOW);
