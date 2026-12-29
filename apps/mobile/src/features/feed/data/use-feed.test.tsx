@@ -10,7 +10,7 @@ import {
   postItem,
   setLocationItem,
 } from '@/lib/optimistic-feed.fixtures';
-import { feedQueryKey } from '@/lib/optimistic-feed';
+import { feedQueryKey, restartFeed } from '@/lib/optimistic-feed';
 import type { FeedInfiniteData } from '@/lib/optimistic-feed';
 import {
   apiError,
@@ -352,6 +352,103 @@ describe('useFeed', () => {
       { cursor: SECOND_CURSOR },
       {},
     ]);
+  });
+
+  describe('after a change of what the feed is made from', () => {
+    const answers: Answers = {
+      first: (index) => json(200, index === 0 ? PAGE_1 : FRESH),
+      pull: () => json(200, PAGE_1),
+    };
+
+    it('drops every page at once and asks for the first one', async () => {
+      serveFeed(answers);
+      const hook = await mountWithFirstPage();
+      act(() => {
+        hook.result.current.fetchNext();
+      });
+      await waitFor(() => {
+        expect(hook.result.current.pages).toHaveLength(2);
+      });
+
+      act(() => {
+        restartFeed(hook.client);
+      });
+      expect(cachedPages(hook)).toEqual([]);
+
+      await waitFor(() => {
+        expect(cachedPages(hook)).toEqual([FRESH]);
+      });
+      expect(feedRequests().map((request) => request.query)).toEqual([
+        {},
+        { cursor: SECOND_CURSOR },
+        {},
+      ]);
+    });
+
+    it('a later page asked for before it never lands', async () => {
+      serveFeed(answers);
+      const hook = await mountWithFirstPage();
+      const release = holdWhere(byCursor);
+      act(() => {
+        hook.result.current.fetchNext();
+      });
+      await waitFor(() => {
+        expect(feedRequests()).toHaveLength(2);
+      });
+
+      act(() => {
+        restartFeed(hook.client);
+      });
+      await waitFor(() => {
+        expect(cachedPages(hook)).toEqual([FRESH]);
+      });
+      await act(async () => {
+        release();
+        await new Promise((resolve) => setTimeout(resolve, 20));
+      });
+      expect(cachedPages(hook)).toEqual([FRESH]);
+    });
+
+    it('a pull asked for before it never lands', async () => {
+      serveFeed(answers);
+      const hook = await mountWithFirstPage();
+      const release = holdWhere((url) => url.searchParams.has('refresh'));
+      act(() => {
+        hook.result.current.pullRefresh();
+      });
+      await waitFor(() => {
+        expect(feedRequests()).toHaveLength(2);
+      });
+
+      act(() => {
+        restartFeed(hook.client);
+      });
+      await waitFor(() => {
+        expect(cachedPages(hook)).toEqual([FRESH]);
+      });
+      act(() => {
+        release();
+      });
+      await waitFor(() => {
+        expect(hook.result.current.refreshing).toBe(false);
+      });
+      expect(cachedPages(hook)).toEqual([FRESH]);
+      expect(hook.result.current.refreshErrorCode).toBeNull();
+    });
+
+    it('shows no old page when the first one cannot be had', async () => {
+      serveFeed({
+        first: (index) => (index === 0 ? json(200, PAGE_1) : apiError(429, 'rate_limited')),
+      });
+      const hook = await mountWithFirstPage();
+      act(() => {
+        restartFeed(hook.client);
+      });
+      await waitFor(() => {
+        expect(hook.result.current.query.isError).toBe(true);
+      });
+      expect(hook.result.current.pages).toEqual([]);
+    });
   });
 
   it('a 429 continuation stays a failed next page', async () => {

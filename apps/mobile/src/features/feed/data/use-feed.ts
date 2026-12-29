@@ -5,7 +5,12 @@ import type { GetFeedParams } from '@citizenrun/shared/api';
 import { hashKey, replaceEqualDeep, useQueryClient } from '@tanstack/react-query';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
-import { feedQueryKey, reconcileFeedRead, startFeedReplacement } from '@/lib/optimistic-feed';
+import {
+  feedQueryKey,
+  feedRestarts,
+  reconcileFeedRead,
+  startFeedReplacement,
+} from '@/lib/optimistic-feed';
 import type { FeedInfiniteData } from '@/lib/optimistic-feed';
 
 import { firstPageOnly } from './feed-pages';
@@ -94,8 +99,11 @@ export function useFeed({ enabled = true }: { enabled?: boolean } = {}): FeedQue
       if (!original) return;
       const replace = startFeedReplacement(original);
       const controller = new AbortController();
+      const restarts = feedRestarts(original);
       const current = () =>
-        !controller.signal.aborted && cache.get(original.queryHash) === original;
+        !controller.signal.aborted &&
+        cache.get(original.queryHash) === original &&
+        feedRestarts(original) === restarts;
       busyRef.current = controller;
       setBusy(true);
       try {
