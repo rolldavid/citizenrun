@@ -129,18 +129,23 @@ export function ndSeats(input: {
   for (const [target, rows] of groups) {
     const names = new Set(rows.map((r) => nameKey(r.first, r.last)));
     if (names.size !== rows.length || names.has(null)) continue;
-    const titles = rows
-      .map((r) => r.office_title)
-      .sort()
-      .join('|');
-    if (titles !== 'Clerk' && titles !== 'Treasurer') {
+    const single = rows.every((r) => r.office_title === 'Clerk' || r.office_title === 'Treasurer');
+    if (single) {
+      if (rows.length !== 1) continue;
+    } else {
+      const chairCount = rows.filter((r) => r.office_title === 'Chairman').length;
+      const supervisorCount = rows.filter((r) => r.office_title === 'Supervisor').length;
       if (rows[0]?.directory === ndTownships[0].key) {
         if (
-          titles !== 'Chairman|Supervisor|Supervisor' ||
-          new Set(rows.map((r) => r.term_end)).size !== 3
+          rows.length < 1 ||
+          rows.length > 3 ||
+          chairCount > 1 ||
+          chairCount + supervisorCount !== rows.length
         )
           continue;
-      } else if (titles !== 'Chairman') continue;
+      } else if (rows.length !== 1 || chairCount !== 1) {
+        continue;
+      }
     }
     for (const row of rows) out.set(row, target);
   }

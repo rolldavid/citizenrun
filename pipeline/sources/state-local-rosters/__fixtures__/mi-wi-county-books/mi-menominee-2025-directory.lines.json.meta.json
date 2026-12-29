@@ -1,0 +1,11 @@
+{
+  "url": "https://www.ingallstonmi.gov/download/13592/2025-menominee-county-directory.pdf",
+  "fetchedAt": "2026-12-27T13:09:38.906Z",
+  "sha256": "b3caff3f3496ea9975a104b84f32d5d8088e2c630fbc0444ebf514369dfa89ee",
+  "contentType": "application/json",
+  "originalSha256": "fadeb1bb67676baa6794dbc7812b1635180017b1f808839582cbe528751eff37",
+  "transformations": [
+    "extracted PDF coordinate lines for commissioners, cities, villages, Cedarville, Daggett, Faithorn, and school boards",
+    "redacted all street addresses, mailing boxes, phone numbers, and email addresses"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "url": "https://westonma.gov/387/Elected-Town-Officials",
+  "fetchedAt": "2026-12-27T12:35:55.874Z",
+  "sha256": "62612bcdeb0721fc96b6f951c719814c923533cd15beb24b989592a0681a5cd9",
+  "contentType": "text/html",
+  "originalSha256": "552b11a13959da797e63c54ee64f4d7efb17d4ae8e0ca8611e7756f79de340c9",
+  "transformations": [
+    "Extracted main elected-officials content, removed scripts/styles/chrome, and redacted all emails, phone numbers, and street addresses."
+  ]
+}

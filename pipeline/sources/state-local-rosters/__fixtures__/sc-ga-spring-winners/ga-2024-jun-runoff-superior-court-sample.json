@@ -1,0 +1,73 @@
+{
+  "electionDate": "2024-06-18",
+  "electionName": "June 18, 2024 - General Primary / Nonpartisan General Election Runoff ",
+  "results": {
+    "ballotItems": [
+      {
+        "id": "200100",
+        "name": "Judge - Superior Court - Augusta Judicial Circut (Craig)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Jordan Foster",
+            "voteCount": 14528
+          },
+          {
+            "name": "Taylor Irwin",
+            "voteCount": 7788
+          }
+        ]
+      },
+      {
+        "id": "285200",
+        "name": "Judge - Superior Court - Dougherty Judicial Circuit (Lockette)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Riley Reed",
+            "voteCount": 1636
+          },
+          {
+            "name": "Quinn Vance",
+            "voteCount": 3240
+          }
+        ]
+      },
+      {
+        "id": "290100",
+        "name": "Judge - Superior Court - Douglas Judicial Circuit (McClain)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Robin Foster",
+            "voteCount": 2137
+          },
+          {
+            "name": "Dana Irwin",
+            "voteCount": 4047
+          }
+        ]
+      },
+      {
+        "id": "330300",
+        "name": "Judge - Superior Court - Gwinnett Judicial Circuit (Beyers)/ Para Juez, Tribunal Superior del Circuito Judicial de Gwinnett",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Sam Owens",
+            "voteCount": 7894
+          },
+          {
+            "name": "Drew Reed",
+            "voteCount": 8939
+          }
+        ]
+      }
+    ]
+  },
+  "localResults": []
+}

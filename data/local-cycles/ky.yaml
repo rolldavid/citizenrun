@@ -1,0 +1,127 @@
+# Verified municipal and local election cycles for KY.
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 4
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The Vice Mayor and at-large councilmembers serve four-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 10
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 11
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 12
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2026
+  every: 2
+  source_url: https://www.lexingtonky.gov/government/office-urban-county-council/council-members
+  quote: The 12 district councilmembers serve two-year terms
+  read_on: 2026-12-27
+- state: KY
+  unit_key: census:165831
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  source_url: https://dt4647cgvo9o2.cloudfront.net/wp-content/uploads/2026/11/13124040/Official-Candidate-Cumulative-Report-11-10-2026-03-01-00-PM.pdf
+  quote: MAYOR - (Vote for One) Choice Party Absentee Mail-In
+  read_on: 2026-12-27

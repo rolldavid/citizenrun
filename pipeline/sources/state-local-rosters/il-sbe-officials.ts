@@ -30,6 +30,7 @@ import {
   directoryRow,
   failureOf,
   fetchBody,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -1711,8 +1712,8 @@ export function parseIlSbeJudicialPages(
     readonly rowSourceUrl: string;
     readonly quoteNote: string;
   }): boolean => {
-    // Hard invariant: never emit a judge whose term has already ended.
-    if (params.termEnd <= source.readOn) {
+    // Drop terms older than the one-year reader floor; stage 9 handles recently ended terms.
+    if (isTermEndBeyondReaderFloor(params.termEnd, source.readOn)) {
       vacant += 1;
       return false;
     }

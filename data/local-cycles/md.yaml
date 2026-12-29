@@ -1,0 +1,221 @@
+# Verified municipal and local election cycles for MD.
+- state: MD
+  unit_key: census:166390
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: City charter, Art. V, § 9
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+  quote: in every fourth year, on the first Tuesday after the first Monday in November, counting from 2013, a general election will be held in the City
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:166390
+  office_type_id: city-council
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: City charter, Art. V, § 9
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-frederick.pdf
+  quote: in every fourth year, on the first Tuesday after the first Monday in November, counting from 2013, a general election will be held in the City
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:166400
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: City charter, § 31
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+  quote: On the first Tuesday after the first Monday in November 2001 and every fourth year thereafter the qualified voters of the City shall elect a Mayor and two (2) Council members.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:166402
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, Art. III, § 4
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+  quote: On the next Tuesday after the first Monday in the month of November in every fourth year beginning in the year 2015, the qualified voters of the City shall elect one (1) person as Mayor and six (6) persons as Councilmembers
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:166402
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, Art. III, § 4
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-Rockville.pdf
+  quote: On the next Tuesday after the first Monday in the month of November in every fourth year beginning in the year 2015, the qualified voters of the City shall elect one (1) person as Mayor and six (6) persons as Councilmembers
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:128046
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § 29
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+  quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, one person shall be elected at large to serve as Mayor.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:128046
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § 30
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+  quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:128046
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § 30
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+  quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:128046
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § 30
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+  quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:128046
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § 30
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+  quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:128046
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § 30
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-bowie.pdf
+  quote: On the first Tuesday after the first Monday in November in 2015 and in every fourth year thereafter, four persons respectively from Council Districts 1, 2, 3, and 4 shall be elected by the duly qualified and registered voters of said District and two persons from any Council District shall be elected at large.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:211246
+  office_type_id: mayor
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  citation: City charter, § 504
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+  quote: A general election shall be held every four years on the General Election day in November to coincide with the Presidential Election and other Federal offices beginning in 2012. The qualified voters of the City shall elect five persons as Councilmembers, and one person for Mayor
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:211246
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-11-07
+  citation: City charter, § 504
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-hagerstown.pdf
+  quote: A general election shall be held every four years on the General Election day in November to coincide with the Presidential Election and other Federal offices beginning in 2012. The qualified voters of the City shall elect five persons as Councilmembers, and one person for Mayor
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:128028
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: City charter
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-annapolis.pdf
+  quote: Municipal elections shall be held on the first Tuesday after the first Monday in November in every fourth year, beginning with the year 1985.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:128028
+  office_type_id: city-council
+  seat_label: null
+  first: 2029
+  every: 4
+  election_date: 2029-11-06
+  citation: City charter
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-annapolis.pdf
+  quote: Municipal elections shall be held on the first Tuesday after the first Monday in November in every fourth year, beginning with the year 1985.
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:166432
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § SC6-9
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-salisbury.pdf
+  quote: The voters of the City shall, on the first Tuesday in November in the year 2023 and in each fourth year thereafter, elect a Mayor, whose term of office shall be for four (4) years and until his or her successor is elected and qualified, and five Councilmembers
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:166432
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § SC6-9
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-salisbury.pdf
+  quote: The voters of the City shall, on the first Tuesday in November in the year 2023 and in each fourth year thereafter, elect a Mayor, whose term of office shall be for four (4) years and until his or her successor is elected and qualified, and five Councilmembers
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:190430
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  citation: City charter, § 605
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-laurel.pdf
+  quote: The said qualified voters shall on the first Tuesday in November, 2011, and every four years thereafter, at such centrally located place or places within the said City of Laurel, as the Mayor and City Council may designate, vote for one person as Mayor
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:190430
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: City charter, § 605
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2024-municipal-charter-laurel.pdf
+  quote: the said voters shall on the first Tuesday in November 2011, and every two years thereafter, vote for five persons as members of the City Council of Laurel, to serve for two years
+  read_on: 2026-12-28
+- state: MD
+  unit_key: census:166400
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  seats_up: 3
+  source_url: https://mgaleg.maryland.gov/Pubs/LegisLegal/Muni-Charters/2022-municipal-charter-gaithersburg.pdf
+  quote: On the first Tuesday after the first Monday in November 2001 and every fourth year thereafter the qualified voters of the City shall elect a Mayor and two (2) Council members.
+  read_on: 2026-12-28

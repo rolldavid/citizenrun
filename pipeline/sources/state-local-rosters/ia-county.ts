@@ -68,7 +68,14 @@ export function countyRule(s: CountySource, role: string, year: string, day: str
     return null;
   const cycle = now + (now % 2),
     end = Number(year);
-  if (end !== cycle && (end !== cycle + 2 || (now % 2 === 1 && day.slice(5) < '01-02')))
+  // Terms begin on 2 January. A page that still prints the year just past keeps its names until
+  // 1 March; stage 9 marks them as past their term.
+  const justEnded = now % 2 === 1 && end === now - 1 && day.slice(5) < '03-02';
+  if (
+    end !== cycle &&
+    !justEnded &&
+    (end !== cycle + 2 || (now % 2 === 1 && day.slice(5) < '01-02'))
+  )
     return null;
   const single = officers.get(role);
   if (s.kind !== 'university' && single && (end - single.first) % 4 === 0)

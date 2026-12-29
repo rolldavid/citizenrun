@@ -1326,8 +1326,29 @@ describe('derived holders', () => {
     );
     expect(notEnded.officeholders).toEqual([]);
 
-    // (d) Fails when sourced page was checked on or after handover (newer official page wins).
+    // (d) Fails when sourced page was checked on or after handover without an expired term_end
+    // (newer official page wins); when the row itself prints term_end <= handover, the certified
+    // winner replaces it even if the old list was re-read after handover.
     const newerPage = deriveHolders(
+      input({
+        today: '2027-01-06',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        termStarts,
+        results: [win2026],
+        holders: [
+          {
+            ...staleSourced,
+            term_end: null,
+            field_meta: { person: proof({ checked_at: '2027-01-05T06:00:00.000Z' }) },
+          },
+        ],
+        people,
+      }),
+    );
+    expect(newerPage.officeholders).toEqual([]);
+    expect(newerPage.conflicts).toHaveLength(1);
+
+    const reReadExpiredRow = deriveHolders(
       input({
         today: '2027-01-06',
         offices: [office(SHERIFF, { term_years: 4 })],
@@ -1342,8 +1363,8 @@ describe('derived holders', () => {
         people,
       }),
     );
-    expect(newerPage.officeholders).toEqual([]);
-    expect(newerPage.conflicts).toHaveLength(1);
+    expect(reReadExpiredRow.people.map((p) => p.name)).toEqual(['Dana Fox']);
+    expect(reReadExpiredRow.conflicts).toEqual([]);
   });
 
   it('evaluates extended statutory term_start shapes deterministically in deriveHolders', () => {
@@ -3377,6 +3398,127 @@ describe('derived holders', () => {
         }),
       );
       expect(out.officeholders).toEqual([]);
+    }
+  });
+
+  it('replaces or refreshes a sourced holder when its own printed term end has arrived, while guarding same-surname first-name mismatches and missing results', () => {
+    const houseSlug = 'zz-us-house-district-1';
+    const jan3: TermStartRule = { month: 1, day: 3, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map<string, TermStartRule>([[houseSlug, jan3]]);
+    const houseOffice = office(houseSlug, {
+      office_type_id: 'us-house',
+      seats: 1,
+      term_years: 2,
+    });
+    const runCase = (
+      holderName: string,
+      termEnd: string,
+      winnerName: string | null,
+      today = '2027-01-12',
+    ) => {
+      const [first, last] = holderName.split(' ') as [string, string];
+      const pKey = `bioguide:Z000001`;
+      const p = person(pKey, { name: holderName, first_name: first, last_name: last });
+      const h = holder(houseSlug, pKey, {
+        source_key: `${houseSlug}|${pKey}|2019-01-03`,
+        since: '2019-01-03',
+        term_end: termEnd,
+        field_meta: { person: proof({ checked_at: `${today}T05:00:00.000Z` }) },
+      });
+      const res =
+        winnerName === null
+          ? []
+          : [
+              result(houseSlug, '2026-11-03', {
+                candidates: [
+                  { name: winnerName, party: null, votes: 1500, winner: true },
+                  { name: 'Some Body', party: null, votes: 900, winner: false },
+                ],
+                checked_at: '2026-12-10T00:00:00.000Z',
+              }),
+            ];
+      return deriveHolders(
+        input({
+          today,
+          offices: [houseOffice],
+          termStarts,
+          results: res,
+          holders: [h],
+          people: peopleOf(p),
+        }),
+      );
+    };
+
+    // Retired member with no prior result on file: printed term end 2027-01-03 yields to winner.
+    const retired = runCase('Olga Outgoing', '2027-01-03', 'Nina Newcomer');
+    expect(retired.people.map((p) => p.name)).toEqual(['Nina Newcomer']);
+    expect(retired.officeholders[0]).toMatchObject({
+      since: '2027-01-03',
+      term_end: '2029-01-03',
+    });
+
+    // Re-elected member with old file: derived row emitted with new term_end so assemble clears old end.
+    const reelected = runCase('Rita Reelected', '2027-01-03', 'Rita Reelected');
+    expect(reelected.people.map((p) => p.name)).toEqual(['Rita Reelected']);
+    expect(reelected.officeholders[0]).toMatchObject({
+      since: '2027-01-03',
+      term_end: '2029-01-03',
+    });
+
+    // Same family name with different first name: left alone so old row is not overwritten.
+    const sameSurname = runCase('Rita Reelected', '2027-01-03', 'Margaret Reelected');
+    expect(sameSurname.officeholders).toEqual([]);
+    expect(sameSurname.conflicts).toHaveLength(1);
+
+    // No certified result on file: not repaired.
+    const noResult = runCase('Olga Outgoing', '2027-01-03', null);
+    expect(noResult.officeholders).toEqual([]);
+    expect(noResult.conflicts).toEqual([]);
+  });
+
+  it('protects a sitting holder whose printed term end is strictly after the new term start, and does not protect when term end is on or before term start', () => {
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map([[SHERIFF, jan1]]);
+    const vote2023 = result(SHERIFF, '2023-11-07', {
+      candidates: [
+        { name: 'Win Wood', party: null, votes: 1200, winner: true },
+        { name: 'Old Oak', party: null, votes: 900, winner: false },
+      ],
+    });
+    const sittingPerson = person('roster:zz:old-oak', {
+      name: 'Old Oak',
+      first_name: 'Old',
+      last_name: 'Oak',
+    });
+    const runWithEnd = (termEnd: string) =>
+      deriveHolders(
+        input({
+          today: '2026-12-28',
+          offices: [office(SHERIFF, { seats: 1, term_years: 4 })],
+          termStarts,
+          results: [vote2023],
+          holders: [
+            holder(SHERIFF, sittingPerson.source_key, {
+              since: null,
+              term_end: termEnd,
+              field_meta: { person: proof({ checked_at: '2026-12-27T08:00:00.000Z' }) },
+            }),
+          ],
+          people: peopleOf(sittingPerson),
+        }),
+      );
+
+    // Printed term_end 2028-01-01 > winnerTermStart 2024-01-01: keeps sitting holder, logs conflict.
+    const protectedOut = runWithEnd('2028-01-01');
+    expect(protectedOut.officeholders).toEqual([]);
+    expect(protectedOut.conflicts).toHaveLength(1);
+    expect(protectedOut.counts['holder_conflict']).toBe(1);
+
+    // Printed term_end <= winnerTermStart 2024-01-01: old page does NOT block the certified winner.
+    for (const expiredEnd of ['2023-12-31', '2024-01-01']) {
+      const replaced = runWithEnd(expiredEnd);
+      expect(replaced.people.map((p) => p.name)).toEqual(['Win Wood']);
+      expect(replaced.conflicts).toEqual([]);
     }
   });
 });

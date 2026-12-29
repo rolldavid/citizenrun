@@ -1122,4 +1122,59 @@ describe('VA regular filings from 2027', () => {
       ).toEqual([['nonpartisan', '2028-06-20', '19:00']]);
     }
   });
+
+  it('shared city constitutional officers follow county election years while solo cities keep city years', () => {
+    for (const [templateKey, officeTypeId] of [
+      ['city-sheriff-shared', 'sheriff'],
+      ['city-commonwealths-attorney-shared', 'district-attorney'],
+      ['city-treasurer-shared', 'county-treasurer'],
+    ] as const) {
+      const shared = office({
+        templateKey,
+        officeTypeId,
+        jurisdictionKind: 'city',
+        schedule: 'va_june_primary',
+        trackSet: 'va_partisan',
+        partisan: true,
+        termYears: 4,
+      });
+      const in2027 = vaRules.contests({ office: shared, year: 2027 });
+      expect(in2027.find((c) => c.kind === 'general')?.date, templateKey).toBe('2027-11-02');
+      expect(vaRules.contests({ office: shared, year: 2029 }), templateKey).toEqual([]);
+    }
+
+    const soloSheriff = office({
+      templateKey: 'city-sheriff',
+      officeTypeId: 'sheriff',
+      jurisdictionKind: 'city',
+      schedule: 'va_june_primary',
+      trackSet: 'va_partisan',
+      partisan: true,
+      termYears: 4,
+    });
+    expect(vaRules.contests({ office: soloSheriff, year: 2027 })).toEqual([]);
+    expect(
+      vaRules.contests({ office: soloSheriff, year: 2029 }).find((c) => c.kind === 'general')?.date,
+    ).toBe('2029-11-06');
+
+    const sharedClerk = office({
+      templateKey: 'city-clerk-of-circuit-court-shared',
+      officeTypeId: 'county-row-other',
+      jurisdictionKind: 'city',
+      schedule: 'va_june_primary',
+      trackSet: 'va_partisan',
+      partisan: true,
+      termYears: 8,
+    });
+    expect(vaRules.contests({ office: sharedClerk, year: 2027 })).toEqual([]);
+    expect(
+      vaRules.contests({ office: sharedClerk, year: 2031 }).find((c) => c.kind === 'general')?.date,
+    ).toBe('2031-11-04');
+    expect(
+      vaRules.countyPay({
+        office: { ...sharedClerk, population: 400_000 },
+        year: 2027,
+      })?.value,
+    ).toEqual({ amountCents: 20_317_400, period: 'year' });
+  });
 });

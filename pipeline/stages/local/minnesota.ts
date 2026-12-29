@@ -130,30 +130,16 @@ export function townshipSeats(input: {
   for (const [target, rows] of groups) {
     const names = new Set(rows.map((r) => nameKey(r.first, r.last)));
     if (names.size !== rows.length || names.has(null)) continue;
-    if (rows.length !== target.seats) continue;
+    if (rows.length < 1 || rows.length > target.seats) continue;
     if (!target.board) {
       const onlyTitle = rows[0]?.office_title;
-      if (onlyTitle !== 'Clerk' && onlyTitle !== 'Treasurer') continue;
+      if (rows.length !== 1 || (onlyTitle !== 'Clerk' && onlyTitle !== 'Treasurer')) continue;
     } else {
       const chairCount = rows.filter(
         (r) => r.office_title === 'Chairman' || r.office_title === 'Chairperson',
       ).length;
       const supervisorCount = rows.filter((r) => r.office_title === 'Supervisor').length;
-      const validWithChair = chairCount === 1 && supervisorCount === target.seats - 1;
-      const validWithoutChair = chairCount === 0 && supervisorCount === target.seats;
-      if (!validWithChair && !validWithoutChair) continue;
-      const first = rows[0];
-      if (
-        target.seats === 3 &&
-        (first?.directory === 'mn-27107-townships' ||
-          first?.directory === 'mn-27119-townships' ||
-          first?.directory === 'mn-27005-townships') &&
-        rows
-          .map((row) => row.quote.slice(-4))
-          .sort()
-          .join(',') !== '2027,2028,2029'
-      )
-        continue;
+      if (chairCount > 1 || chairCount + supervisorCount !== rows.length) continue;
     }
     const placed: Target = { slug: target.slug, unit: target.unit };
     for (const row of rows) placements.set(row, placed);

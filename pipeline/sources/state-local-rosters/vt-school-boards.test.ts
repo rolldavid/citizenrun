@@ -43,7 +43,7 @@ describe('vt-school-boards', () => {
           <li>Avery Sample - Chair (Term Expires: March 2028) avery@example.org 802-555-0100</li>
           <li>Robin Example - Vice Chair (Term Expires: March 2028)</li>
           <li>Casey Brooks - Clerk (Term Expires: March 2027)</li>
-          <li>Jordan Former - Member (Term Expires: March 2026)</li>
+          <li>Jordan Former - Member (Term Expires: March 2025)</li>
           <li>Morgan Youth - Student Representative (Term Expires: June 2027)</li>
           <li>Pat Leader - Superintendent of Schools</li>
           <li>Taylor Open - Vacant Seat</li>

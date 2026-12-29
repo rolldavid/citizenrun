@@ -1,0 +1,11 @@
+{
+  "url": "https://wayneresa-cdn.fxbrt.com/downloads/resa/wayne-county-schools-directory-print.pdf",
+  "fetchedAt": "2026-12-27T13:09:38.906Z",
+  "sha256": "04820bd17b0afe6dc802a43a3df43c2940a2d58709e16d00f0f1be4d8b52f9e3",
+  "contentType": "application/json",
+  "originalSha256": "a1c7d6af44811a48d4a1a1e15121ebcfcdfeffda5b77330a78de08e1cd537231",
+  "transformations": [
+    "extracted PDF coordinate lines for Ecorse, Highland Park, Lincoln Park, and Melvindale-Northern Allen Park",
+    "redacted all addresses, phone numbers, fax numbers, and email addresses"
+  ]
+}

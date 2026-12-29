@@ -46,6 +46,10 @@ import { readMiWiCountyBook } from './mi-wi-county-books.ts';
 import { readMnCountyTownPages } from './mn-county-town-pages.ts';
 import { readPlainsCountyDirectory } from './plains-county-directories.ts';
 import {
+  hasCustomPaNjCountyParser,
+  readCustomPaNjCountyDirectory,
+} from './pa-nj-county-directories.ts';
+import {
   directoryRow,
   holderName,
   officialUrl,
@@ -340,6 +344,28 @@ export const SOURCE_IDS = [
   'ks-shawnee-townships-directory',
   'ks-meade-townships-directory',
   'ks-geary-townships-directory',
+  'pa-lycoming-constables',
+  'pa-adams-constables',
+  'pa-cumberland-local-directory',
+  'pa-erie-local-directory',
+  'pa-beaver-local-directory',
+  'pa-centre-local-directory',
+  'pa-pike-local-directory',
+  'pa-lebanon-local-directory',
+  'pa-juniata-local-directory',
+  'pa-snyder-local-directory',
+  'pa-armstrong-local-directory',
+  'pa-wyoming-tax-collectors',
+  'pa-venango-tax-collectors',
+  'pa-monroe-local-directory',
+  'nj-ocean-school-directory',
+  'nj-ocean-local-directory',
+  'nj-bergen-local-directory',
+  'nj-gloucester-local-directory',
+  'nj-hunterdon-local-directory',
+  'nj-hunterdon-school-directory',
+  'nj-union-local-directory',
+  'nj-cumberland-local-directory',
 ] as const;
 
 export type CountyLocalDirectoryId = (typeof SOURCE_IDS)[number];
@@ -599,9 +625,19 @@ export function parseCountyTermEnd(
     return isoFull[0];
   }
 
-  const slashMdy = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(text);
+  const slashMdy = /\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-](20\d{2})\b/u.exec(text);
   if (slashMdy?.[1] !== undefined && slashMdy[2] !== undefined && slashMdy[3] !== undefined) {
     const iso = `${slashMdy[3]}-${slashMdy[1].padStart(2, '0')}-${slashMdy[2].padStart(2, '0')}`;
+    if (normalizeTermEndIso(iso) !== null) return iso;
+  }
+
+  const slashMdyShort = /\b(0?[1-9]|1[0-2])[/-](0?[1-9]|[12]\d|3[01])[/-]([2-3]\d)\b/u.exec(text);
+  if (
+    slashMdyShort?.[1] !== undefined &&
+    slashMdyShort[2] !== undefined &&
+    slashMdyShort[3] !== undefined
+  ) {
+    const iso = `20${slashMdyShort[3]}-${slashMdyShort[1].padStart(2, '0')}-${slashMdyShort[2].padStart(2, '0')}`;
     if (normalizeTermEndIso(iso) !== null) return iso;
   }
 
@@ -613,6 +649,26 @@ export function parseCountyTermEnd(
   const slashMyShort = /(?:^|[\s.(])(0?[1-9]|1[0-2])\/([1-3]\d)(?:$|[\s.)])/u.exec(text);
   if (slashMyShort?.[1] !== undefined && slashMyShort[2] !== undefined) {
     return `20${slashMyShort[2]}-${slashMyShort[1].padStart(2, '0')}`;
+  }
+
+  const electedTermLen =
+    /\b(two|three|four|five|six|2|3|4|5|6)\s+years?\s*\/\s*(?:[A-Za-z]+\.?\s+)?(20\d{2})\b/iu.exec(
+      text,
+    );
+  if (electedTermLen?.[1] !== undefined && electedTermLen[2] !== undefined) {
+    const lenMap: Readonly<Record<string, number>> = {
+      two: 2,
+      three: 3,
+      four: 4,
+      five: 5,
+      six: 6,
+    };
+    const key = electedTermLen[1].toLowerCase();
+    const len = lenMap[key] ?? Number(key);
+    const elected = Number(electedTermLen[2]);
+    if (Number.isInteger(len) && Number.isInteger(elected)) {
+      return `${String(elected + len)}-12-31`;
+    }
   }
 
   const namedFull =
@@ -1144,7 +1200,7 @@ export type ClassifiedOffice =
     };
 
 const APPOINTED_OR_CLOSING_HEADING_RE =
-  /\b(?:appointed|appt\.?|contracted|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|finance\s+director|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
+  /\b(?:appointed|appt\.?|contracted|deputy\s+constable|assistant\s+constable|constable\s+review\s+board|wage[- ]tax\s+collector|planning\s+commission|planning\s+board|zoning(?:\s+hearing)?\s+board|municipal\s+authority|water\s+authority|sewer\s+authority|(?<!highway\s+)superintendent(?!\s+of\s+highways)|general\s+manager|city\s+manager|town\s+manager|village\s+manager|borough\s+manager|township\s+manager|finance\s+director|solicitor|attorney|counsel|engineer|building\s+inspector|code\s+enforcement|construction\s+(?:code\s+)?official|chief\s+financial\s+officer|cfo|police\s+chief|fire\s+chief|secretary|executive\s+director|administrator|deputy\s+(?:clerk|treasurer|supervisor|town\s+clerk|village\s+clerk|highway|tax\s+collector|receiver|auditor|assessor|justice|superintendent)|acting\s+(?:town\s+|village\s+)?justice|associate\s+justice|supreme\s+court|court\s+of\s+appeal|appeals?\s+justice|superior\s+court|county\s+judge|family\s+court|surrogate|court\s+clerk|health\s+officer|dog\s+warden|historian|registrar|sewage\s+enforcement|emergency\s+management|local\s+ema|advisory\s+(?:council|board|committee)|municipal\s+advisory|\bmac\b|central\s+committee|precinct\s+committee)\b/iu;
 
 const SEAT_LABEL_RE =
   /\b((?:trustee\s+)?area\s+[A-Za-z0-9-]+|district\s+(?:no\.?\s*)?[A-Za-z0-9-]+|division\s+[A-Za-z0-9-]+|ward\s+[A-Za-z0-9-]+|zone\s+[A-Za-z0-9-]+|position\s+(?:no\.?\s*)?[A-Za-z0-9-]+|place\s+[A-Za-z0-9-]+|seat\s+[A-Za-z0-9-]+|region\s+[A-Za-z0-9-]+|pct\.?\s*\d+|precinct\s+(?:no\.?\s*)?\d+|at[- ]large|no\.?\s*\d+|#\d+)\b/iu;
@@ -1500,6 +1556,30 @@ export function classifyOfficeHeading(
       seat,
       role: null,
     };
+  }
+  if (
+    /\b(?:township\s+)?committee(?:\s+members?)?\b|\bcommittee(?:man|woman|person)\b/iu.test(text)
+  ) {
+    return {
+      kind: 'elected',
+      officeTitle: 'Township Committee Member',
+      bodyName: 'Township Committee',
+      seat,
+      role: null,
+    };
+  }
+
+  if (/\b(?:(?:borough|township|city|ward|high)\s+)?constables?\b/iu.test(text)) {
+    const role = /\bhigh\s+constable\b/iu.test(text) ? 'High Constable' : null;
+    return { kind: 'elected', officeTitle: 'Constable', bodyName: null, seat, role };
+  }
+
+  if (/^(?:city\s+|borough\s+|township\s+)?controller$/iu.test(text)) {
+    return { kind: 'elected', officeTitle: 'Controller', bodyName: null, seat, role: null };
+  }
+
+  if (/\btown\s+justice\b/iu.test(text)) {
+    return { kind: 'elected', officeTitle: 'Town Justice', bodyName: null, seat, role: null };
   }
 
   // Check seat-only sub-headings inside an already-known board unit (e.g. `Trustee Area 5`, `Place 1 At-Large`).
@@ -2544,6 +2624,13 @@ export function parseCountyLocalDirectory(
     const termEnd = explicitTermEnd ?? fields.termEnd ?? pendingTermEnd;
     const party = explicitParty ?? fields.party;
     if (fields.selection === 'appointed') return;
+    if (
+      /\b(?:deputy|never\s+sworn|not\s+sworn|declined|did\s+not\s+(?:qualify|respond)|resigned|deceased|no\s+winner|vacancy|vacant)\b/iu.test(
+        rawHolderText,
+      )
+    ) {
+      return;
+    }
 
     if (termEnd !== null && !isTermCurrentForElection(termEnd, entry.last_election_date, readOn)) {
       expiredTermRows += 1;
@@ -3583,9 +3670,9 @@ function findTwoColumnGutterX(page: readonly PdfLine[]): number | null {
   const items = page.flatMap((row) => row);
   if (items.length < 2) return null;
 
-  const hasWidths = items.some((it) => it.width > 0);
+  const hasWidths = items.some((it) => (it.width ?? 0) > 0);
   const minX = Math.min(...items.map((it) => it.x));
-  const maxRight = Math.max(...items.map((it) => it.x + Math.max(it.width, 0)));
+  const maxRight = Math.max(...items.map((it) => it.x + Math.max(it.width ?? 0, 0)));
   const span = maxRight - minX;
   if (span < 220) return null;
 
@@ -3617,7 +3704,7 @@ function findTwoColumnGutterX(page: readonly PdfLine[]): number | null {
   }
 
   const intervals = items
-    .map((it) => ({ left: it.x, right: it.x + Math.max(it.width, 1) }))
+    .map((it) => ({ left: it.x, right: it.x + Math.max(it.width ?? 0, 1) }))
     .filter((iv) => iv.right - iv.left < span * 0.65);
 
   if (intervals.length < 2) return null;
@@ -3694,8 +3781,9 @@ function formatPdfRowText(row: PdfLine, tabular: boolean): string {
       }
     }
     prevX = it.x;
-    prevHasWidth = it.width > 0;
-    prevEnd = it.x + Math.max(it.width, 0);
+    const width = it.width ?? 0;
+    prevHasWidth = width > 0;
+    prevEnd = it.x + Math.max(width, 0);
   }
   if (current !== '') cells.push(current);
   return cells.length >= 2 ? cells.join(' | ') : (cells[0] ?? '');
@@ -3734,9 +3822,10 @@ export function extractPdfTextLines(
 
     for (const row of page) {
       const sorted = [...row].sort((a, b) => a.x - b.x);
-      const crossesGutter = sorted.some(
-        (it) => it.width > 0 && it.x < cutX && it.x + it.width > cutX,
-      );
+      const crossesGutter = sorted.some((it) => {
+        const w = it.width ?? 0;
+        return w > 0 && it.x < cutX && it.x + w > cutX;
+      });
       if (crossesGutter) {
         const full = words(sorted.map((it) => it.str).join(' '));
         if (full !== '') {
@@ -4857,6 +4946,25 @@ export async function readCountyLocalDirectory(
       return { kind: 'not_found', directory: entry.directory, url: entry.landing_url };
     }
     targetUrl = discovered.url;
+  }
+
+  if (hasCustomPaNjCountyParser(entry.directory)) {
+    const customRead = await readCustomPaNjCountyDirectory(ctx, entry, targetUrl, documents);
+    if (
+      customRead.kind === 'ok' &&
+      options.previousRows !== undefined &&
+      options.previousRows.length > 0
+    ) {
+      const merged = compareCountyDirectoryEditions(options.previousRows, customRead.rows).merged;
+      return finalizeDirectoryRead(
+        entry.directory,
+        targetUrl,
+        merged,
+        customRead.counts.documents,
+        customRead.unreadLines,
+      );
+    }
+    return customRead;
   }
 
   const fetched = await streamTransient(ctx, targetUrl, entry.state, entry.max_bytes ?? undefined);

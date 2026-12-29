@@ -1,0 +1,603 @@
+# Verified trustee counts for Michigan general-law townships with 5,000 or more residents
+# (MCL 168.358(4), MCL 41.70). Each township board consists of supervisor, clerk, treasurer,
+# and either 2 trustees (5-member board) or 4 trustees (7-member board).
+schema_version: 1
+sources:
+  - url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-168-358
+    quote: 'In a township having a population of 5,000 or more, or having 3,000 or more qualified and registered electors as shown by the registration records at the close of registration for the last preceding general November election, there may be elected 4 trustees. In other townships there shall be 2 trustees.'
+sizes:
+  - state: MI
+    unit_key: census:106495
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Boston township (Ionia County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:106509
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Caledonia township (Kent County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:106518
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Brighton township (Livingston County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:106572
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Blendon township (Ottawa County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:106596
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Salem township (Washtenaw County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128411
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Gaines township (Genesee County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128446
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Spring Arbor township (Jackson County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128451
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Kalkaska township (Kalkaska County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128452
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Courtland township (Kent County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128459
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Elba township (Lapeer County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128469
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Genoa township (Livingston County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128470
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Hartland township (Livingston County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128530
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Kochville township (Saginaw County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:128555
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Paw Paw township (Van Buren County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166889
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Niles township (Berrien County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166981
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Thetford township (Genesee County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:166994
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Blair township (Grand Traverse County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167062
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Napoleon township (Jackson County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167065
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Summit township (Jackson County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167075
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Ada township (Kent County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167077
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Cannon township (Kent County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167080
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Oakfield township (Kent County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167095
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Almont township (Lapeer County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167100
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Oregon township (Lapeer County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167112
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Handy township (Livingston County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167114
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Putnam township (Livingston County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167123
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Armada township (Macomb County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167124
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Bruce township (Macomb County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167127
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Macomb township (Macomb County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167176
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Dundee township (Monroe County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167208
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Holly township (Oakland County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167214
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Southfield township (Oakland County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167252
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Spring Lake township (Ottawa County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:167329
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Northfield township (Washtenaw County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:183996
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Byron township (Kent County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:184009
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Howard township (Cass County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:185963
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Robinson township (Ottawa County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:190500
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Algoma township (Kent County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:190504
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Oceola township (Livingston County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:201936
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Leoni township (Jackson County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:201941
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Green Oak township (Livingston County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:201942
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Bedford township (Monroe County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:204695
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Hamburg township (Livingston County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:204700
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Laketon township (Muskegon County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208336
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Otsego township (Allegan County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208363
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Atlas township (Genesee County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208364
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Davison township (Genesee County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208390
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Lenox township (Macomb County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208400
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Ash township (Monroe County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208418
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Port Sheldon township (Ottawa County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:208437
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Almena township (Van Buren County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:212047
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Lodi township (Washtenaw County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:225585
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 2
+    body_size: 5
+    basis: official_source
+    source: 0
+    derived_from: 'Yankee Springs township (Barry County): official township board listing confirms 2 elected trustees on a 5-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+  - state: MI
+    unit_key: census:225624
+    office_type_id: township-board
+    template_key: mi-muni-large-township-trustees
+    seats: 4
+    body_size: 7
+    basis: official_source
+    source: 0
+    derived_from: 'Park township (Ottawa County): official township board listing confirms 4 elected trustees on a 7-member board (MCL 168.358(4), MCL 41.70).'
+    arrangement: at_large
+    grade: A
+removals: []

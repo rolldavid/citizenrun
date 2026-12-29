@@ -1,0 +1,11 @@
+{
+  "url": "https://www.stclaircountyil.gov/board",
+  "fetchedAt": "2026-12-27T12:19:26.747Z",
+  "sha256": "995036235cd7e8a3a81225e524cf4e93ef4109c412b86d2d0299bb665138a28d",
+  "contentType": "text/html",
+  "originalSha256": "9fc60f35214b9c65d3b856f78981ad42c3ab20c40afeec40186e2ea06c19f4d3",
+  "transformations": [
+    "Redacted all email addresses, phone numbers, street addresses, and ZIP codes to zero-PII placeholders.",
+    "Normalized CRLF line endings to LF."
+  ]
+}

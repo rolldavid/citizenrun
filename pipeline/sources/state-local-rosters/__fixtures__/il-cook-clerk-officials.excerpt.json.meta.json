@@ -1,0 +1,11 @@
+{
+  "url": "https://www.cookcountyclerkil.gov/api/ElectedOfficial/GetOfficials",
+  "fetchedAt": "2026-12-27T13:03:21.000Z",
+  "sha256": "0d35b1cc806b1e95adac1754086fd7fa4cbc46aa51114a2efb1ecf4bebc0b980",
+  "contentType": "application/json",
+  "originalSha256": "908b760db6cb88e16e9b5d6a66575dec6b73a35351184e8eca240601bc95244b",
+  "transformations": [
+    "Extracted representative municipal, township, park, library, fire, school, village library trustee, and expired rows",
+    "Removed all street addresses, cities, states, ZIP codes, phone numbers, email addresses, URLs, and nicknames"
+  ]
+}

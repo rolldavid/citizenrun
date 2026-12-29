@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AZ_LAPAZ_DISTRICT_BOARDS } from '../../sources/state-local-rosters/az-lapaz-district-boards.ts';
 import { AZ_MARICOPA_SCHOOL_BOARDS } from '../../sources/state-local-rosters/az-maricopa-school-boards.ts';
 import { AZ_MOHAVE_SCHOOL_BOARDS } from '../../sources/state-local-rosters/az-mohave-school-boards.ts';
+import { IL_COOK_CLERK_OFFICIALS } from '../../sources/state-local-rosters/il-cook-clerk.ts';
 import { KS_IKE_LAB_COUNTY_OFFICERS } from '../../sources/state-local-rosters/ks-ike-lab-county-officers.ts';
 import {
   LOCAL_TERM_END_HOLD_DAYS,
@@ -16,6 +17,7 @@ describe('how long a holder is kept past the end of the term', () => {
       AZ_LAPAZ_DISTRICT_BOARDS,
       AZ_MARICOPA_SCHOOL_BOARDS,
       AZ_MOHAVE_SCHOOL_BOARDS,
+      IL_COOK_CLERK_OFFICIALS,
       KS_IKE_LAB_COUNTY_OFFICERS,
     ];
     expect(NO_HOLD_PAST_TERM_END).toEqual(

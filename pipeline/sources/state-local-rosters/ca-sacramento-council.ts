@@ -14,6 +14,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   withoutContact,
   words,
@@ -94,6 +95,25 @@ export function parseSacramentoCouncilHtml(
     if (mayorMatch !== null && /\/mayor-council\/mayor(?:$|\/)/u.test(href)) {
       if (seenSeats.has('mayor')) continue;
       const rawName = words(mayorMatch[1] ?? '');
+      if (isExplicitVacancyText(rawName)) {
+        seenSeats.add('mayor');
+        rows.push(
+          directoryRow({
+            directory: CA_SACRAMENTO_COUNCIL.key,
+            unit: { state: 'CA', name: 'Sacramento', kind: 'city', county: null },
+            officeTitle: 'Mayor',
+            bodyName: null,
+            seat: null,
+            holder: null,
+            vacant: true,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: label,
+            readOn: source.readOn,
+          }),
+        );
+        continue;
+      }
       if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) {
         unread.push(label);
         continue;
@@ -126,6 +146,25 @@ export function parseSacramentoCouncilHtml(
       const seatKey = `district-${num}`;
       if (seenSeats.has(seatKey)) continue;
       const rawName = words(distMatch[2] ?? '');
+      if (isExplicitVacancyText(rawName)) {
+        seenSeats.add(seatKey);
+        rows.push(
+          directoryRow({
+            directory: CA_SACRAMENTO_COUNCIL.key,
+            unit: { state: 'CA', name: 'Sacramento', kind: 'city', county: null },
+            officeTitle: 'City Council Member',
+            bodyName: 'City Council',
+            seat: `District ${num}`,
+            holder: null,
+            vacant: true,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: label,
+            readOn: source.readOn,
+          }),
+        );
+        continue;
+      }
       if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) continue;
       const holder = holderName(rawName);
       if (holder === null || hasUnsafeComma(rawName, holder)) {
@@ -150,7 +189,7 @@ export function parseSacramentoCouncilHtml(
     }
   }
 
-  if (expectedCount !== null && rows.length !== expectedCount) return null;
+  if (expectedCount !== null && seenSeats.size !== expectedCount) return null;
   rows.sort((a, b) =>
     byteOrder(
       `${a.officeTitle ?? ''}|${a.seat ?? ''}`.toLowerCase(),

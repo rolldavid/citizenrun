@@ -1,12 +1,21 @@
 // The records bundle writer's cases on the memory bucket (the same cases run against the store in
 // bundle.int.test.ts, and the person-documents cases in documents.int.test.ts), then the local
 // bodies' parts, the review queues, and the local datasets and credits.
+import { createHash } from 'node:crypto';
+import { gunzipSync } from 'node:zlib';
+import { BundleManifestSchema } from '@citizenrun/shared';
+import type { BPersonDocument } from '@citizenrun/shared/kinds';
 import { describe, expect, it } from 'vitest';
+import { bucketKeys } from '../lib/bucket.ts';
 import type { DataBucket } from '../lib/bucket.ts';
 import type { RecordsBodyEntry } from '../lib/data-files-records.ts';
+import { encodeNdjsonGz } from '../lib/ndjson.ts';
 import { readStageMeta } from '../lib/runner.ts';
 import type { RunContext } from '../lib/runner.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { writeStageOutput } from '../testing/filings.ts';
 import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import { UNKNOWN_PERSON_MAX_PERCENT, filterUnknownPeople } from './bundle.ts';
 import type { FinalRows } from './bundle-assemble.ts';
 import { recordsBundleCases } from './bundle-cases.ts';
 import { recordsDocumentsBundleCases } from './bundle-documents-cases.ts';
@@ -15,12 +24,17 @@ import { writeScopeOutput } from './bundle-rows.ts';
 import type { ScopeQueues } from './bundle-rows.ts';
 import {
   bundleContext,
+  bundleRows,
   failedNames,
   keysUnder,
+  readManifest,
   recordsBundleKeys,
   runBundle,
   writeHome,
+  writeScope,
 } from './bundle-testing.ts';
+import { DOCUMENTS_STAGE } from './documents.ts';
+import { FULL_VERSION } from './own-words.fixtures.ts';
 import {
   encodeRecordsFiles,
   localMeasurePart,
@@ -38,6 +52,8 @@ import {
   fixtureQuotes,
   fixtureReports,
   fixtureScopeRows,
+  NOW,
+  RC,
   personalQuote,
 } from './__fixtures__/bundle/zz-world.ts';
 import {
@@ -386,5 +402,258 @@ describe('records-bundle: local bodies and review queues', { timeout: 60_000 }, 
       datasets: {},
       credits: [],
     });
+  });
+});
+
+describe('records-bundle: unknown-person tolerance guard', { timeout: 60_000 }, () => {
+  const emptyService = {
+    record_committees: [],
+    committee_seats: [],
+    member_attendance: [],
+    committeeScopes: [],
+  };
+
+  function makeVoteRow(index: number, personKey: string) {
+    return {
+      source_key: `${RC.R1}|${personKey}|${String(index)}`,
+      roll_call_key: RC.R1,
+      person_key: personKey,
+      option: 'yes' as const,
+    };
+  }
+
+  it('sets aside <= 2% unknown people/records and refuses > 2% of referenced persons', () => {
+    expect(UNKNOWN_PERSON_MAX_PERCENT).toBe(2);
+    const known50 = new Set(
+      Array.from({ length: 50 }, (_, i) => `bioguide:Z80${String(i).padStart(4, '0')}`),
+    );
+    const knownVotes = [...known50].map((personKey, i) => makeVoteRow(i, personKey));
+    const unknownKey = 'bioguide:Z999999';
+
+    // 1 unknown of 50 total (49 known + 1 unknown) = exactly 2.0% -> allowed.
+    const atBoundary = filterUnknownPeople({
+      rows: {
+        ...emptyRows(),
+        member_votes: [...knownVotes.slice(0, 49), makeVoteRow(99, unknownKey)],
+      },
+      documents: [],
+      service: emptyService,
+      executiveParts: [],
+      knownPeople: known50,
+    });
+    expect(atBoundary.kind).toBe('held_back');
+    if (atBoundary.kind !== 'held_back') throw new Error('expected held_back');
+    expect(atBoundary.unknownPeople).toBe(1);
+    expect(atBoundary.referencedPeople).toBe(50);
+    expect(atBoundary.heldBackRows).toBe(1);
+    expect(atBoundary.byFile).toEqual({ member_votes: 1 });
+    expect(atBoundary.rows.member_votes).toHaveLength(49);
+
+    // 1 unknown of 49 total (48 known + 1 unknown) = 2.04% -> refused.
+    const overPeopleLimit = filterUnknownPeople({
+      rows: {
+        ...emptyRows(),
+        member_votes: [...knownVotes.slice(0, 48), makeVoteRow(99, unknownKey)],
+      },
+      documents: [],
+      service: emptyService,
+      executiveParts: [],
+      knownPeople: known50,
+    });
+    expect(overPeopleLimit.kind).toBe('over_threshold');
+
+    // Even when rows are < 2% (2 of 200 = 1%), > 2% unknown persons (2 of 52 = 3.85%) MUST refuse.
+    const manyKnownVotes = [...known50].flatMap((personKey, i) =>
+      Array.from({ length: 4 }, (_, j) => makeVoteRow(i * 10 + j, personKey)),
+    );
+    const overDistinctPeople = filterUnknownPeople({
+      rows: {
+        ...emptyRows(),
+        member_votes: [
+          ...manyKnownVotes,
+          makeVoteRow(9001, 'bioguide:Z999991'),
+          makeVoteRow(9002, 'bioguide:Z999992'),
+        ],
+      },
+      documents: [],
+      service: emptyService,
+      executiveParts: [],
+      knownPeople: known50,
+    });
+    expect(overDistinctPeople.kind).toBe('over_threshold');
+  });
+
+  async function addExtraPeopleToFull(
+    bucket: DataBucket,
+    extraKeys: readonly string[],
+  ): Promise<void> {
+    const manifestKey = bucketKeys.bundleFile(FULL_VERSION, 'manifest.json');
+    const manifest = await bucket.getJson(manifestKey, BundleManifestSchema);
+    if (manifest === null) throw new Error('missing fixture full manifest');
+    const peopleEntry = manifest.files.find((f) => f.name === 'people');
+    if (peopleEntry === undefined) throw new Error('missing fixture people file');
+    const existingBytes = await bucket.getBytes(
+      bucketKeys.bundleFile(FULL_VERSION, peopleEntry.path),
+    );
+    if (existingBytes === null) throw new Error('missing fixture people bytes');
+    const existingRows = gunzipSync(existingBytes)
+      .toString('utf8')
+      .trim()
+      .split('\n')
+      .filter(Boolean)
+      .map((line) => JSON.parse(line) as Record<string, unknown>);
+    const added = extraKeys.map((key, idx) => ({
+      source_key: key,
+      slug: `fixture-extra-${String(idx)}`,
+      name: `Fixture Extra ${String(idx)}`,
+      first_name: 'Fixture',
+      middle_name: null,
+      last_name: `Extra ${String(idx)}`,
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key, datasets: ['fixture'] },
+    }));
+    const all = [...existingRows, ...added];
+    const bytes = encodeNdjsonGz(all);
+    const sha256 = createHash('sha256').update(bytes).digest('hex');
+    await bucket.putBytes(
+      bucketKeys.bundleFile(FULL_VERSION, peopleEntry.path),
+      bytes,
+      'application/gzip',
+    );
+    await bucket.putJson(
+      manifestKey,
+      {
+        ...manifest,
+        files: manifest.files.map((f) =>
+          f.name === 'people' ? { ...f, sha256, bytes: bytes.byteLength, rows: all.length } : f,
+        ),
+      },
+      BundleManifestSchema,
+    );
+  }
+
+  it('publishes remaining records and counts the skipped record when one unknown-person record is <= 2%', async () => {
+    const bucket = createMemoryBucket();
+    await writeHome(bucket);
+    const extraKnown = Array.from(
+      { length: 50 },
+      (_, i) => `bioguide:Z70${String(i).padStart(4, '0')}`,
+    );
+    await addExtraPeopleToFull(bucket, extraKnown);
+
+    const us = fixtureScopeRows().US;
+    const unknownPerson = 'bioguide:Z999999';
+    await writeScope(bucket, 'US', {
+      ...us,
+      member_votes: [
+        ...us.member_votes,
+        ...extraKnown.map((personKey) => ({
+          source_key: `${RC.R1}|${personKey}`,
+          roll_call_key: RC.R1,
+          person_key: personKey,
+          option: 'yes' as const,
+        })),
+      ],
+    });
+    const docText = 'The Committee on Ethics closed its review with no further action.';
+    const textSha = createHash('sha256').update(docText, 'utf8').digest('hex');
+    const badDoc: BPersonDocument = {
+      source_key: `doc:house-ethics:${'b'.repeat(40)}`,
+      person_key: unknownPerson,
+      scope: 'US',
+      family: 'ethics',
+      kind: 'committee_statement',
+      publisher: 'house-ethics',
+      title: 'Statement regarding a fixture matter',
+      quote: docText,
+      report_year: null,
+      filed_on: null,
+      published_on: '2026-11-20',
+      disposition: null,
+      filing_type_code: null,
+      document_url: 'https://ethics.house.gov/press-releases/fixture-unknown/',
+      source_url: 'https://ethics.house.gov/press-releases/',
+      match_basis: 'title_name',
+      checked_at: NOW,
+      quote_text_sha256: textSha,
+    };
+    await writeStageOutput(bucket, DOCUMENTS_STAGE, 'US', {
+      person_documents: [badDoc],
+      document_texts: [{ sha256: textSha, text: docText }],
+    });
+
+    const { log, lines } = captureLogger();
+    const outcome = await runBundle(bucket, { log });
+    expect(failedNames(outcome)).toEqual([]);
+    expect(outcome.published).toMatch(/-records$/);
+    if (outcome.published === null) throw new Error('expected published records bundle');
+
+    const manifest = await readManifest(bucket, outcome.published);
+    const heldCheck = manifest.checks.find((c) => c.name === 'unknown_people_held_back');
+    expect(heldCheck?.passed).toBe(true);
+    expect(heldCheck?.detail).toContain('held_back rows=1');
+    expect(heldCheck?.detail).toContain('person_documents=1');
+
+    const heldLog = lines.find(
+      (l) => l.parsed.event === 'records.unknown_people_held_back',
+    )?.parsed;
+    expect(heldLog).toMatchObject({
+      unknownPeople: 1,
+      heldBackRows: 1,
+      byFile: { person_documents: 1 },
+    });
+    // Person keys are never logged.
+    expect(lines.map((l) => l.raw).join('')).not.toContain(unknownPerson);
+
+    const publishedDocs = await bundleRows(bucket, outcome.published, 'person_documents');
+    expect(publishedDocs).toEqual([]);
+    const publishedVotes = await bundleRows(bucket, outcome.published, 'member_votes', 'us-house');
+    expect(publishedVotes.length).toBeGreaterThan(50);
+  });
+
+  it('refuses the records bundle when more than 2% of referenced persons are unknown', async () => {
+    const bucket = createMemoryBucket();
+    await writeHome(bucket);
+    const extraKnown = Array.from(
+      { length: 50 },
+      (_, i) => `bioguide:Z71${String(i).padStart(4, '0')}`,
+    );
+    await addExtraPeopleToFull(bucket, extraKnown);
+
+    const us = fixtureScopeRows().US;
+    // 54 known persons + 2 unknown persons = 2/56 = 3.57% > 2% -> MUST REFUSE.
+    await writeScope(bucket, 'US', {
+      ...us,
+      member_votes: [
+        ...us.member_votes,
+        ...extraKnown.map((personKey) => ({
+          source_key: `${RC.R1}|${personKey}`,
+          roll_call_key: RC.R1,
+          person_key: personKey,
+          option: 'yes' as const,
+        })),
+        {
+          source_key: `${RC.R1}|bioguide:Z999991`,
+          roll_call_key: RC.R1,
+          person_key: 'bioguide:Z999991',
+          option: 'yes' as const,
+        },
+        {
+          source_key: `${RC.R1}|bioguide:Z999992`,
+          roll_call_key: RC.R1,
+          person_key: 'bioguide:Z999992',
+          option: 'yes' as const,
+        },
+      ],
+    });
+
+    const outcome = await runBundle(bucket);
+    expect(outcome.published).toBeNull();
+    expect(failedNames(outcome)).toContain('unknown_people');
+    expect(await recordsBundleKeys(bucket)).toEqual([]);
   });
 });

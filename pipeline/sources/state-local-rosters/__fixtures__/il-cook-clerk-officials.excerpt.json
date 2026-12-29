@@ -1,0 +1,986 @@
+{
+  "Status": false,
+  "Message": null,
+  "Officials": [
+    {
+      "Office": "President",
+      "Jurisdiction": "U.S.",
+      "FirstName": "Donald",
+      "MiddleName": "J.",
+      "LastName": "Trump",
+      "SuffixName": null,
+      "ElectionId": "110524",
+      "Term": 4
+    },
+    {
+      "Office": "Governor",
+      "Jurisdiction": "State of Illinois",
+      "FirstName": "JB",
+      "MiddleName": null,
+      "LastName": "Pritzker",
+      "SuffixName": null,
+      "ElectionId": "110326",
+      "Term": 4
+    },
+    {
+      "Office": "Mayor",
+      "Jurisdiction": "City of Chicago",
+      "FirstName": "Brandon",
+      "MiddleName": null,
+      "LastName": "Johnson",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Democratic Township Committeeperson",
+      "Jurisdiction": "Barrington Township",
+      "FirstName": "Robert",
+      "MiddleName": null,
+      "LastName": "Steffen",
+      "SuffixName": null,
+      "ElectionId": "062822",
+      "Term": 4
+    },
+    {
+      "Office": "President",
+      "Jurisdiction": "Village of Alsip",
+      "FirstName": "John",
+      "MiddleName": "D.",
+      "LastName": "Ryan",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Clerk",
+      "Jurisdiction": "Village of Alsip",
+      "FirstName": "Renee",
+      "MiddleName": "N.",
+      "LastName": "Harding",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Alsip",
+      "FirstName": "David",
+      "MiddleName": "A.",
+      "LastName": "Perretta",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Alsip",
+      "FirstName": "Christopher",
+      "MiddleName": "W.",
+      "LastName": "Murphy",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Alsip",
+      "FirstName": "Christine",
+      "MiddleName": null,
+      "LastName": "McLawhorn",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Alsip",
+      "FirstName": "Jennifer",
+      "MiddleName": "M.",
+      "LastName": "Cahill",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Alsip",
+      "FirstName": "William",
+      "MiddleName": "C.",
+      "LastName": "Love",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Alsip",
+      "FirstName": "Richard",
+      "MiddleName": "S.",
+      "LastName": "Dalzell",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Stickney",
+      "FirstName": "Sam",
+      "MiddleName": null,
+      "LastName": "Savopoulos",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Stickney",
+      "FirstName": "James",
+      "MiddleName": null,
+      "LastName": "Hrejsa",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Stickney",
+      "FirstName": "Leandra",
+      "MiddleName": null,
+      "LastName": "Torres",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Stickney",
+      "FirstName": "Jeffery",
+      "MiddleName": null,
+      "LastName": "White",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Stickney",
+      "FirstName": "Tim",
+      "MiddleName": null,
+      "LastName": "Kapolnek",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Mayor",
+      "Jurisdiction": "Village of Elk Grove Village",
+      "FirstName": "Craig",
+      "MiddleName": "B.",
+      "LastName": "Johnson",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Mayor",
+      "Jurisdiction": "City of Countryside",
+      "FirstName": "Sean",
+      "MiddleName": "R.",
+      "LastName": "McDermott",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Alderperson",
+      "Jurisdiction": "City of Countryside, Ward 1",
+      "FirstName": "John",
+      "MiddleName": null,
+      "LastName": "Finn",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Alderperson",
+      "Jurisdiction": "City of Countryside, Ward 1",
+      "FirstName": "Tom",
+      "MiddleName": null,
+      "LastName": "Frohlich",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Council Member",
+      "Jurisdiction": "Village of Palatine, Ward 1",
+      "FirstName": "Greg",
+      "MiddleName": null,
+      "LastName": "Langer",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Council Member",
+      "Jurisdiction": "Village of Palatine, Ward 2",
+      "FirstName": "Scott",
+      "MiddleName": null,
+      "LastName": "Lamerand",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Supervisor",
+      "Jurisdiction": "Barrington Township",
+      "FirstName": "D. Robert",
+      "MiddleName": null,
+      "LastName": "Alberding",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Clerk",
+      "Jurisdiction": "Barrington Township",
+      "FirstName": "Daniel",
+      "MiddleName": "P.",
+      "LastName": "Fitzgerald",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Assessor",
+      "Jurisdiction": "Barrington Township",
+      "FirstName": "Mike",
+      "MiddleName": null,
+      "LastName": "Gentile",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Barrington Township",
+      "FirstName": "Michael",
+      "MiddleName": "J.",
+      "LastName": "Deering",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Barrington Township",
+      "FirstName": "Vince",
+      "MiddleName": null,
+      "LastName": "Deligio",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Barrington Township",
+      "FirstName": "Dan",
+      "MiddleName": "S.",
+      "LastName": "LeTourneau",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Barrington Township",
+      "FirstName": "John",
+      "MiddleName": "J.",
+      "LastName": "Langan",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Highway Commissioner",
+      "Jurisdiction": "Bloom Township",
+      "FirstName": "Curtis",
+      "MiddleName": null,
+      "LastName": "Straczek",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Alsip Park District",
+      "FirstName": "Joseph",
+      "MiddleName": "M.",
+      "LastName": "Schmitt",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Alsip Park District",
+      "FirstName": "Jairo",
+      "MiddleName": null,
+      "LastName": "Gutierrez",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Alsip Park District",
+      "FirstName": "Jackie",
+      "MiddleName": null,
+      "LastName": "Becker",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Alsip Park District",
+      "FirstName": "Kathleen",
+      "MiddleName": "M.",
+      "LastName": "Perretta",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Alsip Park District",
+      "FirstName": "Jerri-Lynn",
+      "MiddleName": null,
+      "LastName": "Kleina",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "President",
+      "Jurisdiction": "Barrington Hills Park District",
+      "FirstName": "Jessica",
+      "MiddleName": null,
+      "LastName": "Underwood",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Vice President",
+      "Jurisdiction": "Barrington Hills Park District",
+      "FirstName": "Jill",
+      "MiddleName": null,
+      "LastName": "Zubak",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Secretary",
+      "Jurisdiction": "Barrington Hills Park District",
+      "FirstName": "Steven",
+      "MiddleName": "E.",
+      "LastName": "Allen",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 2
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Barrington Hills Park District",
+      "FirstName": "Lois",
+      "MiddleName": null,
+      "LastName": "Haubold",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 2
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Barrington Hills Park District",
+      "FirstName": "Drew",
+      "MiddleName": null,
+      "LastName": "McMahon",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "President",
+      "Jurisdiction": "Bedford Park Park District",
+      "FirstName": "Sean",
+      "MiddleName": "M.",
+      "LastName": "Maloy",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Vice President",
+      "Jurisdiction": "Bedford Park Park District",
+      "FirstName": "Antonio",
+      "MiddleName": null,
+      "LastName": "Metoyer",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Secretary",
+      "Jurisdiction": "Bedford Park Park District",
+      "FirstName": "Mayra",
+      "MiddleName": null,
+      "LastName": "Munoz",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Treasurer",
+      "Jurisdiction": "Bedford Park Park District",
+      "FirstName": "Mark",
+      "MiddleName": null,
+      "LastName": "Rudnicki",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Bedford Park Park District",
+      "FirstName": "Emily",
+      "MiddleName": null,
+      "LastName": "Croucher",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Acorn Public Library District",
+      "FirstName": "Bradley",
+      "MiddleName": null,
+      "LastName": "Duff-Hudkins",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Acorn Public Library District",
+      "FirstName": "Barbara",
+      "MiddleName": "S.",
+      "LastName": "Rhodes",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Acorn Public Library District",
+      "FirstName": "Kimberly",
+      "MiddleName": null,
+      "LastName": "Lavin",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Acorn Public Library District",
+      "FirstName": "James",
+      "MiddleName": null,
+      "LastName": "Richmond",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Acorn Public Library District",
+      "FirstName": "Charles",
+      "MiddleName": null,
+      "LastName": "Howell",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Acorn Public Library District",
+      "FirstName": "Jacqueline",
+      "MiddleName": null,
+      "LastName": "Muscarella",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Acorn Public Library District",
+      "FirstName": "Mary",
+      "MiddleName": "A.",
+      "LastName": "Walter",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "President",
+      "Jurisdiction": "Alsip-Merrionette Park Public Library District",
+      "FirstName": "Mary",
+      "MiddleName": "E.",
+      "LastName": "McKendree",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Vice President",
+      "Jurisdiction": "Alsip-Merrionette Park Public Library District",
+      "FirstName": "Therese",
+      "MiddleName": null,
+      "LastName": "McLaughlin",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Secretary",
+      "Jurisdiction": "Alsip-Merrionette Park Public Library District",
+      "FirstName": "Mary",
+      "MiddleName": "Jane",
+      "LastName": "Schneider",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Treasurer",
+      "Jurisdiction": "Alsip-Merrionette Park Public Library District",
+      "FirstName": "Natalie",
+      "MiddleName": null,
+      "LastName": "Opila",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Alsip-Merrionette Park Public Library District",
+      "FirstName": "Susana",
+      "MiddleName": null,
+      "LastName": "Leyva",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Alsip-Merrionette Park Public Library District",
+      "FirstName": "Rebecca",
+      "MiddleName": null,
+      "LastName": "Dujsik",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Alsip-Merrionette Park Public Library District",
+      "FirstName": "Judy",
+      "MiddleName": "A.",
+      "LastName": "Buergel",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Niles-Maine District Library",
+      "FirstName": "Roberto",
+      "MiddleName": null,
+      "LastName": "Botello",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Niles-Maine District Library",
+      "FirstName": "Becky",
+      "MiddleName": null,
+      "LastName": "Keane",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Niles-Maine District Library",
+      "FirstName": "Umair",
+      "MiddleName": "A.",
+      "LastName": "Qadeer",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Niles-Maine District Library",
+      "FirstName": "Dave",
+      "MiddleName": null,
+      "LastName": "Scheler",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Niles-Maine District Library",
+      "FirstName": "Patti",
+      "MiddleName": null,
+      "LastName": "Rozanski",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Niles-Maine District Library",
+      "FirstName": "Suzanne",
+      "MiddleName": null,
+      "LastName": "Schoenfeldt",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Niles-Maine District Library",
+      "FirstName": "Kathy",
+      "MiddleName": "A.",
+      "LastName": "Toy",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Bartlett Fire Protection District",
+      "FirstName": "Michael",
+      "MiddleName": null,
+      "LastName": "Bersani",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Bartlett Fire Protection District",
+      "FirstName": "Jessica",
+      "MiddleName": null,
+      "LastName": "Hopkins",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Bartlett Fire Protection District",
+      "FirstName": "James",
+      "MiddleName": null,
+      "LastName": "McCarthy",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Bartlett Fire Protection District",
+      "FirstName": "Antonio",
+      "MiddleName": null,
+      "LastName": "Passaro",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Bartlett Fire Protection District",
+      "FirstName": "Jennifer",
+      "MiddleName": null,
+      "LastName": "Lukas-Bourgeois",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 6
+    },
+    {
+      "Office": "President",
+      "Jurisdiction": "Oak Park School District 97",
+      "FirstName": "Cheree",
+      "MiddleName": null,
+      "LastName": "Moore",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Secretary",
+      "Jurisdiction": "Oak Park School District 97",
+      "FirstName": "Lonya",
+      "MiddleName": null,
+      "LastName": "Boose",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 1
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Oak Park School District 97",
+      "FirstName": "Nancy",
+      "MiddleName": "Ross",
+      "LastName": "Dribin",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Oak Park School District 97",
+      "FirstName": "Becky",
+      "MiddleName": null,
+      "LastName": "Perez",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Oak Park School District 97",
+      "FirstName": "Venus",
+      "MiddleName": "Hurd",
+      "LastName": "Johnson",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Oak Park School District 97",
+      "FirstName": "Jung",
+      "MiddleName": null,
+      "LastName": "Kim",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Oak Park School District 97",
+      "FirstName": "Gavin",
+      "MiddleName": null,
+      "LastName": "Kearney",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Oak Park School District 97",
+      "FirstName": "Holly",
+      "MiddleName": null,
+      "LastName": "Spurlock",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Burnham School District 154 1/2",
+      "FirstName": "Randi",
+      "MiddleName": null,
+      "LastName": "McPherson",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Burnham School District 154 1/2",
+      "FirstName": "Markita",
+      "MiddleName": "L.",
+      "LastName": "Alexander",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Burnham School District 154 1/2",
+      "FirstName": "Mary Ellen",
+      "MiddleName": null,
+      "LastName": "Uribe",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Burnham School District 154 1/2",
+      "FirstName": "Patricia",
+      "MiddleName": null,
+      "LastName": "Banks",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 2
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Burnham School District 154 1/2",
+      "FirstName": "Hunter",
+      "MiddleName": null,
+      "LastName": "Priesol",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 2
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Burnham School District 154 1/2",
+      "FirstName": "Brandyce",
+      "MiddleName": null,
+      "LastName": "Junior",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 2
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Burnham School District 154 1/2",
+      "FirstName": "Gina",
+      "MiddleName": null,
+      "LastName": "Paredes",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 2
+    },
+    {
+      "Office": "Library Trustee",
+      "Jurisdiction": "Village of Oak Park",
+      "FirstName": "Kristina",
+      "MiddleName": null,
+      "LastName": "Rogers",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 4
+    },
+    {
+      "Office": "Library Trustee",
+      "Jurisdiction": "Village of Oak Park",
+      "FirstName": "Megan",
+      "MiddleName": null,
+      "LastName": "Butman",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Library Trustee",
+      "Jurisdiction": "Village of Oak Park",
+      "FirstName": "Annie",
+      "MiddleName": "K.",
+      "LastName": "Wilkinson",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Library Trustee",
+      "Jurisdiction": "Village of Oak Park",
+      "FirstName": "Colin",
+      "MiddleName": null,
+      "LastName": "Bird-Martinez",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 4
+    },
+    {
+      "Office": "Library Trustee",
+      "Jurisdiction": "Cicero Township",
+      "FirstName": "Anthony",
+      "MiddleName": null,
+      "LastName": "Grazzini",
+      "SuffixName": null,
+      "ElectionId": "040125",
+      "Term": 6
+    },
+    {
+      "Office": "Library Trustee",
+      "Jurisdiction": "Cicero Township",
+      "FirstName": "Mary",
+      "MiddleName": "M.",
+      "LastName": "Hernandez",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 6
+    },
+    {
+      "Office": "Trustee",
+      "Jurisdiction": "Village of Chicago Ridge",
+      "FirstName": "Lisa",
+      "MiddleName": "H.",
+      "LastName": "Lenz",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 2
+    },
+    {
+      "Office": "Clerk",
+      "Jurisdiction": "Village of Indian Head Park",
+      "FirstName": "Andrez",
+      "MiddleName": null,
+      "LastName": "Beltran",
+      "SuffixName": null,
+      "ElectionId": "031924",
+      "Term": 1
+    },
+    {
+      "Office": "Treasurer",
+      "Jurisdiction": "Village of Indian Head Park",
+      "FirstName": "Gavin",
+      "MiddleName": null,
+      "LastName": "Morgan",
+      "SuffixName": null,
+      "ElectionId": "031924",
+      "Term": 1
+    },
+    {
+      "Office": "Commissioner",
+      "Jurisdiction": "Harvey Park District",
+      "FirstName": "Floyd",
+      "MiddleName": null,
+      "LastName": "Coleman",
+      "SuffixName": null,
+      "ElectionId": "040423",
+      "Term": 2
+    },
+    {
+      "Office": "Board Member",
+      "Jurisdiction": "Pennoyer School District 79",
+      "FirstName": "David",
+      "MiddleName": null,
+      "LastName": "Tarjan",
+      "SuffixName": null,
+      "ElectionId": "040621",
+      "Term": 2
+    }
+  ]
+}

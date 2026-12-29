@@ -1,0 +1,10 @@
+{
+  "url": "https://platinumelectionresults.com/history/reports/summary/2025_ce/103",
+  "fetchedAt": "2026-12-27T12:34:00.000Z",
+  "sha256": "53af26fb82d29f729e5132fda9f5af7cb97ecde92dacfb86590623dfcb555edb",
+  "contentType": "application/pdf",
+  "originalSha256": "187343c2ac7542b26560c17dcd295de00468a060877816755125216aff51bebe",
+  "transformations": [
+    "truncated official Platinum summary PDF to pages 1-3"
+  ]
+}

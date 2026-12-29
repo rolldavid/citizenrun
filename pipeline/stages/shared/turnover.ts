@@ -125,6 +125,11 @@ export type TurnoverInput = {
    * certified statewide file). Must be false or omitted when results are simply not loaded yet.
    */
   readonly noSuccessorCertified?: boolean;
+  /**
+   * Effective date (ISO YYYY-MM-DD) of an official mid-term vacancy such as a recall removal or
+   * resignation. Invalidates pre-vacancy roster claims on or after `vacatedOn`.
+   */
+  readonly vacatedOn?: string | null;
 };
 
 export type TurnoverDecision =
@@ -146,7 +151,11 @@ export type TurnoverDecision =
     }
   | {
       readonly status: 'expired';
-      readonly reason: 'hold_window_elapsed' | 'review_date_passed' | 'statutory_no_holdover';
+      readonly reason:
+        | 'hold_window_elapsed'
+        | 'review_date_passed'
+        | 'statutory_no_holdover'
+        | 'vacated_by_official_act';
     };
 
 const ISO_DATE = /^\d{4}-\d{2}-\d{2}$/u;
@@ -243,7 +252,18 @@ export function evaluateTurnoverFreshness(input: TurnoverInput): TurnoverDecisio
     graceDays = UNCONFIRMED_HOLDOVER_DAYS,
     holdoverPolicy,
     noSuccessorCertified = false,
+    vacatedOn = null,
   } = input;
+
+  // A verified mid-term vacancy (e.g. recall removal) immediately expires pre-vacancy roster claims
+  // unless fresh post-vacancy evidence confirms a replacement.
+  if (
+    vacatedOn !== null &&
+    today >= vacatedOn &&
+    (evidenceDate === null || evidenceDate < vacatedOn)
+  ) {
+    return { status: 'expired', reason: 'vacated_by_official_act' };
+  }
 
   // When the office has no cited cycle/term-start rule, keep review-date protection.
   if (termStartedOn === null) {

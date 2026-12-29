@@ -1486,7 +1486,7 @@ function matchUnitByName(row: DirectoryUnitRow, units: readonly DirectoryUnitRef
 
 /** Words naming a seat on a general-purpose or special-district governing body. */
 const BODY_WORDS =
-  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|commissioners?|county\s+commission|city\s+commission|town\s+commission|village\s+commission|borough\s+commission|municipal\s+commission|commissioners'?\s+court|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|assembly(?:member|man|woman|person)?s?|borough\s+assembly|municipal\s+assembly|police\s+jur(?:y|ors?)|quorum\s+court|fiscal\s+court|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|school\s+directors?|board\s+of\s+school\s+directors|board\s+of\s+directors|board\s+of\s+governors|board\s+of\s+regents|(?:soil\s+(?:and|&)\s+water\s+)?conservation\s+district\s+(?:directors?|supervisors?|commissioners?)|governing\s+board|freeholders?|township\s+committee|town\s+board|village\s+board|county\s+board|prudential\s+committee|city\s+representatives?)\b/iu;
+  /\b(?:council(?:member|man|woman|person|lor|or)?s?|supervisors?|super\.\s*\/\s*treas\.?|commissioners?|county\s+commission|city\s+commission|town\s+commission|village\s+commission|borough\s+commission|municipal\s+commission|commissioners'?\s+court|alder(?:m[ae]n|wom[ae]n|persons?)|select(?:m[ae]n|wom[ae]n|persons?)|select\s?board|assembly(?:member|man|woman|person)?s?|borough\s+assembly|municipal\s+assembly|police\s+jur(?:y|ors?)|quorum\s+court|fiscal\s+court|trustees?|legislature|legislators?|board\s+of\s+education|school\s+board|school\s+committee|school\s+directors?|board\s+of\s+school\s+directors|board\s+of\s+directors|board\s+of\s+governors|board\s+of\s+regents|(?:soil\s+(?:and|&)\s+water\s+)?conservation\s+district\s+(?:directors?|supervisors?|commissioners?)|governing\s+board|freeholders?|township\s+committee|town\s+board|village\s+board|county\s+board|prudential\s+committee|city\s+representatives?)\b/iu;
 
 /** Non-governing appointed or specialized boards that must never route to a general governing board. */
 const ALWAYS_OTHER_BODY_WORDS =
@@ -1515,7 +1515,7 @@ const TOWNSHIP_BOARD_BODY_NAME = /\b(?:township|town)\s+(?:advisory\s+)?board\b/
 const GENERIC_BOARD_MEMBER_TITLE =
   /^(?:member|board\s+member|chair(?:man|woman|person)?|vice[-\s]?chair(?:man|woman|person)?|president|vice[-\s]?president|secretary)$/iu;
 
-const TOWN_SUPERVISOR_TITLE = /\bsupervisor\b/iu;
+const TOWN_SUPERVISOR_TITLE = /\bsupervisor\b|\bsuper\.\s*\/\s*treas\.?/iu;
 const NON_TOWN_SUPERVISOR_QUALIFIER =
   /\b(?:deputy|assistant|asst\.?|acting|interim|vice|highway|highways|elections?|assessments?|checklist|conservation|water|sewer|drain|council(?:member|man|woman|person|lor|or)?|trustee|board\s+member)\b/iu;
 
@@ -1913,11 +1913,20 @@ export type CanonicalRowOfficerFamily =
   | 'board_of_assessment_appeals'
   | 'appraisal_district_director'
   | 'board_of_finance'
+  | 'board_of_health'
   | 'planning_and_zoning'
+  | 'planning_board_associate'
   | 'zoning_board_of_appeals'
   | 'library_board'
+  | 'parks_and_recreation'
+  | 'cemetery_commission'
   | 'police_fire_commission'
+  | 'water_commission'
+  | 'sewer_commission'
   | 'water_sewer_commission'
+  | 'municipal_light_board'
+  | 'public_works_board'
+  | 'trust_funds_commission'
   | 'town_justice'
   | 'village_justice'
   | 'local_justice'
@@ -1926,14 +1935,27 @@ export type CanonicalRowOfficerFamily =
 const NON_PRINCIPAL_OFFICER =
   /\b(?:deputy|assistant|asst\.?|associate|under-?sheriff|undersheriff|chief\s+deputy|acting|interim|former|retired|candidate|elect|vacant|vacancy|pro\s+tem)\b/iu;
 
+const PLANNING_BOARD_ASSOCIATE_TITLE =
+  /\bplanning\s+board\s+(?:associate|alternate)(?:\s+member)?\b/iu;
+
 /**
  * True when an office title or role carries a non-principal qualifier (`Deputy`, `Assistant`,
  * `Acting`, `Former`, etc.). Strips the constitutional elected office `Assistant Judge`
- * (Vt. Const. ch. II, § 50) before testing so `Acting Assistant Judge` or `Assistant Clerk`
- * remain rejected while `Assistant Judge` and `<County> Assistant Judge` are accepted.
+ * (Vt. Const. ch. II, § 50) and Massachusetts elected Planning Board Associate members before
+ * testing so `Acting Assistant Judge` or `Assistant Clerk` remain rejected.
  */
 function hasNonPrincipalOfficerQualifier(raw: string): boolean {
-  return NON_PRINCIPAL_OFFICER.test(raw.replace(/\bassistant\s+judges?\b/giu, ''));
+  const withoutAssistantJudge = raw.replace(/\bassistant\s+judges?\b/giu, '');
+  if (!NON_PRINCIPAL_OFFICER.test(withoutAssistantJudge)) return false;
+  if (
+    PLANNING_BOARD_ASSOCIATE_TITLE.test(withoutAssistantJudge) &&
+    !/\b(?:deputy|assistant|asst\.?|acting|interim|former|retired|candidate|elect|vacant|vacancy|pro\s+tem)\b/iu.test(
+      withoutAssistantJudge,
+    )
+  ) {
+    return false;
+  }
+  return true;
 }
 
 const NON_PRINCIPAL_HOLDER_MARK =
@@ -1952,8 +1974,14 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
     'county-assessor',
     'city-officer',
     'township-officer',
+    'special-district-other',
   ]),
-  treasurer: new Set(['county-treasurer', 'city-officer', 'township-officer']),
+  treasurer: new Set([
+    'county-treasurer',
+    'city-officer',
+    'township-officer',
+    'special-district-other',
+  ]),
   auditor: new Set(['county-clerk', 'county-row-other', 'city-officer', 'township-officer']),
   comptroller: new Set(['county-row-other', 'city-officer']),
   register_of_deeds: new Set(['county-row-other', 'county-clerk', 'city-officer']),
@@ -1963,8 +1991,14 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
     'county-treasurer',
     'city-officer',
     'township-officer',
+    'special-district-other',
   ]),
-  county_clerk: new Set(['county-clerk', 'city-officer', 'township-officer']),
+  county_clerk: new Set([
+    'county-clerk',
+    'city-officer',
+    'township-officer',
+    'special-district-other',
+  ]),
   circuit_court_clerk: new Set(['county-row-other', 'county-clerk']),
   superior_court_clerk: new Set(['county-row-other', 'county-clerk']),
   district_court_clerk: new Set(['county-row-other', 'county-clerk']),
@@ -2002,7 +2036,7 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   juvenile_court_judge: new Set(['trial-judge']),
   family_court_judge: new Set(['trial-judge']),
   municipal_traffic_judge: new Set(['trial-judge']),
-  moderator: new Set(['township-officer', 'city-officer']),
+  moderator: new Set(['township-officer', 'city-officer', 'special-district-other']),
   lister: new Set(['township-officer', 'city-officer']),
   checklist_supervisor: new Set(['township-officer', 'city-officer']),
   trust_fund_trustee: new Set(['township-officer', 'city-officer']),
@@ -2015,11 +2049,20 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
   board_of_assessment_appeals: new Set(['township-officer', 'city-officer']),
   appraisal_district_director: new Set(['board-of-review']),
   board_of_finance: new Set(['township-officer', 'city-officer']),
+  board_of_health: new Set(['township-officer', 'city-officer']),
   planning_and_zoning: new Set(['township-officer', 'city-officer']),
+  planning_board_associate: new Set(['township-officer', 'city-officer']),
   zoning_board_of_appeals: new Set(['township-officer', 'city-officer']),
   library_board: new Set(['township-officer', 'city-officer']),
+  parks_and_recreation: new Set(['township-officer', 'city-officer']),
+  cemetery_commission: new Set(['township-officer', 'city-officer']),
   police_fire_commission: new Set(['township-officer', 'city-officer']),
+  water_commission: new Set(['township-officer', 'city-officer']),
+  sewer_commission: new Set(['township-officer', 'city-officer']),
   water_sewer_commission: new Set(['township-officer', 'city-officer']),
+  municipal_light_board: new Set(['township-officer', 'city-officer']),
+  public_works_board: new Set(['township-officer', 'city-officer']),
+  trust_funds_commission: new Set(['township-officer', 'city-officer']),
   town_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   village_justice: new Set(['trial-judge', 'justice-of-the-peace']),
   local_justice: new Set(['trial-judge', 'justice-of-the-peace']),
@@ -2029,24 +2072,34 @@ const ROW_OFFICER_OFFICE_TYPES: Readonly<Record<CanonicalRowOfficerFamily, Reado
 /** Canonical elected officer families that legitimately sit on multi-seat boards or offices. */
 const MULTI_SEAT_ROW_FAMILIES: ReadonlySet<CanonicalRowOfficerFamily> = new Set([
   'appraisal_district_director',
+  'assessor',
   'assistant_judge',
   'auditor',
   'board_of_assessment_appeals',
   'board_of_finance',
+  'board_of_health',
+  'cemetery_commission',
   'checklist_supervisor',
   'city_judge',
   'constable',
   'county_judge',
   'elections_supervisor',
+  'highway_superintendent',
   'justice_of_the_peace',
   'library_board',
   'lister',
   'local_justice',
+  'municipal_light_board',
+  'parks_and_recreation',
   'planning_and_zoning',
   'police_fire_commission',
+  'public_works_board',
+  'sewer_commission',
   'town_justice',
   'trust_fund_trustee',
+  'trust_funds_commission',
   'village_justice',
+  'water_commission',
   'water_sewer_commission',
   'zoning_board_of_appeals',
 ]);
@@ -2141,11 +2194,11 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [/^(?:county\s+)?tax\s+assessor(?:\s+and\s+|\s*-\s*)collector$/u, 'tax_assessor_collector'],
   [/^(?:county\s+)?clerk(?:\s+and\s+|\s*-\s*)recorder$/u, 'clerk_recorder'],
   [
-    /^(?:(?:county|city|town|township|village|municipal)\s+)?(?:clerk(?:\s+or\s+clerk)?|recorder)(?:\s+and\s+|\s*[-/]\s*|\s+)treasurer$/u,
+    /^(?:(?:county|city|town(?:ship)?|village|municipal|plantation)\s+)?(?:clerk(?:\s+or\s+clerk)?|recorder)(?:\s+and\s+|\s*[-/]\s*|\s+)treasurer$/u,
     'clerk_treasurer',
   ],
   [
-    /^(?:(?:county|city|town|village)\s+)?(?:treasurer\s+or\s+clerk-treasurer|clerk\s+or\s+clerk-treasurer)$/u,
+    /^(?:(?:county|city|town(?:ship)?|village|plantation)\s+)?(?:treasurer\s+or\s+clerk-treasurer|clerk\s+or\s+clerk-treasurer)$/u,
     'clerk_treasurer',
   ],
 
@@ -2210,21 +2263,21 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:county\s+)?(?:register\s+of\s+probate|probate\s+register)$/u, 'register_of_probate'],
 
-  // Assessor / Property Appraiser / PVA / Revenue Commissioner
+  // Assessor / Board of Assessors / Property Appraiser / PVA / Revenue Commissioner
   [
-    /^(?:(?:county|parish|city|town)\s+)?(?:(?:tax\s+)?assessor(?:\s+of\s+property)?|property\s+appraiser|property\s+valuation\s+administrator|pva|supervisor\s+of\s+assessments|chief\s+county\s+assessment\s+officer|commissioner\s+of\s+(?:the\s+)?revenue|revenue\s+commissioner)$/u,
+    /^(?:(?:county|parish|city|town(?:ship)?)\s+)?(?:(?:board\s+of\s+)?(?:tax\s+)?assessors?(?:\s+member)?|assessor\s+of\s+property|property\s+appraiser|property\s+valuation\s+administrator|pva|supervisor\s+of\s+assessments|chief\s+county\s+assessment\s+officer|commissioner\s+of\s+(?:the\s+)?revenue|revenue\s+commissioner)$/u,
     'assessor',
   ],
 
   // Tax Collector / Tax Commissioner
   [
-    /^(?:(?:county|parish|city|town|village)\s+)?(?:(?:tax\s+)?collector(?:\s+of\s+(?:taxes|revenue))?|tax\s+commissioner)$/u,
+    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+)?(?:(?:tax\s+)?collector(?:\s+of\s+(?:taxes|revenue))?|tax\s+commissioner)$/u,
     'tax_collector',
   ],
 
   // Treasurer / County Trustee / Fiscal Officer / Collector-Treasurer
   [
-    /^(?:(?:county|parish|city|town|village)\s+)?(?:treasurer(?:\s*-\s*tax\s+collector|\s+and\s+tax\s+collector)?|collector(?:\s*-\s*|\s+and\s+)treasurer|fiscal\s+officer)$/u,
+    /^(?:(?:county|parish|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+)?(?:treasurer(?:\s*-\s*tax\s+collector|\s+and\s+tax\s+collector)?|collector(?:\s*-\s*|\s+and\s+)treasurer|fiscal\s+officer)$/u,
     'treasurer',
   ],
 
@@ -2235,9 +2288,9 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:(?:county|city|town)\s+)?(?:comptroller|controller)$/u, 'comptroller'],
 
-  // County / City / Town / Township Clerk
+  // County / City / Town / Township / Plantation / District Clerk
   [
-    /^(?:(?:county|city|town(?:ship)?|village)\s+clerk|clerk\s+of\s+(?:the\s+)?county\s+commission|clerk)$/u,
+    /^(?:(?:county|city|town(?:ship)?|village(?:\s+district)?|plantation|district|precinct)\s+clerk|clerk\s+of\s+(?:the\s+)?county\s+commission|clerk)$/u,
     'county_clerk',
   ],
 
@@ -2259,8 +2312,11 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     /^(?:(?:county|district)\s+)?(?:school\s+superintendent|superintendent\s+of\s+(?:schools|education))$/u,
     'school_superintendent',
   ],
-  [/^(?:(?:county|parish|city|town|first)\s+)?constables?$/u, 'constable'],
-  [/^justices?\s+of\s+the\s+peace$/u, 'justice_of_the_peace'],
+  [
+    /^(?:(?:county|parish|city|town(?:ship)?)\s+)?(?:first\s+)?constables?(?:\s+member)?$/u,
+    'constable',
+  ],
+  [/^(?:town\s+)?justices?\s+of\s+the\s+peace$/u, 'justice_of_the_peace'],
   [/^(?:(?:city|1st\s+city|2nd\s+city)\s+court\s+judge|city\s+judge)$/u, 'city_judge'],
   [/^city\s+marshal$/u, 'city_marshal'],
   [/^clerk\s+of\s+city\s+courts?$/u, 'city_court_clerk'],
@@ -2268,7 +2324,10 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   [/^juvenile\s+court\s+judge$/u, 'juvenile_court_judge'],
   [/^family\s+court\s+judge$/u, 'family_court_judge'],
   [/^municipal\s+and\s+traffic\s+court\s+judge$/u, 'municipal_traffic_judge'],
-  [/^(?:(?:town(?:\s+meeting)?|city|ward)\s+)?moderator$/u, 'moderator'],
+  [
+    /^(?:(?:town(?:\s+meeting)?|city|ward|village(?:\s+district)?|plantation|district|precinct)\s+)?moderator$/u,
+    'moderator',
+  ],
   [/^(?:(?:town|city)\s+)?(?:board\s+of\s+)?listers?(?:\s+member)?$/u, 'lister'],
   [
     /^(?:(?:town|city|ward)\s+)?(?:board\s+of\s+)?(?:supervisors?\s+of\s+(?:the\s+)?checklist|checklist\s+supervisors?)(?:\s+member)?$/u,
@@ -2284,7 +2343,7 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:(?:town|city)\s+)?tree\s+warden$/u, 'tree_warden'],
   [
-    /^(?:town(?:ship)?\s+)?(?:(?:highway|hwy|road)\s+(?:commissioners?|superintendent)|commissioners?\s+of\s+(?:roads|highways)|superintendent\s+of\s+highways)$/u,
+    /^(?:town(?:ship)?\s+)?(?:(?:highway|hwy|road)\s+(?:commissioners?|superintendent|surveyor)|commissioners?\s+of\s+(?:roads|highways)|superintendent\s+of\s+(?:highways|streets))$/u,
     'highway_superintendent',
   ],
   [
@@ -2307,7 +2366,15 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
   ],
   [/^(?:(?:town|city)\s+)?board\s+of\s+finance(?:\s+member)?$/u, 'board_of_finance'],
   [
-    /^(?:(?:town|city|borough)\s+)?(?:(?:town\s+)?plan(?:ning)?\s+(?:and\s+)?zoning|planning|zoning)(?:\s+commission)?(?:\s+member)?$/u,
+    /^(?:(?:town|city|borough)\s+)?(?:board\s+of\s+health|health\s+board)(?:\s+member)?$/u,
+    'board_of_health',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?planning\s+board\s+(?:associate|alternate)(?:\s+member)?$/u,
+    'planning_board_associate',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:town\s+)?plan(?:ning)?\s+(?:and\s+)?zoning|planning|zoning)(?:\s+(?:commission|board))?(?:\s+member)?$/u,
     'planning_and_zoning',
   ],
   [
@@ -2315,22 +2382,50 @@ const CANONICAL_ROW_PATTERNS: readonly (readonly [RegExp, CanonicalRowOfficerFam
     'zoning_board_of_appeals',
   ],
   [
-    /^(?:(?:town|city|borough|public)\s+)?(?:library\s+(?:board(?:\s+of\s+(?:directors|trustees))?|trustees?|directors?)|board\s+of\s+(?:public\s+)?library\s+(?:directors|trustees))(?:\s+member)?$/u,
+    /^(?:(?:town|city|borough|public|free\s+public|[a-z]+(?:\s+[a-z]+){0,3})\s+)?(?:library\s+(?:board(?:\s+of\s+(?:directors|trustees))?|trustees?(?:\s+member)?|directors?)|board\s+of\s+(?:public\s+)?library\s+(?:directors|trustees))(?:\s+member)?$/u,
     'library_board',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:parks?(?:\s+and\s+(?:recreation|playground))?|recreation(?:\s+and\s+parks?)?|playground(?:\s+and\s+recreation)?)\s+(?:commission(?:ers?)?|board|committee)(?:\s+(?:elected\s+)?member)?|(?:parks?(?:\s+and\s+recreation)?|recreation(?:\s+and\s+parks?)?)\s+commissioners?)$/u,
+    'parks_and_recreation',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?cemetery\s+(?:commission(?:ers?)?|board|trustees?)(?:\s+member)?$/u,
+    'cemetery_commission',
   ],
   [
     /^(?:(?:town|city|borough)\s+)?(?:(?:board\s+of\s+)?(?:police|fire)(?:\s+(?:and|or)\s+(?:fire|police))?\s+commission(?:ers?)?|public\s+safety\s+commission)(?:\s+member)?$/u,
     'police_fire_commission',
   ],
   [
-    /^(?:(?:town|city|borough)\s+)?(?:water\s+pollution\s+control\s+authority|(?:water\s+and\s+)?sewer\s+(?:commission|authority)|sewer\s+(?:and|or)\s+water\s+(?:commission|authority)|water\s+commission)(?:\s+member)?$/u,
+    /^(?:(?:town|city|borough)\s+)?(?:board\s+of\s+)?(?:water\s+pollution\s+control\s+authority|(?:water(?:\s+and\s+|\s*-\s*|\s+)(?:sewer|wastewater)|sewer(?:\s+(?:and|or)\s+|\s*-\s*)water)\s+(?:commission(?:ers?)?|authority|advisory\s+board))(?:\s+(?:elected\s+)?member)?$/u,
     'water_sewer_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough|municipal)\s+)?(?:board\s+of\s+)?water\s+(?:commission(?:ers?)?|board|authority)(?:\s+member)?$/u,
+    'water_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:board\s+of\s+)?(?:sewer|wastewater(?:\s+treatment)?)\s+(?:commission(?:ers?)?|board|authority)(?:\s+member)?$/u,
+    'sewer_commission',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:board\s+of\s+)?(?:(?:municipal|electric)(?:\s+gas\s+and)?\s+)?light(?:\s+plant)?\s+(?:board|commission(?:ers?)?)(?:\s+(?:member|commissioner))?|(?:municipal|electric)\s+light\s+commissioners?(?:\s+member)?)$/u,
+    'municipal_light_board',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:(?:board|department)\s+of\s+public\s+works(?:\s+(?:board|commission))?|public\s+works\s+(?:board|commission(?:ers?)?))(?:\s+(?:member|commissioner))?$/u,
+    'public_works_board',
+  ],
+  [
+    /^(?:(?:town|city|borough)\s+)?(?:commissioners?\s+of\s+trust\s+funds?|trust\s+funds?\s+(?:commission(?:ers?)?|trustees?)|trustees?\s+of\s+trust\s+funds?)(?:\s+member)?$/u,
+    'trust_funds_commission',
   ],
 
   // Justices of the peace and local trial court judges (strictly excluding Supreme Court, clerks,
   // and acting/associate qualifiers handled before cleaning)
   [
-    /^(?:(?:county|precinct)\s+)?(?:justice\s+of\s+the\s+peace|justice\s+court\s+judge)$/u,
+    /^(?:(?:county|precinct|town)\s+)?(?:justices?\s+of\s+the\s+peace|justice\s+court\s+judge)$/u,
     'justice_of_the_peace',
   ],
   [/^town\s+(?:court\s+)?(?:justices?|judge)$/u, 'town_justice'],
@@ -2695,15 +2790,15 @@ const MULTI_STATE_SPLIT_PATTERNS: readonly (readonly [
   [/^(?:county\s+)?clerk(?:\s+and\s+|\s*-\s*)recorder$/u, ['county_clerk', 'register_of_deeds']],
   [/^(?:county\s+)?recorder(?:\s+and\s+|\s*-\s*)clerk$/u, ['register_of_deeds', 'county_clerk']],
   [
-    /^(?:(?:county|city|town|village)\s+)?(?:clerk(?:\s+and\s+|\s*-\s*)auditor|auditor(?:\s+and\s+|\s*-\s*)clerk)$/u,
+    /^(?:(?:county|city|town(?:ship)?|village)\s+)?(?:clerk(?:\s+and\s+|\s*-\s*)auditor|auditor(?:\s+and\s+|\s*-\s*)clerk)$/u,
     ['county_clerk', 'auditor'],
   ],
   [
-    /^(?:(?:county|city|town|village)\s+)?treasurer(?:\s+and\s+|\s*-\s*)tax\s+collector$/u,
+    /^(?:(?:county|city|town(?:ship)?|village|plantation)\s+)?treasurer(?:\s+and\s+|\s*-\s*)tax\s+collector$/u,
     ['treasurer', 'tax_collector'],
   ],
   [
-    /^(?:(?:county|city|town|village)\s+)?tax\s+collector(?:\s+and\s+|\s*-\s*)treasurer$/u,
+    /^(?:(?:county|city|town(?:ship)?|village|plantation)\s+)?tax\s+collector(?:\s+and\s+|\s*-\s*)treasurer$/u,
     ['tax_collector', 'treasurer'],
   ],
   [
@@ -3534,7 +3629,7 @@ function precinctLabelTier1(raw: string): string {
   s = s
     .replace(/[^a-z0-9]+/gu, ' ')
     .replace(/\b0+(\d+[a-z]?)\b/gu, '$1')
-    .replace(/^precinct\s+(?=[a-z])/u, '')
+    .replace(/^precinct\s+(?=[a-z0-9])/u, '')
     .replace(/\s+/gu, ' ')
     .trim();
 

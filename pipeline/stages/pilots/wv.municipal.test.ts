@@ -117,6 +117,7 @@ describe('West Virginia municipal family', () => {
       ['charleston-treasurer', 'city-officer', false],
       ['charleston-council-at-large', 'city-council', false],
       ['charleston-council-ward', 'city-council', false],
+      ['morgantown-council-ward', 'city-council', false],
     ]);
     expect([...new Set(named.map((o) => o.schedule))].sort()).toEqual(
       [...wvMunicipalPart.schedules].sort(),
@@ -324,6 +325,18 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
     ['election-administration', 2],
   ],
   'charleston-council-ward': [
+    ['zoning-land-use', 3],
+    ['building-energy-codes', 2],
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 3],
+    ['water-supply-rates', 2],
+    ['local-transport-funding', 2],
+    ['police-jail-budget', 2],
+    ['public-health-programs', 2],
+    ['public-hospital-governance', 2],
+    ['election-administration', 2],
+  ],
+  'morgantown-council-ward': [
     ['zoning-land-use', 3],
     ['building-energy-codes', 2],
     ['property-tax-levy', 2],

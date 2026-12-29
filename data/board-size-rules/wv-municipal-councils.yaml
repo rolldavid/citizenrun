@@ -1,0 +1,1531 @@
+# Verified West Virginia municipal council sizes cross-checked across the 2015-2016 and
+# 2017-2018 West Virginia Blue Books (West Virginia Legislature) and a third corroborating
+# source (1992 Census of Governments or current municipal council page). Excludes units
+# already sized in data/templates/wv/municipal.yaml or data/verified-board-sizes.yaml, and
+# leaves New Cumberland (census:136386) unsized pending charter/ward verification.
+schema_version: 1
+sources:
+  - url: https://www.wvlegislature.gov/legisdocs/publications/bluebook/2017-2018/0943_WVS_BlueBook.pdf
+    quote: null
+sizes:
+  - state: WV
+    unit_key: census:114897
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Sylvester town (4 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:114899
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Barboursville village
+      (5 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114904
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Glenville town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114906
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for White Sulphur Springs
+      city (5 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114912
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for West Hamlin town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114914
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Northfork town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114916
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Mannington city (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114920
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Bramwell town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114922
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Kermit town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114933
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Brandonville town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114934
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Reedsville town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114935
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Hurricane city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114937
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Huttonsville town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114938
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Spencer city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114942
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Camden-on-Gauley town
+      (5 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114943
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Pine Grove town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:114945
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Mullens city (4 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136378
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Philippi city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136380
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Flatwoods town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136383
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Sand Fork town (4 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136384
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Petersburg city (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136385
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Capon Bridge town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136389
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Stonewood city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136391
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Clendenin town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136393
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Handley town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136394
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Hamlin town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136395
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Man town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136396
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Davy town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136397
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for War city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136399
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Grant Town town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136400
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Worthington town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136401
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Benwood city (8 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136403
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Leon town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:136404
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Point Pleasant city
+      (10 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136406
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Keyser city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:136407
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Matewan town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136408
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Granville town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136410
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Paw Paw town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136411
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Triadelphia town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136413
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Masontown town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136414
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Rowlesburg town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136415
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Poca town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136417
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Cairo town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136418
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Reedy town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136419
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Grafton city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136421
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Fort Gay town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:136422
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Cowen town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:140753
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Glasgow town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:140754
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Gary city (4 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:140755
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Bancroft town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176956
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Junior town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:176957
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Hedgesville town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176962
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Gassaway town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176963
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Bethany town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176964
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Follansbee city (6
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176965
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Wellsburg city (8 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176967
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Milton town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176968
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Grantsville town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176974
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Rupert town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176975
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Chester city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176976
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Clarksburg city (6
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176977
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Lost Creek town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176979
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for West Milford town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176980
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Anmoore town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176981
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Bolivar town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176985
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for East Bank town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176986
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Nitro city (7 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176987
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Pratt town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:176988
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for South Charleston city
+      (8 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176991
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Weston city (4 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176992
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Chapmanville town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:176993
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Logan city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176994
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for West Logan town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176995
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Anawalt town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176997
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Welch city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176998
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Bradshaw town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:176999
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Fairview town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177000
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Farmington town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177001
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Monongah town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177003
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Barrackville town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177004
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Cameron city (6 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177006
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Hartford City town
+      (5 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177007
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Athens town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177009
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Piedmont town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177012
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Williamson city (4
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177015
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Peterstown town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177016
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Union town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177017
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Bethlehem village (7
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177020
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for West Liberty town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177022
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Hillsboro town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177023
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Marlinton town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177025
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Kingwood city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177026
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Newburg town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177027
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Terra Alta town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177028
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Tunnelton town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177029
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Winfield town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177032
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Lester town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177033
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Sophia town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177034
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Beverly town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177035
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Harman town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177036
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Montrose town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177037
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Harrisville town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177038
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Pullman town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177039
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Hinton city (4 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177040
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Hambleton town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177041
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Thomas city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177046
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Hundred town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177048
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Parkersburg city (9
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177049
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Williamstown city (4
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:177050
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Pineville town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:184056
+    office_type_id: city-council
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for St. Albans city (12
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:184057
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Dunbar city (8 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:187951
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Sutton town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:187954
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Quinwood town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:187959
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Mitchell Heights town
+      (5 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:187964
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Wheeling city (6 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:191806
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Clay town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:191810
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Iaeger town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:191811
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Carpendale town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:191813
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Mabscott town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:191815
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Oceana town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:194199
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for West Union town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:194200
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Lewisburg city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:194201
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Charles Town city (8
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:194202
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for New Haven town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:194203
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Delbarton town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:194204
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Richwood city (8 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:194206
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Kenova city (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:202808
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Belington town (8 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:202809
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Ellenboro town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:202810
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Middlebourne town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:205631
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Beech Bottom village
+      (6 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:205633
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Falling Spring town
+      (5 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:205634
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Albright town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:205635
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Buffalo town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:205637
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for North Hills town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:209754
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Alderson town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:209756
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Weirton city (7 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:209757
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Nutter Fort town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:209759
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Oakvale town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:209761
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Auburn town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:209762
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Pennsboro city (4 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:209764
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Buckhannon city (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:209765
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for New Martinsville city
+      (6 council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:212139
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Moorefield town (4
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: B
+  - state: WV
+    unit_key: census:212140
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Durbin town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:212142
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Elizabeth town (6 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:225100
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Lumberport town (5
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:225101
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Mason town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:225854
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Belle town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:225855
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Kimball town (5 council
+      seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+  - state: WV
+    unit_key: census:225860
+    office_type_id: city-council
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from:
+      West Virginia Blue Book (2017-2018 & 2015-2016) council roster for Summersville city (7
+      council seats, corroborated by 1992 Census of Governments or municipal page)
+    grade: A
+removals: []

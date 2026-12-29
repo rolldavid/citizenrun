@@ -35,6 +35,7 @@ import {
   countsOf,
   directoryRow,
   failureOf,
+  isTermEndBeyondReaderFloor,
   officialUrl,
   readFailure,
   withoutContact,
@@ -164,17 +165,65 @@ const SUFFIX_TOKENS = new Set([
 const PAST_OR_NON_SITTING_RE =
   /\b(?:former|past\s+(?:member|chair|chairman|chairperson|select\s*board|selectm[ae]n|assessor|trustee|moderator|council(?:or|lor)?|mayor|clerk|treasurer|constable|commissioner|board|official)|in\s+memory|in\s+memoriam|memoriam|deceased|resigned|retired|emeritus|candidate|challenger|nominee|defeated|minutes\s+of)\b/iu;
 
+const STARRED_RESIGNED_FOOTNOTE_RE =
+  /\*\s*(?:resigned|deceased|vacated|retired|removed|no\s+longer\s+serving)\b/iu;
+
+const APPOINTED_OR_APPOINTEE_RE = /\b(?:appointed|appointee)\b/iu;
+
+const TOWN_MEETING_MEMBER_RE =
+  /\b(?:representative\s+)?town\s+meeting\s+members?\b|\brtm\s+members?\b/iu;
+
 const BOARD_TITLE_CUE_RE =
   /\b(?:select\s*board|selectm[ae]n|selectperson|assessor|planning|health|library|trustee|constable|moderator|clerk|treasurer|collector|housing|cemetery|water|sewer|park|recreation|finance|tree\s+warden|light|school\s+committee|council(?:or|lor)?|mayor|alderm[ae]n|commissioner|chair(?:man|person)?|vice[\s-]+chair|member|board|committee|term|expires?|20[2-3]\d)\b/iu;
 
+const MONTH_NUMBERS: Readonly<Record<string, number>> = {
+  jan: 1,
+  january: 1,
+  feb: 2,
+  february: 2,
+  mar: 3,
+  march: 3,
+  apr: 4,
+  april: 4,
+  may: 5,
+  jun: 6,
+  june: 6,
+  jul: 7,
+  july: 7,
+  aug: 8,
+  august: 8,
+  sep: 9,
+  sept: 9,
+  september: 9,
+  oct: 10,
+  october: 10,
+  nov: 11,
+  november: 11,
+  dec: 12,
+  december: 12,
+};
+
+const TOWN_MEETING_TERM_CUE_RE =
+  /\b(?:annual\s+town\s+(?:election|meeting)|town\s+(?:election|meeting)|a\.?t\.?[em]\.?|spring)\b/iu;
+
+const TERM_END_HEADER_RE =
+  /\b(?:term\s*(?:ends?|expires?|exp\.?|expiration)?|end\s+of\s+term|expires?|exp\.?\s*date|expiration|elected\s+(?:until|through|thru))\b/iu;
+
+const TERM_START_HEADER_RE =
+  /\b(?:started|start\s+date|term\s+start|elected\s+in|first\s+elected|length|years)\b/iu;
+
+const BOARD_COLUMN_HEADER_RE =
+  /\b(?:board|committee|commission|office|department|position|body)\b/iu;
+
 const EXPLICIT_TERM_END_PATTERNS: readonly RegExp[] = [
-  /\b(?:term\s+(?:ends?|expires?|exp\.?|ending)|expires?|exp\.?|through|thru|until)\s*[:.]?\s*(?:[a-z]+\s+\d{1,2},?\s*)?(20[2-3]\d)\b/iu,
+  /\b(?:term\s*(?:ends?|expires?|exp\.?|ending)|expires?|exp\.?|through|thru|until)\s*[:.,-]?\s*(?:[a-z]+\.?\s+\d{1,2}(?:st|nd|rd|th)?,?\s*|[a-z]+\.?\s+|\d{1,2}\/\d{1,2}\/|\d{1,2}\/)?(20[2-3]\d)\b/iu,
+  /\b(?:term\s*[:.-]?\s*)?(?:annual\s+town\s+(?:election|meeting)|town\s+(?:election|meeting)|a\.?t\.?[em]\.?|spring)\s*[:.,-]?\s*(20[2-3]\d)\b/iu,
   /\b20[1-3]\d\s*[-–—]\s*(20[2-3]\d)\b/u,
-  /\(\s*(20[2-3]\d)\s*\)/u,
+  /\(\s*(?:(?:exp\.?|expires?|term|atm|ate|spring)\s*[:.]?\s*)?(20[2-3]\d)\s*\)/iu,
 ];
 
 const TERM_START_CUE_BEFORE_YEAR_RE =
-  /\b(?:since|elected\s+(?:in\s+)?|from|started|began|sworn\s+in)\s*$/iu;
+  /\b(?:since|elected\s+(?:in\s+)?|from|started|began|sworn\s+in|fy|fiscal\s+year)\s*$/iu;
 
 const BOARD_BODY_RE =
   /\b(?:select\s*board|board\s+of\s+selectmen|board\s+of\s+assessors|assessors|planning\s+board|zoning\s+board|board\s+of\s+health|library\s+trustees|school\s+committee|housing\s+authority|cemetery\s+commission|water\s+(?:and\s+sewer\s+)?commission|sewer\s+commission|park\s+(?:and\s+recreation\s+)?commission|recreation\s+commission|conservation\s+commission|finance\s+committee|light\s+(?:board|commission)|trust\s+funds?|public\s+works|city\s+council|town\s+council|board\s+of\s+(?:aldermen|commissioners|trustees)|commissioners?\s+of\s+\w+)\b/iu;
@@ -359,8 +408,25 @@ export type UnverifiedLeadReason =
   | 'past_or_former'
   | 'not_elected'
   | 'unknown_selection'
+  | 'excluded_town_meeting'
   | 'expired_term'
   | 'invalid_name';
+
+export type ParsedPrintedTermEnd = {
+  /** Exact precision as printed on the town page (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`). */
+  readonly value: string;
+  readonly year: number;
+  /** True when the page explicitly ties the term to Annual Town Election / Town Meeting / Spring. */
+  readonly townMeetingCycle: boolean;
+};
+
+export type TownPageRow = {
+  readonly boardContext: string;
+  readonly text: string;
+  readonly foldedText: string;
+  readonly printedTermEnd: ParsedPrintedTermEnd | null;
+  readonly hasTermColumn: boolean;
+};
 
 export type UnverifiedTownLead = {
   readonly municipality: string;
@@ -400,6 +466,7 @@ export type ExtractedTownPage =
       readonly headingText: string;
       readonly bodyText: string;
       readonly isPdf: boolean;
+      readonly rows?: readonly TownPageRow[];
     }
   | { readonly kind: 'scan_pdf'; readonly alphaChars: number }
   | { readonly kind: 'script_shell'; readonly alphaChars: number };
@@ -537,6 +604,490 @@ function looksLikePdf(bytes: Uint8Array, contentType: string | null, url: string
   );
 }
 
+function validCalendarDate(year: number, month: number, day: number): string | null {
+  if (year < MIN_TERM_END_YEAR || year > MAX_TERM_END_YEAR || month < 1 || month > 12 || day < 1) {
+    return null;
+  }
+  const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  if (day > maxDay) return null;
+  return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+}
+
+function validYearMonth(year: number, month: number): string | null {
+  if (year < MIN_TERM_END_YEAR || year > MAX_TERM_END_YEAR || month < 1 || month > 12) {
+    return null;
+  }
+  return `${String(year)}-${String(month).padStart(2, '0')}`;
+}
+
+/**
+ * Parses a printed term-end value from a dedicated term-expiration table cell (e.g. `05/31/2028`,
+ * `May 2028`, `Annual Town Election 2028`, `2025-2028`, or `2028`) without ever inventing dates.
+ */
+export function parseTermEndCell(raw: string): ParsedPrintedTermEnd | null {
+  const text = words(raw);
+  if (text === '' || text.length > 80) return null;
+  if (/\b(?:vacant|tbd|n\/a|none|indefinite|appointed|appointee|life)\b/iu.test(text)) return null;
+  const townMeetingCycle = TOWN_MEETING_TERM_CUE_RE.test(text);
+
+  // Full ISO date: YYYY-MM-DD
+  const isoMatch = /\b(20[2-3]\d)-(\d{2})-(\d{2})\b/u.exec(text);
+  if (isoMatch?.[1] && isoMatch[2] && isoMatch[3]) {
+    const year = Number.parseInt(isoMatch[1], 10);
+    const iso = validCalendarDate(
+      year,
+      Number.parseInt(isoMatch[2], 10),
+      Number.parseInt(isoMatch[3], 10),
+    );
+    if (iso !== null) return { value: iso, year, townMeetingCycle };
+  }
+
+  // Slash full date: M/D/YYYY (take the last date when a range like `06/30/2026 05/31/2027` appears)
+  const slashMdyMatches = [...text.matchAll(/\b(\d{1,2})\/(\d{1,2})\/(20[2-3]\d)\b/gu)];
+  const lastSlashMdy = slashMdyMatches.at(-1);
+  if (lastSlashMdy?.[1] && lastSlashMdy[2] && lastSlashMdy[3]) {
+    const year = Number.parseInt(lastSlashMdy[3], 10);
+    const iso = validCalendarDate(
+      year,
+      Number.parseInt(lastSlashMdy[1], 10),
+      Number.parseInt(lastSlashMdy[2], 10),
+    );
+    if (iso !== null) return { value: iso, year, townMeetingCycle };
+  }
+
+  // Month Day, Year: May 18, 2028
+  const mdyText = /\b([A-Za-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20[2-3]\d)\b/iu.exec(text);
+  if (mdyText?.[1] && mdyText[2] && mdyText[3]) {
+    const month = MONTH_NUMBERS[mdyText[1].toLowerCase()];
+    const year = Number.parseInt(mdyText[3], 10);
+    if (month !== undefined) {
+      const iso = validCalendarDate(year, month, Number.parseInt(mdyText[2], 10));
+      if (iso !== null) return { value: iso, year, townMeetingCycle };
+    }
+  }
+
+  // Month Year: May 2028 or 05/2028
+  const myText = /\b([A-Za-z]+)\.?\s+(20[2-3]\d)\b/iu.exec(text);
+  if (myText?.[1] && myText[2]) {
+    const month = MONTH_NUMBERS[myText[1].toLowerCase()];
+    const year = Number.parseInt(myText[2], 10);
+    if (month !== undefined) {
+      const ym = validYearMonth(year, month);
+      if (ym !== null) return { value: ym, year, townMeetingCycle };
+    }
+  }
+  const slashMy = /\b(\d{1,2})\/(20[2-3]\d)\b/u.exec(text);
+  if (slashMy?.[1] && slashMy[2]) {
+    const year = Number.parseInt(slashMy[2], 10);
+    const ym = validYearMonth(year, Number.parseInt(slashMy[1], 10));
+    if (ym !== null) return { value: ym, year, townMeetingCycle };
+  }
+
+  // Year range: 2025-2028
+  const rangeMatch = /\b20[1-3]\d\s*[-–—]\s*(20[2-3]\d)\b/u.exec(text);
+  if (rangeMatch?.[1]) {
+    const year = Number.parseInt(rangeMatch[1], 10);
+    if (year >= MIN_TERM_END_YEAR && year <= MAX_TERM_END_YEAR) {
+      return { value: String(year), year, townMeetingCycle };
+    }
+  }
+
+  // Bare 4-digit year (e.g. `2028`, `ATM 2028`, `Annual Town Election 2028`)
+  const years = [...text.matchAll(/\b(20[2-3]\d)\b/gu)].map((m) => Number.parseInt(m[1] ?? '', 10));
+  const uniqueYears = [...new Set(years)].filter(
+    (yr) => yr >= MIN_TERM_END_YEAR && yr <= MAX_TERM_END_YEAR,
+  );
+  if (uniqueYears.length === 1 && uniqueYears[0] !== undefined) {
+    return { value: String(uniqueYears[0]), year: uniqueYears[0], townMeetingCycle };
+  }
+
+  return null;
+}
+
+/**
+ * Extracts a printed term-end date or year from an inline text snippet attached to a member row.
+ * Supports full dates (`05/31/2028`, `May 18, 2028`, `2028-05-31`), month-year (`May 2028`),
+ * explicit phrases (`Term Expires 2028`, `Term: Annual Town Election 2028`, `(2028)`, `2025-2028`),
+ * and unambiguous trailing single-member years (`Marc Dionne, Clerk 2027`).
+ */
+export function extractInlinePrintedTermEnd(
+  rawSnippet: string,
+  opts?: { readonly singleMemberLine?: boolean; readonly leadTermEndYear?: number | null },
+): ParsedPrintedTermEnd | null {
+  const snippet = words(rawSnippet);
+  if (snippet === '') return null;
+  const townMeetingCycle = TOWN_MEETING_TERM_CUE_RE.test(snippet);
+
+  // 1. Explicit cue followed by full date or month-year
+  const cuedFullIso =
+    /\b(?:term\s*(?:ends?|expires?|exp\.?|ending)?|end\s+of\s+term|expires?|exp\.?|through|thru|until)\s*[:.,-]?\s*(20[2-3]\d)-(\d{2})-(\d{2})\b/iu.exec(
+      snippet,
+    );
+  if (cuedFullIso?.[1] && cuedFullIso[2] && cuedFullIso[3]) {
+    const year = Number.parseInt(cuedFullIso[1], 10);
+    const iso = validCalendarDate(
+      year,
+      Number.parseInt(cuedFullIso[2], 10),
+      Number.parseInt(cuedFullIso[3], 10),
+    );
+    if (iso !== null) return { value: iso, year, townMeetingCycle };
+  }
+
+  const cuedSlashMdy =
+    /\b(?:term\s*(?:ends?|expires?|exp\.?|ending)?|end\s+of\s+term|expires?|exp\.?|through|thru|until)\s*[:.,-]?\s*(\d{1,2})\/(\d{1,2})\/(20[2-3]\d)\b/iu.exec(
+      snippet,
+    );
+  if (cuedSlashMdy?.[1] && cuedSlashMdy[2] && cuedSlashMdy[3]) {
+    const year = Number.parseInt(cuedSlashMdy[3], 10);
+    const iso = validCalendarDate(
+      year,
+      Number.parseInt(cuedSlashMdy[1], 10),
+      Number.parseInt(cuedSlashMdy[2], 10),
+    );
+    if (iso !== null) return { value: iso, year, townMeetingCycle };
+  }
+
+  const cuedTextMdy =
+    /\b(?:term\s*(?:ends?|expires?|exp\.?|ending)?|end\s+of\s+term|expires?|exp\.?|through|thru|until)\s*[:.,-]?\s*([A-Za-z]+)\.?\s+(\d{1,2})(?:st|nd|rd|th)?,?\s+(20[2-3]\d)\b/iu.exec(
+      snippet,
+    );
+  if (cuedTextMdy?.[1] && cuedTextMdy[2] && cuedTextMdy[3]) {
+    const month = MONTH_NUMBERS[cuedTextMdy[1].toLowerCase()];
+    const year = Number.parseInt(cuedTextMdy[3], 10);
+    if (month !== undefined) {
+      const iso = validCalendarDate(year, month, Number.parseInt(cuedTextMdy[2], 10));
+      if (iso !== null) return { value: iso, year, townMeetingCycle };
+    }
+  }
+
+  const cuedTextMy =
+    /\b(?:term\s*(?:ends?|expires?|exp\.?|ending)?|end\s+of\s+term|expires?|exp\.?|through|thru|until)\s*[:.,-]?\s*([A-Za-z]+)\.?\s+(20[2-3]\d)\b/iu.exec(
+      snippet,
+    );
+  if (cuedTextMy?.[1] && cuedTextMy[2]) {
+    const month = MONTH_NUMBERS[cuedTextMy[1].toLowerCase()];
+    const year = Number.parseInt(cuedTextMy[2], 10);
+    if (month !== undefined) {
+      const ym = validYearMonth(year, month);
+      if (ym !== null) return { value: ym, year, townMeetingCycle };
+    }
+  }
+
+  const cuedSlashMy =
+    /\b(?:term\s*(?:ends?|expires?|exp\.?|ending)?|end\s+of\s+term|expires?|exp\.?|through|thru|until)\s*[:.,-]?\s*(\d{1,2})\/(20[2-3]\d)\b/iu.exec(
+      snippet,
+    );
+  if (cuedSlashMy?.[1] && cuedSlashMy[2]) {
+    const year = Number.parseInt(cuedSlashMy[2], 10);
+    const ym = validYearMonth(year, Number.parseInt(cuedSlashMy[1], 10));
+    if (ym !== null) return { value: ym, year, townMeetingCycle };
+  }
+
+  // 2. Explicit term-end year patterns (`Term Expires 2028`, `Annual Town Election 2028`, `2025-2028`, `(2028)`)
+  for (const pattern of EXPLICIT_TERM_END_PATTERNS) {
+    const match = pattern.exec(snippet);
+    if (match?.[1] !== undefined) {
+      const year = Number.parseInt(match[1], 10);
+      if (year >= MIN_TERM_END_YEAR && year <= MAX_TERM_END_YEAR) {
+        return {
+          value: String(year),
+          year,
+          townMeetingCycle: townMeetingCycle || TOWN_MEETING_TERM_CUE_RE.test(match[0]),
+        };
+      }
+    }
+  }
+
+  // 3. Single-member row with trailing full date or bare year (e.g. `Marc Dionne, Clerk 2027` or `Joshua Fox Elected 05/31/2027`)
+  if (opts?.singleMemberLine === true && snippet.length <= 160) {
+    const trailingSlashMdy =
+      /\b(\d{1,2})\/(\d{1,2})\/(20[2-3]\d)(?:\s+(?:contact|email))?\s*$/iu.exec(snippet);
+    if (trailingSlashMdy?.[1] && trailingSlashMdy[2] && trailingSlashMdy[3]) {
+      const year = Number.parseInt(trailingSlashMdy[3], 10);
+      const iso = validCalendarDate(
+        year,
+        Number.parseInt(trailingSlashMdy[1], 10),
+        Number.parseInt(trailingSlashMdy[2], 10),
+      );
+      if (iso !== null) return { value: iso, year, townMeetingCycle };
+    }
+
+    const trailingYear =
+      /(?:,\s*|\s+[-–—|]\s*|\s+)(20[2-3]\d)(?:\s*(?:\|\s*)?(?:contact|email))?\s*$/iu.exec(snippet);
+    if (trailingYear?.[1] !== undefined) {
+      const before = snippet.slice(0, trailingYear.index);
+      const allYears = [...snippet.matchAll(/\b(20[2-3]\d)\b/gu)].map((m) => m[1]);
+      const uniqueYears = new Set(allYears);
+      if (
+        uniqueYears.size === 1 &&
+        !TERM_START_CUE_BEFORE_YEAR_RE.test(before) &&
+        !/\b(?:fy|zip|box|po\s+box|suite|ste\.?|ext\.?|x)\s*$/iu.test(before) &&
+        !/\d{3}[-.\s]\d{3}[-.\s]?$/u.test(before)
+      ) {
+        const year = Number.parseInt(trailingYear[1], 10);
+        if (year >= MIN_TERM_END_YEAR && year <= MAX_TERM_END_YEAR) {
+          return { value: String(year), year, townMeetingCycle };
+        }
+      }
+    }
+  }
+
+  // 4. Archive-corroborated bare year appearing tightly beside the name without a start-year cue
+  const leadYear = opts?.leadTermEndYear ?? null;
+  if (leadYear !== null && leadYear >= MIN_TERM_END_YEAR && leadYear <= MAX_TERM_END_YEAR) {
+    const yrRe = new RegExp(`\\b${String(leadYear)}\\b`, 'gu');
+    for (const m of snippet.matchAll(yrRe)) {
+      const beforeYear = snippet.slice(Math.max(0, m.index - 24), m.index);
+      if (!TERM_START_CUE_BEFORE_YEAR_RE.test(beforeYear)) {
+        return { value: String(leadYear), year: leadYear, townMeetingCycle };
+      }
+    }
+  }
+
+  return null;
+}
+
+function splitHtmlElementLines(
+  $: ReturnType<typeof load>,
+  el: Parameters<ReturnType<typeof load>>[0],
+): string[] {
+  const clone = $(el).clone();
+  clone.find('br').replaceWith('\n');
+  clone.find('p, div, li').each((_, child) => {
+    $(child).append('\n');
+  });
+  return clone
+    .text()
+    .split(/\r?\n/u)
+    .map((line) => words(line))
+    .filter((line) => line !== '');
+}
+
+function extractHtmlRows($: ReturnType<typeof load>, pageHeading: string): TownPageRow[] {
+  const rows: TownPageRow[] = [];
+  let currentBoard = pageHeading;
+
+  const isBoardHeadingText = (text: string): boolean => {
+    if (text.length < 4 || text.length > 140) return false;
+    return (
+      BOARD_BODY_RE.test(text) ||
+      POST_KEYWORD_RULES.some(
+        (rule) => rule.sectionHeading.test(text) || rule.matchTitle.test(text),
+      )
+    );
+  };
+
+  const pushRow = (
+    boardContext: string,
+    text: string,
+    printedTermEnd: ParsedPrintedTermEnd | null,
+    hasTermColumn: boolean,
+  ): void => {
+    const clean = words(text);
+    if (clean.length < 4) return;
+    rows.push({
+      boardContext,
+      text: clean,
+      foldedText: foldText(clean),
+      printedTermEnd,
+      hasTermColumn,
+    });
+  };
+
+  const elements = (
+    $('body').length > 0
+      ? $('body').find('h1, h2, h3, h4, h5, h6, table, li, p')
+      : $.root().find('h1, h2, h3, h4, h5, h6, table, li, p')
+  ).toArray();
+  const insideTable = (el: (typeof elements)[number]): boolean => $(el).closest('table').length > 0;
+
+  for (const el of elements) {
+    const tag = el.tagName.toLowerCase();
+    if (tag !== 'table' && insideTable(el)) continue;
+
+    if (/^h[1-6]$/u.test(tag)) {
+      const heading = words($(el).text());
+      if (isBoardHeadingText(heading)) {
+        currentBoard = heading;
+      }
+      continue;
+    }
+
+    if (tag === 'table') {
+      const caption = words($(el).find('caption').first().text());
+      let tableBoard = isBoardHeadingText(caption) ? caption : currentBoard;
+      let termColIdx = -1;
+      let boardColIdx = -1;
+
+      const trs = $(el).find('tr').toArray();
+      for (let rIdx = 0; rIdx < trs.length; rIdx += 1) {
+        const tr = trs[rIdx];
+        if (tr === undefined) continue;
+        const cells = $(tr).children('th, td').toArray();
+        if (cells.length === 0) continue;
+        const cellTexts = cells.map((cell) => words($(cell).text()));
+        const hasTh = cells.some((cell) => cell.tagName.toLowerCase() === 'th');
+
+        // Detect header rows (initial header row or mid-table section header row like Falmouth)
+        const detectedTermCol = cellTexts.findIndex(
+          (t) => TERM_END_HEADER_RE.test(t) && !TERM_START_HEADER_RE.test(t),
+        );
+        const isHeaderRow =
+          (hasTh && (detectedTermCol !== -1 || rIdx === 0)) ||
+          (detectedTermCol !== -1 &&
+            cellTexts.every((t) => t.length <= 70) &&
+            !cellTexts.some((t) => /\b20[2-3]\d\b/u.test(t)));
+
+        if (isHeaderRow) {
+          if (detectedTermCol !== -1) termColIdx = detectedTermCol;
+          const detectedBoardCol = cellTexts.findIndex(
+            (t, idx) => idx !== termColIdx && BOARD_COLUMN_HEADER_RE.test(t),
+          );
+          if (detectedBoardCol !== -1) boardColIdx = detectedBoardCol;
+          const firstCell = cellTexts[0] ?? '';
+          if (isBoardHeadingText(firstCell)) {
+            tableBoard = firstCell;
+          }
+          continue;
+        }
+
+        // Single-cell spanning section banner row inside a multi-board table
+        if (cells.length === 1 && isBoardHeadingText(cellTexts[0] ?? '')) {
+          tableBoard = cellTexts[0] ?? tableBoard;
+          continue;
+        }
+
+        const rowBoard =
+          boardColIdx >= 0 && isBoardHeadingText(cellTexts[boardColIdx] ?? '')
+            ? (cellTexts[boardColIdx] ?? tableBoard)
+            : cells.length >= 2 &&
+                termColIdx !== 0 &&
+                isBoardHeadingText(cellTexts[0] ?? '') &&
+                !cellTexts[0]?.includes(',')
+              ? (cellTexts[0] ?? tableBoard)
+              : tableBoard;
+
+        // Check for parallel multi-line cells (e.g. Wellesley: N members stacked in one cell, N years in term cell)
+        const termCellEl = termColIdx >= 0 ? cells[termColIdx] : undefined;
+        const memberCellIdx = cells.findIndex(
+          (_, idx) =>
+            idx !== termColIdx && idx !== boardColIdx && (idx !== 0 || rowBoard === tableBoard),
+        );
+        const memberCellEl = memberCellIdx >= 0 ? cells[memberCellIdx] : undefined;
+        const memberLines =
+          memberCellEl !== undefined ? splitHtmlElementLines($, memberCellEl) : [];
+        const termLines = termCellEl !== undefined ? splitHtmlElementLines($, termCellEl) : [];
+
+        if (memberLines.length > 1) {
+          const parsedTerms = termLines.map((line) => parseTermEndCell(line));
+          const aligned =
+            termColIdx >= 0 &&
+            termLines.length === memberLines.length &&
+            parsedTerms.every((p) => p !== null);
+          for (let i = 0; i < memberLines.length; i += 1) {
+            const line = memberLines[i];
+            if (line === undefined) continue;
+            const alignedTerm = aligned ? (parsedTerms[i] ?? null) : null;
+            pushRow(rowBoard, `${rowBoard} | ${line}`, alignedTerm, aligned);
+          }
+          continue;
+        }
+
+        const rawRowText = cellTexts.filter(Boolean).join(' | ');
+        const cellTerm =
+          termColIdx >= 0 && cellTexts[termColIdx] !== undefined
+            ? parseTermEndCell(cellTexts[termColIdx] ?? '')
+            : null;
+        const fallbackTerm =
+          cellTerm ??
+          (termColIdx === -1
+            ? extractInlinePrintedTermEnd(rawRowText, { singleMemberLine: true })
+            : null);
+        pushRow(rowBoard, rawRowText, fallbackTerm, cellTerm !== null);
+      }
+      continue;
+    }
+
+    // List items and paragraphs outside tables (split on <br> so multi-member <p> blocks stay per-member,
+    // while keeping standalone `Term: ...` / `Expires ...` continuation lines attached to their member).
+    const rawLines = splitHtmlElementLines($, el);
+    const lines: string[] = [];
+    for (const line of rawLines) {
+      const prev = lines.at(-1);
+      if (
+        prev !== undefined &&
+        /^(?:term\b|expires?\b|exp\.?\b|end\s+of\s+term\b|elected\b)/iu.test(line) &&
+        line.length <= 80
+      ) {
+        lines[lines.length - 1] = `${prev} | ${line}`;
+      } else {
+        lines.push(line);
+      }
+    }
+    for (const line of lines) {
+      if (
+        lines.length === 1 &&
+        isBoardHeadingText(line) &&
+        line.length <= 80 &&
+        !/\d/u.test(line)
+      ) {
+        const hasBoldChild = $(el).children('strong, b').length > 0;
+        if (hasBoldChild && words($(el).children('strong, b').first().text()) === line) {
+          currentBoard = line;
+          continue;
+        }
+      }
+      const parsedTerm = extractInlinePrintedTermEnd(line, { singleMemberLine: true });
+      pushRow(currentBoard, line, parsedTerm, false);
+    }
+  }
+
+  return rows;
+}
+
+function extractPdfRows(
+  pages: readonly (readonly { readonly str: string; readonly x: number; readonly y: number }[])[],
+  pageHeading: string,
+): TownPageRow[] {
+  const rows: TownPageRow[] = [];
+  let currentBoard = pageHeading;
+
+  for (const page of pages) {
+    const sorted = [...page].sort((a, b) => b.y - a.y || a.x - b.x);
+    const lines: { y: number; parts: { x: number; str: string }[] }[] = [];
+    for (const item of sorted) {
+      const lastLine = lines.at(-1);
+      if (lastLine !== undefined && Math.abs(lastLine.y - item.y) <= 3) {
+        lastLine.parts.push({ x: item.x, str: item.str });
+      } else {
+        lines.push({ y: item.y, parts: [{ x: item.x, str: item.str }] });
+      }
+    }
+    for (const line of lines) {
+      line.parts.sort((a, b) => a.x - b.x);
+      const text = words(line.parts.map((p) => p.str).join(' '));
+      if (text.length < 3) continue;
+      if (
+        text.length <= 100 &&
+        !/\b20[2-3]\d\b/u.test(text) &&
+        POST_KEYWORD_RULES.some((rule) => rule.sectionHeading.test(text))
+      ) {
+        currentBoard = text;
+      }
+      const printedTermEnd = extractInlinePrintedTermEnd(text, { singleMemberLine: true });
+      rows.push({
+        boardContext: currentBoard,
+        text,
+        foldedText: foldText(text),
+        printedTermEnd,
+        hasTermColumn: false,
+      });
+    }
+  }
+
+  return rows;
+}
+
 /**
  * Extracts text from a fetched town HTML page or PDF strictly in memory, classifying scanned
  * image PDFs (`scan_pdf`) and JavaScript-only shells (`script_shell`) explicitly.
@@ -547,7 +1098,11 @@ export async function extractTownPageDocument(
   url: string,
 ): Promise<ExtractedTownPage> {
   if (looksLikePdf(bytes, contentType, url)) {
-    let pages: readonly (readonly { readonly str: string }[])[];
+    let pages: readonly (readonly {
+      readonly str: string;
+      readonly x: number;
+      readonly y: number;
+    }[])[];
     try {
       pages = await pdfItems(bytes);
     } catch {
@@ -564,7 +1119,8 @@ export async function extractTownPageDocument(
         .map((item) => item.str)
         .join(' '),
     );
-    return { kind: 'text', headingText, bodyText: text, isPdf: true };
+    const rows = extractPdfRows(pages, headingText);
+    return { kind: 'text', headingText, bodyText: text, isPdf: true, rows };
   }
 
   const html = new TextDecoder('utf-8').decode(bytes);
@@ -579,6 +1135,7 @@ export async function extractTownPageDocument(
   ];
   const headingText = words(headingParts.join(' '));
   $('script, style, noscript, template, iframe, svg').remove();
+  const rows = extractHtmlRows($, headingText);
   // Insert spaces around block elements so adjacent cells/paragraphs do not glue words together.
   $('p, div, li, tr, td, th, br, h1, h2, h3, h4, h5, h6, dt, dd, section, article, span').append(
     ' ',
@@ -592,7 +1149,7 @@ export async function extractTownPageDocument(
   if (alphaChars < MIN_HTML_ALPHA_CHARS && (scriptCount > 0 || hasSpaRoot || jsRequired)) {
     return { kind: 'script_shell', alphaChars };
   }
-  return { kind: 'text', headingText, bodyText, isPdf: false };
+  return { kind: 'text', headingText, bodyText, isPdf: false, rows };
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -654,48 +1211,36 @@ function isOtherBoardHeadingBetween(
   return false;
 }
 
-function extractPrintedTermEndYear(
+function extractPrintedTermEndFromBody(
   rawBody: string,
   matchStart: number,
   matchEnd: number,
   leadTermEndYear: number | null,
-): number | null {
+): ParsedPrintedTermEnd | null {
   const windowStart = Math.max(0, matchStart - 12);
-  const windowEnd = Math.min(rawBody.length, matchEnd + 120);
+  const windowEnd = Math.min(rawBody.length, matchEnd + 110);
   const snippet = rawBody.slice(windowStart, windowEnd);
-
-  for (const pattern of EXPLICIT_TERM_END_PATTERNS) {
-    const match = pattern.exec(snippet);
-    if (match?.[1] !== undefined) {
-      const yr = Number.parseInt(match[1], 10);
-      if (yr >= MIN_TERM_END_YEAR && yr <= MAX_TERM_END_YEAR) return yr;
-    }
-  }
-
-  if (
-    leadTermEndYear !== null &&
-    leadTermEndYear >= MIN_TERM_END_YEAR &&
-    leadTermEndYear <= MAX_TERM_END_YEAR
-  ) {
-    const yrRe = new RegExp(`\\b${String(leadTermEndYear)}\\b`, 'gu');
-    for (const m of snippet.matchAll(yrRe)) {
-      const beforeYear = snippet.slice(Math.max(0, m.index - 24), m.index);
-      if (!TERM_START_CUE_BEFORE_YEAR_RE.test(beforeYear)) {
-        return leadTermEndYear;
-      }
-    }
-  }
-  return null;
+  return extractInlinePrintedTermEnd(snippet, {
+    singleMemberLine: false,
+    leadTermEndYear,
+  });
 }
 
-function isTermExpired(termEnd: string, readOn: string): boolean {
-  if (/^\d{4}$/u.test(termEnd)) {
-    return termEnd < readOn.slice(0, 4);
+/**
+ * Evaluates term-end expiration respecting Massachusetts town-meeting / annual-election rules
+ * (M.G.L. c. 39, § 9; c. 41, § 1) and the 1-year reader floor: town terms end June 30 and drop at
+ * parse time only after a full year has elapsed (`YYYY+1-06-30`); city terms run through Dec 31
+ * and drop at parse time only after a full year has elapsed (`YYYY+1-12-31`).
+ */
+export function isMaTermExpired(
+  termEnd: string,
+  readOn: string,
+  opts?: { readonly unitKind?: CivicDataUnitKind; readonly townMeetingCycle?: boolean },
+): boolean {
+  if (/^\d{4}$/u.test(termEnd) && (opts?.townMeetingCycle === true || opts?.unitKind === 'town')) {
+    return isTermEndBeyondReaderFloor(`${termEnd}-06-30`, readOn);
   }
-  if (/^\d{4}-\d{2}$/u.test(termEnd)) {
-    return termEnd < readOn.slice(0, 7);
-  }
-  return termEnd < readOn;
+  return isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 function sanitizeTermYear(termEnd: string | null): {
@@ -757,86 +1302,193 @@ export function verifyLeadOnTownPage(
   const headingMatchesPost =
     !isMultiBoardPage && postPatterns.some((pat) => pat.test(foldedHeading));
 
+  const hasStarredResignedFootnote = STARRED_RESIGNED_FOOTNOTE_RE.test(doc.bodyText);
   const lastRe = new RegExp(`\\b${escapeRegExp(lastWord)}\\b`, 'gu');
   let sawNameButPast = false;
   let verifiedMatch: { readonly start: number; readonly end: number } | null = null;
+  let printedOnPage: ParsedPrintedTermEnd | null = null;
+  let verifiedFromRow = false;
 
-  for (const m of foldedBody.matchAll(lastRe)) {
-    const matchStart = m.index;
-    const matchEnd = matchStart + m[0].length;
+  // Prefer structured HTML table rows and per-member lines so printed term-end years attach
+  // strictly to the member's own row without bleeding across neighboring members.
+  if (doc.rows !== undefined && doc.rows.length > 0) {
+    for (const pageRow of doc.rows) {
+      const rowFolded = pageRow.foldedText;
+      const rowBoardFolded = foldText(pageRow.boardContext);
+      for (const m of rowFolded.matchAll(lastRe)) {
+        const matchStart = m.index;
+        const matchEnd = matchStart + m[0].length;
+        const nearRaw = rowFolded.slice(
+          Math.max(0, matchStart - 55),
+          Math.min(rowFolded.length, matchEnd + 45),
+        );
+        const nearTokens = nearRaw
+          .replace(/[^a-z ]/gu, ' ')
+          .split(/\s+/u)
+          .filter(Boolean);
+        const hasFirstBeside = nearTokens.some((tok) =>
+          firstWord.length >= 3 ? tok.startsWith(firstPrefix) : tok === firstWord,
+        );
+        if (!hasFirstBeside) continue;
 
-    const nearRaw = foldedBody.slice(
-      Math.max(0, matchStart - 55),
-      Math.min(foldedBody.length, matchEnd + 45),
-    );
-    const nearTokens = nearRaw
-      .replace(/[^a-z ]/gu, ' ')
-      .split(/\s+/u)
-      .filter(Boolean);
-    const hasFirstBeside = nearTokens.some((tok) =>
-      firstWord.length >= 3 ? tok.startsWith(firstPrefix) : tok === firstWord,
-    );
-    if (!hasFirstBeside) continue;
+        const beforeTight = rowFolded.slice(Math.max(0, matchStart - 60), matchStart);
+        const aroundTight = rowFolded.slice(
+          Math.max(0, matchStart - 45),
+          Math.min(rowFolded.length, matchEnd + 45),
+        );
+        if (PAST_OR_NON_SITTING_RE.test(beforeTight) || PAST_OR_NON_SITTING_RE.test(aroundTight)) {
+          sawNameButPast = true;
+          continue;
+        }
+        if (APPOINTED_OR_APPOINTEE_RE.test(aroundTight) && !/\belected\b/iu.test(aroundTight)) {
+          sawNameButPast = true;
+          continue;
+        }
 
-    const beforeTight = foldedBody.slice(Math.max(0, matchStart - 60), matchStart);
-    const aroundTight = foldedBody.slice(
-      Math.max(0, matchStart - 45),
-      Math.min(foldedBody.length, matchEnd + 35),
-    );
-    if (PAST_OR_NON_SITTING_RE.test(beforeTight) || PAST_OR_NON_SITTING_RE.test(aroundTight)) {
-      sawNameButPast = true;
-      continue;
-    }
-    if (/\bappointed\b/iu.test(aroundTight) && !/\belected\b/iu.test(aroundTight)) {
-      sawNameButPast = true;
-      continue;
-    }
+        const rawLower = pageRow.text.toLowerCase();
+        const rawLastIdx = rawLower.indexOf(lastWord);
+        const adjacentStar =
+          rawLastIdx >= 0
+            ? pageRow.text.slice(
+                Math.max(0, rawLastIdx - 16),
+                Math.min(pageRow.text.length, rawLastIdx + lastWord.length + 6),
+              )
+            : '';
+        if (hasStarredResignedFootnote && adjacentStar.includes('*')) {
+          sawNameButPast = true;
+          continue;
+        }
 
-    const postWindowBefore = foldedBody.slice(Math.max(0, matchStart - 350), matchStart);
-    const postWindowAround = foldedBody.slice(
-      Math.max(0, matchStart - 350),
-      Math.min(foldedBody.length, matchEnd + 200),
-    );
-    const titleWindowAround = foldedBody.slice(
-      Math.max(0, matchStart - 200),
-      Math.min(foldedBody.length, matchEnd + 200),
-    );
+        const postInRow = postPatterns.some((pat) => pat.test(rowFolded));
+        const postInBoard = postPatterns.some((pat) => pat.test(rowBoardFolded));
+        const dedicatedCue =
+          headingMatchesPost &&
+          (BOARD_TITLE_CUE_RE.test(rowFolded) || pageRow.printedTermEnd !== null);
 
-    const postBesideRaw = postPatterns.some((pat) => pat.test(postWindowAround));
-    const postBesideClean =
-      postBesideRaw && !isOtherBoardHeadingBetween(postWindowBefore, postPatterns);
-    const dedicatedPageBesideCue = headingMatchesPost && BOARD_TITLE_CUE_RE.test(titleWindowAround);
-
-    if (postBesideClean || dedicatedPageBesideCue) {
-      verifiedMatch = { start: matchStart, end: matchEnd };
-      break;
+        if (postInRow || postInBoard || dedicatedCue) {
+          verifiedFromRow = true;
+          if (pageRow.hasTermColumn && pageRow.printedTermEnd !== null) {
+            printedOnPage = pageRow.printedTermEnd;
+          } else {
+            // For free-form paragraphs that may hold multiple members (e.g. without <br>), extract
+            // from the tight snippet starting at this member's name first so neighboring terms never bleed.
+            const rawIdx = pageRow.text.toLowerCase().indexOf(lastWord);
+            const localSnippet =
+              rawIdx >= 0
+                ? pageRow.text.slice(
+                    Math.max(0, rawIdx - 12),
+                    Math.min(pageRow.text.length, rawIdx + 100),
+                  )
+                : pageRow.text;
+            const localTerm = extractInlinePrintedTermEnd(localSnippet, {
+              singleMemberLine: pageRow.text.length <= 160,
+              leadTermEndYear: lead.termEndYear,
+            });
+            printedOnPage = localTerm ?? pageRow.printedTermEnd;
+          }
+          break;
+        }
+      }
+      if (verifiedFromRow) break;
     }
   }
 
-  if (verifiedMatch === null) {
-    return {
-      kind: 'rejected',
-      reason: sawNameButPast ? 'past_or_former' : 'not_found_on_page',
-    };
-  }
+  if (!verifiedFromRow) {
+    for (const m of foldedBody.matchAll(lastRe)) {
+      const matchStart = m.index;
+      const matchEnd = matchStart + m[0].length;
 
-  const printedOnPageYear = extractPrintedTermEndYear(
-    foldedBody,
-    verifiedMatch.start,
-    verifiedMatch.end,
-    lead.termEndYear,
-  );
+      const nearRaw = foldedBody.slice(
+        Math.max(0, matchStart - 55),
+        Math.min(foldedBody.length, matchEnd + 45),
+      );
+      const nearTokens = nearRaw
+        .replace(/[^a-z ]/gu, ' ')
+        .split(/\s+/u)
+        .filter(Boolean);
+      const hasFirstBeside = nearTokens.some((tok) =>
+        firstWord.length >= 3 ? tok.startsWith(firstPrefix) : tok === firstWord,
+      );
+      if (!hasFirstBeside) continue;
+
+      const beforeTight = foldedBody.slice(Math.max(0, matchStart - 60), matchStart);
+      const aroundTight = foldedBody.slice(
+        Math.max(0, matchStart - 45),
+        Math.min(foldedBody.length, matchEnd + 45),
+      );
+      if (PAST_OR_NON_SITTING_RE.test(beforeTight) || PAST_OR_NON_SITTING_RE.test(aroundTight)) {
+        sawNameButPast = true;
+        continue;
+      }
+      if (APPOINTED_OR_APPOINTEE_RE.test(aroundTight) && !/\belected\b/iu.test(aroundTight)) {
+        sawNameButPast = true;
+        continue;
+      }
+      if (hasStarredResignedFootnote) {
+        const rawBodyLower = doc.bodyText.toLowerCase();
+        const rawIdx = rawBodyLower.indexOf(lastWord);
+        const adjacentRawStar =
+          rawIdx >= 0
+            ? doc.bodyText.slice(
+                Math.max(0, rawIdx - 16),
+                Math.min(doc.bodyText.length, rawIdx + lastWord.length + 6),
+              )
+            : '';
+        if (adjacentRawStar.includes('*')) {
+          sawNameButPast = true;
+          continue;
+        }
+      }
+
+      const postWindowBefore = foldedBody.slice(Math.max(0, matchStart - 350), matchStart);
+      const postWindowAround = foldedBody.slice(
+        Math.max(0, matchStart - 350),
+        Math.min(foldedBody.length, matchEnd + 200),
+      );
+      const titleWindowAround = foldedBody.slice(
+        Math.max(0, matchStart - 200),
+        Math.min(foldedBody.length, matchEnd + 200),
+      );
+
+      const postBesideRaw = postPatterns.some((pat) => pat.test(postWindowAround));
+      const postBesideClean =
+        postBesideRaw && !isOtherBoardHeadingBetween(postWindowBefore, postPatterns);
+      const dedicatedPageBesideCue =
+        headingMatchesPost && BOARD_TITLE_CUE_RE.test(titleWindowAround);
+
+      if (postBesideClean || dedicatedPageBesideCue) {
+        verifiedMatch = { start: matchStart, end: matchEnd };
+        break;
+      }
+    }
+
+    if (verifiedMatch === null) {
+      return {
+        kind: 'rejected',
+        reason: sawNameButPast ? 'past_or_former' : 'not_found_on_page',
+      };
+    }
+
+    printedOnPage = extractPrintedTermEndFromBody(
+      foldedBody,
+      verifiedMatch.start,
+      verifiedMatch.end,
+      lead.termEndYear,
+    );
+  }
 
   let termEnd: string | null = null;
   let termEndYear: number | null = null;
   let termEndProvenance: TermEndProvenance | null = null;
   let termEndInferred = false;
+  let townMeetingCycle = false;
 
-  if (printedOnPageYear !== null) {
-    termEnd = String(printedOnPageYear);
-    termEndYear = printedOnPageYear;
+  if (printedOnPage !== null) {
+    termEnd = printedOnPage.value;
+    termEndYear = printedOnPage.year;
     termEndProvenance = 'printed_on_page';
     termEndInferred = false;
+    townMeetingCycle = printedOnPage.townMeetingCycle;
   } else if (lead.termEnd !== null) {
     const clean = sanitizeTermYear(lead.termEnd);
     if (clean.termEnd !== null && clean.termEndYear !== null) {
@@ -847,7 +1499,10 @@ export function verifyLeadOnTownPage(
     }
   }
 
-  if (termEnd !== null && isTermExpired(termEnd, opts.readOn)) {
+  if (
+    termEnd !== null &&
+    isMaTermExpired(termEnd, opts.readOn, { unitKind: lead.unitKind, townMeetingCycle })
+  ) {
     return { kind: 'rejected', reason: 'expired_term' };
   }
 
@@ -1248,6 +1903,7 @@ function emptyUnverifiedCounts(): Record<UnverifiedLeadReason, number> {
     past_or_former: 0,
     not_elected: 0,
     unknown_selection: 0,
+    excluded_town_meeting: 0,
     expired_term: 0,
     invalid_name: 0,
   };
@@ -1343,9 +1999,21 @@ export async function readMaTownBoardsDetailed(
       });
       continue;
     }
+    if (TOWN_MEETING_MEMBER_RE.test(`${lead.postTitle} ${lead.organizationName} ${lead.role}`)) {
+      recordUnverified({
+        municipality: lead.municipalityName,
+        postTitle: lead.postTitle,
+        pageUrl: null,
+        reason: 'excluded_town_meeting',
+        status: null,
+      });
+      continue;
+    }
     if (lead.termEnd !== null) {
       const clean = sanitizeTermYear(lead.termEnd);
-      if (clean.termEnd !== null && isTermExpired(clean.termEnd, ctx.today)) {
+      const normalizedEnd =
+        clean.termEndYear !== null ? `${String(clean.termEndYear)}-12-31` : null;
+      if (normalizedEnd !== null && isTermEndBeyondReaderFloor(normalizedEnd, ctx.today)) {
         recordUnverified({
           municipality: lead.municipalityName,
           postTitle: lead.postTitle,

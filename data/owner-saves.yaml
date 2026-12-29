@@ -1673,3 +1673,159 @@
     kind: none
   consumer: { workflow: pipeline-local.yml, job: local-bodies }
   closed: false
+- id: ks-watershed-directory
+  state: KS
+  title: 'Kansas Department of Agriculture watershed districts directory, contact-free JSON from the local preparer only'
+  url: https://www.agriculture.ks.gov/divisions-programs/division-of-conservation/watershed-districts
+  folder: ks-watershed
+  save_as: ks-watershed-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^ks-watershed-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: sd-edmunds-township-officers
+  state: SD
+  title: 'Edmunds County, South Dakota township officers, contact-free JSON from the local preparer only'
+  url: https://edmunds.sdcounties.org/files/2026/07/2026-2027-Township-Officers.pdf
+  folder: sd-townships
+  save_as: sd-edmunds-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^sd-edmunds-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: sd-douglas-township-officers
+  state: SD
+  title: 'Douglas County, South Dakota township officers, contact-free JSON from the local preparer only'
+  url: https://douglas.sdcounties.org/files/2026/08/Township-Contacts-2026.pdf
+  folder: sd-townships
+  save_as: sd-douglas-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^sd-douglas-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: sd-day-township-officers
+  state: SD
+  title: 'Day County, South Dakota township officers, contact-free JSON from the local preparer only'
+  url: https://day.sdcounties.org/files/2025/05/
+  folder: sd-townships
+  save_as: sd-day-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^sd-day-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: sd-minnehaha-township-officers
+  state: SD
+  title: 'Minnehaha County, South Dakota township officers, contact-free JSON from the local preparer only'
+  url: https://www.minnehahacounty.gov/residents/townships/townships.php
+  folder: sd-townships
+  save_as: sd-minnehaha-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^sd-minnehaha-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: sd-hanson-township-officers
+  state: SD
+  title: 'Hanson County, South Dakota township officers, contact-free JSON from the local preparer only'
+  url: https://www.hansoncountysd.gov/wp-content/uploads/2025/08/TOWNSHIP-OFFICERS-2025.pdf
+  folder: sd-townships
+  save_as: sd-hanson-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^sd-hanson-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: sd-pennington-township-officers
+  state: SD
+  title: 'Pennington County, South Dakota township officers, contact-free JSON from the local preparer only'
+  url: https://docs.pennco.org/Apps/DCI/Home/Details/?Id=5
+  folder: sd-townships
+  save_as: sd-pennington-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^sd-pennington-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: nd-cass-township-officers
+  state: ND
+  title: 'Cass County, North Dakota township officers, contact-free JSON from the local preparer only'
+  url: https://www.casscountynd.gov/government/local-government-agencies/townships
+  folder: nd-townships
+  save_as: nd-cass-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^nd-cass-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: nd-grand-forks-township-officers
+  state: ND
+  title: 'Grand Forks County, North Dakota township officers, contact-free JSON from the local preparer only'
+  url: https://www.gfcounty.nd.gov/home/showpublisheddocument/5731/638977741700600000
+  folder: nd-townships
+  save_as: nd-grand-forks-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^nd-grand-forks-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: mn-rice-township-officers
+  state: MN
+  title: 'Rice County, Minnesota township officers, contact-free JSON from the local preparer only'
+  url: https://www.ricecountymn.gov/DocumentCenter/View/7762/2026-Township-Officials-Listing
+  folder: mn-townships
+  save_as: mn-rice-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^mn-rice-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: mn-chisago-township-officers
+  state: MN
+  title: 'Chisago County, Minnesota township officers, contact-free JSON from the local preparer only'
+  url: https://www.chisagocountymn.gov/DocumentCenter/View/6399/Chisago-County-Townships-PDF
+  folder: mn-townships
+  save_as: mn-chisago-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^mn-chisago-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: mn-pope-township-officers
+  state: MN
+  title: 'Pope County, Minnesota township officers, contact-free JSON from the local preparer only'
+  url: https://www.popecountymn.gov/wp-content/uploads/2024/05/township-officials.pdf
+  folder: mn-townships
+  save_as: mn-pope-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^mn-pope-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false
+- id: mn-lyon-township-officers
+  state: MN
+  title: 'Lyon County, Minnesota township officers, contact-free JSON from the local preparer only'
+  url: https://www.lyoncountymn.gov/home/showpublisheddocument/7622/639137600295000000
+  folder: mn-townships
+  save_as: mn-lyon-townships-YYYY-MM-DD.json
+  also_named: []
+  name_pattern: ^mn-lyon-townships-20[0-9]{2}-[0-9]{2}-[0-9]{2}\.json$
+  seed:
+    kind: none
+  consumer: { workflow: pipeline-local.yml, job: local-bodies }
+  closed: false

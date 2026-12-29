@@ -1,0 +1,11 @@
+{
+  "url": "https://pearlriverlibrary.org/board-of-trustees/",
+  "fetchedAt": "2026-12-27T12:55:19.394Z",
+  "sha256": "1b59f658917bf5602881d83ecf44c91f079d865e98c6544b10806e5b63897ab1",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "069ab492355d49079943ad2fd56ce9b4fdfda6e7bf162d0604199ed957d852ea",
+  "transformations": [
+    "Kept the seven-trustee governance statement, trustee members table, and library director entry.",
+    "Removed meeting schedule and budget tables, archives, navigation, scripts, styles, clerk phone, email, and street addresses."
+  ]
+}

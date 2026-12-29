@@ -173,7 +173,7 @@ describe('West Virginia, the merged template', () => {
       template.government_types.map((t) => [t.key, t.kind, t.elected.value, t.offices.length]),
     ).toEqual([
       ['county', 'county', true, 9 + 55],
-      ['municipality', 'city', true, 7 + 1],
+      ['municipality', 'city', true, 7 + 2],
       ['school-district', 'school_district', true, 1],
     ]);
     expect(template.special_districts).toHaveLength(23);

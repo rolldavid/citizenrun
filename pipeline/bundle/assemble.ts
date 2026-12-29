@@ -33,6 +33,7 @@ import type {
 import { expiredTxChair } from '../sources/state-local-rosters/tx-precinct-scope.ts';
 import { justicePeriod, VT_JP_URL } from '../sources/state-local-rosters/vt-justice-scope.ts';
 import { annualOnlyConflicts } from './coop-assignments.ts';
+import { doublePeople } from './double-people.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
 import type { PartiesFile } from '../lib/data-files.ts';
 import type { Fact } from '../lib/facts.ts';
@@ -524,6 +525,7 @@ function assembleState(
     const replacedSourcedKeys = new Set<string>();
     const retainedReelected = new Map<string, BOfficeholder>();
     const appliedDerivedKeys = new Set<string>();
+    const partOffices = new Set<string>();
     for (const [officeKey, derivedCohort] of derivedByOffice) {
       const sourcedCohort = currentSourcedByOffice.get(officeKey);
       if (sourcedCohort === undefined || sourcedCohort.length === 0) continue;
@@ -543,11 +545,30 @@ function assembleState(
       const comparedByStage10 = new Set(
         derivedCohort.flatMap((h) => h.field_meta['since']?.derived?.inputs ?? []),
       );
+      // A board elected in part: only the rows that stage 10 names change; the others stay.
+      const compared = sourcedCohort.filter((h) => comparedByStage10.has(h.source_key));
+      if (office.seats > 1 && compared.length > 0 && compared.length < sourcedCohort.length) {
+        partOffices.add(officeKey);
+        sourcedCohort.splice(0, sourcedCohort.length, ...compared);
+      }
+      // The seats of this election stand empty on the list: the winners take them, if they fit.
+      if (
+        office.seats > 1 &&
+        compared.length === 0 &&
+        sourcedCohort.length + uniqueDerived <= office.seats &&
+        !sourcedCohort.some((s) => derivedCohort.some((d) => samePerson(s, d)))
+      ) {
+        partOffices.add(officeKey);
+        continue;
+      }
       const allSourcedStale = sourcedCohort.every((holder) => {
         if (comparedByStage10.has(holder.source_key)) return true;
         const heldEnded = holder.term_ended_on ?? null;
         if (heldEnded !== null && heldEnded <= effectiveToday) {
           return true;
+        }
+        if (holder.term_end !== null && holder.term_end > claimFrom) {
+          return false;
         }
         const termEnded =
           (holder.term_end !== null && holder.term_end <= claimFrom) ||
@@ -558,7 +579,8 @@ function assembleState(
         return checkedAt !== null && checkedAt.slice(0, 10) < claimFrom;
       });
       if (!allSourcedStale) continue;
-      const partial = office.seats > 1 && uniqueDerived < sourcedCohort.length;
+      const partial =
+        !partOffices.has(officeKey) && office.seats > 1 && uniqueDerived < sourcedCohort.length;
       const matchedDerived = new Set<string>();
       for (const sourced of sourcedCohort) {
         const match = derivedCohort.find(
@@ -619,12 +641,14 @@ function assembleState(
     const candidates = inBundle.filter(
       (holder) =>
         !appliedDerivedKeys.has(holder.source_key) &&
-        !heldOfficesWithUnreplacedSourced.has(holder.office_key),
+        (partOffices.has(holder.office_key) ||
+          !heldOfficesWithUnreplacedSourced.has(holder.office_key)),
     );
     derivedSuperseded = inBundle.length - candidates.length - appliedDerivedKeys.size;
     // A winner stage 10 compared with an older list sits beside the members that list keeps, while
     // the board has seats for all of them.
     for (const [officeKey, derivedCohort] of derivedByOffice) {
+      if (partOffices.has(officeKey)) continue;
       const compared = derivedCohort.filter(
         (derived) => listRowOf(derived) !== null && !appliedDerivedKeys.has(derived.source_key),
       );
@@ -641,7 +665,10 @@ function assembleState(
     // seats. Keep the election result intact and withhold the entire cohort.
     const byOffice = new Map<string, Set<string>>();
     for (const h of rows.officeholders) {
-      if (h.until === null && retainedReelected.has(h.source_key)) {
+      if (
+        h.until === null &&
+        (retainedReelected.has(h.source_key) || partOffices.has(h.office_key))
+      ) {
         const names = byOffice.get(h.office_key) ?? new Set<string>();
         names.add(h.person_key);
         byOffice.set(h.office_key, names);
@@ -764,13 +791,18 @@ function assembleState(
       fact.field === 'term_end' &&
       typeof fact.value === 'string' &&
       IsoDateSchema.safeParse(fact.value).success &&
-      holder.term_end === null
+      (holder.term_end === null || fact.value > holder.term_end)
     ) {
-      rows.officeholders[at] = {
+      const nextMeta = { ...holder.field_meta, term_end: meta };
+      const clearsEnded = holder.term_ended_on !== undefined && fact.value > holder.term_ended_on;
+      if (clearsEnded) delete nextMeta['term_ended_on'];
+      const nextHolder: BOfficeholder = {
         ...holder,
         term_end: fact.value,
-        field_meta: { ...holder.field_meta, term_end: meta },
+        field_meta: nextMeta,
       };
+      if (clearsEnded) delete nextHolder.term_ended_on;
+      rows.officeholders[at] = nextHolder;
     } else if (
       fact.field === 'until' &&
       typeof fact.value === 'string' &&
@@ -790,25 +822,48 @@ function assembleState(
   }
 
   // Reconcile the one seat after both holder sources and the derived flags
-  // have arrived. Person keys, aliases, assets and separate identities stay intact.
+  // have arrived. The person of the local source becomes the person of Open States, so that one
+  // mayor has one page, with the photo; two people of one name stay two.
   const referenced = new Set(facts.filter((f) => f.table === 'officeholders').map((f) => f.key));
   let matchedMayors = 0;
+  let withheldMayors = 0;
+  const mayorsKept: Record<string, number> = {};
   if (today && local) {
     const mayor = mayorAssignments({
       today,
       offices: rows.offices,
       officeholders: rows.officeholders,
       people: rows.people,
+      aliases: rows.person_aliases,
       referenced,
     });
     rows.officeholders = mayor.rows;
-    matchedMayors = mayor.omitted.size;
+    rows.people = mayor.people;
+    rows.person_aliases = mayor.aliases;
+    matchedMayors = mayor.joined.size;
+    withheldMayors = mayor.withheld.length;
+    for (const { reason } of mayor.kept)
+      mayorsKept[`mayor_two_holders_${reason}`] =
+        (mayorsKept[`mayor_two_holders_${reason}`] ?? 0) + 1;
     for (const h of mayor.omitted) origins.delete('officeholders|' + h.source_key);
+    for (const [before, after] of mayor.replaced) {
+      const origin = origins.get('officeholders|' + before.source_key);
+      if (origin === undefined || before.source_key === after.source_key) continue;
+      origins.delete('officeholders|' + before.source_key);
+      origins.set('officeholders|' + after.source_key, origin);
+    }
+    for (const key of mayor.joined.keys()) origins.delete('people|' + key);
   }
   // Suppress unsupported simultaneous assignments only after the sourced
   // merge, so a result-derived link cannot replace a disputed annual roster.
   const annual = annualOnlyConflicts(coops, rows.officeholders, referenced);
   if (annual.size) rows.officeholders = rows.officeholders.filter((h) => !annual.has(h));
+  // One person who still stands twice, and one seat with two names: counted, never changed here.
+  const doubles = doublePeople(rows);
+  const doubleCounts: Record<string, number> = {};
+  for (const [name, found] of Object.entries(doubles)) {
+    if (found.length > 0) doubleCounts[`double_${name}`] = found.length;
+  }
   const photos = new Set(
     rows.people.flatMap((person) => (person.photo === null ? [] : [person.photo.asset])),
   );
@@ -817,6 +872,9 @@ function assembleState(
     ...(expiredTexas ? { tx_precinct_chairs_expired: expiredTexas } : {}),
     ...(expired ? { vt_justice_expired: expired } : {}),
     ...(matchedMayors ? { mayor_assignment_confirmed: matchedMayors } : {}),
+    ...(withheldMayors ? { mayor_two_names_withheld: withheldMayors } : {}),
+    ...mayorsKept,
+    ...doubleCounts,
     ...(annual.size ? { annual_directors_withheld: annual.size } : {}),
   };
   return {

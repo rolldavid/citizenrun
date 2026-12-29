@@ -496,6 +496,7 @@ describe('runStateResults', () => {
     }
     // Every source id of the stage is registered in some state.
     expect([...new Set(registered.map(({ source }) => source.id))].sort()).toEqual([
+      'ak-county-results',
       'ak-doe-results',
       'al-sos-results',
       'ar-results',
@@ -520,6 +521,7 @@ describe('runStateResults', () => {
       'id-results',
       'il-county-results',
       'il-electionstats-results',
+      'il-liberty-txt',
       'il-platinum-results',
       'il-regional-enr',
       'il-sbe-results',
@@ -535,6 +537,8 @@ describe('runStateResults', () => {
       'md-sbe-results-np',
       'md-sbe-results-rep',
       'me-sos-results',
+      'mi-county-pdfs',
+      'mi-marquette-archive',
       'mi-sos-results',
       'mn-sos-results',
       'mo-sos-results',
@@ -544,6 +548,7 @@ describe('runStateResults', () => {
       'nc-enrs',
       'nd-enr-results',
       'nd-results',
+      'ne-county-results',
       'ne-sos-results',
       'nh-sos-results',
       'nj-dos-results',
@@ -577,6 +582,7 @@ describe('runStateResults', () => {
       'wi-dane-results',
       'wi-wec-results',
       'wv-sos-results',
+      'wy-county-results',
       'wy-sos-results',
     ]);
   });

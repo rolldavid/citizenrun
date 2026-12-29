@@ -70,12 +70,15 @@ import { resolveOffice as resolveVt } from './contest-maps/vt.ts';
 import { resolveOffice as resolveWi } from './contest-maps/wi.ts';
 import { resolveOffice as resolveWv } from './contest-maps/wv.ts';
 import { resolveOffice as resolveWy } from './contest-maps/wy.ts';
+import { resolveAkCounty } from './ak-county-results.ts';
 import { resolveCaCounty } from './ca-county.ts';
 import { resolveEnhancedCounty } from './enhanced-county.ts';
+import { resolveNeCounty } from './ne-county-results.ts';
 import { resolveNycRecap } from './nyc.ts';
 import { resolveOhCounty } from './oh-county-results.ts';
 import { resolveOrCounty } from './or-county.ts';
 import { resolvePaTownship } from './pa-township.ts';
+import { resolveWyCounty } from './wy-county-results.ts';
 import { resolveSouthernContest } from './southern-contest.ts';
 import { districtPrimary } from './district-primary.ts';
 import { resolveVaGeneral } from './contest-maps/va.ts';
@@ -668,6 +671,9 @@ export function kindFromSource(
 ): ElectionKind | null {
   if (state === 'NC') {
     if (NC_RUNOFF.test(tally.contestName)) return 'primary_runoff';
+    if (tally.partyText === null && SPECIAL_CONTEST_TITLE.test(tally.contestName)) {
+      return 'special';
+    }
     return tally.partyText === null ? 'general' : 'primary';
   }
   // Minnesota August special primaries carry the label 'Special Primary' even when the contest
@@ -900,6 +906,36 @@ function officeOf(
           if (placed !== null) {
             const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
             if (office !== undefined && office.jurisdictionKey !== 'state:IL') {
+              const unit = inventory.units.find(
+                (u) => u.key === office.jurisdictionKey && u.active,
+              );
+              if (
+                unit !== undefined &&
+                (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
+              ) {
+                return office.slug;
+              }
+            }
+          }
+        }
+        // Michigan county-scoped canvass PDFs and Marquette's election archive resolve local
+        // school, municipal, township, and county contests via `contest-maps/mi.ts` with strict
+        // reporting-county membership verification so cross-county bleed is impossible. Multi-county
+        // school districts are held by `aggregateMultiCountyContests` until every listed county reports.
+        if (
+          state === 'MI' &&
+          county !== null &&
+          (source.id === 'mi-county-pdfs' || source.id === 'mi-marquette-archive')
+        ) {
+          const placed =
+            resolveMi(contestRow(state, tally, electionDate, sourceUrl), parse) ??
+            resolveMi(
+              contestRow(state, { ...tally, jurisdictionText: null }, electionDate, sourceUrl),
+              parse,
+            );
+          if (placed !== null) {
+            const office = parse.offices.find((o) => o.slug === placed && !o.placeholder);
+            if (office !== undefined && office.jurisdictionKey !== 'state:MI') {
               const unit = inventory.units.find(
                 (u) => u.key === office.jurisdictionKey && u.active,
               );
@@ -1182,7 +1218,16 @@ function resolveResultContestUnchecked(
   source?: ResultContestSource,
   inventory: InventoryResolveContext | null = null,
 ): ResolvedResultContest | null {
-  if (!tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)) {
+  const allowsNeNoBallotCandidate =
+    state === 'NE' &&
+    (source?.id === 'ne-county-results' || source?.id === 'ne-sos-results') &&
+    (tally.noBallotCandidate === true ||
+      tally.writeInTotal > 0 ||
+      tally.candidates.some((candidate) => candidate.writeIn && candidate.votes > 0));
+  if (
+    !allowsNeNoBallotCandidate &&
+    !tally.candidates.some((candidate) => !candidate.writeIn || candidate.isWinner === true)
+  ) {
     return null;
   }
   if (source?.id === 'mt-county-results' && state === 'MT') {
@@ -1276,12 +1321,36 @@ function resolveResultContestUnchecked(
     return resolveOrCounty(tally, electionDate, sourceUrl, parse, source, inventory);
   if (
     officeSlug === null &&
+    state === 'AK' &&
+    source?.id === 'ak-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveAkCounty(tally, electionDate, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'NE' &&
+    source?.id === 'ne-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveNeCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
     state === 'OH' &&
     source?.id === 'oh-county-results' &&
     source.severalPerDate === true &&
     inventory
   )
     return resolveOhCounty(tally, electionDate, sourceUrl, parse, source, inventory);
+  if (
+    officeSlug === null &&
+    state === 'WY' &&
+    source?.id === 'wy-county-results' &&
+    source.severalPerDate === true &&
+    inventory
+  )
+    return resolveWyCounty(tally, electionDate, parse, source, inventory);
   // A placeholder office stands for a body whose seats are not known yet: no result is placed on it.
   if (officeSlug === null || parse.offices.some((o) => o.slug === officeSlug && o.placeholder)) {
     return null;

@@ -1,0 +1,10 @@
+{
+  "url": "https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/",
+  "fetchedAt": "2026-12-27T13:05:00.000Z",
+  "sha256": "38421b33c8851788e138b56f60fe4e46c9c7b8ca5981218ce325d37799074394",
+  "contentType": "text/html",
+  "originalSha256": "56df57616c7961de5ebcf5a711633639a7b97bd375055bc89fd3bef5511b2a43",
+  "transformations": [
+    "kept 8 representative 2024 SC CandidateSearch (ElectionId 22114) watershed, unexpired SPD, and abolished constituent rows with synthetic candidate names"
+  ]
+}

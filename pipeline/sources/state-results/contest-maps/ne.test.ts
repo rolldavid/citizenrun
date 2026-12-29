@@ -16,7 +16,7 @@ function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): All
     party: null,
     filed_on: null,
     status: 'filed',
-    election_date: '2024-11-05',
+    election_date: '2026-11-03',
     source_url: 'https://electionresults.nebraska.gov/ResultsMedia.aspx',
     ...overrides,
   };
@@ -25,12 +25,92 @@ function row(officeText: string, overrides: Partial<AllowedFilingRow> = {}): All
 const JURISDICTIONS: readonly ContestJurisdiction[] = [
   { key: 'state:NE', kind: 'state', name: 'Nebraska', parentKey: null },
   { key: 'census:310001', kind: 'county', name: 'Douglas County', parentKey: null },
+  { key: 'census:169502', kind: 'county', name: 'Hall County', parentKey: null },
+  { key: 'census:130171', kind: 'county', name: 'Boyd County', parentKey: null },
+  { key: 'census:139090', kind: 'county', name: 'Antelope County', parentKey: null },
   { key: 'census:310100', kind: 'city', name: 'Omaha city', parentKey: null },
+  { key: 'census:169646', kind: 'city', name: 'Lincoln city', parentKey: null },
+  { key: 'census:169606', kind: 'city', name: 'Beatrice city', parentKey: null },
+  { key: 'census:169607', kind: 'city', name: 'Cortland village', parentKey: null },
+  { key: 'census:169608', kind: 'city', name: 'Doniphan village', parentKey: null },
+  { key: 'census:130339', kind: 'township', name: 'Adams township', parentKey: null },
   { key: 'census:310200', kind: 'school_district', name: 'Omaha Public Schools', parentKey: null },
   {
     key: 'census:310201',
     kind: 'school_district',
-    name: 'Metropolitan Community College',
+    name: 'Metropolitan Community College Area',
+    parentKey: null,
+  },
+  {
+    key: 'census:310202',
+    kind: 'school_district',
+    name: 'Mid-Plains Community College Area',
+    parentKey: null,
+  },
+  {
+    key: 'census:310203',
+    kind: 'school_district',
+    name: 'Western Nebraska Community College Area',
+    parentKey: null,
+  },
+  {
+    key: 'census:117456',
+    kind: 'school_district',
+    name: 'Educational Serv Unit 3',
+    parentKey: null,
+  },
+  {
+    key: 'census:151735',
+    kind: 'special_district',
+    name: 'Central Platte Natural Resources District',
+    parentKey: null,
+  },
+  {
+    key: 'census:151677',
+    kind: 'special_district',
+    name: 'Papio-Missouri River Natural Resources District',
+    parentKey: null,
+  },
+  {
+    key: 'census:130443',
+    kind: 'special_district',
+    name: 'Omaha Public Power District',
+    parentKey: null,
+  },
+  {
+    key: 'census:206813',
+    kind: 'special_district',
+    name: 'Dawson County Public Power District',
+    parentKey: null,
+  },
+  {
+    key: 'census:151478',
+    kind: 'special_district',
+    name: 'Cedar-Knox Public Power District',
+    parentKey: null,
+  },
+  {
+    key: 'census:206815',
+    kind: 'special_district',
+    name: 'Omaha Metropolitan Utilities District',
+    parentKey: null,
+  },
+  {
+    key: 'census:151676',
+    kind: 'special_district',
+    name: 'Omaha Metropolitan Transit Authority',
+    parentKey: null,
+  },
+  {
+    key: 'census:190842',
+    kind: 'special_district',
+    name: 'Hall County Airport Authority',
+    parentKey: null,
+  },
+  {
+    key: 'census:190845',
+    kind: 'special_district',
+    name: 'Lincoln Airport Authority',
     parentKey: null,
   },
 ];
@@ -145,6 +225,15 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'ne-lc-sub-3',
+    title: 'Learning Community of Douglas and Sarpy Counties Coordinating Council, Subcouncil 3',
+    jurisdictionKey: 'state:NE',
+    districtKey: 'parent_fallback:state:NE:subcouncil-3',
+    officeTypeId: 'school-board',
+    seats: 2,
+    placeholder: false,
+  },
+  {
     slug: 'ne-douglas-comm-5',
     title: 'Douglas County Board of Commissioners, District 5',
     jurisdictionKey: 'census:310001',
@@ -158,6 +247,33 @@ const OFFICES: readonly ContestOffice[] = [
     title: 'Douglas County Public Defender',
     jurisdictionKey: 'census:310001',
     districtKey: 'census:310001',
+    officeTypeId: 'county-row-other',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-hall-weed-board',
+    title: 'Hall County Weed Control Authority Board',
+    jurisdictionKey: 'census:169502',
+    districtKey: 'tiger:county:31079',
+    officeTypeId: 'county-row-other',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-boyd-county-assessor',
+    title: 'Boyd County Assessor',
+    jurisdictionKey: 'census:130171',
+    districtKey: 'tiger:county:31015',
+    officeTypeId: 'county-assessor',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-antelope-county-clerk-of-the-district-court',
+    title: 'Antelope County Clerk of the District Court',
+    jurisdictionKey: 'census:139090',
+    districtKey: 'tiger:county:31003',
     officeTypeId: 'county-row-other',
     seats: 1,
     placeholder: false,
@@ -181,6 +297,60 @@ const OFFICES: readonly ContestOffice[] = [
     placeholder: false,
   },
   {
+    slug: 'ne-lincoln-al',
+    title: 'Lincoln city City Council, At Large',
+    jurisdictionKey: 'census:169646',
+    districtKey: 'tiger:place:3128000',
+    officeTypeId: 'city-council',
+    seats: 3,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-lincoln-d2',
+    title: 'Lincoln city City Council, District 2',
+    jurisdictionKey: 'census:169646',
+    districtKey: 'parent_fallback:census:169646:district-2',
+    officeTypeId: 'city-council',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-beatrice-council',
+    title: 'Beatrice city City Council',
+    jurisdictionKey: 'census:169606',
+    districtKey: 'tiger:place:3103390',
+    officeTypeId: 'city-council',
+    seats: 8,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-cortland-village-board',
+    title: 'Cortland village Board of Trustees',
+    jurisdictionKey: 'census:169607',
+    districtKey: 'tiger:place:3110740',
+    officeTypeId: 'city-council',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-doniphan-village-board',
+    title: 'Doniphan village Board of Trustees',
+    jurisdictionKey: 'census:169608',
+    districtKey: 'tiger:place:3113400',
+    officeTypeId: 'city-council',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-adams-township-board',
+    title: 'Adams township Township Board',
+    jurisdictionKey: 'census:130339',
+    districtKey: 'tiger:cousub:3106700275',
+    officeTypeId: 'township-board',
+    seats: 3,
+    placeholder: false,
+  },
+  {
     slug: 'ne-ops-d6',
     title: 'Omaha Public Schools Board of Education, District 6',
     jurisdictionKey: 'census:310200',
@@ -191,20 +361,128 @@ const OFFICES: readonly ContestOffice[] = [
   },
   {
     slug: 'ne-mcc-d2',
-    title: 'Metropolitan Community College Board of Governors, District 2',
+    title: 'Metropolitan Community College Area Board of Governors, District 2',
     jurisdictionKey: 'census:310201',
     districtKey: 'parent_fallback:census:310201:district-2',
+    officeTypeId: 'community-college-board',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-mcc-al',
+    title: 'Metropolitan Community College Area Board of Governors, At Large',
+    jurisdictionKey: 'census:310201',
+    districtKey: 'census:310201',
     officeTypeId: 'community-college-board',
     seats: 1,
     placeholder: false,
   },
   {
-    slug: 'ne-mcc-al',
-    title: 'Metropolitan Community College Board of Governors, At Large',
-    jurisdictionKey: 'census:310201',
-    districtKey: 'census:310201',
+    slug: 'ne-mpcc-d4',
+    title: 'Mid-Plains Community College Area Board of Governors, District 4',
+    jurisdictionKey: 'census:310202',
+    districtKey: 'parent_fallback:census:310202:district-4',
     officeTypeId: 'community-college-board',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-wncc-d1',
+    title: 'Western Nebraska Community College Area Board of Governors, District 1',
+    jurisdictionKey: 'census:310203',
+    districtKey: 'parent_fallback:census:310203:district-1',
+    officeTypeId: 'community-college-board',
+    seats: 2,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-esu-3-board',
+    title: 'Educational Serv Unit 3 Board',
+    jurisdictionKey: 'census:117456',
+    districtKey: 'county_approx:census:117456',
+    officeTypeId: 'school-board',
     seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-central-platte-nrd',
+    title: 'Central Platte Natural Resources District Board',
+    jurisdictionKey: 'census:151735',
+    districtKey: 'county_approx:census:151735',
+    officeTypeId: 'soil-water-conservation-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-papio-nrd',
+    title: 'Papio-Missouri River Natural Resources District Board',
+    jurisdictionKey: 'census:151677',
+    districtKey: 'county_approx:census:151677',
+    officeTypeId: 'soil-water-conservation-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-oppd-board',
+    title: 'Omaha Public Power District Board',
+    jurisdictionKey: 'census:130443',
+    districtKey: 'county_approx:census:130443',
+    officeTypeId: 'public-power-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-dawson-ppd-board',
+    title: 'Dawson County Public Power District Board',
+    jurisdictionKey: 'census:206813',
+    districtKey: 'county_approx:census:206813',
+    officeTypeId: 'public-power-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-cedar-knox-ppd-board',
+    title: 'Cedar-Knox Public Power District Board',
+    jurisdictionKey: 'census:151478',
+    districtKey: 'county_approx:census:151478',
+    officeTypeId: 'public-power-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-omaha-mud-d3',
+    title: 'Omaha Metropolitan Utilities District Board of Directors, District 3',
+    jurisdictionKey: 'census:206815',
+    districtKey: 'parent_fallback:census:206815:district-3',
+    officeTypeId: 'water-district-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-omaha-transit-d5',
+    title: 'Omaha Metropolitan Transit Authority Board of Directors, District 5',
+    jurisdictionKey: 'census:151676',
+    districtKey: 'parent_fallback:census:151676:district-5',
+    officeTypeId: 'transit-board',
+    seats: 1,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-hall-airport-board',
+    title: 'Hall County Airport Authority Board',
+    jurisdictionKey: 'census:190842',
+    districtKey: 'county_approx:census:190842',
+    officeTypeId: 'special-district-other',
+    seats: 5,
+    placeholder: false,
+  },
+  {
+    slug: 'ne-lincoln-airport-board',
+    title: 'Lincoln Airport Authority Board',
+    jurisdictionKey: 'census:190845',
+    districtKey: 'county_approx:census:190845',
+    officeTypeId: 'special-district-other',
+    seats: 5,
     placeholder: false,
   },
 ];
@@ -222,51 +500,241 @@ const PARSE: ParseContext = {
 };
 
 describe('NE results contest map', () => {
-  it('resolves federal, statewide, unicameral Legislature, PSC, Regents, and State Board of Education', () => {
-    expect(resolveOffice(row('U.S. Senator'), PARSE)).toBe('ne-us-sen-c1');
+  it('resolves federal, statewide, unicameral Legislature, PSC, Regents, State Board of Education, and Learning Community', () => {
+    expect(resolveOffice(row('U.S. Senator', { election_date: '2024-11-05' }), PARSE)).toBe(
+      'ne-us-sen-c1',
+    );
     expect(
       resolveOffice(
-        row('United States Senator - 2-Year Term', { election_date: '2026-11-03' }),
+        row('For United States Senator - 2-Year Term', { election_date: '2026-11-03' }),
         PARSE,
       ),
     ).toBe('ne-us-sen-c2');
-    expect(resolveOffice(row('U.S. Representative District 2 (REP)'), PARSE)).toBe('ne-cd-2');
-    expect(resolveOffice(row('Governor and Lieutenant Governor'), PARSE)).toBe('ne-gov');
-    expect(resolveOffice(row('Secretary of State'), PARSE)).toBe('ne-sos');
-    expect(resolveOffice(row('Attorney General'), PARSE)).toBe('ne-ag');
-    expect(resolveOffice(row('State Treasurer'), PARSE)).toBe('ne-treas');
-    expect(resolveOffice(row('Auditor of Public Accounts'), PARSE)).toBe('ne-aud');
-    expect(resolveOffice(row('Member of the Legislature - District 13'), PARSE)).toBe('ne-leg-13');
-    expect(resolveOffice(row('Public Service Commission District 2'), PARSE)).toBe('ne-psc-2');
-    expect(resolveOffice(row('Board of Regents District 8'), PARSE)).toBe('ne-regent-8');
-    expect(resolveOffice(row('State Board of Education District 4'), PARSE)).toBe('ne-sboe-4');
+    expect(resolveOffice(row('For Representative in Congress District 2 (REP)'), PARSE)).toBe(
+      'ne-cd-2',
+    );
+    expect(resolveOffice(row('For Governor and Lt. Governor'), PARSE)).toBe('ne-gov');
+    expect(resolveOffice(row('For Secretary of State'), PARSE)).toBe('ne-sos');
+    expect(resolveOffice(row('For Attorney General'), PARSE)).toBe('ne-ag');
+    expect(resolveOffice(row('For State Treasurer'), PARSE)).toBe('ne-treas');
+    expect(resolveOffice(row('For Auditor of Public Accounts'), PARSE)).toBe('ne-aud');
+    expect(resolveOffice(row('For Member of the Legislature - District 13'), PARSE)).toBe(
+      'ne-leg-13',
+    );
+    expect(resolveOffice(row('For Public Service Commissioner District 02'), PARSE)).toBe(
+      'ne-psc-2',
+    );
+    expect(
+      resolveOffice(
+        row('For University of Nebraska Board of Regents - 6 Year Term', {
+          district_text: 'District 08',
+        }),
+        PARSE,
+      ),
+    ).toBe('ne-regent-8');
+    expect(
+      resolveOffice(
+        row('For Member of the State Board of Education', { district_text: 'District 04' }),
+        PARSE,
+      ),
+    ).toBe('ne-sboe-4');
+    expect(
+      resolveOffice(
+        row('Learning Community of Douglas & Sarpy Counties', { district_text: 'Subcouncil 03' }),
+        PARSE,
+      ),
+    ).toBe('ne-lc-sub-3');
   });
 
-  it('resolves county, municipal, school board, and community college contests', () => {
+  it('resolves county boards, row officers, assessors, district court clerks, and weed boards', () => {
     expect(resolveOffice(row('Douglas County Commissioner District 5'), PARSE)).toBe(
       'ne-douglas-comm-5',
     );
     expect(
       resolveOffice(row('Public Defender', { jurisdiction_text: 'Douglas County' }), PARSE),
     ).toBe('ne-douglas-pd');
+    expect(resolveOffice(row('County Assessor', { jurisdiction_text: 'Boyd County' }), PARSE)).toBe(
+      'ne-boyd-county-assessor',
+    );
+    expect(
+      resolveOffice(
+        row('Clerk of the District Court', { jurisdiction_text: 'Antelope County' }),
+        PARSE,
+      ),
+    ).toBe('ne-antelope-county-clerk-of-the-district-court');
+    expect(
+      resolveOffice(row('District Court Clerk', { jurisdiction_text: 'Antelope County' }), PARSE),
+    ).toBe('ne-antelope-county-clerk-of-the-district-court');
+    expect(resolveOffice(row('Hall County Weed Control Board'), PARSE)).toBe('ne-hall-weed-board');
+    expect(
+      resolveOffice(
+        row('County Weed Control Authority Board - Rural', { jurisdiction_text: 'Hall County' }),
+        PARSE,
+      ),
+    ).toBe('ne-hall-weed-board');
+  });
+
+  it('resolves mayors, ward and at-large city councils, village boards (including two short terms), and townships', () => {
     expect(resolveOffice(row('Mayor, City of Omaha'), PARSE)).toBe('ne-omaha-mayor');
     expect(resolveOffice(row('Omaha City Council District 3'), PARSE)).toBe('ne-omaha-d3');
+    expect(resolveOffice(row('Lincoln City Council District 2'), PARSE)).toBe('ne-lincoln-d2');
+    expect(resolveOffice(row('Lincoln City Council At-Large'), PARSE)).toBe('ne-lincoln-al');
+    expect(resolveOffice(row('Beatrice City Council Ward 2'), PARSE)).toBe('ne-beatrice-council');
+    expect(resolveOffice(row('Beatrice City Council'), PARSE)).toBe('ne-beatrice-council');
+    expect(resolveOffice(row('Cortland Village Board of Trustees'), PARSE)).toBe(
+      'ne-cortland-village-board',
+    );
+    expect(
+      resolveOffice(row('Village of Doniphan Board of Trustees (Vote for Three)'), PARSE),
+    ).toBe('ne-doniphan-village-board');
+    // Two short terms can stand on one village ballot when a board changes size.
+    expect(resolveOffice(row('Village of Doniphan Board of Trustees - 2 Year Term'), PARSE)).toBe(
+      'ne-doniphan-village-board',
+    );
+    expect(resolveOffice(row('Village of Doniphan Board of Trustees - 4 Year Term'), PARSE)).toBe(
+      'ne-doniphan-village-board',
+    );
+    expect(resolveOffice(row('Adams Township Board'), PARSE)).toBe('ne-adams-township-board');
+    expect(
+      resolveOffice(row('Township Officers', { jurisdiction_text: 'Adams Township' }), PARSE),
+    ).toBe('ne-adams-township-board');
+  });
+
+  it('resolves school boards, ESUs, community colleges, NRDs, public power, MUD, transit, and airport authorities', () => {
     expect(resolveOffice(row('Omaha Public Schools Board of Education District 6'), PARSE)).toBe(
       'ne-ops-d6',
     );
     expect(
-      resolveOffice(row('Metropolitan Community College Board of Governors District 2'), PARSE),
+      resolveOffice(
+        row('Metropolitan Community College For Board of Governors', {
+          district_text: 'District 02',
+        }),
+        PARSE,
+      ),
     ).toBe('ne-mcc-d2');
     expect(
-      resolveOffice(row('Metropolitan Community College Board of Governors At-Large'), PARSE),
+      resolveOffice(
+        row('Metropolitan Community College For Board of Governors', {
+          district_text: 'At Large',
+        }),
+        PARSE,
+      ),
     ).toBe('ne-mcc-al');
+    expect(
+      resolveOffice(
+        row('Mid-Plains Community College For Board of Governors', {
+          district_text: 'District 04',
+        }),
+        PARSE,
+      ),
+    ).toBe('ne-mpcc-d4');
+    expect(
+      resolveOffice(
+        row('Western Community College For Board of Governors', {
+          district_text: 'District 01',
+        }),
+        PARSE,
+      ),
+    ).toBe('ne-wncc-d1');
+    expect(
+      resolveOffice(row('Educational Service Unit No. 3', { district_text: 'District 05' }), PARSE),
+    ).toBe('ne-esu-3-board');
+    expect(resolveOffice(row('ESU 3 District 1'), PARSE)).toBe('ne-esu-3-board');
+    expect(
+      resolveOffice(
+        row('Central Platte Natural Resources District For Board of Directors', {
+          district_text: 'Subdistrict 04',
+        }),
+        PARSE,
+      ),
+    ).toBe('ne-central-platte-nrd');
+    expect(
+      resolveOffice(
+        row('Papio-Missouri River Natural Resources District For Board of Directors', {
+          district_text: 'Subdistrict 07',
+        }),
+        PARSE,
+      ),
+    ).toBe('ne-papio-nrd');
+    expect(
+      resolveOffice(row('Omaha Public Power District', { district_text: 'Subdivision 01' }), PARSE),
+    ).toBe('ne-oppd-board');
+    expect(
+      resolveOffice(
+        row('Dawson Public Power District', { district_text: 'Buffalo Subdivision' }),
+        PARSE,
+      ),
+    ).toBe('ne-dawson-ppd-board');
+    expect(
+      resolveOffice(
+        row('Cedar-Knox Public Power District', { district_text: 'Subdivision 02' }),
+        PARSE,
+      ),
+    ).toBe('ne-cedar-knox-ppd-board');
+    expect(
+      resolveOffice(
+        row('Metropolitan Utilities District of Omaha', { district_text: 'Subdivision 03' }),
+        PARSE,
+      ),
+    ).toBe('ne-omaha-mud-d3');
+    expect(resolveOffice(row('Regional Metropolitan Transit Authority District 5'), PARSE)).toBe(
+      'ne-omaha-transit-d5',
+    );
+    expect(resolveOffice(row('Hall County Airport Authority Board'), PARSE)).toBe(
+      'ne-hall-airport-board',
+    );
+    expect(resolveOffice(row('Lincoln Airport Authority'), PARSE)).toBe('ne-lincoln-airport-board');
   });
 
-  it('rejects judicial retention, initiatives, presidential tickets, out-of-range districts, and wrong state', () => {
+  it('resolves abbreviated Nebraska county ballot headings (dist., subdist., subdiv., cc, boe, sd, vlg, twp, Roman/word wards, NRD codes, combined row offices)', () => {
+    expect(resolveOffice(row('US Senator 6 YR'), PARSE)).toBe('ne-us-sen-c2');
+    expect(resolveOffice(row('Congress Dist. 2'), PARSE)).toBe('ne-cd-2');
+    expect(resolveOffice(row('Governor/Lt. Governor'), PARSE)).toBe('ne-gov');
+    expect(resolveOffice(row('Sec. of State'), PARSE)).toBe('ne-sos');
+    expect(resolveOffice(row('State Auditor'), PARSE)).toBe('ne-aud');
+    expect(resolveOffice(row('State BOE Dist 4'), PARSE)).toBe('ne-sboe-4');
+    expect(
+      resolveOffice(
+        row('Boyd Co Assessor/Reg of Deeds', { jurisdiction_text: 'Boyd County' }),
+        PARSE,
+      ),
+    ).toBe('ne-boyd-county-assessor');
+    expect(resolveOffice(row('CDC', { jurisdiction_text: 'Antelope County' }), PARSE)).toBe(
+      'ne-antelope-county-clerk-of-the-district-court',
+    );
+    expect(
+      resolveOffice(row('Douglas Co Comm-Dist 5', { jurisdiction_text: 'Douglas County' }), PARSE),
+    ).toBe('ne-douglas-comm-5');
+    expect(resolveOffice(row('Cortland Vlg Bd'), PARSE)).toBe('ne-cortland-village-board');
+    expect(resolveOffice(row('Village of Doniphan'), PARSE)).toBe('ne-doniphan-village-board');
+    expect(resolveOffice(row('Member of Doniphan Village'), PARSE)).toBe(
+      'ne-doniphan-village-board',
+    );
+    expect(resolveOffice(row('Adams Twp Bd'), PARSE)).toBe('ne-adams-township-board');
+    expect(resolveOffice(row('Adams Township'), PARSE)).toBe('ne-adams-township-board');
+    expect(resolveOffice(row('Beatrice Wd 2 CC'), PARSE)).toBe('ne-beatrice-council');
+    expect(resolveOffice(row('Beatrice City Council Ward II'), PARSE)).toBe('ne-beatrice-council');
+    expect(resolveOffice(row('Beatrice City Council Member Ward Two'), PARSE)).toBe(
+      'ne-beatrice-council',
+    );
+    expect(resolveOffice(row('ESU No. 3 Dist. 5'), PARSE)).toBe('ne-esu-3-board');
+    expect(resolveOffice(row('No 343 Mid-Plains CC Dist 4'), PARSE)).toBe('ne-mpcc-d4');
+    expect(resolveOffice(row('Western CC Dist 1'), PARSE)).toBe('ne-wncc-d1');
+    expect(resolveOffice(row('CP NRD SubDist 4'), PARSE)).toBe('ne-central-platte-nrd');
+    expect(resolveOffice(row('PMR NRD SubDist 7 2 YR'), PARSE)).toBe('ne-papio-nrd');
+    expect(resolveOffice(row('Cedar-Knox PPD SubDiv 2 6 YR'), PARSE)).toBe(
+      'ne-cedar-knox-ppd-board',
+    );
+    expect(resolveOffice(row('Omaha SD 1 District 6'), PARSE)).toBe('ne-ops-d6');
+    expect(resolveOffice(row('BOE Omaha Schools Distr. 6'), PARSE)).toBe('ne-ops-d6');
+  });
+
+  it('rejects judicial retention, initiatives, dissolve questions, presidential tickets, out-of-range districts, and wrong state', () => {
     for (const label of [
       'President and Vice President of the United States',
       'Initiative Measure 434',
       'Shall Judge Fixture One be retained in office?',
+      'Dissolve Hall County Weed Control Board',
       'U.S. Representative District 4',
       'Member of the Legislature District 50',
       'Board of Regents District 9',

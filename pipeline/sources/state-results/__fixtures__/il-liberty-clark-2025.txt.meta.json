@@ -1,0 +1,11 @@
+{
+  "url": "https://il-clark.accessliberty.com/SharedFiles/Download.aspx?pageid=58&mid=188&fileid=13960",
+  "fetchedAt": "2026-12-27T12:34:00.000Z",
+  "sha256": "a10b8c27d1c957a8fed8aafa39920321c8bd5524b13b30972862a94cd2ba8457",
+  "contentType": "text/plain; charset=utf-8",
+  "originalSha256": "bc6e5caef8afa23a66ed2bca863eb9bef40709d171589abb0f2ca3dcdd440938",
+  "transformations": [
+    "truncated to 5 representative contests plus metadata and trailing RecordType 2 headers",
+    "normalized CR/CRLF line endings to LF"
+  ]
+}

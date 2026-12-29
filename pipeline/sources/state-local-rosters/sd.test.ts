@@ -3,12 +3,15 @@ import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import {
+  SD_COMMISSIONER_STOP,
   SD_MANUAL,
+  SD_MANUAL_AS_OF,
   inSouthDakotaManualPeriod,
   readSouthDakotaManual,
   readSouthDakotaPages,
   southDakotaOfficeTitle,
   southDakotaRoleStop,
+  splitSouthDakotaCommissionerNames,
 } from './sd.ts';
 import type { PdfItem } from './va.ts';
 
@@ -51,6 +54,10 @@ function pages() {
   }
   doc[332]?.push(
     item(285, 333, 'Ziebach County'),
+    item(234, 306, 'Commissioners'),
+    item(287, 306, ':'),
+    item(295, 306, 'Jr. Sample, Jordan Example, Jr.,'),
+    item(234, 297, 'Taylor Sample'),
     item(234, 288, 'Treasurer:'),
     item(275, 288, 'Robin Sample'),
   );
@@ -58,19 +65,33 @@ function pages() {
 }
 
 describe('South Dakota Blue Book', () => {
-  it('reads independent columns and excludes unnumbered boards, contracts and possible combined roles', () => {
+  it('reads independent columns, county commissioners (including suffixes and leading Jr.), and excludes contracts and combined roles', () => {
     const result = readSouthDakotaPages(pages(), day);
     if (result.kind !== 'ok') throw Error('Missing directory');
     const saved = result.rows.map(directoryHolderOf);
-    expect(saved).toHaveLength(66);
-    expect(saved.slice(0, 3)).toMatchObject([
+    // 66 single-seat row officers + 2 Aurora commissioners + 3 Ziebach commissioners = 71 rows.
+    expect(saved).toHaveLength(71);
+    expect(saved.slice(0, 5)).toMatchObject([
       {
         unit_name: 'Aurora County',
         office_title: 'Auditor',
         name: 'Alex Example',
         quote: 'Auditor: Alex Example',
+        as_of: SD_MANUAL_AS_OF,
       },
       { unit_name: 'Aurora County', office_title: 'States Attorney', name: 'Casey Example' },
+      {
+        unit_name: 'Aurora County',
+        office_title: 'Commissioner',
+        name: 'Robin Sample',
+        quote: 'Commissioners: Robin Sample, Casey Example',
+        as_of: SD_MANUAL_AS_OF,
+      },
+      {
+        unit_name: 'Aurora County',
+        office_title: 'Commissioner',
+        name: 'Casey Example',
+      },
       {
         unit_name: 'Fixture County',
         office_title: 'Sheriff',
@@ -78,20 +99,54 @@ describe('South Dakota Blue Book', () => {
         source_url: SD_MANUAL.url + '#page=325',
       },
     ]);
+    const ziebachCommissioners = saved.filter(
+      (row) => row?.unit_name === 'Ziebach County' && row.office_title === 'Commissioner',
+    );
+    expect(ziebachCommissioners.map((row) => row?.name)).toEqual([
+      'Jr. Sample',
+      'Jordan Example, Jr.',
+      'Taylor Sample',
+    ]);
     expect(saved.at(-1)).toMatchObject({
       unit_name: 'Ziebach County',
+      office_title: 'Commissioner',
       source_url: SD_MANUAL.url + '#page=333',
     });
     expect(result.counts.unread).toBe(3);
     expect(
       result.rows.every(
-        (row) => row.termStart === null && row.termEnd === null && row.selection === null,
+        (row) =>
+          row.termStart === null &&
+          row.termEnd === null &&
+          row.selection === null &&
+          row.asOf === SD_MANUAL_AS_OF,
       ),
     ).toBe(true);
+  });
+  it('splits commissioner lists without misreading leading Jr. as a suffix or splitting trailing Jr.', () => {
+    expect(splitSouthDakotaCommissionerNames('Jr. Sample, Vernon Example, Wesley Sample')).toEqual([
+      'Jr. Sample',
+      'Vernon Example',
+      'Wesley Sample',
+    ]);
+    expect(splitSouthDakotaCommissionerNames('Vernon Example, Jr. Sample, Wesley Sample')).toEqual([
+      'Vernon Example',
+      'Jr. Sample',
+      'Wesley Sample',
+    ]);
+    expect(
+      splitSouthDakotaCommissionerNames(': Alex Example, Jr., Pat Sample, Drew Example, III'),
+    ).toEqual(['Alex Example, Jr.', 'Pat Sample', 'Drew Example, III']);
   });
   it('uses only exact titles and holds conflicting evidence', () => {
     expect(southDakotaOfficeTitle('Fixture County', 'States Attorney')).toBe(
       "Fixture County State's Attorney",
+    );
+    expect(southDakotaOfficeTitle('Fixture County', 'Commissioner')).toBe(
+      'Fixture County Board of Commissioners',
+    );
+    expect(southDakotaOfficeTitle('Oglala Lakota County', 'Commissioner')).toBe(
+      'Oglala Lakota County Board of Commissioners',
     );
     expect(southDakotaOfficeTitle('Fixture County', 'Finance Officer')).toBeNull();
     expect(southDakotaOfficeTitle('Fixture County', 'Corner')).toBeNull();
@@ -125,6 +180,9 @@ describe('South Dakota Blue Book', () => {
     expect(inSouthDakotaManualPeriod('2025-12-02')).toBe(true);
     expect(inSouthDakotaManualPeriod('2027-01-03', 'Sheriff')).toBe(true);
     expect(inSouthDakotaManualPeriod('2027-01-04', 'Sheriff')).toBe(false);
+    expect(southDakotaRoleStop('Commissioner')).toBe(SD_COMMISSIONER_STOP);
+    expect(inSouthDakotaManualPeriod('2027-01-04', 'Commissioner')).toBe(true);
+    expect(inSouthDakotaManualPeriod('2027-01-05', 'Commissioner')).toBe(false);
     expect(inSouthDakotaManualPeriod('2027-02-28', 'Auditor')).toBe(true);
     expect(inSouthDakotaManualPeriod('2027-03-01', 'Auditor')).toBe(false);
     expect(southDakotaRoleStop('Treasurer')).toBe('2028-12-31');
@@ -135,19 +193,20 @@ describe('South Dakota Blue Book', () => {
     expect(inSouthDakotaManualPeriod('2029-01-01', 'Treasurer')).toBe(false);
     expect(inSouthDakotaManualPeriod('2028-12-31')).toBe(true);
     expect(inSouthDakotaManualPeriod('2029-01-01')).toBe(false);
-    // Reading on 2027-01-05 (inside Sheriff's 60-day hold) keeps the same 66 rows so placement holds them.
+    // Reading on 2027-01-05 (inside Sheriff and Commissioner 60-day holds) keeps all 71 rows.
     const jan5 = readSouthDakotaPages(pages(), '2027-01-05');
     expect(jan5.kind).toBe('ok');
     if (jan5.kind === 'ok') {
-      expect(jan5.rows).toHaveLength(66);
+      expect(jan5.rows).toHaveLength(71);
     }
-    // After Sheriff's 60-day hold expires on 2027-03-05, Auditor remains held through 2027-04-29.
-    const mar5 = readSouthDakotaPages(pages(), '2027-03-05');
-    expect(mar5.kind).toBe('ok');
-    if (mar5.kind === 'ok') {
-      expect(mar5.rows.some((r) => r.officeTitle === 'Sheriff')).toBe(false);
-      expect(mar5.rows.some((r) => r.officeTitle === 'Auditor')).toBe(true);
-      expect(mar5.rows).toHaveLength(65);
+    // On 2027-03-06 (after Sheriff and Commissioner 60-day holds expire), Auditor remains held through 2027-04-29.
+    const mar6 = readSouthDakotaPages(pages(), '2027-03-06');
+    expect(mar6.kind).toBe('ok');
+    if (mar6.kind === 'ok') {
+      expect(mar6.rows.some((r) => r.officeTitle === 'Sheriff')).toBe(false);
+      expect(mar6.rows.some((r) => r.officeTitle === 'Commissioner')).toBe(false);
+      expect(mar6.rows.some((r) => r.officeTitle === 'Auditor')).toBe(true);
+      expect(mar6.rows).toHaveLength(65);
     }
     // On 2027-04-30 (day 61 after Auditor's 2027-02-28 end), only 2024-cycle officers remain.
     const apr30 = readSouthDakotaPages(pages(), '2027-04-30');
@@ -195,7 +254,7 @@ describe('South Dakota Blue Book', () => {
     expect(base.kind).toBe('ok');
     expect(longer.kind).toBe('ok');
     if (base.kind === 'ok' && longer.kind === 'ok') {
-      expect(longer.rows).toHaveLength(66);
+      expect(longer.rows).toHaveLength(71);
       expect(longer.rows).toEqual(base.rows);
     }
   });
@@ -307,4 +366,52 @@ it('keeps directory evidence on the exact single seat and expires cached rows', 
       records: new Map([[office.slug, { title: 'Aurora County Auditor', placeholder: true }]]),
     }).holdings,
   ).toEqual([]);
+
+  // County commissioners place cleanly onto multi-seat (3- or 5-seat) Board of Commissioners offices,
+  // carry termEndedOn = 2027-01-04 from January 5 through the 60-day hold, and skip placeholder boards.
+  const commRows = read.rows
+    .filter((r) => r.unit.name === 'Aurora County' && r.officeTitle === 'Commissioner')
+    .map(directoryHolderOf)
+    .filter((r): r is NonNullable<typeof r> => r !== null);
+  expect(commRows).toHaveLength(2);
+  const boardOffice = {
+    slug: 'aurora-county-board-of-commissioners',
+    jurisdictionKey: jurisdiction.source_key,
+    officeTypeId: 'county-commission',
+    seats: 5,
+    label: null,
+  };
+  const boardInput = {
+    units: [jurisdiction],
+    rows: commRows,
+    offices: [boardOffice],
+    records: new Map([
+      [boardOffice.slug, { title: 'Aurora County Board of Commissioners', placeholder: false }],
+    ]),
+    checkedAt: day + 'T00:00:00Z',
+    today: '2027-01-04',
+  };
+  const commJan4 = placeDirectoryRows(boardInput).holdings;
+  expect(commJan4).toHaveLength(2);
+  expect(
+    commJan4.every((h) => h.officeKey === boardOffice.slug && h.termEndedOn === undefined),
+  ).toBe(true);
+  // Also places cleanly on a 3-seat board.
+  expect(
+    placeDirectoryRows({ ...boardInput, offices: [{ ...boardOffice, seats: 3 }] }).holdings,
+  ).toHaveLength(2);
+  // Unsized placeholder boards wait for board sizing.
+  expect(
+    placeDirectoryRows({
+      ...boardInput,
+      records: new Map([
+        [boardOffice.slug, { title: 'Aurora County Board of Commissioners', placeholder: true }],
+      ]),
+    }).holdings,
+  ).toEqual([]);
+  // From 2027-01-05 (first Tuesday of Jan 2027), commissioners carry termEndedOn = 2027-01-04 during hold.
+  const commJan5 = placeDirectoryRows({ ...boardInput, today: '2027-01-05' }).holdings;
+  expect(commJan5).toHaveLength(2);
+  expect(commJan5.every((h) => h.termEndedOn === '2027-01-04')).toBe(true);
+  expect(placeDirectoryRows({ ...boardInput, today: '2027-03-06' }).holdings).toEqual([]);
 });

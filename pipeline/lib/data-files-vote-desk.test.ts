@@ -42,13 +42,30 @@ describe('data/vote-desk.yaml loader and schema', () => {
 
     expect(file.schema_version).toBe(1);
     expect(file.season).toBe('2027-spring');
-    expect(file.calendars).toHaveLength(115);
+    expect(file.calendars).toHaveLength(117);
     expect(bodyCalendars).toHaveLength(40);
-    expect(placeCalendars).toHaveLength(75);
+    expect(placeCalendars).toHaveLength(77);
     expect(file.papers).toHaveLength(118);
     expect(file.seats_up).toHaveLength(70);
     expect(queuedSeats).toHaveLength(60);
     expect(notUpSeats).toHaveLength(10);
+
+    // Verified Massachusetts spring town elections with early-January / late-December filing.
+    const bedford = placeCalendars.find(
+      (entry) => entry.state === 'MA' && entry.place_and_offices.startsWith('Bedford:'),
+    );
+    expect(bedford?.vote_day).toBe('2027-03-13');
+    expect(bedford?.filing_first_day).toBe('2027-01-12');
+    expect(bedford?.filing_last_day).toBe('2027-01-22 17:00');
+    expect(bedford?.verified).toBe(true);
+
+    const freetown = placeCalendars.find(
+      (entry) => entry.state === 'MA' && entry.place_and_offices.startsWith('Freetown:'),
+    );
+    expect(freetown?.vote_day).toBe('2027-04-05');
+    expect(freetown?.filing_first_day).toBe('2026-12-28');
+    expect(freetown?.filing_last_day).toBe('2027-02-12 17:00');
+    expect(freetown?.verified).toBe(true);
 
     // Arkansas has no May 2027 school election and must not appear in calendars.
     expect(file.calendars.some((entry) => entry.state === 'AR')).toBe(false);

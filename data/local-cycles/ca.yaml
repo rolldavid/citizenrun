@@ -658,3 +658,1160 @@
   source_url: 'https://elections.imperialcounty.org/wp-content/uploads/2026/02/CANDIDATE_GUIDE-1.pdf'
   quote: 'Imperial County Board of Supervisors – District 5 4 Year Term'
   read_on: '2026-12-14'
+
+# Municipal election cycles added for CA cities.
+- state: CA
+  unit_key: census:183836
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Anaheim CITY COUNCIL 5 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:183825
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Bakersfield CITY COUNCIL 2 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:211212
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Chula Vista CITY COUNCIL 3 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207593
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.coronaca.gov/departments/city-clerk/election-information
+  quote: The next General Municipal Election will be held on November 3, 2026, for City Council Districts 1, 4, and 5.
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:200728
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Elk Grove CITY COUNCIL 1 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161245
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.fontanaca.gov/3476/November-3-2026-Municipal-Election
+  quote: The offices of Council District's 2 and 3, will be voted upon in 2028.
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207577
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Fremont CITY COUNCIL 1 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:189636
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.fresno.gov/cityclerk/election-information/
+  quote: 2030 (Odd numbered Council Districts)
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:189636
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.fresno.gov/cityclerk/election-information/
+  quote: 2028 (Office of the Mayor and even numbered Council Districts)
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:189636
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.fresno.gov/cityclerk/election-information/
+  quote: 2030 (Odd numbered Council Districts)
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:189636
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.fresno.gov/cityclerk/election-information/
+  quote: 2028 (Office of the Mayor and even numbered Council Districts)
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:189636
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.fresno.gov/cityclerk/election-information/
+  quote: 2030 (Odd numbered Council Districts)
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:189636
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.fresno.gov/cityclerk/election-information/
+  quote: 2028 (Office of the Mayor and even numbered Council Districts)
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:189636
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.fresno.gov/cityclerk/election-information/
+  quote: 2030 (Odd numbered Council Districts)
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:189636
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.fresno.gov/cityclerk/election-information/
+  quote: 2028 (Office of the Mayor and even numbered Council Districts)
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:193114
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Garden Grove CITY COUNCIL 2 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161170
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-03-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Glendale CITY COUNCIL Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161123
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.hayward-ca.gov/your-government/city-council
+  quote: Council elections in Districts 2, 3, 4 and 5 are scheduled to take place two years later in November 2028.
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100709
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.huntingtonbeachca.gov/government/city_council/index.php
+  quote: Council Member Name Term End Date
+  citation: 'Council page, table of terms: three end in 2028, four in 2030'
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161229
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://cityofirvine.gov/city-council
+  quote: Councilmembers each serve a four-year term and the Mayor serves a two-year term
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:184451
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-04-04
+  source_url: https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf
+  quote: APRIL 4 CITY OF LANCASTER GENERAL MUNICIPAL
+  read_on: 2026-12-28
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 1st District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 2nd District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 3rd District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 4th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 5th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 6th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 7th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 8th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Member of the City Council, 9th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161173
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LONG BEACH CITY PRIMARY NOMINATING ELECTION Mayor
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 1st District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 10
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 10th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 11
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 11th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 12
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 12th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 13
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 13th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 14
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 14th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 15
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 15th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 2nd District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 3rd District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 4th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 5th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 6th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 7th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://results.lavote.gov/text-results/4316
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 8th District
+  citation: Los Angeles County results, 5 March 2024
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Member of the City Council, 9th District
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161174
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://results.lavote.gov/text-results/4338
+  quote: LOS ANGELES CITY PRIMARY NOMINATING ELECTION Mayor
+  citation: Los Angeles County results, 2 June 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207610
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Modesto CITY COUNCIL 1 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161238
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Moreno Valley CITY COUNCIL 1 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:123093
+  office_type_id: city-council
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Oakland CITY COUNCIL Full
+  citation: State book of local elections 2024, Oakland, City Council at-large
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:123093
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Oakland CITY COUNCIL Full
+  citation: State book of local elections 2024, Oakland, City Council district-1
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:123093
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Oakland CITY COUNCIL Full
+  citation: State book of local elections 2024, Oakland, City Council district-3
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:123093
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Oakland CITY COUNCIL Full
+  citation: State book of local elections 2024, Oakland, City Council district-5
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:123093
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Oakland CITY COUNCIL Full
+  citation: State book of local elections 2024, Oakland, City Council district-7
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161256
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Oceanside CITY COUNCIL 3 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161246
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.ontarioca.gov/news/city-ontario-welcomes-new-mayor-and-council-member-appoints-member-fill-vacant-seat
+  quote: The two-year appointment term will run until the November 2028 election.
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161299
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Oxnard CITY COUNCIL 4 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:183832
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.cityofpalmdaleca.gov/322/City-Elections
+  quote: Regular elections are consolidated with statewide elections in November of even-numbered years to fill expired City Council terms.
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207594
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-03-07
+  source_url: https://www.riversideca.gov/cityclerk/elections
+  quote: The City of Riverside's next General Municipal Election will be held on March 7, 2028, to elect the Mayor and City Council representatives for Wards 1, 3, 5, and 7.
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:123137
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Roseville CITY COUNCIL 5 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: For the 2026 election candidates must be residents of Council Districts 1, 3, 5, or 7
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: For the 2028 election candidates must be residents of Council District 2, 4, 6, or 8
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: For the 2026 election candidates must be residents of Council Districts 1, 3, 5, or 7
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: For the 2028 election candidates must be residents of Council District 2, 4, 6, or 8
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: For the 2026 election candidates must be residents of Council Districts 1, 3, 5, or 7
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: For the 2028 election candidates must be residents of Council District 2, 4, 6, or 8
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: For the 2026 election candidates must be residents of Council Districts 1, 3, 5, or 7
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: For the 2028 election candidates must be residents of Council District 2, 4, 6, or 8
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161241
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://cityofsacramento.gov/clerk/elections/running-for-sacramento-city-council
+  quote: a resident of the City to be a candidate for Mayor
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161212
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Salinas CITY COUNCIL 1 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:193115
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.sanbernardino.gov/694/City-Council
+  quote: Each elected official serves a four-year term.
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-officer
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1984 the elections to the offices of Mayor and City Attorney shall be held every four (4) years.
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1996, the municipal primary elections to the office of Council member for Districts 1, 3, 5, and 7 shall be held on same date in each election year as the California State primary election
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1998, the municipal primary elections to the offices of Council member for Districts 2, 4, 6, and 8 shall be held on same date in each election year as the California State primary election
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1996, the municipal primary elections to the office of Council member for Districts 1, 3, 5, and 7 shall be held on same date in each election year as the California State primary election
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1998, the municipal primary elections to the offices of Council member for Districts 2, 4, 6, and 8 shall be held on same date in each election year as the California State primary election
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1996, the municipal primary elections to the office of Council member for Districts 1, 3, 5, and 7 shall be held on same date in each election year as the California State primary election
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1998, the municipal primary elections to the offices of Council member for Districts 2, 4, 6, and 8 shall be held on same date in each election year as the California State primary election
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1996, the municipal primary elections to the office of Council member for Districts 1, 3, 5, and 7 shall be held on same date in each election year as the California State primary election
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1998, the municipal primary elections to the offices of Council member for Districts 2, 4, 6, and 8 shall be held on same date in each election year as the California State primary election
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 2012, the election to the office of Council member for District 9 shall be held on the same date as the election to the office of Council member for Districts 1, 3, 5, and 7.
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:207598
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://docs.sandiego.gov/citycharter/Article%20II.pdf
+  quote: Commencing with the year 1984 the elections to the offices of Mayor and City Attorney shall be held every four (4) years.
+  citation: San Diego Charter, Article II, Section 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.sf.gov/future/
+  quote: 'Local contests: Mayor City Attorney District Attorney Sheriff Treasurer Board of Supervisors, Districts 1, 3, 5, 7, 9 and 11'
+  citation: List of offices, 7 November 2028
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.sf.gov/future/
+  quote: Board of Supervisors, Districts 1, 3, 5, 7, 9 and 11
+  citation: List of offices, 7 November 2028
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 10
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.sf.gov/reports--candidates-nov-3-2026-general-election
+  quote: Board of Supervisors, District 10
+  citation: Candidates of the vote of 3 November 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 11
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.sf.gov/future/
+  quote: Board of Supervisors, Districts 1, 3, 5, 7, 9 and 11
+  citation: List of offices, 7 November 2028
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.sf.gov/reports--candidates-nov-3-2026-general-election
+  quote: Board of Supervisors, District 2
+  citation: Candidates of the vote of 3 November 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.sf.gov/future/
+  quote: Board of Supervisors, Districts 1, 3, 5, 7, 9 and 11
+  citation: List of offices, 7 November 2028
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.sf.gov/reports--candidates-nov-3-2026-general-election
+  quote: Board of Supervisors, District 4
+  citation: Candidates of the vote of 3 November 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.sf.gov/future/
+  quote: Board of Supervisors, Districts 1, 3, 5, 7, 9 and 11
+  citation: List of offices, 7 November 2028
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.sf.gov/reports--candidates-nov-3-2026-general-election
+  quote: Board of Supervisors, District 6
+  citation: Candidates of the vote of 3 November 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.sf.gov/future/
+  quote: Board of Supervisors, Districts 1, 3, 5, 7, 9 and 11
+  citation: List of offices, 7 November 2028
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.sf.gov/reports--candidates-nov-3-2026-general-election
+  quote: Board of Supervisors, District 8
+  citation: Candidates of the vote of 3 November 2026
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161258
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.sf.gov/future/
+  quote: Board of Supervisors, Districts 1, 3, 5, 7, 9 and 11
+  citation: List of offices, 7 November 2028
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2022/city.pdf
+  quote: San Jose CITY COUNCIL 1 Full
+  citation: State book of local elections 2022, San Jose, City Council 1
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 10
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: San Jose CITY COUNCIL 2 Full
+  citation: State book of local elections 2024, San Jose, City Council 10
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: San Jose CITY COUNCIL 2 Full
+  citation: State book of local elections 2024, San Jose, City Council 2
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2022/city.pdf
+  quote: San Jose CITY COUNCIL 3 Full
+  citation: State book of local elections 2022, San Jose, City Council 3
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: San Jose CITY COUNCIL 2 Full
+  citation: State book of local elections 2024, San Jose, City Council 4
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2022/city.pdf
+  quote: San Jose CITY COUNCIL 5 Full
+  citation: State book of local elections 2022, San Jose, City Council 5
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: San Jose CITY COUNCIL 6 Full
+  citation: State book of local elections 2024, San Jose, City Council 6
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2022/city.pdf
+  quote: San Jose CITY COUNCIL 3 Full
+  citation: State book of local elections 2022, San Jose, City Council 7
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: San Jose CITY COUNCIL 2 Full
+  citation: State book of local elections 2024, San Jose, City Council 8
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100745
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2022/city.pdf
+  quote: San Jose CITY COUNCIL 3 Full
+  citation: State book of local elections 2022, San Jose, City Council 9
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:100711
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://santa-ana.gov/elections/
+  quote: Councilmember Ward Seats alternate three seats per election (ex. 2026 - Ward Nos. 2, 4, 6; 2028 - Ward Nos. 1, 3, 5; and so forth).
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:137232
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://santaclarita.gov/district-elections/
+  quote: Regular elections will continue to be consolidated with statewide general elections in November of even-numbered years to fill expired City Council terms.
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161287
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Santa Rosa CITY COUNCIL 1 Full
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:211214
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.stocktonca.gov/government/city_clerk/elections.php
+  quote: 'The General Election will be held in November 2026, for the offices of:'
+  read_on: 2026-12-27
+- state: CA
+  unit_key: census:161281
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf
+  quote: Sunnyvale CITY COUNCIL 4 Full
+  read_on: 2026-12-27

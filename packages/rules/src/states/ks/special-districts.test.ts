@@ -32,6 +32,7 @@ import type { ContestRef, OfficeRef, TrackKind, TrackOut } from '../../types.ts'
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
 import {
   KS_DISTRICT_CEMETERY_MEETING,
+  KS_DISTRICT_CLEARWATER_CEMETERY,
   KS_DISTRICT_CONSERVATION_MEETING,
   KS_DISTRICT_MEETING,
   KS_DISTRICT_WATER_ONE,
@@ -45,7 +46,7 @@ const suite: StateSuiteInput = {
   rules,
   fixtures: KS_SPECIAL_DISTRICTS_FIXTURES,
   declaredRules: KS_SPECIAL_DISTRICTS_DECLARED_RULES,
-  officialHosts: ['ksrevisor.gov', 'jocoelection.org'],
+  officialHosts: ['ksrevisor.gov', 'jocoelection.org', 'sos.ks.gov'],
   // The water district board is elected on a nonpartisan ballot; the meetings name no party.
   partisanOfficeTypes: [],
   partyPrimaryExempt: false,
@@ -113,6 +114,7 @@ describe('KS special-district rules', () => {
       KS_DISTRICT_WATER_ONE,
       KS_DISTRICT_CONSERVATION_MEETING,
       KS_DISTRICT_CEMETERY_MEETING,
+      KS_DISTRICT_CLEARWATER_CEMETERY,
     ]);
     expect(ksSpecialDistrictsPart.trackSets).toEqual([KS_DISTRICT_WATER_ONE, KS_DISTRICT_MEETING]);
     for (const id of [...ksSpecialDistrictsPart.schedules, ...ksSpecialDistrictsPart.trackSets]) {
@@ -196,6 +198,18 @@ describe('KS special-district rules', () => {
     }
     expect(tracks(conservation(), general('2027-02-02'))).toEqual([]);
     expect(tracks(cemetery(), general('2027-11-02'))).toEqual([]);
+
+    // Clearwater Cemetery District elects its at-large trustee at the 2026 general election and
+    // every four years thereafter (L. 2026, ch. 23, § 1(b)).
+    const clearwater = { ...cemetery(), schedule: KS_DISTRICT_CLEARWATER_CEMETERY };
+    expect(rules.contests({ office: clearwater, year: 2025 })).toEqual([]);
+    expect(
+      rules.contests({ office: clearwater, year: 2026 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2026-11-03', 'general', null]]);
+    expect(rules.contests({ office: clearwater, year: 2028 })).toEqual([]);
+    expect(
+      rules.contests({ office: clearwater, year: 2030 }).map((c) => [c.date, c.kind, c.party]),
+    ).toEqual([['2030-11-05', 'general', null]]);
   });
 
   it('no closing hour without a source', () => {

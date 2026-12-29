@@ -15,6 +15,7 @@ import { cityEd, completeCityMap, NYC_ED } from '../../sources/nyc-precincts.ts'
 import { manhattanQuota } from './nyc-precincts.ts';
 import {
   completeStatePrecinctMap,
+  FL_BROWARD_MAP,
   IN_MAP,
   MI_MAP,
   parseStatePrecinctKey,
@@ -227,6 +228,23 @@ export async function partyCommittees(input: {
       vtd.allActualCounties.size !== IN_MAP.counties)
   )
     throw Error('Unverified Indiana precinct map');
+  if (
+    state === 'FL' &&
+    vtd?.districts.some((d) => d.source_key.startsWith(FL_BROWARD_MAP.prefix)) &&
+    (!precinctState ||
+      vtd.districts.some((d) => d.source_key.startsWith(`tiger:vtd:${FL_BROWARD_MAP.county}`)) ||
+      !completeStatePrecinctMap(
+        {
+          state: FL_BROWARD_MAP.state,
+          expectedCount: FL_BROWARD_MAP.count,
+          expectedCounties: FL_BROWARD_MAP.counties.length,
+          counties: FL_BROWARD_MAP.counties,
+        },
+        vtd.districts.filter((d) => d.source_key.startsWith(FL_BROWARD_MAP.prefix)),
+      ) ||
+      !vtd.allActualCounties.has(FL_BROWARD_MAP.county))
+  )
+    throw Error('Unverified Florida Broward precinct map');
   if (vtd !== null && precinctState) {
     const currentByCounty = new Set<string>();
     const legacyByCounty = new Set<string>();

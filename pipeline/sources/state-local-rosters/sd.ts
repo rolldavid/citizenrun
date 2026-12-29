@@ -29,13 +29,18 @@ export const SD_MANUAL: DirectorySource = {
 
 const EDITION = '03308809051609f272a11a56f30a193278f18eb03663e4ee7e0a26f3532c881d';
 
-// Statutory four-year cycles and term starts matching data/templates/sd/counties.yaml (SDCL 7-7-1, 7-7-1.1):
+// Statutory four-year cycles and term starts matching data/templates/sd/counties.yaml (SDCL 7-7-1, 7-7-1.1, 7-8-1):
 // - Sheriff and Register of Deeds (2022/2026 cycle): terms start first Monday in January (through 2027-01-03).
+// - County Commissioners (staggered 2022/2026 and 2024/2028 cycles): terms start first Tuesday in
+//   January (2022/2026 seats run through Monday 2027-01-04; certified 2026 winners beat the book).
 // - Auditor (2022/2026 cycle): term starts first Monday in March (through 2027-02-28).
 // - Treasurer, State's Attorney, and Coroner (2024/2028 cycle): serve through 2028-12-31.
+export const SD_MANUAL_AS_OF = '2025-12-02';
+export const SD_COMMISSIONER_STOP = '2027-01-04';
 export const SD_MANUAL_MAX_STOP = '2028-12-31';
 
 export function southDakotaRoleStop(role?: string): string {
+  if (role === 'Commissioner' || role === 'Commissioners') return SD_COMMISSIONER_STOP;
   if (role === 'Auditor') return '2027-02-28';
   if (
     role === 'Treasurer' ||
@@ -100,11 +105,40 @@ const held = new Map([
 ]);
 
 export function southDakotaOfficeTitle(county: string, role: string): string | null {
-  if (!county.endsWith(' County') || county === 'Todd County' || county === 'Oglala Lakota County')
-    return null;
+  if (!county.endsWith(' County')) return null;
+  if (role === 'Commissioner' || role === 'Commissioners') {
+    return county + ' Board of Commissioners';
+  }
+  if (county === 'Todd County' || county === 'Oglala Lakota County') return null;
   const title = titles.get(role);
   if (!title || held.get(role)?.has(county.slice(0, -7))) return null;
   return county + ' ' + title;
+}
+
+const UNSAFE_NAME_WORD =
+  /\b(?:vacant|vacancy|acting|interim|appointed|office|county|court|p\.?\s*o\.?\s*box|building|department|contract|and)\b/iu;
+const UNSAFE_NAME_PUNCT = /,(?! (?:Jr\.|Sr\.|II|III|IV)$)|[@;:]/u;
+
+/**
+ * Splits a comma-separated South Dakota Blue Book commissioner list into individual names.
+ * Keeps trailing generational suffixes (`Name, Jr.`) attached to their holder while still
+ * splitting when a following commissioner's given name starts with `Jr.` (e.g. `Jr. Sample`).
+ */
+export function splitSouthDakotaCommissionerNames(raw: string): string[] {
+  const cleaned = raw.replace(/^:\s*/u, '').replace(/\s+/gu, ' ').trim();
+  if (cleaned === '') return [];
+  return cleaned
+    .split(/,(?!\s*(?:Jr\.?|Sr\.?|II|III|IV)(?:\s*,|\s*$))/iu)
+    .map((part) => part.trim())
+    .filter((part) => part.length > 0);
+}
+
+function isSafeBlueBookName(raw: string): ReturnType<typeof holderName> {
+  const holder = holderName(raw);
+  if (!holder || holder.full !== raw || UNSAFE_NAME_WORD.test(raw) || UNSAFE_NAME_PUNCT.test(raw)) {
+    return null;
+  }
+  return holder;
 }
 
 function column(page: readonly PdfItem[], left: number): PdfItem[] {
@@ -126,16 +160,62 @@ export function readSouthDakotaPages(
   )
     return invalid;
   const counties = new Map<string, Map<string, DirectoryRow>>();
+  const countyCommissioners = new Map<string, DirectoryRow[]>();
   let unread = 0;
   for (let n = 324; n <= 332; n++) {
     for (const left of [36, 234]) {
       const items = column(pages[n] ?? [], left);
       let county: string | null = null;
-      for (const item of items) {
+      for (let i = 0; i < items.length; i++) {
+        const item = items[i];
+        if (!item) continue;
         if (item.x > left + 25 && /^[A-Z][A-Za-z ]+ County$/u.test(item.str)) {
           county = item.str;
           if (counties.has(county)) return invalid;
           counties.set(county, new Map());
+          continue;
+        }
+        if (item.x === left && /^Commissioners?:?$/u.test(item.str)) {
+          if (!county || countyCommissioners.has(county)) return invalid;
+          const parts: string[] = [];
+          let j = i + 1;
+          for (; j < items.length; j++) {
+            const next = items[j];
+            if (!next) continue;
+            if (next.x > left + 25 && /^[A-Z][A-Za-z ]+ County$/u.test(next.str)) break;
+            if (
+              next.y < item.y &&
+              next.x === left &&
+              (next.str.endsWith(':') || /^Commissioners?:?$/u.test(next.str))
+            ) {
+              break;
+            }
+            parts.push(next.str);
+          }
+          i = j - 1;
+          const joined = parts.join(' ').replace(/^:\s*/u, '').replace(/\s+/gu, ' ').trim();
+          const names = splitSouthDakotaCommissionerNames(joined);
+          if (names.length === 0) return invalid;
+          const seen = new Set<string>();
+          const boardRows: DirectoryRow[] = [];
+          for (const rawName of names) {
+            const holder = isSafeBlueBookName(rawName);
+            if (!holder || seen.has(holder.full)) return invalid;
+            seen.add(holder.full);
+            boardRows.push(
+              directoryRow({
+                directory,
+                unit: { state: 'SD', kind: 'county', name: county, county: null },
+                officeTitle: 'Commissioner',
+                holder,
+                sourceUrl: url + '#page=' + String(n + 1),
+                quote: 'Commissioners: ' + joined,
+                readOn: today,
+                asOf: SD_MANUAL_AS_OF,
+              }),
+            );
+          }
+          countyCommissioners.set(county, boardRows);
           continue;
         }
         if (item.x !== left || !item.str.endsWith(':')) continue;
@@ -146,17 +226,8 @@ export function readSouthDakotaPages(
         if (!offices || offices.has(officeTitle)) return invalid;
         const values = items.filter((t) => t.y === item.y && t.x > left);
         const raw = values[0]?.str ?? '';
-        const holder = holderName(raw);
-        if (
-          values.length !== 1 ||
-          !holder ||
-          holder.full !== raw ||
-          /\b(?:vacant|vacancy|acting|interim|appointed|office|county|court|street|road|box|building|department|contract|and)\b/iu.test(
-            raw,
-          ) ||
-          /,(?! (?:Jr\.|Sr\.|II|III|IV)$)|[@;:]/u.test(raw)
-        )
-          return invalid;
+        const holder = values.length === 1 ? isSafeBlueBookName(raw) : null;
+        if (!holder) return invalid;
         offices.set(
           officeTitle,
           directoryRow({
@@ -167,6 +238,7 @@ export function readSouthDakotaPages(
             sourceUrl: url + '#page=' + String(n + 1),
             quote: item.str + ' ' + raw,
             readOn: today,
+            asOf: SD_MANUAL_AS_OF,
           }),
         );
       }
@@ -185,6 +257,17 @@ export function readSouthDakotaPages(
         !inSouthDakotaManualHoldPeriod(today, role) ||
         !southDakotaOfficeTitle(county, role) ||
         rows.some((other) => other !== row && other.holder?.full === row.holder?.full)
+      ) {
+        unread++;
+        continue;
+      }
+      accepted.push(row);
+    }
+    const commissioners = countyCommissioners.get(county) ?? [];
+    for (const row of commissioners) {
+      if (
+        !inSouthDakotaManualHoldPeriod(today, 'Commissioner') ||
+        !southDakotaOfficeTitle(county, 'Commissioner')
       ) {
         unread++;
         continue;

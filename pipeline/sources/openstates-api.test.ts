@@ -105,6 +105,7 @@ describe('billsUrl', () => {
     expect(url.searchParams.get('updated_since')).toBe('2026-12-08T09:41:00+00:00');
     expect(url.searchParams.getAll('include')).toEqual([
       'votes',
+      'actions',
       'sponsorships',
       'abstracts',
       'versions',

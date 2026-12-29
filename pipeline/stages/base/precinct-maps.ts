@@ -39,7 +39,7 @@ export function arcgisPrecinctQueryUrl(
   const outFields = [
     objectIdField,
     entry.key_field,
-    entry.county_field,
+    ...(entry.county_field ? [entry.county_field] : []),
     entry.label_field,
     ...(entry.short_label_field ? [entry.short_label_field] : []),
     ...(entry.ward_field ? [entry.ward_field] : []),
@@ -65,6 +65,18 @@ export function resolvePrecinctCountyGeoid(
   entry: PrecinctMapEntry,
   rawCounty: string | number | null | undefined,
 ): string | null {
+  if (entry.county_fips_mode === 'fixed') {
+    const fixed = entry.counties?.length === 1 ? entry.counties[0] : undefined;
+    if (
+      fixed === undefined ||
+      !/^\d{5}$/u.test(fixed) ||
+      !fixed.startsWith(entry.state_fips) ||
+      fixed.endsWith('000')
+    ) {
+      return null;
+    }
+    return fixed;
+  }
   if (rawCounty === null || rawCounty === undefined) return null;
   const text = String(rawCounty).trim();
   if (text === '') return null;
@@ -104,7 +116,7 @@ export function extractPrecinctIdentifier(
 ): PrecinctIdentifier | null {
   const rawCode = properties[entry.key_field];
   const rawLabel = properties[entry.label_field];
-  const rawCounty = properties[entry.county_field];
+  const rawCounty = entry.county_field !== undefined ? properties[entry.county_field] : null;
   if (
     (typeof rawCode !== 'string' && typeof rawCode !== 'number') ||
     typeof rawLabel !== 'string'

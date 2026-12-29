@@ -562,6 +562,10 @@ describe('ia county clarity-enr extension councils and hospital trustees', () =>
       holders: [sourcedHolder],
       people: new Map([[sourcedPerson.source_key, sourcedPerson]]),
     });
-    expect(withSourced.officeholders.filter((h) => h.office_key === greeneExt)).toEqual([]);
+    // Partial-board reconciliation supersedes the already-seated sourced member (Grn ExtE) and
+    // writes all five certified 2026 winners without double-counting the sourced row.
+    const greeneDerived = withSourced.officeholders.filter((h) => h.office_key === greeneExt);
+    expect(greeneDerived).toHaveLength(5);
+    expect(withSourced.superseded.has(sourcedHolder.source_key)).toBe(true);
   });
 });

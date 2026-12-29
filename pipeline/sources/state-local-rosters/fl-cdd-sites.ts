@@ -9,7 +9,7 @@
 import { load } from 'cheerio';
 import { looksPersonal } from '@citizenrun/shared';
 import { z } from 'zod';
-import { cleanRows, directoryRow, holderName, words } from './types.ts';
+import { cleanRows, directoryRow, holderName, isTermEndBeyondReaderFloor, words } from './types.ts';
 import type { DirectoryRow, DirectoryUnit } from './types.ts';
 
 export const SOURCE_IDS = ['fl-cdd-sites'] as const;
@@ -189,14 +189,7 @@ function parseTermEnd(line: string): { readonly year: number; readonly iso: stri
 }
 
 function isExpiredTerm(termEnd: string | null, readOn: string): boolean {
-  if (termEnd === null) return false;
-  if (/^\d{4}-\d{2}$/.test(termEnd)) {
-    return termEnd < readOn.slice(0, 7);
-  }
-  if (/^\d{4}$/.test(termEnd)) {
-    return Number(termEnd) < Number(readOn.slice(0, 4));
-  }
-  return false;
+  return isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 /**

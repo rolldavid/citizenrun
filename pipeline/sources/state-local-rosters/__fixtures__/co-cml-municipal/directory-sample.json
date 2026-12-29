@@ -1,0 +1,2048 @@
+[
+  [
+    {
+      "str": "2026",
+      "x": 460,
+      "y": 689,
+      "width": 55
+    },
+    {
+      "str": "COLORADO",
+      "x": 55,
+      "y": 231,
+      "width": 123
+    },
+    {
+      "str": "MUNICIPAL",
+      "x": 50,
+      "y": 177,
+      "width": 293
+    },
+    {
+      "str": "DIRECTORY",
+      "x": 50,
+      "y": 122,
+      "width": 299
+    }
+  ],
+  [
+    {
+      "str": "Aguilar",
+      "x": 41,
+      "y": 664,
+      "width": 19
+    },
+    {
+      "str": "......................................",
+      "x": 60,
+      "y": 664,
+      "width": 48
+    },
+    {
+      "str": "April",
+      "x": 109,
+      "y": 664,
+      "width": 13
+    },
+    {
+      "str": "........................................",
+      "x": 122,
+      "y": 664,
+      "width": 51
+    },
+    {
+      "str": "even",
+      "x": 173,
+      "y": 664,
+      "width": 13
+    },
+    {
+      "str": "........................................................",
+      "x": 187,
+      "y": 664,
+      "width": 71
+    },
+    {
+      "str": "1st Tues.",
+      "x": 259,
+      "y": 664,
+      "width": 23
+    },
+    {
+      "str": "Dinosaur",
+      "x": 317,
+      "y": 664,
+      "width": 25
+    },
+    {
+      "str": ".................................",
+      "x": 342,
+      "y": 664,
+      "width": 42
+    },
+    {
+      "str": "April",
+      "x": 385,
+      "y": 664,
+      "width": 13
+    },
+    {
+      "str": "........................................",
+      "x": 398,
+      "y": 664,
+      "width": 51
+    },
+    {
+      "str": "even",
+      "x": 449,
+      "y": 664,
+      "width": 13
+    },
+    {
+      "str": "........................................................",
+      "x": 463,
+      "y": 664,
+      "width": 71
+    },
+    {
+      "str": "1st Tues.",
+      "x": 535,
+      "y": 664,
+      "width": 23
+    },
+    {
+      "str": "Arriba",
+      "x": 41,
+      "y": 619,
+      "width": 17
+    },
+    {
+      "str": ".......................................",
+      "x": 58,
+      "y": 619,
+      "width": 50
+    },
+    {
+      "str": "April",
+      "x": 109,
+      "y": 619,
+      "width": 13
+    },
+    {
+      "str": "........................................",
+      "x": 122,
+      "y": 619,
+      "width": 51
+    },
+    {
+      "str": "even",
+      "x": 173,
+      "y": 619,
+      "width": 13
+    },
+    {
+      "str": "........................................................",
+      "x": 187,
+      "y": 619,
+      "width": 71
+    },
+    {
+      "str": "1st Tues.",
+      "x": 259,
+      "y": 619,
+      "width": 23
+    },
+    {
+      "str": "Eagle",
+      "x": 317,
+      "y": 619,
+      "width": 14
+    },
+    {
+      "str": ".........................................",
+      "x": 332,
+      "y": 619,
+      "width": 52
+    },
+    {
+      "str": "November",
+      "x": 385,
+      "y": 619,
+      "width": 29
+    },
+    {
+      "str": "...........................",
+      "x": 415,
+      "y": 619,
+      "width": 34
+    },
+    {
+      "str": "odd",
+      "x": 450,
+      "y": 619,
+      "width": 11
+    },
+    {
+      "str": "...........................",
+      "x": 462,
+      "y": 619,
+      "width": 34
+    },
+    {
+      "str": "1st Tues. after 1st Mon.",
+      "x": 496,
+      "y": 619,
+      "width": 61
+    },
+    {
+      "str": "Arvada",
+      "x": 41,
+      "y": 610,
+      "width": 19
+    },
+    {
+      "str": "....................................",
+      "x": 62,
+      "y": 610,
+      "width": 46
+    },
+    {
+      "str": "November",
+      "x": 109,
+      "y": 610,
+      "width": 29
+    },
+    {
+      "str": "..........................",
+      "x": 140,
+      "y": 610,
+      "width": 33
+    },
+    {
+      "str": "odd",
+      "x": 174,
+      "y": 610,
+      "width": 11
+    },
+    {
+      "str": ".........................................................",
+      "x": 186,
+      "y": 610,
+      "width": 73
+    },
+    {
+      "str": "1st Tues.",
+      "x": 259,
+      "y": 610,
+      "width": 23
+    },
+    {
+      "str": "Eaton",
+      "x": 317,
+      "y": 610,
+      "width": 16
+    },
+    {
+      "str": "........................................",
+      "x": 333,
+      "y": 610,
+      "width": 51
+    },
+    {
+      "str": "November",
+      "x": 385,
+      "y": 610,
+      "width": 29
+    },
+    {
+      "str": "...........................",
+      "x": 415,
+      "y": 610,
+      "width": 34
+    },
+    {
+      "str": "even",
+      "x": 449,
+      "y": 610,
+      "width": 13
+    },
+    {
+      "str": "........................................................",
+      "x": 463,
+      "y": 610,
+      "width": 71
+    },
+    {
+      "str": "1st Tues.",
+      "x": 535,
+      "y": 610,
+      "width": 23
+    },
+    {
+      "str": "Buena Vista",
+      "x": 41,
+      "y": 403,
+      "width": 32
+    },
+    {
+      "str": "............................",
+      "x": 72,
+      "y": 403,
+      "width": 36
+    },
+    {
+      "str": "November",
+      "x": 109,
+      "y": 403,
+      "width": 29
+    },
+    {
+      "str": "...........................",
+      "x": 139,
+      "y": 403,
+      "width": 34
+    },
+    {
+      "str": "even",
+      "x": 173,
+      "y": 403,
+      "width": 13
+    },
+    {
+      "str": ".........................",
+      "x": 187,
+      "y": 403,
+      "width": 32
+    },
+    {
+      "str": "1st Tues. after 1st. Mon.",
+      "x": 219,
+      "y": 403,
+      "width": 63
+    },
+    {
+      "str": "Frisco",
+      "x": 317,
+      "y": 403,
+      "width": 17
+    },
+    {
+      "str": "........................................",
+      "x": 333,
+      "y": 403,
+      "width": 51
+    },
+    {
+      "str": "April",
+      "x": 385,
+      "y": 403,
+      "width": 13
+    },
+    {
+      "str": "........................................",
+      "x": 398,
+      "y": 403,
+      "width": 51
+    },
+    {
+      "str": "even",
+      "x": 449,
+      "y": 403,
+      "width": 13
+    },
+    {
+      "str": "........................................................",
+      "x": 463,
+      "y": 403,
+      "width": 71
+    },
+    {
+      "str": "1st Tues.",
+      "x": 535,
+      "y": 403,
+      "width": 23
+    },
+    {
+      "str": "2027 MUNICIPAL",
+      "x": 47,
+      "y": 733,
+      "width": 111
+    },
+    {
+      "str": "ELECTION DATES",
+      "x": 47,
+      "y": 716,
+      "width": 115
+    }
+  ],
+  [
+    {
+      "str": "Keystone",
+      "x": 44,
+      "y": 745,
+      "width": 25
+    },
+    {
+      "str": ".................................",
+      "x": 69,
+      "y": 745,
+      "width": 42
+    },
+    {
+      "str": "April",
+      "x": 112,
+      "y": 745,
+      "width": 13
+    },
+    {
+      "str": "........................................",
+      "x": 125,
+      "y": 745,
+      "width": 51
+    },
+    {
+      "str": "even",
+      "x": 176,
+      "y": 745,
+      "width": 13
+    },
+    {
+      "str": "........................................................",
+      "x": 190,
+      "y": 745,
+      "width": 71
+    },
+    {
+      "str": "1st Tues.",
+      "x": 262,
+      "y": 745,
+      "width": 23
+    },
+    {
+      "str": "Rico",
+      "x": 320,
+      "y": 745,
+      "width": 12
+    },
+    {
+      "str": "...........................................",
+      "x": 332,
+      "y": 745,
+      "width": 55
+    },
+    {
+      "str": "November",
+      "x": 388,
+      "y": 745,
+      "width": 29
+    },
+    {
+      "str": "...........................",
+      "x": 418,
+      "y": 745,
+      "width": 34
+    },
+    {
+      "str": "each",
+      "x": 452,
+      "y": 745,
+      "width": 13
+    },
+    {
+      "str": "........................................",
+      "x": 466,
+      "y": 745,
+      "width": 51
+    },
+    {
+      "str": "1st Tues. in odd,",
+      "x": 518,
+      "y": 745,
+      "width": 43
+    },
+    {
+      "str": "Ouray",
+      "x": 44,
+      "y": 214,
+      "width": 17
+    },
+    {
+      "str": ".......................................",
+      "x": 61,
+      "y": 214,
+      "width": 50
+    },
+    {
+      "str": "November",
+      "x": 112,
+      "y": 214,
+      "width": 29
+    },
+    {
+      "str": "...........................",
+      "x": 142,
+      "y": 214,
+      "width": 34
+    },
+    {
+      "str": "odd",
+      "x": 177,
+      "y": 214,
+      "width": 11
+    },
+    {
+      "str": ".........................................................",
+      "x": 189,
+      "y": 214,
+      "width": 73
+    },
+    {
+      "str": "1st Tues.",
+      "x": 262,
+      "y": 214,
+      "width": 23
+    },
+    {
+      "str": "Yuma",
+      "x": 320,
+      "y": 214,
+      "width": 15
+    },
+    {
+      "str": ".........................................",
+      "x": 335,
+      "y": 214,
+      "width": 52
+    },
+    {
+      "str": "November",
+      "x": 388,
+      "y": 214,
+      "width": 29
+    },
+    {
+      "str": "...........................",
+      "x": 418,
+      "y": 214,
+      "width": 34
+    },
+    {
+      "str": "odd",
+      "x": 453,
+      "y": 214,
+      "width": 11
+    },
+    {
+      "str": ".........................................................",
+      "x": 465,
+      "y": 214,
+      "width": 73
+    },
+    {
+      "str": "1st Tues.",
+      "x": 538,
+      "y": 214,
+      "width": 23
+    }
+  ],
+  [
+    {
+      "str": "Colorado Municipal League",
+      "x": 463,
+      "y": 742,
+      "width": 106
+    },
+    {
+      "str": "TOWN OF AGUILAR",
+      "x": 38,
+      "y": 733,
+      "width": 156
+    },
+    {
+      "str": "Printed: May 7, 2026",
+      "x": 487,
+      "y": 731,
+      "width": 83
+    },
+    {
+      "str": "Municipal facts",
+      "x": 38,
+      "y": 524,
+      "width": 76
+    },
+    {
+      "str": "Population: 453",
+      "x": 38,
+      "y": 506,
+      "width": 69
+    },
+    {
+      "str": "County: Las Animas",
+      "x": 38,
+      "y": 488,
+      "width": 87
+    },
+    {
+      "str": "CML District: 14",
+      "x": 38,
+      "y": 470,
+      "width": 70
+    },
+    {
+      "str": "Home rule or statutory: ST",
+      "x": 38,
+      "y": 452,
+      "width": 118
+    },
+    {
+      "str": "Regular meeting times: 2nd & 4th Tues., 6 p.m.",
+      "x": 38,
+      "y": 434,
+      "width": 212
+    },
+    {
+      "str": "Incorporation date: 1894",
+      "x": 38,
+      "y": 416,
+      "width": 110
+    },
+    {
+      "str": "State Senate District: 35",
+      "x": 38,
+      "y": 398,
+      "width": 107
+    },
+    {
+      "str": "State House District: 47",
+      "x": 38,
+      "y": 380,
+      "width": 105
+    },
+    {
+      "str": "Congressional District: 3",
+      "x": 38,
+      "y": 362,
+      "width": 107
+    },
+    {
+      "str": "Roster",
+      "x": 38,
+      "y": 326,
+      "width": 33
+    },
+    {
+      "str": "Erlinda Encinias",
+      "x": 38,
+      "y": 309,
+      "width": 72
+    },
+    {
+      "str": "Mayor",
+      "x": 265,
+      "y": 309,
+      "width": 28
+    },
+    {
+      "str": "Gerald Baudino",
+      "x": 38,
+      "y": 294,
+      "width": 69
+    },
+    {
+      "str": "Mayor Pro Tem",
+      "x": 265,
+      "y": 294,
+      "width": 69
+    },
+    {
+      "str": "Stephanie Coca",
+      "x": 38,
+      "y": 279,
+      "width": 71
+    },
+    {
+      "str": "Town Clerk",
+      "x": 265,
+      "y": 279,
+      "width": 51
+    },
+    {
+      "str": "Frank Barajas",
+      "x": 38,
+      "y": 263,
+      "width": 62
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 263,
+      "width": 34
+    },
+    {
+      "str": "Monica Gauna",
+      "x": 38,
+      "y": 248,
+      "width": 65
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 248,
+      "width": 34
+    },
+    {
+      "str": "Daner McCullough",
+      "x": 38,
+      "y": 233,
+      "width": 83
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 233,
+      "width": 34
+    },
+    {
+      "str": "Bruce Trujillo",
+      "x": 38,
+      "y": 218,
+      "width": 58
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 218,
+      "width": 34
+    },
+    {
+      "str": "Sherri Wilson",
+      "x": 38,
+      "y": 203,
+      "width": 59
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 203,
+      "width": 34
+    },
+    {
+      "str": "9",
+      "x": 302,
+      "y": 6,
+      "width": 7
+    }
+  ],
+  [
+    {
+      "str": "Colorado Municipal League",
+      "x": 463,
+      "y": 742,
+      "width": 106
+    },
+    {
+      "str": "TOWN OF ARRIBA",
+      "x": 38,
+      "y": 733,
+      "width": 146
+    },
+    {
+      "str": "Printed: May 7, 2026",
+      "x": 487,
+      "y": 731,
+      "width": 83
+    },
+    {
+      "str": "Municipal facts",
+      "x": 38,
+      "y": 524,
+      "width": 76
+    },
+    {
+      "str": "Population: 202",
+      "x": 38,
+      "y": 506,
+      "width": 69
+    },
+    {
+      "str": "County: Lincoln",
+      "x": 38,
+      "y": 488,
+      "width": 68
+    },
+    {
+      "str": "CML District: 5",
+      "x": 38,
+      "y": 470,
+      "width": 65
+    },
+    {
+      "str": "Home rule or statutory: ST",
+      "x": 38,
+      "y": 452,
+      "width": 118
+    },
+    {
+      "str": "Regular meeting times: 2nd Mon., 6:00 p.m.",
+      "x": 38,
+      "y": 434,
+      "width": 196
+    },
+    {
+      "str": "Incorporation date: Sept. 5, 1918",
+      "x": 38,
+      "y": 416,
+      "width": 148
+    },
+    {
+      "str": "State Senate District: 35",
+      "x": 38,
+      "y": 398,
+      "width": 107
+    },
+    {
+      "str": "State House District: 56",
+      "x": 38,
+      "y": 380,
+      "width": 105
+    },
+    {
+      "str": "Congressional District: 4",
+      "x": 38,
+      "y": 362,
+      "width": 107
+    },
+    {
+      "str": "Roster",
+      "x": 38,
+      "y": 326,
+      "width": 33
+    },
+    {
+      "str": "Corey Hoffmann",
+      "x": 38,
+      "y": 309,
+      "width": 73
+    },
+    {
+      "str": "Attorney",
+      "x": 265,
+      "y": 309,
+      "width": 37
+    },
+    {
+      "str": "Stephen Ruddick",
+      "x": 38,
+      "y": 294,
+      "width": 76
+    },
+    {
+      "str": "Judge",
+      "x": 265,
+      "y": 294,
+      "width": 27
+    },
+    {
+      "str": "Marilyn Lightsey",
+      "x": 38,
+      "y": 279,
+      "width": 72
+    },
+    {
+      "str": "Mayor",
+      "x": 265,
+      "y": 279,
+      "width": 28
+    },
+    {
+      "str": "Bob Rush",
+      "x": 38,
+      "y": 263,
+      "width": 44
+    },
+    {
+      "str": "Mayor Pro Tem",
+      "x": 265,
+      "y": 263,
+      "width": 69
+    },
+    {
+      "str": "Josie Hart",
+      "x": 38,
+      "y": 248,
+      "width": 45
+    },
+    {
+      "str": "Town Clerk",
+      "x": 265,
+      "y": 248,
+      "width": 51
+    },
+    {
+      "str": "Troy McCue",
+      "x": 38,
+      "y": 233,
+      "width": 54
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 233,
+      "width": 34
+    },
+    {
+      "str": "Ashlee Smithburg",
+      "x": 38,
+      "y": 218,
+      "width": 79
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 218,
+      "width": 34
+    },
+    {
+      "str": "Carolyn Steinsiek",
+      "x": 38,
+      "y": 203,
+      "width": 78
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 203,
+      "width": 34
+    },
+    {
+      "str": "Ben VanderWerf",
+      "x": 38,
+      "y": 188,
+      "width": 74
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 188,
+      "width": 34
+    },
+    {
+      "str": "15",
+      "x": 299,
+      "y": 6,
+      "width": 14
+    }
+  ],
+  [
+    {
+      "str": "Colorado Municipal League",
+      "x": 463,
+      "y": 742,
+      "width": 106
+    },
+    {
+      "str": "TOWN OF BUENA VISTA",
+      "x": 38,
+      "y": 733,
+      "width": 192
+    },
+    {
+      "str": "Printed: May 7, 2026",
+      "x": 487,
+      "y": 731,
+      "width": 83
+    },
+    {
+      "str": "Municipal facts",
+      "x": 38,
+      "y": 524,
+      "width": 76
+    },
+    {
+      "str": "Population: 3019",
+      "x": 38,
+      "y": 506,
+      "width": 75
+    },
+    {
+      "str": "County: Chaffee",
+      "x": 38,
+      "y": 488,
+      "width": 71
+    },
+    {
+      "str": "CML District: 13",
+      "x": 38,
+      "y": 470,
+      "width": 70
+    },
+    {
+      "str": "Home rule or statutory: ST",
+      "x": 38,
+      "y": 452,
+      "width": 118
+    },
+    {
+      "str": "Regular meeting times: 2nd & 4th Tues., 7 p.m.",
+      "x": 38,
+      "y": 434,
+      "width": 212
+    },
+    {
+      "str": "Incorporation date: 1879",
+      "x": 38,
+      "y": 416,
+      "width": 110
+    },
+    {
+      "str": "State Senate District: 04",
+      "x": 38,
+      "y": 398,
+      "width": 107
+    },
+    {
+      "str": "State House District: 13",
+      "x": 38,
+      "y": 380,
+      "width": 105
+    },
+    {
+      "str": "Congressional District: 7",
+      "x": 38,
+      "y": 362,
+      "width": 107
+    },
+    {
+      "str": "Roster",
+      "x": 38,
+      "y": 326,
+      "width": 33
+    },
+    {
+      "str": "Jefferson Parker",
+      "x": 38,
+      "y": 309,
+      "width": 73
+    },
+    {
+      "str": "Attorney",
+      "x": 265,
+      "y": 309,
+      "width": 37
+    },
+    {
+      "str": "Libby Fay",
+      "x": 38,
+      "y": 294,
+      "width": 43
+    },
+    {
+      "str": "Mayor",
+      "x": 265,
+      "y": 294,
+      "width": 28
+    },
+    {
+      "str": "Devin Rowe",
+      "x": 38,
+      "y": 279,
+      "width": 54
+    },
+    {
+      "str": "Mayor Pro Tem",
+      "x": 265,
+      "y": 279,
+      "width": 69
+    },
+    {
+      "str": "Marika Kopp",
+      "x": 38,
+      "y": 263,
+      "width": 56
+    },
+    {
+      "str": "Planning Director",
+      "x": 265,
+      "y": 263,
+      "width": 77
+    },
+    {
+      "str": "Dean Morgan",
+      "x": 38,
+      "y": 248,
+      "width": 61
+    },
+    {
+      "str": "Police Chief",
+      "x": 265,
+      "y": 248,
+      "width": 53
+    },
+    {
+      "str": "Shawn Williams",
+      "x": 38,
+      "y": 233,
+      "width": 71
+    },
+    {
+      "str": "Public Works Director",
+      "x": 265,
+      "y": 233,
+      "width": 96
+    },
+    {
+      "str": "Shane Basford",
+      "x": 38,
+      "y": 218,
+      "width": 66
+    },
+    {
+      "str": "Recreation Supervisor",
+      "x": 265,
+      "y": 218,
+      "width": 99
+    },
+    {
+      "str": "Ed Barkowski",
+      "x": 38,
+      "y": 203,
+      "width": 61
+    },
+    {
+      "str": "Town Clerk",
+      "x": 265,
+      "y": 203,
+      "width": 51
+    },
+    {
+      "str": "Brian Berger",
+      "x": 38,
+      "y": 188,
+      "width": 56
+    },
+    {
+      "str": "Town Manager",
+      "x": 265,
+      "y": 188,
+      "width": 67
+    },
+    {
+      "str": "Maggie Huyck",
+      "x": 38,
+      "y": 172,
+      "width": 63
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 172,
+      "width": 34
+    },
+    {
+      "str": "Andrew Rice",
+      "x": 38,
+      "y": 157,
+      "width": 57
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 157,
+      "width": 34
+    },
+    {
+      "str": "Micha Rosenoer",
+      "x": 38,
+      "y": 142,
+      "width": 73
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 142,
+      "width": 34
+    },
+    {
+      "str": "Chris Sturm",
+      "x": 38,
+      "y": 127,
+      "width": 53
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 127,
+      "width": 34
+    },
+    {
+      "str": "Cynthia Swisher",
+      "x": 38,
+      "y": 112,
+      "width": 72
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 112,
+      "width": 34
+    },
+    {
+      "str": "47",
+      "x": 299,
+      "y": 6,
+      "width": 14
+    }
+  ],
+  [
+    {
+      "str": "Colorado Municipal League",
+      "x": 463,
+      "y": 742,
+      "width": 106
+    },
+    {
+      "str": "TOWN OF EATON",
+      "x": 38,
+      "y": 733,
+      "width": 137
+    },
+    {
+      "str": "Printed: May 7, 2026",
+      "x": 487,
+      "y": 731,
+      "width": 83
+    },
+    {
+      "str": "Municipal facts",
+      "x": 38,
+      "y": 524,
+      "width": 76
+    },
+    {
+      "str": "Population: 5789",
+      "x": 38,
+      "y": 506,
+      "width": 75
+    },
+    {
+      "str": "County: Weld",
+      "x": 38,
+      "y": 488,
+      "width": 60
+    },
+    {
+      "str": "CML District: 2",
+      "x": 38,
+      "y": 470,
+      "width": 65
+    },
+    {
+      "str": "Home rule or statutory: ST",
+      "x": 38,
+      "y": 452,
+      "width": 118
+    },
+    {
+      "str": "Regular meeting times: 3rd Thurs., 7 p.m.",
+      "x": 38,
+      "y": 434,
+      "width": 186
+    },
+    {
+      "str": "Incorporation date: Oct. 27, 1892",
+      "x": 38,
+      "y": 416,
+      "width": 148
+    },
+    {
+      "str": "State Senate District: 01",
+      "x": 38,
+      "y": 398,
+      "width": 107
+    },
+    {
+      "str": "State House District: 65",
+      "x": 38,
+      "y": 380,
+      "width": 105
+    },
+    {
+      "str": "Congressional District: 4",
+      "x": 38,
+      "y": 362,
+      "width": 107
+    },
+    {
+      "str": "Roster",
+      "x": 38,
+      "y": 326,
+      "width": 33
+    },
+    {
+      "str": "Greg Brinck",
+      "x": 38,
+      "y": 309,
+      "width": 53
+    },
+    {
+      "str": "Assistant Town Administrator",
+      "x": 265,
+      "y": 309,
+      "width": 129
+    },
+    {
+      "str": "Avi Rocklin",
+      "x": 38,
+      "y": 294,
+      "width": 49
+    },
+    {
+      "str": "Attorney",
+      "x": 265,
+      "y": 294,
+      "width": 37
+    },
+    {
+      "str": "Lucy Zamarripa",
+      "x": 38,
+      "y": 279,
+      "width": 69
+    },
+    {
+      "str": "Director of Human Resources",
+      "x": 265,
+      "y": 279,
+      "width": 132
+    },
+    {
+      "str": "Faith Smith",
+      "x": 38,
+      "y": 263,
+      "width": 51
+    },
+    {
+      "str": "Finance Director",
+      "x": 265,
+      "y": 263,
+      "width": 73
+    },
+    {
+      "str": "Teresa Ablao",
+      "x": 38,
+      "y": 248,
+      "width": 59
+    },
+    {
+      "str": "Judge",
+      "x": 265,
+      "y": 248,
+      "width": 27
+    },
+    {
+      "str": "Scott Moser",
+      "x": 38,
+      "y": 233,
+      "width": 53
+    },
+    {
+      "str": "Mayor",
+      "x": 265,
+      "y": 233,
+      "width": 28
+    },
+    {
+      "str": "Liz Heid",
+      "x": 38,
+      "y": 218,
+      "width": 36
+    },
+    {
+      "str": "Mayor Pro Tem",
+      "x": 265,
+      "y": 218,
+      "width": 69
+    },
+    {
+      "str": "Glenn Babcock",
+      "x": 38,
+      "y": 203,
+      "width": 68
+    },
+    {
+      "str": "Planning Commissioner",
+      "x": 265,
+      "y": 203,
+      "width": 106
+    },
+    {
+      "str": "Bond Baiamonte",
+      "x": 38,
+      "y": 188,
+      "width": 74
+    },
+    {
+      "str": "Planning Commissioner",
+      "x": 265,
+      "y": 188,
+      "width": 106
+    },
+    {
+      "str": "Brad James",
+      "x": 38,
+      "y": 172,
+      "width": 53
+    },
+    {
+      "str": "Planning Commissioner",
+      "x": 265,
+      "y": 172,
+      "width": 106
+    },
+    {
+      "str": "Jason Radke",
+      "x": 38,
+      "y": 157,
+      "width": 58
+    },
+    {
+      "str": "Planning Commissioner",
+      "x": 265,
+      "y": 157,
+      "width": 106
+    },
+    {
+      "str": "Wesley LaVanchy",
+      "x": 38,
+      "y": 142,
+      "width": 80
+    },
+    {
+      "str": "Town Administrator",
+      "x": 265,
+      "y": 142,
+      "width": 86
+    },
+    {
+      "str": "Jane Winter",
+      "x": 38,
+      "y": 127,
+      "width": 53
+    },
+    {
+      "str": "Town Clerk",
+      "x": 265,
+      "y": 127,
+      "width": 51
+    },
+    {
+      "str": "Geno Bulzomi",
+      "x": 38,
+      "y": 112,
+      "width": 63
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 112,
+      "width": 34
+    },
+    {
+      "str": "Laura Bulzomi",
+      "x": 38,
+      "y": 97,
+      "width": 64
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 97,
+      "width": 34
+    },
+    {
+      "str": "Lee D. Griffith",
+      "x": 38,
+      "y": 82,
+      "width": 62
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 82,
+      "width": 34
+    },
+    {
+      "str": "Nina Lewis",
+      "x": 38,
+      "y": 66,
+      "width": 49
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 66,
+      "width": 34
+    },
+    {
+      "str": "Will Sander",
+      "x": 38,
+      "y": 51,
+      "width": 51
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 51,
+      "width": 34
+    },
+    {
+      "str": "100",
+      "x": 295,
+      "y": 6,
+      "width": 22
+    }
+  ],
+  [
+    {
+      "str": "Colorado Municipal League",
+      "x": 463,
+      "y": 742,
+      "width": 106
+    },
+    {
+      "str": "TOWN OF RICO",
+      "x": 38,
+      "y": 733,
+      "width": 124
+    },
+    {
+      "str": "Printed: May 7, 2026",
+      "x": 487,
+      "y": 731,
+      "width": 83
+    },
+    {
+      "str": "Municipal facts",
+      "x": 38,
+      "y": 524,
+      "width": 76
+    },
+    {
+      "str": "Population: 327",
+      "x": 38,
+      "y": 506,
+      "width": 69
+    },
+    {
+      "str": "County: Dolores",
+      "x": 38,
+      "y": 488,
+      "width": 71
+    },
+    {
+      "str": "CML District: 9",
+      "x": 38,
+      "y": 470,
+      "width": 65
+    },
+    {
+      "str": "Home rule or statutory: HRT",
+      "x": 38,
+      "y": 452,
+      "width": 126
+    },
+    {
+      "str": "Regular meeting times: 3rd Wed., 7 p.m.",
+      "x": 38,
+      "y": 434,
+      "width": 181
+    },
+    {
+      "str": "Incorporation date: 1879",
+      "x": 38,
+      "y": 416,
+      "width": 110
+    },
+    {
+      "str": "State Senate District: 06",
+      "x": 38,
+      "y": 398,
+      "width": 107
+    },
+    {
+      "str": "State House District: 58",
+      "x": 38,
+      "y": 380,
+      "width": 105
+    },
+    {
+      "str": "Congressional District: 3",
+      "x": 38,
+      "y": 362,
+      "width": 107
+    },
+    {
+      "str": "Roster",
+      "x": 38,
+      "y": 326,
+      "width": 33
+    },
+    {
+      "str": "Wilton Anderson",
+      "x": 38,
+      "y": 309,
+      "width": 73
+    },
+    {
+      "str": "Attorney",
+      "x": 265,
+      "y": 309,
+      "width": 37
+    },
+    {
+      "str": "Patrick Fallon",
+      "x": 38,
+      "y": 294,
+      "width": 61
+    },
+    {
+      "str": "Mayor",
+      "x": 265,
+      "y": 294,
+      "width": 28
+    },
+    {
+      "str": "Cristal Hibbard",
+      "x": 38,
+      "y": 279,
+      "width": 66
+    },
+    {
+      "str": "Mayor Pro Tem",
+      "x": 265,
+      "y": 279,
+      "width": 69
+    },
+    {
+      "str": "Michael Contillo",
+      "x": 38,
+      "y": 263,
+      "width": 71
+    },
+    {
+      "str": "Planning Commission Chair",
+      "x": 265,
+      "y": 263,
+      "width": 123
+    },
+    {
+      "str": "Andrew Romanyshyn",
+      "x": 38,
+      "y": 248,
+      "width": 95
+    },
+    {
+      "str": "Planning Commissioner",
+      "x": 265,
+      "y": 248,
+      "width": 106
+    },
+    {
+      "str": "Kiplynn Smith",
+      "x": 38,
+      "y": 233,
+      "width": 61
+    },
+    {
+      "str": "Planning Commissioner",
+      "x": 265,
+      "y": 233,
+      "width": 106
+    },
+    {
+      "str": "Skip Zeller",
+      "x": 38,
+      "y": 218,
+      "width": 47
+    },
+    {
+      "str": "Planning Commissioner",
+      "x": 265,
+      "y": 218,
+      "width": 106
+    },
+    {
+      "str": "Dylan Robertson",
+      "x": 38,
+      "y": 203,
+      "width": 74
+    },
+    {
+      "str": "Public Works Manager",
+      "x": 265,
+      "y": 203,
+      "width": 101
+    },
+    {
+      "str": "Anna Wolf",
+      "x": 38,
+      "y": 188,
+      "width": 46
+    },
+    {
+      "str": "Town Clerk / Treasurer",
+      "x": 265,
+      "y": 188,
+      "width": 102
+    },
+    {
+      "str": "Chauncey McCarthy",
+      "x": 38,
+      "y": 172,
+      "width": 91
+    },
+    {
+      "str": "Town Manager",
+      "x": 265,
+      "y": 172,
+      "width": 67
+    },
+    {
+      "str": "Gregg Anderson",
+      "x": 38,
+      "y": 157,
+      "width": 73
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 157,
+      "width": 34
+    },
+    {
+      "str": "Thomas Clark",
+      "x": 38,
+      "y": 142,
+      "width": 62
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 142,
+      "width": 34
+    },
+    {
+      "str": "Scott Poston",
+      "x": 38,
+      "y": 127,
+      "width": 57
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 127,
+      "width": 34
+    },
+    {
+      "str": "Benn Vernadakis",
+      "x": 38,
+      "y": 112,
+      "width": 76
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 112,
+      "width": 34
+    },
+    {
+      "str": "Gerrish Willis",
+      "x": 38,
+      "y": 97,
+      "width": 59
+    },
+    {
+      "str": "Trustee",
+      "x": 265,
+      "y": 97,
+      "width": 34
+    },
+    {
+      "str": "Dennis Swank",
+      "x": 38,
+      "y": 82,
+      "width": 64
+    },
+    {
+      "str": "Water Superintendent",
+      "x": 265,
+      "y": 82,
+      "width": 97
+    },
+    {
+      "str": "264",
+      "x": 295,
+      "y": 6,
+      "width": 22
+    }
+  ],
+  [
+    {
+      "str": "Colorado Municipal League",
+      "x": 463,
+      "y": 742,
+      "width": 106
+    },
+    {
+      "str": "CITY OF YUMA",
+      "x": 38,
+      "y": 733,
+      "width": 118
+    },
+    {
+      "str": "Printed: May 7, 2026",
+      "x": 487,
+      "y": 731,
+      "width": 83
+    },
+    {
+      "str": "Municipal facts",
+      "x": 38,
+      "y": 524,
+      "width": 76
+    },
+    {
+      "str": "Population: 3393",
+      "x": 38,
+      "y": 506,
+      "width": 75
+    },
+    {
+      "str": "County: Yuma",
+      "x": 38,
+      "y": 488,
+      "width": 62
+    },
+    {
+      "str": "CML District: 1",
+      "x": 38,
+      "y": 470,
+      "width": 65
+    },
+    {
+      "str": "Home rule or statutory: HRC",
+      "x": 38,
+      "y": 452,
+      "width": 126
+    },
+    {
+      "str": "Regular meeting times: 1st & 3rd Tues., 6:30 p.m.",
+      "x": 38,
+      "y": 434,
+      "width": 223
+    },
+    {
+      "str": "Incorporation date: 1887",
+      "x": 38,
+      "y": 416,
+      "width": 110
+    },
+    {
+      "str": "State Senate District: 01",
+      "x": 38,
+      "y": 398,
+      "width": 107
+    },
+    {
+      "str": "State House District: 63",
+      "x": 38,
+      "y": 380,
+      "width": 105
+    },
+    {
+      "str": "Congressional District: 4",
+      "x": 38,
+      "y": 362,
+      "width": 107
+    },
+    {
+      "str": "Roster",
+      "x": 38,
+      "y": 326,
+      "width": 33
+    },
+    {
+      "str": "Kathryn Sellars",
+      "x": 38,
+      "y": 309,
+      "width": 68
+    },
+    {
+      "str": "Attorney",
+      "x": 265,
+      "y": 309,
+      "width": 37
+    },
+    {
+      "str": "Karma Wells",
+      "x": 38,
+      "y": 294,
+      "width": 57
+    },
+    {
+      "str": "City Clerk / Treasurer",
+      "x": 265,
+      "y": 294,
+      "width": 95
+    },
+    {
+      "str": "Eric Duthie",
+      "x": 38,
+      "y": 279,
+      "width": 49
+    },
+    {
+      "str": "City Manager",
+      "x": 265,
+      "y": 279,
+      "width": 59
+    },
+    {
+      "str": "Jerry Thompson",
+      "x": 38,
+      "y": 263,
+      "width": 72
+    },
+    {
+      "str": "Council Member",
+      "x": 265,
+      "y": 263,
+      "width": 76
+    },
+    {
+      "str": "Dan Baucke",
+      "x": 38,
+      "y": 248,
+      "width": 54
+    },
+    {
+      "str": "Council Member",
+      "x": 265,
+      "y": 248,
+      "width": 73
+    },
+    {
+      "str": "Michael Fitzsimmons",
+      "x": 38,
+      "y": 233,
+      "width": 93
+    },
+    {
+      "str": "Council Member",
+      "x": 265,
+      "y": 233,
+      "width": 73
+    },
+    {
+      "str": "Jene N. Rutz",
+      "x": 38,
+      "y": 218,
+      "width": 58
+    },
+    {
+      "str": "Council Member",
+      "x": 265,
+      "y": 218,
+      "width": 73
+    },
+    {
+      "str": "Marc E. Shay",
+      "x": 38,
+      "y": 203,
+      "width": 60
+    },
+    {
+      "str": "Council Member",
+      "x": 265,
+      "y": 203,
+      "width": 73
+    },
+    {
+      "str": "Charles Peters",
+      "x": 38,
+      "y": 188,
+      "width": 66
+    },
+    {
+      "str": "Judge",
+      "x": 265,
+      "y": 188,
+      "width": 27
+    },
+    {
+      "str": "Tim McClung",
+      "x": 38,
+      "y": 172,
+      "width": 62
+    },
+    {
+      "str": "Mayor",
+      "x": 265,
+      "y": 172,
+      "width": 28
+    },
+    {
+      "str": "Nathan O'Neal",
+      "x": 38,
+      "y": 157,
+      "width": 65
+    },
+    {
+      "str": "Mayor Pro Tem",
+      "x": 265,
+      "y": 157,
+      "width": 69
+    },
+    {
+      "str": "Ron Wills",
+      "x": 38,
+      "y": 142,
+      "width": 42
+    },
+    {
+      "str": "Parks/Recreation Supervisor",
+      "x": 265,
+      "y": 142,
+      "width": 127
+    },
+    {
+      "str": "Curtis Witte",
+      "x": 38,
+      "y": 127,
+      "width": 52
+    },
+    {
+      "str": "Police Chief",
+      "x": 265,
+      "y": 127,
+      "width": 53
+    },
+    {
+      "str": "Eric Metcalfe",
+      "x": 38,
+      "y": 112,
+      "width": 58
+    },
+    {
+      "str": "Water and Wastewater Supervisor",
+      "x": 265,
+      "y": 112,
+      "width": 152
+    },
+    {
+      "str": "332",
+      "x": 295,
+      "y": 6,
+      "width": 21
+    }
+  ]
+]
