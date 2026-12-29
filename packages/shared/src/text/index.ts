@@ -1,5 +1,5 @@
 export { isAbout } from './about.ts';
-export { deadlineLabel } from './deadline-label.ts';
+export { deadlineFlag, deadlineLabel } from './deadline-label.ts';
 export { dealLine } from './deal-line.ts';
 export { disputedWindow } from './disputed-window.ts';
 export { districtTitle } from './district-title.ts';

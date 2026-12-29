@@ -34,7 +34,10 @@ export const UNDER: ViewStyle = { marginTop: space.x3 };
 // Row cards one under another.
 export const ROWS: ViewStyle = { gap: space.x2 };
 
-/** The plan's translate function as the presenters take it, with the locale and the time they format for. */
+/**
+ * The plan's translate function as the presenters take it, with the locale and the time they format
+ * for. What says where a filing stands takes useFilingPresent.
+ */
 export function useRunPresent(): { t: TFunction; ctx: PresentCtx } {
   const { t, i18n } = useTranslation(RUN_NAMESPACES);
   const now = useNow();

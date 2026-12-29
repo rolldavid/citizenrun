@@ -255,7 +255,7 @@ describe('the office facts', () => {
     const voterInfoUrl = 'https://example.test/fixture-where-to-vote';
     const near = { electionDate: '2027-05-04' };
     expect(next('general', near, { voterInfoUrl })).toBe(
-      `General election, May 4, 2027 <a class="os-hero__source" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where to vote</a>`,
+      `General election, May 4, 2027 <a class="os-hero__out" href="${voterInfoUrl}" rel="nofollow noopener noreferrer">Where to vote</a>`,
     );
     expect(next('general', near, { voterInfoUrl: null })).toBe(`General election, May 4, 2027`);
     expect(next('general', {}, { voterInfoUrl })).toBe(`General election, November 2, 2027`);
@@ -366,7 +366,21 @@ describe('the office facts', () => {
     );
   });
 
-  it('says that filing has closed, and nothing of a day that is not known', () => {
+  it('says when filing opens and closes, that it has closed, and nothing of a day that is not known', () => {
+    // January 20: filing opens on February 1, and it is never said to be open before.
+    const window = {
+      filingDeadline: { date: '2027-03-03', time: '17:00', timezone: 'America/Chicago' },
+      filingOpens: '2027-02-01',
+    } as const;
+    expect(fact('Filing deadline', { ...window, filingStatus: 'not_open_yet' })).toBe(
+      'Wednesday, March 3, 2027 at 5:00 pm Central. Filing opens Monday, February 1, 2027.',
+    );
+    expect(
+      fact('Filing deadline', { ...window, filingOpens: null, filingStatus: 'opens_not_known' }),
+    ).toBe('Wednesday, March 3, 2027 at 5:00 pm Central');
+    expect(fact('Filing deadline', { ...window, filingStatus: 'closed' })).toBe(
+      'Filing closed Wednesday, March 3, 2027.',
+    );
     expect(fact('Filing deadline', { filingStatus: 'closed' })).toBe('Filing closed');
     for (const filingStatus of ['no_election', 'dates_not_known', 'not_open_yet'] as const) {
       expect(facts({ filingStatus }).has('Filing deadline'), filingStatus).toBe(false);

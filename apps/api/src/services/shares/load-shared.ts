@@ -260,7 +260,7 @@ function moneyRead(ref: ShareRef, facts: Facts): SharedRead {
     return gone(ref);
   }
   const { person, retired } = found;
-  if (fact.state === 'no_day') {
+  if (fact.state === 'not_shareable') {
     return { ...gone(ref), refusal: 'not_shareable' };
   }
   const page = `/c/${fact.personSlug}/funding`;

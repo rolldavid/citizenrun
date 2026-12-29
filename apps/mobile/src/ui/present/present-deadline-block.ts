@@ -1,13 +1,18 @@
 import {
+  assertNever,
+  deadlineFlag,
   deadlineLabel,
   disputedWindow,
-  filingWindowState,
+  filingStanding,
   formatDate,
   formatLocalTime,
   localDateTimeIn,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type {
   ElectionView,
+  FilingStanding,
+  FilingStandingInput,
   FilingTrack,
   FilingWindowInput,
   OfficeDetail,
@@ -20,8 +25,8 @@ import type { DeadlineBlockProps } from '@/ui/components/deadline-block';
 import { COUNTED_DAYS } from './counted-days';
 
 export type DeadlineInput = {
-  /** The window's dates, its closing time and the zone they are read in (L-filing-window-state). */
-  window: FilingWindowInput;
+  /** The window's dates, its closing time, the zone they are read in and what is known of its opening. */
+  window: FilingStandingInput;
   conflict: ElectionView['deadlineConflict'];
   itemKey: string;
   testID: string;
@@ -39,6 +44,7 @@ export function deadlineInputOfElection(
 ): DeadlineData {
   return {
     window: {
+      status: election.filingStatus,
       opensOn: election.filingOpens,
       closesOn: election.filingDeadline?.date ?? null,
       closesTime: election.filingDeadline?.time ?? null,
@@ -52,7 +58,9 @@ export function deadlineInputOfElection(
 export function deadlineInputOfTrack(track: FilingTrack): DeadlineData {
   return {
     window: {
+      status: null,
       opensOn: track.opensOn,
+      openingBasis: sentOrNull(track.openingBasis),
       closesOn: track.closesOn,
       closesTime: track.closesTime,
       zone: track.timezone,
@@ -73,8 +81,12 @@ function closesLine(
   window: FilingWindowInput,
   t: TFunction,
   ctx: CardContext,
+  lastDay = false,
 ): string {
   const date = deadlineDate(closesOn, window.zone, ctx);
+  if (lastDay && window.closesTime === null) {
+    return t('common:deadline.closesOnNoHour', { date });
+  }
   return window.closesTime === null
     ? t('common:deadline.closesOn', { date })
     : t('common:deadline.closesOnAt', {
@@ -88,6 +100,7 @@ function linesOf(
   window: FilingWindowInput,
   t: TFunction,
   ctx: CardContext,
+  lastDay: boolean,
 ): string[] {
   const { opensOn, closesOn, zone } = window;
   // A window with no closing date is `unknown`, and has no date to print.
@@ -96,7 +109,7 @@ function linesOf(
   }
   switch (state) {
     case 'open':
-      return [closesLine(closesOn, window, t, ctx)];
+      return [closesLine(closesOn, window, t, ctx, lastDay)];
     case 'not_open':
       return [
         ...(opensOn === null
@@ -104,15 +117,53 @@ function linesOf(
           : [t('common:deadline.opensOn', { date: deadlineDate(opensOn, zone, ctx) })]),
         closesLine(closesOn, window, t, ctx),
       ];
+    case 'closes':
+      return [closesLine(closesOn, window, t, ctx)];
     case 'closed':
       return [t('common:deadline.closedOn', { date: deadlineDate(closesOn, zone, ctx) })];
+  }
+}
+
+function stateOf({ state }: FilingStanding): DeadlineBlockProps['state'] {
+  if (state === 'none') return 'unknown';
+  return state === 'opens' ? 'not_open' : state;
+}
+
+/**
+ * The headline that says where filing stands: "Filing opens in 9 days", "Filing closes in 12 days",
+ * "Filing closed". Null where a date says it: filing not known to be open, or more days than are counted.
+ */
+function headlineOf(
+  standing: FilingStanding,
+  { closesTime, zone }: FilingStandingInput,
+  t: TFunction,
+): string | null {
+  switch (standing.state) {
+    case 'none':
+    case 'unknown':
+      return t('cards:deadline.unknown');
+    case 'opens':
+      return standing.opensInDays > COUNTED_DAYS
+        ? null
+        : t('cards:deadline.opensIn', { count: standing.opensInDays });
+    case 'closes':
+      return null;
+    case 'open':
+      return standing.daysLeft > COUNTED_DAYS
+        ? null
+        : deadlineLabel({ state: 'open', daysLeft: standing.daysLeft, closesTime }, zone, t);
+    case 'closed':
+      return t('cards:deadline.closed');
+    default:
+      return assertNever(standing);
   }
 }
 
 /**
  * C-DeadlineBlock's props for one filing window at `ctx.now`: where the window stands and its dates. A
  * date or an hour that sources give two values for is left out and never said as certain (D-1175); a
- * window with no closing date to give says that the date is unavailable.
+ * window with no closing date to give says that the date is unavailable. The days left are counted
+ * only while filing is open.
  */
 export function presentDeadlineBlock(
   input: DeadlineInput,
@@ -120,16 +171,18 @@ export function presentDeadlineBlock(
   ctx: CardContext,
 ): DeadlineBlockProps {
   const disputed = disputedWindow(input.conflict);
-  const window: FilingWindowInput = {
+  const window: FilingStandingInput = {
     ...input.window,
+    opensOn: disputed.opens ? null : input.window.opensOn,
     closesOn: disputed.closes ? null : input.window.closesOn,
     closesTime: disputed.closes || disputed.hour ? null : input.window.closesTime,
   };
   const { itemKey, testID } = input;
-  const state = filingWindowState(window, ctx.now);
-  if (state.state === 'unknown') {
+  const standing = filingStanding(window, ctx.now);
+  const state = stateOf(standing);
+  if (state === 'unknown') {
     return {
-      state: 'unknown',
+      state,
       daysLeft: null,
       headline: t('office:field.filingDeadline'),
       flagLabel: null,
@@ -138,20 +191,16 @@ export function presentDeadlineBlock(
       testID,
     };
   }
-  const daysLeft = state.state === 'open' ? state.daysLeft : null;
-  const opensUnsure = state.state === 'not_open' && disputed.opens;
-  const ahead = state.state === 'not_open' ? state.opensInDays : daysLeft;
-  const lines = linesOf(state.state, opensUnsure ? { ...window, opensOn: null } : window, t, ctx);
-  // Too far ahead to count the days, or no sure day to count to: the date is the headline.
-  const [date] = opensUnsure || (ahead !== null && ahead > COUNTED_DAYS) ? lines : [];
+  const daysLeft = standing.state === 'open' ? standing.daysLeft : null;
+  const lines = linesOf(state, window, t, ctx, daysLeft === 0);
+  const counted = headlineOf(standing, window, t);
+  // Nothing to count, or too far ahead to: the date is the headline.
+  const [date] = counted === null ? lines : [];
   return {
-    state: state.state,
+    state,
     daysLeft,
-    headline: date ?? deadlineLabel(state, window.zone, t),
-    flagLabel:
-      daysLeft !== null && daysLeft <= FLAG_FROM_DAYS
-        ? t('common:deadline.flag', { count: daysLeft })
-        : null,
+    headline: counted ?? date ?? t('cards:deadline.unknown'),
+    flagLabel: daysLeft !== null && daysLeft <= FLAG_FROM_DAYS ? deadlineFlag(daysLeft, t) : null,
     lines: date === undefined ? lines : lines.slice(1),
     itemKey,
     testID,

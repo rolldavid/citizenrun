@@ -8,7 +8,7 @@ import {
   comingVoteLine,
   contactLinkLabel,
   disputedWindow,
-  filingWindowState,
+  filingStanding,
   filledAt,
   firstSentence,
   formatCompact,
@@ -285,13 +285,13 @@ export function presentNextDate(
   }
   const [vote] = officeComingVotes(office, ctx.now);
   const { days, state, date, time } = closingOf(office, t, ctx);
-  if (date !== null && (state === 'open' || state === 'not_open')) {
+  if (date !== null && (state === 'open' || state === 'closes' || state === 'opens')) {
     const parts = [
       time,
       vote === undefined ? null : comingVoteLine(vote, t, ctx.locale, 'medium'),
     ].filter((part): part is string => part !== null);
     return {
-      label: state === 'open' ? t('office:now.closes') : t('office:now.opens'),
+      label: state === 'opens' ? t('office:now.opens') : t('office:now.closes'),
       value: t('office:track.day', { date }),
       line: parts.length === 0 ? null : joinDots(parts, t),
       daysLeft: days,
@@ -302,7 +302,8 @@ export function presentNextDate(
     return {
       label: comingVoteKind(vote, t),
       value: comingVoteDay(vote, t, ctx.locale, 'weekday'),
-      line: null,
+      // Why nobody can file for it any more.
+      line: state === 'closed' && date !== null ? t('common:ui.closing.closed', { date }) : null,
       daysLeft: null,
       testID: OFFICE_TEST_IDS.nextDate,
     };
@@ -1386,10 +1387,14 @@ export type DaysLeft = { count: string | null; words: string };
 
 /** Where filing stands, with the date and the hour that belong to it, as the page prints them. */
 type Closing = {
-  /** `disputed`: two sources give two closing dates, and neither is printed. */
-  state: 'none' | 'disputed' | 'not_open' | 'open' | 'closed';
+  /**
+   * `disputed`: two sources give two closing dates, and neither is printed. `closes`: the closing day
+   * is known, and not whether filing is open.
+   */
+  state: 'none' | 'disputed' | 'opens' | 'closes' | 'open' | 'closed';
+  /** Counted while filing is open, and in no other state. */
   days: DaysLeft | null;
-  /** The day filing opens while it is not open yet, else the day it closes. */
+  /** The day filing opens while it is not open yet, else the day it closes or closed. */
   date: string | null;
   /** The closing hour with its zone, only where a source states one. */
   time: string | null;
@@ -1404,46 +1409,50 @@ function closingOf(office: OfficeDetail, t: TFunction, ctx: CardContext): Closin
     return NO_CLOSING;
   }
   const { window, conflict } = deadlineInputOfElection(election, office);
-  if (window.closesOn === null) {
+  // The office can have closed since its answer was read, and the election's own status not know it.
+  const status = office.filingStatus === 'closed' ? 'closed' : window.status;
+  const standing = filingStanding({ ...window, status }, ctx.now);
+  if (window.closesOn === null || standing.state === 'none' || standing.state === 'unknown') {
     return NO_CLOSING;
   }
-  if (office.filingStatus === 'closed') {
-    return { ...NO_CLOSING, state: 'closed' };
-  }
-  const stands = filingWindowState(window, ctx.now);
-  if (stands.state === 'closed' || stands.state === 'unknown') {
-    return { ...NO_CLOSING, state: stands.state === 'closed' ? 'closed' : 'none' };
-  }
   const disputed = disputedWindow(conflict);
-  if (stands.state === 'not_open') {
+  if (standing.state === 'closed') {
+    const date = disputed.closes ? null : deadlineDate(window.closesOn, window.zone, ctx);
+    return { ...NO_CLOSING, state: 'closed', date };
+  }
+  if (standing.state === 'opens') {
     const opensOn = disputed.opens ? null : window.opensOn;
     return {
       ...NO_CLOSING,
-      state: 'not_open',
+      state: 'opens',
       date: opensOn === null ? null : deadlineDate(opensOn, window.zone, ctx),
     };
   }
   if (disputed.closes) {
     return { ...NO_CLOSING, state: 'disputed' };
   }
-  const { daysLeft } = stands;
+  const time =
+    disputed.hour || window.closesTime === null
+      ? null
+      : formatLocalTime(window.closesTime, window.zone, t);
   let days: DaysLeft | null = null;
-  if (daysLeft <= COUNTED_DAYS) {
+  if (standing.state === 'open' && standing.daysLeft <= COUNTED_DAYS) {
     days =
-      daysLeft === 0
-        ? { count: null, words: t('office:actionCard.lastDay') }
+      standing.daysLeft === 0
+        ? {
+            count: null,
+            words:
+              time === null ? t('office:actionCard.lastDayNoHour') : t('office:actionCard.lastDay'),
+          }
         : {
-            count: formatNumber(daysLeft, ctx.locale),
-            words: t('office:actionCard.left', { count: daysLeft }),
+            count: formatNumber(standing.daysLeft, ctx.locale),
+            words: t('office:actionCard.left', { count: standing.daysLeft }),
           };
   }
   return {
-    state: 'open',
+    state: standing.state,
     days,
     date: deadlineDate(window.closesOn, window.zone, ctx),
-    time:
-      disputed.hour || window.closesTime === null
-        ? null
-        : formatLocalTime(window.closesTime, window.zone, t),
+    time,
   };
 }

@@ -139,6 +139,15 @@ describe('the one date to come', () => {
   it('counts nothing on the last day', () => {
     const last = { ...ctx, now: new Date('2026-11-27T17:00:00.000Z') };
     expect(presentNextDate(OFFICE, t, last)?.daysLeft).toEqual({ count: null, words: 'Last day' });
+    const next = OFFICE.nextElectionDetail;
+    if (next?.filingDeadline == null) throw new Error('The fixture has a deadline.');
+    const untimed = officeWith({
+      nextElectionDetail: { ...next, filingDeadline: { ...next.filingDeadline, time: null } },
+    });
+    expect(presentNextDate(untimed, t, last)?.daysLeft).toEqual({
+      count: null,
+      words: 'Last day, hour not known',
+    });
   });
 
   it('is the next vote once filing has closed, and where no closing day is known', () => {
@@ -148,7 +157,10 @@ describe('the one date to come', () => {
       line: null,
       daysLeft: null,
     };
-    expect(presentNextDate(dataOf(fixtures.officeClosed).office, t, ctx)).toMatchObject(votes);
+    expect(presentNextDate(dataOf(fixtures.officeClosed).office, t, ctx)).toMatchObject({
+      ...votes,
+      line: 'Filing closed Mon, Nov 2.',
+    });
     const closed = officeWith({
       nextElection: null,
       nextElectionDetail: null,

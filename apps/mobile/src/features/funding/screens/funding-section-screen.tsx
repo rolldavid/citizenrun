@@ -299,7 +299,7 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
     const isShared =
       sharesOpen &&
       period.coverageLine === null &&
-      canShareMoney(presented.total, daysOf(cycle)?.to ?? null);
+      canShareMoney(presented.total, daysOf(cycle)?.to ?? null, period.severalCampaigns === true);
     periodProps = {
       ...presented.props,
       ...(sources.props === null ? {} : { sources: <MoneySources {...sources.props} /> }),

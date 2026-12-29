@@ -122,6 +122,7 @@ export const fixtureRunTrack = {
   id: TRACK_ID,
   track: 'nonpartisan',
   opensOn: OPENS_ON,
+  openingBasis: null,
   closesOn: CLOSES_ON,
   closesTime: '12:00',
   timezone: ZONE,

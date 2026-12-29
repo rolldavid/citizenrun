@@ -148,6 +148,24 @@ export const STATES = {
     status: 'empty',
     testID: 'gallery.map-sheet-empty',
   },
+  // The first page of the list: the rest is one press away.
+  more: {
+    ...SHARED,
+    more: { label: 'Show more', shown: '6 of 41', busy: false, onPress: nothing },
+    testID: 'gallery.map-sheet-more',
+  },
+  // The page that was asked for did not come: the rows stay, and the same button asks again.
+  moreFailed: {
+    ...SHARED,
+    more: {
+      label: 'Try again',
+      shown: '6 of 41',
+      failed: "The next offices didn't load.",
+      busy: false,
+      onPress: nothing,
+    },
+    testID: 'gallery.map-sheet-more-failed',
+  },
   zoomIn: {
     ...SHARED,
     place: { title: 'Fixture Wren County', countLabel: '0 offices' },
@@ -412,6 +430,8 @@ export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> 
   loading: WELL,
   placeLoading: WELL,
   empty: WELL,
+  more: WELL,
+  moreFailed: WELL,
   zoomIn: WELL,
   longTitles: WELL,
   wonBy: WELL,

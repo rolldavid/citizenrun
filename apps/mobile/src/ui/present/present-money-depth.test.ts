@@ -374,6 +374,14 @@ describe('every campaign on record', () => {
     expect(none.lines).toHaveLength(1);
   });
 
+  it('a total of a person with several campaigns says that some may not be in it', () => {
+    const some = 'Some of their campaigns in this period may not be in these amounts.';
+    expect(one({ severalCampaigns: true }).lines[1]).toBe(some);
+    expect(one({}).lines).not.toContain(some);
+    // Without an amount there is nothing it could be missing from.
+    expect(one({ severalCampaigns: true, raisedCents: null }).lines).not.toContain(some);
+  });
+
   it('a total its own reports dispute says so, and gifts carry what they cover', () => {
     const full = one({
       totalsConflict: true,

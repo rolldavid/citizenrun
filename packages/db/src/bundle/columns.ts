@@ -266,6 +266,7 @@ export const LOADER_COLUMNS: { readonly [T in LoaderTable]: readonly LoaderColum
     ['election_id', 'uuid'],
     ['track', 'text'],
     ['opens_on', 'date'],
+    ['opening_basis', 'text'],
     ['closes_on', 'date'],
     ['closes_time', 'time'],
     ['petition_opens', 'date'],

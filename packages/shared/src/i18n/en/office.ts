@@ -122,22 +122,6 @@ export const office = {
     endedFrom: 'Held the seat from {{since}} until {{end}}',
     endedSeat: '{{seat}} · until {{end}}',
   },
-  // Who held it before. The years are as far as they are known; "listed" are those of the lists that
-  // name the person, who may have come earlier and left later.
-  past: {
-    title: 'Past holders',
-    terms_one: '{{total}} term',
-    terms_other: '{{total}} terms',
-    range: '{{from}} to {{to}}',
-    until: 'until {{year}}',
-    from: 'from {{year}}',
-    listed: 'listed {{year}}',
-    listedRange: 'listed {{from}} to {{to}}',
-    showAll: 'Show all {{total}}',
-    showMore: 'Show more',
-    failed: "The rest didn't load.",
-    offline: 'No connection. The rest loads when you are back online.',
-  },
   // Why a seat has no name, in place of "Holder not known yet". A date is a day, a month or a year.
   unnamed: {
     // Which seats, where it is not all of them: "2 seats: Vacant", "Ward 2: Vacant".
@@ -153,11 +137,12 @@ export const office = {
     vacantIn: 'Vacant in {{month}}',
     // A write-in may hold the seat, and may have had to file: only what the ballot printed is known.
     noneOnBallot: 'No name was printed on the ballot',
+    // Nobody is named for it, and no reason is on file.
+    notListed: 'Holder not listed',
     // Seats of a board without a name of their own: some names, and fewer than there are seats.
     fewOnBallot: 'The ballot had fewer names than seats',
     moved: 'The last holder moved to another office',
     movedTo: 'The last holder moved to another office: {{office}}',
-    notListed: 'Holder not listed',
     tie: 'The election ended in a tie',
     heldBy: 'Comes with another office',
     heldByOffice: 'Comes with another office: {{office}}',
@@ -193,17 +178,6 @@ export const office = {
   notFound: {
     title: "We can't find that office.",
   },
-  // The first answers of the page: who holds the office, and its next date.
-  now: {
-    closes: 'Filing closes',
-    opens: 'Filing opens',
-    nextElection: 'Next election',
-    heldBy_one: '{{number}} officeholder',
-    heldBy_other: '{{number}} officeholders',
-    more_one: '{{number}} more',
-    more_other: '{{number}} more',
-  },
-
   section: {
     about: 'About this office',
     more: 'More about this office',
@@ -234,14 +208,10 @@ export const office = {
     turnoutRegistered: '{{rateBp, percent}} of registered voters',
     turnoutAdults: '{{rateBp, percent}} of adults',
     // Two official counts of the registered voters differ: no exact share is said.
-    turnoutAbout:
-      'About {{rateBp, share}} of registered voters. Sources differ on how many there are.',
-    turnoutUnder:
-      'Under {{rateBp, share}} of registered voters. Sources differ on how many there are.',
-    turnoutBetween:
-      'Between {{low, share}} and {{high, share}} of registered voters. Sources differ on how many there are.',
-    turnoutUpTo:
-      'Up to {{high, share}} of registered voters. Sources differ on how many there are.',
+    turnoutAbout: 'About {{rateBp, share}} of registered voters.',
+    turnoutUnder: 'Under {{rateBp, share}} of registered voters.',
+    turnoutBetween: 'Between {{low, share}} and {{high, share}} of registered voters.',
+    turnoutUpTo: 'Up to {{high, share}} of registered voters.',
     winnerParty: '{{name}}, {{party}}',
     retentionVote: 'Yes or no vote',
     retained: 'Kept: {{yes}} yes, {{no}} no',
@@ -288,33 +258,6 @@ export const office = {
         'Fewer people filed than there are seats. The law declares them the winners without a vote.',
     },
   },
-  electoral: {
-    ofTotal: 'of {{total}} electoral votes win it',
-    a11y: '{{count}} of {{total}} electoral votes win it.',
-    jointTicket: 'Elected on one ticket with the President.',
-    states: {
-      show: 'How each state voted, {{year}}',
-      hide: 'Hide the states',
-      caption: 'State results of the {{year}} presidential election',
-      state: 'State',
-      votes: 'Electoral votes',
-      winner: 'Winner',
-      margin: 'Margin, in points',
-      statewide: '{{state}}, statewide',
-      district: '{{state}}, district {{number}}',
-      winnerUnofficial: '{{name}}, unofficial',
-      // On a phone each state says its electoral votes, and the margin goes with the winner.
-      votesOf_one: '{{count, number}} electoral vote',
-      votesOf_other: '{{count, number}} electoral votes',
-      winnerBy: '{{name}}, by {{points}} points',
-    },
-    // The election to come: how many electoral votes each state has in it.
-    nextStates: {
-      show: 'Electoral votes by state, {{year}}',
-      hide: 'Hide the electoral votes',
-      caption: 'Electoral votes of each state in the {{year}} presidential election',
-    },
-  },
   lean: {
     primaryDecides: 'The primary decides this one.',
     a11y: 'How the district votes: {{lean}}.',
@@ -328,78 +271,6 @@ export const office = {
     successorOffice: 'See {{office}}',
     retired: 'This office is no longer listed.',
     partySeat: 'Only {{party}} voters in {{precinct}} elect this seat.',
-  },
-  // Why the next election has no date, in place of "Next election not known yet": a line of the hero
-  // and the sentence of the notice. Never that none is planned.
-  /** Why the next election has no date: who sets the day, or when in a year it falls. */
-  noDate: {
-    town: 'The town sets its own election day',
-    district: 'The district sets its own election day',
-    local: 'Election day is set locally',
-    window: 'Yearly election, usually {{when}}',
-    when: {
-      month: 'in {{month}}',
-      twoMonths: 'in {{from}} or {{to}}',
-      months: 'from {{from}} to {{to}}',
-      days: 'between {{from}} and {{to}}',
-    },
-  },
-  electorate: {
-    members: 'Only members vote in this election.',
-  },
-  pay: {
-    unpaid: 'Unpaid',
-    label: 'Pay',
-    periodYear: 'a year',
-    periodMonth: 'a month',
-    periodMeeting: 'per meeting',
-    periodDay: 'per day of service',
-    fullTime: 'Full-time',
-    noBenefits: 'None',
-    hoursValue_one: '{{count}} hour a week',
-    hoursValue_other: '{{count}} hours a week',
-    termValue_one: '{{count}} year',
-    termValue_other: '{{count}} years',
-    termLimitValue_one: '{{count}} term',
-    termLimitValue_other: '{{count}} terms',
-    upToCaption: '{{period}}, the most the law allows',
-    upToCaptionNoPeriod: 'The most the law allows',
-    atLeastCaption: '{{period}}, the least the law allows',
-    max: 'Can rise to',
-    years: {
-      title: 'Pay by year',
-      year: 'Year',
-      statute: 'Set by law',
-      register: 'From a pay register',
-    },
-    amountYear: '{{amount}} a year',
-    amountMonth: '{{amount}} a month',
-    amountMeeting: '{{amount}} per meeting',
-    amountDay: '{{amount}} per day of service',
-    meets: 'Meets',
-    meetsFirst: {
-      daytime: 'In the daytime',
-      evenings: 'In the evenings',
-      weekends: 'On weekends',
-    },
-    fits: {
-      yes: 'Yes',
-      likely: 'Likely',
-      no: 'No',
-    },
-    meeting: {
-      daytime: 'in the daytime',
-      evenings: 'in the evenings',
-      weekends: 'on weekends',
-    },
-  },
-  benefit: {
-    health: 'Health insurance',
-    retirement: 'Retirement',
-    other: 'Other benefits',
-  },
-  money: {
-    compact: '${{amount}}',
   },
   field: {
     termYears: 'Term',
@@ -416,22 +287,6 @@ export const office = {
     effectiveHourlyCents: 'Pay per hour',
     payMaxCents: 'Can rise to',
     payMinCents: 'Least the law allows',
-  },
-  budget: {
-    label: 'Budget, {{year}}',
-    labelNoYear: 'Budget',
-    labelBasis: 'Total spending, {{year}}',
-    labelBasisNoYear: 'Total spending',
-  },
-  board: {
-    seatsUpLabel: 'Seats up next',
-    seatsUp: '{{up}} of {{size}} seats are up',
-    seatsUpNoSize: '{{up}} seats are up',
-    majorityLabel: 'Majority',
-    majority: '{{count}} make a majority',
-    members_one: '{{count}} member',
-    members_other: '{{count}} members',
-    noParty: 'No party listed',
   },
   filing: {
     noFee: 'No fee',
@@ -457,9 +312,6 @@ export const office = {
     caucus: 'Filled at a party caucus, not by filing.',
     partyMeeting: 'Filled at a party meeting, not by filing.',
   },
-  track: {
-    day: '{{date}}',
-  },
   sources: {
     title: 'Sources',
   },
@@ -473,7 +325,6 @@ export const office = {
     fewer: 'Show fewer',
   },
   running: {
-    // Nothing on file proves that nobody did.
     showAll: 'Show all {{count}}',
     says: "Says they're running",
     menu: 'Options for @{{handle}}',
@@ -481,7 +332,6 @@ export const office = {
   posts: {
     more: 'Show more',
   },
-  person: {},
   // The official pages of the governing body: the place is named, never the person who holds the office.
   links: {
     bodyPage: 'Official page',
@@ -569,32 +419,6 @@ export const office = {
       village: 'Village clerk',
       borough: 'Borough clerk',
       other: "Clerk's office",
-    },
-  },
-  actionCard: {
-    left_one: 'day left',
-    left_other: 'days left',
-    lastDay: 'Last day',
-  },
-  lead: {
-    payAndBenefits: '{{period}}, plus benefits',
-    placeAndDate: '{{place}}, {{closes}}',
-  },
-  ease: {
-    note: {
-      leanApproximate:
-        "Lean is approximate: it uses 2020 precinct results with the county's 2024 swing, or county results",
-      signaturesUnknown: 'Signatures needed not known yet',
-      feeUnknown: 'Filing fee not known yet',
-      filingClosed: 'Filing has closed for the next election',
-      votesEstimated: 'Estimated from population and typical turnout',
-      primaryDecides: 'The primary decides this one',
-      turnoutRegistered: 'Turnout measured in past elections here, out of registered voters',
-      turnoutAdults: 'Turnout measured in past elections here, out of adults who live here',
-      turnoutTable: 'Turnout is the national average for this kind of election',
-      openSeatDerived: 'Worked out from the terms served or from who has filed',
-      retentionOnly: 'Only retention votes are coming up, so there is no race to enter',
-      benchmarkNational: 'Compared with winners of this office nationwide.',
     },
   },
   effort: {
@@ -696,5 +520,30 @@ export const office = {
   },
   publicPage: {
     title: '{{office}}, {{place}} | {{appName}}',
+  },
+  // The rest of these two loads with the office page's parts (`on-demand/office.ts`). These keys are
+  // built from what the server sends, so they stand here.
+  pay: {
+    years: {
+      statute: 'Set by law',
+      register: 'From a pay register',
+    },
+  },
+  ease: {
+    note: {
+      leanApproximate:
+        "Lean is approximate: it uses 2020 precinct results with the county's 2024 swing, or county results",
+      signaturesUnknown: 'Signatures needed not known yet',
+      feeUnknown: 'Filing fee not known yet',
+      filingClosed: 'Filing has closed for the next election',
+      votesEstimated: 'Estimated from population and typical turnout',
+      primaryDecides: 'The primary decides this one',
+      turnoutRegistered: 'Turnout measured in past elections here, out of registered voters',
+      turnoutAdults: 'Turnout measured in past elections here, out of adults who live here',
+      turnoutTable: 'Turnout is the national average for this kind of election',
+      openSeatDerived: 'Worked out from the terms served or from who has filed',
+      retentionOnly: 'Only retention votes are coming up, so there is no race to enter',
+      benchmarkNational: 'Compared with winners of this office nationwide.',
+    },
   },
 } as const;

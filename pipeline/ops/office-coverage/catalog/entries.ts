@@ -541,17 +541,27 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
     dimensions: ['run'],
     note: 'Readiness describes the stated requirements, never a person’s own eligibility.',
   }),
-  entry('office.filing-deadline', 'derived', ['LocalDeadline#**'], {
+  entry('office.filing-deadline', 'derived', ['LocalDeadline#**', ...onOffice('filingOpens')], {
     owner: 'api/offices',
     grain: 'route',
-    upstream: ['filing_tracks.closes_on', 'filing_tracks.closes_time', 'jurisdictions.timezone'],
+    upstream: [
+      'filing_tracks.opens_on',
+      'filing_tracks.closes_on',
+      'filing_tracks.closes_time',
+      'jurisdictions.timezone',
+    ],
     freshness: 'official_pages',
     dimensions: ['run'],
   }),
   entry('office.filing-status', 'derived', onOffice('filingStatus'), {
     owner: 'api/offices',
     grain: 'office',
-    upstream: ['formula:filing-status', 'filing_tracks.opens_on', 'filing_tracks.closes_on'],
+    upstream: [
+      'formula:filing-status',
+      'filing_tracks.opens_on',
+      'filing_tracks.opening_basis',
+      'filing_tracks.closes_on',
+    ],
     freshness: 'official_pages',
     missing: 'always_present',
     dimensions: ['run'],
@@ -862,10 +872,20 @@ export const CATALOG_ENTRIES: readonly CatalogEntry[] = Object.freeze([
   entry(
     'track.dates',
     'collected',
-    ['FilingTrack#opensOn', 'FilingTrack#closesOn', 'FilingTrack#closesTime'],
+    [
+      'FilingTrack#opensOn',
+      'FilingTrack#openingBasis',
+      'FilingTrack#closesOn',
+      'FilingTrack#closesTime',
+    ],
     {
       ...TRACK,
-      upstream: ['filing_tracks.opens_on', 'filing_tracks.closes_on', 'filing_tracks.closes_time'],
+      upstream: [
+        'filing_tracks.opens_on',
+        'filing_tracks.opening_basis',
+        'filing_tracks.closes_on',
+        'filing_tracks.closes_time',
+      ],
       evidence: 'official_or_rule',
       applies: 'has_track',
       dimensions: ['run'],

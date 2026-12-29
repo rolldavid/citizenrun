@@ -105,7 +105,28 @@ const STATEWIDE_RULES: readonly RuleDeclaration[] = [
   },
 ];
 
-const COUNTIES_RULES: readonly RuleDeclaration[] = primaryAndIndependent('mo_county_partisan');
+const COUNTIES_RULES: readonly RuleDeclaration[] = [
+  ...primaryAndIndependent('mo_county_partisan'),
+  {
+    id: 'mo.mo_county_nonpartisan.nonpartisan',
+    trackSet: 'mo_county_nonpartisan',
+    track: 'nonpartisan',
+    rolled: {
+      published: false,
+      fields: [{ field: 'closesOn', weekday: TUESDAY }],
+      direction: 'next_business_day',
+      searchedYears: [2022, 2023, 2024, 2025, 2026, 2027],
+      rollCase: {
+        year: 2030,
+        field: 'closesOn',
+        unrolled: '2030-01-01',
+        expected: '2030-01-02',
+      },
+      reason:
+        'RSMo 115.127.5 closes filing on the fourteenth Tuesday before the April election (2021 text) and the thirteenth (2026 text), moving it to the next day that is not a holiday; the published calendars of 2022 to 2027 all close on a Tuesday, and the first holiday on the thirteenth Tuesday is New Year’s Day 2030',
+    },
+  },
+];
 
 /**
  * RSMo 115.127.5's closing Tuesday before the April election moves only past a holiday, and only
@@ -314,9 +335,10 @@ describe('Missouri composed rules', () => {
 
   it("every family's fixtures reproduce the published calendars", async () => {
     await eachZone(() => {
-      // Statewide 8, counties 6, municipal 6 (2022 to 2027 April), schools 6, special districts 6,
-      // courts 3, party 3; and the statewide family's 2022 write-in statute case.
-      expect(MO_FIXTURES).toHaveLength(38);
+      // Statewide 8, counties 10 (6 general/primary + 4 April 2024–2027), municipal 6 (2022 to
+      // 2027 April), schools 6, special districts 6, courts 3, party 3; and the statewide family's
+      // 2022 write-in statute case.
+      expect(MO_FIXTURES).toHaveLength(42);
       expect(MO_STATEWIDE_STATUTE_CASES).toHaveLength(1);
       expect(checkMatchesCalendar(SUITE)).toEqual([]);
     });

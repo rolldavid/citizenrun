@@ -341,7 +341,13 @@ describe('buildOfficeThumb', () => {
   it('the date is the count with its day, coral in the last seven days', () => {
     const dateOn = (date: string): OfficeThumbModel['date'] =>
       thumbOf(dataWith({ filingDeadline: deadlineOn(date) })).date;
-    expect(dateOn('2026-11-15')).toEqual({ text: '0 days · Nov 15', soon: true });
+    // The last day is said and not counted, as today only where its hour is known.
+    expect(dateOn('2026-11-15')).toEqual({ text: 'Closes Nov 15', soon: true });
+    const timed = { ...deadlineOn('2026-11-15'), time: '17:00' };
+    expect(thumbOf(dataWith({ filingDeadline: timed })).date).toEqual({
+      text: 'Today · Nov 15',
+      soon: true,
+    });
     expect(dateOn('2026-11-16')).toEqual({ text: '1 day · Nov 16', soon: true });
     expect(dateOn('2026-11-22')).toEqual({ text: '7 days · Nov 22', soon: true });
     expect(dateOn('2026-11-23')).toEqual({ text: '8 days · Nov 23', soon: false });
@@ -352,7 +358,40 @@ describe('buildOfficeThumb', () => {
     // Past a year a count says nothing: the month and its year, alone.
     expect(dateOn('2027-11-15')?.text).toBe('Nov 15, 2027');
     expect(dateOn('2027-11-16')).toEqual({ text: 'Nov 2027', soon: false });
-    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).date).toEqual({ text: 'Aug 2029', soon: false });
+    // That one is not known to be open: the day has its word.
+    expect(thumbOf(THUMBNAIL_FIXTURES.farDeadline).date).toEqual({
+      text: 'Closes Aug 2029',
+      soon: false,
+    });
+  });
+
+  it('no count while filing is not known to be open: the day it opens, or the day it closes', () => {
+    const dateOf = (over: Partial<OfficeSummary>): OfficeThumbModel['date'] =>
+      thumbOf(dataWith({ filingDeadline: deadlineOn('2026-11-19'), ...over })).date;
+    expect(dateOf({ filingStatus: 'not_open_yet', filingOpens: '2026-11-17' })).toEqual({
+      text: 'Opens Nov 17',
+      soon: false,
+    });
+    expect(dateOf({ filingStatus: 'opens_not_known' })).toEqual({
+      text: 'Closes Nov 19',
+      soon: false,
+    });
+    expect(dateOf({ filingStatus: 'not_open_yet' })).toEqual({
+      text: 'Closes Nov 19',
+      soon: false,
+    });
+    // The law sets no opening.
+    expect(dateOf({ filingStatus: 'open', filingOpens: null })).toEqual({
+      text: '4 days · Nov 19',
+      soon: true,
+    });
+    // The longest of them, with its year, fits the pill whole.
+    const longest = dateOf({
+      filingStatus: 'opens_not_known',
+      filingDeadline: deadlineOn('2027-10-28'),
+    });
+    expect(longest?.text).toBe('Closes Oct 28, 2027');
+    expect(measureText(longest?.text ?? '', TILE_WORDS)).toBeLessThanOrEqual(DATE_WIDTH);
   });
 
   it('the day count is the jurisdiction’s, not the clock’s', () => {
@@ -574,7 +613,7 @@ describe('buildOfficeThumb', () => {
         true,
       );
     }
-    expect(Object.keys(cards.thumb)).toHaveLength(35);
+    expect(Object.keys(cards.thumb)).toHaveLength(37);
   });
 });
 
@@ -731,6 +770,7 @@ describe('buildDeadlineThumb', () => {
     expect(thumb).toEqual({
       kind: 'deadline',
       days: 12,
+      today: null,
       caption: 'days left to file',
       closes: 'Closes Fri, Nov 27',
       office: 'County Treasurer',
@@ -756,7 +796,11 @@ describe('buildDeadlineThumb', () => {
       closes: 'Closes Mon, Nov 16',
     });
     const today = buildDeadlineThumb(deadlineData('2026-11-15'), t, ctx);
-    expect(today).toMatchObject({ days: 0, closes: 'Closes Sun, Nov 15' });
+    expect(today).toMatchObject({
+      today: 'Today',
+      caption: 'last day to file',
+      closes: 'Closes Sun, Nov 15',
+    });
     for (const data of Object.values(DEADLINE_FIXTURES)) {
       const thumb = buildDeadlineThumb(data, t, ctx);
       expect(thumb?.closes).toMatch(/^Closes \w{3}, \w{3} \d{1,2}$/);

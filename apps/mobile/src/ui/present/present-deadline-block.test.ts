@@ -32,6 +32,7 @@ const PROOF: FieldMeta = {
 function input(window: Partial<DeadlineInput['window']>, over: Partial<DeadlineInput> = {}) {
   const whole: DeadlineInput = {
     window: {
+      status: 'open',
       opensOn: null,
       closesOn: '2026-11-27',
       closesTime: null,
@@ -81,6 +82,21 @@ describe('presentDeadlineBlock', () => {
     expect(words).not.toMatch(/\d:\d\d|\bam\b|\bpm\b|noon|midnight|end of day|Eastern/iu);
   });
 
+  it('the last day is said and not counted, with its hour or that nobody knows it', () => {
+    expect(presentDeadlineBlock(input({ closesOn: '2026-11-15' }), t, ctx)).toMatchObject({
+      headline: 'Filing closes today, hour not known',
+      flagLabel: 'Closes today',
+      lines: ['Closes Sun, Nov 15, hour not known.'],
+    });
+    expect(
+      presentDeadlineBlock(input({ closesOn: '2026-11-15', closesTime: '17:00' }), t, ctx),
+    ).toMatchObject({
+      headline: 'Filing closes today at 5:00 pm Eastern',
+      flagLabel: 'Closes today',
+      lines: ['Closes Sun, Nov 15 at 5:00 pm Eastern.'],
+    });
+  });
+
   it('seven days flags', () => {
     const five = presentDeadlineBlock(input({ closesOn: '2026-11-20' }), t, ctx);
     expect(five.daysLeft).toBe(5);
@@ -93,13 +109,13 @@ describe('presentDeadlineBlock', () => {
       '1 day to file',
     );
     // A window that is not open is never flagged, however near it is.
-    const soon = input({ opensOn: '2026-11-16', closesOn: '2026-11-18' });
+    const soon = input({ status: 'not_open_yet', opensOn: '2026-11-16', closesOn: '2026-11-18' });
     expect(presentDeadlineBlock(soon, t, ctx).flagLabel).toBeNull();
   });
 
   it('not open yet', () => {
     const props = presentDeadlineBlock(
-      input({ opensOn: '2026-12-01', closesOn: '2026-12-15' }),
+      input({ status: 'not_open_yet', opensOn: '2026-12-01', closesOn: '2026-12-15' }),
       t,
       ctx,
     );
@@ -109,12 +125,35 @@ describe('presentDeadlineBlock', () => {
     expect(props.lines).toEqual(['Opens Tue, Dec 1.', 'Closes Tue, Dec 15.']);
   });
 
+  it('an opening nobody knows: the closing day alone, and no count', () => {
+    const near = { closesOn: '2026-11-20', closesTime: '17:00' };
+    const expected = {
+      state: 'closes',
+      daysLeft: null,
+      headline: 'Closes Fri, Nov 20 at 5:00 pm Eastern.',
+      flagLabel: null,
+      lines: [],
+    };
+    const status = 'opens_not_known';
+    expect(presentDeadlineBlock(input({ ...near, status }), t, ctx)).toMatchObject(expected);
+    // A track has no status of its own: its closing day alone does not say that filing is open.
+    expect(presentDeadlineBlock(input({ ...near, status: null }), t, ctx)).toMatchObject(expected);
+    // Its opening does once it has passed, and so does a law that sets none.
+    const opened = input({ ...near, status: null, opensOn: '2026-11-02' });
+    expect(presentDeadlineBlock(opened, t, ctx)).toMatchObject({ state: 'open', daysLeft: 5 });
+    const byLaw = input({ ...near, status: null, openingBasis: 'not_set_by_law' });
+    expect(presentDeadlineBlock(byLaw, t, ctx)).toMatchObject({
+      state: 'open',
+      flagLabel: '5 days to file',
+    });
+  });
+
   it('a window too far ahead to count its days says its dates alone', () => {
     const far = presentDeadlineBlock(input({ closesOn: '2027-11-26' }), t, ctx);
     expect(far.headline).toBe('Closes Nov 26, 2027.');
     expect(far.lines).toEqual([]);
     const ahead = presentDeadlineBlock(
-      input({ opensOn: '2027-11-19', closesOn: '2027-11-26' }),
+      input({ status: 'not_open_yet', opensOn: '2027-11-19', closesOn: '2027-11-26' }),
       t,
       ctx,
     );
@@ -207,7 +246,10 @@ describe('presentDeadlineBlock', () => {
     ).toEqual(['Closes Fri, Nov 27.']);
     const opens = about('opens_on', '2026-12-01', '2026-12-04');
     const props = presentDeadlineBlock(
-      input({ opensOn: '2026-12-01', closesOn: '2026-12-15' }, { conflict: opens }),
+      input(
+        { status: 'not_open_yet', opensOn: '2026-12-01', closesOn: '2026-12-15' },
+        { conflict: opens },
+      ),
       t,
       ctx,
     );
@@ -231,6 +273,7 @@ describe('the deadline inputs', () => {
     id: '01890000-0000-7000-8000-000000000105',
     track: 'nonpartisan',
     opensOn: '2026-11-02',
+    openingBasis: null,
     closesOn: '2026-11-27',
     closesTime: '17:00',
     timezone: 'America/Chicago',
@@ -278,6 +321,7 @@ describe('the deadline inputs', () => {
   it('an election gives its headline window', () => {
     expect(deadlineInputOfElection(ELECTION, OFFICE)).toEqual({
       window: {
+        status: 'open',
         opensOn: '2026-11-02',
         closesOn: '2026-11-27',
         closesTime: '17:00',
@@ -293,6 +337,7 @@ describe('the deadline inputs', () => {
       ),
     ).toEqual({
       window: {
+        status: 'open',
         opensOn: '2026-11-02',
         closesOn: null,
         closesTime: null,
@@ -312,6 +357,8 @@ describe('the deadline inputs', () => {
   it('a track gives its own window and no conflict', () => {
     expect(deadlineInputOfTrack(TRACK)).toEqual({
       window: {
+        status: null,
+        openingBasis: null,
         opensOn: '2026-11-02',
         closesOn: '2026-11-27',
         closesTime: '17:00',

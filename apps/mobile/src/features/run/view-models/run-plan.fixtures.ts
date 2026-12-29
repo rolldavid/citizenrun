@@ -222,6 +222,7 @@ const UNKNOWN_PLAN: RunPlan = {
       : {
           ...BASE_PLAN.track,
           opensOn: null,
+          openingBasis: null,
           closesOn: null,
           closesTime: null,
           petitionOpens: null,

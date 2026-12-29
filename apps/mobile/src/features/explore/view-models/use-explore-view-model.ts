@@ -590,17 +590,12 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     [sheetQuery.data],
   );
   const sheetEntries = useMemo(() => sheetOffices.map(toEntry), [sheetOffices, toEntry]);
-  // The sheet lists every office of the place and asks for no next page itself, so its pages are
-  // read here one after another. A page that fails stops the reading; the rows read stay.
-  const {
-    hasNextPage: sheetHasNext,
-    isFetching: sheetFetching,
-    isFetchNextPageError: sheetNextFailed,
-    fetchNextPage: fetchNextSheetPage,
-  } = sheetQuery;
-  useEffect(() => {
-    if (sheetHasNext && !sheetFetching && !sheetNextFailed) void fetchNextSheetPage();
-  }, [sheetHasNext, sheetFetching, sheetNextFailed, fetchNextSheetPage]);
+  // The list's own number, and only while it agrees with the rows: more are to come than are read.
+  const listTotal = sheetQuery.data?.pages[0]?.total ?? null;
+  const sheetTotal =
+    listTotal !== null && sheetQuery.hasNextPage && listTotal > sheetOffices.length
+      ? listTotal
+      : null;
 
   const closeSearch = useCallback(() => {
     const live = liveRef.current;
@@ -1077,14 +1072,17 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
     ? { ...selection, officeCount: null, listCount: null }
     : selection;
   const listCount = counted?.kind === 'district' ? (counted.listCount ?? null) : null;
+  const readMoreOfSheet = (): void => {
+    if (sheetQuery.hasNextPage && !sheetQuery.isFetchingNextPage) void sheetQuery.fetchNextPage();
+  };
   const sheet: ExploreMap['sheet'] =
     counted === null
       ? null
       : {
           place: sheetPlaceOf(
             counted,
-            sheetQuery.data?.pages[0]?.total ?? listCount,
-            sheetOffices.length,
+            listTotal ?? listCount,
+            sheetQuery.hasNextPage ? null : sheetOffices.length,
             hoveredIndex,
             sheetFiltered,
           ),
@@ -1102,16 +1100,15 @@ export function useExploreViewModel(input: UseExploreViewModelInput): ExploreVie
               selection: current.selection,
             }));
           },
+          // The next page is read when the person asks for it. One that fails leaves the rows, and is
+          // asked for again from the same place in the list.
           offices: {
             items: sheetEntries,
             status: pagedStatusOf(sheetQuery),
-            onEndReached: () => {
-              if (sheetQuery.hasNextPage && !sheetQuery.isFetching) void sheetQuery.fetchNextPage();
-            },
-            onRetryMore: () => {
-              void sheetQuery.fetchNextPage();
-            },
+            onEndReached: readMoreOfSheet,
+            onRetryMore: readMoreOfSheet,
           },
+          listTotal: sheetTotal,
           errorCode:
             sheetQuery.isError && sheetQuery.data === undefined
               ? failureCode(readApiFailure(sheetQuery.error))

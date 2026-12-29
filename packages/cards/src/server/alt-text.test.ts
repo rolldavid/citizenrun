@@ -83,8 +83,8 @@ describe('alt text in two locales', () => {
   it('alt text in two locales', () => {
     const english = altCases(tEn);
     const pseudo = altCases(tPseudo);
-    // Fourteen feed canvases, seven posters, five deadlines, nine headline cards and the share image.
-    expect(english).toHaveLength(38);
+    // Fourteen feed canvases, seven posters, six deadlines, nine headline cards and the share image.
+    expect(english).toHaveLength(39);
     expect(pseudo.map((entry) => entry.name)).toEqual(english.map((entry) => entry.name));
     english.forEach((entry, index) => {
       const other = pseudo[index];

@@ -1,4 +1,4 @@
-import { electionStandsSql } from '@citizenrun/db';
+import { electionStandsSql, officeZoneSql } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE, LIMITS, createI18n, sendableAddress } from '@citizenrun/shared';
 import type { ElectionView, FieldMeta, FilingTrack } from '@citizenrun/shared';
@@ -234,7 +234,7 @@ export async function buildCalendarBody(
   if (officeIds.length > 0) {
     // index: offices_pkey, jurisdictions_pkey
     const rows = await db.execute<OfficeRow>(
-      sql`select o.id, o.slug, o.title, j.name as place, j.timezone,
+      sql`select o.id, o.slug, o.title, j.name as place, ${officeZoneSql('j')} as timezone,
                  to_char(${datesChangedAt(input.now)} at time zone 'UTC',
                          'YYYY-MM-DD"T"HH24:MI:SS.MS"Z"') as "changedAt"
           from offices o join jurisdictions j on j.id = o.jurisdiction_id

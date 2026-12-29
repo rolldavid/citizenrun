@@ -22,6 +22,8 @@ import { radius, space } from '@/ui/tokens';
 
 import {
   planDeadline,
+  planFilingOpen,
+  planPhase,
   stepBody,
   stepDateDisputed,
   stepDeadline,
@@ -111,6 +113,7 @@ type StepsProps = BlockProps & WriteState & { checklist: Checklist };
 export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX.Element | null {
   const { plan } = data;
   const { current, open } = checklist;
+  const phase = planPhase(data, ctx.now);
   if (
     !writable ||
     !current ||
@@ -119,13 +122,13 @@ export function NextStep({ data, t, ctx, writable, checklist }: StepsProps): JSX
     data.saving === 'ballotLine' ||
     plan.election === null ||
     plan.deadlineConflict !== null ||
-    (plan.phase !== 'open' && plan.phase !== 'not_open_yet') ||
+    (phase !== 'open' && phase !== 'not_open_yet') ||
     !plan.ballotLineOptions.some((option) => option.line === plan.ballotLine && option.available)
   ) {
     return null;
   }
   const title = stepTitle(current.id, t, plan.ballotLine);
-  const deadline = stepDeadline(current, t, ctx);
+  const deadline = stepDeadline(current, planFilingOpen(data, ctx.now), t, ctx);
   // The card under this one counts the days to the day filing closes: they are not counted twice.
   const closes = planDeadline(data)?.window.closesOn ?? null;
   const due =
@@ -190,7 +193,8 @@ export function StepsBlock(props: StepsProps): JSX.Element {
     .filter(({ step }) => !canFilter || !hideDone || !step.done);
   const shown = sheet === null ? undefined : steps.find((step) => step.id === sheet.id);
   const conflict = data.plan.deadlineConflict;
-  const deadline = shown === undefined ? null : stepDeadline(shown, t, ctx, conflict);
+  const filingOpen = planFilingOpen(data, ctx.now);
+  const deadline = shown === undefined ? null : stepDeadline(shown, filingOpen, t, ctx, conflict);
   const amount = shown !== undefined && shown === current ? amountOf(shown, props) : null;
   const rule = shown === undefined ? null : stepRuleUrl(shown);
 
@@ -240,7 +244,7 @@ export function StepsBlock(props: StepsProps): JSX.Element {
                 data.onToggleStep(step.id, !step.done);
               }
             }}
-            deadline={stepDeadline(step, t, ctx, conflict)}
+            deadline={stepDeadline(step, filingOpen, t, ctx, conflict)}
             amount={amountOf(step, props)}
             href={null}
             onOpen={() => {

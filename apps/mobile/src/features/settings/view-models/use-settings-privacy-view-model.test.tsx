@@ -4,6 +4,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { readMeFromCache, writeMeToCache } from '@/features/system';
 import { resetNavigationState } from '@/lib/navigation';
+import { feedQueryKey } from '@/lib/optimistic-feed';
+import { fixtureFeedPage } from '@/lib/optimistic-feed.fixtures';
 import { resetSessionPresence } from '@/lib/session-state';
 import type { ViewState } from '@/lib/view-state';
 import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
@@ -112,6 +114,36 @@ describe('useSettingsPrivacyViewModel', () => {
       me: { tagPolicy: 'none' },
       errorCode: null,
     });
+  });
+
+  it('a changed personalization drops the pages of the feed, and nothing else does', async () => {
+    const pages = { pages: [fixtureFeedPage([])], pageParams: [null] };
+    const hook = mount();
+    hook.client.setQueryData(feedQueryKey(), pages);
+    const settled = async (): Promise<void> => {
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).saving).toBeNull();
+      });
+    };
+
+    answerPatch(json(200, fixtureMe({ tagPolicy: 'none' })));
+    act(() => {
+      dataOf(hook.result.current).onSetTagPolicy('none');
+    });
+    await settled();
+    answerPatch(apiError(429, 'rate_limited'));
+    act(() => {
+      dataOf(hook.result.current).onSetPersonalize(false);
+    });
+    await settled();
+    expect(hook.client.getQueryData(feedQueryKey())).toEqual(pages);
+
+    answerPatch(json(200, fixtureMe({ tagPolicy: 'none', personalize: false })));
+    act(() => {
+      dataOf(hook.result.current).onSetPersonalize(false);
+    });
+    await settled();
+    expect(hook.client.getQueryData(feedQueryKey())).toBeUndefined();
   });
 
   it('a failed change keeps the old value', async () => {

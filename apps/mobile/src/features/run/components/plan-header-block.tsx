@@ -17,7 +17,7 @@ import { presentElectionOffice } from '@/ui/present/present-election-office';
 import { size, space } from '@/ui/tokens';
 
 import { KnownFacts } from './known-facts';
-import { planDeadline, presentTrackFacts } from './present-run-plan';
+import { planDeadline, planPhase, presentTrackFacts } from './present-run-plan';
 import type { BlockProps } from './run-plan-parts';
 
 type PlanHeaderBlockProps = BlockProps & {
@@ -89,7 +89,7 @@ export function PlanHeaderBlock({
       text: t('run:notice.governmentEnds', { date: formatDate(endsOn, ctx.locale, 'long') }),
     });
   }
-  if (endedOn === null && plan.phase === 'closed') {
+  if (endedOn === null && planPhase(data, ctx.now) === 'closed') {
     notices.push({ key: 'closed', kind: 'warning', text: t('run:notice.deadlinePassed') });
   }
   const retired = endedOn === null && declaration.office.retiredAt !== null;

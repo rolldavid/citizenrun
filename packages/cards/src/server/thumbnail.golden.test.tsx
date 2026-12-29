@@ -914,11 +914,14 @@ describe('checks of the other kinds', () => {
   });
 
   it('a deadline’s count always has its date under it', () => {
-    for (const data of Object.values(DEADLINE_FIXTURES)) {
+    for (const [name, data] of Object.entries(DEADLINE_FIXTURES)) {
       const model = ofKind(buildDeadlineThumb(data, tEn, FIXTURE_CTX), 'deadline');
       const lines = linesOf([canvasOf(model)]).map((line) => line.text ?? '');
       expect(lines[0]).toBe(String(model.days));
-      expect(lines[1]).toMatch(/^days? left to file$/);
+      // Nobody is told there is time left to file where filing is not known to be open.
+      expect(lines[1], name).toMatch(
+        name === 'fiveDaysOpeningUnknown' ? /^days? to go$/ : /^days? left to file$/,
+      );
       expect(lines[2]).toMatch(/^Closes \w{3}, \w{3} \d{1,2}$/);
     }
   });

@@ -4,6 +4,7 @@
 import type { DeadlineBasis } from './deadlineBasis.ts';
 import type { FilingTrackConfidence } from './filingTrackConfidence.ts';
 import type { FilingTrackFieldMeta } from './filingTrackFieldMeta.ts';
+import type { FilingTrackOpeningBasis } from './filingTrackOpeningBasis.ts';
 import type { TrackKind } from './trackKind.ts';
 
 export interface FilingTrack {
@@ -14,6 +15,8 @@ export interface FilingTrack {
    * @pattern ^\d{4}-\d{2}-\d{2}$
    */
   opensOn: string | null;
+  /** @nullable */
+  openingBasis: FilingTrackOpeningBasis;
   /**
    * @nullable
    * @pattern ^\d{4}-\d{2}-\d{2}$

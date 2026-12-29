@@ -492,6 +492,8 @@ export const MoneyHistoryEntrySchema = z
     raisedNotKnown: RenderedLineSchema.nullable(),
     /** The campaign's own summary states another total than its itemised reports. */
     totalsConflict: z.boolean(),
+    /** The person has several campaigns in the period, and the total may not hold them all. */
+    severalCampaigns: z.boolean(),
     smallDonors: MoneySmallDonorsSchema.omit({ line: true }).nullable(),
     /** The gifts and their average, with the line that says which gifts they cover. */
     gifts: z

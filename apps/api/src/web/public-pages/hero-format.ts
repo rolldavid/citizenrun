@@ -15,6 +15,7 @@ import {
   isAbout,
   localDateTimeIn,
   noDateText,
+  officeFilingStanding,
   officePlace,
   partyLabel,
   payMinimum,
@@ -152,7 +153,7 @@ function nextVoteFacts(detail: OfficeDetail, t: TFunction, now: Date): OfficeFac
   const parts = [escapeHtml(comingVoteLine(vote, t, LOCALE, 'long'))];
   const where = whereToVoteUrl(detail.voterInfoUrl, votes, detail.jurisdiction.timezone, now);
   if (where !== null) {
-    parts.push(heroLink(where, t('office:vote.where'), 'os-hero__source'));
+    parts.push(heroLink(where, t('office:vote.where'), 'os-hero__out'));
   }
   return [{ term, definition: parts.join(' ') }];
 }
@@ -176,10 +177,12 @@ function noDeadlineText(detail: OfficeDetail, t: TFunction): string | null {
 }
 
 /**
- * The day filing closes, or that it has, or why no one files; no row where the day is not known or
- * its sources differ on it. An hour they differ on is left out.
+ * The day filing closes, by the decision every row and card of the app takes: before filing opens also
+ * the day it does, and once it has closed that it has, or why no one files. No row where the day is
+ * not known or its sources differ on it; an hour or an opening they differ on is left out. No day is
+ * counted.
  */
-function deadlineFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
+function deadlineFact(detail: OfficeDetail, t: TFunction, now: Date): OfficeFact[] {
   const term = t('office:publicPage.factDeadline');
   const deadline = detail.filingDeadline;
   if (deadline === null) {
@@ -200,7 +203,18 @@ function deadlineFact(detail: OfficeDetail, t: TFunction): OfficeFact[] {
           date,
           time: formatLocalTime(deadline.time, deadline.timezone, t),
         });
-  return [{ term, definition: escapeHtml(when) }];
+  const standing = officeFilingStanding(detail, now);
+  const opens = disputed.opens ? null : detail.filingOpens;
+  const said =
+    standing.state === 'closed'
+      ? t('common:ui.closing.closed', { date })
+      : standing.state === 'opens' && opens !== null
+        ? t('office:publicPage.deadlineNotOpen', {
+            when,
+            opens: formatDate(opens, LOCALE, 'weekday'),
+          })
+        : when;
+  return [{ term, definition: escapeHtml(said) }];
 }
 
 function candidateLine(name: string, status: CandidacyStatus, t: TFunction): string {
@@ -235,11 +249,11 @@ function candidateLine(name: string, status: CandidacyStatus, t: TFunction): str
 export function officialLinks(detail: OfficeDetail, t: TFunction): string {
   const links: string[] = [];
   if (detail.bodyPageUrl !== null) {
-    links.push(heroLink(detail.bodyPageUrl, t('office:links.bodyPage'), 'os-hero__source'));
+    links.push(heroLink(detail.bodyPageUrl, t('office:links.bodyPage'), 'os-hero__out'));
   }
   if (detail.contactUrl !== null) {
     links.push(
-      heroLink(detail.contactUrl, contactLinkLabel(detail.jurisdiction, t), 'os-hero__source'),
+      heroLink(detail.contactUrl, contactLinkLabel(detail.jurisdiction, t), 'os-hero__out'),
     );
   }
   return links.length === 0 ? '' : `<p class="os-hero__note">${links.join(' · ')}</p>`;
@@ -499,7 +513,7 @@ export function officeFacts(
     ),
     ...incomingFact(detail, t, now),
     ...nextVoteFacts(detail, t, now),
-    ...deadlineFact(detail, t),
+    ...deadlineFact(detail, t, now),
     ...payFact(detail, t),
     ...candidatesFact(detail, candidates, t),
     ...lastBallotFact(detail, t),
