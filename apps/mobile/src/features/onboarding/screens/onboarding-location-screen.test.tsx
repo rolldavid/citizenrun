@@ -277,12 +277,12 @@ describe('OnboardingLocationScreenView', () => {
 
     // The territory by its name, and nothing promised.
     expect(notices('status')).toEqual([
-      "We don't cover Guam yet. Your feed covers the whole country for now.",
+      "We don't cover Guam yet. Explore covers the whole country for now.",
     ]);
 
     draw({ ...fixtures.locationNotCovered, result: { kind: 'notCoveredYet', territory: 'PR' } });
     expect(notices('status')).toEqual([
-      "We don't cover Puerto Rico yet. Your feed covers the whole country for now.",
+      "We don't cover Puerto Rico yet. Explore covers the whole country for now.",
     ]);
   });
 

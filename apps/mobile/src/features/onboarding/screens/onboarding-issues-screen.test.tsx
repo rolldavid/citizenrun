@@ -76,7 +76,8 @@ const SHORT_NAMES = [
   'Foreign wars',
 ];
 
-const PRIVACY = 'Your issues are stored privately to rank your feed and are never shown publicly.';
+const PRIVACY =
+  'Your issues are stored privately to order the offices in Explore and are never shown publicly.';
 
 /** Renders the screen from one view-model, in place of whatever was drawn before. */
 function draw(vm: OnboardingIssuesViewModel): HTMLElement {

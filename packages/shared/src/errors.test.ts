@@ -549,7 +549,7 @@ describe('error registry', () => {
       message: "The feed snapshot is gone, expired or not the caller's.",
     });
     expect(new ApiError('snapshot_expired').status).toBe(409);
-    expect(errors.snapshot_expired).toBe('Your feed has changed. Refresh to see the latest.');
+    expect(errors.snapshot_expired).toBe('This list has changed. Refresh to see the latest.');
   });
 
   it('holds exactly the starting, account, bundle, civic, run, record, social, message, feed and admin moderation codes', () => {

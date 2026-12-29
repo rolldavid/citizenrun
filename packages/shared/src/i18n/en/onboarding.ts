@@ -34,7 +34,8 @@ export const onboarding = {
   issues: {
     title: 'What do you care about?',
     body: 'Pick 3 to 10. Star up to three to rank them first.',
-    privacy: 'Your issues are stored privately to rank your feed and are never shown publicly.',
+    privacy:
+      'Your issues are stored privately to order the offices in Explore and are never shown publicly.',
     changeLater: 'You can change these later.',
     continueWith: 'Continue with {{picked}}',
     showAll: 'Show all {{total}}',

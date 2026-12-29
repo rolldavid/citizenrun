@@ -29,7 +29,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const FIXTURES: Readonly<Record<string, SettingsIssuesViewModel>> = fixtures;
 type Ready = Extract<SettingsIssuesViewModel, { status: 'ready' }>;
 
-const SAVED = 'Issues saved. Your feed updates the next time it refreshes.';
+const SAVED = 'Issues saved. Explore updates the next time it refreshes.';
 
 function Framed({ vm }: { vm: SettingsIssuesViewModel }): React.JSX.Element {
   return (

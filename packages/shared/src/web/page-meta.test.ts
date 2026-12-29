@@ -508,7 +508,7 @@ describe('the public page heads', () => {
     const user = { id: USER_ID, handle: 'test_user', name: null, bio: 'A bio that is never used.' };
     const meta = userPageMeta(user, ctx());
     expect(meta.title).toBe('test_user (@test_user) | Fixture App');
-    expect(meta.description).toBe('See posts by @test_user on Fixture App.');
+    expect(meta.description).toBe('See the profile of @test_user on Fixture App.');
     expect(meta.robots).toBe('noindex');
     expect(meta.ogType).toBe('profile');
     expect(meta.canonicalUrl).toBe('https://app.example.test/u/test_user');

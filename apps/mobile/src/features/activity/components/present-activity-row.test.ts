@@ -957,7 +957,7 @@ describe('presentActivityRow', () => {
   it('a suspended notice without a support address reads the banner sentence', () => {
     const props = presentActivityRow(rowOf(notice('suspended', 'user')), t, ctx, 'day');
     expect(props?.accessibleText).toBe(
-      'Your account is suspended. You can read, but you cannot post.',
+      'Your account is suspended. You can read, but you cannot write.',
     );
     expect(props?.accessibleText).toBe(t('system:suspended.banner'));
     expect(saidOf(props?.text)).toBe(props?.accessibleText);

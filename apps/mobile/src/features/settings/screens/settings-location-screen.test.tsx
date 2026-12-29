@@ -220,7 +220,7 @@ describe('SettingsLocationScreenView', () => {
 
     // No place set: one sentence says so, and there is nothing to remove.
     const none = draw(fixtures.locationIdle);
-    expect(none.textContent).toContain('No location set. Your feed covers the whole country.');
+    expect(none.textContent).toContain('No location set. Explore covers the whole country.');
     expect(none.textContent).not.toMatch(/\d districts?/);
     expect(none.textContent).not.toContain('Districts');
     expect(screen.queryByTestId('settings.location-remove')).toBeNull();
@@ -295,7 +295,7 @@ describe('SettingsLocationScreenView', () => {
 
     draw(fixtures.locationNotCovered);
     expect(notices('status')).toEqual([
-      "We don't cover Guam yet. Your feed covers the whole country for now.",
+      "We don't cover Guam yet. Explore covers the whole country for now.",
     ]);
   });
 
@@ -358,7 +358,7 @@ describe('SettingsLocationScreenView', () => {
     const dialog = screen.getByRole('alertdialog');
     expect(dialog).toBe(screen.getByTestId(DIALOG));
     expect(dialog.textContent).toContain('Remove your location?');
-    expect(dialog.textContent).toContain('Your feed and Explore go back to the whole country.');
+    expect(dialog.textContent).toContain('Explore goes back to the whole country.');
     // Cancel first, and the destructive answer last.
     expect(
       within(dialog)

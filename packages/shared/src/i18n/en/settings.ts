@@ -48,7 +48,7 @@ export const settings = {
   },
   issues: {
     title: 'Your issues',
-    saved: 'Issues saved. Your feed updates the next time it refreshes.',
+    saved: 'Issues saved. Explore updates the next time it refreshes.',
   },
   account: {
     email: 'Email',

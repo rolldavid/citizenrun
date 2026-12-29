@@ -779,7 +779,7 @@ describe('ActivityScreenView', () => {
     const all = rows();
     const rowsGiven = given(fixtures.activityAccountNotices);
     const sentences = [
-      'Your account is suspended. You can read, but you cannot post.',
+      'Your account is suspended. You can read, but you cannot write.',
       'Your account has been restored.',
       'We removed your post because it broke the content policy.',
       "Your post couldn't be processed. Try posting it again.",
