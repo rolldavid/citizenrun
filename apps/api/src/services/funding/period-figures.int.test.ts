@@ -353,6 +353,18 @@ describe("the person's own money and the campaign's cash", () => {
       expect((await cashOf())?.cents).toBe(4_679_137);
     });
 
+    it('says so in the history, beside the total of the period', async () => {
+      const person = await candidate({ candidateIds: SEVERAL });
+      const said = async () =>
+        (await moneyOf(person.person.id)).history.map((entry) => entry.severalCampaigns);
+      expect(await said()).toEqual([true]);
+      await db.execute(
+        sql`update money_person_cycles set candidate_ids = array[${CANDIDATE}]
+            where person_id = ${person.person.id}::uuid`,
+      );
+      expect(await said()).toEqual([false]);
+    });
+
     it('says no zero of their own money, which may be of one campaign alone', async () => {
       const person = await candidate({ candidateIds: SEVERAL });
       const own = async (given: number | null, lent: number | null) => {

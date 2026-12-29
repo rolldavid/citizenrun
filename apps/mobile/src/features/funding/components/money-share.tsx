@@ -15,13 +15,14 @@ export function moneyShareTarget(period: SharedPeriod): ShareTarget {
 
 /**
  * Whether what was raised can be shared: with the day it runs through, and never while two reports
- * disagree on it.
+ * disagree on it, nor of a person with several campaigns, some of which it may not hold.
  */
 export function canShareMoney(
   total: { cents: number | null; conflict: boolean },
   through: string | null,
+  severalCampaigns = false,
 ): boolean {
-  return total.cents !== null && !total.conflict && through !== null;
+  return total.cents !== null && !total.conflict && through !== null && !severalCampaigns;
 }
 
 /** The share icon of a period's money, named with the period. */

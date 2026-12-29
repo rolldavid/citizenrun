@@ -8392,6 +8392,9 @@
           "totalsConflict": {
             "type": "boolean"
           },
+          "severalCampaigns": {
+            "type": "boolean"
+          },
           "smallDonors": {
             "type": [
               "object",
@@ -8524,6 +8527,7 @@
           "raisedCents",
           "raisedNotKnown",
           "totalsConflict",
+          "severalCampaigns",
           "smallDonors",
           "gifts",
           "outside",
