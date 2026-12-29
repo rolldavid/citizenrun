@@ -815,6 +815,7 @@ function isMnExportFile(stored: StoredExport, fileName: string): boolean {
 const IN_COMMISSIONER_SHORT_TERM = /\b(?:unexpired|short|partial|vacancy|remainder)\b/iu;
 const IN_COMMISSIONER_DISTRICT = /\b(?:district|dist\.?)\s*0*(\d{1,2})\b/iu;
 const IN_COMMISSIONER_BARE_NUM = /^0*(\d{1,2})$/u;
+const MN_TOWN_SUPERVISOR_SEAT = /\btown(?:ship)?\s+supervisor\s+seat\s+([a-e]|[1-5])\b/iu;
 
 function indianaCommissionerDistrict(
   tally: Pick<ReadExport['tallies'][number], 'contestName' | 'districtText'>,
@@ -828,6 +829,17 @@ function indianaCommissionerDistrict(
     if (labeled !== undefined) return labeled;
   }
   return IN_COMMISSIONER_DISTRICT.exec(tally.contestName)?.[1] ?? null;
+}
+
+/**
+ * Extracts the distinct seat label (`A`..`E` or `1`..`5`) from a Minnesota township supervisor
+ * contest title (`Town Supervisor Seat A (...)`, `Special Election for Town Supervisor Seat 2`).
+ */
+function mnTownSupervisorSeat(
+  tally: Pick<ReadExport['tallies'][number], 'contestName'>,
+): string | null {
+  const match = MN_TOWN_SUPERVISOR_SEAT.exec(tally.contestName);
+  return match?.[1] === undefined ? null : match[1].toUpperCase();
 }
 
 function mergeDistinctDistrictRows(rows: readonly BResult[]): BResult | null {
@@ -1246,11 +1258,13 @@ function rowsOfDate(input: {
     );
 
   // Indiana counties elect staggered districts of one whole-board Board of Commissioners
-  // (`county-executive`) on the same day. When one export carries 2–3 distinct district contests
-  // for that board, evaluate each district independently and combine their winners onto one row.
+  // (`county-executive`), and Minnesota November townships elect individual lettered/numbered
+  // supervisor seats (`Seat A`..`Seat E`, `Seat 1`..`Seat 5`) of one whole-board Board of
+  // Supervisors (`township-board`) on the same day. When one export carries distinct seat/district
+  // contests for that board, evaluate each seat independently and combine their winners onto one row.
   const combinedBoardKeys = new Set<string>();
   const combinedBoardGroups: (typeof partition.ordinary)[number][][] = [];
-  if (state === 'IN') {
+  if (state === 'IN' || state === 'MN') {
     const byKey = new Map<string, (typeof partition.ordinary)[number][]>();
     for (const entry of partition.ordinary) {
       const k = keyOfContest(entry.contest);
@@ -1259,18 +1273,24 @@ function rowsOfDate(input: {
       byKey.set(k, list);
     }
     for (const [k, list] of byKey) {
-      if (list.length < 2 || list.length > 3) continue;
+      const maxSeats = state === 'MN' ? 5 : 3;
+      if (list.length < 2 || list.length > maxSeats) continue;
       const first = list[0];
-      if (first === undefined || first.contest.kind === 'special') continue;
+      if (first === undefined) continue;
+      if (state === 'IN' && first.contest.kind === 'special') continue;
       const office = input.offices.get(first.contest.officeSlug);
-      if (office === undefined || office.officeTypeId !== 'county-executive') continue;
+      const expectedType = state === 'MN' ? 'township-board' : 'county-executive';
+      if (office === undefined || office.officeTypeId !== expectedType) continue;
       if (list.some((entry) => entry.item.stored.objectKey !== first.item.stored.objectKey)) {
         continue;
       }
-      const districts = list.map((entry) => indianaCommissionerDistrict(entry.tally));
+      const labels =
+        state === 'MN'
+          ? list.map((entry) => mnTownSupervisorSeat(entry.tally))
+          : list.map((entry) => indianaCommissionerDistrict(entry.tally));
       if (
-        districts.some((d) => d === null) ||
-        new Set(districts).size !== list.length ||
+        labels.some((label) => label === null) ||
+        new Set(labels).size !== list.length ||
         (office.seats !== null && office.seats >= 1 && list.length > office.seats)
       ) {
         continue;

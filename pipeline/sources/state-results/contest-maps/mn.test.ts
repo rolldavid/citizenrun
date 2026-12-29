@@ -905,4 +905,96 @@ describe('MN results contest map', () => {
       ),
     ).toBe('mn-acoma-township-board-of-supervisors');
   });
+
+  it('disambiguates duplicate MN township names by county, maps combined Town Clerk - Treasurer, and strips term-length notes', () => {
+    const parseTwps: ParseContext = {
+      state: 'MN',
+      jurisdictions: [
+        { key: 'census:270023', kind: 'county', name: 'Fillmore County', parentKey: 'state:MN' },
+        { key: 'census:270068', kind: 'county', name: 'Roseau County', parentKey: 'state:MN' },
+        {
+          key: 'census:167901',
+          kind: 'township',
+          name: 'Beaver township',
+          parentKey: 'census:270023',
+        },
+        {
+          key: 'census:168371',
+          kind: 'township',
+          name: 'Beaver township',
+          parentKey: 'census:270068',
+        },
+      ],
+      offices: [
+        {
+          slug: 'mn-beaver-fillmore-board-of-supervisors',
+          title: 'Beaver township Board of Supervisors',
+          jurisdictionKey: 'census:167901',
+          districtKey: 'census:167901',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-beaver-roseau-board-of-supervisors',
+          title: 'Beaver township Board of Supervisors',
+          jurisdictionKey: 'census:168371',
+          districtKey: 'census:168371',
+          officeTypeId: 'township-board',
+          seats: 3,
+          placeholder: false,
+        },
+        {
+          slug: 'mn-beaver-fillmore-clerk',
+          title: 'Beaver township Clerk',
+          jurisdictionKey: 'census:167901',
+          districtKey: 'census:167901',
+          officeTypeId: 'township-officer',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+      elections: [],
+    };
+
+    // Disambiguated by trailing county from mn.ts parser
+    expect(
+      resolveOffice(
+        row('Town Supervisor Seat A (Beaver Township) (6 Year Term)', {
+          election_date: '2022-11-08',
+          jurisdiction_text: 'Beaver Township, Fillmore County',
+        }),
+        parseTwps,
+      ),
+    ).toBe('mn-beaver-fillmore-board-of-supervisors');
+    expect(
+      resolveOffice(
+        row('Town Supervisor Seat A (Beaver Township)', {
+          election_date: '2024-11-05',
+          jurisdiction_text: 'Beaver Township, Roseau County',
+        }),
+        parseTwps,
+      ),
+    ).toBe('mn-beaver-roseau-board-of-supervisors');
+    // Ambiguous without county stays unplaced
+    expect(
+      resolveOffice(
+        row('Town Supervisor Seat A (Beaver Township)', {
+          election_date: '2024-11-05',
+          jurisdiction_text: 'Beaver Township',
+        }),
+        parseTwps,
+      ),
+    ).toBeNull();
+    // Combined Town Clerk - Treasurer resolves onto the township clerk office
+    expect(
+      resolveOffice(
+        row('Town Clerk - Treasurer (Beaver Township)', {
+          election_date: '2024-11-05',
+          jurisdiction_text: 'Beaver Township, Fillmore County',
+        }),
+        parseTwps,
+      ),
+    ).toBe('mn-beaver-fillmore-clerk');
+  });
 });

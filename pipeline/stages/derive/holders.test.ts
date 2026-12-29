@@ -5150,4 +5150,69 @@ describe('derived holders', () => {
       expect(out.officeholders).toEqual([]);
     }
   });
+
+  it('stacks active MN November town supervisors across 2022, 2024, and 2026 cohorts without exceeding board seats', () => {
+    const slugFour = 'mn-acoma-township-board-of-supervisors';
+    const slugSix = 'mn-bruce-township-board-of-supervisors';
+    const mnJanStart: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 1, weekday: 'mon' },
+      year_offset: 1,
+    };
+    const termStarts = new Map<string, TermStartRule>([
+      [slugFour, mnJanStart],
+      [slugSix, mnJanStart],
+    ]);
+
+    // 4-year 3-seat town: 2 elected in Nov 2024 (active to Jan 2029) + 1 elected in Nov 2026 (active Jan 4, 2027 to Jan 2031)
+    // plus an older 2022 winner whose 4-year term ended Jan 4, 2027.
+    const r2022Four = result(slugFour, '2022-11-08', {
+      candidates: [{ name: 'Jordan Outgoing', party: null, votes: 140, winner: true }],
+    });
+    const r2024Four = result(slugFour, '2024-11-05', {
+      candidates: [
+        { name: 'Avery First', party: null, votes: 210, winner: true },
+        { name: 'Casey Second', party: null, votes: 195, winner: true },
+      ],
+    });
+    const r2026Four = result(slugFour, '2026-11-03', {
+      candidates: [{ name: 'Morgan Third', party: null, votes: 225, winner: true }],
+    });
+
+    // 6-year 3-seat town: 1 elected in Nov 2022 (active to Jan 2029) + 1 in Nov 2024 (to Jan 2031) + 1 in Nov 2026 (to Jan 2033)
+    const r2022Six = result(slugSix, '2022-11-08', {
+      candidates: [{ name: 'Quinn SixOne', party: null, votes: 95, winner: true }],
+    });
+    const r2024Six = result(slugSix, '2024-11-05', {
+      candidates: [{ name: 'Riley SixTwo', party: null, votes: 105, winner: true }],
+    });
+    const r2026Six = result(slugSix, '2026-11-03', {
+      candidates: [{ name: 'Taylor SixThree', party: null, votes: 115, winner: true }],
+    });
+
+    const out = deriveHolders(
+      input({
+        state: 'MN',
+        today: '2027-01-10',
+        offices: [
+          office(slugFour, { office_type_id: 'township-board', seats: 3, term_years: 4 }),
+          office(slugSix, { office_type_id: 'township-board', seats: 3, term_years: 6 }),
+        ],
+        results: [r2022Four, r2024Four, r2026Four, r2022Six, r2024Six, r2026Six],
+        termStarts,
+      }),
+    );
+
+    const namesFor = (slug: string) =>
+      out.officeholders
+        .filter((h) => h.office_key === slug)
+        .map((h) => out.people.find((p) => p.source_key === h.person_key)?.name)
+        .sort();
+
+    // 4-year board: 2024 (2) + 2026 (1) = 3; expired 2022 winner is replaced.
+    expect(namesFor(slugFour)).toEqual(['Avery First', 'Casey Second', 'Morgan Third']);
+    // 6-year board: 2022 (1) + 2024 (1) + 2026 (1) = 3 active supervisors.
+    expect(namesFor(slugSix)).toEqual(['Quinn SixOne', 'Riley SixTwo', 'Taylor SixThree']);
+  });
 });

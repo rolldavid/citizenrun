@@ -51,6 +51,7 @@ const PARTY_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)\s*(?:democratic[- ]farmer[- ]labor|dfl|democratic|republican|nonpartisan|dem|rep)(?: party)?|\s*\((?:dfl|democratic|republican|dem|rep|d|r|np)\))+$/u;
 const SPECIAL_PREFIX = /^special election (?:for )?/u;
 const ELECT_TAIL = /(?:\s*\(elect\s+[1-9]\d*\))+$/u;
+const TERM_LENGTH_PAREN = /\s*\(\d+\s+year\s+term\)/gu;
 const SPECIAL_TAIL =
   /(?:\s*(?:-|\u2013|\u2014)?\s*(?:special(?: election)?|unexpired term|to fill (?:a )?vacancy))+$/u;
 
@@ -60,6 +61,7 @@ function cleanHeading(raw: string): string {
     .replace(/,\s*/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim()
+    .replace(TERM_LENGTH_PAREN, '')
     .replace(SPECIAL_PREFIX, '')
     .replace(ELECT_TAIL, '')
     .replace(PARTY_PREFIX, '')
@@ -194,8 +196,19 @@ function mnTownship(
   row: AllowedFilingRow,
   parse: ParseContext,
 ): ContestJurisdiction | null {
-  const raw = named !== '' ? named : (row.jurisdiction_text ?? '');
-  const norm = normPlace(raw)
+  const rawJurisdiction = row.jurisdiction_text ?? '';
+  const commaParts = rawJurisdiction.split(',').map((part) => part.trim());
+  const trailingCounty =
+    commaParts.length >= 2 && /\bcounty$/iu.test(commaParts.at(-1) ?? '')
+      ? (commaParts.at(-1) ?? '')
+      : '';
+  const rawPlace =
+    named !== ''
+      ? named
+      : trailingCounty !== ''
+        ? commaParts.slice(0, -1).join(', ')
+        : rawJurisdiction;
+  const norm = normPlace(rawPlace)
     .replace(/^town of /u, '')
     .replace(/ (?:township|twp)$/u, '')
     .trim();
@@ -204,7 +217,16 @@ function mnTownship(
   const found = parse.jurisdictions.filter(
     (unit) => unit.kind === 'township' && names.has(normPlace(unit.name)),
   );
-  return found.length === 1 ? (found[0] ?? null) : null;
+  if (found.length === 1) return found[0] ?? null;
+  if (found.length > 1) {
+    const countyHint = trailingCounty !== '' ? trailingCounty : named !== '' ? rawJurisdiction : '';
+    const county = countyHint !== '' ? mnCounty(countyHint, row, parse) : null;
+    if (county !== null) {
+      const inCounty = found.filter((unit) => unit.parentKey === county.key);
+      if (inCounty.length === 1) return inCounty[0] ?? null;
+    }
+  }
+  return null;
 }
 
 function mnSwcd(
@@ -676,14 +698,22 @@ export const MN_RESULTS_CONTEST_RULES: readonly MnResultsContestRule[] = [
   {
     id: 'township-officer',
     test: rx(
-      String.raw`(?:(?<twp1>[a-z .'-]+?) )?town(?:ship)? (?<role>clerk|treasurer)(?: \((?<twp2>[a-z .'-]+)\))?`,
+      String.raw`(?:(?<twp1>[a-z .'-]+?) )?town(?:ship)? (?<role>clerk(?:\s*[-/]\s*treasurer)?|treasurer)(?: \((?<twp2>[a-z .'-]+)\))?`,
     ),
     resolve: (m, row, parse) => {
       const twp = mnTownship(m.groups?.['twp1'] || m.groups?.['twp2'] || '', row, parse);
-      const role = m.groups?.['role'] ?? '';
-      if (twp === null || (role !== 'clerk' && role !== 'treasurer')) return null;
-      if (isVoidMnTownshipElectionByCensusKey(row.election_date, twp.key, role)) return null;
-      const wanted = `${normaliseOfficeText(twp.name)} ${role}`;
+      const rawRole = m.groups?.['role'] ?? '';
+      if (twp === null) return null;
+      const isJoint = /^clerk\s*[-/]\s*treasurer$/u.test(rawRole);
+      const voidRole = isJoint ? 'clerk-treasurer' : rawRole;
+      if (voidRole !== 'clerk' && voidRole !== 'treasurer' && voidRole !== 'clerk-treasurer') {
+        return null;
+      }
+      if (isVoidMnTownshipElectionByCensusKey(row.election_date, twp.key, voidRole)) return null;
+      // Combined clerk-treasurer towns (Minn. Stat. 367.36 Option D) place onto the township clerk
+      // office while the separate town-treasurer office is excluded.
+      const officeSuffix = isJoint ? 'clerk' : rawRole;
+      const wanted = `${normaliseOfficeText(twp.name)} ${officeSuffix}`;
       return pickOne(
         parse.offices.filter(
           (office) =>

@@ -328,6 +328,11 @@ government_types:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: https://legislature.idaho.gov/statutesrules/idstat/Title50/T50CH4/SECT50-402/
+          quote: means the election held on the first Tuesday succeeding the first Monday in November in each odd-numbered year at which there shall be chosen all mayors and councilmen as are by law to be elected in such years.
+          citation: Idaho Code § 50-402(a)
 calendar_pages:
   - url: https://voteidaho.gov/calendar/
     scope: city

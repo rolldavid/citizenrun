@@ -343,6 +343,10 @@ function mod(a: number, n: number): number {
  */
 function electedIn(office: OfficeRef, year: number): boolean {
   if (KEYED_TYPES.has(office.officeTypeId)) {
+    // A board carrying explicit verified stagger groups filters its own election years.
+    if (office.staggerGroup !== null) {
+      return true;
+    }
     const cycle = cycleOf(office, KEY_CYCLES.get(office.templateKey));
     return cycle !== undefined && inCycle(cycle, year);
   }

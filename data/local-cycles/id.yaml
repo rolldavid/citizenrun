@@ -1,0 +1,928 @@
+# Verified local election cycles for ID from official statutes, election calendars, and results.
+- state: ID
+  unit_key: census:102377
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102382
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102385
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102387
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102390
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102393
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102398
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102407
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102526
+  office_type_id: school-board
+  seat_label: Zone 3
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102526
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102527
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102529
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102529
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102530
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102530
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102539
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102539
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102539
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:102541
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:116135
+  office_type_id: school-board
+  seat_label: Zone 3
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:116138
+  office_type_id: school-board
+  seat_label: Zone 3
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:116142
+  office_type_id: school-board
+  seat_label: Zone 3
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:116148
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:116149
+  office_type_id: school-board
+  seat_label: Zone 3
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:116149
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124644
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124646
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124653
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124654
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124655
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124656
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124666
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124670
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124672
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124674
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124676
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:124832
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162036
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162038
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162039
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162051
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162056
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162060
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162062
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162064
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162068
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162069
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162070
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162081
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162089
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162090
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162094
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162104
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162109
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:162110
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178692
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178694
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178699
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178704
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178704
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178707
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178713
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178713
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178720
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:178724
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:183866
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:184861
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:184862
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:184892
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:184892
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:184893
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:184893
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:188197
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:189909
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:189909
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:193176
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:194300
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:194300
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:201589
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:201590
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:201606
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:201609
+  office_type_id: school-board
+  seat_label: Zone 4
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:201609
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:203057
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:203059
+  office_type_id: school-board
+  seat_label: Zone 3
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:203061
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:204243
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:204245
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:204247
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:207747
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:207749
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:207752
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:207758
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:207762
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:210176
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:210183
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:210184
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:210184
+  office_type_id: school-board
+  seat_label: Zone 2
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:210184
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:211222
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:211995
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:212162
+  office_type_id: school-board
+  seat_label: Zone 1
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'
+- state: ID
+  unit_key: census:212162
+  office_type_id: school-board
+  seat_label: Zone 5
+  first: 2029
+  every: 4
+  source_url: https://results.voteidaho.gov/cdn/results/id/export-nov2025.json
+  quote: on the ballot of 4 November 2025
+  read_on: '2026-12-26'

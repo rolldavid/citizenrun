@@ -36,6 +36,11 @@ export const LocalCycleRowSchema = z.strictObject({
   state: StateCodeSchema,
   unit_key: SourceKeySchema, // the jurisdiction's source key, `census:<PID6>`
   office_type_id: RefIdSchema,
+  /** Optional template entry key disambiguating multiple offices of the same type and seat in one unit. */
+  template_key: z
+    .string()
+    .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/)
+    .optional(),
   seat_label: z.string().min(1).max(120).nullable(), // the template's district label; null: the at-large office
   first: z.int().min(1789).max(2200),
   every: z.int().min(1).max(15),
@@ -61,15 +66,16 @@ export function localCyclesPath(state: string, dir: string = dataDir()): string 
   return join(dir, 'local-cycles', `${state.toLowerCase()}.yaml`);
 }
 
-/** The seat a row names: unit, office type and the kebab of its label (empty: at large). */
+/** The seat a row names: unit, office type, the kebab of its label (empty: at large), and optional template key. */
 export function localCycleKey(
-  row: Pick<LocalCycleRow, 'unit_key' | 'office_type_id' | 'seat_label'>,
+  row: Pick<LocalCycleRow, 'unit_key' | 'office_type_id' | 'seat_label' | 'template_key'>,
 ): string {
-  return [
+  const base = [
     row.unit_key,
     row.office_type_id,
     row.seat_label === null ? '' : kebab(row.seat_label),
   ].join('|');
+  return row.template_key === undefined ? base : `${base}|${row.template_key}`;
 }
 
 /**
@@ -321,17 +327,26 @@ export function pageCycles(input: {
     return { cycles, counts };
   }
   const bySeat = new Map<string, OfficeRefRow[]>();
+  const bySeatAndTemplate = new Map<string, OfficeRefRow[]>();
   for (const ref of input.refs) {
     const seatKey = [ref.jurisdiction_key, ref.office_type_id, seatKeyOf(ref) ?? ''].join('|');
     const list = bySeat.get(seatKey) ?? [];
     list.push(ref);
     bySeat.set(seatKey, list);
+    if (ref.template_key !== null) {
+      const keyed = `${seatKey}|${ref.template_key}`;
+      const keyedList = bySeatAndTemplate.get(keyed) ?? [];
+      keyedList.push(ref);
+      bySeatAndTemplate.set(keyed, keyedList);
+    }
   }
   for (const row of input.rows) {
     if (row.status === 'cancelled') {
       continue;
     }
-    const matches = bySeat.get(localCycleKey(row)) ?? [];
+    const key = localCycleKey(row);
+    const matches =
+      row.template_key !== undefined ? (bySeatAndTemplate.get(key) ?? []) : (bySeat.get(key) ?? []);
     const ref = matches.length === 1 ? matches[0] : undefined;
     if (ref === undefined) {
       counts.page_cycle_unmatched += 1;

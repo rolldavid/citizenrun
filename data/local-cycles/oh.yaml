@@ -1,0 +1,1679 @@
+# Verified local election cycles for OH from official statutes, election calendars, and results.
+- state: OH
+  unit_key: census:110697
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/athens/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110697
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/athens/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110697
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/athens/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110697
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/athens/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110728
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/darke/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110728
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/darke/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110728
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/darke/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110728
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/darke/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110734
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/fairfield/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110752
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/hardin/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110752
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/hardin/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110752
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/hardin/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110752
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/hardin/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110765
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110765
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110766
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110768
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/logan/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110768
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/logan/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110768
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/logan/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110768
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/logan/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110774
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110778
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110778
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110778
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110778
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110785
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110801
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110801
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110801
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110814
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110815
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110817
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110817
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110817
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110817
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:110822
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/wayne/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132394
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/athens/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132394
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/athens/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132394
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/athens/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132431
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/fairfield/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132431
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/fairfield/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132431
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/fairfield/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132431
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/fairfield/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132432
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/fairfield/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132432
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/fairfield/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132467
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132482
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132482
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132483
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132491
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132492
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132493
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132494
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132495
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132515
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132515
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132515
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132515
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132529
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132529
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132530
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132530
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132531
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132539
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132539
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132541
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132541
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132541
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132541
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132542
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:132542
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172284
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/allen/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172284
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/allen/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172284
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/allen/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172284
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/allen/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172309
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/belmont/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172309
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/belmont/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172309
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/belmont/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172309
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/belmont/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172310
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/belmont/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172329
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/clark/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172350
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://app.enhancedvoting.com/results/public/api/elections/cuyahoga-county-oh/_20251125090257/data
+  quote: county board of elections list or ballot
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172387
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172387
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172390
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172468
+  office_type_id: city-officer
+  template_key: larger-village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172468
+  office_type_id: city-officer
+  template_key: larger-village-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172472
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172472
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172472
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172472
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172497
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172497
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172509
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172509
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172510
+  office_type_id: city-officer
+  template_key: larger-village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172510
+  office_type_id: city-officer
+  template_key: larger-village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172511
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172542
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172543
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172544
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172545
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172547
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172548
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172587
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/preble/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172587
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/preble/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172591
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/putnam/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172591
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/putnam/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172625
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172625
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172627
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172628
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172630
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172631
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172631
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172632
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172641
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172641
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172641
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172641
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172657
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172657
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172659
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172659
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172660
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172662
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:172668
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/wayne/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186920
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/allen/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186920
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/allen/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186920
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/allen/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186942
+  office_type_id: city-officer
+  template_key: larger-village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186942
+  office_type_id: city-officer
+  template_key: larger-village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/medina/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186952
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186952
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186952
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186952
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/tuscarawas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186953
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186953
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186953
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:186953
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:191163
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:191163
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/erie/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:191171
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:191171
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:191174
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:193885
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:193891
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:193891
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/washington/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:194843
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:194844
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/columbiana/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:194853
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:194855
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:194865
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:205133
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/lucas/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:205144
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/warren/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209042
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/columbiana/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209067
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209067
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/jefferson/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209070
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209070
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209070
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209070
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/licking/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209081
+  office_type_id: city-officer
+  template_key: village-clerk
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/miami/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209081
+  office_type_id: city-officer
+  template_key: village-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/miami/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209082
+  office_type_id: city-officer
+  template_key: city-auditor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/miami/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209082
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/miami/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209082
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/miami/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209082
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/miami/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209091
+  office_type_id: city-officer
+  template_key: city-director-of-law
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209091
+  office_type_id: city-officer
+  template_key: city-treasurer
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209091
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/richland/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209096
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:209098
+  office_type_id: mayor
+  seat_label: null
+  first: 2029
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/summit/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:212237
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/wayne/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
+- state: OH
+  unit_key: census:225835
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  source_url: https://lookup.boe.ohio.gov/vtrapp/montgomery/cnm.aspx
+  quote: county board of elections page prints Next Election
+  read_on: '2026-12-26'
