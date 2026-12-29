@@ -446,7 +446,7 @@ describe('Sheet', () => {
 
   it('stands at once where it takes the place of another', () => {
     for (const viewport of [COMPACT, EXPANDED]) {
-      setViewport(...viewport);
+      setViewport(viewport[0], viewport[1]);
       cleanup();
       renderWithProviders(<Sheet {...STATES.open} takesOver={true} />);
       const frame = screen.getByTestId('gallery.sheet-open');
