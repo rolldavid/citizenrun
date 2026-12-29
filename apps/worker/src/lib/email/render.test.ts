@@ -190,7 +190,6 @@ function deadlineEmails(contacts: EmailContacts = FIXTURE_CONTACTS): {
           closesOn: '2027-04-01',
           closesTime: '17:00',
           timezone: 'America/New_York',
-          track: { confidence: 'high', sourceUrl: 'https://elections.example.test/filing' },
         },
       },
       t,

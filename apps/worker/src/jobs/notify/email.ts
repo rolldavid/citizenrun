@@ -280,7 +280,6 @@ function renderDeadlineEmail(
               closesOn: reminder.closesOn,
               closesTime: reminder.closesTime,
               timezone: office.timezone,
-              track: facts.track,
             },
     },
     t,
