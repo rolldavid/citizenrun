@@ -15,6 +15,7 @@ import {
   fetchPresignedGet,
   insertConversation,
   insertUpload,
+  itWithFeedOpen,
   putTestObject,
 } from '@citizenrun/db/testing';
 import {
@@ -183,9 +184,14 @@ describe('uploading for a chat', () => {
     expect(errorOf(await ticket(a, video))).toEqual([403, 'uploads_paused']);
     const picture = { purpose: 'chat', kind: 'photo', contentType: 'image/png', size: 10 };
     expect((await ticket(a, picture)).status).toBe(201);
-    // The switch is of the chats alone.
-    expect((await ticket(a, { ...video, purpose: 'post' })).status).toBe(201);
     await turn(testApp, 'room_files_open', true);
+    expect((await ticket(a, video)).status).toBe(201);
+  });
+
+  itWithFeedOpen('the switch of files is of the chats alone', async () => {
+    const [a] = people();
+    await turn(testApp, 'room_files_open', false);
+    const video = { purpose: 'post', kind: 'video', contentType: 'video/mp4', size: 10 };
     expect((await ticket(a, video)).status).toBe(201);
   });
 
