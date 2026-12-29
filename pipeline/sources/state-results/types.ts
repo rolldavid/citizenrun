@@ -1,6 +1,6 @@
 // The state results exports (PIPE-results-state, D-322): sources per state, each a fetch into the
 // export store and a pure parse of a stored export into contest tallies.
-import type { StateCode } from '@citizenrun/shared';
+import type { BResultNoVote, StateCode } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
 
 /** The states with a statewide results source. */
@@ -47,6 +47,8 @@ export type ContestTally = {
   readonly retentionCandidate?: string | null | undefined;
   /** True when the contest is a verified unopposed winner with no published vote total. */
   readonly unopposedNoVotes?: boolean | undefined;
+  /** Optional statutory no-vote proof (`{ seats, law, law_url }`) for cancelled / off-ballot contests. */
+  readonly noVote?: BResultNoVote | null | undefined;
   /** Original joined ballot heading when one multi-post contest is expanded into separate office tallies. */
   readonly jointContestKey?: string | null | undefined;
   /** Official certified winner names (e.g. RCV final round or certified write-in) that beat the first-round count. */

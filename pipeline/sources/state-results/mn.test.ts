@@ -12,6 +12,7 @@ import {
   MN_VERIFIED_VOID_TOWNSHIP_CONTESTS,
   SOURCE,
   SOURCE_IDS,
+  classifyMnContest,
   classifyMnTownOptionQuestion,
   extractMnLocalityFromTitle,
   extractMnMagnitude,
@@ -1069,5 +1070,68 @@ describe('mn-sos-results void township officer elections (Minn. Stat. 367.34 / 3
       .flatMap((item) => item.tallies)
       .filter((t) => t.contestName === 'Mayor (Rochester)');
     expect(rochesterEntries).toHaveLength(1);
+  });
+
+  it('applies 2 * seats advancement limit for nonpartisan primaries vs 1 * seats for partisan primaries in classifyMnContest and mnContestWinners', () => {
+    const nonpartisanUnopposed = classifyMnContest({
+      contestName: 'Mayor (City of Pinewood)',
+      jurisdictionText: 'Pinewood',
+      districtText: null,
+      partyText: null,
+      electionLabel: 'State Primary',
+      magnitude: 1,
+      candidates: [
+        { name: 'Robin Solberg', partyText: null, votes: 540, writeIn: false },
+        { name: 'Kerry Lindholm', partyText: null, votes: 410, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+    expect(nonpartisanUnopposed.advancementLimit).toBe(2);
+    expect(nonpartisanUnopposed.winners.map((w) => w.name)).toEqual([
+      'Robin Solberg',
+      'Kerry Lindholm',
+    ]);
+    expect(nonpartisanUnopposed.contested).toBe(false);
+    expect(nonpartisanUnopposed.unopposed).toBe(true);
+
+    const nonpartisanContested = classifyMnContest({
+      contestName: 'Mayor (City of Pinewood)',
+      jurisdictionText: 'Pinewood',
+      districtText: null,
+      partyText: null,
+      electionLabel: 'State Primary',
+      magnitude: 1,
+      candidates: [
+        { name: 'Robin Solberg', partyText: null, votes: 540, writeIn: false },
+        { name: 'Kerry Lindholm', partyText: null, votes: 410, writeIn: false },
+        { name: 'Drew Halvorson', partyText: null, votes: 190, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+    expect(nonpartisanContested.advancementLimit).toBe(2);
+    expect(nonpartisanContested.winners.map((w) => w.name)).toEqual([
+      'Robin Solberg',
+      'Kerry Lindholm',
+    ]);
+    expect(nonpartisanContested.contested).toBe(true);
+    expect(nonpartisanContested.unopposed).toBe(false);
+
+    const partisanContested = classifyMnContest({
+      contestName: 'State Senator District 14',
+      jurisdictionText: null,
+      districtText: '14',
+      partyText: 'DFL',
+      electionLabel: 'State Primary',
+      magnitude: 1,
+      candidates: [
+        { name: 'Robin Solberg', partyText: 'DFL', votes: 540, writeIn: false },
+        { name: 'Kerry Lindholm', partyText: 'DFL', votes: 410, writeIn: false },
+      ],
+      writeInTotal: 0,
+    });
+    expect(partisanContested.advancementLimit).toBe(1);
+    expect(partisanContested.winners.map((w) => w.name)).toEqual(['Robin Solberg']);
+    expect(partisanContested.contested).toBe(true);
+    expect(partisanContested.unopposed).toBe(false);
   });
 });

@@ -71,6 +71,7 @@ import { holderName } from '../../sources/state-local-rosters/types.ts';
 import { OFFICE_REFS_FILE, OfficeRefRowSchema } from '../shared/office-ref.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { loadStageRows } from '../shared/stage-io.ts';
+import { buildNoVoteProof } from './unopposed-no-vote.ts';
 import type { UnifiedWinnerInput } from './winner-writer.ts';
 
 export type UnopposedEvidenceInput =
@@ -626,6 +627,12 @@ export function unopposedWinnersToResults(input: {
       winner: true,
     }));
 
+    const noVote = buildNoVoteProof({
+      seats: Math.max(group.magnitude, candidates.length),
+      law: group.statutoryBasis,
+      lawUrl: null,
+    });
+
     const parsed = BResultSchema.safeParse({
       source_key: sourceKey,
       office_key: group.officeSlug,
@@ -645,6 +652,7 @@ export function unopposedWinnersToResults(input: {
       certified: true,
       source_url: group.sourceUrl,
       checked_at: normalizeCheckedAt(input.checkedAt),
+      ...(noVote !== null ? { no_vote: noVote } : {}),
     });
     if (!parsed.success) {
       skippedInvalid += group.winners.length;
@@ -697,6 +705,9 @@ export const UnopposedWinnerEvidenceRowSchema = z.strictObject({
     'de-canceled',
     'az-cancellation',
     'tx-form-13',
+    'co-cancellation',
+    'ok-unopposed',
+    'md-municipal-cancellation',
   ]),
   statutoryBasis: text(300).nullable(),
   sourceUrl: SafeUrlSchema,
