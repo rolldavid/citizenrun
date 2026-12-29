@@ -4,6 +4,7 @@ import Constants from 'expo-constants';
 import { wsOrigin } from '@/lib/env';
 import {
   advanceSession,
+  endSession,
   sessionGeneration,
   sessionOwner,
   sessionPerson,
@@ -22,6 +23,9 @@ let configured = false;
 
 const ENDING_KEY = 'session.ending';
 const AUTH_PATHS = '/v1/auth/';
+
+/** The person of the ending session, in this tab's memory alone. */
+let leaving: SessionPerson | null = null;
 
 /** Whether the browser may still hold the cookie of a session this browser was logged out of. */
 function isEnding(): boolean {
@@ -43,7 +47,9 @@ function signedInAt(): string | null {
 // state, each step in its own try.
 async function endLocal(reason: SessionEndReason): Promise<void> {
   const signedIn = signedInAt();
-  advanceSession();
+  const person = sessionPerson();
+  leaving = person === null || signedIn === null ? null : { id: person.id, signedInAt: signedIn };
+  endSession();
   // A tab whose session another tab has replaced says nothing about the one that is here now.
   const isOurs = !storage.isSessionElsewhere();
   try {
@@ -97,6 +103,7 @@ function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
   return Promise.resolve([
     {
       signedInAt: ending.signedInAt,
+      personId: leaving?.signedInAt === ending.signedInAt ? leaving.id : null,
       init: acrossSessionsInit({}),
       settle: () => {
         // A later logout may have taken its place.

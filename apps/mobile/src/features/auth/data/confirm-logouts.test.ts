@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { subscribeOptimisticFailures } from '@/lib/optimistic-failures';
 import type { OptimisticFailure } from '@/lib/optimistic-failures';
-import { apiError, configureTestApiClient, installApiStub } from '@/test/api-stub';
+import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { pushFake } from '@/test/platform/push';
-import { sessionFake } from '@/test/platform/session';
+import { session, sessionFake } from '@/test/platform/session';
 
 import {
   confirmLogouts,
@@ -158,7 +158,78 @@ describe('telling the server of a logout', () => {
     expect(stub.requests).toEqual([]);
   });
 
-  it('a phone ends each old session with its own token, and its push token with it', async () => {
+  describe('the answer that nothing ended', () => {
+    const PERSON = '0190a1b2-0000-7000-8000-0000000000a1';
+    const LATER = '2027-03-10T12:30:00.000Z';
+    const another = (personId: string): StubReply =>
+      json(200, { ended: false, personId, signedInAt: LATER });
+
+    beforeEach(() => {
+      sessionFake.reset();
+      sessionFake.setCredential('cookie');
+      sessionFake.scriptUnconfirmedEnd(SIGNED_IN, {}, PERSON);
+    });
+
+    it('names the session again at the press, where it is the same person', async () => {
+      answers(another(PERSON), DONE);
+      await confirmNewLogout();
+      expect(bodies()).toEqual([{ signedInAt: SIGNED_IN }, { signedInAt: LATER }]);
+      expect(sessionFake.unconfirmedCount()).toBe(0);
+      expect(told).toEqual([]);
+    });
+
+    it('says so where the session named again did not end either', async () => {
+      answers(another(PERSON), { kind: 'network_error' });
+      await confirmNewLogout();
+      expect(sessionFake.unconfirmedCount()).toBe(1);
+      expect(told).toEqual(['logOutUnconfirmed']);
+    });
+
+    it('leaves the session of somebody else alone, whose sign-in ended the one before', async () => {
+      answers(another('0190a1b2-0000-7000-8000-0000000000b2'));
+      await confirmNewLogout();
+      expect(stub.requests).toHaveLength(1);
+      expect(sessionFake.unconfirmedCount()).toBe(0);
+      expect(told).toEqual([]);
+    });
+
+    it('ends no session on a later try, when the person may have signed in again, and stays logged out', async () => {
+      answers(another(PERSON));
+      await confirmLogouts();
+      expect(bodies()).toEqual([{ signedInAt: SIGNED_IN, again: true }]);
+      expect(sessionFake.unconfirmedCount()).toBe(1);
+      expect(told).toEqual([]);
+    });
+
+    it('stays logged out where nobody knows any more who logged out', async () => {
+      sessionFake.reset();
+      sessionFake.setCredential('cookie');
+      sessionFake.scriptUnconfirmedEnd(SIGNED_IN);
+      answers(another(PERSON));
+      await confirmLogouts();
+      expect(stub.requests).toHaveLength(1);
+      expect(sessionFake.unconfirmedCount()).toBe(1);
+    });
+
+    it('names no session again after a sign-in that came in between', async () => {
+      stub.use([
+        {
+          method: 'POST',
+          path: '/v1/auth/logout',
+          reply: () => {
+            void session.adopt({ token: null, expiresAt: LATER });
+            return another(PERSON);
+          },
+        },
+      ]);
+      await confirmNewLogout();
+      expect(stub.requests).toHaveLength(1);
+    });
+  });
+
+  // The push token went with the first try. The same person may be signed in again by now, and their new
+  // session has the same one.
+  it('a phone ends each old session with its own token, and sends no push token on a later try', async () => {
     sessionFake.reset();
     sessionFake.scriptUnconfirmedEnd(null, { headers: { Authorization: 'Bearer first' } });
     sessionFake.scriptUnconfirmedEnd(null, { headers: { Authorization: 'Bearer second' } });
@@ -170,10 +241,7 @@ describe('telling the server of a logout', () => {
       'Bearer first',
       'Bearer second',
     ]);
-    expect(bodies()).toEqual([
-      { pushToken: 'ExponentPushToken[fake]', again: true },
-      { pushToken: 'ExponentPushToken[fake]', again: true },
-    ]);
+    expect(bodies()).toEqual([{ again: true }, { again: true }]);
     expect(sessionFake.unconfirmedCount()).toBe(0);
   });
 });

@@ -4,9 +4,10 @@ import { File, Paths } from 'expo-file-system';
 import * as SecureStore from 'expo-secure-store';
 import { Platform } from 'react-native';
 
-import { advanceSession, sessionGeneration } from '@/lib/session-generation';
+import { advanceSession, endSession, sessionGeneration } from '@/lib/session-generation';
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
+import { push } from '@/platform/push';
 import { queryClient } from '@/platform/query-client';
 import { restoreKey } from '@/platform/restore-key';
 import { PlatformError } from '@/platform/shared';
@@ -160,14 +161,19 @@ async function readEnding(): Promise<void> {
   }
 }
 
+async function writeEnding(): Promise<void> {
+  if (ending.length === 0) {
+    await SecureStore.deleteItemAsync(ENDING_KEY, STORE_OPTIONS);
+  } else {
+    await SecureStore.setItemAsync(ENDING_KEY, ending.join(' '), STORE_OPTIONS);
+  }
+}
+
+/** Keeps them in two tries: a token that is not kept cannot end its session after a restart. */
 async function keepEnding(next: readonly string[]): Promise<void> {
   ending = next.slice(-ENDING_MAX);
   try {
-    if (ending.length === 0) {
-      await SecureStore.deleteItemAsync(ENDING_KEY, STORE_OPTIONS);
-    } else {
-      await SecureStore.setItemAsync(ENDING_KEY, ending.join(' '), STORE_OPTIONS);
-    }
+    await writeEnding().catch(writeEnding);
   } catch {
     // dropped: the tokens stay in memory, and one the server no longer knows is settled when it is tried again
   }
@@ -182,6 +188,7 @@ async function unconfirmedEnds(): Promise<UnconfirmedEnd[]> {
   await inTurn(readEnding);
   return ending.map((ended) => ({
     signedInAt: null,
+    personId: null,
     init: asSession(ended),
     settle: () => inTurn(() => keepEnding(ending.filter((other) => other !== ended))),
   }));
@@ -201,11 +208,9 @@ async function checkReinstall(): Promise<void> {
   } catch {
     return;
   }
-  try {
-    await deleteStoredToken();
-  } catch {
-    // dropped: a stale token is refused by the API and cleared then
-  }
+  // Before the delete, which the keychain may refuse: the token is not taken up at any later start then.
+  markEnded(true);
+  if (await removeStoredToken()) markEnded(false);
   try {
     await pdf.forgetRemembered();
   } catch {
@@ -277,17 +282,16 @@ async function adopt(info: { token: string | null; expiresAt: string }): Promise
 
 // CTL-11: every step in its own try, so a failed step never stops the next.
 async function endLocal(reason: SessionEndReason): Promise<void> {
-  advanceSession();
+  endSession();
   const ended = token;
   token = null;
   // D-1078: first, so the key is marked as forgotten before anything else waits. Not awaited: Play
   // services may take 8 seconds, and while the mark stands no restore runs and later calls retry it.
   void restoreKey.clear();
   markEnded(true);
-  await inTurn(async () => {
-    if (reason === 'logout' && ended !== null) await setAside(ended);
-    if (await removeStoredToken()) markEnded(false);
-  });
+  // All of this before the first wait: a person who signs in meanwhile finds nothing of this session, and
+  // nothing of theirs is cleared by a late step.
+  void push.clearDelivered();
   try {
     storage.clearUserData();
   } catch {
@@ -299,15 +303,16 @@ async function endLocal(reason: SessionEndReason): Promise<void> {
     // dropped
   }
   try {
-    await pdf.forgetRemembered();
-  } catch {
-    // dropped
-  }
-  try {
     queryClient.clear();
   } catch {
     // dropped
   }
+  const isForgotten = pdf.forgetRemembered().catch(() => undefined);
+  await inTurn(async () => {
+    if (reason === 'logout' && ended !== null) await setAside(ended);
+    if (await removeStoredToken()) markEnded(false);
+  });
+  await isForgotten;
   try {
     await auth.clearProviderState();
   } catch {

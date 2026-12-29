@@ -3,6 +3,7 @@ import type { LogoutBody } from '@citizenrun/shared/api';
 import { focusManager, onlineManager } from '@tanstack/react-query';
 
 import { reportOptimisticFailure } from '@/lib/optimistic-failures';
+import { holdSession } from '@/lib/session-generation';
 import { attempt, failureCode } from '@/lib/view-models/query';
 import { push } from '@/platform/push';
 import { session } from '@/platform/session';
@@ -50,9 +51,37 @@ function bodyOf(end: UnconfirmedEnd, pushToken: string | null, isRepeat: boolean
   };
 }
 
+/**
+ * Tells the server of one session, and answers whether it is over. The server may say that the browser
+ * came with another session than the one named: the tab knew an older sign-in than the cookie. At the
+ * press that one is named instead, where it is the same person and nobody has signed in since. A later
+ * try cannot tell it from a session the person began afterwards, so it ends none and this browser stays
+ * logged out.
+ */
+async function endOne(
+  end: UnconfirmedEnd,
+  body: LogoutBody,
+  signal: AbortSignal,
+  mayNameAgain: () => Promise<boolean>,
+): Promise<boolean> {
+  const outcome = await attempt(() => postLogout(body, { ...end.init, signal }));
+  // Refused as unknown: the session is over already.
+  if (!outcome.ok) return failureCode(outcome.failure) === 'unauthenticated';
+  const other = outcome.value;
+  if (other === undefined) return true;
+  if (end.personId === null) return false;
+  // Somebody else signed in here, which ended the session before theirs.
+  if (other.personId !== end.personId) return true;
+  if (body.again === true || !(await mayNameAgain())) return false;
+  return endOne(end, { ...body, signedInAt: other.signedInAt }, signal, () =>
+    Promise.resolve(false),
+  );
+}
+
 let current: { controller: AbortController; done: Promise<Round> } | null = null;
 
 async function tellServer(isRepeat: boolean, controller: AbortController): Promise<Round> {
+  const isStillHere = holdSession();
   const ends = (await session.unconfirmedEnds()).filter((end) => !isRepeat || mayRepeat(end));
   if (ends.length === 0) return 'confirmed';
   const wait = { isOver: false };
@@ -60,14 +89,16 @@ async function tellServer(isRepeat: boolean, controller: AbortController): Promi
     wait.isOver = true;
     controller.abort();
   }, LOGOUT_TIMEOUT_MS);
-  const pushToken = await readPushToken();
+  // It went with the first try. By a later one the person's next session may have the same token.
+  const pushToken = isRepeat ? null : await readPushToken();
   const answers = await Promise.all(
     ends.map(async (end) => {
-      const outcome = await attempt(() =>
-        postLogout(bodyOf(end, pushToken, isRepeat), { ...end.init, signal: controller.signal }),
-      );
-      // Refused as unknown: the session is over already.
-      const isOver = outcome.ok || failureCode(outcome.failure) === 'unauthenticated';
+      const mayNameAgain = async () => {
+        const now = await session.unconfirmedEnds();
+        return isStillHere() && now.some((other) => other.signedInAt === end.signedInAt);
+      };
+      const body = bodyOf(end, pushToken, isRepeat);
+      const isOver = await endOne(end, body, controller.signal, mayNameAgain);
       if (isOver) await end.settle();
       return isOver;
     }),

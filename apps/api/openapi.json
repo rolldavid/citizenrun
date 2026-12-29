@@ -6780,6 +6780,30 @@
           }
         }
       },
+      "LogoutResult": {
+        "type": "object",
+        "properties": {
+          "ended": {
+            "type": "boolean",
+            "enum": [
+              false
+            ]
+          },
+          "personId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "signedInAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        },
+        "required": [
+          "ended",
+          "personId",
+          "signedInAt"
+        ]
+      },
       "LookupZipBody": {
         "type": "object",
         "properties": {
@@ -26806,6 +26830,16 @@
           }
         },
         "responses": {
+          "200": {
+            "description": "Nothing ended: the request came with another session than the one it names.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/LogoutResult"
+                }
+              }
+            }
+          },
           "204": {
             "description": "Signed out; on the web the session cookie is cleared."
           },

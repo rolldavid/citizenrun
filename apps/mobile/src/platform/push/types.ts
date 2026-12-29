@@ -39,4 +39,8 @@ export interface Push {
   // ---- PM-push-open-thread ----
   /** The filter decides whether a notification that arrives while the app is in the foreground is shown. */
   setForegroundFilter(filter: (data: Readonly<Record<string, unknown>>) => boolean): void;
+
+  /** Takes the app's delivered notifications off the phone, which are the last person's. Web: nothing.
+   *  Never rejects. */
+  clearDelivered(): Promise<void>;
 }

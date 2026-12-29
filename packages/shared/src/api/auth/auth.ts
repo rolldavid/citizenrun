@@ -19,6 +19,7 @@ import type {
   ErrorEnvelope,
   LogoutAllBody,
   LogoutBody,
+  LogoutResult,
   NonceResult,
   ReceiveAppleNotificationResponse,
   RestoreSessionBody,
@@ -649,8 +650,8 @@ export const getLogoutUrl = () => {
 export const logout = async (
   logoutBody: LogoutBody,
   options?: Parameters<typeof apiFetch>[1],
-): Promise<void> => {
-  return apiFetch<void>(getLogoutUrl(), {
+): Promise<LogoutResult | void> => {
+  return apiFetch<LogoutResult | void>(getLogoutUrl(), {
     ...options,
     method: 'POST',
     headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),

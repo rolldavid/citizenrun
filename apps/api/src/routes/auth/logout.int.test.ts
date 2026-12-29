@@ -1,7 +1,7 @@
 import { pushTokens, sessions } from '@citizenrun/db';
 import { captureOsEvents, insertPushToken, insertUser } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
-import { ERROR_CODES, ErrorEnvelopeSchema, newId } from '@citizenrun/shared';
+import { ERROR_CODES, ErrorEnvelopeSchema, LogoutResultSchema, newId } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
 import { marker } from '@citizenrun/shared/testing';
@@ -414,13 +414,30 @@ describe('POST /v1/auth/logout for the session of one sign-in', () => {
     ['another person, tried again', false, true],
     ['the same person', true, undefined],
     ['the same person, tried again', true, true],
-  ])('leaves the later session of %s alone', async (_name, isSamePerson, again) => {
+    // The answer says that nothing ended and whose session is here: a plain 204 read as "it is over".
+  ])('leaves the later session of %s alone and says so', async (_name, isSamePerson, again) => {
     const { old, now } = await twoSignIns(isSamePerson);
     const body = { signedInAt: old, ...(again === undefined ? {} : { again }) };
     const response = await logout({ auth: now, body });
-    expect(response.status).toBe(204);
+    expect(response.status).toBe(200);
+    const row = await sessionRow(now);
+    expect(LogoutResultSchema.strict().parse(await response.json())).toEqual({
+      ended: false,
+      personId: row?.userId,
+      signedInAt: row?.authenticatedAt.toISOString(),
+    });
     expect(sessionCookies(response)).toEqual([]);
-    expect(await sessionRow(now)).not.toBeNull();
+  });
+
+  it('a later try takes no push token away: the same person may be signed in again with it', async () => {
+    const user = await insertUser(testApp.deps.db);
+    const old = await signIn(testApp.deps.db, user, 'bearer');
+    const now = await signIn(testApp.deps.db, user, 'bearer');
+    const device = await insertPushToken(testApp.deps.db, { sessionId: await sessionIdOf(now) });
+    const body = { pushToken: device.token, again: true };
+    expect((await logout({ auth: old, body })).status).toBe(204);
+    expect(await sessionRow(old)).toBeNull();
+    expect(await tokenExists(device.token)).toBe(true);
   });
 
   it('a later try ends its session and sets no cookie, because a new one may be there by then', async () => {
