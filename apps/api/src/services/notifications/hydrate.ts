@@ -4,8 +4,10 @@ import {
   alertVoteKey,
   alertVoteRefOf,
   comments,
+  currentDeadline,
   governmentEndSourceSql,
   listedNotificationSql,
+  loadReminderElections,
   ownComment,
   ownPost,
   posts,
@@ -18,7 +20,7 @@ import {
   visiblePost,
 } from '@citizenrun/db';
 import type { AlertMoney, AlertMoneyRef, AlertVoteRef, Db, FlagReader, Tx } from '@citizenrun/db';
-import { holderVotes, peopleNamed, sendableAddress } from '@citizenrun/shared';
+import { holderVotes, localDateTimeIn, peopleNamed, sendableAddress } from '@citizenrun/shared';
 import type {
   ActivityCommentRef,
   ActivityOfficeRef,
@@ -33,13 +35,16 @@ import type { SQL } from 'drizzle-orm';
 import { isFinishedMedia, toPostMedia } from '../../lib/media.ts';
 import type { MediaBucket, PostMediaRow } from '../../lib/media.ts';
 import { loadPersonSummaries } from '../civic/loaders.ts';
+import { periodSourceUrl } from '../funding/figures.ts';
+import { candidateLetterOf } from '../funding/race-outside.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
 import { dayFloors } from './groups.ts';
 import type { GroupDescriptor } from './groups.ts';
 
 // L-notification-groups step 5 and E-NOTIF-01 step 2: one NotificationView per group, with a fixed
 // number of statements for the whole set (00 section 6.10). The deadline dates come from the stored
-// target, never from `elections`; only the office's time zone is read now. Every target is parsed
+// target, never from `elections`; the office's time zone and the closing hour of that same day are
+// read now, by the rule of the push (currentDeadline). Every target is parsed
 // with the one schema of its type (targetSchemaFor, D-432). An actor blocked either way is in
 // neither `actors` nor `actorCount`, and a post or comment the viewer may no longer see drops its
 // group (L-notification-groups step 5).
@@ -193,19 +198,17 @@ function socialIdsOf(
 // The record and money values of the alert rows (D-948), read now under the switches and the holds
 // in force (readAlertVotes, readAlertMoney): a row whose vote or total is not shown is left out.
 
-// An FEC candidate id (L-money-links).
-const FEC_CANDIDATE_ID = /^[HSP]\d[A-Z0-9]{2}\d{5}$/;
-const FEDERAL = 'federal';
-
-/** The filing a total links to: the FEC candidate page of the period, or the state's search page. */
-function moneySourceUrl(ref: AlertMoneyRef, total: AlertMoney): string | null {
-  if (ref.scope === FEDERAL) {
-    const candidate = total.candidateIds.find((id) => FEC_CANDIDATE_ID.test(id));
-    return candidate === undefined
-      ? null
-      : `https://www.fec.gov/data/candidate/${candidate}/?cycle=${String(ref.cycle)}`;
-  }
-  return total.stateSiteUrl?.startsWith('https://') === true ? total.stateSiteUrl : null;
+/** The filing a total links to: the FEC page of the campaign for the office, or the state's search page. */
+function moneySourceUrl(
+  ref: AlertMoneyRef,
+  total: AlertMoney,
+  officeTypeId: string,
+): string | null {
+  return periodSourceUrl(
+    { ...ref, candidateIds: total.candidateIds },
+    total.stateSiteUrl,
+    candidateLetterOf(ref.scope, officeTypeId),
+  );
 }
 
 /** The first `EXCERPT_CODE_POINTS` code points of a text: an emoji at the cut stays whole. */
@@ -325,6 +328,24 @@ async function readDeclarations(
     'objects',
   );
   return new Map(rows.map((row) => [row.id, row]));
+}
+
+/** The ballot lines of the viewer's own runs that reminders name, by run, open or ended. */
+async function readBallotLines(
+  db: Db | Tx,
+  viewerId: string,
+  ids: readonly string[],
+): Promise<Map<string, string | null>> {
+  if (ids.length === 0) {
+    return new Map();
+  }
+  // index: declarations_pkey
+  const rows = await db.execute<{ id: string; ballotLine: string | null }>(
+    sql`select id, ballot_line as "ballotLine" from declarations
+        where id = any(${sql.param(ids)}::uuid[]) and user_id = ${viewerId}::uuid`,
+    'objects',
+  );
+  return new Map(rows.map((row) => [row.id, row.ballotLine]));
 }
 
 type OfficeDay = { officeId: string; electionDate: string };
@@ -529,6 +550,8 @@ export async function hydrateGroups(
   const personIds: string[] = [];
   const resultRefs: OfficeDay[] = [];
   const holderRefs: OfficePerson[] = [];
+  const reminderElectionIds: string[] = [];
+  const reminderRunIds: string[] = [];
   // A vote or money row speaks for every shown row of its group, so all of them are read.
   const alertRows = await readAlertRows(
     db,
@@ -568,6 +591,15 @@ export async function hydrateGroups(
     if (head.type === 'holder_changed' && officeId !== null && personId !== null) {
       holderRefs.push({ officeId, personId });
     }
+    if (head.type === 'deadline_reminder') {
+      const parsed = targetSchemaFor('deadline_reminder').safeParse(head.target);
+      if (parsed.success) {
+        reminderElectionIds.push(parsed.data.id);
+        if (parsed.data.declaration_id !== null) {
+          reminderRunIds.push(parsed.data.declaration_id);
+        }
+      }
+    }
     if (head.type === 'public_declaration') {
       const parsed = targetSchemaFor('public_declaration').safeParse(head.target);
       if (parsed.success) {
@@ -595,6 +627,8 @@ export async function hydrateGroups(
     money,
     resultSources,
     holderDays,
+    reminderElections,
+    ballotLines,
   ] = await Promise.all([
     readOffices(db, officeIds),
     readDeclarations(db, declarationIds),
@@ -614,6 +648,8 @@ export async function hydrateGroups(
     readAlertMoney(db, moneyRefs, ctx.flags),
     readResultSources(db, resultRefs),
     readHolderDays(db, holderRefs),
+    loadReminderElections(db, [...new Set(reminderElectionIds)]),
+    readBallotLines(db, viewerId, reminderRunIds),
   ]);
   const postsById = await postRefs(visiblePosts, firstMedia, ctx);
   const commentRef = (id: string, postId: string): ActivityCommentRef | null => {
@@ -853,6 +889,16 @@ export async function hydrateGroups(
         if (office === null) {
           break;
         }
+        const stored = { closesOn: parsed.data.closes_on, closesTime: parsed.data.closes_time };
+        const run = parsed.data.declaration_id;
+        const current = currentDeadline(
+          reminderElections.get(parsed.data.id),
+          stored,
+          run === null || !ballotLines.has(run)
+            ? null
+            : { ballotLine: ballotLines.get(run) ?? null },
+          localDateTimeIn(office.timezone, ctx.now).date,
+        );
         views.push({
           ...common,
           type: 'deadline_reminder',
@@ -860,8 +906,10 @@ export async function hydrateGroups(
           electionId: parsed.data.id,
           declarationId: parsed.data.declaration_id,
           days: parsed.data.days,
-          closesOn: parsed.data.closes_on,
-          closesTime: parsed.data.closes_time,
+          closesOn: stored.closesOn,
+          // The hour of the stored day as it stands now; a deadline that moved leaves the row as written.
+          closesTime:
+            current?.closesOn === stored.closesOn ? current.closesTime : stored.closesTime,
           timezone: office.timezone,
         });
         break;
@@ -1058,7 +1106,8 @@ export async function hydrateGroups(
           cycle: parsed.data.cycle,
           totalReceiptsCents: total.totalReceiptsCents,
           asOf: total.asOf,
-          sourceUrl: moneySourceUrl(ref, total),
+          before: total.before,
+          sourceUrl: moneySourceUrl(ref, total, office.officeTypeId),
         });
         break;
       }

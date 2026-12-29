@@ -58,7 +58,8 @@ type GetOfficeInput = {
 /**
  * The handler of E-OFF-01. A logged-out answer is private to the browser (L-cache-headers); one
  * with a known money or record part, a win line money or record item, any listed person's
- * positions, known votes or known money, or outside spending in the race, is no-store.
+ * positions, known votes or known money, or the money of the race or of the seat's last races, is
+ * no-store.
  */
 export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOfficeInput> {
   return async (c) => {
@@ -82,7 +83,8 @@ export function getOfficeHandler(deps: Deps): Handler<RouterEnv, string, GetOffi
       winLineNeedsNoStore([detail]) ||
       detail.officeholders.some(sendsRecord) ||
       detail.candidates.some(sendsRecord) ||
-      sendsRaceMoney(detail.raceOutside)
+      sendsRaceMoney(detail.raceOutside) ||
+      detail.seatCampaigns.races.length > 0
     ) {
       c.header('Cache-Control', NO_STORE);
     } else if (viewer === null) {

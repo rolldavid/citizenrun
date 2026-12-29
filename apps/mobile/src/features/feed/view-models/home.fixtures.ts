@@ -327,6 +327,7 @@ function result(number: number, overrides: Partial<ResultView> = {}): ResultView
     kind: 'general',
     party: null,
     seat: null,
+    noVote: null,
     turnoutClass: 'presidential_general',
     totalVotes: 4150,
     turnoutPct: null,

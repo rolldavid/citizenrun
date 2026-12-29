@@ -143,6 +143,7 @@ describe('the Texas pilot expansion', () => {
         .map((o) => [o.office_type_id, o.title])
         .sort(),
     ).toEqual([
+      ['board-of-review', 'Travis County Appraisal District Board of Directors'],
       ['county-assessor', 'Travis County Tax Assessor-Collector'],
       ['county-clerk', 'Travis County Clerk'],
       ['county-row-other', 'Travis County Constable'],
@@ -160,7 +161,7 @@ describe('the Texas pilot expansion', () => {
         .map((o) => [o.title, o.seats, o.district_key, o.placeholder])
         .sort(),
     ).toEqual([['Travis County Justice of the Peace', 1, 'tiger:county:48453', true]]);
-    expect(offices).toHaveLength(14);
+    expect(offices).toHaveLength(15);
   });
 
   it('Hays County follows the cut rule', () => {
@@ -817,6 +818,12 @@ describe('the merged template expands each family unit', () => {
     expect(rows('counties', GALVESTON)).toEqual(
       [
         ...common('Galveston'),
+        [
+          'Galveston County Appraisal District Board of Directors',
+          'board-of-review',
+          3,
+          false,
+        ] as Row,
         ['Galveston County Criminal District Attorney', 'district-attorney', 1, false] as Row,
         ['Galveston County Surveyor', 'county-row-other', 1, false] as Row,
         ['Galveston County Tax Assessor-Collector', 'county-assessor', 1, false] as Row,

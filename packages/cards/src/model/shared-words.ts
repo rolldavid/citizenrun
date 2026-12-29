@@ -1,4 +1,11 @@
-import { assertNever, formatDate, formatMoney, formatNumber, isAbout } from '@citizenrun/shared';
+import {
+  assertNever,
+  formatDate,
+  formatMoney,
+  formatNumber,
+  isAbout,
+  sentOrNull,
+} from '@citizenrun/shared';
 import type { ShareStatement, TFunction } from '@citizenrun/shared';
 import { foldForCanvas } from '../text/fold.ts';
 import { camelKey } from './keys.ts';
@@ -115,6 +122,11 @@ function resultSentence(
       case 'share.result_decided':
         return t('cards:share.resultDecided', { ...said, count: values.count });
       case 'share.result_unopposed':
+        if (sentOrNull(values.nobodyElseRan) !== true) {
+          return values.winner === null
+            ? t('cards:share.resultNoneListedBy', said)
+            : t('cards:share.resultNoneListed', { ...said, winner: values.winner });
+        }
         return values.winner === null
           ? t('cards:share.resultUnopposedBy', said)
           : t('cards:share.resultUnopposed', { ...said, winner: values.winner });
@@ -290,9 +302,9 @@ export function shareTitle(
     case 'share.result_decided':
       return t('cards:results.decidedBy', { count: statement.values.count });
     case 'share.result_unopposed':
-      return statement.values.winner === null
+      return sentOrNull(statement.values.nobodyElseRan) === true
         ? t('cards:sharedCard.unopposed')
-        : t('cards:results.noOpponent');
+        : t('cards:results.noneListed');
     case 'share.result_retention': {
       const { retained, yesPct } = statement.values;
       if (retained !== null) {

@@ -36,6 +36,7 @@ import {
   presentSignUpSubject,
   presentStillCollecting,
   presentIssueChips,
+  presentNoDateSource,
   presentNotices,
   presentOfficialLinks,
   presentPageSources,
@@ -198,9 +199,11 @@ describe('the notices', () => {
 
   it('looks for the next election of a listed office, and of no other', () => {
     const keysOf = (over: Partial<OfficeDetail>): string[] =>
-      presentNotices(officeWith({ filingStatus: 'no_election', ...over }), t, vi.fn()).map(
-        (notice) => notice.key,
-      );
+      presentNotices(
+        officeWith({ filingStatus: 'no_election', nextElection: null, ...over }),
+        t,
+        vi.fn(),
+      ).map((notice) => notice.key);
     expect(keysOf({})).toEqual(['no-election']);
     expect(keysOf({ retiredAt: '2026-10-01T00:00:00.000Z' })).toEqual(['retired']);
     expect(keysOf({ partySelection: 'caucus' })).toEqual([]);
@@ -208,6 +211,66 @@ describe('the notices', () => {
     expect(keysOf({ partySelection: 'primary_ballot' })).toEqual(['no-election']);
     // Where none of the details are known, one notice says so for all of them.
     expect(keysOf({ placeholder: true })).toEqual(['placeholder']);
+  });
+
+  it('says why the next election has no date in the hero and the notice, with the law one tap away', () => {
+    const { office } = dataOf(fixtures.officeNoDateWindow);
+    const [notice] = presentNotices(office, t, vi.fn());
+    expect(notice?.key).toBe('no-election');
+    expect(notice?.text).toBe(
+      "This election is held once a year, usually in January or February. We don't know the next date yet.",
+    );
+    const data = dataOf(fixtures.officeNoDateWindow);
+    expect(presentHero(data, t, ctx, pageActions()).lines.at(-1)).toBe(
+      'Yearly election, usually in January or\u00a0February',
+    );
+    const page = pageActions();
+    const source = presentNoDateSource(office, t, ctx, page);
+    expect(source?.text).toContain('legislature.example');
+    source?.onPress();
+    expect(page.openSources).toHaveBeenCalledWith(expect.any(String), [
+      expect.objectContaining({
+        covers: 'When the election is held',
+        quote: expect.stringContaining('January or February') as string,
+      }),
+    ]);
+  });
+
+  it('leaves no word of a hero line without a date alone on its last line', () => {
+    const { office } = dataOf(fixtures.officeNoDateWindow);
+    const lineOf = (reason: NonNullable<OfficeDetail['noDate']>['reason'], kind = 'township') =>
+      presentHero(
+        {
+          ...dataOf(fixtures.officeNoDateWindow),
+          office: {
+            ...office,
+            noDate: { reason, from: null, to: null },
+            jurisdiction: { ...office.jurisdiction, kind, name: 'Fixture town' } as never,
+          },
+        },
+        t,
+        ctx,
+        pageActions(),
+      ).lines.at(-1);
+    expect(lineOf('set_locally')).toBe('The town sets its own election\u00a0day');
+    expect(lineOf('set_locally', 'special_district')).toBe(
+      'The district sets its own election\u00a0day',
+    );
+    expect(lineOf('year_unknown')).toBe('Year of the next election not known\u00a0yet');
+    expect(lineOf('part_unknown')).toBe('Election year of part of the board not known\u00a0yet');
+  });
+
+  it('says the general sentence where no reason is on file, and in an answer from before it', () => {
+    const general = "We don't know the next election date yet. We are still looking for it.";
+    const { office } = dataOf(fixtures.officeNoElection);
+    const { noDate: _none, ...before } = office;
+    for (const each of [office, before as OfficeDetail]) {
+      expect(presentNotices(each, t, vi.fn()).map(({ text }) => text)).toEqual([general]);
+      expect(presentNoDateSource(each, t, ctx, pageActions())).toBeNull();
+    }
+    const heroOf = (office: OfficeDetail) =>
+      presentHero({ ...dataOf(fixtures.officeNoElection), office }, t, ctx, pageActions()).lines;
+    expect(heroOf(before as OfficeDetail).at(-1)).toBe('Election not known\u00a0yet');
   });
 
   it('a placeholder with no website offers no clerk', () => {
@@ -618,6 +681,15 @@ describe('the board and filing', () => {
     expect(filing.steps).toBeNull();
   });
 
+  it('a party seat whose election is known has its deadline, whatever the party rule says', () => {
+    for (const partySelection of ['caucus', 'party_meeting'] as const) {
+      const filing = presentFiling(officeWith({ partySelection }), t, ctx, pageActions());
+      expect(filing.partySeat).toBeNull();
+      expect(filing.deadline?.testID).toBe('office.field-filingDeadline');
+      expect(filing.steps?.label).toBe('See the filing steps');
+    }
+  });
+
   it('the deadline, the rows and the way to the steps', () => {
     const page = pageActions();
     const filing = presentFiling(OFFICE, t, ctx, page);
@@ -771,6 +843,23 @@ describe('the board and filing', () => {
 
     const { lastBallot } = office;
     if (lastBallot === null) throw new Error('expected a ballot');
+    // Another election of the day has its own page, which stands behind the day too.
+    const otherPage = 'https://clerk.example.test/primary';
+    const both = {
+      ...lastBallot,
+      otherDateMetas: [{ ...lastBallot.electionDateMeta, sourceUrl: otherPage }],
+    };
+    const openBoth = pageActions();
+    presentLastBallot({ ...office, lastBallot: both }, t, ctx, openBoth, false)?.source.onPress();
+    expect(vi.mocked(openBoth.openProof).mock.calls[0]?.[0].sources.map(({ url }) => url)).toEqual([
+      lastBallot.electionDateMeta.sourceUrl,
+      otherPage,
+      'https://example.test/filings',
+    ]);
+    // An answer from before that key was sent.
+    const { otherDateMetas: _absent, ...olderBallot } = lastBallot;
+    const older = { ...office, lastBallot: olderBallot } as OfficeDetail;
+    expect(presentLastBallot(older, t, ctx, pageActions(), false)?.rows).toHaveLength(5);
     const [one, ...rest] = lastBallot.people;
     if (one === undefined) throw new Error('expected a person');
     const won = { ...lastBallot, people: [{ ...one, status: 'won' as const }, ...rest] };
@@ -796,8 +885,8 @@ describe('the board and filing', () => {
       'And 57 more people',
     );
     // An older server sends no such key.
-    const { lastBallot: _none, ...older } = office;
-    expect(presentLastBallot(older as OfficeDetail, t, ctx, page, true)).toBeNull();
+    const { lastBallot: _none, ...oldest } = office;
+    expect(presentLastBallot(oldest as OfficeDetail, t, ctx, page, true)).toBeNull();
   });
 
   it('a day that was worked out is said as expected, with what it was worked out from', () => {
@@ -916,9 +1005,9 @@ describe('labels and sources', () => {
 });
 
 describe('who is running, and the action card', () => {
-  it('nobody has filed', () => {
+  it('with nobody on file, who has filed is not known', () => {
     const running = presentRunning(READY.candidates, READY.declaredRunners, t, ctx);
-    expect(running.none).toBe('Nobody has filed yet.');
+    expect(running.none).toBe('Who has filed is not known yet.');
     expect(running.rows).toEqual([]);
     expect(running.showAll).toBeNull();
     expect(running.count).toBe('0');
@@ -930,7 +1019,7 @@ describe('who is running, and the action card', () => {
     const data = dataOf(fixtures.officeDeclaredRunners);
     const running = presentRunning(data.candidates, data.declaredRunners, t, ctx);
     expect(running.count).toBe('2');
-    expect(running.none).toBe('Nobody has filed yet.');
+    expect(running.none).toBe('Who has filed is not known yet.');
     expect(running.rows).toEqual([]);
     expect(running.declared?.head).toBe("Says they're running");
     expect(running.declared?.showAll).toBeNull();

@@ -438,19 +438,23 @@ describe('Maine, the merged template', () => {
       'party:ME:23005:libertarian',
       'party:ME:23005:republican',
     ]);
-    // 21-A M.R.S. 311(5) and 321(2)(F): the municipal committees chosen at caucus and the county
-    // committee from their nominees.
+    // 21-A M.R.S. 321(2)(F): the state convention elects the county committee. 315: the members of
+    // the party in a municipality determine how its committee is elected.
     const offices = officesOf(r, 'party:ME:23005:republican');
     expect(
       offices
         .map((o) => [o.title, o.office_type_id, o.party_selection])
         .sort((a, b) => (String(a[0]) < String(b[0]) ? -1 : 1)),
     ).toEqual([
-      ['Cumberland County Republican Party County Committee Member', 'party-committee', 'caucus'],
+      [
+        'Cumberland County Republican Party County Committee Member',
+        'party-committee',
+        'party_meeting',
+      ],
       [
         'Cumberland County Republican Party Municipal Committee Member',
         'party-precinct-committee',
-        'caucus',
+        null,
       ],
     ]);
     for (const office of offices) {

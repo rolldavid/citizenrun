@@ -186,7 +186,7 @@ describe('ChecklistStep', () => {
     }
     expect(STATES.longTitle.title).toHaveLength(120);
     expect(STATES.routeStep.href).toBe('/settings/notifications');
-    expect(STATES.deadlineUnknown.deadline.text).toBe('filing deadline not known yet');
+    expect(STATES.deadlineUnknown.deadline.text).toBe('Filing deadline not known yet');
     expect(PREVIEW).toEqual({
       hovered: { hovered: true },
       pressed: { pressed: true },
@@ -253,7 +253,7 @@ describe('ChecklistStep', () => {
     drawState('pending');
     const toggle = screen.getByRole('checkbox', { name: `Mark ${DECLARATION} as done` });
     expect(toggle.getAttribute('data-testid')).toBe('gallery.checklist-step-pending-toggle');
-    const row = screen.getByRole('button', { name: `${DECLARATION}. closes Fri, Nov 27` });
+    const row = screen.getByRole('button', { name: `${DECLARATION}. Closes Fri, Nov 27` });
     expect(row.getAttribute('data-testid')).toBe('gallery.checklist-step-pending');
     // Side by side: neither holds the other.
     expect(toggle.contains(row)).toBe(false);
@@ -313,17 +313,17 @@ describe('ChecklistStep', () => {
     const words = screen.getByTestId(STATES.notOpenable.testID);
     expect(words.getAttribute('role')).toBeNull();
     // The title and its date are two parts of the page's text, a space between them.
-    expect(words.textContent).toBe(`${DECLARATION} closes Fri, Nov 27`);
+    expect(words.textContent).toBe(`${DECLARATION} Closes Fri, Nov 27`);
   });
 
   it('the flag comes before its date', () => {
     drawState('dueSoon');
     const flag = screen.getByText('5 days to file');
-    const date = screen.getByText('closes Fri, Nov 20');
+    const date = screen.getByText('Closes Fri, Nov 20');
     expect(flag.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
     expect(
       screen.getByRole('button', {
-        name: `${DECLARATION}. 5 days to file. closes Fri, Nov 20`,
+        name: `${DECLARATION}. 5 days to file. Closes Fri, Nov 20`,
       }),
     ).toBe(screen.getByTestId(STATES.dueSoon.testID));
     // The flag is the one coral block, with ink words, and its date is in the text color.
@@ -334,7 +334,7 @@ describe('ChecklistStep', () => {
 
   it('done changes only the box', () => {
     drawState('pending');
-    const before = screen.getByText('closes Fri, Nov 27');
+    const before = screen.getByText('Closes Fri, Nov 27');
     const beforeTitle = screen.getByText(DECLARATION);
     const pending = {
       date: before.style.color,
@@ -344,7 +344,7 @@ describe('ChecklistStep', () => {
     expect(toggleOf('pending').getAttribute('aria-checked')).toBe('false');
     drawState('done');
     expect(toggleOf('done').getAttribute('aria-checked')).toBe('true');
-    const date = screen.getByText('closes Fri, Nov 27');
+    const date = screen.getByText('Closes Fri, Nov 27');
     const title = screen.getByText(DECLARATION);
     for (const words of [date, title]) {
       expect(words.style.textDecorationLine).toBe('');
@@ -357,17 +357,17 @@ describe('ChecklistStep', () => {
     // A done step that is due soon keeps its flag and its date.
     drawState('doneDueSoon');
     expect(screen.getByText('5 days to file')).toBeTruthy();
-    expect(screen.getByText('closes Fri, Nov 20').style.textDecorationLine).toBe('');
+    expect(screen.getByText('Closes Fri, Nov 20').style.textDecorationLine).toBe('');
   });
 
   it('the deadline id', () => {
     drawState('pending');
     expect(screen.getByTestId('gallery.checklist-step-pending-deadline').textContent).toBe(
-      'closes Fri, Nov 27',
+      'Closes Fri, Nov 27',
     );
     drawState('registryDeadlineId');
     expect(screen.getByTestId('gallery.checklist-step-deadline').textContent).toBe(
-      'closes Fri, Nov 27',
+      'Closes Fri, Nov 27',
     );
     expect(screen.queryByTestId('gallery.checklist-step-registry-deadline-id-deadline')).toBeNull();
     // No deadline, no line.
@@ -375,7 +375,7 @@ describe('ChecklistStep', () => {
     expect(screen.queryByTestId('gallery.checklist-step-no-deadline-deadline')).toBeNull();
     // A date nobody knows is said in words, in the text color.
     drawState('deadlineUnknown');
-    expect(screen.getByText('filing deadline not known yet').style.color).toBe(
+    expect(screen.getByText('Filing deadline not known yet').style.color).toBe(
       written(color.light.text),
     );
   });

@@ -224,7 +224,7 @@ export type RadialGlowToken = {
   box: { widthShare: number; height: number; offsetY: number }; // under a button: share of its width, height and drop below its lower edge
 };
 export type GradientName =
-  'hero' | 'featured' | 'avatar' | 'ring' | 'art' | 'progressCard' | 'meter' | 'wash';
+  'hero' | 'featured' | 'avatar' | 'mark' | 'ring' | 'art' | 'progressCard' | 'meter' | 'wash';
 export type ThemeGradients = Readonly<
   Record<GradientName, LinearGradientToken> & { runGlow: RadialGlowToken }
 >;
@@ -256,6 +256,15 @@ export const gradient: Readonly<Record<ThemeName, ThemeGradients>> = {
       ],
       size: 1,
     }, // an avatar with no photo
+    mark: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#2747F5', 0],
+        ['#7A3FF2', 1],
+      ],
+      size: 1,
+    }, // the logo's mark on the page
     ring: {
       kind: 'linear',
       angle: 135,
@@ -312,6 +321,15 @@ export const gradient: Readonly<Record<ThemeName, ThemeGradients>> = {
       stops: [
         ['#2747F5', 0],
         ['#7A3FF2', 1],
+      ],
+      size: 1,
+    },
+    mark: {
+      kind: 'linear',
+      angle: 135,
+      stops: [
+        ['#6F86FF', 0],
+        ['#A48BFF', 1],
       ],
       size: 1,
     },

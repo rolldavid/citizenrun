@@ -1,4 +1,4 @@
-import { saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
+import { saysSeatsNotKnown, saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
@@ -42,11 +42,7 @@ import {
 } from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
 import { presentContact } from '@/features/office/components/present-office-contact';
-import {
-  hasDeal,
-  presentLean,
-  saysSeatsNotKnown,
-} from '@/features/office/components/present-office-scores';
+import { hasDeal, presentLean } from '@/features/office/components/present-office-scores';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
@@ -62,9 +58,14 @@ import { NudgeSlot } from '@/features/nudges';
 import { RepostOverlay } from '@/features/post';
 import { SafetyOverlays, ShareMenu } from '@/features/safety';
 import { SeatLine, useSeatOffer } from '@/features/share';
-import { RaceOutsideBlock } from '@/features/track-record';
+import { RaceMoneyBlock, RaceOutsideBlock, SeatMoneyBlock } from '@/features/track-record';
 import { nextDayIn, useNow } from '@/lib/now';
-import { raceOutsideOf } from '@/lib/view-models/listed-money';
+import {
+  raceCampaignsOf,
+  raceOutsideOf,
+  saysCampaignMoney,
+  seatCampaignsOf,
+} from '@/lib/view-models/listed-money';
 import { ActionRow } from '@/ui/components/action-row';
 import { Screen, useHeroTop, useScreenScrollProps } from '@/ui/components/screen';
 import { focusTarget } from '@/ui/focus';
@@ -319,7 +320,12 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
   // While the last vote has no result, its ballot is the newest fact: it stands above older results.
   const hasLastBallot = sentOrNull(office.lastBallot) !== null;
   const race = raceOutsideOf(office);
-  // Nobody filed is a fact only once the filing window is known.
+  const campaigns = raceCampaignsOf(office);
+  const seatMoney = seatCampaignsOf(office);
+  // Where neither what was raised nor what others spent is known, one line says so for both.
+  const outsideUnknown = race?.status === 'not_known';
+  const nothingRaised = campaigns !== null && !saysCampaignMoney(campaigns);
+  // Who has filed is looked for only once the filing window is known.
   const hasRunning = data.candidates.total > 0 || data.declaredRunners.total > 0 || filingSaid;
   const ended = sentOrNull(office.endedOn) !== null;
   // Who holds it is said where anybody is named, or why nobody is.
@@ -464,7 +470,24 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
                 <OfficeRunning {...block} stale={stale} />
               </Block>
             ) : null}
-            {race === null || race.candidates.length === 0 ? null : (
+            {campaigns === null ? null : (
+              <Block id="campaigns" style={SECTION} onPlace={place}>
+                <RaceMoneyBlock
+                  race={campaigns}
+                  holderIds={data.officeholders.map(({ holder }) => holder.person.id)}
+                  severalSeats={office.seats > 1}
+                  level={
+                    office.level === 'federal' || office.level === 'state' ? office.level : 'local'
+                  }
+                  outsideUnknown={outsideUnknown}
+                  ctx={ctx}
+                  testID={OFFICE_TEST_IDS.raceMoney}
+                />
+              </Block>
+            )}
+            {race === null ||
+            race.candidates.length === 0 ||
+            (nothingRaised && outsideUnknown) ? null : (
               <Block id="outside" style={SECTION} onPlace={place}>
                 <RaceOutsideBlock
                   race={race}
@@ -490,6 +513,11 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
                 <OfficeWin {...block} />
               </Block>
             ) : null}
+            {seatMoney === null ? null : (
+              <Block id="seatMoney" style={SECTION} onPlace={place}>
+                <SeatMoneyBlock seat={seatMoney} ctx={ctx} testID={OFFICE_TEST_IDS.seatMoney} />
+              </Block>
+            )}
             {wide ? null : (
               <Block id="where" style={SECTION} onPlace={place}>
                 <OfficeWhere data={data} t={t} headed={true} />

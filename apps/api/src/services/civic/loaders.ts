@@ -29,6 +29,7 @@ import {
   termPayCents,
   toFieldMeta,
   toPartyLabel,
+  soleRunOf,
 } from '@citizenrun/shared';
 import type {
   CampaignLinkView,
@@ -68,6 +69,7 @@ import type { HolderUpNextRef } from '../offices/win-path-money.ts';
 import { buildWinLineRecord } from '../offices/win-path-record.ts';
 import { pickNextElection } from './next-election.ts';
 import type { ElectionCandidate } from './next-election.ts';
+import { resultNoVote, storedNoVoteSql } from './no-vote.ts';
 import { personSummaryRows } from './person-summary.ts';
 
 // The batch loaders (L-civic-loaders, D-480): one loader per shape, ids in, a Map keyed by the
@@ -160,25 +162,64 @@ function outlineOf(row: OfficeSummaryRow): OfficeSummary['outline'] {
   return { svg: row.districtOutlineSvg, bbox: [minX, minY, maxX, maxY] };
 }
 
-/** The newest general result (L-office-summary step 8b); null when the office has none. */
-function lastResultOf(row: OfficeSummaryRow): OfficeSummary['lastResult'] {
+type VoteCounts = Pick<ResultView, 'totalVotes' | 'winnerVotes' | 'marginVotes'>;
+
+/** The votes of a stored result. A total of 0 is no count: none of the three is known then. */
+function countedVotes(votes: VoteCounts): VoteCounts {
+  return votes.totalVotes === 0
+    ? { totalVotes: null, winnerVotes: null, marginVotes: null }
+    : votes;
+}
+
+/**
+ * The newest general result (L-office-summary step 8b); null when the office has none. The answer has no
+ * names, so whether nobody else ran is decided here; where the row names nobody who stood (soleRunOf),
+ * `contested` is sent as not known, and no reader says more than the row does.
+ */
+function lastResultOf(
+  row: OfficeSummaryRow,
+  log: Pick<Logger, 'warn'>,
+): OfficeSummary['lastResult'] {
   if (row.lastResultId === null || row.lastResultElectionDate === null) {
     return null;
   }
-  const total = row.lastResultTotalVotes;
-  const margin = row.lastResultMarginVotes;
+  const counted = countedVotes({
+    totalVotes: row.lastResultTotalVotes,
+    winnerVotes: row.lastResultWinnerVotes,
+    marginVotes: row.lastResultMarginVotes,
+  });
+  const { totalVotes: total, marginVotes: margin } = counted;
+  const race = {
+    contested: row.lastResultContested,
+    candidates: row.lastResultCandidates,
+    totalVotes: total,
+    winnerVotes: counted.winnerVotes,
+  };
+  const sole = soleRunOf({
+    ...race,
+    noVote: resultNoVote(
+      {
+        ...race,
+        id: row.lastResultId,
+        sourceUrl: row.lastResultSourceUrl,
+        noVote: row.lastResultNoVote,
+      },
+      log,
+    ),
+  });
   return {
     resultId: row.lastResultId,
     electionDate: row.lastResultElectionDate,
     totalVotes: total,
-    winnerVotes: row.lastResultWinnerVotes,
+    winnerVotes: counted.winnerVotes,
     marginVotes: margin,
     // Points in TypeScript with the shared rounding, never SQL round() (L-rounding).
     marginPoints:
       margin !== null && total !== null && total > 0
         ? roundHalfAwayFromZero((100 * margin) / total, 1)
         : null,
-    contested: row.lastResultContested,
+    contested: race.contested === false && sole === null ? null : race.contested,
+    nobodyElseRan: sole === 'nobody_else',
     certified: row.lastResultCertified ?? false,
     sourceUrl: sendableAddress(row.lastResultSourceUrl),
     checkedAt: row.lastResultCheckedAt,
@@ -379,10 +420,12 @@ export function winLineOf(
         ? null
         : { rateBp, baseKind: row.retentionTurnoutBasis };
   } else if (general !== null) {
-    if (general.contested === false) {
+    const sole = soleRunOf(general);
+    if (sole !== null) {
       result = {
         kind: 'unopposed',
         year: yearOf(general.electionDate),
+        nobodyElseRan: sole === 'nobody_else',
         certified: general.certified,
       };
     } else if (general.marginVotes !== null) {
@@ -613,6 +656,7 @@ function toOfficeSummary(
     placeholder: row.placeholder,
     completeness: row.completeness,
     partisan: row.partisan,
+    partySelection: row.partySelection,
     seats: row.seats,
     seatsKnown: row.seatsKnown,
     bodySize: row.bodySize,
@@ -674,7 +718,7 @@ function toOfficeSummary(
     featuredHolderTermEndedOn: row.featuredHolderTermEndedOn,
     featuredHolderParty,
     openSeat: row.openSeat,
-    lastResult: lastResultOf(row),
+    lastResult: lastResultOf(row, input.ctx.log),
     electoral: electoralOf(row, input.ctx),
     fieldMeta,
     retiredAt: row.retiredAt,
@@ -1145,6 +1189,7 @@ type ResultDbRow = {
   yesVotes: number | null;
   noVotes: number | null;
   retained: boolean | null;
+  noVote: unknown;
   population18: number | null;
 };
 
@@ -1173,7 +1218,7 @@ function retentionOf(row: ResultDbRow): ResultView['retention'] {
  */
 export async function loadResultViews(
   db: Db | Tx,
-  input: { ids: readonly string[] },
+  input: { ids: readonly string[]; log: Pick<Logger, 'warn'> },
 ): Promise<Map<string, ResultView>> {
   const result = new Map<string, ResultView>();
   const ids = [...new Set(input.ids)];
@@ -1199,6 +1244,7 @@ export async function loadResultViews(
                r.yes_votes as "yesVotes",
                r.no_votes as "noVotes",
                r.retained,
+               ${storedNoVoteSql(sql`r`)} as "noVote",
                case when ${wholeElectorateSql(sql`r`)} then d.population_18 end as "population18"
         from results r
         join offices o on o.id = r.office_id
@@ -1207,9 +1253,10 @@ export async function loadResultViews(
     'objects',
   );
   for (const row of rows) {
+    const { totalVotes, winnerVotes, marginVotes } = countedVotes(row);
     const known =
-      row.totalVotes !== null && row.population18 !== null && row.population18 > 0
-        ? { votes: row.totalVotes, population: row.population18 }
+      totalVotes !== null && row.population18 !== null && row.population18 > 0
+        ? { votes: totalVotes, population: row.population18 }
         : null;
     result.set(row.id, {
       id: row.id,
@@ -1218,10 +1265,10 @@ export async function loadResultViews(
       party: row.party,
       seat: row.seat,
       turnoutClass: row.turnoutClass,
-      totalVotes: row.totalVotes,
+      totalVotes,
       turnoutPct: known === null ? null : roundDiv(100 * known.votes, known.population),
-      winnerVotes: row.winnerVotes,
-      marginVotes: row.marginVotes,
+      winnerVotes,
+      marginVotes,
       contested: row.contested,
       candidates:
         row.candidates === null
@@ -1236,6 +1283,7 @@ export async function loadResultViews(
       sourceUrl: sendableAddress(row.sourceUrl),
       checkedAt: row.checkedAt,
       retention: retentionOf(row),
+      noVote: resultNoVote(row, input.log),
     });
   }
   return result;

@@ -1,6 +1,7 @@
 import {
   assertNever,
   filingWindowState,
+  filledAt,
   formatDate,
   formatNumber,
   isAbout,
@@ -77,12 +78,17 @@ export type FilingCount =
   | { kind: 'countable'; days: number; date: string; zone: string | null }
   | { kind: 'closed' }
   | { kind: 'noElection' }
+  /** No next election is looked for of an office that is no longer listed. */
+  | { kind: 'retired' }
+  /** A party seat that no one files for. */
+  | { kind: 'filledAt'; at: 'caucus' | 'party_meeting' }
   | { kind: 'unknown' };
 
 /**
  * The days left to file: closed when filing has closed, whatever the date says, since the last day
  * is closed after its closing hour, or when the deadline has passed; countable when there is a
- * deadline today or later; otherwise no election, or not known.
+ * deadline today or later; otherwise no longer listed, filled at a caucus or a meeting, no election,
+ * or not known.
  */
 export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCount {
   if (office.filingStatus === 'closed') {
@@ -105,7 +111,15 @@ export function filingCount(office: OfficeSummary, ctx: CardContext): FilingCoun
     const days = window.state === 'open' ? window.daysLeft : window.closesInDays;
     return { kind: 'countable', days, date: deadline.date, zone: deadline.timezone };
   }
-  return office.filingStatus === 'no_election' ? { kind: 'noElection' } : { kind: 'unknown' };
+  const noElection = office.filingStatus === 'no_election';
+  if (noElection && office.retiredAt !== null) {
+    return { kind: 'retired' };
+  }
+  const at = filledAt(office);
+  if (at !== null) {
+    return { kind: 'filledAt', at };
+  }
+  return noElection ? { kind: 'noElection' } : { kind: 'unknown' };
 }
 
 /** True when a deadline is too far off to count days to: its month and its year are said instead. */
@@ -313,7 +327,7 @@ function votesFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactM
  * Days to file as a fact: the count with its closing date, on the flag at seven days or fewer; past
  * a year, the month and the year filing closes with the whole date under them, and no count; or
  * "closed" or the unknown phrase, of the next election or of the days, when the days cannot be
- * counted. A day count is exact, so it never takes the estimate word, and it never appears without
+ * counted; that the office is no longer listed, or where a party seat is filled. A day count is exact, so it never takes the estimate word, and it never appears without
  * its date.
  */
 export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardContext): FactModel {
@@ -353,6 +367,20 @@ export function daysToFileFact(office: OfficeSummary, t: TFunction, ctx: CardCon
         kind: 'phrase',
         phrase: t('common:notKnownYet'),
         label: t('cards:fact.nextElection'),
+        dateLine: null,
+      };
+    case 'retired':
+      return {
+        kind: 'phrase',
+        phrase: t('cards:fact.retired'),
+        label: t('cards:fact.office'),
+        dateLine: null,
+      };
+    case 'filledAt':
+      return {
+        kind: 'phrase',
+        phrase: filing.at === 'caucus' ? t('cards:fact.caucus') : t('cards:fact.partyMeeting'),
+        label: t('cards:fact.filledAt'),
         dateLine: null,
       };
     case 'unknown':

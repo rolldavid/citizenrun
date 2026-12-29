@@ -161,10 +161,10 @@ describe('feedCardCanvases', () => {
       lastResult: item.lastResult,
     };
     expect(page?.alt).toBe(runAgainstAltText(data, t, ctx));
-    expect(page?.alt).toContain('Nobody ran in 2023.');
+    expect(page?.alt).toContain('The 2023 race was uncontested.');
     expect(page?.model).toEqual(buildRunAgainstModel(data, t, ctx, ALLOWED));
     // The item's own result gives the card its status, and the caller's word lets it show.
-    expect(officeModel(page).top.sticker).toBe('Nobody ran in 2023');
+    expect(officeModel(page).top.sticker).toBe('Uncontested 2023');
     expect(
       officeModel(pagesOf(item, { stickerAllowed: false, photoHrefFor: noPhoto })[0]).top.sticker,
     ).toBeNull();
@@ -539,7 +539,7 @@ describe('planStickers', () => {
 });
 
 /** A status drawn as a sticker: the label in capitals. */
-const STICKER_LABEL = /^(OPEN SEAT|NOBODY RAN IN \d{4}|WON BY [\d,]+ VOTES?)$/;
+const STICKER_LABEL = /^(OPEN SEAT|UNCONTESTED \d{4}|WON BY [\d,]+ VOTES?)$/;
 
 /** The stickers of a drawn canvas: a line that is a status in capitals, or any tilted group. */
 function stickersOf(nodes: readonly Drawn[]): string[] {
@@ -571,6 +571,7 @@ function headlineModel(name: keyof typeof HEADLINE_FIXTURES): HeadlineModel {
     case 'newFilingLongOffice':
       return present(buildNewFilingModel(H[name], t, ctx), name);
     case 'story':
+    case 'storySeatsUp':
     case 'storyWithFacts':
       return present(buildStoryModel(H[name], t, ctx), name);
     case 'setLocation':
@@ -620,7 +621,7 @@ describe('sticker rules', () => {
     };
     expect(
       stickersOf(draw(createElement(CardCanvas, { page: shownPage, colors: COLORS, width: 540 }))),
-    ).toEqual(['NOBODY RAN IN 2023']);
+    ).toEqual(['UNCONTESTED 2023']);
 
     // A fact with the flag: the flag is the canvas's one coral block.
     const flagged = allowedModel(FEED_RUN_AGAINST_FIXTURES.unpaidFlagWins.data);

@@ -36,6 +36,7 @@ import {
   insertComment,
   insertDeclaration,
   insertElection,
+  insertFilingTrack,
   insertJurisdiction,
   insertOffice,
   insertOfficeholder,
@@ -435,6 +436,69 @@ describe('GET /v1/notifications', () => {
       .set({ filingDeadline: '2027-05-30', filingDeadlineTime: '09:00' })
       .where(eq(elections.id, election.id));
     expect(await read()).toEqual([item]);
+  });
+
+  it('a reminder shows the closing hour of its day as it is now', async () => {
+    const viewer = await user();
+    const seat = await office();
+    const election = await insertElection(db(), {
+      officeId: seat.id,
+      electionDate: '2027-11-02',
+      filingDeadline: '2027-05-27',
+      filingDeadlineTime: '12:00',
+    });
+    const setHour = (table: 'elections' | 'filing_tracks', hour: string | null) =>
+      db().execute(
+        table === 'elections'
+          ? sql`update elections set filing_deadline_time = ${hour}::time where id = ${election.id}::uuid`
+          : sql`update filing_tracks set closes_time = ${hour}::time
+                where election_id = ${election.id}::uuid and track = 'independent'`,
+      );
+    await insertFilingTrack(db(), {
+      electionId: election.id,
+      track: 'independent',
+      opensOn: null,
+      closesOn: '2027-05-27',
+      closesTime: '12:00',
+    });
+    const own = await insertDeclaration(db(), {
+      userId: viewer.id,
+      officeId: seat.id,
+      ballotLine: 'independent',
+    });
+    const stored = {
+      electionId: election.id,
+      officeId: seat.id,
+      days: 3,
+      closesOn: '2027-05-27',
+      closesTime: '12:00',
+    } as const;
+    // The row of the run and the row of a follow, told apart by the run they name.
+    await write(
+      viewer.id,
+      deadlineReminderRow({ ...stored, declarationId: own.id, threshold: 3 }),
+      dayAt(1, 10),
+    );
+    await write(
+      viewer.id,
+      deadlineReminderRow({ ...stored, declarationId: null, threshold: 7 }),
+      dayAt(1, 9),
+    );
+    const hours = async () =>
+      ofType((await page(viewer.auth)).items, 'deadline_reminder').map((item) => [
+        item.declarationId === null ? 'follow' : 'run',
+        item.closesOn,
+        item.closesTime,
+      ]);
+    await setHour('filing_tracks', '17:00');
+    await setHour('elections', '16:00');
+    expect(await hours()).toEqual([
+      ['run', '2027-05-27', '17:00'],
+      ['follow', '2027-05-27', '16:00'],
+    ]);
+    // No source states the hour any more: none is made up.
+    await setHour('filing_tracks', null);
+    expect((await hours())[0]).toEqual(['run', '2027-05-27', null]);
   });
 
   it('a changed deadline is pinned until read', async () => {

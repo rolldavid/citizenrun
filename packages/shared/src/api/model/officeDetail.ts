@@ -38,6 +38,7 @@ import type { OfficeDetailLastBallot } from './officeDetailLastBallot.ts';
 import type { OfficeDetailLean } from './officeDetailLean.ts';
 import type { OfficeDetailNextElection } from './officeDetailNextElection.ts';
 import type { OfficeDetailNextVote } from './officeDetailNextVote.ts';
+import type { OfficeDetailNoDate } from './officeDetailNoDate.ts';
 import type { OfficeDetailOfficeholdersItem } from './officeDetailOfficeholdersItem.ts';
 import type { OfficeDetailOpenSeat } from './officeDetailOpenSeat.ts';
 import type { OfficeDetailOutline } from './officeDetailOutline.ts';
@@ -57,8 +58,10 @@ import type { PayPeriod } from './payPeriod.ts';
 import type { PaySort } from './paySort.ts';
 import type { PersonSummary } from './personSummary.ts';
 import type { PublicDeclarationView } from './publicDeclarationView.ts';
+import type { RaceCampaigns } from './raceCampaigns.ts';
 import type { RaceOutsideMoney } from './raceOutsideMoney.ts';
 import type { ResultView } from './resultView.ts';
+import type { SeatCampaigns } from './seatCampaigns.ts';
 import type { WinPath } from './winPath.ts';
 
 export interface OfficeDetail {
@@ -78,6 +81,7 @@ export interface OfficeDetail {
   completeness: OfficeDetailCompleteness;
   /** @nullable */
   partisan: boolean | null;
+  partySelection: PartySelection | null;
   seats: number;
   seatsKnown: boolean;
   /** @nullable */
@@ -201,7 +205,6 @@ export interface OfficeDetail {
   electionOffice: ElectionOfficeView | null;
   /** @nullable */
   voterInfoUrl: string | null;
-  partySelection: PartySelection | null;
   /** @nullable */
   eligibility: OfficeDetailEligibilityItem[] | null;
   budget: OfficeDetailBudget;
@@ -236,6 +239,8 @@ export interface OfficeDetail {
    */
   unnamedSeats: OfficeDetailUnnamedSeatsItem[] | null;
   /** @nullable */
+  noDate: OfficeDetailNoDate;
+  /** @nullable */
   incomingWinners: OfficeDetailIncomingWinners;
   /** @nullable */
   lastBallot: OfficeDetailLastBallot;
@@ -246,6 +251,8 @@ export interface OfficeDetail {
   /** @minimum 0 */
   candidatesCount: number;
   raceOutside: RaceOutsideMoney;
+  raceCampaigns: RaceCampaigns;
+  seatCampaigns: SeatCampaigns;
   declaredRunners: PublicDeclarationView[];
   /** @minimum 0 */
   declaredRunnersCount: number;

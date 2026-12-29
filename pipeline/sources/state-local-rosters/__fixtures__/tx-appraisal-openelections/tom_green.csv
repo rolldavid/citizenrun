@@ -1,0 +1,57 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day
+Tom Green,1-BS1,Ballots Cast,,,,2,,,
+Tom Green,1-BS1,U.S. Senate,,REP,KEN PAXTON,1,1,0,0
+Tom Green,1-BS1,U.S. Senate,,DEM,JAMES TALARICO,1,1,0,0
+Tom Green,1-BS1,U.S. Senate,,LIB,TED BROWN,0,0,0,0
+Tom Green,106-BS2,"Board of Directors, Place 1",,,LYLEANN MCCLELLAN THEE,160,10,110,40
+Tom Green,106-BS2,"Board of Directors, Place 1",,,JAY GARRETT,164,7,109,48
+Tom Green,106-BS2,"Board of Directors, Place 1",,,WALTER HOLIK JR.,105,11,60,34
+Tom Green,106-BS2,"Board of Directors, Place 1",,,Under Votes,169,8,112,49
+Tom Green,106-BS2,"Board of Directors, Place 1",,,Over Votes,0,0,0,0
+Tom Green,106-BS2,"Board of Directors, Place 2",,,MARY CASPER,210,19,137,54
+Tom Green,106-BS2,"Board of Directors, Place 2",,,MARTIN FARRIS,163,9,103,51
+Tom Green,106-BS2,"Board of Directors, Place 2",,,BASIL EL-MASRI,46,0,33,13
+Tom Green,106-BS2,"Board of Directors, Place 2",,,Under Votes,179,8,118,53
+Tom Green,106-BS2,"Board of Directors, Place 2",,,Over Votes,0,0,0,0
+Tom Green,106-BS2,"Board of Directors, Place 3",,,DWAIN GRIDER,354,15,232,107
+Tom Green,106-BS2,"Board of Directors, Place 3",,,Under Votes,244,21,159,64
+Tom Green,106-BS2,"Board of Directors, Place 3",,,Over Votes,0,0,0,0
+Tom Green,107-BS3,"Board of Directors, Place 1",,,LYLEANN MCCLELLAN THEE,141,8,91,42
+Tom Green,107-BS3,"Board of Directors, Place 1",,,JAY GARRETT,113,1,79,33
+Tom Green,107-BS3,"Board of Directors, Place 1",,,WALTER HOLIK JR.,101,4,75,22
+Tom Green,107-BS3,"Board of Directors, Place 1",,,Under Votes,161,6,109,46
+Tom Green,107-BS3,"Board of Directors, Place 1",,,Over Votes,0,0,0,0
+Tom Green,107-BS3,"Board of Directors, Place 2",,,MARY CASPER,173,6,113,54
+Tom Green,107-BS3,"Board of Directors, Place 2",,,MARTIN FARRIS,132,5,97,30
+Tom Green,107-BS3,"Board of Directors, Place 2",,,BASIL EL-MASRI,45,1,32,12
+Tom Green,107-BS3,"Board of Directors, Place 2",,,Under Votes,166,7,112,47
+Tom Green,107-BS3,"Board of Directors, Place 2",,,Over Votes,0,0,0,0
+Tom Green,107-BS3,"Board of Directors, Place 3",,,DWAIN GRIDER,325,7,225,93
+Tom Green,107-BS3,"Board of Directors, Place 3",,,Under Votes,191,12,129,50
+Tom Green,107-BS3,"Board of Directors, Place 3",,,Over Votes,0,0,0,0
+Tom Green,108-BS4,"Board of Directors, Place 1",,,LYLEANN MCCLELLAN THEE,73,8,42,23
+Tom Green,108-BS4,"Board of Directors, Place 1",,,JAY GARRETT,59,2,39,18
+Tom Green,108-BS4,"Board of Directors, Place 1",,,WALTER HOLIK JR.,111,10,75,26
+Tom Green,108-BS4,"Board of Directors, Place 1",,,Under Votes,71,5,48,18
+Tom Green,108-BS4,"Board of Directors, Place 1",,,Over Votes,0,0,0,0
+Tom Green,108-BS4,"Board of Directors, Place 2",,,MARY CASPER,117,9,74,34
+Tom Green,108-BS4,"Board of Directors, Place 2",,,MARTIN FARRIS,91,8,59,24
+Tom Green,108-BS4,"Board of Directors, Place 2",,,BASIL EL-MASRI,23,1,17,5
+Tom Green,108-BS4,"Board of Directors, Place 2",,,Under Votes,83,7,54,22
+Tom Green,108-BS4,"Board of Directors, Place 2",,,Over Votes,0,0,0,0
+Tom Green,108-BS4,"Board of Directors, Place 3",,,DWAIN GRIDER,219,18,141,60
+Tom Green,108-BS4,"Board of Directors, Place 3",,,Under Votes,95,7,63,25
+Tom Green,108-BS4,"Board of Directors, Place 3",,,Over Votes,0,0,0,0
+Tom Green,108-BS5,"Board of Directors, Place 1",,,LYLEANN MCCLELLAN THEE,42,1,29,12
+Tom Green,108-BS5,"Board of Directors, Place 1",,,JAY GARRETT,36,0,27,9
+Tom Green,108-BS5,"Board of Directors, Place 1",,,WALTER HOLIK JR.,123,10,80,33
+Tom Green,108-BS5,"Board of Directors, Place 1",,,Under Votes,42,0,26,16
+Tom Green,108-BS5,"Board of Directors, Place 1",,,Over Votes,0,0,0,0
+Tom Green,108-BS5,"Board of Directors, Place 2",,,MARY CASPER,78,2,55,21
+Tom Green,108-BS5,"Board of Directors, Place 2",,,MARTIN FARRIS,82,5,53,24
+Tom Green,108-BS5,"Board of Directors, Place 2",,,BASIL EL-MASRI,14,0,11,3
+Tom Green,108-BS5,"Board of Directors, Place 2",,,Under Votes,69,4,43,22
+Tom Green,108-BS5,"Board of Directors, Place 2",,,Over Votes,0,0,0,0
+Tom Green,108-BS5,"Board of Directors, Place 3",,,DWAIN GRIDER,173,5,116,52
+Tom Green,108-BS5,"Board of Directors, Place 3",,,Under Votes,70,6,46,18
+Tom Green,108-BS5,"Board of Directors, Place 3",,,Over Votes,0,0,0,0

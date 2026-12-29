@@ -42,6 +42,8 @@ party_committee:
     # The number of members is the party's to set (§ 101(9)): no count is written.
     - key: 'county-committee-member'
       office_type: 'party-committee'
+      # § 3113 says a convention may choose a party's officers; no section says that one does.
+      selection: null
       applies_to: null
       title: '{jurisdiction} County Committee Member'
       seats:

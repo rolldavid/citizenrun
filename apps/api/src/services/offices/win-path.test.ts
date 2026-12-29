@@ -100,6 +100,7 @@ function general(overrides: Partial<OfficeLastResult> = {}): OfficeLastResult {
     marginVotes: 5400,
     marginPoints: 10.4,
     contested: true,
+    nobodyElseRan: false,
     certified: true,
     sourceUrl: 'https://example.test/fixture-results',
     checkedAt: CHECKED,
@@ -262,7 +263,8 @@ describe('the shared arithmetic', () => {
     expect(turnoutRateBp(1, 16)).toBe(625);
   });
 
-  it('turnout is null when either count is not known or the base is 0', () => {
+  it('turnout is null when either count is not known or 0', () => {
+    expect(turnoutRateBp(0, 118000)).toBeNull();
     expect(turnoutRateBp(null, 118000)).toBeNull();
     expect(turnoutRateBp(52000, null)).toBeNull();
     expect(turnoutRateBp(52000, 0)).toBeNull();
@@ -332,7 +334,12 @@ describe('resultPart', () => {
   });
 
   it('W2 and W3: unopposed and unofficial results are passed as the general', () => {
-    const unopposed = general({ contested: false, marginVotes: null, marginPoints: null });
+    const unopposed = general({
+      contested: false,
+      nobodyElseRan: true,
+      marginVotes: null,
+      marginPoints: null,
+    });
     expect(resultPart({ summary: summary({ lastResult: unopposed }), row: ROW })).toMatchObject({
       status: 'known',
       general: { contested: false },
@@ -728,6 +735,8 @@ describe('buildWinPath', () => {
       holders: [],
       benchmark: {
         medianReceiptsCents: null,
+        medianSpentCents: null,
+        spentSample: null,
         sample: 3,
         cycles: [2024, 2022],
         groupLevel: 'state',

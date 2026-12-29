@@ -6,6 +6,7 @@ export type OfficeWinLineResult =
   | {
       kind: 'unopposed';
       year: number;
+      nobodyElseRan: boolean;
       certified: boolean;
     }
   | {

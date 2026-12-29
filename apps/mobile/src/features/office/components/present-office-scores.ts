@@ -6,7 +6,9 @@ import {
   formatDate,
   formatMoney,
   formatNumber,
+  issuesOnFile,
   leanLabel,
+  lastRacesBearOut,
   partyLabel,
   resultPeople,
   resultSeatOf,
@@ -15,6 +17,7 @@ import {
   wholePercentBp,
   voteKindText,
   openSeatCertainty,
+  soleRunOf,
 } from '@citizenrun/shared';
 import type {
   DealInput,
@@ -46,6 +49,7 @@ import { OfficeResultPeople } from './office-result-people';
 import type { OfficeResultPeopleProps, ResultPersonRow } from './office-result-people';
 import { OfficeResultSeat, OfficeResultWords, OfficeResultYear } from './office-result-year';
 import { OFFICE_TEST_IDS } from './office-test-ids';
+import { noVoteOf, noVoteSources, presentNoVote } from './present-no-vote';
 import {
   dealPayAndHours,
   formatEstimate,
@@ -137,8 +141,8 @@ function dealImpact(
   if (headline !== null) {
     return { level: headline.impactLabel, issueName: issueName(headline.issueId, issues, t) };
   }
-  // An empty match on a placeholder cannot tell us what the office controls.
-  if (office.placeholder && office.powers.length === 0 && office.issueRelevance.length === 0) {
+  // With nothing on file of what the office decides, no match says nothing of it.
+  if (!issuesOnFile(office)) {
     return null;
   }
   // Scored for this viewer, and none of their issues is the office's.
@@ -243,14 +247,6 @@ export function presentDealParts(
     }
   });
   return parts;
-}
-
-/**
- * Whether the page says that nobody knows how many hold the office. A placeholder's one notice says
- * that of all its details.
- */
-export function saysSeatsNotKnown(office: OfficeDetail): boolean {
-  return seatsNotKnown(office) && (!office.placeholder || sentOrNull(office.endedOn) !== null);
 }
 
 /** Whether the page can write a sentence of the deal, or has an issue to let the viewer choose. */
@@ -432,18 +428,24 @@ export function presentResultPeople(
 ): OfficeResultPeopleProps {
   const { people, otherVotes, gap, missingVotes } = resultPeople(result);
   const figures = (
-    votes: number,
+    votes: number | null,
     shareBp: number | null,
   ): Pick<ResultPersonRow, 'votes' | 'share'> => ({
-    votes: t('office:results.personVotes', {
-      count: votes,
-      number: formatNumber(votes, ctx.locale),
-    }),
+    votes:
+      votes === null
+        ? null
+        : t('office:results.personVotes', {
+            count: votes,
+            number: formatNumber(votes, ctx.locale),
+          }),
     share: shareBp === null ? null : t('office:results.share', { shareBp }),
   });
   const won = seatsNotKnown(office) ? t('office:results.elected') : t('office:results.won');
   let note: string | null = null;
-  if (people.length === 0) {
+  if (noVoteOf(result) !== null) {
+    // The sheet says over its sources why there are no votes.
+    note = null;
+  } else if (people.length === 0 || gap === 'no_votes') {
     note = t('office:results.allNotKnown');
   } else if (people.length === 1 && result.contested === true) {
     note = t('office:results.othersNotKnown');
@@ -545,6 +547,7 @@ export function presentResults(
     rows: office.results.map((result) => {
       const year = resultYear(result, t);
       const seat = seatWords(result, t);
+      const noVote = presentNoVote(result, t);
       const each = resultDepthOf(depth, result);
       const retention = result.kind === 'retention' ? (each?.retention ?? null) : null;
       const kept = retention === null ? null : retentionWords(retention, t, ctx);
@@ -568,10 +571,16 @@ export function presentResults(
       if (result.kind === 'retention') {
         marginCell = kept === null ? UNKNOWN : whole(kept, DEPTH_TEST_IDS.officeResultRetention);
       } else {
+        const sole = soleRunOf(result);
         marginCell =
-          result.contested === false
-            ? words(t('office:results.uncontested'))
-            : count(result.marginVotes);
+          sole !== null
+            ? words(
+                sole === 'nobody_else'
+                  ? t('office:results.uncontested')
+                  : t('office:results.noneListed'),
+              )
+            : // A total of none is no count, so nothing is known of a margin.
+              count(result.totalVotes === 0 ? null : result.marginVotes);
       }
       const turnout = each?.turnout ?? null;
       // What the result's footing states as its value: the outcome, in the words of its cells.
@@ -589,7 +598,10 @@ export function presentResults(
                 }),
           winner: winnerCell,
           margin: marginCell,
-          votes: count(result.totalVotes),
+          votes:
+            noVote === null
+              ? count(result.totalVotes === 0 ? null : result.totalVotes)
+              : words(t('office:results.noVote.votes')),
           ...(withTurnout
             ? {
                 turnout:
@@ -631,7 +643,11 @@ export function presentResults(
                 page.openProof({
                   ...proof,
                   ...(action === undefined ? {} : { action }),
-                  sources: [...proof.sources, ...turnoutSources(turnout, t, ctx)],
+                  ...(noVote === null ? {} : { derived: noVote.sentence }),
+                  sources: [
+                    ...(noVote === null ? proof.sources : noVoteSources(noVote, proof.sources, t)),
+                    ...turnoutSources(turnout, t, ctx),
+                  ],
                   body: seat === null ? people : createElement(OfficeResultSeat, { seat }, people),
                 });
               },
@@ -656,11 +672,12 @@ export function presentTurnoutNotKnown(
   { locale }: Pick<CardContext, 'locale'>,
   depth: OfficeDepth = officeDepthOf(office),
 ): string | null {
-  const total = office.results.length;
+  const held = office.results.filter((result) => noVoteOf(result) === null);
+  const total = held.length;
   // The turnout of the newest vote to keep the holder stands with what it takes to win.
   const { turnout, retention } = office.winPath.result;
   const elsewhere = turnout === null ? null : (retention?.resultId ?? null);
-  const without = office.results.filter(
+  const without = held.filter(
     (result) => result.id !== elsewhere && (resultDepthOf(depth, result)?.turnout ?? null) === null,
   );
   if (without.length === 0 || without.length === total) {
@@ -787,13 +804,18 @@ function easeWords(row: EaseRow, office: OfficeDetail, t: TFunction, ctx: CardCo
       };
     }
     case 'uncontested': {
+      const alone = lastRacesBearOut(office.results);
       let sentence: string | null = null;
       if (known === 0) {
         sentence = t('office:ease.input.uncontestedNone');
       } else if (known === 0.5) {
-        sentence = t('office:ease.input.uncontestedOne');
+        sentence = alone
+          ? t('office:ease.input.uncontestedOne')
+          : t('office:ease.input.uncontestedOneNoneListed');
       } else if (known === 1) {
-        sentence = t('office:ease.input.uncontestedBoth');
+        sentence = alone
+          ? t('office:ease.input.uncontestedBoth')
+          : t('office:ease.input.uncontestedBothNoneListed');
       }
       return { sentence, unknownLabel: t('office:ease.input.uncontestedUnknown') };
     }

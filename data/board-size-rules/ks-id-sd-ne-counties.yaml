@@ -1,0 +1,238 @@
+# Verified county board sizes for South Dakota (completing all 66 counties / 322 seats from the
+# 2026 South Dakota County Fact Book) and Nebraska (expanded 5- and 7-seat commissioner boards
+# plus verified at-large commissioner boards from official county pages and 2024/2026 ballots).
+schema_version: 1
+sources:
+  - url: https://sdcountycommissioners.org/wp-content/uploads/2026/08/2026-County-Fact-Book-Digital.pdf
+    quote: County commissioners are elected by district in 50 counties while 16 counties elect at-large.
+  - url: https://adamscountyne.gov/board-of-commissioners
+  - url: https://antelopecounty.nebraska.gov/commissioners
+  - url: https://www.hallcountyne.gov/government/board_of_commissioners/members.php
+  - url: https://kearneycounty.ne.gov/county-board/
+  - url: https://countyelectionresults.nebraska.gov/election_files/Otoe/2026_General_official_results.pdf
+  - url: https://www.sarpy.gov/332/Board-Members
+  - url: https://www.co.webster.ne.us/webpages/board/board_members.html
+  - url: https://www.yorkcounty.ne.gov/county-board.html
+  - url: https://countyelectionresults.nebraska.gov/election_files/Dakota/2026_General_official_results.pdf
+  - url: https://countyelectionresults.nebraska.gov/election_files/Hooker/2026_General_official_results.pdf
+  - url: https://countyelectionresults.nebraska.gov/election_files/Kimball/2026_General_unofficial_results.pdf
+  - url: https://countyelectionresults.nebraska.gov/election_files/Thayer/2026_General_official_results.pdf
+  - url: https://nebraskalegislature.gov/laws/statutes.php?statute=23-148
+    quote: The county board of commissioners in all counties having not more than four hundred thousand inhabitants as determined by the most recent federal decennial census shall consist of three persons except as follows
+sizes:
+  # South Dakota: 7 counties completing all 66 boards (322 seats total)
+  - state: SD
+    unit_key: census:134541
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2026 South Dakota County Fact Book, p. 5: Clay County 5 commissioners, At-Large; 3 seats elected in 2024 and 2 in 2026.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SD
+    unit_key: census:112961
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2026 South Dakota County Fact Book, p. 5: Custer County 5 commissioners, At-Large; 2 seats elected in 2024 and 3 in 2026.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SD
+    unit_key: census:174988
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2026 South Dakota County Fact Book, p. 5: Fall River County 5 commissioners, At-Large; 3 seats elected in 2024 and 2 in 2026.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SD
+    unit_key: census:174991
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2026 South Dakota County Fact Book, p. 5: Hanson County 5 commissioners, Districted.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SD
+    unit_key: census:209459
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2026 South Dakota County Fact Book, p. 5: Hutchinson County 5 commissioners, Districted.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SD
+    unit_key: census:175004
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2026 South Dakota County Fact Book, p. 5: Oglala Lakota County 5 commissioners, Districted.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SD
+    unit_key: census:211852
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: '2026 South Dakota County Fact Book, p. 5: Todd County 5 commissioners, Districted.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  # Nebraska: expanded 7-seat and 5-seat commissioner boards and verified at-large boards
+  - state: NE
+    unit_key: census:108352
+    office_type_id: county-commission
+    seats: 7
+    basis: official_source
+    source: 1
+    derived_from: 'Adams County Board of Commissioners lists Districts 1-7; 2026 general ballot elected Districts 1, 3, 5, and 7.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:139090
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 2
+    derived_from: 'Antelope County Commissioners page lists Districts 1-5.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:169502
+    office_type_id: county-commission
+    seats: 7
+    basis: official_source
+    source: 3
+    derived_from: 'Hall County Board of Commissioners members page lists Districts 1-7; 2024 general ballot elected Districts 2, 4, and 6.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:130181
+    office_type_id: county-commission
+    seats: 7
+    basis: official_source
+    source: 4
+    derived_from: 'Kearney County Board of Commissioners page lists Districts 1-7; 2026 general ballot elected Districts 1, 3, 5, and 7.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:169509
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 5
+    derived_from: 'Otoe County 2026 official general results elect Districts 1, 2, and 3; 2024 general results elect Districts 4 and 5.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:169515
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 6
+    derived_from: 'Sarpy County Board Members page lists Districts 1-5.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:169521
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 7
+    derived_from: 'Webster County Board Members page lists Districts 1-5.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:190788
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 8
+    derived_from: 'York County Board page lists Districts 1-5.'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:169491
+    office_type_id: county-commission
+    seats: 5
+    basis: official_source
+    source: 9
+    derived_from: 'Dakota County 2024 general ballot elected 3 at-large commissioners and 2026 general ballot elected 2 at-large commissioners.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:130179
+    office_type_id: county-commission
+    seats: 3
+    basis: official_source
+    source: 10
+    derived_from: 'Hooker County 2026 general ballot lists County Commissioner Vote For 2 at large.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:130182
+    office_type_id: county-commission
+    seats: 3
+    basis: official_source
+    source: 11
+    derived_from: 'Kimball County 2026 general ballot lists County Commissioner Vote for up to Two at large; 2024 general ballot lists 1 seat.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:169519
+    office_type_id: county-commission
+    seats: 3
+    basis: official_source
+    source: 12
+    derived_from: 'Thayer County 2026 general ballot lists County Commissioner Vote For 2 at large; 2024 general ballot lists Vote For 1.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:169514
+    office_type_id: county-commission
+    seats: 3
+    basis: official_source
+    source: 13
+    derived_from: 'Rock County 2024 general ballot lists County Commissioner At Large Vote For 1 (3-member at-large board under Neb. Rev. Stat. 23-148).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+removals: []

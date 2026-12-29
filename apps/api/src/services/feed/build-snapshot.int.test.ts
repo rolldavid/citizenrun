@@ -284,7 +284,12 @@ async function everyCardWorld(): Promise<{ viewerId: string; districtId: string 
   // sleeper_win: an uncontested stage result a year old on an office of the viewer's issue B.
   const sleeper = await insertOffice(db, { districtId: home.districtId });
   await setOfficeIssues(db, sleeper.id, [{ issueId: issueB, relevance: 2 }]);
-  await insertResult(db, { officeId: sleeper.id, contested: false });
+  await insertResult(db, {
+    officeId: sleeper.id,
+    contested: false,
+    totalVotes: 900,
+    winnerVotes: 900,
+  });
   // results: a result two days old in the viewer's state; the office's own card was seen.
   const today = localDateTimeIn(ZONE, now).date;
   const resulted = await insertOffice(db, { districtId: elsewhereInState.id });

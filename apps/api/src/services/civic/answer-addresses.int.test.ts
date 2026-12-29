@@ -16,6 +16,7 @@ import {
   insertCandidacy,
   insertElection,
   insertFilingTrack,
+  insertMoneySeatCycle,
   insertMoneySurfaceFixture,
   insertOffice,
   insertOfficeholder,
@@ -34,10 +35,11 @@ import {
   newId,
 } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
-import { beforeEach, describe, expect, it } from 'vitest';
+import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import type { z } from 'zod';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { addNoVoteColumn } from '../../testing/no-vote-column.ts';
 import { loadOfficeDetail } from '../offices/get-office.ts';
 import { loadPersonDetail } from '../people/get-person.ts';
 import { resetRecordContextCache } from '../records/context.ts';
@@ -87,6 +89,13 @@ type World = { officeIds: string[]; personIds: string[] };
 /** An office, its people and its race with an address in every place an answer reads one from. */
 async function world(): Promise<World> {
   const money = await insertMoneySurfaceFixture(db);
+  await insertMoneySeatCycle(db, {
+    officeId: money.officeId,
+    // A campaign is told of only by the name of a person on file.
+    personId: money.personIds[0] ?? null,
+    electionDate: '2024-11-05',
+    finish: 'winner',
+  });
   const record = await insertRecordFixture(db);
   await turnRecordSwitches(db, testApp.deps.clock, {
     records: true,
@@ -465,6 +474,22 @@ async function world(): Promise<World> {
     status: 'on_ballot',
     sourceUrl: `${SITE}/ballot-list`,
   });
+  // Another election of that day, whose day stands on a page of its own.
+  const alsoHeld = await insertElection(db, {
+    officeId: council.id,
+    kind: 'general',
+    party: 'republican',
+    electionDate: day(-10),
+    fieldMeta: { election_date: proof('also-held') },
+  });
+  const alsoRan = await insertPerson(db, { name: 'Ida Holm', ...party });
+  await insertCandidacy(db, {
+    personId: alsoRan.id,
+    electionId: alsoHeld.id,
+    party: 'republican',
+    status: 'on_ballot',
+    sourceUrl: `${SITE}/ballot-list`,
+  });
 
   // A judge kept in office, for a retention's own proof, with one count of the voters: two that
   // differ, as above, give no turnout to prove.
@@ -509,8 +534,24 @@ async function world(): Promise<World> {
       takesOfficeBasis: 'unknown_start',
     });
   }
+  // A race that the law decided without a vote.
+  const alone = await insertOffice(db, { seats: 1 });
+  const declared = await insertResult(db, {
+    officeId: alone.id,
+    electionDate: day(-30),
+    certified: true,
+    contested: false,
+    totalVotes: null,
+    candidates: [{ name: 'Jon Reed', party: null, votes: 0, winner: true }],
+    sourceUrl: `${SITE}/declared`,
+    checkedAt: CHECKED_AT,
+  });
+  const noVote = { seats: 1, law: 'Fixture Code 9-1', law_url: `${SITE}/law` };
+  await db.execute(
+    sql`update results set no_vote = ${JSON.stringify(noVote)}::jsonb where id = ${declared.id}::uuid`,
+  );
   return {
-    officeIds: [officeId, money.officeId, president.id, judge.id, council.id, board.id],
+    officeIds: [officeId, money.officeId, president.id, judge.id, council.id, board.id, alone.id],
     personIds: [record.member.id, candidate.id],
   };
 }
@@ -613,7 +654,7 @@ function addressesOf(
 
 /** Every address field of a shape but the ones a FieldMeta holds, which one function makes. */
 function namedPaths(schema: z.ZodType): string[] {
-  return [...pathsOf(schema)].filter((path) => !/fieldMeta|Meta\.|\.meta\./.test(path));
+  return [...pathsOf(schema)].filter((path) => !/fieldMeta|Meta\.|Metas\[\]\.|\.meta\./.test(path));
 }
 
 /** Fields no source's address is stored for: signed links to our own files, and links to our own pages. */
@@ -624,6 +665,7 @@ const NOT_FILLED: Readonly<Record<'office' | 'person', readonly string[]>> = {
   office: [
     // Made from a candidate id, or fixed: the national agency's own pages.
     '.raceOutside.sourceUrl',
+    '.raceCampaigns.campaigns[].sourceUrl',
     '.winLine.money.proof.sourceUrl',
     '.winPath.money.holders[].proof.sourceUrl',
     '.winPath.money.holders[].kinds.industries.proof.sourceUrl',
@@ -639,6 +681,7 @@ const SHAPES = { office: OfficeDetailSchema, person: PersonDetailSchema } as con
 
 describe('the addresses of an office answer and a person answer', () => {
   it('are sent where they are clean, and never where they hold personal data', async () => {
+    onTestFinished(await addNoVoteColumn(db));
     const made = await world();
     const clean = await answers(made);
     for (const kind of ['office', 'person'] as const) {
@@ -697,6 +740,7 @@ describe('the addresses of an office answer and a person answer', () => {
             partyLabel: { sourceUrl: null },
             person: { name: 'Bo Ekwall', partyLabel: { sourceUrl: null } },
           },
+          { sourceUrl: null, person: { name: 'Ida Holm' } },
         ],
       },
     });

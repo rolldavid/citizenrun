@@ -1,6 +1,7 @@
 import { createI18n } from '@citizenrun/shared';
 import type { FilingTrack, TFunction } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { useState } from 'react';
 import type { JSX } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -534,7 +535,7 @@ describe('RunPlanScreenView', () => {
     const { petitionDue } = planOf(fixtures.runPlanOpen).plan.track ?? {};
     if (petitionDue == null) throw new Error('the fixture has no petition day');
     const day = deadlineDate(petitionDue, 'America/New_York', { locale: 'en', now: NOW });
-    expect(nameOf(next)).toBe(`Next step. Collect petition signatures. due ${day}`);
+    expect(nameOf(next)).toBe(`Next step. Collect petition signatures. Due ${day}`);
     const [first] = within(screen.getByTestId('run.sheet-scroll')).getAllByRole('button');
     expect(first).toBe(next);
     expect(precedes(next, screen.getByTestId('run.deadline-live'))).toBe(true);
@@ -686,7 +687,7 @@ describe('RunPlanScreenView', () => {
     for (const deadline of deadlines) {
       // The count never stands without its date.
       expect(deadline.textContent).toContain('5 days to file');
-      expect(deadline.textContent).toContain('due ');
+      expect(deadline.textContent).toContain('Due ');
     }
     expect(screen.getByTestId('run.steps-progress').textContent).toBe('1 of 6 done');
 
@@ -697,7 +698,7 @@ describe('RunPlanScreenView', () => {
     expect(within(sheet).getByText(english('run:steps.filePaperwork.body'))).toBeTruthy();
     const due = within(sheet).getByTestId('run.step-due');
     expect(due.textContent).toContain('5 days to file');
-    expect(due.textContent).toContain('due ');
+    expect(due.textContent).toContain('Due ');
     const source = within(sheet).getByTestId('run.step-source');
     expect(nameOf(source)).toContain('example.test');
     expect(nameOf(source)).toMatch(/High confidence|Medium confidence|Low confidence/u);
@@ -1615,16 +1616,95 @@ describe('RunPlanScreenView', () => {
     fireEvent.click(screen.getByTestId('run.calendar-settings'));
     expect(onOpenSettings).toHaveBeenCalledTimes(1);
 
-    draw(planWith(fixtures.runPlanOpen, { calendar: { ...open.calendar, status: 'denied' } }));
+    draw(
+      planWith(fixtures.runPlanOpen, {
+        calendar: { ...open.calendar, status: 'denied', said: 'denied' },
+      }),
+    );
     expect(screen.getByText(english('run:calendar.denied'))).toBeTruthy();
 
     onAdd.mockClear();
     draw(
-      planWith(fixtures.runPlanOpen, { calendar: { ...open.calendar, status: 'failed', onAdd } }),
+      planWith(fixtures.runPlanOpen, {
+        calendar: { ...open.calendar, status: 'failed', said: 'failed', onAdd },
+      }),
     );
     expect(screen.getByText(english('common:device.calendar.failed'))).toBeTruthy();
     fireEvent.click(screen.getByTestId('run.calendar-retry'));
     expect(onAdd).toHaveBeenCalledTimes(1);
+  });
+
+  it('what the calendar already has', { timeout: 15_000 }, () => {
+    const onAdd = vi.fn<(texts: RunCalendarTexts, repeat?: 'changed' | 'all') => void>();
+    const show = (
+      vm: RunPlanViewModel,
+      over: Partial<ReturnType<typeof planOf>['calendar']> = {},
+    ) => {
+      onAdd.mockClear();
+      toasts.shown.length = 0;
+      draw(planWith(vm, { calendar: { ...planOf(vm).calendar, onAdd, ...over } }));
+    };
+    const press = (testID: string): unknown => {
+      fireEvent.click(screen.getByTestId(testID));
+      return onAdd.mock.calls[0]?.[1];
+    };
+
+    // iOS cannot look: it says so before the first press, and Android has no need to.
+    show(fixtures.runPlanOpen);
+    expect(screen.getByTestId('run.calendar-maybe-there').textContent).toBe(
+      'Added these before? Adding them again can make copies.',
+    );
+    show(fixtures.runPlanOpen, { updates: true });
+    expect(screen.queryByTestId('run.calendar-maybe-there')).toBeNull();
+    show(fixtures.runPlanWeb);
+    expect(screen.queryByTestId('run.calendar-maybe-there')).toBeNull();
+
+    show(fixtures.runPlanCalendarPartial, { tally: { added: 2, done: 2, changed: 0, total: 3 } });
+    expect(screen.getByText('2 of 3 added. Try again adds the rest.')).toBeTruthy();
+    expect(press('run.calendar-retry')).toBeUndefined();
+
+    show(fixtures.runPlanCalendarUnchecked);
+    expect(screen.getByText(english('common:device.calendar.unchecked'))).toBeTruthy();
+    expect(press('run.calendar-retry')).toBeUndefined();
+
+    show(fixtures.runPlanCalendarChanged);
+    expect(screen.getByText(/^1 date changed since you added it\./)).toBeTruthy();
+    expect(press('run.calendar-add-changed')).toBe('changed');
+
+    show(fixtures.runPlanCalendarAlready);
+    expect(toasts.shown.map(({ text }) => text)).toEqual(['Already in your calendar.']);
+    expect(press('run.calendar-add-again')).toBe('all');
+    show(fixtures.runPlanCalendarAlready, { updates: true });
+    expect(screen.queryByTestId('run.calendar-add-again')).toBeNull();
+
+    show(fixtures.runPlanOpen, { status: 'updated', said: 'updated', updates: true });
+    expect(toasts.shown.map(({ text }) => text)).toEqual(['Updated in your calendar.']);
+  });
+
+  it('the last answer about the calendar stands while the next is waited for', () => {
+    const vm = fixtures.runPlanCalendarPartial;
+    let wait: () => void = () => undefined;
+    const Waiting = () => {
+      const [status, setStatus] = useState<'partial' | 'adding'>('partial');
+      wait = () => {
+        setStatus('adding');
+      };
+      return (
+        <RunPlanScreenView vm={planWith(vm, { calendar: { ...planOf(vm).calendar, status } })} />
+      );
+    };
+    renderWithProviders(
+      <NowOverrideContext.Provider value={NOW}>
+        <Waiting />
+      </NowOverrideContext.Provider>,
+    );
+    const retry = screen.getByTestId('run.calendar-retry');
+    retry.focus();
+    act(() => {
+      wait();
+    });
+    expect(screen.getByTestId('run.calendar-retry')).toBe(retry);
+    expect(document.activeElement).toBe(retry);
   });
 
   it('petition editing', () => {

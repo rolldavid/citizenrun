@@ -74,6 +74,7 @@ const OFFICE: OfficeSummary = {
   placeholder: false,
   completeness: null,
   partisan: true,
+  partySelection: null,
   seats: 1,
   seatsKnown: true,
   bodySize: null,
@@ -219,6 +220,7 @@ describe('presentOfficeCard', () => {
       marginVotes: 5400,
       marginPoints: 10.4,
       contested: true,
+      nobodyElseRan: false,
       certified: true,
       sourceUrl: 'https://wrencounty.example/results-2024',
       checkedAt: '2026-11-09T15:00:00.000Z',
@@ -237,7 +239,15 @@ describe('presentOfficeCard', () => {
       { lastResult: wonBy },
       { lastResult: { ...wonBy, certified: false } },
       { lastResult: wonBy, seats: 3 },
-      { lastResult: { ...wonBy, contested: false, marginVotes: null, marginPoints: null } },
+      {
+        lastResult: {
+          ...wonBy,
+          contested: false,
+          nobodyElseRan: true,
+          marginVotes: null,
+          marginPoints: null,
+        },
+      },
       { lastResult: { ...wonBy, marginVotes: null, marginPoints: null } },
     ];
     for (const over of cases) {
@@ -425,6 +435,14 @@ describe('presentOfficeCard', () => {
   });
 
   it('one known score still gives both meters, the other not known yet', () => {
+    // With no issue on file nothing says what the office decides: neither that it touches none of
+    // the viewer's, nor a score. With no other score the row is gone.
+    const unread = { impact: 0, headlineIssueId: null, issues: [] };
+    for (const impactMode of ['personal', 'single_issue'] as const) {
+      const card = present({ ...unread, impactMode, ease: 50, easeConfidence: 'high' });
+      expect(card.impact).toMatchObject({ name: 'Impact', score: null, phrase: null });
+      expect(present({ ...unread, impactMode, ease: null }).impact).toBeNull();
+    }
     const easeOnly = present({ ease: 72, easeConfidence: 'high', impact: null });
     expect(easeOnly.ease?.phrase).toBe('Easier than most');
     expect(easeOnly.impact).toMatchObject({ name: 'Impact', score: null, phrase: null });
@@ -509,6 +527,18 @@ describe('presentOfficeCard', () => {
     ).toBe('Filing closed Mon, Nov 2.');
 
     expect(present({ filingStatus: 'dates_not_known', filingDeadline: null }).closingLine).toBe(
+      'Filing deadline not known yet. Confirm with your election office.',
+    );
+    // A party seat says where it is filled, and only while no next election is known.
+    const seat = {
+      partySelection: 'party_meeting',
+      filingStatus: 'dates_not_known',
+      filingDeadline: null,
+    } as const;
+    expect(present({ ...seat, nextElection: null }).closingLine).toBe(
+      'Filled at a party meeting, not by filing.',
+    );
+    expect(present(seat).closingLine).toBe(
       'Filing deadline not known yet. Confirm with your election office.',
     );
     // A date in another year carries the year.

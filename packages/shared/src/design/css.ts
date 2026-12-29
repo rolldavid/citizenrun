@@ -236,6 +236,15 @@ function glowCss(token: GlowToken): string {
   return `radial-gradient(circle,${rgba(token.color, token.peak)} 0%,${rgba(token.color, 0)} ${percent(token.fadeAt)})`;
 }
 
+/** The two colors of the logo's mark, each by itself: a drawing's stops take a color, not a gradient. */
+function markColors(theme: ThemeName): string[] {
+  const { stops } = gradient[theme].mark;
+  return [
+    `--gradient-mark-start:${stops[0]?.[0] ?? ''}`,
+    `--gradient-mark-end:${stops[1]?.[0] ?? ''}`,
+  ];
+}
+
 /** The properties that change with the theme: colors, gradients and shadows. */
 function themeProperties(theme: ThemeName): string[] {
   return [
@@ -243,6 +252,7 @@ function themeProperties(theme: ThemeName): string[] {
     ...CSS_GRADIENTS.map(
       (name) => `--gradient-${kebabCase(name)}:${linearGradientCss(gradient[theme][name])}`,
     ),
+    ...markColors(theme),
     ...CSS_SHADOWS.map((name) => `--shadow-${name}:${shadowCss(shadow[theme][name])}`),
   ];
 }
@@ -306,6 +316,10 @@ function documentPageRules(): string[] {
     `header{display:flex;align-items:center;min-height:${px(size.appBar)};border-bottom:${hairline} solid var(--rule-soft)}`,
     `header a{font:${strong};color:var(--text);text-decoration:none;min-height:${px(size.target)};display:inline-flex;align-items:center;gap:${px(space.x2)}}`,
     'header svg{flex:none}',
+    // The logo's mark: its gradient in the theme, and the name's color where the palette is forced.
+    'header stop{stop-color:var(--gradient-mark-start)}',
+    'header stop+stop{stop-color:var(--gradient-mark-end)}',
+    '@media (forced-colors:active){header path{fill:currentColor}}',
     'header a:hover,header a:focus-visible{text-decoration-line:underline}',
     `main{padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
     // What stands under a document: a form keeps this room itself, the answer to it has none.
@@ -432,6 +446,13 @@ function publicHeroRules(): string[] {
     `.os-hero__facts dd{font-weight:${String(FONT_CSS.semibold.weight)};text-align:right}`,
     '.os-hero__facts dt:first-of-type,.os-hero__facts dt:first-of-type+dd{border-top:0}',
     `.os-hero__confidence,.os-hero__source{display:block;font:${meta};color:var(--text-secondary);text-align:right}`,
+    `.os-hero__group{display:block;font:${meta};color:var(--text-secondary)}`,
+    '.os-hero__names{list-style:none;padding:0}',
+    `.os-hero__names li{padding-top:${px(space.x1)}}`,
+    `.os-hero__names+.os-hero__group,.os-hero__more>.os-hero__group{padding-top:${px(space.x2)}}`,
+    `.os-hero__more summary{display:flex;align-items:center;justify-content:flex-end;min-height:${px(size.target)};color:var(--brand-text);cursor:pointer}`,
+    '.os-hero__more summary::before{content:"+";padding-right:.35em}.os-hero__more[open] summary::before{content:"\\2212"}',
+    `.os-hero__more summary:focus-visible{outline:${px(rule.focus)} solid var(--focus-ring);outline-offset:${px(rule.focusGap)}}`,
     `.os-hero__note{padding-top:${px(space.x3)};font:${label}}`,
     ...TAKE_OVER_RULES,
   ];

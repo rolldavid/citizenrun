@@ -18,6 +18,7 @@ import type {
   FitsDayJob,
   JurisdictionKind,
   Level,
+  PartySelection,
   PayKind,
   PayMaxPeriod,
   PayPeriod,
@@ -118,6 +119,7 @@ export type OfficeSummaryRow = {
   placeholder: boolean;
   completeness: 'complete' | 'partial' | 'minimal' | null;
   partisan: boolean | null;
+  partySelection: PartySelection | null;
   seats: number;
   /** False when `seats` states nothing (D-1111): seatsKnownSql. */
   seatsKnown: boolean;
@@ -249,6 +251,10 @@ export type OfficeSummaryRow = {
   lastResultWinnerVotes: number | null;
   lastResultMarginVotes: number | null;
   lastResultContested: boolean | null;
+  lastResultCandidates:
+    { name: string; party: string | null; votes: number; winner: boolean }[] | null;
+  /** results.no_vote as it is stored; null while the table has no such column. */
+  lastResultNoVote: unknown;
   lastResultCertified: boolean | null;
   lastResultSourceUrl: string | null;
   lastResultCheckedAt: string | null;
@@ -623,6 +629,7 @@ export async function officeSummaryRows(
           o.placeholder as "placeholder",
           o.completeness as "completeness",
           o.partisan as "partisan",
+          o.party_selection as "partySelection",
           o.seats as "seats",
           ${seatsKnownSql('o')} as "seatsKnown",
           o.body_size as "bodySize",
@@ -716,6 +723,8 @@ export async function officeSummaryRows(
           lr.winner_votes as "lastResultWinnerVotes",
           lr.margin_votes as "lastResultMarginVotes",
           lr.contested as "lastResultContested",
+          lr.candidates as "lastResultCandidates",
+          lr.no_vote as "lastResultNoVote",
           lr.certified as "lastResultCertified",
           lr.source_url as "lastResultSourceUrl",
           ${isoInstant(sql`lr.checked_at`)} as "lastResultCheckedAt",
@@ -860,6 +869,7 @@ export async function officeSummaryRows(
         ) fh on true
         left join lateral (
           select r.id, r.election_date, r.total_votes, r.winner_votes, r.margin_votes, r.contested,
+                 r.candidates, to_jsonb(r) -> 'no_vote' as no_vote,
                  r.certified, r.source_url, r.checked_at,
                  ${wholeElectorateSql(sql`r`)} as whole_electorate
           from results r
@@ -1761,7 +1771,8 @@ function listedSql(input: RankedPageInput): SQL[] {
     ...(input.pastOpening === undefined
       ? []
       : [
-          sql`not exists (select from ${openingRowsSql(input.pastOpening)} w where w.office_id = o.id)`,
+          sql`not exists (select from ${openingRowsSql(input.pastOpening)} w
+                          where w.office_id = o.id and ${stillOpensSql(input.todayPagoPago)})`,
         ]),
   ];
 }
@@ -1774,12 +1785,21 @@ function openingRowsSql({ level }: OpeningOf): SQL {
 }
 
 /**
+ * Whether the office `o` keeps its place in an opening order on `today`. A scoring run stores no
+ * deadline that has passed, so one before `today` has passed since: the office then has its place by
+ * Opportunity among the offices after the order, until the next run (D-1170).
+ */
+function stillOpensSql(today: string): SQL {
+  return sql`(o.next_filing_deadline is null or o.next_filing_deadline >= ${today}::date)`;
+}
+
+/**
  * The offices of an opening order (L-office-list) after `place`, at most `limit`, with their places. An
- * office retired since the last scoring run is left out.
+ * office retired since the last scoring run is left out, and one whose deadline has passed since.
  */
 export async function officeOpeningPage(
   db: Db | Tx,
-  input: OpeningOf & { place: number; limit: number },
+  input: OpeningOf & { place: number; limit: number; todayPagoPago: string },
 ): Promise<(OfficeListRow & { place: number })[]> {
   // index: office_opening_order_pkey, office_level_order_pkey, offices_pkey, jurisdictions_pkey
   const rows = await db.execute<OfficeListDbRow & { place: number }>(
@@ -1789,6 +1809,7 @@ export async function officeOpeningPage(
         join offices o on o.id = w.office_id
         join jurisdictions j on j.id = o.jurisdiction_id
         where w.place > ${input.place}::int and o.retired_at is null and not o.placeholder
+          and ${stillOpensSql(input.todayPagoPago)}
         order by w.place
         limit ${input.limit}`,
     'objects',

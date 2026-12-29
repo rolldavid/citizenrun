@@ -52,7 +52,7 @@ describe('CARD-new-filing', () => {
             kind: 'figure',
             value: '3',
             aboutWord: null,
-            label: 'Filed so far',
+            label: 'Filings on file',
             flag: false,
             dateLine: null,
           },
@@ -176,11 +176,15 @@ describe('CARD-new-filing', () => {
       kind: 'figure',
       value: '0',
     });
+    expect(factsOf({ ...data, filedCount: 1 }).facts[0]).toMatchObject({
+      value: '1',
+      label: 'Filing on file',
+    });
     expect(factsOf({ ...data, filedCount: 12400 }).facts[0]).toMatchObject({ value: '12.4K' });
     expect(factsOf({ ...data, filedCount: null }).facts[0]).toEqual({
       kind: 'phrase',
       phrase: 'not known yet',
-      label: 'Filed so far',
+      label: 'Filings on file',
       dateLine: null,
     });
   });

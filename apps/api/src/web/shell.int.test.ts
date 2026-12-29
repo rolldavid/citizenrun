@@ -619,8 +619,8 @@ describe('logged-out redirects and route classes', () => {
       expect(await viewerIn(path, cookieHeader(auth.token)), path).toEqual(['account']);
     }
     expect(await viewerIn('/activity', cookieHeader(auth.token))).toEqual(['account']);
-    // Where the cookie is not read nothing is said, so no page claims what it does not know.
-    expect(await viewerIn('/how-we-count', cookieHeader(auth.token))).toEqual([]);
+    // The shell of a page that is not there says nothing of who asked.
+    expect(await viewerIn('/no-such-page', cookieHeader(auth.token))).toEqual([]);
   });
 
   it('/activity logged out redirects to /?next=%2Factivity with no-store', async () => {

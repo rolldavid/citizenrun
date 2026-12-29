@@ -52,7 +52,7 @@ export function VisitorBar({ onSignUp, onLogIn }: VisitorBarProps): JSX.Element 
         },
       ]}
     >
-      <Lockup form={layout.isTight ? 'tile' : 'full'} capHeight={size.wordmarkCap.appBar} />
+      <Lockup form={layout.isTight ? 'mark' : 'full'} capHeight={size.wordmarkCap.appBar} />
       <View style={ACTIONS}>
         <Button
           variant="quiet"

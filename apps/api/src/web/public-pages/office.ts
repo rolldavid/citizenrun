@@ -4,7 +4,7 @@ import type { OfficeDetail, TFunction } from '@citizenrun/shared';
 import { winLineText } from '@citizenrun/shared/win-path';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
-import { loadOfficeDetail } from '../../services/offices/get-office.ts';
+import { loadOfficeDetail, loadPublicCandidates } from '../../services/offices/get-office.ts';
 import { escapeHtml } from '../escape.ts';
 import { buildPublicPageData, publicPageResult } from '../inject.ts';
 import type { PublicPageResult } from '../inject.ts';
@@ -84,7 +84,7 @@ function winLineForms(detail: OfficeDetail, t: TFunction): string[] {
 /**
  * E-WEB-15: a slug with an upper-case letter answers 301 to its lower case; the office is read
  * through E-OFF-01's service with no viewer; an id answers 301 to the slug. The page names
- * officeholders and filed candidates, people from public records, and never a user (INV-56).
+ * officeholders and candidates, people from public records, and never a user (INV-56).
  */
 export async function officePage(
   deps: Deps,
@@ -110,7 +110,10 @@ export async function officePage(
   }
   const ctx = pageContextOf(env);
   const { t } = ctx;
-  const image = await officeImageMeta(deps, { id: detail.id, now });
+  const [image, candidates] = await Promise.all([
+    officeImageMeta(deps, { id: detail.id, now }),
+    loadPublicCandidates(deps, detail, now),
+  ]);
   const meta = officePageMeta(
     detail,
     image?.altSentences ?? [],
@@ -122,7 +125,7 @@ export async function officePage(
     },
     winLineForms(detail, t),
   );
-  const facts = officeFacts(detail, t, now)
+  const facts = officeFacts(detail, t, now, candidates)
     .map((fact) => `<dt>${escapeHtml(fact.term)}</dt><dd>${fact.definition}</dd>`)
     .join('');
   const hero =

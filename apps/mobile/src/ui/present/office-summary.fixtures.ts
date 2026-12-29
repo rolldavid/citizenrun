@@ -55,6 +55,7 @@ const KNOWN: OfficeSummary = {
   placeholder: false,
   completeness: null,
   partisan: false,
+  partySelection: null,
   seats: 1,
   seatsKnown: true,
   bodySize: null,
@@ -273,6 +274,7 @@ export const LAST_RESULT_FIXTURES: Readonly<Record<'wonBy' | 'unopposed', Office
       marginVotes: 5400,
       marginPoints: 10.4,
       contested: true,
+      nobodyElseRan: false,
     },
   },
   // Nobody lost, so there is no margin.
@@ -286,6 +288,7 @@ export const LAST_RESULT_FIXTURES: Readonly<Record<'wonBy' | 'unopposed', Office
       marginVotes: null,
       marginPoints: null,
       contested: false,
+      nobodyElseRan: true,
     },
   },
 };

@@ -140,6 +140,7 @@ export const HEADLINE_FIXTURES: Readonly<{
   newFiling: NewFilingData;
   newFilingLongOffice: NewFilingData;
   story: NationwideStoryData;
+  storySeatsUp: NationwideStoryData;
   storyWithFacts: NationwideStoryData;
   setLocation: null;
   confirmDistricts: null;
@@ -158,6 +159,8 @@ export const HEADLINE_FIXTURES: Readonly<{
   },
   // Utility regulators in eleven states, with neither count known: the statement and one source line.
   story: STORY,
+  // As the API sends it: the seats up alone, in one tile as wide as two.
+  storySeatsUp: { ...STORY, seatsUp: 14 },
   // The same with both counts: the two fact tiles over the source line.
   storyWithFacts: { ...STORY, seatsUp: 14, unfiledSeats: 6 },
   // The two prompts take no data.

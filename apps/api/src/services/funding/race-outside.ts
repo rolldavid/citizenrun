@@ -1,12 +1,17 @@
 import type { Db, Tx } from '@citizenrun/db';
 import { peopleCyclesInScopes } from '@citizenrun/db/records';
 import type { MoneyPersonCycleRow } from '@citizenrun/db/records';
-import type { MoneyOutsideTotal, RaceOutsideMoney, RenderedLine } from '@citizenrun/shared';
+import type {
+  MoneyOutsideTotal,
+  RaceCampaigns,
+  RaceOutsideMoney,
+  RenderedLine,
+} from '@citizenrun/shared';
 import { sumLikeRows } from '@citizenrun/shared/funding';
 import { fundingShown, line } from '@citizenrun/shared/record';
 import type { RecordContext } from '@citizenrun/shared/record';
 import { sql } from 'drizzle-orm';
-import { loadDisputedPeriods } from './disputed.ts';
+import { loadDisputedPeriods, withShownFigures } from './disputed.ts';
 import { coverageOf, httpsOrNull, outsideWire, spendingSpanOf } from './figures.ts';
 import {
   heldRowsOf,
@@ -16,6 +21,7 @@ import {
   shownOutside,
 } from './outside.ts';
 import type { OutsideSpending, PeriodOutside } from './outside.ts';
+import { measureOf, NO_CAMPAIGNS, raceCampaignsOf } from './race-campaigns.ts';
 import { applyRaceRule } from './race.ts';
 import { scopeFacts } from './scopes.ts';
 import type { ScopeFacts } from './scopes.ts';
@@ -27,9 +33,18 @@ import type { ScopeFacts } from './scopes.ts';
 
 const FEDERAL = 'federal';
 
-export type RaceElection = { id: string; officeId: string; officeTypeId: string; date: string };
+export type RaceElection = {
+  id: string;
+  officeId: string;
+  officeTypeId: string;
+  /** The State the office is of. */
+  state: string;
+  date: string;
+};
 /** A person in the race, as the candidate list shows them; no slug without a public page. */
 export type RaceCandidate = { personId: string; name: string; slug: string | null };
+/** A person on the race's candidate list, with whether they still run (D-1147). */
+export type RaceRunner = RaceCandidate & { running: boolean };
 
 /** The first letter of the FEC candidate ids of each federal office. */
 const CANDIDATE_LETTERS: Readonly<Record<string, string>> = {
@@ -75,7 +90,7 @@ function federalPeriod(date: string): number {
  */
 export function periodOfElection(
   cycles: readonly MoneyPersonCycleRow[],
-  election: Omit<RaceElection, 'officeTypeId'>,
+  election: Pick<RaceElection, 'id' | 'officeId' | 'date'>,
   byYear: boolean,
 ): MoneyPersonCycleRow | null {
   const newest = [...cycles].sort((a, b) => b.cycle - a.cycle);
@@ -310,28 +325,34 @@ export function raceOutsideOf(
   };
 }
 
+/** The money of a race: what others spent about it, and each candidate's own campaign. */
+export type RaceMoney = { outside: RaceOutsideMoney; campaigns: RaceCampaigns };
+
 /**
- * Outside spending for every candidate given of an election: `off` while `funding_on` is off, and
- * `not_known` while the office's money scope is not loaded. A fixed number of statements whatever
- * the number of candidates.
+ * The money of every candidate given of an election, their own and what others spent: `off` while
+ * `funding_on` is off, and `not_known` while the office's money scope is not loaded. A fixed number
+ * of statements whatever the number of candidates.
  */
-export async function raceOutsideMoney(
+export async function raceMoney(
   tx: Db | Tx,
   ctx: RecordContext,
   input: {
     scope: string;
     /** Null when no candidate is listed. */
     election: RaceElection | null;
-    candidates: readonly RaceCandidate[];
+    candidates: readonly RaceRunner[];
     /** How many more people are in the race than `candidates` holds. */
     unread: number;
     /** The FEC's page of the election; a state's race takes its scope's site. */
     federalUrl?: string | null;
   },
-): Promise<RaceOutsideMoney> {
-  const empty = { candidates: [], ...NO_TOTALS, sourceUrl: null };
+): Promise<RaceMoney> {
+  const nothing = (status: 'off' | 'not_known'): RaceMoney => ({
+    outside: { status, candidates: [], ...NO_TOTALS, sourceUrl: null },
+    campaigns: { status, measure: measureOf(input.scope), ...NO_CAMPAIGNS },
+  });
   if (!ctx.switches.fundingOn) {
-    return { status: 'off', ...empty };
+    return nothing('off');
   }
   // A person listed twice, in a primary and its runoff, is one candidate, at their first place.
   const candidates = [...new Map(input.candidates.map((c) => [c.personId, c])).values()];
@@ -342,7 +363,7 @@ export async function raceOutsideMoney(
     election === null ||
     candidates.length === 0
   ) {
-    return { status: 'not_known', ...empty };
+    return nothing('not_known');
   }
   const personIds = candidates.map((c) => c.personId);
   const [scope, disputed, cycles, keys] = await Promise.all([
@@ -356,7 +377,7 @@ export async function raceOutsideMoney(
     ),
   ]);
   if (scope === null) {
-    return { status: 'not_known', ...empty };
+    return nothing('not_known');
   }
   const byPerson = new Map<string, MoneyPersonCycleRow[]>();
   for (const pc of await applyRaceRule(tx, cycles)) {
@@ -382,7 +403,7 @@ export async function raceOutsideMoney(
       return pc?.scope === FEDERAL ? [...noneKeysOf(c.key, [pc.cycle]).values()] : [];
     }),
   });
-  return {
+  const outside = {
     ...raceOutsideOf(
       {
         candidates: named,
@@ -396,6 +417,17 @@ export async function raceOutsideMoney(
     ),
     sourceUrl:
       input.scope === FEDERAL ? (input.federalUrl ?? null) : httpsOrNull(scope.stateSiteUrl),
+  };
+  const shown = withShownFigures([...periods.values()], disputed);
+  return {
+    outside,
+    campaigns: raceCampaignsOf({
+      people: candidates,
+      unread: input.unread,
+      periods: new Map(shown.map((pc) => [pc.personId, pc])),
+      scope,
+      own: candidateLetter === null ? null : { letter: candidateLetter, state: election.state },
+    }),
   };
 }
 

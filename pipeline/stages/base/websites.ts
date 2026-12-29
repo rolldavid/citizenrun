@@ -12,6 +12,12 @@ import {
 import { websiteRequestUrl } from '../../crawlers/website-validate.ts';
 import type { WebsiteVerdict } from '../../crawlers/website-validate.ts';
 import {
+  ipedsAlternateNamesForEntry,
+  ipedsAlternateNamesForUnit,
+  ipedsWebsiteMeta,
+  type IpedsCollegeBoardEntry,
+} from '../../lib/ipeds-college-boards.ts';
+import {
   CIVICPATCH_SOURCE_URL,
   isOfficialPlaceHost,
   type CivicPatchWebsiteCandidate,
@@ -24,6 +30,7 @@ export const DISCOVERY_COUNTERS = [
   'website_discovered:dotgov',
   'website_discovered:wikidata',
   'website_discovered:civicpatch',
+  'website_discovered:ipeds',
   'website_discovery_unconfirmed',
 ] as const;
 export type DiscoveryCounter = (typeof DISCOVERY_COUNTERS)[number];
@@ -63,6 +70,8 @@ export type DiscoveryInput = {
   readonly wikidata: readonly OfficialWebsite[] | null;
   /** Verified CivicPatch website candidates for local governments; optional. */
   readonly civicpatch?: readonly CivicPatchWebsiteCandidate[] | null;
+  /** Verified NCES IPEDS HD2024 college board website and alternate-name entries; optional. */
+  readonly ipeds?: readonly IpedsCollegeBoardEntry[] | null;
   /** Validates a candidate exactly as a listed address (PIPE-base-load step 10). */
   readonly validate: (address: string) => Promise<WebsiteVerdict>;
   /** The home page body the validation of `address` fetched, or null when it cannot be read. */
@@ -75,7 +84,7 @@ export type DiscoveryInput = {
 
 type Candidate = {
   readonly address: string;
-  readonly source: 'dotgov' | 'wikidata' | 'civicpatch';
+  readonly source: 'dotgov' | 'wikidata' | 'civicpatch' | 'ipeds';
   readonly meta: (checkedAt: string) => FieldMetaRow;
 };
 
@@ -326,6 +335,24 @@ function candidatesOf(input: DiscoveryInput): Map<string, Candidate[]> {
   const wanted = new Set(input.units.filter((unit) => !unit.listed).map((unit) => unit.pid6));
   const out = new Map<string, Candidate[]>();
 
+  // (0) NCES IPEDS HD2024: curated official-list addresses for public college governing boards.
+  if (input.ipeds && input.ipeds.length > 0) {
+    const rows = input.ipeds
+      .filter(
+        (row) => row.state === input.state && row.website !== null && row.memberCollege !== true,
+      )
+      .sort((a, b) => byText(a.unit, b.unit));
+    for (const row of rows) {
+      const pid6 = row.unit.startsWith('census:') ? row.unit.slice('census:'.length) : row.unit;
+      if (!wanted.has(pid6) || row.website === null) continue;
+      pushTo(out, pid6, {
+        address: row.website,
+        source: 'ipeds',
+        meta: (checkedAt) => ipedsWebsiteMeta(row, checkedAt),
+      });
+    }
+  }
+
   // (a) The .gov registry: pass 1 preserves domainType and explicit kind words; pass 1.5 matches
   // unique canonical school/special-district forms preserving numbers and qualifiers; pass 2 falls
   // back to a unique domainType-compatible unitNameKey match without conflicting designators.
@@ -507,12 +534,23 @@ export async function discoverWebsites(
   input: DiscoveryInput,
 ): Promise<Map<string, DiscoveredSite | null>> {
   const candidates = candidatesOf(input);
+  const ipedsByPid6 = new Map<string, IpedsCollegeBoardEntry>();
+  for (const row of input.ipeds ?? []) {
+    if (row.state !== input.state) continue;
+    const pid6 = row.unit.startsWith('census:') ? row.unit.slice('census:'.length) : row.unit;
+    ipedsByPid6.set(pid6, row);
+  }
   const out = new Map<string, DiscoveredSite | null>();
   const units = input.units.filter((unit) => !unit.listed);
   await pool(units, DISCOVERY_CONCURRENCY, async (unit) => {
     // A source that could not be read may have named a candidate for the unit.
     let undecided =
       input.dotgov === null || (input.wikidata === null && wikidataCode(unit.feature) !== null);
+    const ipedsEntry = ipedsByPid6.get(unit.pid6);
+    const alternateNames =
+      ipedsEntry !== undefined
+        ? ipedsAlternateNamesForEntry(ipedsEntry)
+        : ipedsAlternateNamesForUnit(unit.pid6, input.state);
     for (const candidate of candidates.get(unit.pid6) ?? []) {
       const verdict = await input.validate(candidate.address);
       if (verdict.kind === 'unchecked') {
@@ -525,7 +563,7 @@ export async function discoverWebsites(
         undecided = true;
         continue;
       }
-      if (!namesUnit(html, unit.name)) {
+      if (!namesUnit(html, unit.name, alternateNames)) {
         input.count('website_discovery_unconfirmed');
         continue;
       }

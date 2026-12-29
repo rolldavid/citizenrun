@@ -100,6 +100,12 @@ party_committee:
     # townships are counted nowhere in the statute.
     - key: 'ward-or-township-committeeperson'
       office_type: 'party-committee'
+      # The block's sentence is about precincts; this one is about the wards.
+      selection:
+        value: 'primary_ballot'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-8.htm'
+        quote: 'At the primary in 1972 and at the general primary election every 4 years thereafter, each primary elector in cities having a population of 200,000 or over may vote for one candidate of his party in his ward for ward committeeperson.'
+        citation: '10 ILCS 5/7-8(b)'
       applies_to:
         name_pattern: '^Cook County '
         population_min: null
@@ -181,6 +187,12 @@ party_committee:
     # convention (10 ILCS 5/7-9(a)). No public ballot election or filing.
     - key: 'county-chair'
       office_type: 'party-committee'
+      # The committee elects its chair when it meets; the primary elects the committee.
+      selection:
+        value: 'party_meeting'
+        source_url: 'https://ilga.gov/Documents/legislation/ilcs/documents/001000050K7-9.htm'
+        quote: 'the county central committee of each political party shall meet within the county and proceed to organize by electing from its own number a chair'
+        citation: '10 ILCS 5/7-9(a)'
       applies_to: null
       title: '{jurisdiction} County Chair'
       seats:

@@ -661,6 +661,13 @@ describe('officeSummaryRows', () => {
     });
   });
 
+  it('how a party seat is filled is returned', async () => {
+    const db = getTestDb();
+    const seat = await insertOffice(db, { partySelection: 'caucus' });
+    expect((await rowFor(db, seat.id)).partySelection).toBe('caucus');
+    expect((await rowFor(db, (await insertOffice(db)).id)).partySelection).toBeNull();
+  });
+
   it('a placeholder says its number of seats is not known, unless an admin stated one', async () => {
     const db = getTestDb();
     const placeholder = await insertOffice(db, { placeholder: true });

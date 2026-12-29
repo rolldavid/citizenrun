@@ -1,76 +1,55 @@
-import {
-  MARK_BESIDE_NAME,
-  MarkSvg,
-  WORDMARK,
-  WordmarkSvg,
-  markSizeOnTile,
-} from '@citizenrun/cards/shell';
+import { MARK_BESIDE_NAME, MarkSvg, WORDMARK, WordmarkSvg } from '@citizenrun/cards/shell';
 import { BRAND } from '@citizenrun/shared';
+import { useId } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
 import { useTheme } from '@/ui/theme';
-import { radius, size, space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
-import { GradientFill } from './gradient-fill';
 import { useOnGradientSurface } from './pressable';
 
 export type LockupProps = {
-  /** 'full': the tile, then the name. 'tile': the tile alone, at the top of the icon rail. */
-  form: 'full' | 'tile';
-  /** The height of the name's capitals: one of size.wordmarkCap. */
+  /** 'full': the mark, then the name. 'mark': the mark alone, at the top of the icon rail. */
+  form: 'full' | 'mark';
+  /** The height of the name's capitals: one of size.wordmarkCap. It also sizes the mark. */
   capHeight: number;
 };
 
 const ROW: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space.x2 };
-const TILE: ViewStyle = {
-  width: size.chipSmall,
-  height: size.chipSmall,
-  borderRadius: radius.small,
-  overflow: 'hidden',
-  alignItems: 'center',
-  justifyContent: 'center',
-};
-/** The side of the mark on its tile, as the tile's drawing places it. */
-const MARK_ON_TILE = Math.round(markSizeOnTile(size.chipSmall) * 10) / 10;
-const MARK_BOX: ViewStyle = { width: MARK_ON_TILE, height: MARK_ON_TILE };
+/** On the page the row is as high as a small chip in every form, so what stands under it keeps its place. */
+const ROW_ON_PAGE: ViewStyle = { ...ROW, minHeight: size.chipSmall };
 
 /**
- * The lockup: the mark in white on a tile of the avatar gradient, then the typeset name, in the
- * phone's app bar and at the top of the rail. On a gradient surface the tile goes: the mark stands
- * in the color of text there, beside the name in the same color. Screen readers hear the name
- * once, as an image.
+ * The lockup: the mark in its gradient, then the typeset name in the color of text, in the phone's
+ * app bar and at the top of the rail. The mark has no ground of its own. On a gradient surface both
+ * stand in white. Screen readers hear the name once, as an image.
  */
 export function Lockup({ form, capHeight }: LockupProps): JSX.Element {
   const theme = useTheme();
   const onGradient = useOnGradientSurface();
-  const name =
-    form === 'tile' ? null : (
-      <View style={{ width: (capHeight * WORDMARK.width) / WORDMARK.height, height: capHeight }}>
-        <WordmarkSvg
-          capHeight={capHeight}
-          fill={onGradient ? theme.color.onHero : theme.color.text}
-        />
-      </View>
-    );
-  const alone = Math.round(capHeight * MARK_BESIDE_NAME.side);
+  const id = `mark-${useId().replace(/[^A-Za-z0-9]/g, '')}`;
+  const { angle, stops } = theme.gradient.mark;
+  const side = Math.round(capHeight * MARK_BESIDE_NAME.side);
   return (
-    <View style={ROW} accessible={true} role="img" accessibilityLabel={BRAND.displayName}>
-      {onGradient && form === 'full' ? (
-        <View style={{ width: alone, height: alone }}>
-          <MarkSvg size={alone} fill={theme.color.onHero} />
-        </View>
-      ) : (
-        <View style={TILE}>
-          <GradientFill gradient="avatar" />
-          {/* In a view of its own, so the mark is painted over the fill and not under it. */}
-          <View style={MARK_BOX}>
-            <MarkSvg size={MARK_ON_TILE} fill={theme.color.onHero} />
-          </View>
+    <View
+      style={onGradient ? ROW : ROW_ON_PAGE}
+      accessible={true}
+      role="img"
+      accessibilityLabel={BRAND.displayName}
+    >
+      <View style={{ width: side, height: side }}>
+        <MarkSvg size={side} fill={onGradient ? theme.color.onHero : { id, angle, stops }} />
+      </View>
+      {form === 'mark' ? null : (
+        <View style={{ width: (capHeight * WORDMARK.width) / WORDMARK.height, height: capHeight }}>
+          <WordmarkSvg
+            capHeight={capHeight}
+            fill={onGradient ? theme.color.onHero : theme.color.text}
+          />
         </View>
       )}
-      {name}
     </View>
   );
 }

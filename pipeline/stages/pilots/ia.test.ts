@@ -178,6 +178,7 @@ describe('Iowa, the merged template', () => {
     expect(template.government_types.map((g) => [g.key, g.kind])).toEqual([
       ['county', 'county'],
       ['city', 'city'],
+      ['township', 'township'],
       ['school-district', 'school_district'],
       ['merged-area', 'school_district'],
     ]);
@@ -437,7 +438,11 @@ describe('Iowa, the merged template', () => {
         ],
       ]);
       for (const office of officesOf(run, key)) {
-        expect(office.party_selection).toBe('caucus');
+        // Iowa Code § 43.100(1): the county central committee elects its chair; § 43.4(1): the
+        // caucuses elect its members and the delegates.
+        expect(office.party_selection).toBe(
+          office.office_type_id === 'party-committee' ? 'party_meeting' : 'caucus',
+        );
         expect(electionsOf(run, office.slug)).toEqual([]);
       }
     }

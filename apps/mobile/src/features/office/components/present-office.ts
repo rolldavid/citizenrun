@@ -10,6 +10,7 @@ import {
   contactLinkLabel,
   daysUntil,
   filingWindowState,
+  filledAt,
   firstSentence,
   formatCompact,
   formatDate,
@@ -19,6 +20,7 @@ import {
   formatNumber,
   isAbout,
   localDateTimeIn,
+  noDateText,
   officePlace,
   partyLabel,
   payMinimum,
@@ -49,10 +51,7 @@ import type {
   OfficeSectionId,
   OfficeSections,
 } from '@/features/office/view-models/office.types';
-import {
-  filledWithoutFiling,
-  OFFICE_SECTION_ORDER,
-} from '@/features/office/view-models/office-sections';
+import { OFFICE_SECTION_ORDER } from '@/features/office/view-models/office-sections';
 import { officeComingVotes } from '@/features/office/view-models/office-votes';
 import type { PersonEntry } from '@/lib/view-models/common.types';
 import { DEPTH_TEST_IDS, officeDepthOf, partyFactsOf, proofOf } from '@/lib/view-models/depth';
@@ -140,7 +139,9 @@ export type OfficeBlockId =
   | 'sources'
   | 'lastBallot'
   | 'running'
+  | 'campaigns'
   | 'outside'
+  | 'seatMoney'
   | 'posts'
   | 'still';
 
@@ -231,6 +232,8 @@ export function fieldLabel(field: string, t: TFunction): string {
       return t('office:field.endedOn');
     case 'successor':
       return t('office:field.successor');
+    case 'noDate':
+      return t('office:field.noDate');
     case 'title':
       return t('office:field.title');
     case 'seats':
@@ -697,7 +700,7 @@ export function presentSignUpSubject(
   const closes =
     window === null || window.closesOn === null || office.filingStatus !== 'open'
       ? null
-      : t('common:ui.closingRow.closes', {
+      : t('common:ui.closingPart.closes', {
           date: deadlineDate(window.closesOn, window.zone, ctx),
         });
   return {
@@ -966,6 +969,9 @@ function deadlineTile(
  * row for the sources the two facts stand on. Each is said here and nowhere else on the page, and
  * each opens what explains it.
  */
+/** The line with its last two words on one line, so that none stands alone under it. */
+const withLastWordsTogether = (line: string): string => line.replace(/ (?=\S+$)/, '\u00a0');
+
 export function presentHero(
   data: Pick<OfficeReadyData, 'office' | 'officeholders'> & {
     depth?: OfficeDepth;
@@ -997,9 +1003,9 @@ export function presentHero(
   const election =
     vote !== undefined
       ? comingVoteLine(vote, t, ctx.locale, 'medium')
-      : (office.filingStatus === 'no_election' && !filledWithoutFiling(office)) ||
+      : (office.filingStatus === 'no_election' && filledAt(office) === null) ||
           office.filingStatus === 'closed'
-        ? model.electionLine
+        ? withLastWordsTogether(noDateText(office, t, ctx.locale)?.line ?? model.electionLine)
         : null;
 
   let holder: HeroProps['holder'] = null;
@@ -1105,6 +1111,21 @@ export function presentEndedNotice(
   };
 }
 
+/** The notice that says why the next election has no date. */
+export const NO_DATE_NOTICE = 'no-election';
+
+/** The law or the source behind the reason that notice gives; null where it gives none. */
+export function presentNoDateSource(
+  office: OfficeDetail,
+  t: TFunction,
+  ctx: CardContext,
+  page: OfficePageActions,
+): SourceLinkProps | null {
+  return noDateText(office, t, ctx.locale) === null
+    ? null
+    : combinedSource(entriesFor(office.fieldMeta, ['noDate'], t, ctx), 'no-date', t, page);
+}
+
 /**
  * The notices that stand under the hero, in their fixed order. A party's precinct seat says last
  * who elects it (D-942 O-F). An office whose government has ended has none of them: its own notice
@@ -1115,6 +1136,7 @@ export function presentNotices(
   t: TFunction,
   onOpenSource: (url: string) => void,
   partySeat: OfficeDepth['partySeat'] = officeDepthOf(office).partySeat,
+  locale = 'en',
 ): OfficeNotice[] {
   const notices: OfficeNotice[] = [];
   if (sentOrNull(office.endedOn) !== null) {
@@ -1155,12 +1177,12 @@ export function presentNotices(
     office.filingStatus === 'no_election' &&
     office.retiredAt === null &&
     !office.placeholder &&
-    !filledWithoutFiling(office)
+    filledAt(office) === null
   ) {
     notices.push({
-      key: 'no-election',
+      key: NO_DATE_NOTICE,
       kind: 'info',
-      text: t('office:notice.noElection'),
+      text: noDateText(office, t, locale)?.sentence ?? t('office:notice.noElection'),
       testID: idOf('no-election'),
     });
   }
@@ -2722,20 +2744,11 @@ function partySeatOf(
   ctx: CardContext,
   page: OfficePageActions,
 ): FilingProps['partySeat'] {
-  let sentence: string;
-  switch (office.partySelection) {
-    case 'caucus':
-      sentence = t('office:partySelection.caucus');
-      break;
-    case 'party_meeting':
-      sentence = t('office:partySelection.partyMeeting');
-      break;
-    case 'primary_ballot':
-    case null:
-      return null;
-    default:
-      return assertNever(office.partySelection);
-  }
+  // With an election known the seat has a deadline, whatever the party's own rule says.
+  const at = filledAt(office);
+  if (at === null) return null;
+  const sentence =
+    at === 'caucus' ? t('office:partySelection.caucus') : t('office:partySelection.partyMeeting');
   const proof = office.fieldMeta.partySelection ?? null;
   const entries = entriesFor(pageFieldMeta(office, ctx.now), ['partySelection'], t, ctx);
   const title = fieldLabel('partySelection', t);
@@ -3447,7 +3460,7 @@ export type RunningProps = {
   /** The people who filed, one row each in the order they were sent; every row has the same id. */
   rows: PersonRowProps[];
   showAll: { label: string; onPress: () => void; testID: string } | null;
-  /** The sentence that says nobody has filed; null where somebody has. */
+  /** The sentence that says who has filed is not known; null where somebody is on file. */
   none: string | null;
   /** The people who say they are running, under their own head; null where nobody does. */
   declared: {
@@ -3561,7 +3574,7 @@ export function presentRunning(
             onPress: onShowAll,
             testID: OFFICE_TEST_IDS.runningShowAll,
           },
-    // Filing is what the sentence speaks of: a person who says they are running has not filed.
+    // Filing is what the sentence speaks of: a person who says they are running may not have filed.
     none: candidates.total === 0 ? t('office:running.none') : null,
     declared: presentDeclared(declaredRunners, t, ctx),
   };

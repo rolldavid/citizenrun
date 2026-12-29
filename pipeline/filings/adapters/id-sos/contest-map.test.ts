@@ -144,6 +144,65 @@ describe('the Idaho contest map', () => {
     }
   });
 
+  it('routes county commissioner filings to per-district seats when present', () => {
+    const districtContext: ParseContext = {
+      ...idParseContext,
+      offices: [
+        ...idParseContext.offices.filter(
+          (o) => o.slug !== 'id-ada-county-board-of-county-commissioners',
+        ),
+        {
+          slug: 'id-ada-county-commissioner-district-1',
+          officeTypeId: 'county-commission',
+          title: 'Ada County Commissioner, District 1',
+          jurisdictionKey: 'census:1',
+          districtKey: 'parent_fallback:census:1:district-1',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'id-ada-county-commissioner-district-2',
+          officeTypeId: 'county-commission',
+          title: 'Ada County Commissioner, District 2',
+          jurisdictionKey: 'census:1',
+          districtKey: 'parent_fallback:census:1:district-2',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'id-ada-county-commissioner-district-3',
+          officeTypeId: 'county-commission',
+          title: 'Ada County Commissioner, District 3',
+          jurisdictionKey: 'census:1',
+          districtKey: 'parent_fallback:census:1:district-3',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'id-owyhee-county-commissioner-district-1',
+          officeTypeId: 'county-commission',
+          title: 'Owyhee County Commissioner, District 1',
+          jurisdictionKey: 'census:2',
+          districtKey: 'parent_fallback:census:2:district-1',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(resolveOffice(row('County Commissioner, Ada, Seat 1'), districtContext)).toBe(
+      'id-ada-county-commissioner-district-1',
+    );
+    expect(resolveOffice(row('County Commissioner, Ada, Seat 2'), districtContext)).toBe(
+      'id-ada-county-commissioner-district-2',
+    );
+    expect(resolveOffice(row('County Commissioner, Ada, Seat 3'), districtContext)).toBe(
+      'id-ada-county-commissioner-district-3',
+    );
+    expect(resolveOffice(row('County Commissioner, Owyhee , Seat 1'), districtContext)).toBe(
+      'id-owyhee-county-commissioner-district-1',
+    );
+  });
+
   it("places a precinct committee seat by the county and the row's party", () => {
     const office = 'Precinct Committeemen, Ada - 1101';
     expect(resolveOffice(row(office, '2026-05-19', 'republican'), idParseContext)).toBe(

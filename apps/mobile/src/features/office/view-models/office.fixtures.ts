@@ -48,6 +48,13 @@ import {
   TRACK_NOT_KNOWN,
   TRACK_STATE,
 } from '@/lib/view-models/__fixtures__/track-record';
+import {
+  CAMPAIGNS_KNOWN,
+  CAMPAIGNS_MIXED,
+  CAMPAIGNS_NOT_KNOWN,
+  SEAT_KNOWN,
+  SEAT_UNPROVEN,
+} from '@/lib/view-models/__fixtures__/race-campaigns';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { PublicPageChrome } from '@/features/nudges';
@@ -227,8 +234,9 @@ function pastResults(contested: boolean): ResultView[] {
       kind: 'general',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
-      totalVotes: 34505,
+      totalVotes: contested ? 34505 : 18204,
       turnoutPct: null,
       winnerVotes: 18204,
       marginVotes: contested ? 1903 : null,
@@ -250,6 +258,7 @@ function pastResults(contested: boolean): ResultView[] {
       kind: 'general',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
       totalVotes: 30112,
       turnoutPct: null,
@@ -627,8 +636,11 @@ const OFFICE: OfficeDetail = {
   officeholders: [CAROL_HOLDER],
   holdersNotKnown: 0,
   unnamedSeats: null,
+  noDate: null,
   incomingWinners: null,
   lastBallot: null,
+  raceCampaigns: { status: 'not_known', measure: 'raised', campaigns: [], unread: 0 },
+  seatCampaigns: { measure: 'raised', races: [] },
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -1264,6 +1276,24 @@ export const officeClosed: OfficeViewModel = ready(
 
 export const officeNoElection: OfficeViewModel = ready(
   withOffice({ ...NO_ELECTION, fieldMeta: fieldMetaWithout('filingDeadline') }),
+);
+
+/** The day is not known, and the law says when in the year the vote is. */
+export const officeNoDateWindow: OfficeViewModel = ready(
+  withOffice({
+    ...NO_ELECTION,
+    noDate: { reason: 'window', from: '01-01', to: '02-29' },
+    fieldMeta: {
+      ...fieldMetaWithout('filingDeadline'),
+      noDate: {
+        ...proof(
+          'https://legislature.example/statutes/district-meetings',
+          'An annual meeting of the electors of the district shall be held in the month of January or February.',
+        ),
+        ruleCitation: 'Fixture Code 2-1907',
+      },
+    },
+  }),
 );
 
 export const officePlaceholder: OfficeViewModel = (() => {
@@ -1968,6 +1998,45 @@ export const officeIncomingRunoff: OfficeViewModel = ready({
   })),
 });
 
+/**
+ * Three races with one name each: the law declared the first winner without a vote, the second has no
+ * count on file and no such law, and the third was voted on.
+ */
+export const officeNoVoteHeld: OfficeViewModel = ready(
+  withOffice({
+    results: pastResults(true)
+      .slice(1, 2)
+      .flatMap((result) => {
+        const uncounted = {
+          ...result,
+          totalVotes: null,
+          winnerVotes: null,
+          marginVotes: null,
+          candidates: [{ name: 'Fixture Holder', party: 'democratic', votes: 0, winner: true }],
+        };
+        return [
+          {
+            ...uncounted,
+            id: '01890000-0000-7000-8000-000000000197',
+            electionDate: '2026-11-03',
+            sourceUrl: 'https://clerk.example.test/fixture-declared-elected-2026',
+            noVote: {
+              seats: 1,
+              law: 'Fixture Election Code 10.515',
+              lawUrl: 'https://law.example.test/fixture-election-code-10-515',
+            },
+          },
+          {
+            ...uncounted,
+            id: '01890000-0000-7000-8000-000000000198',
+            electionDate: '2024-11-05',
+          },
+          result,
+        ];
+      }),
+  }),
+);
+
 /** A board that filled several seats on one day, each in a contest of its own. */
 export const officeResultSeats: OfficeViewModel = ready(
   withOffice({
@@ -2310,6 +2379,7 @@ export const officeLastBallot: OfficeViewModel = ready(
         ranOnBallot(75, 'Fixture Candidate Ennis', 'democratic'),
         ranOnBallot(76, 'Fixture Candidate Frye', 'republican'),
       ],
+      otherDateMetas: [],
       peopleCount: 6,
     },
   }),
@@ -2631,6 +2701,44 @@ export const officeRaceOutside: OfficeViewModel = withDepth([TRACK_KNOWN, TRACK_
 export const officeRaceOutsideMany: OfficeViewModel = withDepth([TRACK_KNOWN], RACE_MANY);
 export const officeRaceOutsideNotKnown: OfficeViewModel = withDepth([], RACE_NOT_KNOWN);
 
+/** The same office with the campaign money of its race and of its last races as given. */
+function withCampaigns(
+  base: OfficeViewModel,
+  raceCampaigns: OfficeDetail['raceCampaigns'],
+  seatCampaigns: OfficeDetail['seatCampaigns'],
+): OfficeViewModel {
+  const data = dataOf(base);
+  // The people of the race are those the page lists, under the ids it knows them by.
+  const known = [CAROL_WYNN, LUIS_MARRERO, DANA_OKAFOR];
+  const campaigns = raceCampaigns.campaigns.map((each) => ({
+    ...each,
+    personId: known.find(({ name }) => name === each.name)?.id ?? each.personId,
+  }));
+  return ready({
+    ...data,
+    office: { ...data.office, raceCampaigns: { ...raceCampaigns, campaigns }, seatCampaigns },
+  });
+}
+
+// Everyone in the race side by side, what others spent under it, and what the last races cost; then
+// a race nothing is known of, where one line speaks for both.
+export const officeRaceMoney: OfficeViewModel = withCampaigns(
+  officeRaceOutside,
+  CAMPAIGNS_KNOWN,
+  SEAT_KNOWN,
+);
+/** Money that is not of this race alone, people who no longer run, and no known last winner. */
+export const officeRaceMoneyMixed: OfficeViewModel = withCampaigns(
+  officeRaceOutside,
+  CAMPAIGNS_MIXED,
+  SEAT_UNPROVEN,
+);
+export const officeRaceMoneyNotKnown: OfficeViewModel = withCampaigns(
+  officeRaceOutsideNotKnown,
+  CAMPAIGNS_NOT_KNOWN,
+  { measure: 'raised', races: [] },
+);
+
 export const officeMapStill = ready(officeReadyData, false, true);
 export const officeMapApproximate = ready(
   withOffice({ district: { ...OFFICE.district, geometryQuality: 'county_approx' } }),
@@ -2740,6 +2848,7 @@ const LAST_RESULT_REGISTERED: OfficeLastResult = {
   marginVotes: 1903,
   marginPoints: 5.5,
   contested: true,
+  nobodyElseRan: false,
   certified: true,
   sourceUrl: RESULTS_SOURCE,
   checkedAt: CHECKED_AT,
@@ -3028,6 +3137,7 @@ const RETENTION_OFFICE: OfficeDetail = {
       kind: 'retention',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
       totalVotes: 100000,
       turnoutPct: null,
@@ -3414,6 +3524,31 @@ function electorContestsOf(popular: boolean): Contest[] {
 
 export const officePresident: OfficeViewModel = ready(
   depthData({ ...PRESIDENT_OFFICE, electorContests: electorContestsOf(true) }),
+);
+
+/** The same places before the vote: how many electors each chooses, and who printed it. */
+const NEXT_CONTESTS: readonly Contest[] = electorContestsOf(true).map((contest, index) => ({
+  ...contest,
+  id: `01890000-0000-7000-8000-${String(710000000000 + index)}`,
+  electionDate: '2028-11-07',
+  totalVotes: null,
+  marginVotes: null,
+  marginPoints: null,
+  candidates: null,
+  certified: false,
+  sourceUrl: null,
+  checkedAt: null,
+  fieldMeta: {
+    electoralVotes: proof(ELECTORAL_SOURCE, 'Fixture: the electors of each state.'),
+  },
+}));
+
+// Both elections are on file: the electors of the one to come, and how each state voted last time.
+export const officePresidentNextVote: OfficeViewModel = ready(
+  depthData({
+    ...PRESIDENT_OFFICE,
+    electorContests: [...NEXT_CONTESTS, ...electorContestsOf(true)],
+  }),
 );
 
 // No state's result is on file.

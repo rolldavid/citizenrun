@@ -33,6 +33,7 @@ const RESULT: ResultView = {
   kind: 'general',
   party: null,
   seat: null,
+  noVote: null,
   turnoutClass: 'midterm_general',
   totalVotes: null,
   turnoutPct: null,
@@ -45,6 +46,9 @@ const RESULT: ResultView = {
   checkedAt: null,
   retention: null,
 };
+
+/** A race whose winner has every vote. */
+const ALONE = { contested: false, totalVotes: 4_210, winnerVotes: 4_210 } as const;
 
 function dataWith(
   office: Partial<OfficeSummary>,
@@ -69,18 +73,32 @@ describe('run-against status', () => {
       'Likely open seat',
     );
     // The holder sentence already says "Open seat."; the status adds no sentence.
-    expect(altTextSentences(data, t, FIXTURE_CTX)).not.toContain('Nobody ran in 2024.');
+    expect(altTextSentences(data, t, FIXTURE_CTX)).not.toContain('The 2024 race was uncontested.');
   });
 
-  it('nobody ran', () => {
-    const data = dataWith({ openSeat: null }, { contested: false, electionDate: '2023-11-07' });
+  it('an uncontested race', () => {
+    const race = { ...ALONE, electionDate: '2023-11-07' };
+    const data = dataWith({ openSeat: null }, race);
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe(
-      'Nobody ran in 2023',
+      'Uncontested 2023',
     );
     const sentences = altTextSentences(data, t, FIXTURE_CTX);
     expect(sentences[1]).toBe(HOLDER);
-    expect(sentences[2]).toBe('Nobody ran in 2023.');
+    expect(sentences[2]).toBe('The 2023 race was uncontested.');
     expect(sentences[3]).toBe('Pays $52,900 a year.');
+  });
+
+  it('leaves the line out where no votes are on file', () => {
+    const data = dataWith({ openSeat: null }, { contested: false });
+    expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker ?? null).toBeNull();
+    expect(altText(data, t, FIXTURE_CTX)).not.toMatch(/uncontested|unopposed|opponent/iu);
+  });
+
+  it('leaves the line out where votes went to names not listed', () => {
+    const more = { contested: false, totalVotes: 4_210, winnerVotes: 4_000, candidates: null };
+    const data = dataWith({ openSeat: null }, more);
+    expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker ?? null).toBeNull();
+    expect(altText(data, t, FIXTURE_CTX)).not.toMatch(/uncontested|unopposed|opponent/iu);
   });
 
   it('a race whose number of seats is not known was decided, not won', () => {
@@ -161,10 +179,10 @@ describe('run-against status', () => {
   it('the hero never carries a sticker', () => {
     const data = dataWith(
       { featuredHolderSince: '2019-01-07' },
-      { contested: false, electionDate: '2023-11-07' },
+      { ...ALONE, electionDate: '2023-11-07' },
     );
     expect(buildRunAgainstModel(data, t, FIXTURE_CTX, STICKER).top.sticker).toBe(
-      'Nobody ran in 2023',
+      'Uncontested 2023',
     );
     expect(buildOfficeHeroModel(data, t, FIXTURE_CTX, STICKER).sticker).toBeNull();
   });

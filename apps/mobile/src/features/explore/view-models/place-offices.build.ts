@@ -1,5 +1,6 @@
 // The offices of a chosen place, by level (D-1087): the pure part between the counts endpoint and
 // the sheet.
+import { districtTitle } from '@citizenrun/shared';
 import type { Level, MapPlace, OfficeType } from '@citizenrun/shared';
 import type { GetMapPlaceParams, ListOfficesParams } from '@citizenrun/shared/api';
 
@@ -53,7 +54,7 @@ export function buildPlaceOffices(
   }));
   return {
     districtId: place.district.id,
-    name: place.district.name,
+    name: districtTitle(place.district.name),
     kind: place.kind,
     level: place.district.level,
     state: place.state,

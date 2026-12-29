@@ -82,6 +82,7 @@ const UNCONTESTED_RESULT: ResultView = {
   kind: 'general',
   party: null,
   seat: null,
+  noVote: null,
   turnoutClass: 'odd_year_general',
   totalVotes: 3900,
   turnoutPct: null,
@@ -95,7 +96,7 @@ const UNCONTESTED_RESULT: ResultView = {
   retention: null,
 };
 
-const CANDIDATE = { name: 'Fixture Candidate', party: null, votes: 1108, winner: false };
+const CANDIDATE = { name: 'Fixture Runner', party: null, votes: 1108, winner: false };
 
 /** The office's November 2026 general: contested, certified, three candidates. */
 const CONTESTED_RESULT: ResultView = {
@@ -104,6 +105,7 @@ const CONTESTED_RESULT: ResultView = {
   kind: 'general',
   party: null,
   seat: null,
+  noVote: null,
   turnoutClass: 'midterm_general',
   totalVotes: 9800,
   turnoutPct: 23,

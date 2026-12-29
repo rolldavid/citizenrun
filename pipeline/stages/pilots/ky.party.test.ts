@@ -185,7 +185,7 @@ describe('Kentucky party family', () => {
           'party-committee',
           1,
           null,
-          'party_meeting',
+          null,
           `county_approx:${key ?? ''}`,
         ],
       ]);
@@ -206,8 +206,8 @@ describe('Kentucky party family', () => {
     for (const [geoid] of COUNTIES) {
       for (const party of PARTIES) {
         for (const office of officesOf(run, `party:KY:${geoid}:${party}`)) {
-          expect(office.party_selection).toBe('party_meeting');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe('KRS 118.015(1)');
+          expect(office.party_selection).toBeNull();
+          expect(office.field_meta).not.toHaveProperty('party_selection');
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }
@@ -268,7 +268,7 @@ describe('Kentucky statute pass, party', () => {
         const offices = officesOf(mergedRun, `party:KY:${geoid}:${party}`);
         expect(
           offices.map((o) => [o.office_type_id, o.term_years, o.party_selection, o.eligibility]),
-        ).toEqual([['party-committee', null, 'party_meeting', null]]);
+        ).toEqual([['party-committee', null, null, null]]);
         const [office] = offices;
         expect(office?.title.startsWith(name)).toBe(true);
         expect(electionsOf(mergedRun, office?.slug ?? '')).toEqual([]);

@@ -29,12 +29,16 @@ export type { TextSegment } from './policy/links.ts';
 export { isAbout } from './text/about.ts';
 export { deadlineLabel } from './text/deadline-label.ts';
 export { dealLine } from './text/deal-line.ts';
+export { districtTitle } from './text/district-title.ts';
+export { filledAt } from './text/filled-at.ts';
+export { issuesOnFile } from './text/issues-on-file.ts';
 export { leanLabel } from './text/lean-label.ts';
 export { licenseInCredit } from './text/license-in-credit.ts';
+export { noDateText } from './text/no-date.ts';
 export { officeHoursLines } from './text/office-hours.ts';
 export { partyLabel } from './text/party-label.ts';
 export { payMinimum, payMinimumSentence } from './text/pay-minimum.ts';
-export { holdersNotKnownText, seatsNotKnown } from './text/seats-known.ts';
+export { holdersNotKnownText, saysSeatsNotKnown, seatsNotKnown } from './text/seats-known.ts';
 export { capitalized, firstSentence } from './text/sentence.ts';
 export { sentOrNull } from './text/sent-or-null.ts';
 export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './text/unnamed-seats.ts';
@@ -42,6 +46,7 @@ export { lastDayOf } from './freshness/part-day.ts';
 export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
 export type { DealInput } from './text/deal-line.ts';
 export type { UnnamedSeatLine } from './text/unnamed-seats.ts';
+export type { NoDateText } from './text/no-date.ts';
 export type { PayMinimum, PayMinimumInput } from './text/pay-minimum.ts';
 // The win path's sentences are drawn only by the pages that show them. Import
 // @citizenrun/shared/win-path there.

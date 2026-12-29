@@ -49,6 +49,9 @@ export const OFFICE_TEST_IDS = {
   stateResultsOpen: 'office.state-results-open',
   stateResultsSource: 'office.state-results-source',
   stateResultsNotKnown: 'office.state-results-not-known',
+  nextStates: 'office.next-states',
+  nextStatesOpen: 'office.next-states-open',
+  nextStatesSource: 'office.next-states-source',
   lean: 'office.lean',
   leanPrimaryDecides: 'office.lean-primary-decides',
   holderEntrenched: 'office.holder-entrenched',
@@ -128,6 +131,10 @@ export const OFFICE_TEST_IDS = {
   trackRecord: 'office.track-record',
   /** Outside spending in the race; and the base of its parts, one per person by place. */
   raceOutside: 'office.race-outside',
+  /** Everyone in the race side by side; and the base of its parts, one per person by place. */
+  raceMoney: 'office.race-money',
+  /** What the last races for the seat cost. */
+  seatMoney: 'office.seat-money',
   /** Base: one id per declared runner, by its place in the list. */
   declaredRunner: 'office.declared-runner',
   declaredShowAll: 'office.declared-show-all',

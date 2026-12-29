@@ -3,6 +3,8 @@ import type {
   CalendarAddOutcome,
   CalendarEventKind,
   CalendarModule,
+  CalendarRemoveOutcome,
+  CalendarRepeat,
 } from '@/platform/calendar/types';
 
 type SubscribeOutcome = Awaited<ReturnType<CalendarModule['openSubscribeLink']>>;
@@ -17,8 +19,10 @@ export type CalendarFakeCall =
   | {
       op: 'addEvents';
       events: readonly { declarationId: string; kind: CalendarEventKind; date: string }[];
+      repeat?: CalendarRepeat;
     }
   | { op: 'removeDeclarationEvents'; declarationId: string }
+  | { op: 'finishRemovals' }
   | { op: 'downloadDeclarationFile'; declarationId: string }
   | { op: 'openSubscribeLink'; scheme: 'webcal' | 'https' };
 
@@ -33,12 +37,16 @@ const state: {
   permission: PermissionState;
   requestAnswer: PermissionState;
   addOutcome: CalendarAddOutcome | null;
+  removeOutcome: CalendarRemoveOutcome;
+  runsWithDates: readonly string[];
   subscribeOutcome: SubscribeOutcome;
 } = {
   capabilities: { ...DEFAULT_CAPABILITIES },
   permission: 'granted',
   requestAnswer: 'granted',
   addOutcome: null,
+  removeOutcome: 'removed',
+  runsWithDates: [],
   subscribeOutcome: 'opened',
 };
 
@@ -55,10 +63,11 @@ export const calendar: CalendarModule = {
     state.permission = state.requestAnswer; // after the prompt, the state is its answer
     return Promise.resolve(state.requestAnswer);
   },
-  addEvents: (events) => {
+  addEvents: (events, _ownCalendarName, repeat) => {
     calls.push({
       op: 'addEvents',
       events: events.map(({ declarationId, kind, date }) => ({ declarationId, kind, date })),
+      ...(repeat === undefined ? {} : { repeat }),
     });
     return Promise.resolve(
       state.addOutcome ?? { kind: 'done', added: events.length, updated: 0, unchanged: 0 },
@@ -66,8 +75,13 @@ export const calendar: CalendarModule = {
   },
   removeDeclarationEvents: (declarationId) => {
     calls.push({ op: 'removeDeclarationEvents', declarationId });
+    return Promise.resolve(state.removeOutcome);
+  },
+  finishRemovals: () => {
+    calls.push({ op: 'finishRemovals' });
     return Promise.resolve();
   },
+  runsWithDates: () => Promise.resolve(state.runsWithDates),
   downloadDeclarationFile: (declarationId) => {
     calls.push({ op: 'downloadDeclarationFile', declarationId });
     return 'started';
@@ -102,6 +116,14 @@ export const calendarFake = {
   },
   /** The answer of addEvents; by default every event is added. */
   scriptAddEvents,
+  /** The answer of removeDeclarationEvents (default removed). */
+  scriptRemoveEvents: (outcome: CalendarRemoveOutcome): void => {
+    state.removeOutcome = outcome;
+  },
+  /** The answer of runsWithDates (default none). */
+  scriptRunsWithDates: (declarationIds: readonly string[]): void => {
+    state.runsWithDates = declarationIds;
+  },
   /** The answer of openSubscribeLink (default opened). */
   scriptOpenSubscribeLink,
   /** The earlier names of scriptAddEvents and scriptOpenSubscribeLink. */
@@ -116,6 +138,8 @@ export const calendarFake = {
     state.permission = 'granted';
     state.requestAnswer = 'granted';
     state.addOutcome = null;
+    state.removeOutcome = 'removed';
+    state.runsWithDates = [];
     state.subscribeOutcome = 'opened';
   },
 };
