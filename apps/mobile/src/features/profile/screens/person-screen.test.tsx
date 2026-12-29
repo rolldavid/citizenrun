@@ -2864,7 +2864,9 @@ describe('the slot for the discussion', () => {
     cleanup();
     renderWithProviders(<PersonScreen slug="lee-park" discuss={discuss} />);
     expect(screen.getAllByRole('button', { name: 'Discuss' })).toHaveLength(1);
-    expect(new Set(names)).toEqual(new Set([`person ${dataOf(fixtures.personOfficeholder).person.id}`]));
+    expect(new Set(names)).toEqual(
+      new Set([`person ${dataOf(fixtures.personOfficeholder).person.id}`]),
+    );
     cleanup();
     renderWithProviders(<PersonScreen slug="lee-park" />);
     expect(screen.queryByRole('button', { name: 'Discuss' })).toBeNull();
