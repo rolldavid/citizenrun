@@ -5,17 +5,30 @@ import { registerRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv, ApiRoute, RouteContext } from '../../router.ts';
 import { atRoom } from '../../services/rooms/enter.ts';
 import { roomGateOf } from '../../services/rooms/gate.ts';
+import { roomOfInvitation } from '../../services/rooms/groups.ts';
 import { roomOfMessage } from '../../services/rooms/messages.ts';
+import { acceptInvitationHandler, acceptInvitationRoute } from './accept-invitation.ts';
+import { createGroupHandler, createGroupRoute } from './create-group.ts';
+import { declineInvitationHandler, declineInvitationRoute } from './decline-invitation.ts';
 import { getDiscussionHandler, getDiscussionRoute } from './get-discussion.ts';
 import { getRoomHandler, getRoomRoute } from './get-room.ts';
+import { inviteToGroupHandler, inviteToGroupRoute } from './invite-to-group.ts';
 import { joinDiscussionHandler, joinDiscussionRoute } from './join-discussion.ts';
 import { leaveRoomHandler, leaveRoomRoute } from './leave-room.ts';
+import { listGroupMembersHandler, listGroupMembersRoute } from './list-group-members.ts';
+import { listInvitationsHandler, listInvitationsRoute } from './list-invitations.ts';
 import { listRoomChangesHandler, listRoomChangesRoute } from './list-room-changes.ts';
 import { listRoomMessagesHandler, listRoomMessagesRoute } from './list-room-messages.ts';
+import { listSentInvitationsHandler, listSentInvitationsRoute } from './list-sent-invitations.ts';
 import { readRoomHandler, readRoomRoute } from './read-room.ts';
 import { rejoinRoomHandler, rejoinRoomRoute } from './rejoin-room.ts';
+import { removeGroupMemberHandler, removeGroupMemberRoute } from './remove-group-member.ts';
 import { removeRoomMessageHandler, removeRoomMessageRoute } from './remove-room-message.ts';
+import { renameGroupHandler, renameGroupRoute } from './rename-group.ts';
+import { revokeInvitationHandler, revokeInvitationRoute } from './revoke-invitation.ts';
 import { sendRoomMessageHandler, sendRoomMessageRoute } from './send-room-message.ts';
+import { setGroupRoleHandler, setGroupRoleRoute } from './set-group-role.ts';
+import { transferGroupHandler, transferGroupRoute } from './transfer-group.ts';
 import { updateRoomMemberHandler, updateRoomMemberRoute } from './update-room-member.ts';
 
 /** The line of a request in front of the few connections that serve rooms. */
@@ -38,9 +51,14 @@ export function registerRoomRoutes(
     const kind = c.req.param('kind') === 'person' ? 'person' : 'office';
     return roomGateOf(deps.db).ofRecord({ kind, id: named(c) });
   };
+  const byViewer: Line = viewerLine;
   // What names no room stands in the line of the person who asks, and is answered there.
   const byMessage: Line = async (c) => {
     const roomId = await roomOfMessage(deps.db, named(c));
+    return roomId === null ? viewerLine(c) : roomLine(roomId);
+  };
+  const byInvitation: Line = async (c) => {
+    const roomId = await roomOfInvitation(deps.db, named(c));
     return roomId === null ? viewerLine(c) : roomLine(roomId);
   };
 
@@ -58,10 +76,22 @@ export function registerRoomRoutes(
   add(getRoomRoute, getRoomHandler(deps), byRoom);
   add(rejoinRoomRoute, rejoinRoomHandler(deps), byRoom);
   add(leaveRoomRoute, leaveRoomHandler(deps), byRoom);
+  add(acceptInvitationRoute, acceptInvitationHandler(deps), byInvitation);
+  add(createGroupRoute, createGroupHandler(deps), byViewer);
+  add(declineInvitationRoute, declineInvitationHandler(deps), byInvitation);
+  add(inviteToGroupRoute, inviteToGroupHandler(deps), byRoom);
+  add(listGroupMembersRoute, listGroupMembersHandler(deps), byRoom);
+  add(listInvitationsRoute, listInvitationsHandler(deps), byViewer);
   add(listRoomChangesRoute, listRoomChangesHandler(deps), byRoom);
   add(listRoomMessagesRoute, listRoomMessagesHandler(deps), byRoom);
+  add(listSentInvitationsRoute, listSentInvitationsHandler(deps), byRoom);
   add(readRoomRoute, readRoomHandler(deps), byRoom);
+  add(removeGroupMemberRoute, removeGroupMemberHandler(deps), byRoom);
   add(removeRoomMessageRoute, removeRoomMessageHandler(deps), byMessage);
+  add(renameGroupRoute, renameGroupHandler(deps), byRoom);
+  add(revokeInvitationRoute, revokeInvitationHandler(deps), byInvitation);
   add(sendRoomMessageRoute, sendRoomMessageHandler(deps), byRoom);
+  add(setGroupRoleRoute, setGroupRoleHandler(deps), byRoom);
+  add(transferGroupRoute, transferGroupHandler(deps), byRoom);
   add(updateRoomMemberRoute, updateRoomMemberHandler(deps), byRoom);
 }

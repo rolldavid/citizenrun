@@ -18,13 +18,22 @@ import type {
 } from '@tanstack/react-query';
 
 import type {
+  AcceptInvitationResponse,
+  CreateGroupBody,
+  CreateGroupResponse,
   DiscussionDoor,
   ErrorEnvelope,
+  GroupMembersPage,
+  GroupRoleBody,
+  InvitationsPage,
+  InviteBody,
   LeftRoom,
+  ListInvitationsParams,
   ListRoomChangesParams,
   ListRoomMessagesParams,
   ReadRoomBody,
   ReadRoomResponse,
+  RenameGroupBody,
   RoomAccess,
   RoomChanges,
   RoomEpochBody,
@@ -32,6 +41,8 @@ import type {
   RoomMessageView,
   RoomMessagesPage,
   RoomView,
+  SentInvitations,
+  TransferGroupBody,
   UpdateRoomMemberBody,
 } from '../model';
 
@@ -288,6 +299,442 @@ export const useJoinDiscussion = <TError = ErrorType<ErrorEnvelope>, TContext = 
 > => {
   return useMutation(getJoinDiscussionMutationOptions(options), queryClient);
 };
+export const getCreateGroupUrl = () => {
+  return `/v1/groups`;
+};
+
+export const createGroup = async (
+  createGroupBody: CreateGroupBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<CreateGroupResponse> => {
+  return apiFetch<CreateGroupResponse>(getCreateGroupUrl(), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(createGroupBody),
+  });
+};
+
+export const getCreateGroupMutationKey = () => ['createGroup'] as const;
+
+export const getCreateGroupMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof createGroup>>,
+    TError,
+    CreateGroupMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof createGroup>>,
+  TError,
+  CreateGroupMutationVariables,
+  TContext
+> => {
+  const mutationKey = getCreateGroupMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof createGroup>>,
+    CreateGroupMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return createGroup(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type CreateGroupMutationResult = NonNullable<Awaited<ReturnType<typeof createGroup>>>;
+export type CreateGroupMutationBody = CreateGroupBody;
+export type CreateGroupMutationError = ErrorType<ErrorEnvelope>;
+export type CreateGroupMutationVariables = { data: CreateGroupBody };
+
+export const useCreateGroup = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof createGroup>>,
+      TError,
+      CreateGroupMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof createGroup>>,
+  TError,
+  CreateGroupMutationVariables,
+  TContext
+> => {
+  return useMutation(getCreateGroupMutationOptions(options), queryClient);
+};
+export const getListInvitationsUrl = (params?: ListInvitationsParams) => {
+  const normalizedParams = new URLSearchParams();
+
+  Object.entries(params || {}).forEach(([key, value]) => {
+    if (value !== undefined) {
+      normalizedParams.append(key, value === null ? 'null' : String(value));
+    }
+  });
+
+  const stringifiedParams = normalizedParams.toString();
+
+  return stringifiedParams.length > 0 ? `/v1/invitations?${stringifiedParams}` : `/v1/invitations`;
+};
+
+export const listInvitations = async (
+  params?: ListInvitationsParams,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<InvitationsPage> => {
+  return apiFetch<InvitationsPage>(getListInvitationsUrl(params), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListInvitationsQueryKey = (params?: ListInvitationsParams) => {
+  return [`/v1/invitations`, ...(params ? [params] : [])] as const;
+};
+
+export const getListInvitationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListInvitationsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvitations>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListInvitationsQueryKey(params);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listInvitations>>> = ({ signal }) =>
+    listInvitations(params, { signal, ...requestOptions });
+
+  return { queryKey, queryFn, ...queryOptions } as UseQueryOptions<
+    Awaited<ReturnType<typeof listInvitations>>,
+    TError,
+    TData
+  > & { queryKey: DataTag<QueryKey, TData, TError> };
+};
+
+export type ListInvitationsQueryResult = NonNullable<Awaited<ReturnType<typeof listInvitations>>>;
+export type ListInvitationsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListInvitations<
+  TData = Awaited<ReturnType<typeof listInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params: undefined | ListInvitationsParams,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvitations>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof listInvitations>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListInvitations<
+  TData = Awaited<ReturnType<typeof listInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListInvitationsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvitations>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof listInvitations>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListInvitations<
+  TData = Awaited<ReturnType<typeof listInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListInvitationsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvitations>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListInvitations<
+  TData = Awaited<ReturnType<typeof listInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  params?: ListInvitationsParams,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listInvitations>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListInvitationsQueryOptions(params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getRevokeInvitationUrl = (id: string) => {
+  return `/v1/invitations/${id}`;
+};
+
+export const revokeInvitation = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRevokeInvitationUrl(id), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getRevokeInvitationMutationKey = () => ['revokeInvitation'] as const;
+
+export const getRevokeInvitationMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof revokeInvitation>>,
+    TError,
+    RevokeInvitationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof revokeInvitation>>,
+  TError,
+  RevokeInvitationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRevokeInvitationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof revokeInvitation>>,
+    RevokeInvitationMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return revokeInvitation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RevokeInvitationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof revokeInvitation>>
+>;
+
+export type RevokeInvitationMutationError = ErrorType<ErrorEnvelope>;
+export type RevokeInvitationMutationVariables = { id: string };
+
+export const useRevokeInvitation = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof revokeInvitation>>,
+      TError,
+      RevokeInvitationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof revokeInvitation>>,
+  TError,
+  RevokeInvitationMutationVariables,
+  TContext
+> => {
+  return useMutation(getRevokeInvitationMutationOptions(options), queryClient);
+};
+export const getAcceptInvitationUrl = (id: string) => {
+  return `/v1/invitations/${id}/accept`;
+};
+
+export const acceptInvitation = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<AcceptInvitationResponse> => {
+  return apiFetch<AcceptInvitationResponse>(getAcceptInvitationUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getAcceptInvitationMutationKey = () => ['acceptInvitation'] as const;
+
+export const getAcceptInvitationMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof acceptInvitation>>,
+    TError,
+    AcceptInvitationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof acceptInvitation>>,
+  TError,
+  AcceptInvitationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getAcceptInvitationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof acceptInvitation>>,
+    AcceptInvitationMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return acceptInvitation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type AcceptInvitationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof acceptInvitation>>
+>;
+
+export type AcceptInvitationMutationError = ErrorType<ErrorEnvelope>;
+export type AcceptInvitationMutationVariables = { id: string };
+
+export const useAcceptInvitation = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof acceptInvitation>>,
+      TError,
+      AcceptInvitationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof acceptInvitation>>,
+  TError,
+  AcceptInvitationMutationVariables,
+  TContext
+> => {
+  return useMutation(getAcceptInvitationMutationOptions(options), queryClient);
+};
+export const getDeclineInvitationUrl = (id: string) => {
+  return `/v1/invitations/${id}/decline`;
+};
+
+export const declineInvitation = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getDeclineInvitationUrl(id), {
+    ...options,
+    method: 'POST',
+  });
+};
+
+export const getDeclineInvitationMutationKey = () => ['declineInvitation'] as const;
+
+export const getDeclineInvitationMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof declineInvitation>>,
+    TError,
+    DeclineInvitationMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof declineInvitation>>,
+  TError,
+  DeclineInvitationMutationVariables,
+  TContext
+> => {
+  const mutationKey = getDeclineInvitationMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof declineInvitation>>,
+    DeclineInvitationMutationVariables
+  > = (props) => {
+    const { id } = props ?? {};
+
+    return declineInvitation(id, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type DeclineInvitationMutationResult = NonNullable<
+  Awaited<ReturnType<typeof declineInvitation>>
+>;
+
+export type DeclineInvitationMutationError = ErrorType<ErrorEnvelope>;
+export type DeclineInvitationMutationVariables = { id: string };
+
+export const useDeclineInvitation = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof declineInvitation>>,
+      TError,
+      DeclineInvitationMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof declineInvitation>>,
+  TError,
+  DeclineInvitationMutationVariables,
+  TContext
+> => {
+  return useMutation(getDeclineInvitationMutationOptions(options), queryClient);
+};
 export const getRemoveRoomMessageUrl = (id: string) => {
   return `/v1/room-messages/${id}`;
 };
@@ -483,6 +930,85 @@ export function useGetRoom<
   return withQueryKey(query, queryOptions.queryKey);
 }
 
+export const getRenameGroupUrl = (id: string) => {
+  return `/v1/rooms/${id}`;
+};
+
+export const renameGroup = async (
+  id: string,
+  renameGroupBody: RenameGroupBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<RoomView> => {
+  return apiFetch<RoomView>(getRenameGroupUrl(id), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(renameGroupBody),
+  });
+};
+
+export const getRenameGroupMutationKey = () => ['renameGroup'] as const;
+
+export const getRenameGroupMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof renameGroup>>,
+    TError,
+    RenameGroupMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof renameGroup>>,
+  TError,
+  RenameGroupMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRenameGroupMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof renameGroup>>,
+    RenameGroupMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return renameGroup(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RenameGroupMutationResult = NonNullable<Awaited<ReturnType<typeof renameGroup>>>;
+export type RenameGroupMutationBody = RenameGroupBody;
+export type RenameGroupMutationError = ErrorType<ErrorEnvelope>;
+export type RenameGroupMutationVariables = { id: string; data: RenameGroupBody };
+
+export const useRenameGroup = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof renameGroup>>,
+      TError,
+      RenameGroupMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof renameGroup>>,
+  TError,
+  RenameGroupMutationVariables,
+  TContext
+> => {
+  return useMutation(getRenameGroupMutationOptions(options), queryClient);
+};
 export const getListRoomChangesUrl = (id: string, params?: ListRoomChangesParams) => {
   const normalizedParams = new URLSearchParams();
 
@@ -610,6 +1136,214 @@ export function useListRoomChanges<
   queryClient?: QueryClient,
 ): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
   const queryOptions = getListRoomChangesQueryOptions(id, params, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getInviteToGroupUrl = (id: string) => {
+  return `/v1/rooms/${id}/invitations`;
+};
+
+export const inviteToGroup = async (
+  id: string,
+  inviteBody: InviteBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SentInvitations> => {
+  return apiFetch<SentInvitations>(getInviteToGroupUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(inviteBody),
+  });
+};
+
+export const getInviteToGroupMutationKey = () => ['inviteToGroup'] as const;
+
+export const getInviteToGroupMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof inviteToGroup>>,
+    TError,
+    InviteToGroupMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof inviteToGroup>>,
+  TError,
+  InviteToGroupMutationVariables,
+  TContext
+> => {
+  const mutationKey = getInviteToGroupMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof inviteToGroup>>,
+    InviteToGroupMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return inviteToGroup(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type InviteToGroupMutationResult = NonNullable<Awaited<ReturnType<typeof inviteToGroup>>>;
+export type InviteToGroupMutationBody = InviteBody;
+export type InviteToGroupMutationError = ErrorType<ErrorEnvelope>;
+export type InviteToGroupMutationVariables = { id: string; data: InviteBody };
+
+export const useInviteToGroup = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof inviteToGroup>>,
+      TError,
+      InviteToGroupMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof inviteToGroup>>,
+  TError,
+  InviteToGroupMutationVariables,
+  TContext
+> => {
+  return useMutation(getInviteToGroupMutationOptions(options), queryClient);
+};
+export const getListSentInvitationsUrl = (id: string) => {
+  return `/v1/rooms/${id}/invitations`;
+};
+
+export const listSentInvitations = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<SentInvitations> => {
+  return apiFetch<SentInvitations>(getListSentInvitationsUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListSentInvitationsQueryKey = (id: string) => {
+  return [`/v1/rooms/${id}/invitations`] as const;
+};
+
+export const getListSentInvitationsQueryOptions = <
+  TData = Awaited<ReturnType<typeof listSentInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listSentInvitations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListSentInvitationsQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listSentInvitations>>> = ({ signal }) =>
+    listSentInvitations(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listSentInvitations>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListSentInvitationsQueryResult = NonNullable<
+  Awaited<ReturnType<typeof listSentInvitations>>
+>;
+export type ListSentInvitationsQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListSentInvitations<
+  TData = Awaited<ReturnType<typeof listSentInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options: {
+    query: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listSentInvitations>>, TError, TData>
+    > &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSentInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof listSentInvitations>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListSentInvitations<
+  TData = Awaited<ReturnType<typeof listSentInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listSentInvitations>>, TError, TData>
+    > &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listSentInvitations>>,
+          TError,
+          Awaited<ReturnType<typeof listSentInvitations>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListSentInvitations<
+  TData = Awaited<ReturnType<typeof listSentInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listSentInvitations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListSentInvitations<
+  TData = Awaited<ReturnType<typeof listSentInvitations>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<
+      UseQueryOptions<Awaited<ReturnType<typeof listSentInvitations>>, TError, TData>
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListSentInvitationsQueryOptions(id, options);
 
   const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
     queryKey: DataTag<QueryKey, TData, TError>;
@@ -777,6 +1511,282 @@ export const useUpdateRoomMember = <TError = ErrorType<ErrorEnvelope>, TContext 
   TContext
 > => {
   return useMutation(getUpdateRoomMemberMutationOptions(options), queryClient);
+};
+export const getListGroupMembersUrl = (id: string) => {
+  return `/v1/rooms/${id}/members`;
+};
+
+export const listGroupMembers = async (
+  id: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<GroupMembersPage> => {
+  return apiFetch<GroupMembersPage>(getListGroupMembersUrl(id), {
+    ...options,
+    method: 'GET',
+  });
+};
+
+export const getListGroupMembersQueryKey = (id: string) => {
+  return [`/v1/rooms/${id}/members`] as const;
+};
+
+export const getListGroupMembersQueryOptions = <
+  TData = Awaited<ReturnType<typeof listGroupMembers>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGroupMembers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+) => {
+  const { query: queryOptions, request: requestOptions } = options ?? {};
+
+  const queryKey = queryOptions?.queryKey ?? getListGroupMembersQueryKey(id);
+
+  const queryFn: QueryFunction<Awaited<ReturnType<typeof listGroupMembers>>> = ({ signal }) =>
+    listGroupMembers(id, { signal, ...requestOptions });
+
+  return {
+    queryKey,
+    queryFn,
+    enabled: id !== null && id !== undefined,
+    ...queryOptions,
+  } as UseQueryOptions<Awaited<ReturnType<typeof listGroupMembers>>, TError, TData> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+};
+
+export type ListGroupMembersQueryResult = NonNullable<Awaited<ReturnType<typeof listGroupMembers>>>;
+export type ListGroupMembersQueryError = ErrorType<ErrorEnvelope>;
+
+export function useListGroupMembers<
+  TData = Awaited<ReturnType<typeof listGroupMembers>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options: {
+    query: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGroupMembers>>, TError, TData>> &
+      Pick<
+        DefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listGroupMembers>>,
+          TError,
+          Awaited<ReturnType<typeof listGroupMembers>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): DefinedUseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListGroupMembers<
+  TData = Awaited<ReturnType<typeof listGroupMembers>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGroupMembers>>, TError, TData>> &
+      Pick<
+        UndefinedInitialDataOptions<
+          Awaited<ReturnType<typeof listGroupMembers>>,
+          TError,
+          Awaited<ReturnType<typeof listGroupMembers>>
+        >,
+        'initialData'
+      >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListGroupMembers<
+  TData = Awaited<ReturnType<typeof listGroupMembers>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGroupMembers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> };
+export function useListGroupMembers<
+  TData = Awaited<ReturnType<typeof listGroupMembers>>,
+  TError = ErrorType<ErrorEnvelope>,
+>(
+  id: string,
+  options?: {
+    query?: Partial<UseQueryOptions<Awaited<ReturnType<typeof listGroupMembers>>, TError, TData>>;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseQueryResult<TData, TError> & { queryKey: DataTag<QueryKey, TData, TError> } {
+  const queryOptions = getListGroupMembersQueryOptions(id, options);
+
+  const query = useQuery(queryOptions, queryClient) as UseQueryResult<TData, TError> & {
+    queryKey: DataTag<QueryKey, TData, TError>;
+  };
+
+  return withQueryKey(query, queryOptions.queryKey);
+}
+
+export const getRemoveGroupMemberUrl = (id: string, ref: string) => {
+  return `/v1/rooms/${id}/members/${ref}`;
+};
+
+export const removeGroupMember = async (
+  id: string,
+  ref: string,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getRemoveGroupMemberUrl(id, ref), {
+    ...options,
+    method: 'DELETE',
+  });
+};
+
+export const getRemoveGroupMemberMutationKey = () => ['removeGroupMember'] as const;
+
+export const getRemoveGroupMemberMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof removeGroupMember>>,
+    TError,
+    RemoveGroupMemberMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof removeGroupMember>>,
+  TError,
+  RemoveGroupMemberMutationVariables,
+  TContext
+> => {
+  const mutationKey = getRemoveGroupMemberMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof removeGroupMember>>,
+    RemoveGroupMemberMutationVariables
+  > = (props) => {
+    const { id, ref } = props ?? {};
+
+    return removeGroupMember(id, ref, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type RemoveGroupMemberMutationResult = NonNullable<
+  Awaited<ReturnType<typeof removeGroupMember>>
+>;
+
+export type RemoveGroupMemberMutationError = ErrorType<ErrorEnvelope>;
+export type RemoveGroupMemberMutationVariables = { id: string; ref: string };
+
+export const useRemoveGroupMember = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof removeGroupMember>>,
+      TError,
+      RemoveGroupMemberMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof removeGroupMember>>,
+  TError,
+  RemoveGroupMemberMutationVariables,
+  TContext
+> => {
+  return useMutation(getRemoveGroupMemberMutationOptions(options), queryClient);
+};
+export const getSetGroupRoleUrl = (id: string, ref: string) => {
+  return `/v1/rooms/${id}/members/${ref}/role`;
+};
+
+export const setGroupRole = async (
+  id: string,
+  ref: string,
+  groupRoleBody: GroupRoleBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getSetGroupRoleUrl(id, ref), {
+    ...options,
+    method: 'PUT',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(groupRoleBody),
+  });
+};
+
+export const getSetGroupRoleMutationKey = () => ['setGroupRole'] as const;
+
+export const getSetGroupRoleMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof setGroupRole>>,
+    TError,
+    SetGroupRoleMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof setGroupRole>>,
+  TError,
+  SetGroupRoleMutationVariables,
+  TContext
+> => {
+  const mutationKey = getSetGroupRoleMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof setGroupRole>>,
+    SetGroupRoleMutationVariables
+  > = (props) => {
+    const { id, ref, data } = props ?? {};
+
+    return setGroupRole(id, ref, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type SetGroupRoleMutationResult = NonNullable<Awaited<ReturnType<typeof setGroupRole>>>;
+export type SetGroupRoleMutationBody = GroupRoleBody;
+export type SetGroupRoleMutationError = ErrorType<ErrorEnvelope>;
+export type SetGroupRoleMutationVariables = { id: string; ref: string; data: GroupRoleBody };
+
+export const useSetGroupRole = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof setGroupRole>>,
+      TError,
+      SetGroupRoleMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof setGroupRole>>,
+  TError,
+  SetGroupRoleMutationVariables,
+  TContext
+> => {
+  return useMutation(getSetGroupRoleMutationOptions(options), queryClient);
 };
 export const getListRoomMessagesUrl = (id: string, params?: ListRoomMessagesParams) => {
   const normalizedParams = new URLSearchParams();
@@ -1151,4 +2161,83 @@ export const useRejoinRoom = <TError = ErrorType<ErrorEnvelope>, TContext = unkn
   TContext
 > => {
   return useMutation(getRejoinRoomMutationOptions(options), queryClient);
+};
+export const getTransferGroupUrl = (id: string) => {
+  return `/v1/rooms/${id}/transfer`;
+};
+
+export const transferGroup = async (
+  id: string,
+  transferGroupBody: TransferGroupBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<void> => {
+  return apiFetch<void>(getTransferGroupUrl(id), {
+    ...options,
+    method: 'POST',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(transferGroupBody),
+  });
+};
+
+export const getTransferGroupMutationKey = () => ['transferGroup'] as const;
+
+export const getTransferGroupMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof transferGroup>>,
+    TError,
+    TransferGroupMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof transferGroup>>,
+  TError,
+  TransferGroupMutationVariables,
+  TContext
+> => {
+  const mutationKey = getTransferGroupMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof transferGroup>>,
+    TransferGroupMutationVariables
+  > = (props) => {
+    const { id, data } = props ?? {};
+
+    return transferGroup(id, data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type TransferGroupMutationResult = NonNullable<Awaited<ReturnType<typeof transferGroup>>>;
+export type TransferGroupMutationBody = TransferGroupBody;
+export type TransferGroupMutationError = ErrorType<ErrorEnvelope>;
+export type TransferGroupMutationVariables = { id: string; data: TransferGroupBody };
+
+export const useTransferGroup = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof transferGroup>>,
+      TError,
+      TransferGroupMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof transferGroup>>,
+  TError,
+  TransferGroupMutationVariables,
+  TContext
+> => {
+  return useMutation(getTransferGroupMutationOptions(options), queryClient);
 };

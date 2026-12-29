@@ -13,6 +13,7 @@ import {
   postTags,
   posts,
   rateLimits,
+  handOnOneGroup,
   releaseMemberships,
   reservedHandles,
   roomInvitations,
@@ -703,6 +704,10 @@ async function leaveRooms(ctx: JobContext, userId: string): Promise<number> {
   await ctx.db
     .delete(roomInvitations)
     .where(or(eq(roomInvitations.inviterId, userId), eq(roomInvitations.inviteeId, userId)));
+  // Before the memberships go: a group goes on under somebody else, or is closed with nobody left.
+  while (await ctx.db.transaction((tx) => handOnOneGroup(tx, userId, ctx.now()))) {
+    await checkpoint(ctx);
+  }
   let left = 0;
   for (;;) {
     const gone = await ctx.db.transaction((tx) => releaseMemberships(tx, userId, ROOM_BATCH));

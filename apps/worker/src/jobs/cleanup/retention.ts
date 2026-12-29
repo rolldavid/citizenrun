@@ -12,6 +12,7 @@ import {
   BundleManifestSchema,
   EXPORT_FILE_TTL_MS,
   REMOVED_CONTENT_KEEP_DAYS,
+  ROOM_ENDED_KEEP_DAYS,
   ROOM_HISTORY_KEEP_DAYS,
   SESSION_ABSOLUTE_MAX_MS,
   uuidFloor,
@@ -199,7 +200,10 @@ export type RetentionRuleId =
   | 'N35'
   | 'N36'
   | 'N37'
-  | 'N38';
+  | 'N38'
+  | 'N39'
+  | 'N40'
+  | 'N41';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
 export type RetentionRule = {
@@ -1754,6 +1758,76 @@ const N38: RetentionRule = {
   },
 };
 
+const N39: RetentionRule = {
+  id: 'N39',
+  scope: 'nightly',
+  tables: ['room_invitations'],
+  run: (ctx, now) => {
+    const cutoff = before(now, ROOM_ENDED_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // One that was answered long enough ago has also run out, which bounds the read.
+        // index: room_invitations_expires
+        changed(
+          ctx,
+          sql`delete from room_invitations where id in (
+                select id from room_invitations
+                where expires_at < ${instant(now)} and least(decided_at, expires_at) < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
+const N40: RetentionRule = {
+  id: 'N40',
+  scope: 'nightly',
+  tables: ['room_members'],
+  run: (ctx, now) => {
+    const cutoff = before(now, ROOM_HISTORY_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // An ended membership of a discussion stays: it is how the person's own exit is remembered.
+        // index: rooms_pkey, room_members_pkey
+        changed(
+          ctx,
+          sql`delete from room_members where (room_id, user_id) in (
+                select m.room_id, m.user_id from room_members m
+                join rooms r on r.id = m.room_id and r.kind = 'group'
+                where m.status <> 'active' and m.ended_at < ${cutoff}
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
+const N41: RetentionRule = {
+  id: 'N41',
+  scope: 'nightly',
+  tables: ['rooms'],
+  run: (ctx, now) => {
+    const cutoff = before(now, ROOM_ENDED_KEEP_DAYS * DAY_MS);
+    return runBatches(
+      () =>
+        // A group with messages waits for the rule that empties it of them and their attachments.
+        // index: room_members_room, room_messages_position
+        changed(
+          ctx,
+          sql`delete from rooms where id in (
+                select r.id from rooms r
+                where r.kind = 'group' and r.state = 'archived' and r.updated_at < ${cutoff}
+                  and not exists (select 1 from room_members m
+                                  where m.room_id = r.id and m.status = 'active')
+                  and not exists (select 1 from room_messages x where x.room_id = r.id)
+                limit ${RETENTION_BATCH_MAX})`,
+        ),
+      ctx,
+    );
+  },
+};
+
 /** Every retention rule, in the order a run applies them. */
 export const RETENTION_RULES: readonly RetentionRule[] = [
   H1,
@@ -1802,6 +1876,9 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N36,
   N37,
   N38,
+  N39,
+  N40,
+  N41,
   // Last: it never sees a copy this run made, which is dated today.
   N30,
 ];

@@ -24,6 +24,9 @@ import {
   removalRequests,
   reports,
   reservedHandles,
+  roomInvitations,
+  roomMembers,
+  roomMessages,
   roomSanctions,
   roomSeats,
   rooms,
@@ -148,6 +151,9 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N36: 'N36 pipeline run records after 400 days',
   N37: 'N37 ops snapshots after thirty days',
   N38: 'N38 sanctions of a room a year after they were lifted',
+  N39: 'N39 invitations 30 days after their end',
+  N40: 'N40 memberships of a group a year after they ended',
+  N41: 'N41 groups that nobody is in, 30 days after they were closed',
 };
 
 type Classification =
@@ -328,13 +334,11 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   conversation_members: 'until_account_deleted',
   messages: { rules: ['H8', 'N28'] },
   // The rooms.
-  rooms: { none: 'a discussion stays while anybody is or was in it' },
+  rooms: { rules: ['N41'] },
   room_seats: { none: 'follows its room' },
-  room_members: {
-    none: 'kept until the account is deleted: how a person’s own exit is remembered',
-  },
+  room_members: { rules: ['N40'] },
   room_sanctions: { rules: ['N38'] },
-  room_invitations: 'until_account_deleted',
+  room_invitations: { rules: ['N39'] },
   room_join_intents: { none: 'given up by the sweep of the joins after a week' },
   room_messages: { none: 'follows its room' },
   chat_attachments: { none: 'follows its message' },
@@ -348,6 +352,15 @@ async function insertDiscussion(): Promise<string> {
     .insert(rooms)
     .values({ id, kind: 'discussion', subjectKind: 'office', subjectId: newId() });
   await getTestDb().insert(roomSeats).values({ roomId: id, memberLimit: 10 });
+  return id;
+}
+
+async function insertGroup(state: 'open' | 'archived', at: Date): Promise<string> {
+  const id = newId();
+  await getTestDb()
+    .insert(rooms)
+    .values({ id, kind: 'group', name: 'Fixture group', state, createdAt: at, updatedAt: at });
+  await getTestDb().insert(roomSeats).values({ roomId: id, memberLimit: 256 });
   return id;
 }
 
@@ -2682,6 +2695,96 @@ describe('J-cleanup.retention', () => {
     expect(ruleRows()['N38']).toBe(1);
   });
 
+  it(RULE_CASES.N39, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const roomId = await insertGroup('open', now);
+    const invite = async (created: number, decided: number | null): Promise<string> => {
+      const id = newId();
+      const createdAt = shift(now, -created * DAY_MS);
+      await getTestDb()
+        .insert(roomInvitations)
+        .values({
+          id,
+          roomId,
+          inviterId: (await insertUser(getTestDb())).id,
+          inviteeId: (await insertUser(getTestDb())).id,
+          groupName: 'Fixture group',
+          silent: false,
+          status: decided === null ? 'pending' : 'declined',
+          createdAt,
+          decidedAt: decided === null ? null : shift(now, -decided * DAY_MS),
+          expiresAt: shift(createdAt, 30 * DAY_MS),
+        });
+      return id;
+    };
+    await invite(61, null);
+    await invite(40, 31);
+    const kept = [await invite(59, null), await invite(40, 29), await invite(1, null)];
+    await runScope('nightly', clock);
+    const rows = await getTestDb().select({ id: roomInvitations.id }).from(roomInvitations);
+    expect(rows.map(({ id }) => id).sort()).toEqual(kept.sort());
+    expect(ruleRows()['N39']).toBe(2);
+  });
+
+  it(RULE_CASES.N40, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const group = await insertGroup('open', now);
+    const discussion = await insertDiscussion();
+    const member = async (roomId: string, ended: number | null): Promise<string> => {
+      const userId = (await insertUser(getTestDb())).id;
+      const at = shift(now, -500 * DAY_MS);
+      await getTestDb()
+        .insert(roomMembers)
+        .values({
+          roomId,
+          userId,
+          entry: roomId === group ? 'invite' : 'discuss',
+          joinedAt: at,
+          roleSince: at,
+          status: ended === null ? 'active' : 'left',
+          endedAt: ended === null ? null : shift(now, -ended * DAY_MS),
+        });
+      return userId;
+    };
+    await member(group, 366);
+    const kept = [
+      await member(group, 364),
+      await member(group, null),
+      // How a person's own exit from a discussion is remembered.
+      await member(discussion, 499),
+    ];
+    await runScope('nightly', clock);
+    const rows = await getTestDb().select({ id: roomMembers.userId }).from(roomMembers);
+    expect(rows.map(({ id }) => id).sort()).toEqual(kept.sort());
+    expect(ruleRows()['N40']).toBe(1);
+  });
+
+  it(RULE_CASES.N41, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const old = shift(now, -31 * DAY_MS);
+    await insertGroup('archived', old);
+    const withMessage = await insertGroup('archived', old);
+    await getTestDb().insert(roomMessages).values({
+      id: newId(),
+      roomId: withMessage,
+      revision: 1,
+      sendKey: newId(),
+      status: 'blocked',
+    });
+    const kept = [
+      withMessage,
+      await insertGroup('archived', shift(now, -29 * DAY_MS)),
+      await insertGroup('open', old),
+    ];
+    await runScope('nightly', clock);
+    const rows = await getTestDb().select({ id: rooms.id }).from(rooms);
+    expect(rows.map(({ id }) => id).sort()).toEqual(kept.sort());
+    expect(ruleRows()['N41']).toBe(1);
+  });
+
   it('data ops retention', async () => {
     const clock = new FakeClock();
     const now = clock.now();
@@ -2897,6 +3000,38 @@ describe('J-cleanup.retention', () => {
         });
     }
 
+    // Of a group: an invitation and a membership past their time beside two that are not, and two groups
+    // nobody is in, closed 31 days ago and just now.
+    const group = await insertGroup('open', now);
+    for (const ended of [shift(now, -366 * DAY_MS), now]) {
+      const createdAt = shift(ended, -30 * DAY_MS);
+      await getTestDb()
+        .insert(roomInvitations)
+        .values({
+          id: newId(),
+          roomId: group,
+          inviterId: (await insertUser(getTestDb())).id,
+          inviteeId: (await insertUser(getTestDb())).id,
+          groupName: 'Fixture group',
+          silent: false,
+          status: 'pending',
+          createdAt,
+          expiresAt: ended,
+        });
+      await getTestDb()
+        .insert(roomMembers)
+        .values({
+          roomId: group,
+          userId: (await insertUser(getTestDb())).id,
+          entry: 'invite',
+          joinedAt: createdAt,
+          roleSince: createdAt,
+          status: 'left',
+          endedAt: ended,
+        });
+      await insertGroup('archived', ended);
+    }
+
     // A media trash folder dated eight days ago (N30).
     await putObject(`trash/${isoDay(shift(now, -8 * DAY_MS))}/og/office/${newId()}/x.png`);
 
@@ -3002,6 +3137,9 @@ describe('J-cleanup.retention', () => {
       'N36',
       'N37',
       'N38',
+      'N39',
+      'N40',
+      'N41',
       'N30',
     ]);
   });
