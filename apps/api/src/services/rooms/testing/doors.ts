@@ -21,6 +21,7 @@ export type Doors = {
 
 export async function doors(): Promise<Doors> {
   const testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   const owner = await personOf(testApp);
   const member = await personOf(testApp);

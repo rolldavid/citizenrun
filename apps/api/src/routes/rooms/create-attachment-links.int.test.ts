@@ -67,6 +67,7 @@ beforeEach(async () => {
   testApp = await createTestApp();
   // The store looks at its own clock when it takes a link.
   testApp.deps.clock.set(new Date());
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   await turn(testApp, 'room_files_open', true);
   testApp.deps.clock.set(new Date());

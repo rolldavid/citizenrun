@@ -17,6 +17,7 @@ import {
 import type { ErrorCode } from '@citizenrun/shared';
 import { and, eq } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import { turn } from '../../services/rooms/testing/world.ts';
 import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
@@ -402,6 +403,7 @@ describe('POST /v1/users/:id/follow', () => {
     'who follows the owner and the page is in the discussion once, by the page: %s',
     async (order) => {
       const { db } = testApp.deps;
+      await turn(testApp, 'room_joins_open', true);
       const viewer = await member();
       const owner = await member();
       const person = await insertPerson(db, { claimedBy: owner.id });

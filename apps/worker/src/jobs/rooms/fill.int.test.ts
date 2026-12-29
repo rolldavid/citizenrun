@@ -13,13 +13,15 @@ import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
+import { openJoins } from '../../testing/join-intents.ts';
 import { roomsFill } from './fill.ts';
 
 const db = getTestDb;
 let clock: FakeClock;
 let queued: { name: JobName; startAfter: unknown }[];
 
-beforeEach(() => {
+beforeEach(async () => {
+  await openJoins();
   clock = new FakeClock();
   queued = [];
 });
@@ -103,7 +105,7 @@ describe('rooms.fill', () => {
     });
   });
 
-  it('stops while joining is switched off, and says so', async () => {
+  it('stops while joining is closed, and says so', async () => {
     await followers(1);
     await start('dry');
     await run();

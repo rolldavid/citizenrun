@@ -42,6 +42,7 @@ const MINUTE_MS = 60_000;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   fresh = await personOf(testApp, { ageMs: MINUTE_MS });
 });
