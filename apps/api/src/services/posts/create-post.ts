@@ -18,7 +18,7 @@ import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { checkDailyLimit } from '../limits/daily-limits.ts';
 import { normalizeSocialText } from '../moderation/normalize-text.ts';
-import { requireSwitch } from '../moderation/switches.ts';
+import { requireFeedOpen, requireSwitch } from '../moderation/switches.ts';
 import { gateText } from '../moderation/text-gate.ts';
 import type { KeywordListName } from '../moderation/text-gate.ts';
 import { checkClientId } from './client-id.ts';
@@ -85,6 +85,8 @@ async function existingPost(
     return null;
   }
   if (row.authorId !== viewerId) {
+    // Without the feed the answer is that of a free id: none tells that a post has this one.
+    requireFeedOpen('posting_paused');
     // Nothing about the other row reaches the answer (D-239).
     throw new ApiError('id_conflict');
   }
