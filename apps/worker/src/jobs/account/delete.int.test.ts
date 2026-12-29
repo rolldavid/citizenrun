@@ -167,6 +167,9 @@ const COVERED: readonly string[] = [
   'room_invitations',
   'room_join_intents',
   'room_backfills',
+  // An empty place without an author stays of each message.
+  'room_messages',
+  'chat_attachments',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -285,9 +288,6 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
   survey_counts: 'monthly tallies with no user id',
   rooms: 'a room names a public record or a group, and nobody who is in it',
-  room_messages:
-    'the switch for sending in rooms stays off until deletion clears what a user wrote; the sender column is cleared by its foreign key',
-  chat_attachments: 'no code writes an attachment; it goes with its message',
 };
 
 function testKeys(): KeyRing {
@@ -775,6 +775,8 @@ describe('J-account.delete', () => {
         moderationFlags: 4,
         sharedCardsCleared: 1,
         roomsLeft: 3,
+        roomMessagesEnded: 3,
+        roomObjectsDeleted: 0,
         objects: kind.objectKeys.user.length + kind.social.postObjectKeys.length,
         // The user's photo and its thumbnail, and the other user's blocked original.
         conversationObjectsDeleted: kind.social.userPhotoKeys.length + 1,

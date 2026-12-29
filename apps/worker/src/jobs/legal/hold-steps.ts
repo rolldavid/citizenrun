@@ -18,10 +18,10 @@ import {
   readRoomMessageForLegalHold,
   recordSystemAdminAction,
   removeMessage,
-  removeRoomMessage,
   slidesOf,
   uploads,
   users,
+  takeAwayRoomMessage,
 } from '@citizenrun/db';
 import type { Db, Enqueue, Tx } from '@citizenrun/db';
 import { VIDEO_MAX_BYTES_WEB, assertNever } from '@citizenrun/shared';
@@ -320,7 +320,7 @@ export async function removeHeldRoomMessage(
     return { removal: NOTHING_REMOVED, message: null };
   }
   const { roomId, senderId, body } = message;
-  await removeRoomMessage(tx, { messageId, roomId, by: 'platform', now });
+  await takeAwayRoomMessage(tx, { messageId, roomId, by: 'platform', now });
   const carried = await readHeldAttachment(tx, { roomMessageId: messageId });
   return {
     removal: { userId: senderId, removedPostId: null, removedCommentId: null },

@@ -184,6 +184,11 @@ export const ReplayKindSchema = z.enum([
   'comment_restored',
   'user_suspended',
   'user_restored',
+  'room_message_removed',
+  'room_message_restored',
+  'room_sanctioned',
+  'room_sanction_lifted',
+  'room_state_set',
 ]);
 
 // The vocabularies of the notification jobs. Each is a standalone schema until its queue name joins
@@ -202,6 +207,9 @@ export const AccountNoticeKindSchema = z.enum([
   'profile_reset',
   'links_approved',
   'links_rejected',
+  // The platform took the person out of a room, or lets them only read in it.
+  'chat_removed',
+  'chat_read_only',
 ]);
 export type AccountNoticeKind = z.infer<typeof AccountNoticeKindSchema>;
 
@@ -346,7 +354,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       event: z.literal('account_notice'),
       userId: Id,
       kind: AccountNoticeKindSchema,
-      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person']),
+      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person', 'room']),
       subjectId: Id,
     })
     .strict(),
@@ -446,11 +454,15 @@ export const ModeratedTextKindSchema = z.enum(['caption', 'comment', 'bio']);
 export type ModeratedTextKind = z.infer<typeof ModeratedTextKindSchema>;
 
 /**
- * The photo, video or file of a chat message. `held`: once it is ready the message waits for a look
+ * The photo, video or file of a chat message. `heldBy`: the word list its words are on; once it is ready the message then waits for a look
  * at its text instead of being shown.
  */
 const ChatMediaSchema = z
-  .object({ target: z.literal('chat'), attachmentId: Id, held: z.boolean() })
+  .object({
+    target: z.literal('chat'),
+    attachmentId: Id,
+    heldBy: z.enum(['slurs', 'threats']).nullable(),
+  })
   .strict();
 
 export const MediaProcessVideoPayloadSchema = z.discriminatedUnion('target', [
@@ -499,7 +511,7 @@ export const AiLedgerSyncPayloadSchema = Empty;
 export const ReplayLogPayloadSchema = z
   .object({
     kind: ReplayKindSchema,
-    // The post, comment or user id.
+    // The post, comment, room message, room or user id; a sanction names the user.
     targetId: Id,
     // The admin_actions row written with the change; null for an automatic change.
     adminActionId: Id.nullable(),

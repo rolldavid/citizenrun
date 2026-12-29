@@ -26,10 +26,37 @@ function targetTypeOf(kind: ReplayKind): ModerationReplayEntry['targetType'] {
       return 'comment';
     case 'user_suspended':
     case 'user_restored':
+    case 'room_sanctioned':
+    case 'room_sanction_lifted':
       return 'user';
+    case 'room_message_removed':
+    case 'room_message_restored':
+      return 'room_message';
+    case 'room_state_set':
+      return 'room';
     default:
       return assertNever(kind);
   }
+}
+
+type RoomFacts = Pick<ModerationReplayEntry, 'sanction' | 'roomState'>;
+
+/** What an entry about a room says beyond its target, from the target of the admin's action. */
+function roomFactsOf(kind: ReplayKind, target: Record<string, unknown> | null): RoomFacts {
+  if (kind === 'room_state_set') {
+    return { roomState: target?.['state'] as RoomFacts['roomState'] }; // checked when the entry is written
+  }
+  if (kind !== 'room_sanctioned' && kind !== 'room_sanction_lifted') {
+    return {};
+  }
+  return {
+    sanction: {
+      roomId: target?.['room_id'],
+      kind: target?.['sanction'],
+      until: target?.['until'],
+      reason: target?.['reason'],
+    } as RoomFacts['sanction'], // checked when the entry is written
+  };
 }
 
 /**
@@ -48,6 +75,7 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
     let at = ctx.job.createdOn;
     let under13 = payload.under13 === true;
     let lateBan = false;
+    let room: RoomFacts = {};
     if (payload.adminActionId !== null) {
       const [action] = await ctx.db
         .select({ createdAt: adminActions.createdAt, target: adminActions.target })
@@ -59,6 +87,7 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
       at = action.createdAt;
       under13 = action.target?.['under_13'] === true;
       lateBan = action.target?.['late_ban'] === true;
+      room = roomFactsOf(payload.kind, action.target);
     }
     const targetType = targetTypeOf(payload.kind);
     const user = targetType === 'user';
@@ -72,6 +101,7 @@ export const replayLogJob: JobDefinition<'replay.log'> = {
       at: at.toISOString(),
       ...(payload.kind === 'user_suspended' && under13 ? { under13 } : {}),
       ...(payload.kind === 'user_suspended' && lateBan ? { lateBan } : {}),
+      ...room,
     };
     await writeReplayEntry(ctx.storage.backups, 'replay/moderation', ctx.job.id, entry);
     ctx.log.info('replay.logged', { kind: payload.kind });

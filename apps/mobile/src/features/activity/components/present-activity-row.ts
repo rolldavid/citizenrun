@@ -152,6 +152,7 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
         case 'user':
         case 'export':
         case 'person':
+        case 'room':
           return null;
         default:
           return null;
@@ -162,6 +163,22 @@ function noticeSentence(n: Notice, t: TFunction, ctx: ActivityRowCtx): Sentence 
       return sentence(() => t('notifications:accountNotice.profileReset'));
     case 'export_ready':
       return sentence(() => t('notifications:accountNotice.exportReady'));
+    case 'chat_removed':
+    case 'chat_read_only': {
+      const supportEmail = ctx.supportEmail ?? '';
+      if (n.notice === 'chat_removed') {
+        return sentence(() =>
+          supportEmail === ''
+            ? t('notifications:accountNotice.chatRemoved')
+            : t('notifications:accountNotice.chatRemovedAppeal', { supportEmail }),
+        );
+      }
+      return sentence(() =>
+        supportEmail === ''
+          ? t('notifications:accountNotice.chatReadOnly')
+          : t('notifications:accountNotice.chatReadOnlyAppeal', { supportEmail }),
+      );
+    }
     // The row carries no person, so the two links sentences name none.
     case 'links_approved':
       return sentence(() => t('activity:links.approved'));

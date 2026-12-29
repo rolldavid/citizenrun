@@ -1096,6 +1096,8 @@ describe('the notification vocabularies', () => {
       'profile_reset',
       'links_approved',
       'links_rejected',
+      'chat_removed',
+      'chat_read_only',
     ]);
     expect(AdminAlertKindSchema.options).toEqual([
       'child_safety_report',

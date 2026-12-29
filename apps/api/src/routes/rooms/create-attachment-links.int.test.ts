@@ -217,7 +217,7 @@ describe('a file in a room', () => {
 
     // The job knows ids alone.
     const jobs = await queuedJobs(db(), 'media.process.image');
-    expect(jobs.map((job) => job.data)).toEqual([{ target: 'chat', attachmentId, held: false }]);
+    expect(jobs.map((job) => job.data)).toEqual([{ target: 'chat', attachmentId, heldBy: null }]);
 
     // A repeated send is the same message, and with another file it is refused.
     const again = await trySend(testApp, a, roomId, words);
@@ -260,7 +260,11 @@ describe('a file in a room', () => {
     await sendFile(a, roomId, { body: `A ${FIXTURE_SLUR}` });
     await sendFile(a, roomId, { body: 'Fine words' });
     const jobs = await queuedJobs(db(), 'media.process.image');
-    expect(jobs.map((job) => (job.data as { held: boolean }).held)).toEqual([true, true, false]);
+    expect(jobs.map((job) => (job.data as { heldBy: string | null }).heldBy)).toEqual([
+      'slurs',
+      'slurs',
+      null,
+    ]);
   });
 
   it('takes only an unused upload of the sender that was made for a chat', async () => {

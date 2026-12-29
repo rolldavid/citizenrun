@@ -3,6 +3,8 @@ import {
   authChallenges,
   bannedIdentities,
   bundleChanges,
+  chatAttachments,
+  createEnqueue,
   dataBundles,
   dataExports,
   dataOpsRuns,
@@ -39,6 +41,7 @@ import {
 } from '@citizenrun/db';
 import {
   captureLogs,
+  createTestBoss,
   getTestBucket,
   getTestDb,
   getTestObject,
@@ -72,6 +75,7 @@ import {
   insertRecordReport,
   insertRemovalRequest,
   insertReport,
+  insertRoomMessageRow,
   insertSearchLogRow,
   insertTileVersion,
   insertUpload,
@@ -154,6 +158,7 @@ const RULE_CASES: Record<RetentionRuleId, string> = {
   N39: 'N39 invitations 30 days after their end',
   N40: 'N40 memberships of a group a year after they ended',
   N41: 'N41 groups that nobody is in, 30 days after they were closed',
+  N42: 'N42 the text and file of a removed message of a room after 14 days',
 };
 
 type Classification =
@@ -340,8 +345,8 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   room_sanctions: { rules: ['N38'] },
   room_invitations: { rules: ['N39'] },
   room_join_intents: { none: 'given up by the sweep of the joins after a week' },
-  room_messages: { none: 'follows its room' },
-  chat_attachments: { none: 'follows its message' },
+  room_messages: { rules: ['N41', 'N42'] },
+  chat_attachments: { rules: ['N41', 'N42'] },
   room_backfills: 'permanent',
 };
 
@@ -362,6 +367,42 @@ async function insertGroup(state: 'open' | 'archived', at: Date): Promise<string
     .values({ id, kind: 'group', name: 'Fixture group', state, createdAt: at, updatedAt: at });
   await getTestDb().insert(roomSeats).values({ roomId: id, memberLimit: 256 });
   return id;
+}
+
+/** The one file of a message in a room, taken away at `deletedAt`; returns the key of its object. */
+async function insertRoomFile(roomId: string, deletedAt: Date | null): Promise<string> {
+  const message = await insertRoomMessageRow(getTestDb(), {
+    roomId,
+    senderId: (await insertUser(getTestDb())).id,
+    deletedAt,
+    removedBy: deletedAt === null ? null : 'platform',
+  });
+  const key = `chats/${newId()}/file`;
+  await putObject(key);
+  await getTestDb()
+    .insert(chatAttachments)
+    .values({
+      id: newId(),
+      roomMessageId: message.id,
+      kind: 'file',
+      state: 'ready',
+      objectKey: key,
+      name: `Fixture ${marker()}`,
+      contentType: 'application/pdf',
+      sizeBytes: 10,
+    });
+  return key;
+}
+
+/** A copy of a message or a room for a court that is still to be made. */
+async function queueLegalHold(targetId: string): Promise<void> {
+  await createEnqueue(await createTestBoss())('legal.hold', {
+    holdId: newId(),
+    reason: 'ncmec_report',
+    targetType: 'message',
+    targetId,
+    adminId: null,
+  });
 }
 
 let sequence = 0;
@@ -2764,25 +2805,168 @@ describe('J-cleanup.retention', () => {
   it(RULE_CASES.N41, async () => {
     const clock = new FakeClock();
     const now = clock.now();
-    const old = shift(now, -31 * DAY_MS);
+    const old = shift(now, -30 * DAY_MS - MINUTE_MS);
     await insertGroup('archived', old);
-    const withMessage = await insertGroup('archived', old);
-    await getTestDb().insert(roomMessages).values({
-      id: newId(),
-      roomId: withMessage,
-      revision: 1,
-      sendKey: newId(),
-      status: 'blocked',
+    // More than one transaction takes, each with an attachment or an answer to the one before.
+    const full = await insertGroup('archived', old);
+    const key = await insertRoomFile(full, null);
+    await getTestDb().execute(
+      sql`insert into room_messages (id, room_id, revision, send_key, body, status)
+          select gen_random_uuid(), ${full}::uuid, n, gen_random_uuid(), ${marker()}, 'blocked'
+          from generate_series(2, 1100) as n`,
+    );
+    await getTestDb().execute(
+      sql`update room_messages a set reply_to_id = b.id from room_messages b
+          where a.room_id = ${full}::uuid and b.room_id = a.room_id and b.revision = a.revision - 1`,
+    );
+    const [flagged] = await getTestDb()
+      .select({ id: roomMessages.id })
+      .from(roomMessages)
+      .where(eq(roomMessages.roomId, full))
+      .limit(1);
+    await insertModerationFlag(getTestDb(), {
+      targetType: 'room_message',
+      targetId: flagged?.id ?? '',
     });
+
+    // Somebody or something keeps each of these.
+    const withMember = await insertGroup('archived', old);
+    await getTestDb()
+      .insert(roomMembers)
+      .values({
+        roomId: withMember,
+        userId: (await insertUser(getTestDb())).id,
+        entry: 'created',
+      });
+    const reported = await insertGroup('archived', old);
+    await insertReport(getTestDb(), {
+      targetType: 'room',
+      targetId: reported,
+      status: 'dismissed',
+      decidedAt: shift(now, -29 * DAY_MS),
+    });
+    const messageReported = await insertGroup('archived', old);
+    const inIt = await insertRoomMessageRow(getTestDb(), {
+      roomId: messageReported,
+      senderId: null,
+    });
+    await insertReport(getTestDb(), { targetType: 'room_message', targetId: inIt.id });
+    const onHold = await insertGroup('archived', old);
+    await insertLegalHold(getTestDb(), { targetType: 'room', targetId: onHold });
+    const beingHeld = await insertGroup('archived', old);
+    await queueLegalHold(beingHeld);
     const kept = [
-      withMessage,
-      await insertGroup('archived', shift(now, -29 * DAY_MS)),
+      withMember,
+      reported,
+      messageReported,
+      onHold,
+      beingHeld,
+      await insertGroup('archived', shift(now, -30 * DAY_MS + HOUR_MS)),
       await insertGroup('open', old),
     ];
+    // A decision long ago, and a hold that has ended, keep nothing.
+    const freed = await insertGroup('archived', old);
+    await insertReport(getTestDb(), {
+      targetType: 'room',
+      targetId: freed,
+      status: 'dismissed',
+      decidedAt: shift(now, -31 * DAY_MS),
+    });
+    await insertLegalHold(getTestDb(), {
+      targetType: 'room',
+      targetId: freed,
+      status: 'destroyed',
+    });
+
     await runScope('nightly', clock);
+
     const rows = await getTestDb().select({ id: rooms.id }).from(rooms);
     expect(rows.map(({ id }) => id).sort()).toEqual(kept.sort());
-    expect(ruleRows()['N41']).toBe(1);
+    expect(ruleRows()['N41']).toBe(3);
+    expect(await count('room_messages')).toBe(1);
+    expect(await count('chat_attachments')).toBe(0);
+    expect(await count('moderation_flags')).toBe(0);
+    expect(await objectExists(key)).toBe(false);
+    expect(captureLogs().lines.some((line) => line.raw.includes(marker()))).toBe(false);
+  });
+
+  it(RULE_CASES.N42, async () => {
+    const clock = new FakeClock();
+    const now = clock.now();
+    const roomId = await insertDiscussion();
+    const author = (await insertUser(getTestDb())).id;
+    const old = shift(now, -14 * DAY_MS - MINUTE_MS);
+    const write = async (deletedAt: Date | null): Promise<string> =>
+      (
+        await insertRoomMessageRow(getTestDb(), {
+          roomId,
+          senderId: author,
+          deletedAt,
+          removedBy: deletedAt === null ? null : 'platform',
+        })
+      ).id;
+    const gone = await write(old);
+    const key = await insertRoomFile(roomId, old);
+    const decided = await write(old);
+    await insertReport(getTestDb(), {
+      targetType: 'room_message',
+      targetId: decided,
+      status: 'actioned',
+      decidedAt: shift(now, -31 * DAY_MS),
+    });
+    const kept = [await write(null), await write(shift(now, -14 * DAY_MS + HOUR_MS))];
+    const open = await write(old);
+    await insertReport(getTestDb(), { targetType: 'room_message', targetId: open });
+    const recent = await write(old);
+    await insertReport(getTestDb(), {
+      targetType: 'room_message',
+      targetId: recent,
+      status: 'actioned',
+      decidedAt: shift(now, -29 * DAY_MS),
+    });
+    const beingHeld = await write(old);
+    await queueLegalHold(beingHeld);
+    const heldRoom = await insertDiscussion();
+    const inHeldRoom = await insertRoomMessageRow(getTestDb(), {
+      roomId: heldRoom,
+      senderId: author,
+      deletedAt: old,
+      removedBy: 'author',
+    });
+    await insertLegalHold(getTestDb(), { targetType: 'room', targetId: heldRoom });
+    kept.push(open, recent, beingHeld, inHeldRoom.id);
+    const roomBefore = await getTestDb().select().from(rooms).where(eq(rooms.id, roomId));
+
+    await runScope('nightly', clock);
+
+    const rows = await getTestDb()
+      .select({
+        id: roomMessages.id,
+        body: roomMessages.body,
+        purgedAt: roomMessages.purgedAt,
+        senderId: roomMessages.senderId,
+      })
+      .from(roomMessages);
+    const cleared = rows.filter((row) => row.purgedAt !== null);
+    expect(rows).toHaveLength(kept.length + 3);
+    expect(cleared).toHaveLength(3);
+    expect(cleared.map(({ id }) => id)).toEqual(expect.arrayContaining([gone, decided]));
+    expect(cleared.every((row) => row.body === null)).toBe(true);
+    // The author stays, unseen, until their account goes.
+    expect(cleared.every((row) => row.senderId !== null)).toBe(true);
+    expect(
+      rows
+        .filter((row) => row.body !== null)
+        .map(({ id }) => id)
+        .sort(),
+    ).toEqual(kept.sort());
+    expect(await count('chat_attachments')).toBe(0);
+    expect(await objectExists(key)).toBe(false);
+    expect(await listTestKeys('media', 'trash/')).toEqual([trashed(key, now)]);
+    // Nobody sees a difference, so nobody is told to read again.
+    expect(await getTestDb().select().from(rooms).where(eq(rooms.id, roomId))).toEqual(roomBefore);
+    expect(ruleRows()['N42']).toBe(3);
+    expect(captureLogs().lines.some((line) => line.raw.includes(marker()))).toBe(false);
   });
 
   it('data ops retention', async () => {
@@ -3030,6 +3214,12 @@ describe('J-cleanup.retention', () => {
           endedAt: ended,
         });
       await insertGroup('archived', ended);
+      await insertRoomMessageRow(getTestDb(), {
+        roomId: group,
+        senderId: null,
+        deletedAt: ended,
+        removedBy: 'platform',
+      });
     }
 
     // A media trash folder dated eight days ago (N30).
@@ -3140,6 +3330,7 @@ describe('J-cleanup.retention', () => {
       'N39',
       'N40',
       'N41',
+      'N42',
       'N30',
     ]);
   });

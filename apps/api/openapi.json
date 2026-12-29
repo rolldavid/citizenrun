@@ -11607,7 +11607,9 @@
                   "export_ready",
                   "profile_reset",
                   "links_approved",
-                  "links_rejected"
+                  "links_rejected",
+                  "chat_removed",
+                  "chat_read_only"
                 ]
               },
               "subjectType": {
@@ -11618,7 +11620,8 @@
                   "comment",
                   "declaration",
                   "export",
-                  "person"
+                  "person",
+                  "room"
                 ]
               },
               "subjectId": {
@@ -20410,6 +20413,38 @@
           "values"
         ]
       },
+      "ReportDiscussionBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/ReportReason"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ReportDiscussionResponse": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "received"
+        ]
+      },
       "ReportInput": {
         "type": "object",
         "properties": {
@@ -20423,7 +20458,9 @@
               "conversation",
               "person",
               "declaration",
-              "candidacy"
+              "candidacy",
+              "room_message",
+              "room"
             ]
           },
           "targetId": {
@@ -31832,6 +31869,153 @@
         }
       }
     },
+    "/v1/discussions/{kind}/{id}/report": {
+      "post": {
+        "operationId": "reportDiscussion",
+        "tags": [
+          "rooms"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "report.create"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "daily_limit_reached",
+          "upgrade_required",
+          "rate_limited",
+          "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "office",
+                "person"
+              ]
+            },
+            "required": true,
+            "name": "kind",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDiscussionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The report was received. The answer is the same whatever it is about.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDiscussionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "That record has no public page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily report limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The rooms are busy; `Retry-After` says when to try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/explore": {
       "get": {
         "operationId": "listExplore",
@@ -42411,7 +42595,8 @@
           "cannot_report_self",
           "report_target_empty",
           "daily_limit_reached",
-          "rate_limited"
+          "rate_limited",
+          "unavailable"
         ],
         "security": [
           {
@@ -42483,7 +42668,7 @@
             }
           },
           "404": {
-            "description": "No target the reporter may see has that id, or the reporter is not a member of the conversation.",
+            "description": "No target the reporter may see has that id, or the reporter is not a member of the conversation or room.",
             "content": {
               "application/json": {
                 "schema": {
@@ -42504,6 +42689,16 @@
           },
           "429": {
             "description": "The daily report limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The room is busy; `Retry-After` says when to try again.",
             "content": {
               "application/json": {
                 "schema": {

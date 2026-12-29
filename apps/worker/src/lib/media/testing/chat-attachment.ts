@@ -36,7 +36,7 @@ export type ChatFixture = {
   attachmentId: string;
   upload: UploadRow;
   keys: { object: string; thumb: string | null; poster: string | null };
-  payload: { target: 'chat'; attachmentId: string; held: boolean };
+  payload: { target: 'chat'; attachmentId: string; heldBy: 'slurs' | null };
 };
 
 /** A discussion or a group with these members, the first of them its owner. */
@@ -81,7 +81,7 @@ export async function chatAttachment(
     /** The type the object has, when it is not the declared one. */
     stored?: string;
     name?: string;
-    held?: boolean;
+    heldBy?: 'slurs';
     replyToId?: string;
     roomId?: string;
     sender?: Pick<UserRow, 'id'>;
@@ -116,7 +116,7 @@ export async function chatAttachment(
     sizeBytes: bytes.byteLength,
     now,
   };
-  const payload = { target: 'chat', attachmentId, held: options.held ?? false } as const;
+  const payload = { target: 'chat', attachmentId, heldBy: options.heldBy ?? null } as const;
   const shared = { sender, other, messageId, attachmentId, upload, keys, payload };
   if (options.in === 'direct') {
     const conversation = await insertConversation(db, { users: [sender.id, other.id] });

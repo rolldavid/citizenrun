@@ -38,8 +38,16 @@ function declinedAt(now: SQL): SQL {
   return sql`greatest(${now}, created_at + interval '1 microsecond')`;
 }
 
+/** SQL: the platform keeps this person out of the room. */
+function bannedFrom(roomId: string, userId: SQL): SQL {
+  // index: room_sanctions_one
+  return sql`exists (select 1 from room_sanctions ban
+    where ban.room_id = ${roomId}::uuid and ban.user_id = ${userId} and ban.kind = 'ban'
+      and ban.lifted_at is null)`;
+}
+
 /** Holds the room and its seats. */
-async function lockGroup(tx: Tx, roomId: string): Promise<void> {
+export async function lockGroup(tx: Tx, roomId: string): Promise<void> {
   await lockRoom(tx, roomId);
   // index: room_seats_pkey
   await tx.execute<never>(
@@ -58,13 +66,15 @@ async function readMember(
   db: Db | Tx,
   roomId: string,
   by: { userId: string } | { ref: string },
+  alsoHidden = false,
 ): Promise<MemberRow | null> {
   const which = 'ref' in by ? sql`m.ref = ${by.ref}::uuid` : sql`m.user_id = ${by.userId}::uuid`;
   // index: room_members_pkey, room_members_ref_key
   const [row] = await db.execute<MemberRow>(
     sql`select m.user_id as "userId", m.role, m.status, m.epoch
         from room_members m join rooms r on r.id = m.room_id
-        where m.room_id = ${roomId}::uuid and ${which} and r.kind = 'group' and r.state <> 'hidden'`,
+        where m.room_id = ${roomId}::uuid and ${which} and r.kind = 'group'
+          and (${alsoHidden}::boolean or r.state <> 'hidden')`,
     'objects',
   );
   return row ?? null;
@@ -133,7 +143,8 @@ export type LeaveGroupOutcome =
   | { outcome: 'not_member' }
   | { outcome: 'owner_must_transfer' };
 
-async function endMembership(
+/** Ends an active membership and frees its seat. The caller holds the seats. */
+export async function endMembership(
   tx: Tx,
   input: { roomId: string; userId: string; status: 'left' | 'removed'; now: Date },
 ): Promise<void> {
@@ -300,6 +311,20 @@ export async function handOnOneGroup(tx: Tx, ownerId: string, now: Date): Promis
   }
   const { roomId } = owned;
   await lockGroup(tx, roomId);
+  // Somebody else may have it by now, handed over while this waited; the next call looks again.
+  const owner = await readMember(tx, roomId, { userId: ownerId }, true);
+  if (owner?.status === 'active' && owner.role === 'owner') {
+    await passOnGroup(tx, { roomId, ownerId, status: 'left', now });
+  }
+  return true;
+}
+
+/** Ends the owner's membership of a locked group and gives it to the next one, or closes it. */
+export async function passOnGroup(
+  tx: Tx,
+  input: { roomId: string; ownerId: string; status: 'left' | 'removed'; now: Date },
+): Promise<void> {
+  const { roomId, ownerId, status, now } = input;
   // index: room_members_room
   const [next] = await tx.execute<{ userId: string }>(
     sql`select m.user_id as "userId" from room_members m
@@ -314,13 +339,12 @@ export async function handOnOneGroup(tx: Tx, ownerId: string, now: Date): Promis
   if (next !== undefined) {
     await handOver(tx, { roomId, fromId: ownerId, toId: next.userId, now });
   }
-  await endMembership(tx, { roomId, userId: ownerId, status: 'left', now });
+  await endMembership(tx, { roomId, userId: ownerId, status, now });
   if (next === undefined) {
     await archiveGroup(tx, roomId, now);
   } else {
     await emitRoomChange(tx, roomId);
   }
-  return true;
 }
 
 export type GroupMemberRow = {
@@ -436,6 +460,7 @@ export async function inviteToGroup(
   const known = await tx.execute<{ userId: string; active: boolean; resting: boolean }>(
     sql`select w.id as "userId", coalesce(m.status = 'active', false) as active,
                coalesce(m.status = 'removed' and m.ended_at > ${restFrom}, false)
+               or ${bannedFrom(roomId, sql`w.id`)}
                or exists (select 1 from room_invitations i
                           where i.invitee_id = w.id and i.room_id = ${roomId}::uuid
                             and i.status = 'declined' and i.decided_at > i.created_at
@@ -581,7 +606,8 @@ export async function acceptInvitation(
     sql`select i.status, not (i.status = 'declined' and i.decided_at = i.created_at) as reached,
                i.status = 'pending' and i.expires_at > ${at(now)} and r.state in ('open', 'read_only')
                  and inviter.status = 'active' and own.status = 'active'
-                 and ${visibleTo(userId, sql`i.inviter_id`)} as open,
+                 and ${visibleTo(userId, sql`i.inviter_id`)}
+                 and not ${bannedFrom(roomId, sql`i.invitee_id`)} as open,
                m.status as member, s.active_count < s.member_limit as free
         from room_invitations i
         join rooms r on r.id = i.room_id

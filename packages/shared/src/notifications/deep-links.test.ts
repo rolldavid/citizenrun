@@ -74,6 +74,8 @@ const NOTICE_PATHS = {
   profile_reset: '/profile',
   links_approved: '/c/fixture-person-1',
   links_rejected: '/c/fixture-person-1',
+  chat_removed: '/activity',
+  chat_read_only: '/activity',
 } as const;
 
 describe('notificationDeepLink', () => {

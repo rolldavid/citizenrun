@@ -24,6 +24,7 @@ import { chatAttachmentKeys } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
 import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import type { KeywordListName } from '../moderation/text-gate.ts';
 
 // The photo, video or file of a chat message. Whether somebody may open one is asked anew for every
 // link, and a link lives a short time. Nothing here logs: never a name, a key or a link.
@@ -104,7 +105,7 @@ export async function takeUpload(
 export async function attachUpload(
   deps: Deps,
   tx: Tx,
-  input: { upload: TakenUpload; message: MessageRef; held: boolean; now: Date },
+  input: { upload: TakenUpload; message: MessageRef; heldBy: KeywordListName | null; now: Date },
 ): Promise<void> {
   const { upload, message, now } = input;
   const { kind } = upload;
@@ -122,7 +123,7 @@ export async function attachUpload(
   });
   await enqueueOf(deps)(
     kind === 'video' ? 'media.process.video' : 'media.process.image',
-    { target: 'chat', attachmentId: id, held: input.held },
+    { target: 'chat', attachmentId: id, heldBy: input.heldBy },
     { tx },
   );
 }

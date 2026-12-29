@@ -401,7 +401,7 @@ export async function runSendCore(
     await attachUpload(deps, tx, {
       upload: taken,
       message: { messageId: id },
-      held: false,
+      heldBy: null,
       now,
     });
   }

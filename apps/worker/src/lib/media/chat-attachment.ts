@@ -2,6 +2,7 @@ import {
   blockRoomMessage,
   emitEvent,
   emitRoomChange,
+  flagRoomMessage,
   isExactBlocked,
   lockRoom,
   markAttachmentBlocked,
@@ -45,6 +46,8 @@ const NO_COPY = 'restricted';
 const JPEG = 'image/jpeg';
 
 type Upload = NonNullable<AttachmentTarget['upload']>;
+/** The word list the words or the name of the file are on. */
+type HeldBy = 'slurs' | 'threats' | null;
 type Outcome = 'sent' | 'held' | 'blocked' | 'discarded' | 'kept' | 'unchanged';
 
 /** What a screen found: it may be shown, with what is stored about it once its objects are written. */
@@ -173,7 +176,7 @@ async function deliver(
   ctx: JobContext,
   target: AttachmentTarget,
   ready: ReadyAttachment,
-  held: boolean,
+  heldBy: HeldBy,
 ): Promise<Outcome> {
   const now = ctx.now();
   return ctx.db.transaction(async (tx): Promise<Outcome> => {
@@ -216,11 +219,13 @@ async function deliver(
       await refuseAttachment(tx, present, now);
       return 'blocked';
     }
-    const status = held ? 'held' : 'sent';
+    const status = heldBy === null ? 'sent' : 'held';
     await markAttachmentReady(tx, target.id, ready);
     await placeRoomMessage(tx, { id: messageId, roomId, senderId, status, now });
     await emitRoomChange(tx, roomId);
-    if (!held) {
+    if (heldBy !== null) {
+      await flagRoomMessage(tx, { messageId, source: 'keyword', label: heldBy, now });
+    } else {
       const { kind, isReply } = allowed;
       await tellMessage(ctx.enqueue, tx, { roomId, messageId, kind, isReply });
     }
@@ -362,7 +367,7 @@ async function screenVideo(
 async function settle(
   ctx: JobContext,
   target: AttachmentTarget,
-  held: boolean,
+  heldBy: HeldBy,
   video: VideoJobOptions | null,
 ): Promise<Outcome> {
   const { upload, kind } = target;
@@ -386,7 +391,7 @@ async function settle(
   if (screened === 'known') {
     return keepForHold(ctx, target);
   }
-  const outcome = await deliver(ctx, target, screened, held);
+  const outcome = await deliver(ctx, target, screened, heldBy);
   // After the commit: never a bucket call inside a transaction.
   if (outcome === 'sent' || outcome === 'held') {
     await deleteOriginal(ctx, upload);
@@ -402,7 +407,7 @@ function wrongQueue(): never {
 
 /** J-media.process for a chat: `video` holds the bounds of the video queue, and is null on the other. */
 export async function processChatAttachment(
-  payload: { attachmentId: string; held: boolean },
+  payload: { attachmentId: string; heldBy: HeldBy },
   ctx: JobContext,
   video: VideoJobOptions | null,
 ): Promise<void> {
@@ -440,7 +445,7 @@ export async function processChatAttachment(
   }
   let outcome: Outcome;
   try {
-    outcome = await settle(ctx, target, payload.held, video);
+    outcome = await settle(ctx, target, payload.heldBy, video);
   } catch (error) {
     // The last attempt never leaves a message waiting; the job still reaches ops.dead.
     if (ctx.job.isFinalAttempt) {

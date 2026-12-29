@@ -4,6 +4,7 @@ import {
   countDiscussionMessages,
   emitRoomChange,
   findSentRoomMessage,
+  flagRoomMessage,
   insertRoomMessage,
   insertWaitingRoomMessage,
   lockRoom,
@@ -29,6 +30,7 @@ import { alias } from 'drizzle-orm/pg-core';
 import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
+import type { KeywordListName } from '../moderation/text-gate.ts';
 import { attachUpload, attachmentKindsNow, takeUpload } from './attachments.ts';
 import { roomTransaction } from './enter.ts';
 import { openAsMember, refusalOf, slowModeEnd } from './member.ts';
@@ -107,7 +109,7 @@ async function isPublicRecord(
   return row?.open === true;
 }
 
-/** The checks of what is written, all before the room is locked. Returns how it is stored. */
+/** The checks of what is written, all before the room is locked. Returns the word list that holds it. */
 async function judge(
   deps: Deps,
   opened: OpenedRoom,
@@ -117,7 +119,7 @@ async function judge(
     replyToId: string | null;
   },
   now: Date,
-): Promise<'sent' | 'held'> {
+): Promise<KeywordListName | null> {
   const { facts } = opened;
   const { body, replyToId, shared, uploadId } = message;
   const discussion = facts.kind === 'discussion';
@@ -154,7 +156,7 @@ async function judge(
     throw new ApiError('shared_item_unavailable');
   }
   // The word lists look at discussions only; a group is private to its members.
-  return discussion && body !== null && matchKeywordLists(body) !== null ? 'held' : 'sent';
+  return discussion && body !== null ? matchKeywordLists(body) : null;
 }
 
 /** The stored message as its author sees it. */
@@ -214,7 +216,8 @@ export async function sendRoomMessage(
   }
   const sendsOpen = await flagsOf(deps).isOn('room_sends_open');
   requireMayWrite(opened.facts, opened.standing, sendsOpen, epoch, now);
-  const status = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
+  const heldBy = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
+  const status = heldBy === null ? 'sent' : 'held';
   const kinds = uploadId === undefined ? [] : await attachmentKindsNow(deps);
 
   const id = newId();
@@ -240,22 +243,25 @@ export async function sendRoomMessage(
           now,
         });
         // The name of a file is read by the others as the text is.
-        const nameHeld =
-          facts.kind === 'discussion' &&
-          upload.name !== null &&
-          matchKeywordLists(upload.name) !== null;
+        const nameHeldBy =
+          facts.kind === 'discussion' && upload.name !== null
+            ? matchKeywordLists(upload.name)
+            : null;
         // It gets its place, and the others hear of it, once what it carries has been looked at.
         await insertWaitingRoomMessage(tx, { ...content, id, epoch, now });
         await attachUpload(deps, tx, {
           upload,
           message: { roomMessageId: id },
-          held: status === 'held' || nameHeld,
+          heldBy: heldBy ?? nameHeldBy,
           now,
         });
         return null;
       }
       await insertRoomMessage(tx, { ...content, id, epoch, status, now });
       await emitRoomChange(tx, roomId);
+      if (heldBy !== null) {
+        await flagRoomMessage(tx, { messageId: id, source: 'keyword', label: heldBy, now });
+      }
       if (status === 'sent') {
         await tellMessage(enqueueOf(deps), tx, {
           roomId,

@@ -182,7 +182,7 @@ async function digest(ctx: JobContext, now: Date): Promise<void> {
               and (target_type = 'post_media' or field in ('avatar', 'photo'))) as held_media,
           (select count(*)::int from moderation_flags
             where resolved_at is null and verdict = 'hold' and source <> 'reports'
-              and (target_type in ('post', 'comment') or field in ('bio', 'name', 'handle')))
+              and (target_type in ('post', 'comment', 'room_message') or field in ('bio', 'name', 'handle')))
             as held_text,
           (select count(*)::int from claims where status = 'pending') as claims,
           (select count(*)::int from unmatched_filings where resolved_at is null) as filings,

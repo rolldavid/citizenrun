@@ -4,11 +4,12 @@ import {
   legalHolds,
   messages,
   removeMessage,
-  removeRoomMessage,
   roomMembers,
   roomMessages,
   roomSanctions,
   rooms,
+  selectHeldRoomMessages,
+  takeAwayRoomMessage,
   users,
 } from '@citizenrun/db';
 import {
@@ -312,12 +313,24 @@ describe('J-media.process for the attachment of a chat', () => {
   });
 
   it('holds a message whose words or file name were on a list, for an admin to look at', async () => {
-    const fixture = await chatAttachment(clock, pdf, { ...inDiscussion, held: true });
+    const fixture = await chatAttachment(clock, pdf, { ...inDiscussion, heldBy: 'slurs' });
     await run(fixture);
     expect((await messageOf(fixture))?.status).toBe('held');
     expect((await rowOf(fixture)).state).toBe('ready');
     const [room] = await getTestDb().select().from(rooms);
     expect(room?.lastMessageId).toBeNull();
+    // Whoever looks at it finds why it waits, and the file.
+    const [waiting] = await selectHeldRoomMessages(getTestDb(), {
+      roomId: null,
+      after: null,
+      limit: 10,
+    });
+    expect(waiting).toMatchObject({
+      id: fixture.messageId,
+      wasShown: false,
+      attachment: { kind: 'file', name: NAME, object_key: fixture.keys.object },
+      flags: [{ source: 'keyword', label: 'slurs' }],
+    });
     expect(await peekQueue('notify.event')).toEqual([]);
   });
 
@@ -388,7 +401,7 @@ describe('J-media.process for the attachment of a chat', () => {
       const { chat, messageId } = fixture;
       await db.transaction(async (tx) => {
         await ('roomId' in chat
-          ? removeRoomMessage(tx, { messageId, ...chat, by: 'author', now: clock.now() })
+          ? takeAwayRoomMessage(tx, { messageId, ...chat, by: 'author', now: clock.now() })
           : removeMessage(tx, messageId));
       });
       expect((await run(fixture)).outcome).toBe('completed');

@@ -1,4 +1,4 @@
-import { moderationFlags, reports } from '@citizenrun/db';
+import { holdReportedRoomMessage, moderationFlags, reports } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { ReportReasonSchema, autoHide, countsTowardHide, newId } from '@citizenrun/shared';
 import type { OpenReport, ReportReason } from '@citizenrun/shared';
@@ -7,8 +7,8 @@ import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { rankedDelta } from '../limits/ranked.ts';
 
-// L-report-hide: whether a report counts, decided once at insert, and the hold of a post or
-// comment that its open reports tip, decided by L-auto-hide (D-484). This file keeps no threshold
+// L-report-hide: whether a report counts, decided once at insert, and the hold of a post, a comment
+// or a message of a room that its open reports tip, decided by L-auto-hide (D-484). This file keeps no threshold
 // of its own.
 
 /** Step 1: whether a new report counts toward hiding, decided once at insert. */
@@ -33,7 +33,7 @@ export async function reportCountsTowardHide(
 
 async function openReportsOf(
   tx: Tx,
-  targetType: 'post' | 'comment',
+  targetType: 'post' | 'comment' | 'room_message',
   targetId: string,
 ): Promise<OpenReport[]> {
   // index: reports_target
@@ -145,4 +145,31 @@ export async function applyReportHide(
     { tx },
   );
   return true;
+}
+
+/** Step 3 for a message of a room: held for the review, with one alert that names the report. */
+export async function applyRoomMessageHide(
+  tx: Tx,
+  deps: Deps,
+  input: {
+    messageId: string;
+    roomId: string;
+    reportId: string;
+    reason: ReportReason;
+    hasMedia: boolean;
+    now: Date;
+  },
+): Promise<void> {
+  const { messageId, roomId, reportId, reason, hasMedia, now } = input;
+  const openReports = await openReportsOf(tx, 'room_message', messageId);
+  if (
+    autoHide({ type: 'room_message', hasMedia }, openReports).hide &&
+    (await holdReportedRoomMessage(tx, { messageId, roomId, reason, now }))
+  ) {
+    await enqueueOf(deps)(
+      'notify.event',
+      { event: 'admin_alert', kind: 'auto_hidden', subjectType: 'report', subjectId: reportId },
+      { tx },
+    );
+  }
 }

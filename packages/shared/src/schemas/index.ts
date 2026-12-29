@@ -1,6 +1,7 @@
 export * from './common.ts';
 export * from './auth.ts';
 export * from './me.ts';
+export * from './export-rooms.ts';
 export * from './reference.ts';
 export * from './safety.ts';
 export * from './uploads.ts';
@@ -39,4 +40,5 @@ export * from './chats.ts';
 export * from './groups.ts';
 export * from './realtime.ts';
 export * from './realtime-rooms.ts';
+export * from './report-discussion.ts';
 export * from './os-events.ts';

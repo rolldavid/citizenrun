@@ -597,6 +597,23 @@ describe('renderPush, social types', () => {
     );
   });
 
+  it('a sanction in a chat names the address to write to, and not the chat', () => {
+    const cases = [
+      ['chat_removed', 'You can no longer take part in one of your chats.'],
+      ['chat_read_only', 'You can no longer write in one of your chats.'],
+    ] as const;
+    for (const [kind, sentence] of cases) {
+      const row = notice(kind, 'room');
+      expect(renderPush([row], { ...ctx, supportEmail: SUPPORT })).toMatchObject({
+        title: null,
+        body: `${sentence} To appeal, email ${SUPPORT}.`,
+        data: { url: '/activity', nid: row.id, t: 'account_notice' },
+        collapseId: `n:account:${kind}`,
+      });
+      expect(() => renderPush([row], { ...ctx, supportEmail: null })).toThrow(RangeError);
+    }
+  });
+
   it('a suspension is never rendered without the support address', () => {
     expect(() => renderPush([notice('suspended', 'user', 'spam')], ctx)).toThrow(RangeError);
     expect(() =>

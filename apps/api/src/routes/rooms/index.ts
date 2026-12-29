@@ -31,6 +31,7 @@ import { rejoinRoomHandler, rejoinRoomRoute } from './rejoin-room.ts';
 import { removeGroupMemberHandler, removeGroupMemberRoute } from './remove-group-member.ts';
 import { removeRoomMessageHandler, removeRoomMessageRoute } from './remove-room-message.ts';
 import { renameGroupHandler, renameGroupRoute } from './rename-group.ts';
+import { reportDiscussionHandler, reportDiscussionRoute } from './report-discussion.ts';
 import { revokeInvitationHandler, revokeInvitationRoute } from './revoke-invitation.ts';
 import { sendRoomMessageHandler, sendRoomMessageRoute } from './send-room-message.ts';
 import { setGroupRoleHandler, setGroupRoleRoute } from './set-group-role.ts';
@@ -98,6 +99,7 @@ export function registerRoomRoutes(
   add(removeGroupMemberRoute, removeGroupMemberHandler(deps), byRoom);
   add(removeRoomMessageRoute, removeRoomMessageHandler(deps), byMessage);
   add(renameGroupRoute, renameGroupHandler(deps), byRoom);
+  add(reportDiscussionRoute, reportDiscussionHandler(deps), byRecord);
   add(revokeInvitationRoute, revokeInvitationHandler(deps), byInvitation);
   add(sendRoomMessageRoute, sendRoomMessageHandler(deps), byRoom);
   add(setGroupRoleRoute, setGroupRoleHandler(deps), byRoom);
