@@ -37,8 +37,6 @@ export const explore = {
   },
   tile: {
     // In the pill on a tile's picture, and in its row: why is said in the row and in the tile's name.
-    likelyOpen: 'Likely open seat',
-    openNotRunning: 'Likely open seat: the holder is not on the candidate list',
   },
   chips: { more: 'More' },
   topics: {

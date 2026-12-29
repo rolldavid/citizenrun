@@ -81,13 +81,13 @@ const WRITTEN: Readonly<Record<'known' | 'noDeadline' | 'estimate' | 'allUnknown
     altText:
       'Water District Board, Fixture Pike Landing, ZZ. Pay not known yet. About 2,100 votes to win. Filing closes in 5 days, on Friday, November 20, 2026.',
     title: 'Water District Board',
-    lines: ['Fixture Pike Landing, ZZ · pay not known yet', 'Closes Fri, Nov 20'],
+    lines: ['Fixture Pike Landing, ZZ', 'Closes Fri, Nov 20'],
   },
   allUnknown: {
     altText:
       'School Board, Fixture Alder, ZZ. Pay not known yet. Votes to win not known yet. Filing deadline not known yet.',
     title: 'School Board',
-    lines: ['Fixture Alder, ZZ · pay not known yet', 'Filing deadline not known yet'],
+    lines: ['Fixture Alder, ZZ', 'Filing deadline not known yet'],
   },
 };
 

@@ -8,9 +8,9 @@ import {
   orderValueText,
   runAgainstAltText,
 } from '@citizenrun/cards';
-import type { CanvasColors, CardContext, RunAgainstData, ThumbModel } from '@citizenrun/cards';
-import { STATE_CODES, assertNever, formatNumber } from '@citizenrun/shared';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { CanvasColors, CardContext, RunAgainstData } from '@citizenrun/cards';
+import { STATE_CODES, assertNever, formatNumber, openSeatCertainty } from '@citizenrun/shared';
+import type { ExplorePhase, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -235,7 +235,7 @@ function rowOrderValue(
 }
 
 /**
- * What a row says besides its pay and its dates: the day of its vote in a list of the votes to come, why
+ * What a row says besides its pay and its dates: the day of its vote in a list of the votes to come, that
  * its seat is open, and the value of the order in force.
  */
 function rowFacts(
@@ -247,30 +247,16 @@ function rowFacts(
 ): string[] {
   return [
     byVote ? nextVoteText(office, t, ctx) : null,
-    office.openSeat === 'not_running' ? t('explore:tile.openNotRunning') : openSeatText(office, t),
+    openSeatText(office, t),
     rowOrderValue(office, sort, t, ctx),
   ].filter((part) => part !== null);
 }
 
-/**
- * The office's tile as the grid draws it. A foot with no figure says that the pay is not known, so no
- * tile stands with an empty foot beside the others. The pill of a seat whose holder is not among the
- * candidates says what that means; the tile's name and its row give the reason.
- */
-function gridThumb(
-  data: RunAgainstData,
-  t: TFunction,
-  ctx: CardContext,
-  sort: ExploreSort,
-  byVote: boolean,
-): Extract<ThumbModel, { kind: 'office' }> {
-  const model = buildOfficeThumb(data, t, ctx, sort, byVote ? 'vote' : 'filing');
-  return {
-    ...model,
-    missing:
-      model.figure === null && model.missing === null ? t('cards:thumb.payUnknown') : model.missing,
-    open: data.office.openSeat === 'not_running' ? t('explore:tile.likelyOpen') : model.open,
-  };
+/** The office with no word of a seat that is only likely to be open: the cell's name says facts alone. */
+function withoutGuess(office: OfficeSummary): OfficeSummary {
+  return office.openSeat === null || openSeatCertainty(office.openSeat) === 'certain'
+    ? office
+    : { ...office, openSeat: null };
 }
 
 /**
@@ -288,7 +274,7 @@ export function presentExploreCell(
   /** The grid is of the votes to come: the cell says the day of its vote. */
   byVote = false,
 ): ExploreGridCell {
-  const { office } = entry;
+  const office = withoutGuess(entry.office);
   // An office that comes from a list has no stage result with it.
   const data: RunAgainstData = {
     office,
@@ -305,7 +291,7 @@ export function presentExploreCell(
     id: office.id,
     // The grid gives the thumbnail its cell's width.
     canvas: createElement(ThumbnailCanvas, {
-      model: gridThumb(data, t, ctx, sort, byVote),
+      model: buildOfficeThumb(data, t, ctx, sort, byVote ? 'vote' : 'filing'),
       colors,
       width: 0,
     }),
@@ -388,7 +374,6 @@ export function presentSheet(
 ): Omit<MapSheetProps, 'onCoveredHeightChange' | 'testID'> {
   const { offices, errorCode, byLevel } = sheet;
   const shared = {
-    caution: t('common:confirmBeforeFiling'),
     onSwipePlace: sheet.onSwipePlace,
     onHoverOffice: sheet.onHoverOffice,
     closeLabel: t('explore:map.showWholeMap'),

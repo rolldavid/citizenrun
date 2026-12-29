@@ -115,7 +115,6 @@ const SURFACES: Readonly<Record<string, readonly string[]>> = {
     'status',
     'emptyText',
     'retry',
-    'caution',
     'onSwipePlace',
     'onHoverOffice',
     'onCoveredHeightChange',

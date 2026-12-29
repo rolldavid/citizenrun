@@ -232,51 +232,44 @@ describe('presentExploreCell', () => {
       colors,
       'pay_hourly',
     );
-    expect(unknown.row.lines[2]).toBe('Hourly pay not known yet');
+    // An order whose value is not known for an office is not mentioned.
+    expect(unknown.row.lines).toEqual(plain.row.lines);
+    expect(unknown.altText).toBe(plain.altText);
     // A row says the pay a year on its first line already.
     expect(presentExploreCell(hourly, t, ctx, colors, 'pay').row.lines).toHaveLength(2);
   });
 
-  it('says why a seat is open, whatever the order', () => {
+  it('says that a seat is open where a source states it, whatever the order', () => {
     const entry = entryOf(0);
-    const cell = presentExploreCell(
-      { ...entry, office: { ...entry.office, openSeat: 'term_limited' } },
-      t,
-      ctx,
-      colors,
-      'deadline',
-    );
-    expect(cell.row.lines[2]).toBe('Likely open: term limit');
-    expect(cell.altText).toContain(
-      'Likely open seat: by our count, the holder has reached the term limit.',
-    );
+    const office = { ...entry.office, openSeat: 'vacant' } as const;
+    const cell = presentExploreCell({ ...entry, office }, t, ctx, colors, 'deadline');
+    expect(cell.canvas.props).toMatchObject({ model: { open: 'Open seat' } });
+    expect(cell.row.lines[2]).toBe('Open seat');
+    expect(cell.altText).toMatch(/open seat/iu);
   });
 
-  it('says what it means that a holder is not on the list, and why in the row and the name', () => {
+  it('says nothing of a seat that is only likely to be open, on the tile, the row or in the name', () => {
     const entry = entryOf(0);
-    const cell = presentExploreCell(
-      { ...entry, office: { ...entry.office, openSeat: 'not_running' } },
-      t,
-      ctx,
-      colors,
-    );
-    expect(cell.canvas.props).toMatchObject({ model: { open: 'Likely open seat' } });
-    expect(cell.row.lines[2]).toBe('Likely open seat: the holder is not on the candidate list');
-    expect(cell.altText).toContain('the holder is not on the list of candidates');
+    const cellWith = (openSeat: OfficeSummary['openSeat']) =>
+      presentExploreCell({ ...entry, office: { ...entry.office, openSeat } }, t, ctx, colors);
+    const plain = cellWith(null);
+    for (const openSeat of ['term_limited', 'not_running'] as const) {
+      const cell = cellWith(openSeat);
+      expect(cell.canvas.props).toEqual(plain.canvas.props);
+      expect(cell.row.lines).toEqual(plain.row.lines);
+      expect(cell.altText).toBe(plain.altText);
+    }
   });
 
-  it('says that the pay is not known where a tile has no figure, and never beside a figure', () => {
+  it('a tile and a row leave out a pay that is not known', () => {
     const unknown = officeEntryOf(
       FIXTURE_UNKNOWN_OFFICE,
       { setFollowing: noop, setBookmarked: noop },
       noop,
     );
-    expect(presentExploreCell(unknown, t, ctx, colors).canvas.props).toMatchObject({
-      model: { figure: null, missing: 'Pay not known yet' },
-    });
-    expect(presentExploreCell(entryOf(0), t, ctx, colors).canvas.props).toMatchObject({
-      model: { missing: null },
-    });
+    const cell = presentExploreCell(unknown, t, ctx, colors);
+    expect(cell.canvas.props).toMatchObject({ model: { figure: null, fact: null } });
+    expect(cell.row.lines.join(' ')).not.toMatch(/pay not known/iu);
   });
 
   it('says the day of the vote where the grid is of the votes to come, and only there', () => {
@@ -289,7 +282,7 @@ describe('presentExploreCell', () => {
     const plain = presentExploreCell(entryWith(vote), t, ctx, colors);
     expect(JSON.stringify([plain.altText, plain.row, plain.canvas.props])).not.toContain('Votes');
     const cell = presentExploreCell(entryWith(vote), t, ctx, colors, 'opportunity', true);
-    expect(cell.row.lines[2]).toBe('Votes Nov 3 · Open: seat is vacant');
+    expect(cell.row.lines[2]).toBe('Votes Nov 3 · Open seat');
     expect(cell.altText).toBe(`${plain.altText} Votes Nov 3.`);
     expect(cell.canvas.props).toMatchObject({
       model: { date: { text: 'Votes Nov 3', soon: false } },
@@ -346,7 +339,6 @@ describe('presentSheet', () => {
     expect(mine.status).toBe('ready');
     expect(mine.offices).toHaveLength(6);
     expect(mine.groups).toBeUndefined();
-    expect(mine.caution).toBe('Confirm with your election office.');
     expect(mine.emptyText).toBe('No offices here yet.');
     expect(mine.focusHeading).toBe(false);
     // All issues gives each row its lead issue; a chosen issue gives none.
@@ -376,7 +368,7 @@ describe('presentSheet', () => {
     });
   });
 
-  it('a row says why its seat is open and the value of the order in force, in both lists', () => {
+  it('a row says that its seat is open and the value of the order in force, in both lists', () => {
     const [first] = flat.offices.items;
     if (first === undefined) throw new Error('the fixture has no office');
     const office = { ...first.office, openSeat: 'vacant', effectiveHourlyCents: 2543 } as const;
@@ -395,10 +387,10 @@ describe('presentSheet', () => {
     const hourly = linesOf('pay_hourly');
     expect(hourly).toHaveLength(2);
     for (const line of hourly) {
-      expect(line).toContain(' · Open: seat is vacant · about $25 an hour');
+      expect(line).toContain(' · Open seat · about $25 an hour');
     }
     for (const line of linesOf('opportunity')) {
-      expect(line).toContain('Open: seat is vacant');
+      expect(line).toContain('Open seat');
       expect(line).not.toContain('an hour');
     }
   });
@@ -490,7 +482,6 @@ describe('presentSheet', () => {
     expect(place.status).toBe('ready');
     expect(place.focusHeading).toBe(true);
     expect(place.offices).toEqual([]);
-    expect(place.caution).toBe('Confirm with your election office.');
     expect(place.groups?.map((group) => [group.level, group.heading, group.open])).toEqual([
       ['county', 'County · 6 offices', true],
       ['local', 'Local · 2 offices', true],

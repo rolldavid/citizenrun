@@ -30,8 +30,8 @@ import type { RunAgainstData } from './run-against.ts';
 
 // CARD-thumbnail: the models of the grid thumbnails, one kind per template of a card. This file
 // builds the office's: a picture, the filing date, the title, the level with the place, and the one
-// strongest figure known, or the value of the order the grid is in. What is not known is left off, and
-// said only where the grid is ordered by it. The candidate's builder is in
+// strongest figure known, or the value of the order the grid is in. What is not known is left off and
+// not mentioned. The candidate's builder is in
 // thumbnail-candidate.ts, and the builders of the kinds only the server draws are in
 // thumbnail-kinds.ts (D-1052).
 
@@ -67,12 +67,12 @@ export type ThumbModel =
       level: LevelId;
       /** The place, or the level's name when nothing of the place can be drawn. */
       place: string;
-      /** Why the seat is known to be open; null where it is not known to be. */
+      /** That the seat is open; null where no source states it. */
       open: string | null;
       /** The value the grid is ordered by, else the strongest known figure; null when none is known. */
       figure: ThumbFigure | null;
-      /** Said in the figure's place where the grid is ordered by a value this office has none of. */
-      missing: string | null;
+      /** Another known fact in the figure's place, where no figure is known; null for neither. */
+      fact: string | null;
     }
   | {
       kind: 'candidate';
@@ -224,43 +224,29 @@ function strongestFigure(
   );
 }
 
-type Foot = Pick<OfficeThumbModel, 'figure' | 'missing'>;
-
 /** A score of an order, out of 100 and named: a bare number would say nothing. */
-function scoreFoot(value: Extract<OrderValue, { kind: 'score' }>, t: TFunction): Foot {
-  const { of, score } = value;
-  if (score === null) return { figure: null, missing: t('cards:thumb.scoreUnknown') };
+function scoreFigure(
+  { of, score }: Extract<OrderValue, { kind: 'score' }>,
+  t: TFunction,
+): ThumbFigure | null {
+  if (score === null) return null;
   const before =
     of === 'overall'
       ? t('cards:thumb.overall')
       : of === 'impact'
         ? t('cards:thumb.impact')
         : t('cards:thumb.ease');
-  return {
-    figure: { before, value: String(score), after: t('cards:thumb.captionScore') },
-    missing: null,
-  };
+  return { before, value: String(score), after: t('cards:thumb.captionScore') };
 }
 
 /** The pay of an order, for the period the order is by. */
-function payFoot(
-  value: Extract<OrderValue, { kind: 'pay' }>,
+function payFigure(
+  { per, cents, bound }: Extract<OrderValue, { kind: 'pay' }>,
   t: TFunction,
   ctx: CardContext,
-): Foot {
-  const { per, cents, bound } = value;
-  if (cents === null) {
-    const missing =
-      per === 'year'
-        ? t('cards:thumb.payUnknown')
-        : per === 'term'
-          ? t('cards:thumb.termPayUnknown')
-          : t('cards:thumb.hourlyPayUnknown');
-    return { figure: null, missing };
-  }
-  if (cents === 0) {
-    return { figure: { before: null, value: t('cards:thumb.unpaid'), after: null }, missing: null };
-  }
+): ThumbFigure | null {
+  if (cents === null) return null;
+  if (cents === 0) return { before: null, value: t('cards:thumb.unpaid'), after: null };
   const shown = per === 'hour' ? hourlyCents(cents) : cents;
   const after =
     per === 'year'
@@ -269,24 +255,40 @@ function payFoot(
         ? t('cards:thumb.captionTerm')
         : t('cards:thumb.captionHour');
   const before = bound === null ? null : bound === 'about' ? t('common:about') : upToWord(t);
-  return {
-    figure: figureOf({ before, after }, moneyText(shown, ctx), () =>
-      compactMoneyText(shown, t, ctx),
-    ),
-    missing: null,
-  };
+  return figureOf({ before, after }, moneyText(shown, ctx), () => compactMoneyText(shown, t, ctx));
 }
 
-/** The foot of the tile: the value the grid is ordered by, else the strongest figure known. */
-function footOf(office: OfficeSummary, sort: OfficeSort, t: TFunction, ctx: CardContext): Foot {
+/** The value of the order the grid is in; null where the order has none, or this office's is not known. */
+function orderFigure(
+  office: OfficeSummary,
+  sort: OfficeSort,
+  t: TFunction,
+  ctx: CardContext,
+): ThumbFigure | null {
   const value = orderValueOf(office, sort);
-  if (value === null) return { figure: strongestFigure(office, t, ctx), missing: null };
-  return value.kind === 'score' ? scoreFoot(value, t) : payFoot(value, t, ctx);
+  if (value === null) return null;
+  return value.kind === 'score' ? scoreFigure(value, t) : payFigure(value, t, ctx);
 }
 
 /**
- * The value an office is ordered by, as its tile words it, for a row and for a tile's name; null
- * where orderValueOf gives none.
+ * The foot of the tile: the value the grid is ordered by, else the strongest figure known, else the day
+ * of the next vote where the pill does not say it. Empty where none of them is known.
+ */
+function footOf(
+  office: OfficeSummary,
+  sort: OfficeSort,
+  date: 'filing' | 'vote',
+  t: TFunction,
+  ctx: CardContext,
+): Pick<OfficeThumbModel, 'figure' | 'fact'> {
+  const figure = orderFigure(office, sort, t, ctx) ?? strongestFigure(office, t, ctx);
+  if (figure !== null) return { figure, fact: null };
+  return { figure, fact: date === 'vote' ? null : fittingVote(office, TILE_MEASURE, t, ctx) };
+}
+
+/**
+ * The value an office is ordered by, as its tile words it, for a row and for a tile's name; null where
+ * the order has none and where it is not known.
  */
 export function orderValueText(
   office: OfficeSummary,
@@ -294,34 +296,20 @@ export function orderValueText(
   t: TFunction,
   ctx: CardContext,
 ): string | null {
-  if (orderValueOf(office, sort) === null) return null;
-  const { figure, missing } = footOf(office, sort, t, ctx);
-  if (figure === null) return missing;
+  const figure = orderFigure(office, sort, t, ctx);
+  if (figure === null) return null;
   const { before, value, after } = figure;
   return [before, value, after].filter((part) => part !== null).join(' ');
 }
 
-/** Why the seat is open, in the words of the picture's pill; null where it is not known to be. */
-export function openSeatText(office: OfficeSummary, t: TFunction): string | null {
-  const { openSeat } = office;
-  if (openSeat === null) return null;
-  const why = openSeatWhy(openSeat, t);
-  return openSeatCertainty(openSeat) === 'likely'
-    ? t('cards:thumb.likelyOpen', { why })
-    : t('cards:thumb.open', { why });
-}
-
-function openSeatWhy(openSeat: NonNullable<OfficeSummary['openSeat']>, t: TFunction): string {
-  switch (openSeat) {
-    case 'vacant':
-      return t('cards:thumb.openVacant');
-    case 'term_limited':
-      return t('cards:thumb.openTermLimited');
-    case 'not_running':
-      return t('cards:thumb.openNotRunning');
-    default:
-      return assertNever(openSeat);
-  }
+/**
+ * That the seat is open, for the picture's pill: only where a source states it. A term limit of our own
+ * count and a holder who is not on the list of candidates are no such fact, and are not mentioned.
+ */
+export function openSeatText({ openSeat }: OfficeSummary, t: TFunction): string | null {
+  return openSeat !== null && openSeatCertainty(openSeat) === 'certain'
+    ? t('cards:thumb.open')
+    : null;
 }
 
 /** A day in the width of the pill: past a year its month and its year, near it no year at all. */
@@ -414,14 +402,15 @@ export function nextVoteText(office: OfficeSummary, t: TFunction, ctx: CardConte
 }
 
 /**
- * The pill of a list that is of the votes to come: the vote's day in place of the filing day. The
- * first that fits of the whole words, the short ones, and the short ones with the month and the year.
+ * The next vote in the width there is: the first that fits of the whole words, the short ones, and the
+ * short ones with the month and the year. Null where no vote is known.
  */
-function voteDateOf(
+function fittingVote(
   office: OfficeSummary,
+  width: number,
   t: TFunction,
   ctx: CardContext,
-): OfficeThumbModel['date'] {
+): string | null {
   const vote = office.nextVote;
   if (vote === null) {
     return null;
@@ -429,9 +418,19 @@ function voteDateOf(
   const day = voteDay(vote, ctx);
   const month = voteWords(vote, formatDate(vote.electionDate, ctx.locale, 'monthYear'), t, true);
   const text = [voteWords(vote, day, t, false), voteWords(vote, day, t, true)].find(
-    (words) => measureText(words, TILE_WORDS) <= DATE_WIDTH,
+    (words) => measureText(words, TILE_WORDS) <= width,
   );
-  return { text: text ?? month, soon: false };
+  return text ?? month;
+}
+
+/** The pill of a list that is of the votes to come: the vote's day in place of the filing day. */
+function voteDateOf(
+  office: OfficeSummary,
+  t: TFunction,
+  ctx: CardContext,
+): OfficeThumbModel['date'] {
+  const text = fittingVote(office, DATE_WIDTH, t, ctx);
+  return text === null ? null : { text, soon: false };
 }
 
 /** The office's own drawing; else its place in its state; else the drawing its type is lent. */
@@ -472,7 +471,7 @@ export function buildOfficeThumb(
     level: office.level,
     place: place === '' ? levelLabel(office.level, t) : place,
     open: openSeatText(office, t),
-    ...footOf(office, sort, t, ctx),
+    ...footOf(office, sort, date, t, ctx),
   };
 }
 
@@ -481,7 +480,7 @@ export function buildOfficeThumb(
  * title or a place that is cut when it is drawn is data, and is no problem here.
  */
 export function thumbFitProblems(model: OfficeThumbModel): string[] {
-  const { date, figure, missing, open } = model;
+  const { date, figure, fact, open } = model;
   return [
     ...(date !== null && measureText(date.text, TILE_WORDS) > DATE_WIDTH
       ? [`thumbnail date "${date.text}" does not fit its pill`]
@@ -489,8 +488,8 @@ export function thumbFitProblems(model: OfficeThumbModel): string[] {
     ...(figure !== null && overflows(figure, TYPE.words)
       ? [`thumbnail figure "${figure.value}" does not fit with its words`]
       : []),
-    ...(missing !== null && measureText(missing, TILE_WORDS) > TILE_MEASURE
-      ? [`thumbnail words "${missing}" do not fit the tile`]
+    ...(fact !== null && measureText(fact, TILE_WORDS) > TILE_MEASURE
+      ? [`thumbnail words "${fact}" do not fit the tile`]
       : []),
     ...(open !== null && measureText(open, TILE_WORDS) > OPEN_WIDTH
       ? [`thumbnail words "${open}" do not fit their pill`]

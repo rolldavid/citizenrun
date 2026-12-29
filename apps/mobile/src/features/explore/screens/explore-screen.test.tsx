@@ -265,7 +265,11 @@ function altTexts(vm: ReadyExplore): string[] {
       ? []
       : runAgainstAltText(
           {
-            office: cell.office.office,
+            // A seat that is only likely to be open is not mentioned.
+            office:
+              cell.office.office.openSeat === 'vacant'
+                ? cell.office.office
+                : { ...cell.office.office, openSeat: null },
             featuredPerson: cell.office.office.featuredOfficeholder,
             lastResult: null,
           },
@@ -782,7 +786,8 @@ describe('ExploreScreenView', () => {
     const council = rows.find((row) => row.textContent.includes('Fixture City Council, Ward 3'));
     // The office whose filing closes within a week carries the flag.
     expect(council?.textContent).toMatch(/days to file/iu);
-    expect(sheet.textContent).toContain('Confirm with your election office.');
+    // No caution about the data stands under the offices.
+    expect(sheet.textContent).not.toContain('Confirm with your election office.');
     expect(mapAt(COMPACT[0])).toBeTruthy();
   });
 
@@ -2103,7 +2108,7 @@ describe('ExploreScreenView', () => {
       const place = within(panel).getByTestId(EXPLORE_TEST_IDS.mapSheet);
       expect(place.textContent).toContain('Fixture County');
       expect(place.textContent).toContain('19 offices cover some or all of this place');
-      expect(place.textContent).toContain('Confirm with your election office.');
+      expect(place.textContent).not.toContain('Confirm with your election office.');
       // Only one copy of the place is drawn, and focus is on its name.
       expect(screen.getAllByTestId(EXPLORE_TEST_IDS.mapSheet)).toHaveLength(1);
       expect(document.activeElement).toBe(screen.getByTestId('explore.map-sheet-title'));
