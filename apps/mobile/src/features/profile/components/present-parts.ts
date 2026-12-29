@@ -26,7 +26,7 @@ export function votesLine({ person }: PersonReadyData, t: TFunction): string | n
     : t('profile:person.votesOnRecord', { count });
 }
 
-/** "$4.1M raised, 2025–26"; null where the total may not hold every campaign of the period. */
+/** "$4.1M raised, 2025-26"; null where the total may not hold every campaign of the period. */
 export function moneyLine(
   { person }: PersonReadyData,
   t: TFunction,

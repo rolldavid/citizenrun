@@ -61,7 +61,11 @@ export function PersonLoading({ onBack }: { onBack: () => void }): JSX.Element {
         ? {}
         : {
             footer: (
-              <View {...QUIET_BLOCK} style={[BAR, { paddingHorizontal: layout.gutter }]}>
+              <View
+                {...QUIET_BLOCK}
+                style={[BAR, { paddingHorizontal: layout.gutter }]}
+                testID={PERSON_TEST_IDS.loadingActions}
+              >
                 <Skeleton shape="block" height={size.actionRow} />
               </View>
             ),
@@ -81,7 +85,7 @@ export function PersonLoading({ onBack }: { onBack: () => void }): JSX.Element {
         {frame.wide ? (
           <View {...QUIET_BLOCK} style={frame.rail}>
             <View style={[...frame.card, RAIL]}>
-              <View style={[CARD, ...surface]}>
+              <View style={[CARD, ...surface]} testID={PERSON_TEST_IDS.loadingActions}>
                 <Skeleton shape="block" height={size.actionRow} />
               </View>
               <Skeleton shape="block" height={size.mapCardWide + size.target} />
