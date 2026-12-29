@@ -273,6 +273,83 @@
           "payload"
         ]
       },
+      "AttachmentLinksBody": {
+        "type": "object",
+        "properties": {
+          "items": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attachmentId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "variant": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "thumb",
+                    "poster"
+                  ]
+                }
+              },
+              "required": [
+                "attachmentId",
+                "variant"
+              ],
+              "additionalProperties": false
+            },
+            "minItems": 1,
+            "maxItems": 20
+          }
+        },
+        "required": [
+          "items"
+        ],
+        "additionalProperties": false
+      },
+      "AttachmentLinksResponse": {
+        "type": "object",
+        "properties": {
+          "links": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "attachmentId": {
+                  "type": "string",
+                  "format": "uuid"
+                },
+                "variant": {
+                  "type": "string",
+                  "enum": [
+                    "full",
+                    "thumb",
+                    "poster"
+                  ]
+                },
+                "url": {
+                  "type": "string"
+                },
+                "expiresAt": {
+                  "type": "string",
+                  "format": "date-time"
+                }
+              },
+              "required": [
+                "attachmentId",
+                "variant",
+                "url",
+                "expiresAt"
+              ]
+            }
+          }
+        },
+        "required": [
+          "links"
+        ]
+      },
       "AttendancePeriod": {
         "type": "object",
         "properties": {
@@ -2641,6 +2718,13 @@
               "null"
             ]
           },
+          "attachment": {
+            "type": "string",
+            "enum": [
+              "video",
+              "file"
+            ]
+          },
           "hidden": {
             "type": "boolean"
           },
@@ -3258,7 +3342,8 @@
             "type": "string",
             "enum": [
               "photo",
-              "video"
+              "video",
+              "file"
             ]
           },
           "purpose": {
@@ -3267,7 +3352,8 @@
               "avatar",
               "post",
               "message",
-              "person_photo"
+              "person_photo",
+              "chat"
             ]
           },
           "contentType": {
@@ -3278,7 +3364,13 @@
               "image/webp",
               "video/mp4",
               "video/quicktime",
-              "video/webm"
+              "video/webm",
+              "application/pdf",
+              "text/plain",
+              "text/csv",
+              "application/vnd.openxmlformats-officedocument.wordprocessingml.document",
+              "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+              "application/vnd.openxmlformats-officedocument.presentationml.presentation"
             ]
           },
           "size": {
@@ -6609,9 +6701,6 @@
           "followerCount": {
             "type": "integer",
             "minimum": 0
-          },
-          "chat": {
-            "$ref": "#/components/schemas/FollowChat"
           }
         },
         "required": [
@@ -8999,6 +9088,14 @@
             "type": "string",
             "pattern": "^incoming\\/[0-9a-f-]{36}\\/[0-9a-f-]{36}\\.(jpg|png|webp)$"
           },
+          "attachmentUploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 1000
+          },
           "shared": {
             "type": "object",
             "properties": {
@@ -9081,6 +9178,9 @@
           },
           "photo": {
             "$ref": "#/components/schemas/MessagePhoto"
+          },
+          "attachment": {
+            "$ref": "#/components/schemas/ChatAttachment"
           },
           "shared": {
             "$ref": "#/components/schemas/SharedItem"
@@ -12018,7 +12118,9 @@
                   "export_ready",
                   "profile_reset",
                   "links_approved",
-                  "links_rejected"
+                  "links_rejected",
+                  "chat_removed",
+                  "chat_read_only"
                 ]
               },
               "subjectType": {
@@ -12029,7 +12131,8 @@
                   "comment",
                   "declaration",
                   "export",
-                  "person"
+                  "person",
+                  "room"
                 ]
               },
               "subjectId": {
@@ -21469,6 +21572,38 @@
           "values"
         ]
       },
+      "ReportDiscussionBody": {
+        "type": "object",
+        "properties": {
+          "reason": {
+            "$ref": "#/components/schemas/ReportReason"
+          },
+          "note": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "maxLength": 4000
+          }
+        },
+        "required": [
+          "reason"
+        ]
+      },
+      "ReportDiscussionResponse": {
+        "type": "object",
+        "properties": {
+          "received": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          }
+        },
+        "required": [
+          "received"
+        ]
+      },
       "ReportInput": {
         "type": "object",
         "properties": {
@@ -21482,7 +21617,9 @@
               "conversation",
               "person",
               "declaration",
-              "candidacy"
+              "candidacy",
+              "room_message",
+              "room"
             ]
           },
           "targetId": {
@@ -21969,6 +22106,10 @@
             "type": "string",
             "format": "uuid"
           },
+          "fileName": {
+            "type": "string",
+            "maxLength": 1000
+          },
           "shared": {
             "type": "object",
             "properties": {
@@ -22165,13 +22306,26 @@
               "string",
               "null"
             ]
+          },
+          "attachment": {
+            "type": [
+              "string",
+              "null"
+            ],
+            "enum": [
+              "photo",
+              "video",
+              "file",
+              null
+            ]
           }
         },
         "required": [
           "messageId",
           "position",
           "author",
-          "text"
+          "text",
+          "attachment"
         ]
       },
       "RoomSubject": {
@@ -23633,6 +23787,14 @@
           "uploadKey": {
             "type": "string",
             "pattern": "^incoming\\/[0-9a-f-]{36}\\/[0-9a-f-]{36}\\.(jpg|png|webp)$"
+          },
+          "attachmentUploadId": {
+            "type": "string",
+            "format": "uuid"
+          },
+          "fileName": {
+            "type": "string",
+            "maxLength": 1000
           },
           "shared": {
             "type": "object",
@@ -26982,9 +27144,6 @@
           "followerCount": {
             "type": "integer",
             "minimum": 0
-          },
-          "chat": {
-            "$ref": "#/components/schemas/FollowChat"
           }
         },
         "required": [
@@ -29953,6 +30112,117 @@
           },
           "429": {
             "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/v1/chat-attachments/links": {
+      "post": {
+        "operationId": "createAttachmentLinks",
+        "tags": [
+          "rooms"
+        ],
+        "x-route": {
+          "auth": "onboarded",
+          "rateLimit": "chats.links"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "onboarding_incomplete",
+          "upgrade_required",
+          "rate_limited",
+          "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/AttachmentLinksBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "A short link for each one the viewer may open; the others are left out.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/AttachmentLinksResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Onboarding is not finished.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The rooms are busy; `Retry-After` says when to try again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -32936,6 +33206,153 @@
         }
       }
     },
+    "/v1/discussions/{kind}/{id}/report": {
+      "post": {
+        "operationId": "reportDiscussion",
+        "tags": [
+          "rooms"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "report.create"
+        },
+        "x-errors": [
+          "invalid_request",
+          "client_header_required",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "not_found",
+          "daily_limit_reached",
+          "upgrade_required",
+          "rate_limited",
+          "unavailable"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "parameters": [
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
+                "office",
+                "person"
+              ]
+            },
+            "required": true,
+            "name": "kind",
+            "in": "path"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "format": "uuid"
+            },
+            "required": true,
+            "name": "id",
+            "in": "path"
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ReportDiscussionBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "202": {
+            "description": "The report was received. The answer is the same whatever it is about.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ReportDiscussionResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid, or the client header is missing.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "That record has no public page.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "426": {
+            "description": "The build is too old.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "The daily report limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The rooms are busy; `Retry-After` says when to try again.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/v1/explore": {
       "get": {
         "operationId": "listExplore",
@@ -33701,6 +34118,7 @@
           "invite_not_allowed",
           "daily_limit_reached",
           "chat_limit",
+          "room_paused",
           "group_full",
           "unavailable",
           "payload_too_large",
@@ -33817,7 +34235,7 @@
             }
           },
           "503": {
-            "description": "The room is busy or sending is paused; `Retry-After` says when to try again.",
+            "description": "The room is busy, or joining is paused; `Retry-After` of the first says when to try again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -34160,6 +34578,7 @@
           "invitation_closed",
           "group_full",
           "chat_limit",
+          "room_paused",
           "unavailable",
           "upgrade_required",
           "rate_limited"
@@ -34265,7 +34684,7 @@
             }
           },
           "503": {
-            "description": "The room is busy or sending is paused; `Retry-After` says when to try again.",
+            "description": "The room is busy, or joining is paused; `Retry-After` of the first says when to try again.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43722,7 +44141,8 @@
           "cannot_report_self",
           "report_target_empty",
           "daily_limit_reached",
-          "rate_limited"
+          "rate_limited",
+          "unavailable"
         ],
         "security": [
           {
@@ -43794,7 +44214,7 @@
             }
           },
           "404": {
-            "description": "No target the reporter may see has that id, or the reporter is not a member of the conversation.",
+            "description": "No target the reporter may see has that id, or the reporter is not a member of the conversation or room.",
             "content": {
               "application/json": {
                 "schema": {
@@ -43815,6 +44235,16 @@
           },
           "429": {
             "description": "The daily report limit is reached, or too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "503": {
+            "description": "The room is busy; `Retry-After` says when to try again.",
             "content": {
               "application/json": {
                 "schema": {

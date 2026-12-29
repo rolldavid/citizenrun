@@ -74,6 +74,7 @@ export type Words = {
   replyToId?: string;
   shared?: { type: 'office' | 'person'; id: string };
   uploadId?: string;
+  fileName?: string;
   sendKey?: string;
   epoch?: number;
 };

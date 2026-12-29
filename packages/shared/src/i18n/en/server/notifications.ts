@@ -329,6 +329,10 @@ export const notifications = {
         'The labels spend settled this month (UTC) is {{value}}, at or over 80% of the monthly cap of {{threshold}}.',
       bodyAiWorker:
         "The worker's AI spend this month (UTC) is {{value}}, projected at {{projected}} for the month, over the threshold of {{threshold}}.",
+      bodyChatStorage:
+        'The photos, videos and files of chats take {{value}} GB, over the threshold of {{threshold}} GB.',
+      bodyChatAccountStorage:
+        'The photos, videos and files that account {{userId}} sent in chats take {{value}} GB, over the threshold of {{threshold}} GB for one account. Accounts over it: {{accounts}}.',
     },
     pushCredentials: {
       subject: '[{{appName}} {{env}}] Push credentials rejected',

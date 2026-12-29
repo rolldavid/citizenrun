@@ -997,4 +997,38 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 1,
     },
   },
+  'rooms.refresh-author': {
+    queue: {
+      policy: JOB_POLICIES['rooms.refresh-author'],
+      retryLimit: 2, // D-238
+      retryDelay: 30,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 900, // every room of one account, each in its own transaction
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 2, // somebody is looking at what should be gone
+    },
+  },
+  'rooms.fill': {
+    queue: {
+      policy: JOB_POLICIES['rooms.fill'],
+      retryLimit: 2, // D-238
+      retryDelay: 30,
+      retryBackoff: true, // D-238
+      retryDelayMax: 600,
+      expireInSeconds: 300, // one batch of follows
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 2,
+    },
+  },
 };

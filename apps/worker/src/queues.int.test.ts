@@ -260,6 +260,8 @@ describe('the queue registry', () => {
       'rooms.reconcile': ['stately', 300, 3600, 900, null],
       'activity.read': ['stately', 60, 600, 600, 60],
       'notify.walk': ['standard', 10, 600, 600, 60],
+      'rooms.refresh-author': ['standard', 30, 600, 900, null],
+      'rooms.fill': ['stately', 30, 600, 300, null],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -809,6 +811,7 @@ describe('the queue registry', () => {
         ['S-cost.check', '50 9 * * *', 'once'],
         ['S-cleanup.retention.hourly', '5 * * * *', 'skip'],
         ['S-cleanup.retention.nightly', '15 7 * * *', 'once'],
+        ['S-cleanup.retention.weekly', '45 8 * * 0', 'once'],
         ['S-bundle.poll', '*/5 * * * *', 'skip'],
         ['S-db.size-check', '25 * * * *', 'skip'],
         ['S-field-reports.export', '30 5 * * *', 'once'],
@@ -1093,6 +1096,14 @@ describe('the account job queues and schedules', () => {
           timezone: 'UTC',
           missed: 'once',
           singletonKey: 'nightly',
+        },
+        {
+          cron: '45 8 * * 0',
+          data: { scope: 'weekly' },
+          key: 'weekly',
+          timezone: 'UTC',
+          missed: 'once',
+          singletonKey: 'weekly',
         },
       ]);
       // The two moderation-clock schedules share a queue, so each has its key as its singleton.

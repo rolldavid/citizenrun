@@ -57,6 +57,8 @@ function accountNoticePath(notice: AccountNoticeKind, personSlug: string | null)
       return '/settings';
     case 'content_removed':
     case 'post_failed':
+    case 'chat_removed':
+    case 'chat_read_only':
       return '/activity';
     case 'profile_reset':
       return '/profile';

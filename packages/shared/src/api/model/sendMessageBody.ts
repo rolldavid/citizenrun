@@ -10,5 +10,8 @@ export interface SendMessageBody {
   body?: string;
   /** @pattern ^incoming\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$ */
   uploadKey?: string;
+  attachmentUploadId?: string;
+  /** @maxLength 1000 */
+  fileName?: string;
   shared?: SendMessageBodyShared;
 }

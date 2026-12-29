@@ -4,7 +4,7 @@ import { ApiError } from '@citizenrun/shared';
 import type { OfficeBookmarkState, OfficeFollowState } from '@citizenrun/shared';
 import { and, eq } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { governmentHasEnded, resolveOfficeById } from './resolve-office.ts';
 
 // E-OFF-04 to E-OFF-07: follow and bookmark, idempotent by primary key. No
@@ -38,6 +38,8 @@ export function followOffice(
   const { viewer, officeId, now } = input;
   return deps.db.transaction(async (tx) => {
     await liveOffice(tx, officeId, now);
+    // The same follow, sent twice, counts once.
+    await countInTurn(tx, viewer.userId);
     // index: follows_pkey
     const [existing] = await tx
       .select({ followerId: follows.followerId })

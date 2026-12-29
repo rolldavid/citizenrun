@@ -1,11 +1,14 @@
 // L-object-keys: bucket keys derive from ids only, never from the time.
 import { UPLOAD_EXTENSIONS } from '../constants/uploads.ts';
 import type { UploadContentType } from '../constants/uploads.ts';
+import { FILE_EXTENSIONS } from '../rooms/file-types.ts';
 
 const UUID = '[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}';
 const UUID_PATTERN = new RegExp(`^${UUID}$`);
 const AVATAR_KEY_PATTERN = new RegExp(`^avatars/${UUID}/(${UUID})/(?:320|1080)\\.jpg$`);
-const EXTENSIONS: ReadonlyMap<string, string> = new Map(Object.entries(UPLOAD_EXTENSIONS));
+const EXTENSIONS: ReadonlyMap<string, string> = new Map(
+  Object.entries({ ...UPLOAD_EXTENSIONS, ...FILE_EXTENSIONS }),
+);
 
 function id(value: string): string {
   if (!UUID_PATTERN.test(value)) {

@@ -19,6 +19,7 @@ import { claimAttempt, openAttempt, releaseAttempt, releaseAttemptsOf } from './
 import type { ExportAttempt } from './export-attempts.ts';
 import { ExportOwnerGoneError, writeExportFile } from './export-file.ts';
 import type { FeatureSections } from './export-file.ts';
+import { eachRoomMessageOf } from './export-rooms.ts';
 
 function isoOrNull(value: Date | null): string | null {
   return value === null ? null : value.toISOString();
@@ -115,6 +116,7 @@ function conversationsOf(db: Db, userId: string): FeatureSections['conversations
             fromMe: message.fromUser,
             body: message.body,
             hasPhoto: message.hasPhoto,
+            attachment: message.attachment,
             sharedType: message.sharedType,
             sharedId: message.sharedId,
             createdAt: message.createdAt,
@@ -250,6 +252,13 @@ async function writeFileOf(
         repliesWritten: await repliesWrittenBy(ctx.db, userId),
         conversations: conversationsOf(ctx.db, userId),
         rooms: await roomsOf(ctx.db, userId, now),
+        roomMessages: (add, afterPage) =>
+          eachRoomMessageOf(ctx.db, { userId, now }, async (messages) => {
+            for (const message of messages) {
+              await add(message);
+            }
+            await afterPage(ctx.db);
+          }),
       },
     );
   } finally {

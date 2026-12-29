@@ -116,3 +116,10 @@ condition = "AND"
 # One short name set to a chain of plain property names: letters and dots only, never a value.
 regexes = ['''^[A-Za-z_$]{1,2}=[A-Za-z_$]{1,2}(?:\.[A-Za-z]{1,24}){1,4}$''']
 paths = ['''(^|/)dist/_expo/static/js/web/[^/]+\.js$''']
+
+[[allowlists]]
+description = "The two made-up ids of the test that names a group after a person and a key"
+targetRules = ["generic-api-key"]
+condition = "AND"
+regexes = ['''^01890a5d-ac96-774b-bcce-b302099a805[78]$''']
+paths = ['''^packages/shared/src/rooms/index\.app\.test\.ts$''']

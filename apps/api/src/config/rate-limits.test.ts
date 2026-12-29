@@ -295,6 +295,7 @@ describe('rate-limit policies', () => {
       'rooms.send': [{ subject: 'user', action: 'rooms', limit: 30, window: '1m', store: 'db' }],
       'rooms.write': [{ subject: 'user', action: 'roomw', limit: 120, window: '1m', store: 'db' }],
       'chats.read': [{ subject: 'user', action: 'chatr', limit: 120, window: '1m', store: 'db' }],
+      'chats.links': [{ subject: 'user', action: 'chatl', limit: 120, window: '1m', store: 'db' }],
       'chats.unread': [{ subject: 'user', action: 'chatu', limit: 60, window: '1m', store: 'db' }],
       'ws.upgrade': [{ subject: 'user', action: 'ws', limit: 30, window: '1m', store: 'db' }],
       'v1.unmatched': [

@@ -9,6 +9,8 @@ import {
   UNREAD_COUNT_CAP,
 } from '../messages/constants.ts';
 import { MessageBodyError, normalizeMessageBody } from '../messages/content.ts';
+import { FILE_NAME_MAX_INPUT_UNITS } from '../rooms/file-name.ts';
+import { ChatAttachmentSchema } from './attachments.ts';
 import { OfficeSummarySchema, PersonSummarySchema } from './civic.ts';
 import { InstantSchema, MediaSchema, pageSchema } from './common.ts';
 import { PostViewSchema } from './posts.ts';
@@ -54,6 +56,8 @@ export const ConversationLastMessageSchema = z
     kind: z.enum(['text', 'photo', 'shared']),
     sharedType: SharedTypeSchema.nullable(),
     preview: z.string().nullable(),
+    /** Set when it carries a video or a file; its `kind` is then `text`. */
+    attachment: z.enum(['video', 'file']).optional(),
     hidden: z.boolean(),
     removed: z.boolean(),
     createdAt: InstantSchema,
@@ -114,6 +118,8 @@ export const MessageViewSchema = z
     removed: z.boolean(),
     body: z.string().nullable(),
     photo: MessagePhotoSchema.nullable(),
+    /** A video or a file; a photo is in `photo`. */
+    attachment: ChatAttachmentSchema.nullable().optional(),
     shared: SharedItemSchema.nullable(),
     createdAt: InstantSchema,
   })
@@ -135,6 +141,10 @@ export const MessageInputSchema = z
       .string()
       .regex(/^incoming\/[0-9a-f-]{36}\/[0-9a-f-]{36}\.(jpg|png|webp)$/)
       .optional(),
+    /** A video or a file uploaded for `chat`. A photo is sent with `uploadKey`. */
+    attachmentUploadId: z.uuid().optional(),
+    /** What the sender's device calls the file; of a file only, and tidied before it is stored. */
+    fileName: z.string().max(FILE_NAME_MAX_INPUT_UNITS).optional(),
     shared: z.object({ type: SharedTypeSchema, id: z.uuid() }).optional(),
   })
   .check((ctx) => {
@@ -157,7 +167,8 @@ export const MessageInputSchema = z
         return;
       }
     }
-    if (body === null && input.uploadKey === undefined && input.shared === undefined) {
+    const uploads = [input.uploadKey, input.attachmentUploadId].filter((one) => one !== undefined);
+    if (body === null && uploads.length === 0 && input.shared === undefined) {
       ctx.issues.push({
         code: 'custom',
         input,
@@ -166,7 +177,16 @@ export const MessageInputSchema = z
         params: { code: 'required' },
       });
     }
-    if (input.uploadKey !== undefined && input.shared !== undefined) {
+    if (uploads.length > 1) {
+      ctx.issues.push({
+        code: 'custom',
+        input,
+        path: ['attachmentUploadId'],
+        message: 'not_allowed',
+        params: { code: 'not_allowed' },
+      });
+    }
+    if (uploads.length > 0 && input.shared !== undefined) {
       ctx.issues.push({
         code: 'custom',
         input,

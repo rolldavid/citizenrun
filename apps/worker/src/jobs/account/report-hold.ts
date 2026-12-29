@@ -5,6 +5,7 @@ import {
   messageReportIsAbout,
   reassignConversations,
   selectReportedMessages,
+  selectReportedRoomMessages,
   trimHeldConversations,
   uploads,
   users,
@@ -48,6 +49,8 @@ export type ReportHold = {
   conversationIds: string[];
   /** The kept messages' photos in `media`. */
   messageKeys: string[];
+  /** Reported messages in rooms, each with its attachment and flags. */
+  roomMessageIds: string[];
   /** `full` for a report on the profile, `name` for one on a declaration, which names the user. */
   profile: 'none' | 'name' | 'full';
   /** The current avatar's prefix, for a `full` profile. */
@@ -113,12 +116,14 @@ export async function findReportHold(db: Db, userId: string): Promise<ReportHold
     'objects',
   );
   const messages = await selectReportedMessages(db, userId);
+  const roomMessages = await selectReportedRoomMessages(db, userId);
   const reportIds = [
     ...postRows.map((row) => row.report_id),
     ...commentRows.map((row) => row.report_id),
     ...declarationRows.map((row) => row.report_id),
     ...profileRows.map((row) => row.report_id),
     ...messages.map((row) => row.reportId),
+    ...roomMessages.map((row) => row.reportId),
   ];
   if (reportIds.length === 0) {
     return null;
@@ -139,8 +144,10 @@ export async function findReportHold(db: Db, userId: string): Promise<ReportHold
   const identityMessages = messages
     .filter((row) => row.reported && forIdentity(row))
     .map((row) => row.id);
+  const identityRoomMessages = roomMessages.filter(forIdentity).map((row) => row.id);
   // What J-legal.hold reads of each target: a post's originals, a message's, and for a profile
-  // every one. index: uploads_user, post_media_position_key, messages_pkey
+  // every one. index: uploads_user, post_media_position_key, messages_pkey,
+  // chat_attachments_room_message_id_key
   const originals = await db.execute<IdRow & { key: string }>(
     sql`select u.id, u.key from uploads u
         where u.user_id = ${userId}::uuid and u.object_deleted_at is null
@@ -148,7 +155,9 @@ export async function findReportHold(db: Db, userId: string): Promise<ReportHold
             or u.id in (select upload_id from post_media
                         where post_id = any(${uuids(identityPosts)}))
             or u.id in (select upload_id from messages
-                        where id = any(${uuids(identityMessages)})))
+                        where id = any(${uuids(identityMessages)}))
+            or u.id in (select upload_id from chat_attachments
+                        where room_message_id = any(${uuids(identityRoomMessages)})))
         order by u.id`,
     'objects',
   );
@@ -166,11 +175,17 @@ export async function findReportHold(db: Db, userId: string): Promise<ReportHold
     messageIds: [...new Set(messages.map((row) => row.id))],
     conversationIds: [...new Set(messages.map((row) => row.conversationId))],
     messageKeys: [...new Set(messages.flatMap((row) => row.objectKeys))],
+    roomMessageIds: [...new Set(roomMessages.map((row) => row.id))],
     profile: profile !== undefined ? 'full' : declarationRows.length > 0 ? 'name' : 'none',
     avatarPrefix: avatarUpload === null ? null : avatarUploadPrefix(userId, avatarUpload),
-    identity: [...postRows, ...commentRows, ...declarationRows, ...profileRows, ...messages].some(
-      forIdentity,
-    ),
+    identity: [
+      ...postRows,
+      ...commentRows,
+      ...declarationRows,
+      ...profileRows,
+      ...messages,
+      ...roomMessages,
+    ].some(forIdentity),
     uploadIds: originals.map((row) => row.id),
     uploadKeys: originals.map((row) => row.key),
   };
@@ -193,6 +208,9 @@ export function reportKeepsContent(userId: SQL, decidedAfter: Date): SQL {
     or exists (select 1 from declarations d
       join reports r on r.target_type = 'declaration' and r.target_id = d.id and ${counts}
       where d.user_id = ${userId} and d.is_public)
+    or exists (select 1 from room_messages rm
+      join reports r on r.target_type = 'room_message' and r.target_id = rm.id and ${counts}
+      where rm.sender_id = ${userId} and rm.purged_at is null)
     or exists (select 1 from conversation_members cm
       join conversations c on c.id = cm.conversation_id
       join messages t on t.conversation_id = c.id
@@ -230,6 +248,11 @@ async function reassign(tx: Tx, hold: ReportHold, from: string, to: string): Pro
         where id = any(${uuids(hold.declarationIds)}) and user_id = ${from}::uuid`,
   );
   await reassignConversations(tx, { conversationIds: hold.conversationIds, from, to });
+  // index: room_messages_pkey
+  await tx.execute(
+    sql`update room_messages set sender_id = ${to}::uuid
+        where id = any(${uuids(hold.roomMessageIds)}) and sender_id = ${from}::uuid`,
+  );
   if (hold.uploadIds.length > 0) {
     // index: uploads_pkey
     await tx

@@ -84,6 +84,7 @@ export const AccountNoticeSubjectTypeSchema = z.enum([
   'declaration',
   'export',
   'person',
+  'room',
 ]);
 export type AccountNoticeSubjectType = z.infer<typeof AccountNoticeSubjectTypeSchema>;
 
@@ -809,6 +810,8 @@ const DATED_NOTICES: ReadonlySet<AccountNoticeKind> = new Set([
   'profile_reset',
   'links_approved',
   'links_rejected',
+  'chat_removed',
+  'chat_read_only',
 ]);
 
 /** The row a public declaration gives each recipient; the declarer is the actor. Throws on a bad id. */

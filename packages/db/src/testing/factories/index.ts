@@ -217,9 +217,11 @@ export type { OfficeShareOverrides } from './reposts.ts';
 export {
   insertDiscussion,
   insertGroup,
+  insertRoom,
   insertRoomInvitation,
   insertRoomMember,
   insertRoomMessage,
+  insertRoomMessageRow,
   updateRoomMember,
 } from './rooms.ts';
-export type { RoomFixture } from './rooms.ts';
+export type { RoomFixture, RoomFixtureOverrides, RoomMessageFixtureOverrides } from './rooms.ts';

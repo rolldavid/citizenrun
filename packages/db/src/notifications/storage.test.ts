@@ -216,6 +216,8 @@ describe('notification storage builders', () => {
       'profile_reset',
       'links_approved',
       'links_rejected',
+      'chat_removed',
+      'chat_read_only',
     ] as const) {
       const row = accountNoticeRow({
         recipientId: RECIPIENT,

@@ -175,7 +175,7 @@ describe('sending into a discussion', () => {
 
     expect(await sendOf()).toEqual({
       can: true,
-      attachments: [],
+      attachments: ['photo'],
       links: true,
       slowModeSeconds: 0,
       nextAt: null,
@@ -237,16 +237,12 @@ describe('sending into a discussion', () => {
     ]);
   });
 
-  it('takes no attachment yet, no reply to what is not there, and only public records', async () => {
+  it('takes no reply to what is not there, and only public records', async () => {
     const [a] = people();
     const { roomId, officeId } = await discussionOf(testApp, [a]);
     const elsewhere = await discussionOf(testApp, [a]);
     const other = await say(testApp, a, elsewhere.roomId, 'In another room');
 
-    expect(errorOf(await trySend(testApp, a, roomId, { uploadId: newId() }))).toEqual([
-      422,
-      'attachment_not_allowed',
-    ]);
     for (const replyToId of [newId(), other.id]) {
       expect(errorOf(await trySend(testApp, a, roomId, { body: 'Re', replyToId }))).toEqual([
         400,
@@ -331,6 +327,7 @@ describe('reading a room', () => {
     const [answer] = (await pageOf(testApp, b, roomId)).messages;
     expect(answer?.replyTo).toEqual({
       messageId: first.id,
+      attachment: null,
       position: null,
       author: null,
       text: null,

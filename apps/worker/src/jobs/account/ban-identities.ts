@@ -158,7 +158,7 @@ async function suspendNewer(
     .set({ status: 'suspended', suspendedAt: at, suspendedReason: reason })
     .where(eq(users.id, userId));
   const adminActionId = await recordLateBan(tx, { userId, reason, at });
-  await notifyCounterparts(tx, userId);
+  await notifyCounterparts(tx, userId, ctx.enqueue);
   await ctx.enqueue(
     'replay.log',
     { kind: 'user_suspended', targetId: userId, adminActionId, reason },

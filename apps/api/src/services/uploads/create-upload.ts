@@ -3,6 +3,7 @@ import { people, uploads, users } from '@citizenrun/db';
 import {
   ApiError,
   AVATAR_UPLOADS_PER_DAY,
+  FILE_MAX_BYTES,
   PHOTO_MAX_BYTES,
   UPLOAD_POLICY_TTL_S,
   VIDEO_MAX_BYTES_PHONE,
@@ -26,6 +27,9 @@ const SECOND_MS = 1000;
 function maxBytesFor(kind: CreateUploadBody['kind'], platform: Platform): number {
   if (kind === 'photo') {
     return PHOTO_MAX_BYTES;
+  }
+  if (kind === 'file') {
+    return FILE_MAX_BYTES;
   }
   return platform === 'web' ? VIDEO_MAX_BYTES_WEB : VIDEO_MAX_BYTES_PHONE;
 }
@@ -77,7 +81,7 @@ export async function createUpload(
  * The ticket of E-UPL-01 once its purpose checks have passed: an `uploads` row and a presigned POST
  * policy bound to one key, one content type, the byte range 1 to the limit and UPLOAD_POLICY_TTL_S
  * seconds (D-248, CTL-05). In order: the switch `uploads_open`, then for a web video
- * `web_video_open`; a size over the limit for the kind and the platform answers 422
+ * `web_video_open`, and for a file or a video of a chat `room_files_open`; a size over the limit for the kind and the platform answers 422
  * `upload_too_large`; the twenty-first avatar ticket in 24 hours, or an upload past the daily quota
  * of the account's age, answers 429 `daily_limit_reached`. Both counts run with the user's row
  * locked, so tickets asked for at once are counted one after another. `platform` is the request's;
@@ -94,6 +98,9 @@ export async function issueUploadTicket(
   await requireSwitch(deps, 'uploads_open', 'uploads_paused');
   if (body.kind === 'video' && platform === 'web') {
     await requireSwitch(deps, 'web_video_open', 'web_video_paused');
+  }
+  if (body.kind === 'file' || (body.purpose === 'chat' && body.kind === 'video')) {
+    await requireSwitch(deps, 'room_files_open', 'uploads_paused');
   }
   const maxBytes = maxBytesFor(body.kind, platform);
   if (body.size > maxBytes) {

@@ -45,6 +45,8 @@ export function isShownInActivity(n: NotificationView): boolean {
         case 'export_ready':
         case 'links_approved':
         case 'links_rejected':
+        case 'chat_removed':
+        case 'chat_read_only':
           return true;
         case 'post_failed':
           return false;

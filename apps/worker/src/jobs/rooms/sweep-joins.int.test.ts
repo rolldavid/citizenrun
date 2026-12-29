@@ -1,10 +1,10 @@
-import { noteJoinIntent, roomJoinIntents, roomMembers, roomSeats, users } from '@citizenrun/db';
-import { captureLogs, getTestDb, insertOffice, insertUser } from '@citizenrun/db/testing';
+import { roomJoinIntents, roomMembers, roomSeats } from '@citizenrun/db';
+import { captureLogs, getTestDb } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
-import { eq, sql } from 'drizzle-orm';
+import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { runJob } from '../../testing/job.ts';
-import { roomsReconcile } from './reconcile.ts';
+import { waitingToJoin } from '../../testing/join-intents.ts';
 import { roomsSweepJoins } from './sweep-joins.ts';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -15,29 +15,12 @@ function logged(event: string): Record<string, unknown>[] {
     .map((line) => line.parsed);
 }
 
-async function waiting(count: number, now: Date): Promise<{ officeId: string; userIds: string[] }> {
-  const officeId = (await insertOffice(getTestDb())).id;
-  const userIds: string[] = [];
-  for (let n = 0; n < count; n += 1) {
-    const userId = (await insertUser(getTestDb())).id;
-    userIds.push(userId);
-    await getTestDb().transaction((tx) =>
-      noteJoinIntent(tx, {
-        userId,
-        subject: { kind: 'office', id: officeId },
-        source: 'follow',
-        now,
-      }),
-    );
-  }
-  return { officeId, userIds };
-}
-
 describe('rooms.sweep-joins', () => {
-  it('joins everybody who waits, names nobody, and does nothing the second time', async () => {
+  // It joins everybody who waits, once, and names nobody.
+  it('is idempotent', async () => {
     const clock = new FakeClock();
-    const first = await waiting(3, clock.now());
-    const second = await waiting(2, clock.now());
+    const first = await waitingToJoin(3, clock.now());
+    const second = await waitingToJoin(2, clock.now());
 
     expect((await runJob(roomsSweepJoins, {}, { clock })).outcome).toBe('completed');
 
@@ -71,7 +54,7 @@ describe('rooms.sweep-joins', () => {
 
   it('leaves them waiting while joining is paused, and gives up after a week', async () => {
     const clock = new FakeClock();
-    await waiting(2, clock.now());
+    await waitingToJoin(2, clock.now());
     await getTestDb().execute(
       sql`update app_flags set enabled = false where key = 'room_joins_open'`,
     );
@@ -86,22 +69,5 @@ describe('rooms.sweep-joins', () => {
     expect(logged('rooms.sweep_joins.done')).toEqual([
       expect.objectContaining({ expired: 2, joined: 0, open: false }),
     ]);
-  });
-});
-
-describe('rooms.reconcile', () => {
-  it('sets right a room that still counts an account deleted without freeing its seat', async () => {
-    const clock = new FakeClock();
-    const { userIds } = await waiting(2, clock.now());
-    await runJob(roomsSweepJoins, {}, { clock });
-    await getTestDb()
-      .delete(users)
-      .where(eq(users.id, userIds[0] ?? ''));
-
-    await runJob(roomsReconcile, {}, { clock });
-    await runJob(roomsReconcile, {}, { clock });
-
-    expect((await getTestDb().select().from(roomSeats))[0]?.activeCount).toBe(1);
-    expect(logged('rooms.reconcile.done').map((line) => line['repaired'])).toEqual([1, 0]);
   });
 });

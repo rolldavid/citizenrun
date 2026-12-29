@@ -12,6 +12,7 @@ import type { StartConversationBody, StartConversationResponse } from '@citizenr
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
+import { countInTurn } from '../limits/daily-limits.ts';
 import { firstContactWait } from '../limits/first-contacts.ts';
 import { canStartConversation } from './lookup.ts';
 import { requestCounts, startCounts } from './queries.ts';
@@ -185,6 +186,11 @@ export async function startConversation(
           throw new ApiError('not_found');
         }
         let pair = await lockPair(tx, viewerId, recipientId);
+        if (pair === null) {
+          await countInTurn(tx, viewerId);
+          // The same start, sent twice, has made it by now.
+          pair = await lockPair(tx, viewerId, recipientId);
+        }
         let created = false;
         let plan: SendPlan;
         if (pair === null) {

@@ -2,6 +2,7 @@ import type { OsEvent } from '@citizenrun/shared';
 import { OS_EVENTS_CHANNEL, OsEventSchema } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Tx } from './client.ts';
+import type { Enqueue } from './queue/enqueue.ts';
 
 // L-emit-event and L-counterpart-unread. The only code outside tests that calls pg_notify. Nothing
 // here logs.
@@ -12,8 +13,11 @@ export async function emitEvent(tx: Tx, event: OsEvent): Promise<void> {
   await tx.execute(sql`select pg_notify(${OS_EVENTS_CHANNEL}, ${payload})`);
 }
 
-/** Sends `unread` to every user who shares a conversation with `userId` (D-467). */
-export async function notifyCounterparts(tx: Tx, userId: string): Promise<void> {
+/**
+ * Tells the others that an account was suspended, restored or marked for deletion: `unread` to every
+ * user who shares a conversation with it (D-467), and a job for the rooms it has written in.
+ */
+export async function notifyCounterparts(tx: Tx, userId: string, enqueue: Enqueue): Promise<void> {
   // index: conversation_members_user
   const rows = await tx.execute<{ other: string }>(
     sql`select distinct case when c.user_a = ${userId}::uuid then c.user_b else c.user_a end as other
@@ -25,5 +29,13 @@ export async function notifyCounterparts(tx: Tx, userId: string): Promise<void> 
   );
   for (const row of rows) {
     await emitEvent(tx, { u: row.other, t: 'unread' });
+  }
+  // index: room_messages_sender
+  const [author] = await tx.execute<{ wrote: boolean }>(
+    sql`select exists (select 1 from room_messages where sender_id = ${userId}::uuid) as wrote`,
+    'objects',
+  );
+  if (author?.wrote === true) {
+    await enqueue('rooms.refresh-author', { userId }, { tx });
   }
 }

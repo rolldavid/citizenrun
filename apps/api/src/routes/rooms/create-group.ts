@@ -52,7 +52,8 @@ export const createGroupRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
     503: {
-      description: 'The room is busy or sending is paused; `Retry-After` says when to try again.',
+      description:
+        'The room is busy, or joining is paused; `Retry-After` of the first says when to try again.',
       content: ERROR_RESPONSE,
     },
   },
@@ -67,6 +68,7 @@ export const createGroupRoute = defineRoute({
     'invite_not_allowed',
     'daily_limit_reached',
     'chat_limit',
+    'room_paused',
     'group_full',
     'unavailable',
     'payload_too_large',

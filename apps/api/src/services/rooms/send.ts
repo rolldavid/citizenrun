@@ -4,14 +4,17 @@ import {
   countDiscussionMessages,
   emitRoomChange,
   findSentRoomMessage,
+  flagRoomMessage,
   insertRoomMessage,
+  insertWaitingRoomMessage,
   lockRoom,
   people,
   readWriteFacts,
   selectRoomExcerpts,
   selectRoomMessage,
+  tellMessage,
 } from '@citizenrun/db';
-import type { Db, WriteFacts } from '@citizenrun/db';
+import type { Db, Tx, WriteFacts } from '@citizenrun/db';
 import {
   ApiError,
   DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT,
@@ -24,11 +27,13 @@ import {
 import type { RoomMessageInput, RoomMessageView, SendState } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { flagsOf } from '../../deps.ts';
+import { enqueueOf, flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
+import { countInTurn } from '../limits/daily-limits.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
+import type { KeywordListName } from '../moderation/text-gate.ts';
+import { attachUpload, attachmentKindsNow, takeUpload } from './attachments.ts';
 import { roomTransaction } from './enter.ts';
-import { tellMessage } from './events.ts';
 import { openAsMember, refusalOf, slowModeEnd } from './member.ts';
 import type { OpenedRoom, RoomStanding } from './member.ts';
 import { buildRoomMessageViews } from './views.ts';
@@ -105,28 +110,35 @@ async function isPublicRecord(
   return row?.open === true;
 }
 
-/** The checks of what is written, all before the room is locked. Returns how it is stored. */
+/** The messages of a new account in all discussions of the last day. It is the sender's turn. */
+async function requireWordsLeft(tx: Tx, sender: Sender, now: Date): Promise<void> {
+  const written = await countDiscussionMessages(tx, {
+    userId: sender.userId,
+    since: new Date(now.getTime() - DAY_MS),
+  });
+  if (written.count >= DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT) {
+    const free = new Date((written.oldest ?? now).getTime() + DAY_MS);
+    throw new ApiError('daily_limit_reached', { retryAfterSeconds: waitSeconds(free, now) });
+  }
+}
+
+/** The checks of what is written, all before the room is locked. Returns the word list that holds it. */
 async function judge(
   deps: Deps,
   opened: OpenedRoom,
   sender: Sender,
-  message: { body: string | null; replyToId: string | null; shared: RoomMessageInput['shared'] },
+  message: Pick<RoomMessageInput, 'shared' | 'uploadId'> & {
+    body: string | null;
+    replyToId: string | null;
+  },
   now: Date,
-): Promise<'sent' | 'held'> {
+): Promise<KeywordListName | null> {
   const { facts } = opened;
-  const { body, replyToId, shared } = message;
+  const { body, replyToId, shared, uploadId } = message;
   const discussion = facts.kind === 'discussion';
   if (discussion && isNewAccount(sender.createdAt, now)) {
-    if (body !== null && containsLink(body)) {
+    if (uploadId !== undefined || (body !== null && containsLink(body))) {
       throw new ApiError('account_too_new');
-    }
-    const written = await countDiscussionMessages(deps.db, {
-      userId: sender.userId,
-      since: new Date(now.getTime() - DAY_MS),
-    });
-    if (written.count >= DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT) {
-      const free = new Date((written.oldest ?? now).getTime() + DAY_MS);
-      throw new ApiError('daily_limit_reached', { retryAfterSeconds: waitSeconds(free, now) });
     }
   }
   if (replyToId !== null) {
@@ -149,7 +161,7 @@ async function judge(
     throw new ApiError('shared_item_unavailable');
   }
   // The word lists look at discussions only; a group is private to its members.
-  return discussion && body !== null && matchKeywordLists(body) !== null ? 'held' : 'sent';
+  return discussion && body !== null ? matchKeywordLists(body) : null;
 }
 
 /** The stored message as its author sees it. */
@@ -180,7 +192,7 @@ export async function sendRoomMessage(
   const viewerId = sender.userId;
   const opened = await openAsMember(deps, { viewerId, id: input.id, now });
   const roomId = opened.id;
-  const { sendKey, epoch, shared } = message;
+  const { sendKey, epoch, shared, uploadId } = message;
   const body = message.body === undefined ? null : normalizeMessageBody(message.body);
   const replyToId = message.replyToId ?? null;
   const content = {
@@ -190,6 +202,7 @@ export async function sendRoomMessage(
     body,
     replyToId,
     shared: shared ?? null,
+    uploadId: uploadId ?? null,
   };
   const answerStored = async (stored: { id: string; same: boolean }) => {
     if (!stored.same) {
@@ -208,15 +221,18 @@ export async function sendRoomMessage(
   }
   const sendsOpen = await flagsOf(deps).isOn('room_sends_open');
   requireMayWrite(opened.facts, opened.standing, sendsOpen, epoch, now);
-  if (message.uploadId !== undefined) {
-    throw new ApiError('attachment_not_allowed');
-  }
-  const status = await judge(deps, opened, sender, { body, replyToId, shared }, now);
+  const heldBy = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
+  const status = heldBy === null ? 'sent' : 'held';
+  const kinds = uploadId === undefined ? [] : await attachmentKindsNow(deps);
+  const counted = opened.facts.kind === 'discussion' && isNewAccount(sender.createdAt, now);
 
   const id = newId();
   let repeated: { id: string; same: boolean } | null;
   try {
     repeated = await roomTransaction(deps, DISCUSS_LOCK_MS, async (tx) => {
+      if (counted) {
+        await countInTurn(tx, viewerId);
+      }
       if (!(await lockRoom(tx, roomId))) {
         throw new ApiError('not_found');
       }
@@ -226,10 +242,40 @@ export async function sendRoomMessage(
       }
       const facts = await readWriteFacts(tx, { roomId, userId: viewerId, now });
       requireMayWrite(facts, opened.standing, sendsOpen, epoch, now);
+      if (counted) {
+        await requireWordsLeft(tx, sender, now);
+      }
+      if (uploadId !== undefined) {
+        const { fileName } = message;
+        const upload = await takeUpload(tx, {
+          senderId: viewerId,
+          uploadId,
+          fileName,
+          kinds,
+          now,
+        });
+        // The name of a file is read by the others as the text is.
+        const nameHeldBy =
+          facts.kind === 'discussion' && upload.name !== null
+            ? matchKeywordLists(upload.name)
+            : null;
+        // It gets its place, and the others hear of it, once what it carries has been looked at.
+        await insertWaitingRoomMessage(tx, { ...content, id, epoch, now });
+        await attachUpload(deps, tx, {
+          upload,
+          message: { roomMessageId: id },
+          heldBy: heldBy ?? nameHeldBy,
+          now,
+        });
+        return null;
+      }
       await insertRoomMessage(tx, { ...content, id, epoch, status, now });
       await emitRoomChange(tx, roomId);
+      if (heldBy !== null) {
+        await flagRoomMessage(tx, { messageId: id, source: 'keyword', label: heldBy, now });
+      }
       if (status === 'sent') {
-        await tellMessage(deps, tx, {
+        await tellMessage(enqueueOf(deps), tx, {
           roomId,
           messageId: id,
           kind: facts.kind,

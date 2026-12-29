@@ -9,6 +9,7 @@ declare module 'vitest' {
 
 export { getTestDb, getTestDatabaseUrl, createTestBoss } from './worker.ts';
 export { resetDb } from './setup.ts';
+export { noJobs } from './no-jobs.ts';
 export {
   getTestBucket,
   resetStorage,

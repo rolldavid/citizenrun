@@ -160,6 +160,8 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
     targetId: SAMPLE_ID,
     before: 1_830_000_000_000_000,
   },
+  'rooms.refresh-author': { userId: SAMPLE_ID },
+  'rooms.fill': {},
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -486,7 +488,8 @@ describe('the job list', () => {
     const schema = JOB_PAYLOADS['cleanup.retention'];
     expect(schema.safeParse({ scope: 'hourly' }).success).toBe(true);
     expect(schema.safeParse({ scope: 'nightly' }).success).toBe(true);
-    expect(schema.safeParse({ scope: 'weekly' }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'weekly' }).success).toBe(true);
+    expect(schema.safeParse({ scope: 'monthly' }).success).toBe(false);
     expect(schema.safeParse({}).success).toBe(false);
     expect(schema.safeParse({ scope: 'hourly', rule: 'H1' }).success).toBe(false);
   });
@@ -697,6 +700,8 @@ describe('the job list', () => {
       'places.overlaps',
       'rooms.sweep-joins',
       'rooms.reconcile',
+      'rooms.refresh-author',
+      'rooms.fill',
       'activity.read',
       'notify.walk',
     ]);
@@ -796,6 +801,8 @@ describe('the job list', () => {
       'places.overlaps',
       'rooms.sweep-joins',
       'rooms.reconcile',
+      'rooms.refresh-author',
+      'rooms.fill',
       'activity.read',
       'notify.walk',
     ]);
@@ -1109,6 +1116,8 @@ describe('the notification vocabularies', () => {
       'profile_reset',
       'links_approved',
       'links_rejected',
+      'chat_removed',
+      'chat_read_only',
     ]);
     expect(AdminAlertKindSchema.options).toEqual([
       'child_safety_report',

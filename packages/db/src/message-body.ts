@@ -140,6 +140,9 @@ function messageRowOf(row: MaskedDbRow): MessageRow {
   };
 }
 
+/** Every object of `messages m` with its attachment `a`, for whoever deletes them. */
+const OBJECT_KEYS = sql`array_remove(array[m.media_key, m.media->>'thumb_key', a.thumb_key, a.poster_key], null)`;
+
 async function countOf(db: Db | Tx, statement: SQL): Promise<number> {
   const rows = await db.execute<{ n: number }>(
     sql`with changed as (${statement}) select count(*)::int as n from changed`,
@@ -192,19 +195,19 @@ export async function insertMessage(
   return { inserted: true };
 }
 
-/** Worker: a processing photo becomes sent; stores media; moves last_* when newer. False when the row is not processing or is removed. */
+/** Worker: a processing photo becomes sent; stores media, null for a message whose attachment row holds it; moves last_* when newer. False when the row is not processing or is removed. */
 export async function markMessageDelivered(
   tx: Tx,
   messageId: string,
-  media: MessageMediaJson,
+  media: MessageMediaJson | null,
 ): Promise<{ delivered: boolean }> {
-  const parsed = MessageMediaJsonSchema.parse(media);
+  const stored = media === null ? null : JSON.stringify(MessageMediaJsonSchema.parse(media));
   const rows = await tx.execute<{
     conversation_id: string;
     sender_id: string;
     created_at: PgInstant;
   }>(
-    sql`update messages set status = 'sent', media = ${JSON.stringify(parsed)}::jsonb
+    sql`update messages set status = 'sent', media = ${stored}::jsonb
         where id = ${messageId}::uuid and status = 'processing' and deleted_at is null
         returning conversation_id, sender_id, created_at`,
     'objects',
@@ -537,6 +540,8 @@ export type ExportMessage = {
   fromUser: boolean;
   body: string | null;
   hasPhoto: boolean;
+  /** A video or a file; the name of a file only where this person sent it. */
+  attachment: { kind: 'video' | 'file'; name: string | null } | null;
   sharedType: MessageRow['sharedType'];
   sharedId: string | null;
   createdAt: string;
@@ -551,7 +556,7 @@ export async function selectExportMessages(
   userId: string,
   onPage: (messages: ExportMessage[], tx: Tx) => Promise<void>,
 ): Promise<void> {
-  // index: conversation_members_user, messages_thread
+  // index: conversation_members_user, messages_thread, chat_attachments_message_id_key
   await readInPages<{
     conversation_id: string;
     other_handle: string | null;
@@ -559,6 +564,8 @@ export async function selectExportMessages(
     from_user: boolean;
     body: string | null;
     has_photo: boolean;
+    attachment_kind: 'video' | 'file' | null;
+    attachment_name: string | null;
     shared_type: SharedTypeValue | null;
     shared_id: string | null;
     created_at: PgInstant;
@@ -567,12 +574,14 @@ export async function selectExportMessages(
     sql`select cm.conversation_id, ou.handle as other_handle, m.id,
           m.sender_id = ${userId}::uuid as from_user,
           case when m.deleted_at is null then m.body end as body,
-          m.media_key is not null as has_photo,
+          m.media_key is not null and a.id is null as has_photo, a.kind as attachment_kind,
+          case when m.sender_id = ${userId}::uuid then a.name end as attachment_name,
           m.shared_type, m.shared_id, m.created_at
         from conversation_members cm
         join conversations c on c.id = cm.conversation_id
         join users ou on ou.id = case when c.user_a = ${userId}::uuid then c.user_b else c.user_a end
         join messages m on m.conversation_id = cm.conversation_id
+        left join chat_attachments a on a.message_id = m.id
         where cm.user_id = ${userId}::uuid
           and ou.status <> 'deleting'
           and m.deleted_at is null
@@ -589,6 +598,10 @@ export async function selectExportMessages(
           fromUser: row.from_user,
           body: row.body,
           hasPhoto: row.has_photo,
+          attachment:
+            row.attachment_kind === null
+              ? null
+              : { kind: row.attachment_kind, name: row.attachment_name },
           sharedType: row.shared_type,
           sharedId: row.shared_id,
           createdAt: toDate(row.created_at).toISOString(),
@@ -607,9 +620,9 @@ export async function selectPurgeableRemovedMessages(
   // The predicate leaves out `media is not null`: it must imply the index predicate, and media is
   // never set without media_key.
   // index: messages_purge
-  const rows = await db.execute<{ id: string; media_key: string | null; thumb_key: string | null }>(
-    sql`select m.id, m.media_key, m.media->>'thumb_key' as thumb_key
-        from messages m
+  const rows = await db.execute<{ id: string; keys: string[] }>(
+    sql`select m.id, ${OBJECT_KEYS} as keys
+        from messages m left join chat_attachments a on a.message_id = m.id
         where m.deleted_at is not null
           and m.deleted_at < ${instantParam(args.removedBefore)}
           and (m.body is not null or m.media_key is not null)
@@ -623,21 +636,49 @@ export async function selectPurgeableRemovedMessages(
         limit ${args.limit}`,
     'objects',
   );
-  return rows.map((row) => ({
-    id: row.id,
-    objectKeys: [row.media_key, row.thumb_key].filter((key): key is string => key !== null),
-  }));
+  return rows.map((row) => ({ id: row.id, objectKeys: row.keys }));
 }
 
-/** Then, after the objects are deleted: body, media_key and media set to null. */
+/** Then, after the objects are deleted: body, media_key and media set to null, and what it carried goes. */
 export async function clearRemovedMessageContent(tx: Tx, ids: readonly string[]): Promise<number> {
   if (ids.length === 0) {
     return 0;
   }
+  // index: chat_attachments_message_id_key, messages_pkey
+  await tx.execute<never>(
+    sql`delete from chat_attachments a using messages m
+        where a.message_id = any(${idArray(ids)}) and m.id = a.message_id
+          and m.deleted_at is not null`,
+  );
   return countOf(
     tx,
     sql`update messages set body = null, media_key = null, media = null
         where id = any(${idArray(ids)}) and deleted_at is not null
+        returning 1`,
+  );
+}
+
+/**
+ * J-cleanup.retention: the rows, with the name of a file, of refused attachments whose message was
+ * removed before `removedBefore` and holds nothing any more, so that the rule above does not find it.
+ */
+export async function clearRefusedAttachments(
+  tx: Tx,
+  args: { removedBefore: Date; held: readonly string[]; limit: number },
+): Promise<number> {
+  // Read once a night over what was refused. index: messages_pkey, legal_holds_target
+  return countOf(
+    tx,
+    sql`delete from chat_attachments where id in (
+          select a.id from chat_attachments a join messages m on m.id = a.message_id
+          where a.state = 'blocked' and a.object_deleted_at is not null
+            and m.deleted_at < ${instantParam(args.removedBefore)}
+            and m.body is null and m.media_key is null
+            and m.id <> all(${idArray(args.held)})
+            and not exists (select 1 from legal_holds h
+                            where h.status = 'active' and h.target_type = 'message'
+                              and h.target_id = m.id)
+          limit ${args.limit})
         returning 1`,
   );
 }
@@ -715,10 +756,10 @@ export async function selectReportedMessages(
     reported: boolean;
     id: string;
     conversation_id: string;
-    media_key: string | null;
-    thumb_key: string | null;
+    keys: string[];
   }>(
-    sql`select o.report_id, o.reason, m.id = o.target_id as reported, m.id, m.conversation_id, m.media_key, m.media->>'thumb_key' as thumb_key
+    sql`select o.report_id, o.reason, m.id = o.target_id as reported, m.id, m.conversation_id,
+               ${OBJECT_KEYS} as keys
         from (
           select r.id as report_id, r.reason, r.context, t.id as target_id, t.conversation_id
           from conversation_members cm
@@ -733,6 +774,7 @@ export async function selectReportedMessages(
             or (m.media_key is not null and m.status in ('sent', 'hidden')
                 and o.context -> 'messages'
                   @> jsonb_build_array(jsonb_build_object('id', m.id::text))))
+        left join chat_attachments a on a.message_id = m.id
         order by o.report_id, m.id`,
     'objects',
   );
@@ -742,7 +784,7 @@ export async function selectReportedMessages(
     reported: row.reported,
     id: row.id,
     conversationId: row.conversation_id,
-    objectKeys: [row.media_key, row.thumb_key].filter((key): key is string => key !== null),
+    objectKeys: row.keys,
   }));
 }
 

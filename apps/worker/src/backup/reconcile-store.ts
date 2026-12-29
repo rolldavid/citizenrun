@@ -20,6 +20,7 @@ import { OUTBOUND_TIMEOUT_MS } from '../lib/outbound-fetch.ts';
 import type { ModerationReplayEntry } from '../lib/replay.ts';
 import type { Bucket } from '../lib/storage.ts';
 import { isUnderThirteen } from '../lib/under-thirteen.ts';
+import { applyRoomEntry } from './reconcile-rooms.ts';
 import { NIL_ADMIN_ID } from './reconcile-run.ts';
 import type {
   DeletionOutcome,
@@ -54,7 +55,7 @@ function singletonKeyOf(userId: string): string {
   return `reconcile-delete:${userId}`;
 }
 
-function audit(tx: Tx, type: 'user' | 'post' | 'comment', id: string): Promise<string> {
+function audit(tx: Tx, type: ModerationReplayEntry['targetType'], id: string): Promise<string> {
   return recordSystemAdminAction(tx, {
     adminId: NIL_ADMIN_ID,
     action: 'restore.reconcile',
@@ -98,8 +99,9 @@ export function createReconcileStore(deps: {
   db: Db;
   boss: PgBoss;
   enqueue: Enqueue;
+  now?: () => Date;
 }): ReconcileStore {
-  const { db, boss, enqueue } = deps;
+  const { db, boss, enqueue, now = () => new Date() } = deps;
 
   // Runs `work` in one transaction; without `apply` the transaction is rolled back.
   async function inTransaction<T>(apply: boolean, work: (tx: Tx) => Promise<T>): Promise<T> {
@@ -475,6 +477,18 @@ export function createReconcileStore(deps: {
             return userId === null ? 'target_missing' : userSuspended(tx, userId, at, entry, apply);
           case 'user_restored':
             return userId === null ? 'target_missing' : userRestored(tx, userId, apply);
+          case 'room_message_removed':
+          case 'room_message_restored':
+          case 'room_sanctioned':
+          case 'room_sanction_lifted':
+          case 'room_state_set': {
+            const outcome = await applyRoomEntry(tx, entry, userId, now());
+            const id = entry.targetId ?? userId;
+            if (outcome === 'applied' && id !== null) {
+              await audit(tx, entry.targetType, id);
+            }
+            return outcome;
+          }
         }
       });
     },

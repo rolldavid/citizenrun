@@ -42,7 +42,7 @@ export const createReportRoute = defineRoute({
     },
     404: {
       description:
-        'No target the reporter may see has that id, or the reporter is not a member of the conversation.',
+        'No target the reporter may see has that id, or the reporter is not a member of the conversation or room.',
       content: ERROR_RESPONSE,
     },
     422: {
@@ -52,6 +52,10 @@ export const createReportRoute = defineRoute({
     },
     429: {
       description: 'The daily report limit is reached, or too many requests.',
+      content: ERROR_RESPONSE,
+    },
+    503: {
+      description: 'The room is busy; `Retry-After` says when to try again.',
       content: ERROR_RESPONSE,
     },
   },
@@ -66,6 +70,7 @@ export const createReportRoute = defineRoute({
     'report_target_empty',
     'daily_limit_reached',
     'rate_limited',
+    'unavailable',
   ],
 });
 

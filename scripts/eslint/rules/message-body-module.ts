@@ -55,7 +55,14 @@ const TEXT_TABLES = new Set<Table | null>([
 ]);
 
 const TABLES = new Set<string>(Object.keys(GUARDED_PROPERTY));
-const MODULE_PATHS = ['/packages/db/src/message-body.ts', '/packages/db/src/room-body.ts'];
+const MODULE_PATHS = [
+  '/packages/db/src/message-body.ts',
+  '/packages/db/src/room-body.ts',
+  '/packages/db/src/room-body-review.ts',
+  '/packages/db/src/room-body-end.ts',
+  // Rows for tests alone.
+  '/packages/db/src/testing/factories/rooms.ts',
+];
 const TEST_FILE = /\.(test|int\.test|media\.test)\.tsx?$/;
 const WRITE_CALLS = new Set(['values', 'set', 'onConflictDoUpdate']);
 const SELECT_CALLS = new Set(['select', 'selectDistinct']);
@@ -103,7 +110,8 @@ function staticText(node: AstNode | null): string | null {
 /**
  * INV-44 (D-488, D-606): `messages.body`, `conversations.last_preview` and `reports.context` are read
  * and written only in packages/db/src/message-body.ts, and the text of rooms, their messages,
- * invitations and attachments only there and in packages/db/src/room-body.ts. Test files are skipped; every other file,
+ * invitations and attachments only there and in packages/db/src/room-body.ts with its two parts for the
+ * platform's review and for the end of a text. Test files are skipped; every other file,
  * the testing helpers and factories among them, is checked.
  */
 export const messageBodyModule: Rule.RuleModule = {

@@ -43,7 +43,8 @@ export const acceptInvitationRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
     503: {
-      description: 'The room is busy or sending is paused; `Retry-After` says when to try again.',
+      description:
+        'The room is busy, or joining is paused; `Retry-After` of the first says when to try again.',
       content: ERROR_RESPONSE,
     },
   },
@@ -59,6 +60,7 @@ export const acceptInvitationRoute = defineRoute({
     'invitation_closed',
     'group_full',
     'chat_limit',
+    'room_paused',
     'unavailable',
     'upgrade_required',
     'rate_limited',

@@ -27,8 +27,8 @@ We collect only what the service needs to work:
 - **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); posts, comments, likes, reposts and reports you file; and offers to help a candidate.
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
-- **Direct messages.** The messages and photos you send and receive.
-- **Discussions and groups.** Which discussions of offices and candidates and which private groups you are or were in, when and how you came in and left, your role in a group, how far you have read and whether you muted it; and group invitations you send and receive. Following an office or a candidate also adds you to its discussion.
+- **Direct messages.** The messages, photos, videos and files you send and receive.
+- **Discussions and groups.** Which discussions of offices and candidates and which private groups you are or were in, when and how you came in and left, your role in a group, how far you have read and whether you muted it; the messages, photos, videos and files you send there; and group invitations you send and receive. Following an office or a candidate also adds you to its discussion.
 - **Settings.** Your notification and email settings, message settings and similar choices.
 - **Device details.** Push notification tokens and your device's time zone, so reminders arrive at the right local time.
 - **Export files.** The file made when you ask to export your data.
@@ -84,9 +84,13 @@ These are the only outside parties that receive data from the service, what they
 
 Direct messages are not end-to-end encrypted. They are stored on our servers so they can be shown to the two people in the conversation. An admin reads messages only when a member reports a message or a conversation. For a message, the admin sees up to 10 messages before it and 10 after it. For a conversation, the admin sees its latest message and up to 20 before it. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the conversation was reported, removed messages stay until 30 days after the report is decided.
 
+## Messages in discussions and groups
+
+Messages in discussions and groups are not end-to-end encrypted. They are stored on our servers so they can be shown to the people in the chat. Word lists on our own servers check each message. One that is held, by a word list or because it was reported, is seen by its author alone until an admin has looked at it. A photo, video or file is checked on our own servers too, before anybody else can see it, and is not shown when the check refuses it. An admin reads messages only when one is held, when a member reports a message or a chat, or when a legal duty makes us keep it, and each time is logged. For a reported message, the admin sees up to 10 messages before it and 10 after it. For a reported chat, the admin sees its latest 20 messages. We never tell anybody who reported them. Messages are never sent to the AI service and never used for ranking or training. A removed message is kept for 14 days and then deleted. If the message was reported, it stays until 30 days after the report is decided.
+
 ## What admins can see
 
-A small number of admins run the service. They can see account email addresses, the names of the sign-in providers an account uses, whether an account is suspended and why, the reports filed and the content reported, moderation scores and records, claims of candidate pages, reports about wrong data, removal requests and copyright notices. They see a direct message only through a report, as described above. They see the product event log, feed activity and search queries only as totals. Admins cannot see your issue picks, your districts, your bookmarks, offices you are running for privately or the offices you follow.
+A small number of admins run the service. They can see account email addresses, the names of the sign-in providers an account uses, whether an account is suspended and why, the reports filed and the content reported, moderation scores and records, claims of candidate pages, reports about wrong data, removal requests and copyright notices. They see a direct message only through a report, and a message in a discussion or group, or the name and members of a private group, only as described above. They see the product event log, feed activity and search queries only as totals. Admins cannot see your issue picks, your districts, your bookmarks, offices you are running for privately or the offices you follow.
 
 ## Search engines
 
@@ -138,10 +142,11 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 
 - Posts and reposts: until you delete them, or until deletion. When a moderator removes a post, its text stays hidden until deletion, and its photos and videos stay for 30 days so that a mistake can be undone.
 - Link-preview images: 30 days, then up to 7 days in the holding area described below.
-- Original uploads: until they are processed, 24 hours if they are never used, and as long as an item is held for review. They then stay for up to 7 days in the holding area. Two kinds never enter it: an upload refused because it matches an image removed after an intimate-image request is deleted at once, and the original of a blocked message photo is deleted after 24 hours.
+- Original uploads: until they are processed, 24 hours if they are never used, and as long as an item is held for review. They then stay for up to 7 days in the holding area. Two kinds never enter it: an upload refused because it matches an image removed after an intimate-image request is deleted at once, and the original of a photo, video or file blocked in a message is deleted after 24 hours.
 - Image checks (scores and content hashes): as long as the photo or video.
 - Comments: until you or the post's author deletes them, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
-- Direct messages and their photos: until you delete them, or until either account is deleted. Removed content is cleared after 14 days, or 30 days after the decision if the conversation was reported. Its photos then stay for up to 7 days in the holding area. Blocked photos are deleted after 24 hours, with no copy in the holding area.
+- Direct messages, with their photos, videos and files: until you delete them, or until either account is deleted. Removed content is cleared after 14 days, or 30 days after the decision if the conversation was reported. Its photos can then stay for up to 7 days in the holding area. Blocked photos, videos and files are deleted after 24 hours, with no copy in the holding area.
+- Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A photo, video or file with it goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A private group that nobody is in any more is deleted after 30 days, with everything in it.
 
 ### Reports, claims and safety
 
@@ -175,7 +180,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - The log of what admins do: permanently.
 - The record of what AI screening costs: 24 months, with no user id.
 - Export files: 24 hours. The record of an export request: 30 days.
-- Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo our checks block in a direct message is deleted after 24 hours, with no copy in the holding area.
+- Photos and videos removed by a moderator or by our cleanup are kept for 7 days in a holding area that nobody can view, then deleted. Photos and videos we remove after an intimate-image request or for a legal reason, and an upload we refuse because it matches an image removed after an intimate-image request, are deleted at once, with no copy in the holding area. A photo, video or file our checks block in a message is deleted after 24 hours, and one in a discussion or group goes when its message is cleared, both with no copy in the holding area.
 - Database backups last up to 27 days. We also make a copy of the database each day and keep the last 14.
 - A keyed hash of a deleted account's id stays in our restore log for 35 days.
 - Training files: rewritten every week, with no user id.
@@ -207,7 +212,8 @@ A few things are kept after deletion:
 - Reports you made, with your account unlinked from them.
 - Content of yours that is under an open report, until the report is decided, and for at most 30 days. Your handle and name stay with it if the report is about your profile or an office you say you are running for. The rest of your account does not wait for it.
 - If an open report is about child safety, also your email address, handle, sign-in identifiers and the original files it concerns, for the same time, so that a report to NCMEC can say whose account it was.
-- Copies of messages taken when a conversation was reported, until 90 days after the report is decided.
+- An empty place where each message was that you wrote in a discussion or a private group, without your name and without a word of it.
+- Copies of messages taken when a message, a conversation or a chat was reported, until 90 days after the report is decided.
 - Moderation records of decisions about your content or your account.
 - Keyed hashes of the identity of an account that was suspended or is under a legal hold, so it cannot sign up again.
 - Database backups last up to 27 days, and a copy of your account stays in them until then.
@@ -216,7 +222,7 @@ A few things are kept after deletion:
 
 ## Exporting your data
 
-You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the messages you can still see, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
+You can export your data in settings, once a day. The export holds your profile, settings, agreements, age record, issue picks, districts, follows, bookmarks, the offices you are running for, posts, comments, likes, accounts you blocked, the messages you can still see, the chats you are or were in and what you wrote there, the reports you filed, and your claims, help offers and replies. When the file is ready, the app gives you a download link that lasts 5 minutes. The file is deleted 24 hours after it is ready. We never email it.
 
 ## Adults only
 

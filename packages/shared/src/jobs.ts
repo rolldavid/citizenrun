@@ -76,6 +76,8 @@ export const JOB_NAMES = [
   // The rooms
   'rooms.sweep-joins',
   'rooms.reconcile',
+  'rooms.refresh-author',
+  'rooms.fill',
   // Activity
   'activity.read',
   'notify.walk',
@@ -151,6 +153,8 @@ export const JOB_POLICIES = {
   'rooms.reconcile': 'stately',
   'activity.read': 'stately',
   'notify.walk': 'standard',
+  'rooms.refresh-author': 'standard',
+  'rooms.fill': 'stately',
 } as const satisfies Record<JobName, QueuePolicy>;
 
 /** The kinds of ops alert whose sending step exists. */
@@ -190,6 +194,11 @@ export const ReplayKindSchema = z.enum([
   'comment_restored',
   'user_suspended',
   'user_restored',
+  'room_message_removed',
+  'room_message_restored',
+  'room_sanctioned',
+  'room_sanction_lifted',
+  'room_state_set',
 ]);
 
 // The vocabularies of the notification jobs. Each is a standalone schema until its queue name joins
@@ -208,6 +217,9 @@ export const AccountNoticeKindSchema = z.enum([
   'profile_reset',
   'links_approved',
   'links_rejected',
+  // The platform took the person out of a room, or lets them only read in it.
+  'chat_removed',
+  'chat_read_only',
 ]);
 export type AccountNoticeKind = z.infer<typeof AccountNoticeKindSchema>;
 
@@ -444,7 +456,7 @@ export const NotifyEventSchema = z.discriminatedUnion('event', [
       event: z.literal('account_notice'),
       userId: Id,
       kind: AccountNoticeKindSchema,
-      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person']),
+      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person', 'room']),
       subjectId: Id,
     })
     .strict(),
@@ -534,10 +546,23 @@ export type NotifyPush = z.infer<typeof NotifyPushSchema>;
 export const ModeratedTextKindSchema = z.enum(['caption', 'comment', 'bio']);
 export type ModeratedTextKind = z.infer<typeof ModeratedTextKindSchema>;
 
+/**
+ * The photo, video or file of a chat message. `heldBy`: the word list its words are on; once it is ready the message then waits for a look
+ * at its text instead of being shown.
+ */
+const ChatMediaSchema = z
+  .object({
+    target: z.literal('chat'),
+    attachmentId: Id,
+    heldBy: z.enum(['slurs', 'threats']).nullable(),
+  })
+  .strict();
+
 export const MediaProcessVideoPayloadSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('post_media'), mediaId: Id }).strict(),
   // A file that has arrived and whose post does not exist yet.
   z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
+  ChatMediaSchema,
 ]);
 
 export const ModerateTextPayloadSchema = z
@@ -564,7 +589,7 @@ export const LegalHoldPayloadSchema = z
   .object({
     holdId: Id,
     reason: z.enum(['ncmec_report', 'preservation_request']),
-    targetType: z.enum(['post', 'post_media', 'comment', 'message', 'user']),
+    targetType: z.enum(['post', 'post_media', 'comment', 'message', 'user', 'room_message']),
     targetId: Id,
     adminId: Id.nullable(),
   })
@@ -579,7 +604,7 @@ export const AiLedgerSyncPayloadSchema = Empty;
 export const ReplayLogPayloadSchema = z
   .object({
     kind: ReplayKindSchema,
-    // The post, comment or user id.
+    // The post, comment, room message, room or user id; a sanction names the user.
     targetId: Id,
     // The admin_actions row written with the change; null for an automatic change.
     adminActionId: Id.nullable(),
@@ -599,6 +624,7 @@ const MediaTargetSchema = z.discriminatedUnion('target', [
   z.object({ target: z.literal('person_photo'), personId: Id, uploadId: Id }).strict(),
   // A file that has arrived and whose post does not exist yet.
   z.object({ target: z.literal('upload'), uploadId: Id }).strict(),
+  ChatMediaSchema,
 ]);
 
 export const JOB_PAYLOADS = {
@@ -621,7 +647,7 @@ export const JOB_PAYLOADS = {
   // skipDeferral: D-492.
   'account.delete': z.object({ userId: Id, skipDeferral: z.boolean().default(false) }).strict(),
   'account.export': z.object({ exportId: Id }).strict(),
-  'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly']) }).strict(),
+  'cleanup.retention': z.object({ scope: z.enum(['hourly', 'nightly', 'weekly']) }).strict(),
   'uploads.cleanup': z.discriminatedUnion('scope', [
     z.object({ scope: z.literal('post'), postId: Id, uploadIds: z.array(Id).max(10) }).strict(),
     z.object({ scope: z.literal('avatar'), userId: Id, uploadId: Id }).strict(),
@@ -730,6 +756,9 @@ export const JOB_PAYLOADS = {
   'rooms.reconcile': Empty,
   'activity.read': Empty,
   'notify.walk': NotifyWalkSchema,
+  /** An account whose messages the others see no more, or see again. */
+  'rooms.refresh-author': z.object({ userId: Id }).strict(),
+  'rooms.fill': Empty,
 } as const satisfies Record<JobName, z.ZodType>;
 
 export type JobPayload<N extends JobName> = z.infer<(typeof JOB_PAYLOADS)[N]>;

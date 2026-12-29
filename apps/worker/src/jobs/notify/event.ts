@@ -824,6 +824,17 @@ async function noticeHolds(
         ))
         ? null
         : 'not_failed';
+    case 'chat_removed':
+    case 'chat_read_only':
+      // index: room_sanctions_one
+      return subjectType === 'room' &&
+        (await exists(
+          sql`select 1 as one from room_sanctions where room_id = ${subjectId}::uuid
+                and user_id = ${userId}::uuid and lifted_at is null
+                and kind = ${kind === 'chat_removed' ? 'ban' : 'read_only'}`,
+        ))
+        ? null
+        : 'gone';
     case 'profile_reset':
       return (await exists(sql`select 1 as one from users where id = ${userId}::uuid`))
         ? null

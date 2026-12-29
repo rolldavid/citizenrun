@@ -185,7 +185,7 @@ export const NotificationViewSchema = z
     NotificationCommonSchema.extend({
       type: z.literal('account_notice'),
       notice: AccountNoticeKindSchema,
-      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person']),
+      subjectType: z.enum(['user', 'post', 'comment', 'declaration', 'export', 'person', 'room']),
       subjectId: z.uuid(),
     }),
     NotificationCommonSchema.extend({

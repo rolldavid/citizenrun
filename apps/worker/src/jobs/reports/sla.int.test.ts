@@ -367,6 +367,7 @@ describe('J-reports.sla digest counts', () => {
     await insertModerationFlag(db, { targetType: 'post_media', field: null, source: 'image' });
     await insertModerationFlag(db, { targetType: 'post', source: 'keyword' });
     await insertModerationFlag(db, { targetType: 'comment', source: 'ai' });
+    await insertModerationFlag(db, { targetType: 'room_message', field: null, source: 'keyword' });
     await insertModerationFlag(db, { targetType: 'post', resolution: 'released' });
     await insertModerationFlag(db, { targetType: 'post', source: 'reports' });
     await insertRemovalRequest('photo', at(24 * HOUR_MS));
@@ -378,7 +379,7 @@ describe('J-reports.sla digest counts', () => {
     expect(data.values).toMatchObject({
       reports: 2,
       heldMedia: 1,
-      heldText: 2,
+      heldText: 3,
       claims: 0,
       removals: 1,
     });
