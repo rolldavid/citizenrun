@@ -238,7 +238,12 @@ export function extractTxOrderBodyName(text: string): string | null {
     if (line === '' || looksPersonal(line)) continue;
     const m = TX_BODY_NAME_RE.exec(line);
     if (m?.[1] !== undefined) {
-      const candidate = words(m[1]).replace(/^(?:the\s+|of\s+|for\s+)/iu, '');
+      const candidate = words(m[1])
+        .replace(/^(?:the\s+|of\s+|for\s+)/iu, '')
+        .replace(
+          /^(?:the\s+)?board\s+of\s+(?:directors|trustees|commissioners)\s+of\s+(?:the\s+)?/iu,
+          '',
+        );
       if (candidate.length >= 4 && !looksPersonal(candidate)) return candidate;
     }
   }
@@ -342,10 +347,10 @@ const ROLL_END_RE =
   /^(?:whereupon|and\s+all\s+of\s+said|thus\s+constituting\s+a\s+quorum|whereas\b|now,?\s+therefore|be\s+it\s+ordered|it\s+is\s+ordered|there\s+were\s+also\s+present|also\s+present|consultants?|attorneys?|guests?)/iu;
 
 const DECLARED_START_RE =
-  /(?:the\s+following\s+(?:unopposed\s+)?candidates?\s+(?:are|is)\s+hereby\s+declared\s+elected|declared\s+elected\s+(?:to\s+(?:the\s+)?office|as\s+(?:directors?|trustees?|members?))|siguientes\s+candidatos\s+sin\s+oposici[oó]n\s+se\s+declaran\s+electos)/iu;
+  /(?:the\s+following\s+(?:unopposed\s+)?candidates?\s+(?:are|is)\s+hereby\s+declared\s+elected|hereby\s+declares?(?:\s+that)?\b|declared\s+elected\s+(?:to\s+(?:the\s+)?office|as\s+(?:directors?|trustees?|members?))|siguientes\s+candidatos\s+sin\s+oposici[oó]n\s+se\s+declaran\s+electos)/iu;
 
 const DECLARED_END_RE =
-  /^(?:section\s+\d|be\s+it\s+further|it\s+is\s+further\s+ordered|passed,?\s+approved|signed\b|executed\b|attest\b|notice\s+is\s+hereby|a\s+copy\s+of\s+this\s+order)/iu;
+  /^(?:section\s+\d|be\s+it\s+further|it\s+is\s+further\s+ordered|passed,?\s+approved|signed\b|executed\b|attest\b|notice\s+is\s+hereby|a\s+copy\s+of\s+this\s+order|are\s+(?:hereby\s+)?(?:declared\s+)?elected\b)/iu;
 
 function parseRollLine(
   line: string,
@@ -547,25 +552,46 @@ export function parseTxCancelledOrderText(
   // 1. Parse declared-elected unopposed candidates.
   const declaredElected: TxOrderMember[] = [];
   const seenDeclared = new Set<string>();
+  const recordDeclared = (parsed: TxOrderMember | null) => {
+    if (parsed === null) return;
+    const key = nameKey(parsed.first, parsed.last);
+    if (key !== null && !seenDeclared.has(key)) {
+      seenDeclared.add(key);
+      declaredElected.push(parsed);
+    }
+  };
   let inDeclared = false;
   for (const line of lines) {
+    const inlineDecl =
+      /hereby\s+declares?\s+(?:that\s+)?(.+?)\s+(?:are|is)\s+(?:hereby\s+)?(?:declared\s+)?elected\b/iu.exec(
+        line,
+      );
+    if (inlineDecl?.[1]) {
+      for (const piece of inlineDecl[1].split(/\s*,\s*|\s+and\s+/iu)) {
+        recordDeclared(parseDeclaredElectedLine(piece));
+      }
+      continue;
+    }
     if (DECLARED_START_RE.test(line)) {
       inDeclared = true;
       continue;
     }
     if (inDeclared) {
+      if (/\b(?:are|is)\s+(?:hereby\s+)?(?:declared\s+)?elected\b/iu.test(line)) {
+        const before = line.split(/\b(?:are|is)\s+(?:hereby\s+)?(?:declared\s+)?elected\b/iu)[0];
+        if (before) {
+          for (const piece of before.split(/\s*,\s*|\s+and\s+/iu)) {
+            recordDeclared(parseDeclaredElectedLine(piece));
+          }
+        }
+        inDeclared = false;
+        continue;
+      }
       if (DECLARED_END_RE.test(line) || ROLL_START_RE.test(line)) {
         inDeclared = false;
         continue;
       }
-      const parsed = parseDeclaredElectedLine(line);
-      if (parsed !== null) {
-        const key = nameKey(parsed.first, parsed.last);
-        if (key !== null && !seenDeclared.has(key)) {
-          seenDeclared.add(key);
-          declaredElected.push(parsed);
-        }
-      }
+      recordDeclared(parseDeclaredElectedLine(line));
     }
   }
 
@@ -683,6 +709,7 @@ export function txCancelledOrderToRows(
           last: member.last,
           middle: member.middle,
           suffix: member.suffix,
+          nickname: null,
         },
         role: member.role,
         seat: member.seatLabel,

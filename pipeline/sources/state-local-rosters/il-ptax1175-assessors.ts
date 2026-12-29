@@ -44,7 +44,7 @@ export type Ptax1175CorroborationResult = {
   /** Always true: PTAX-1175 alone never establishes elected status when contracted status is unknown. */
   readonly cannotProveElectedAlone: true;
   /** Preserves original county status without ever upgrading contracted/unknown to elected. */
-  readonly effectiveStatus: 'elected' | 'contracted' | 'vacant';
+  readonly effectiveStatus: 'elected' | 'contracted' | 'vacant' | 'unknown';
 };
 
 function normalizeCounty(raw: string): string {

@@ -215,10 +215,10 @@ const MONTH_MAP: Readonly<Record<string, string>> = Object.freeze({
 /** Extracts the stated "Next Regular Election" ISO date (`YYYY-MM-DD`) from notice text. */
 export function extractCoManagementNextElectionDate(text: string): string | null {
   const patterns: readonly RegExp[] = [
-    /(?:date\s+of\s+next\s+regular\s+(?:special\s+district\s+)?election|next\s+regular\s+election(?:\s+date)?)[^.\n]{0,80}?(\d{4}-\d{2}-\d{2})/iu,
-    /(?:date\s+of\s+next\s+regular\s+(?:special\s+district\s+)?election|next\s+regular\s+election(?:\s+date)?)[^.\n]{0,80}?(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(20\d{2})/iu,
-    /(?:date\s+of\s+next\s+regular\s+(?:special\s+district\s+)?election|next\s+regular\s+election(?:\s+date)?)[^.\n]{0,80}?(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December),?\s+(20\d{2})/iu,
-    /(?:date\s+of\s+next\s+regular\s+(?:special\s+district\s+)?election|next\s+regular\s+election(?:\s+date)?)[^.\n]{0,80}?(\d{1,2})\/(\d{1,2})\/(20\d{2})/iu,
+    /(?:date\s+of\s+(?:the\s+)?next\s+regular\s+(?:special\s+district\s+)?election|next\s+regular\s+election(?:\s+date)?)[^.\n]{0,80}?(\d{4}-\d{2}-\d{2})/iu,
+    /(?:date\s+of\s+(?:the\s+)?next\s+regular\s+(?:special\s+district\s+)?election|next\s+regular\s+election(?:\s+date)?)[^.\n]{0,80}?(January|February|March|April|May|June|July|August|September|October|November|December)\s+(\d{1,2}),?\s+(20\d{2})/iu,
+    /(?:date\s+of\s+(?:the\s+)?next\s+regular\s+(?:special\s+district\s+)?election|next\s+regular\s+election(?:\s+date)?)[^.\n]{0,80}?(\d{1,2})\s+(January|February|March|April|May|June|July|August|September|October|November|December),?\s+(20\d{2})/iu,
+    /(?:date\s+of\s+(?:the\s+)?next\s+regular\s+(?:special\s+district\s+)?election|next\s+regular\s+election(?:\s+date)?)[^.\n]{0,80}?(\d{1,2})\/(\d{1,2})\/(20\d{2})/iu,
   ];
   for (let idx = 0; idx < patterns.length; idx += 1) {
     const match = patterns[idx]?.exec(text);
@@ -282,10 +282,10 @@ export function extractCoManagementDistrictHeading(lines: readonly string[]): st
 }
 
 const BOARD_SECTION_START_RE =
-  /^(?:names?\s+(?:and\s+terms?\s+)?of\s+(?:the\s+)?(?:district\s+)?board\s+(?:of\s+directors|members)|board\s+of\s+directors(?:\s+members)?|directors\s+and\s+terms?)\b/iu;
+  /^(?:names?\s+(?:and\s+terms?\s+)?of\s+(?:the\s+)?(?:district\s+)?board\s+(?:of\s+directors|members)|board\s+of\s+directors(?:\s+members)?|board\s+members?\s+and\s+re-?election\s+status|directors\s+and\s+terms?)\b/iu;
 
 const BOARD_SECTION_END_RE =
-  /^(?:\*?\s*this\s+office\s+will\s+be\s+on\s+the\s+next|date\s+of\s+next\s+regular|regular\s+board\s+meetings?|district\s+manager|legal\s+counsel|self-?nomination|research\s+and\s+mill\s+levy|mill\s+levy|total\s+ad\s+valorem|district\s+contact|office\s+contact|posted\s+on|for\s+information\s+regarding)/iu;
+  /^(?:\*?\s*this\s+office\s+will\s+be\s+on\s+the\s+next|date\s+of\s+(?:the\s+)?next\s+regular|regular\s+board\s+meetings?|district\s+manager|legal\s+counsel|self-?nomination|research\s+and\s+mill\s+levy|mill\s+levy|total\s+ad\s+valorem|district\s+contact|office\s+contact|posted\s+on|for\s+information\s+regarding)/iu;
 
 const ROLE_PAT =
   /(?:Board\s+)?(?:Vice[- ]?President|President|Chair(?:man|woman|person)?|Assistant\s+Secretary(?:\/Treasurer)?|Secretary\s*(?:\/|&|and)\s*Treasurer|Treasurer\s*(?:\/|&|and)\s*Secretary|Secretary|Treasurer|Director|Member)/iu;
@@ -544,6 +544,7 @@ export function coManagementNoticeToRows(
           last: member.last,
           middle: member.middle,
           suffix: member.suffix,
+          nickname: null,
         },
         role: member.role,
         termEnd: member.termEnd,

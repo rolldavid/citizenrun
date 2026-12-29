@@ -2738,7 +2738,9 @@ export function parseWaukeshaSchoolSection(options: {
       const seat = extractSeatFromLine(line);
       const role = extractRoleFromLine(line);
 
-      // Check inline `School Board Member (seat): Name` or `School Board President - Name`
+      // Check inline `School Board Member (seat): Name` or `School Board President - Name`.
+      // When the text after a dash is a role, seat, or municipal area (e.g. `School Board - Town of Lisbon`
+      // or `School Board - Vice President`), treat it as the header for the person on the next line.
       const inline =
         /^school\s+board(?:\s+(?:member|president|vice[\s-]*president|clerk|treasurer))?(?:\s*\([^)]*\))?\s*[:\-–—]\s*(.+)$/iu.exec(
           line,
@@ -2747,6 +2749,20 @@ export function parseWaukeshaSchoolSection(options: {
         const rhs = words(inline[1]);
         if (WAUKESHA_SCHOOL_NON_MEMBER_RE.test(rhs)) {
           expectingSchoolMember = false;
+          continue;
+        }
+        const rhsIsRoleOrSeat =
+          /\b(?:president|vice[\s-]*president|clerk|treasurer|member|seat|area|district|zone|ward|at[\s-]*large|town|village|city|north|south|east|west|unexpired|term)\b/iu.test(
+            rhs,
+          );
+        if (rhsIsRoleOrSeat) {
+          expectingSchoolMember = true;
+          pendingRole = extractRoleFromLine(rhs) ?? role;
+          pendingSeat =
+            seat ??
+            (!/^(?:president|vice[\s-]*president|clerk|treasurer|member)$/iu.test(rhs)
+              ? rhs
+              : null);
           continue;
         }
         recordMember(rhs, seat, role);

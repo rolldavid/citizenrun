@@ -109,7 +109,13 @@ function cleanSchoolMemberName(raw: string): HolderName | null {
     .replace(/\s*\([^)]*\)\s*/gu, ' ')
     .replace(/[,:;]+$/u, '')
     .trim();
-  if (text === '' || VACANT_RE.test(text) || CONTACT_RE.test(text) || /\d/u.test(text)) {
+  if (
+    text === '' ||
+    VACANT_RE.test(text) ||
+    CONTACT_RE.test(text) ||
+    /\d/u.test(text) ||
+    /^wi\b|\bschool$/iu.test(text)
+  ) {
     return null;
   }
   // Handle `Last, First` format used by CMS4Schools pages.
@@ -197,7 +203,9 @@ export function parseWiCesa4DirectoryPages(
 
       let rawName = line;
       let rawRole = '';
-      const dashSplit = /^(.+?)\s*[-–—]\s*(.+)$/u.exec(line);
+      // Require whitespace around a dash (or a known board role after the dash) so hyphenated
+      // double surnames like `Smith-Jones` stay intact instead of splitting on the hyphen.
+      const dashSplit = /^(.+?)\s+[-–—]\s+(.+)$/u.exec(line);
       if (dashSplit?.[1] && dashSplit[2]) {
         rawName = words(dashSplit[1]);
         rawRole = words(dashSplit[2]);

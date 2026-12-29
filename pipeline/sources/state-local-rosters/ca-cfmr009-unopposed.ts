@@ -379,6 +379,7 @@ export function cfmr009WinnersToDirectoryRows(
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seenSeatByYear = new Map<string, string>();
+  const shortTermHoldByYear = new Map<string, string>();
   const seenPerson = new Set<string>();
 
   const ordered = [...entries].sort((a, b) =>
@@ -407,6 +408,19 @@ export function cfmr009WinnersToDirectoryRows(
         // A newer election (e.g. 2026 unexpired term) supersedes an older election (2024) on that seat.
         if (existingYear !== undefined && existingYear > spec.electionDate) continue;
         seenSeatByYear.set(seatKey, spec.electionDate);
+      } else {
+        const classKey = `${unitKey}|${termEnd.slice(0, 4)}`;
+        if (isShortTerm) {
+          const prev = shortTermHoldByYear.get(classKey);
+          if (prev === undefined || spec.electionDate > prev) {
+            shortTermHoldByYear.set(classKey, spec.electionDate);
+          }
+        } else {
+          // When a newer short-term seat ends in the same year as an older at-large class,
+          // hold the older class until a roster says which prior member departed.
+          const holdDate = shortTermHoldByYear.get(classKey);
+          if (holdDate !== undefined && holdDate > spec.electionDate) continue;
+        }
       }
 
       const personKey = `${unitKey}|${(classified.seat ?? '').toLowerCase()}|${holder.full.toLowerCase()}`;
