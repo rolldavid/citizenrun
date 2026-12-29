@@ -89,6 +89,21 @@ export const MT_COUNTIES: readonly { readonly code: string; readonly name: strin
 const MT_COUNTY_BY_CODE = new Map<string, string>(MT_COUNTIES.map((c) => [c.code, c.name]));
 
 /**
+ * Montana counties whose November 2026 state portal pages (`electionresults.mt.gov`) omit all or
+ * most county offices (Meagher `30`, Petroleum `35`, Roosevelt `43`). A missing county race on
+ * these pages must NOT be treated as a vacant seat; verify against county commissioner records.
+ */
+export const MT_SPARSE_COUNTY_RESULT_CODES: ReadonlySet<string> = new Set(['30', '35', '43']);
+
+/** True when a Montana county code or name is known to publish incomplete county races on the state portal. */
+export function isMtSparseCountyResultPage(countyCodeOrName: string): boolean {
+  const trimmed = countyCodeOrName.trim();
+  if (MT_SPARSE_COUNTY_RESULT_CODES.has(trimmed)) return true;
+  const lower = trimmed.toLowerCase().replace(/\s+county$/u, '');
+  return lower === 'meagher' || lower === 'petroleum' || lower === 'roosevelt';
+}
+
+/**
  * Montana's 22 statutory judicial districts and their constituent counties (MCA 3-5-101).
  * A multi-county district court judge's retention question prints once on each county's CTYALL
  * page, so county tallies must be summed across every county in the judicial district before

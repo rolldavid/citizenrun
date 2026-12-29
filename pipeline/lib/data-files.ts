@@ -983,11 +983,13 @@ export const UnitOverrideSchema = z
       row.website !== undefined ||
       row.name !== undefined ||
       row.fips_state !== undefined ||
+      row.fips_county !== undefined ||
+      row.county_area_name !== undefined ||
       row.fips_place !== undefined ||
       row.add !== undefined ||
       row.exclude !== undefined ||
       row.ended_on !== undefined,
-    'an override sets website, name, fips_state, fips_place, add, exclude or ended_on',
+    'an override sets website, name, fips_state, fips_county, county_area_name, fips_place, add, exclude or ended_on',
   )
   .refine(
     (row) => !(row.add === true && row.exclude === true),

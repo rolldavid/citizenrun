@@ -28,6 +28,7 @@ import {
   normalizePrintedBodyName,
   nthWeekdayOfMonth,
   overlayCertifiedWinners,
+  parseBeaverheadAcclamationMinutes,
   parseCaOimr011Lines,
   parseCaOimr011Pages,
   parseCountyBoardDistricts,
@@ -129,7 +130,7 @@ describe('county-local-directories register and reader wiring', () => {
     const ohEntries = countyLocalDirectories('OH');
     const moEntries = countyLocalDirectories('MO');
     expect(CountyLocalDirectoriesFileSchema.safeParse(allEntries).success).toBe(true);
-    expect(allEntries).toHaveLength(470);
+    expect(allEntries).toHaveLength(474);
     expect(caEntries).toHaveLength(16);
     expect(wiEntries).toHaveLength(39);
     expect(nyEntries).toHaveLength(33);
@@ -145,7 +146,7 @@ describe('county-local-directories register and reader wiring', () => {
     expect(txEntries).toHaveLength(6);
     expect(orEntries).toHaveLength(4);
     expect(countyLocalDirectories('GA')).toHaveLength(15);
-    expect(countyLocalDirectories('MT')).toHaveLength(2);
+    expect(countyLocalDirectories('MT')).toHaveLength(6);
     expect(countyLocalDirectories('SC')).toHaveLength(4);
     expect(countyLocalDirectories('VA')).toHaveLength(4);
     expect(countyLocalDirectories('WY')).toHaveLength(13);
@@ -188,8 +189,8 @@ describe('county-local-directories register and reader wiring', () => {
     expect(ohEntries.map((e) => e.directory)).toEqual(
       SOURCE_IDS.filter((id) => id.startsWith('oh-')),
     );
-    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(470);
-    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(470);
+    expect(new Set(allEntries.map((e) => e.directory)).size).toBe(474);
+    expect(COUNTY_LOCAL_DIRECTORY_KEYS.size).toBe(474);
     for (const id of SOURCE_IDS) {
       expect(COUNTY_LOCAL_DIRECTORY_KEYS.has(id)).toBe(true);
     }
@@ -3708,5 +3709,47 @@ describe('Midwest county directory profiles (Michigan, Illinois, Minnesota, and 
       ['Meadow Medical District', 'Director', null, null, 'Sage Patel'],
       ['Cedar Watershed', 'Director', 'President', null, 'Blake Diaz'],
     ]);
+  });
+
+  it('parses Beaverhead County acclamation/acclimation minutes and registers dated Montana directories while holding undated pages', () => {
+    const mtEntries = countyLocalDirectories('MT');
+    expect(mtEntries.map((e) => e.directory)).toEqual([
+      'mt-lake-local-directory',
+      'mt-lincoln-local-directory',
+      'mt-dawson-local-directory',
+      'mt-beaverhead-local-directory',
+      'mt-gardiner-resort-directory',
+      'mt-petroleum-winnett-directory',
+    ]);
+    // Undated pages (Daniels County MT, Fruitland City Council ID) must NOT be registered.
+    expect(countyLocalDirectories().some((e) => e.county === 'Daniels')).toBe(false);
+    expect(countyLocalDirectories('ID').some((e) => e.landing_url.includes('fruitland.org'))).toBe(
+      false,
+    );
+
+    const rows = parseBeaverheadAcclamationMinutes(
+      [
+        'BOARD OF COUNTY COMMISSIONERS MINUTES - May 26, 2026',
+        'Motion to seat unopposed special district trustees by acclimation:',
+        'Dillon Rural Fire District: Avery Sample, Blake Holder',
+        'Lima Water and Sewer District: Casey Trustee (406) 555-0199',
+        'Wise River Rural Fire District: Ignored Unmatched',
+        'Public Comment',
+        'Not A Trustee',
+      ],
+      {
+        directory: 'mt-beaverhead-local-directory',
+        sourceUrl:
+          'https://beaverheadcountymt.gov/wp-content/uploads/2026/06/CommMinutes_20260526.pdf',
+        readOn: '2026-12-29',
+        asOf: '2026-05-26',
+      },
+    );
+    expect(rows.map((r) => [r.unit.name, r.holder.full, r.officeTitle])).toEqual([
+      ['Dillon Rural Fire District', 'Avery Sample', 'Trustee'],
+      ['Dillon Rural Fire District', 'Blake Holder', 'Trustee'],
+      ['Lima Water and Sewer District', 'Casey Trustee', 'Trustee'],
+    ]);
+    expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
   });
 });

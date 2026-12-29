@@ -97,16 +97,265 @@ export type CanvassParseOptions = {
   readonly holdCityWithoutVoteFor?: boolean | undefined;
 };
 
-type PdfGlyph = {
+export type PdfGlyph = {
   readonly x: number;
   readonly y: number;
   readonly width: number;
   readonly text: string;
+  readonly rotated?: boolean | undefined;
 };
+
+const COLUMN_ANCHOR_RE =
+  /^(?:Vote\s+For\s+\d+|Number\s+of\s+Precincts\b|Total\s+Votes\b|\(VOTE\s+FOR\)|\(\s*\d+\s+of\s+\d+\s+precincts\s+reported\))/iu;
+const SINGLE_COL_TABLE_HEADER_PEER_RE =
+  /^(?:Candidate|Choice|Party|Election\s+Day|Early(?:\s+Voting)?|Absentee(?:\s+Voting)?|Mail(?:-In)?|Provisional|Polls|Advance|In-Person|Vote\s*%|Pct\.?|Percent|%)$/iu;
+
+/**
+ * Detects left edges of multi-column contest blocks on one PDF page: two or more clusters of
+ * contest anchors separated by more than 120 pt indicate multiple columns. Ignores `Total Votes`
+ * glyphs that sit on the same horizontal row as table column headers (preventing false splits on
+ * single-column tables).
+ */
+export function detectColumnStarts(items: readonly PdfGlyph[]): number[] {
+  const xs = items
+    .filter((g) => {
+      if (g.rotated === true || !COLUMN_ANCHOR_RE.test(g.text)) return false;
+      if (/^Total\s+Votes\b/iu.test(g.text)) {
+        const sameRowTableHeader = items.some(
+          (other) =>
+            other !== g &&
+            other.rotated !== true &&
+            Math.abs(other.y - g.y) <= 3 &&
+            SINGLE_COL_TABLE_HEADER_PEER_RE.test(other.text),
+        );
+        if (sameRowTableHeader) return false;
+      }
+      return true;
+    })
+    .map((g) => g.x)
+    .sort((a, b) => a - b);
+  const starts = [0];
+  let last = xs[0];
+  for (const x of xs) {
+    if (last !== undefined && x - last > 120) starts.push(x - 8);
+    last = x;
+  }
+  return starts;
+}
+
+/** Returns the bottom y-coordinate of a full-width page head ending at "Registered Voters ... - Total Ballots". */
+export function pageHeaderBottom(items: readonly PdfGlyph[]): number | null {
+  const hit = items.filter((g) =>
+    /^Registered\s+Voters\s+[\dO, ]+\s*-\s*Total\s+Ballots/iu.test(g.text),
+  );
+  return hit.length === 0 ? null : Math.min(...hit.map((g) => g.y));
+}
+
+export type SovcHorizontalBlock = {
+  readonly title: string;
+  readonly printedTotal: number | null;
+  readonly candidates: readonly {
+    readonly name: string;
+    readonly votes: number;
+    readonly pct: number;
+  }[];
+  readonly sum: number;
+  readonly proved: boolean;
+};
+
+type SovcNumToken = {
+  readonly x: number;
+  readonly xr: number;
+  readonly kind: 'n' | 'p';
+  readonly value: number | null;
+};
+
+function splitSovcRowNumbers(glyph: {
+  readonly x: number;
+  readonly width: number;
+  readonly text: string;
+}): SovcNumToken[] {
+  const out: SovcNumToken[] = [];
+  const t = glyph.text;
+  const len = Math.max(1, t.length);
+  const re = /\d[\d,]*(?:\.\d+)?%?|-(?=\s|$)/gu;
+  for (const m of t.matchAll(re)) {
+    const start = m.index;
+    const end = start + m[0].length;
+    const x = glyph.x + glyph.width * (start / len);
+    const xr = glyph.x + glyph.width * (end / len);
+    const raw = m[0].replaceAll(',', '');
+    const kind: 'n' | 'p' = raw.endsWith('%') ? 'p' : 'n';
+    const value = raw === '-' ? null : Number(raw.endsWith('%') ? raw.slice(0, -1) : raw);
+    out.push({ x, xr, kind, value: value !== null && Number.isFinite(value) ? value : null });
+  }
+  return out;
+}
+
+const SOVC_HORIZ_TOTAL_ROW_RE =
+  /^(?:Total|TOTAL|Grand\s+Total|Jurisdiction\s+Wide.*Total|Totals)\W*$/u;
+const SOVC_HORIZ_TOTAL_WITH_NUM_RE = /^Total\b.*\d/u;
+
+/**
+ * Parses Statement of Votes Cast pages that place multiple contests side-by-side horizontally
+ * (turnout `Reg.` block on the left followed by 1+ contest `Reg.` blocks across the page, with
+ * candidate names in column headers and totals on the bottom `Total` row).
+ * Accepts `PdfGlyph[]` in standard bottom-up PDF coordinates and converts internally to top-down.
+ */
+export function parseSovcHorizontalPageGlyphs(
+  items: readonly PdfGlyph[],
+): readonly SovcHorizontalBlock[] {
+  const usable = items.filter((g) => g.rotated !== true && g.text.trim() !== '');
+  if (usable.length === 0) return [];
+  const maxY = Math.max(...usable.map((g) => g.y));
+  const glyphs = usable.map((g) => ({
+    x: g.x,
+    topY: maxY - g.y,
+    width: g.width,
+    text: g.text.trim(),
+  }));
+
+  // Group glyphs into horizontal rows (top-down order).
+  const rows: { topY: number; items: (typeof glyphs)[number][] }[] = [];
+  for (const g of [...glyphs].sort((a, b) => a.topY - b.topY || a.x - b.x)) {
+    const existing = rows.find((r) => Math.abs(r.topY - g.topY) <= 3);
+    if (existing === undefined) {
+      rows.push({ topY: g.topY, items: [g] });
+    } else {
+      existing.items.push(g);
+    }
+  }
+  for (const r of rows) {
+    r.items.sort((a, b) => a.x - b.x);
+  }
+
+  const totalRows = rows.filter((r) => {
+    const firstText = r.items[0]?.text ?? '';
+    return SOVC_HORIZ_TOTAL_ROW_RE.test(firstText) || SOVC_HORIZ_TOTAL_WITH_NUM_RE.test(firstText);
+  });
+  const totalRow = totalRows.at(-1);
+  if (totalRow === undefined) return [];
+
+  const yt = Math.min(...totalRow.items.map((g) => g.topY));
+  const head = glyphs.filter((g) => g.topY < yt && /[A-Za-z(]/u.test(g.text));
+  const regs = head.filter((g) => /^Reg\.?$/u.test(g.text)).sort((a, b) => a.x - b.x);
+  // First `Reg.` is the turnout block; need at least one contest block after it.
+  if (regs.length < 2) return [];
+
+  const firstReg = regs[0];
+  if (firstReg === undefined) return [];
+  const yreg = firstReg.topY;
+  const xs = regs.map((g) => g.x);
+  const seq = totalRow.items
+    .flatMap((g) => splitSovcRowNumbers(g))
+    .filter((z) => z.x > (xs[0] ?? 0) - 20);
+
+  const blocks: SovcHorizontalBlock[] = [];
+  for (let i = 1; i < xs.length; i += 1) {
+    const x0 = xs[i] ?? 0;
+    const x1 = xs[i + 1] ?? 1e9;
+    const cell = seq.filter((z) => z.x >= x0 - 14 && z.x < x1 - 14);
+    const ttl = head.filter(
+      (g) => g.x >= x0 - 60 && g.x < x1 - 20 && g.topY < yreg - 12 && g.topY > yreg - 55,
+    );
+    const ns = cell.filter((z) => z.kind === 'n');
+    const tv = head.filter(
+      (g) => (g.text === 'Total' || g.text === 'Votes') && g.x > x0 && g.x < Math.min(x1, x0 + 80),
+    );
+    const xt = tv[0]?.x ?? x0 + 33;
+    const totalTok = ns.find((z) => Math.abs((z.x + z.xr) / 2 - (xt + 10)) < 18);
+    const totalEnd = totalTok?.xr ?? xt + 22;
+    const printedTotal =
+      totalTok?.value !== undefined && totalTok.value !== null ? Math.round(totalTok.value) : null;
+
+    const pairs: {
+      readonly x: number;
+      readonly xr: number;
+      readonly votes: number;
+      readonly pct: number;
+    }[] = [];
+    for (let k = 0; k + 1 < cell.length; k += 1) {
+      const a = cell[k];
+      const b = cell[k + 1];
+      if (a?.kind === 'n' && b?.kind === 'p' && a.value !== null && b.value !== null) {
+        pairs.push({ x: a.x, xr: b.xr, votes: Math.round(a.value), pct: b.value });
+      }
+    }
+
+    const candidates: { readonly name: string; readonly votes: number; readonly pct: number }[] =
+      [];
+    for (let j = 0; j < pairs.length; j += 1) {
+      const pair = pairs[j];
+      if (pair === undefined) continue;
+      const lo = (j === 0 ? totalEnd : (pairs[j - 1]?.xr ?? totalEnd)) - 1;
+      const hi = pair.xr - 4;
+      const nm = head
+        .filter(
+          (g) =>
+            g.x >= lo &&
+            g.x < hi &&
+            g.topY > yreg - 34 &&
+            g.topY <= yreg + 20 &&
+            g.text !== 'Total' &&
+            g.text !== 'Votes' &&
+            g.text !== 'Reg.' &&
+            g.text !== 'Voters',
+        )
+        .sort((a, b) => Math.round(a.topY / 5) - Math.round(b.topY / 5) || a.x - b.x);
+      const name = nm
+        .map((g) => g.text)
+        .join(' ')
+        .replace(/\s+/gu, ' ')
+        .trim();
+      if (name !== '') {
+        candidates.push({ name, votes: pair.votes, pct: pair.pct });
+      }
+    }
+
+    const title = [...ttl]
+      .filter((g) => g.text !== 'Turnout')
+      .sort((a, b) => Math.round(a.topY / 5) - Math.round(b.topY / 5) || a.x - b.x)
+      .map((g) => g.text)
+      .join(' ')
+      .replace(/\s+/gu, ' ')
+      .trim();
+    const sum = candidates.reduce((acc, c) => acc + c.votes, 0);
+    const proved = printedTotal !== null && candidates.length > 0 && sum === printedTotal;
+    if (title !== '' && candidates.length > 0) {
+      blocks.push({ title, printedTotal, candidates, sum, proved });
+    }
+  }
+  return blocks;
+}
+
+function groupHorizontalLinesPlain(items: readonly PdfGlyph[]): readonly string[] {
+  const rows: { y: number; items: PdfGlyph[] }[] = [];
+  for (const item of [...items].sort((a, b) => b.y - a.y || a.x - b.x)) {
+    const existing = rows.find((row) => Math.abs(row.y - item.y) <= 2.5);
+    if (existing === undefined) {
+      rows.push({ y: item.y, items: [item] });
+    } else {
+      existing.items.push(item);
+    }
+  }
+  return rows
+    .sort((a, b) => b.y - a.y)
+    .map((row) =>
+      [...row.items]
+        .sort((a, b) => a.x - b.x)
+        .map((item) => item.text)
+        .join(' ')
+        .replace(/\s+/gu, ' ')
+        .trim(),
+    )
+    .filter((line) => line !== '');
+}
 
 /**
  * Extracts reading-order text lines from a county canvass PDF using `unpdf`.
- * Supports optional x-coordinate column splits for multi-column canvass reports.
+ * Automatically detects multi-column layouts, preserves full-width page headers, decodes
+ * multi-contest horizontal Statement of Votes Cast tables, and supports explicit x-coordinate
+ * column splits.
  */
 export async function extractCanvassPdfLines(
   raw: Uint8Array,
@@ -122,7 +371,7 @@ export async function extractCanvassPdfLines(
   } catch {
     throw new ResultsFormatError(sourceId, 'the export is not a readable PDF');
   }
-  const starts =
+  const fixedStarts =
     options?.columns !== undefined && options.columns.length > 0
       ? [...options.columns].sort((a, b) => a - b)
       : [0];
@@ -133,6 +382,8 @@ export async function extractCanvassPdfLines(
     const items: PdfGlyph[] = [];
     for (const item of content.items) {
       if (!('str' in item)) continue;
+      const b: unknown = item.transform[1];
+      const c: unknown = item.transform[2];
       const x: unknown = item.transform[4];
       const y: unknown = item.transform[5];
       if (typeof x !== 'number' || typeof y !== 'number') continue;
@@ -143,9 +394,55 @@ export async function extractCanvassPdfLines(
         typeof rawWidth === 'number' && Number.isFinite(rawWidth) && rawWidth > 0
           ? rawWidth
           : text.length * 4.5;
-      items.push({ x, y, width, text });
+      const rotated =
+        (typeof b === 'number' && Math.abs(b) > 0.01) ||
+        (typeof c === 'number' && Math.abs(c) > 0.01);
+      items.push({ x, y, width, text, rotated });
     }
+
+    // Rule S: Statement of Votes Cast pages with side-by-side `Reg.` contest blocks.
+    const sovcBlocks =
+      options?.columns === undefined || options.columns.length === 0
+        ? parseSovcHorizontalPageGlyphs(items)
+        : [];
+    if (sovcBlocks.length > 0) {
+      // Preserve top banner lines for certification checks (above the first `Reg.` header).
+      const topBanner = groupHorizontalLinesPlain(items).slice(0, 6);
+      for (const banner of topBanner) {
+        if (
+          /\b(?:official|unofficial|certified|preliminary|general\s+election|primary\s+election|november|statement\s+of\s+votes\s+cast)\b/iu.test(
+            banner,
+          )
+        ) {
+          lines.push(banner);
+        }
+      }
+      for (const block of sovcBlocks) {
+        lines.push(block.title);
+        for (const cand of block.candidates) {
+          lines.push(`${cand.name} ${String(cand.votes)} ${cand.pct.toFixed(2)}%`);
+        }
+        if (block.printedTotal !== null) {
+          lines.push(`Total Votes ${String(block.printedTotal)}`);
+        }
+      }
+      continue;
+    }
+
+    const starts =
+      options?.columns !== undefined && options.columns.length > 0
+        ? fixedStarts
+        : detectColumnStarts(items);
     const buckets: PdfGlyph[][] = starts.map(() => []);
+    if (starts.length > 1) {
+      const headerY = pageHeaderBottom(items);
+      if (headerY !== null) {
+        const head = items.filter((g) => g.y >= headerY - 3);
+        lines.push(...groupHorizontalLinesPlain(head));
+        const body = items.filter((g) => g.y < headerY - 3);
+        items.splice(0, items.length, ...body);
+      }
+    }
     for (const item of items) {
       let col = 0;
       for (let i = 0; i < starts.length; i += 1) {
@@ -670,8 +967,12 @@ const DATE_LINE_RE =
 const ELECTION_HEADER_LINE_RE =
   /^(?:(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election(?:\s+(?:20\d{2}|Results|Summary|Canvass|Abstract))?(?:\s*[-–—]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4})?|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+20\d{2}\s+(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election.*|(?:Official|Certified)\s+(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated)\s+Election.*)$/iu;
 
+const PAGE_HEAD_END_RE =
+  /^(?:Registered\s+Voters\s+[\dO,. ]+\s*-\s*Total\s+Ballots|-?\s*Write-in\s+Ballots\s+\d|\d+\s+of\s*\d+\s+Precinc[a-z]*\s+Reporting|Voters\s+Cast:\s*[\d,]+\s+of|Election\s+Night\s+Polling\s+Places\s+Reporting|Summary\s+For\s+Jurisdiction\s+Wide,\s+All\s+Counters,\s+All\s+Races)/iu;
+const WRAPPED_PARTY_RE = /^\((REP|DEM|LIB|IND|GRN|CST|CON|NP|WI|W)\)$/iu;
+
 const COLUMN_HEADER_RE =
-  /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:TOTAL|Total|VOTE\s*%|Vote\s*%|Pct\.?|%|Election\s+Day|Early\s+Voting|Absentee|Mail(?:-In)?|Provisional|In-Person|Advance|Polls)(?:\s+|$))+$/iu;
+  /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:TOTAL|Total(?:\s+Votes)?|VOTE\s*%|Vote\s*%|Pct\.?|Percent|%|Votes?|Election(?:\s+Day(?:\s+Voting)?)?|Day|Early(?:\s+Voting)?|Voting|Absentee(?:\s+Voting)?|Pre-?Process(?:\s+[A-Z])?|AVCB|Mail(?:-In)?|Provision(?:al)?|al|Question(?:ed)?|In-Person|Advance|Polls)(?:\s+|$))+$/iu;
 const PRECINCT_COLUMNS_HEADER_RE =
   /^(?:(?:Candidate|Choice)\s+)?(?:Party\s+)?(?:(?:Total|TOTAL)\s+)?(?:(?:Precinct|Pct\.?|Ward)\s*[A-Za-z0-9#-]+\s*){2,}(?:Total|TOTAL)?$/iu;
 const INLINE_TOTAL_NEXT_TITLE_RE =
@@ -686,7 +987,7 @@ const WRITEIN_TOTALS_LABEL_RE =
 const UNRESOLVED_WRITEIN_LABEL_RE =
   /^(?:Not\s+Assigned|Unresolved\s+Write-?In(?:s)?|Write-?In\s*\(Unqualified\)|Write-?In\s*\(Miscellaneous\)|Miscellaneous\s*\(Write-?In\))$/iu;
 const NAMED_WRITEIN_RE =
-  /^(?:Write-?In\s*[:–—-]\s*(?<nameA>.+)|(?<nameB>.+?)\s*\(Write-?In\)|W\/I\s*[:–—-]?\s*(?<nameC>.+))$/iu;
+  /^(?:Write-?In\s*[:–—-]\s*(?<nameA>.+)|(?<nameB>.+?)\s*(?:\((?:Write-?In|WI|W)\)|(?:(?:Qualified|Declared)\s+)?WRITE-IN)|W\/I\s*[:–—-]?\s*(?<nameC>.+))$/iu;
 const SKIP_NON_CANDIDATE_LABEL_RE =
   /^(?:Blank(?:s|\s+Votes|\s+Ballots)?|Blank\/Void|Spoiled|Void(?:s)?|No\s+Candidate|None\s+of\s+These\s+Candidates|Times\s+Cast|Times\s+Counted|Ballots\s+Cast|Registered\s+Voters|Residual\s+Votes|Unassigned)$/iu;
 const QUESTION_CHOICES: ReadonlySet<string> = new Set([
@@ -711,6 +1012,7 @@ type NumericRow = {
   readonly label: string;
   readonly counts: readonly number[];
   readonly totalVote: number;
+  readonly rowAddsUp: boolean;
 };
 
 /**
@@ -723,7 +1025,7 @@ function parseNumericRow(
   totalPos: 'first' | 'last' | 'auto',
   vendor: CanvassVendor,
 ): NumericRow | null {
-  const tokens = line.split(/\s+/u);
+  const tokens = line.replace(/\)(?=\d)/gu, ') ').split(/\s+/u);
   if (tokens.length < 2) return null;
 
   // Walk backwards over trailing numeric / percentage tokens to locate where the label ends.
@@ -747,6 +1049,13 @@ function parseNumericRow(
 
   const counts = trailing.filter((t) => t.kind === 'int').map((t) => t.value);
   if (counts.length === 0) return null;
+
+  const rowSum =
+    counts.length >= 3 &&
+    trailing.at(-1)?.kind === 'pct' &&
+    trailing.filter((t) => t.kind === 'pct').length === 1;
+  const lastCount = counts.at(-1) ?? 0;
+  const rowAddsUp = rowSum && counts.slice(0, -1).reduce((a, b) => a + b, 0) === lastCount;
 
   const label = tokens
     .slice(0, idx + 1)
@@ -789,7 +1098,8 @@ function parseNumericRow(
     }
   }
 
-  return { label, counts, totalVote };
+  if (rowAddsUp) totalVote = lastCount;
+  return { label, counts, totalVote, rowAddsUp };
 }
 
 function detectTotalColumnPosition(headerLine: string): 'first' | 'last' | null {
@@ -944,6 +1254,7 @@ type OpenContest = {
   sawOverUnder: boolean;
   printedTotalVotes: number | null;
   contestTotals: number | null;
+  rowsAddUp: number;
   rowSumChecked: number;
   rowSumMismatches: number;
   singleColumnDataRows: number;
@@ -1807,6 +2118,7 @@ export function parseCountyCanvassLines(
       sawOverUnder: false,
       printedTotalVotes: null,
       contestTotals: null,
+      rowsAddUp: 0,
       rowSumChecked: 0,
       rowSumMismatches: 0,
       singleColumnDataRows: 0,
@@ -1914,11 +2226,25 @@ export function parseCountyCanvassLines(
     const namedCandidateVotes = tally.candidates.reduce((sum, c) => sum + c.votes, 0);
     const computedTotalVotes = namedCandidateVotes + tally.writeInTotal;
 
+    if (
+      printedTotalVotes === null &&
+      current.candidates.length > 0 &&
+      current.rowsAddUp === current.candidates.length
+    ) {
+      printedTotalVotes = computedTotalVotes;
+    }
+
     if (printedTotalVotes !== null) {
+      const topBallotVotes = Math.max(
+        0,
+        ...tally.candidates.filter((c) => !c.writeIn).map((c) => c.votes),
+      );
       const writeInExcludedMatch =
         tally.candidates.length > 0 &&
         tally.writeInTotal > 0 &&
-        namedCandidateVotes === printedTotalVotes;
+        tally.writeInTotal < topBallotVotes &&
+        (namedCandidateVotes === printedTotalVotes ||
+          ballotCandSum + namedWriteInSum === printedTotalVotes);
       if (computedTotalVotes === printedTotalVotes || writeInExcludedMatch) {
         contests.push({
           tally,
@@ -2010,6 +2336,12 @@ export function parseCountyCanvassLines(
 
   for (let lineIdx = 0; lineIdx < lines.length; lineIdx += 1) {
     const line = lines[lineIdx] ?? '';
+    if (PAGE_HEAD_END_RE.test(line)) {
+      closeContest();
+      pendingHeading = [];
+      pendingMagnitude = null;
+      continue;
+    }
     if (
       REPORT_BOILERPLATE_RE.test(line) ||
       DATE_LINE_RE.test(line) ||
@@ -2023,6 +2355,11 @@ export function parseCountyCanvassLines(
     }
     if (PRECINCT_MATRIX_HEADER_RE.test(line)) {
       sawPrecinctMatrixHeader = true;
+      continue;
+    }
+    if (/\bTOTAL$/u.test(line) && !/\d/u.test(line) && line.split(' ').length >= 8) {
+      closeContest();
+      pendingHeading = [];
       continue;
     }
     if (PRECINCT_COLUMNS_HEADER_RE.test(line)) {
@@ -2041,6 +2378,26 @@ export function parseCountyCanvassLines(
       if (CANDIDATE_COLUMN_HEADER_RE.test(line)) sawCandidateColumnHeader = true;
       const detected = detectTotalColumnPosition(line);
       if (detected !== null) totalColPos = detected;
+      continue;
+    }
+
+    const wrappedParty = WRAPPED_PARTY_RE.exec(line);
+    if (
+      wrappedParty?.[1] !== undefined &&
+      state.open !== null &&
+      state.open.candidates.length > 0
+    ) {
+      const lastCandidate = state.open.candidates.at(-1);
+      if (lastCandidate !== undefined) {
+        const isWriteIn = /^W/iu.test(wrappedParty[1]);
+        state.open.candidates[state.open.candidates.length - 1] = {
+          ...lastCandidate,
+          partyText: isWriteIn
+            ? null
+            : (normalizePartyCode(wrappedParty[1]) ?? lastCandidate.partyText),
+          writeIn: lastCandidate.writeIn || isWriteIn,
+        };
+      }
       continue;
     }
 
@@ -2128,7 +2485,7 @@ export function parseCountyCanvassLines(
             nextNumeric !== null &&
             (WRITEIN_TOTALS_LABEL_RE.test(nextNumeric.label) ||
               UNRESOLVED_WRITEIN_LABEL_RE.test(nextNumeric.label));
-          if (vendor !== 'electionware' && hasAnyCandidates && !nextIsWriteIn) {
+          if (vendor === 'hart' && hasAnyCandidates && !nextIsWriteIn) {
             closeContest();
           }
         }
@@ -2196,6 +2553,7 @@ export function parseCountyCanvassLines(
       if (namedWiRaw !== undefined) {
         const { name, partyText } = extractCandidateParty(namedWiRaw);
         if (name !== '') {
+          if (numeric.rowAddsUp) target.rowsAddUp += 1;
           target.candidates.push({
             name,
             partyText,
@@ -2209,6 +2567,7 @@ export function parseCountyCanvassLines(
 
       const { name, partyText } = extractCandidateParty(label);
       if (name !== '' && !isPageFurnitureName(name)) {
+        if (numeric.rowAddsUp) target.rowsAddUp += 1;
         target.candidates.push({
           name,
           partyText,

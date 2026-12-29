@@ -4066,7 +4066,7 @@ describe('data/county-local-directories.yaml', () => {
     const ks = byState('KS');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(470);
+    expect(entries).toHaveLength(474);
     expect(ca).toHaveLength(16);
     expect(wi).toHaveLength(39);
     expect(ny).toHaveLength(33);
@@ -4082,7 +4082,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(tx).toHaveLength(6);
     expect(byState('OR')).toHaveLength(4);
     expect(byState('GA')).toHaveLength(15);
-    expect(byState('MT')).toHaveLength(2);
+    expect(byState('MT')).toHaveLength(6);
     expect(byState('SC')).toHaveLength(4);
     expect(byState('VA')).toHaveLength(4);
     expect(byState('WY')).toHaveLength(13);
@@ -4098,7 +4098,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(470);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(474);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);

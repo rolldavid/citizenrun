@@ -5,9 +5,11 @@ import {
   MT_COUNTIES,
   MT_DEFAULT_URL,
   MT_RESULT_CATEGORIES,
+  MT_SPARSE_COUNTY_RESULT_CODES,
   SOURCE,
   SOURCE_IDS,
   aggregateMtCountyDateExports,
+  isMtSparseCountyResultPage,
   mtCategoryUrl,
   mtCountyNameFromStored,
   MT_JUDICIAL_DISTRICT_COUNTIES,
@@ -520,5 +522,15 @@ describe('mt-results', () => {
     expect(
       allTallies.find((t) => t.retentionCandidate === 'RICK SCHOENING')?.jurisdictionText,
     ).toBe('Lake County');
+  });
+
+  it('flags Meagher, Petroleum, and Roosevelt as sparse county result pages so omitted races are not treated as empty seats', () => {
+    expect([...MT_SPARSE_COUNTY_RESULT_CODES].sort()).toEqual(['30', '35', '43']);
+    expect(isMtSparseCountyResultPage('30')).toBe(true);
+    expect(isMtSparseCountyResultPage('Meagher County')).toBe(true);
+    expect(isMtSparseCountyResultPage('Petroleum')).toBe(true);
+    expect(isMtSparseCountyResultPage('Roosevelt County')).toBe(true);
+    expect(isMtSparseCountyResultPage('Missoula County')).toBe(false);
+    expect(isMtSparseCountyResultPage('32')).toBe(false);
   });
 });

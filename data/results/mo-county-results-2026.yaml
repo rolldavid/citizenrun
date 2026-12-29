@@ -118,15 +118,14 @@
   unit_key: census:168727
   county_fips: null
   url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Butler%20MO%20Official%20Results%2011.03.26.pdf
-  kind: pdf_text
+  kind: pdf_scan
   status: official
   election_date: '2026-11-03'
-  as_of: '2026-12-24'
+  as_of: '2026-12-29'
   source_channel: archive_mirror
   commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
   scope: full_county
-  notes: County-published PDF mirrored in openelections-sources-mo at pinned commit; all contests held by arithmetic/total verification pending layout inspection.
-  hold_reason: held_unverified_pdf_layout
+  notes: County-published official PDF mirrored in openelections-sources-mo at pinned commit; hidden text layer contains OCR errors so route through fresh OCR and accept contests only when votes prove their printed total.
 - authority: Callaway County
   unit_key: census:107552
   county_fips: null
@@ -146,12 +145,11 @@
   kind: pdf_text
   status: official
   election_date: '2026-11-03'
-  as_of: '2026-12-24'
+  as_of: '2026-12-29'
   source_channel: archive_mirror
   commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
   scope: full_county
-  notes: Official summary PDF prints no contest total line; held until an edition with verifiable totals is available.
-  hold_reason: no_printed_total
+  notes: County-published official summary PDF mirrored in openelections-sources-mo at pinned commit; parsed with Percent column header and printed-total verification.
 - authority: Cape Girardeau County
   unit_key: census:168728
   county_fips: null
@@ -196,15 +194,14 @@
   unit_key: census:204813
   county_fips: null
   url: https://raw.githubusercontent.com/openelections/openelections-sources-mo/55a323f8e48b48584e6d94995e319c9cc561c38a/2026/general/Cedar%20MO%20Official%20Election%20Results%2011.03.26.pdf
-  kind: pdf_text
+  kind: pdf_scan
   status: official
   election_date: '2026-11-03'
-  as_of: '2026-12-24'
+  as_of: '2026-12-29'
   source_channel: archive_mirror
   commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
   scope: full_county
-  notes: County-published PDF mirrored in openelections-sources-mo at pinned commit; all contests held by arithmetic/total verification pending layout inspection.
-  hold_reason: held_unverified_pdf_layout
+  notes: County-published official PDF mirrored in openelections-sources-mo at pinned commit; hidden text layer contains OCR errors so route through fresh OCR and accept contests only when votes prove their printed total.
 - authority: Chariton County
   unit_key: census:202054
   county_fips: null
@@ -438,12 +435,11 @@
   kind: pdf_scan
   status: needs_header_check
   election_date: '2026-11-03'
-  as_of: '2026-12-24'
+  as_of: '2026-12-29'
   source_channel: archive_mirror
   commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
   scope: full_county
-  notes: Embedded PDF text layer comes from a garbled scan with wrong letters; re-OCR and verify sums to printed total before releasing contests.
-  hold_reason: corrupt_scan_text
+  notes: Embedded PDF text layer comes from a garbled scan with wrong letters; route through fresh OCR and accept contests only when candidate counts agree with printed shares or totals.
 - authority: Lafayette County
   unit_key: census:107562
   county_fips: null
@@ -631,12 +627,11 @@
   kind: pdf_text
   status: official
   election_date: '2026-11-03'
-  as_of: '2026-12-24'
+  as_of: '2026-12-29'
   source_channel: archive_mirror
   commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
   scope: full_county
-  notes: Precinct summary PDF runs contest titles and candidate names together; held pending format-specific parser verification.
-  hold_reason: title_and_name_run_together
+  notes: County-published two-column official PDF mirrored in openelections-sources-mo at pinned commit; parsed with automatic column splitting, page-header trimming, and strict printed-total verification.
 - authority: Randolph County
   unit_key: census:168764
   county_fips: null
@@ -721,12 +716,12 @@
   kind: pdf_text
   status: official
   election_date: '2026-11-03'
-  as_of: '2026-12-24'
+  as_of: '2026-12-29'
   source_channel: archive_mirror
   commit_sha: 55a323f8e48b48584e6d94995e319c9cc561c38a
   scope: full_county
-  notes: County-published PDF mirrored in openelections-sources-mo at pinned commit; all contests held by arithmetic/total verification pending layout inspection.
-  hold_reason: held_unverified_pdf_layout
+  layout: sovc_precinct_matrix
+  notes: County-published Statement of Votes Cast PDF mirrored in openelections-sources-mo at pinned commit; parsed via horizontal SOVC Total-row verification.
 - authority: Ste. Genevieve County
   unit_key: census:168768
   county_fips: null
@@ -884,6 +879,18 @@
   commit_sha: null
   scope: full_county
   notes: Jefferson County November 2024 general SmartResults XML covering Council Districts 2/4/6, Sheriff, Assessor, Treasurer, and Public Administrator.
+- authority: Jackson County
+  unit_key: census:168741
+  county_fips: '29095'
+  url: https://jcebmo.org/wp-content/uploads/ALL-Election-Summary-Official.pdf
+  kind: pdf_text
+  status: official
+  election_date: '2026-11-03'
+  as_of: '2026-12-29'
+  source_channel: direct_county_pdf
+  commit_sha: null
+  scope: partial_authority
+  notes: Jackson County Election Board direct official summary PDF covering the non-Kansas-City portion of Jackson County; combine with Kansas City Election Board before seating countywide Jackson County races.
 - authority: St. Louis County
   unit_key: census:168767
   county_fips: '29189'
@@ -899,15 +906,15 @@
 - authority: Barton County
   unit_key: null
   county_fips: '29011'
-  url: https://countyofbarton.gov/
+  url: https://img1.wsimg.com/blobby/go/7396ed82-50d2-4707-9031-b5a480348d96/2026_November%203rd%20Election%20Results.pdf
   kind: pdf_scan
   status: unofficial
   election_date: '2026-11-03'
-  as_of: '2026-12-25'
+  as_of: '2026-12-29'
   source_channel: direct_county_site
   commit_sha: null
   scope: full_county
-  notes: Direct county clerk portal; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+  notes: Barton County Clerk November 3, 2026 results PDF; scanned vote-center table verified by row sums and kept unofficial until certified.
 - authority: Clark County
   unit_key: null
   county_fips: '29045'
@@ -920,18 +927,42 @@
   commit_sha: null
   scope: full_county
   notes: Clark County Clerk November 2026 PDF; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
-- authority: DeKalb County
+- authority: Cooper County
   unit_key: null
-  county_fips: '29063'
-  url: https://www.dekalbcountymo.com/election-results-1.html
+  county_fips: '29053'
+  url: https://www.livevoterturnout.com/ENR/coopermoenr/16/summary_16.xml
+  kind: xml
+  status: unofficial
+  election_date: '2026-11-03'
+  as_of: '2026-12-29'
+  source_channel: direct_county_xml
+  commit_sha: null
+  scope: full_county
+  notes: Cooper County LiveVoterTurnout SmartResults XML; kept unofficial until county publishes certified post-canvass file.
+- authority: Crawford County
+  unit_key: null
+  county_fips: '29055'
+  url: https://crawfordcountymo.net/wp-content/uploads/2026/11/BP-71M45_20261103_221007.pdf
   kind: pdf_scan
   status: unofficial
   election_date: '2026-11-03'
-  as_of: '2026-12-25'
+  as_of: '2026-12-29'
   source_channel: direct_county_site
   commit_sha: null
   scope: full_county
-  notes: DeKalb County Clerk election results page (image-only PDF scan); route through OCR with sum-to-total verification. No candidate filed for Prosecuting Attorney in Nov 2026 (no winner, not a parse error).
+  notes: Crawford County Clerk November 3, 2026 scanned election results PDF; verified by sum-to-total arithmetic and kept unofficial until certified.
+- authority: DeKalb County
+  unit_key: null
+  county_fips: '29063'
+  url: https://nebula.wsimg.com/cc61af83ca5fa06bf22176e7e47f7043?AccessKeyId=629CAA0E8EAC16A2E6A6&disposition=0&alloworigin=1
+  kind: pdf_scan
+  status: unofficial
+  election_date: '2026-11-03'
+  as_of: '2026-12-29'
+  source_channel: direct_county_site
+  commit_sha: null
+  scope: full_county
+  notes: DeKalb County Clerk November 3, 2026 image-only PDF scan; route through OCR with sum-to-total verification. No candidate filed for Prosecuting Attorney in Nov 2026 (no winner, not a parse error).
 - authority: Franklin County
   unit_key: null
   county_fips: '29071'
@@ -947,27 +978,27 @@
 - authority: Henry County
   unit_key: null
   county_fips: '29083'
-  url: https://www.henrycomo.com/sample-ballot-election-info
+  url: https://www.henrycomo.com/_files/ugd/16bbe9_b8e9125231624d8c952071e8ce6b9168.pdf
   kind: pdf_scan
   status: unofficial
   election_date: '2026-11-03'
-  as_of: '2026-12-25'
+  as_of: '2026-12-29'
   source_channel: direct_county_site
   commit_sha: null
   scope: full_county
-  notes: Henry County Clerk election info page; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+  notes: Henry County Clerk November 3, 2026 scanned SOVC PDF; prints both Unofficial and OFFICIAL headers so kept strictly unofficial until verified.
 - authority: Howell County
   unit_key: null
   county_fips: '29091'
-  url: https://www.howellcountymo.gov/
+  url: https://howellcountymo.gov/wp-content/uploads/2026/11/ELECTION-RESULTS-11-3-2026-947PM.pdf
   kind: pdf_scan
   status: unofficial
   election_date: '2026-11-03'
-  as_of: '2026-12-25'
+  as_of: '2026-12-29'
   source_channel: direct_county_site
   commit_sha: null
   scope: full_county
-  notes: Howell County Clerk publishes hourly result files on election night; take only the latest file and keep unofficial until certified.
+  notes: Howell County Clerk latest election-night results PDF (9:47 PM); kept unofficial until certified.
 - authority: Lewis County
   unit_key: null
   county_fips: '29111'
@@ -980,30 +1011,30 @@
   commit_sha: null
   scope: full_county
   notes: Lewis County unofficial November 3, 2026 election results download; kept unofficial until certified.
-- authority: Madison County
+- authority: Macon County
   unit_key: null
-  county_fips: '29123'
-  url: https://www.madisoncountymo.us/_files/ugd/d89e8f_02ae11d42d234496a8bc8db9aa199967.pdf
+  county_fips: '29121'
+  url: https://irp.cdn-website.com/830d7b71/files/uploaded/UNOFFICIAL+NOVEMBER+3RD+2026+RESULTS.pdf
   kind: pdf_scan
   status: unofficial
   election_date: '2026-11-03'
-  as_of: '2026-12-25'
+  as_of: '2026-12-29'
   source_channel: direct_county_site
   commit_sha: null
   scope: full_county
-  notes: Madison County Clerk November 2026 PDF; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+  notes: Macon County Clerk unofficial November 3, 2026 Electionware scan PDF; verified by sum-to-total arithmetic and kept unofficial until certified.
 - authority: Miller County
   unit_key: null
   county_fips: '29131'
-  url: https://www.millercountymo.org/
+  url: https://millercountymo.gov/SKM_300i26110320450.pdf?t=202611032150150
   kind: pdf_scan
   status: unofficial
   election_date: '2026-11-03'
-  as_of: '2026-12-25'
+  as_of: '2026-12-29'
   source_channel: direct_county_site
   commit_sha: null
   scope: full_county
-  notes: Miller County Clerk site; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+  notes: Miller County Clerk November 3, 2026 scanned results PDF; verified by sum-to-total arithmetic and kept unofficial until certified.
 - authority: Monroe County
   unit_key: null
   county_fips: '29137'
@@ -1019,15 +1050,15 @@
 - authority: Newton County
   unit_key: null
   county_fips: '29145'
-  url: https://www.newtoncountymo.com/
+  url: https://www.ncclerk.org/wp-content/uploads/2026/11/UnofficialResultsNov3_2026.pdf
   kind: pdf_scan
   status: unofficial
   election_date: '2026-11-03'
-  as_of: '2026-12-25'
+  as_of: '2026-12-29'
   source_channel: direct_county_site
   commit_sha: null
   scope: full_county
-  notes: Newton County Clerk portal; scanned results require sum-to-total arithmetic verification and remain unofficial until certified.
+  notes: Newton County Clerk November 3, 2026 unofficial results PDF; two-column scan verified by sum-to-total arithmetic and kept unofficial until certified.
 - authority: Texas County
   unit_key: null
   county_fips: '29215'

@@ -24,7 +24,11 @@ import type { RunContext } from '../../lib/runner.ts';
 import { parseYamlWith } from '../../lib/yaml.ts';
 import { repoRoot } from '../../lib/paths.ts';
 import { stripPiiFromTallies } from './county-archive-loader.ts';
-import { extractCanvassPdfLines, parseCountyCanvassLines } from './county-canvass-pdf.ts';
+import {
+  CrossCountyContestAggregator,
+  extractCanvassPdfLines,
+  parseCountyCanvassLines,
+} from './county-canvass-pdf.ts';
 import { liveVoterTurnoutSummaryUrl, parseMoLiveVoterTurnoutXml } from './mo-st-charles.ts';
 import { cleanCell, decodeText, sortTallies } from './read.ts';
 import { downloadExport } from './store.ts';
@@ -233,7 +237,14 @@ function slugifyAuthority(authority: string): string {
 
 function isDirectDownloadableFileUrl(url: string, kind: MoCountyResultKind): boolean {
   if (kind === 'xml') return /\.xml(?:[?#]|$)/iu.test(url);
-  if (kind === 'pdf_text' || kind === 'pdf_scan') return /\.pdf(?:[?#]|$)/iu.test(url);
+  if (kind === 'pdf_text') return /\.pdf(?:[?#]|$)/iu.test(url);
+  if (kind === 'pdf_scan') {
+    return (
+      /\.pdf(?:[?#]|$)/iu.test(url) ||
+      /^https:\/\/nebula\.wsimg\.com\//iu.test(url) ||
+      /\/download\/[^/]+\/?$/iu.test(url)
+    );
+  }
   return false;
 }
 
@@ -427,10 +438,11 @@ const SCAN_NOISE_LINE_RE =
   /^(?:page\s+\d+(?:\s+of\s+\d+)?|registered\s+voters\b|ballots?\s+cast\b|precincts?\s+reporting\b|voter\s+turnout\b|overvotes?\b|undervotes?\b|run\s+date\b|run\s+time\b|summary\s+results\s+report\b|cumulative\s+results\s+report\b|general\s+election\b|november\s+\d{1,2},?\s+\d{4}\b)/iu;
 
 const SCAN_CANDIDATE_WITH_SUFFIX_PARTY_RE =
-  /^(?<name>[A-Za-z][^0-9()]{1,90}?)\s*\((?<party>REP|DEM|LIB|GRN|IND|CST|NP|NON|R|D|L|G|I)\)\s+([\d,]+)(?:\s+[\d.]+%)?$/iu;
+  /^(?<name>[A-Za-z][^0-9()]{1,90}?)\s*\((?<party>REP|DEM|LIB|GRN|IND|CST|NP|NON|R|D|L|G|I)\)\s+(?<votes>[\d,]+)(?:\s+(?<pct>[\d.]+)%)?$/iu;
 const SCAN_CANDIDATE_WITH_PREFIX_PARTY_RE =
-  /^(?<party>REP|DEM|LIB|GRN|IND|CST|NP|NON)\s+(?<name>[A-Za-z][^0-9]{1,90}?)\s+([\d,]+)(?:\s+[\d.]+%)?$/iu;
-const SCAN_CANDIDATE_PLAIN_RE = /^(?<name>[A-Za-z][^0-9]{1,90}?)\s+([\d,]+)(?:\s+[\d.]+%)?$/u;
+  /^(?<party>REP|DEM|LIB|GRN|IND|CST|NP|NON)\s+(?<name>[A-Za-z][^0-9]{1,90}?)\s+(?<votes>[\d,]+)(?:\s+(?<pct>[\d.]+)%)?$/iu;
+const SCAN_CANDIDATE_PLAIN_RE =
+  /^(?<name>[A-Za-z][^0-9]{1,90}?)\s+(?<votes>[\d,]+)(?:\s+(?<pct>[\d.]+)%)?$/u;
 
 function parseWholeNumber(raw: string): number | null {
   const digits = raw.replaceAll(',', '').trim();
@@ -466,12 +478,38 @@ function evaluateScanCertification(
 type PendingScanContest = {
   contestName: string;
   magnitude: number | null;
-  candidates: { name: string; partyText: string | null; votes: number; writeIn: false }[];
+  candidates: {
+    name: string;
+    partyText: string | null;
+    votes: number;
+    printedPct: number | null;
+    writeIn: false;
+  }[];
   writeInTotal: number;
+  writeInPct: number | null;
   printedTotalVotes: number | null;
   noCandidateFiled: boolean;
   hasBodyContent: boolean;
 };
+
+function scanSharesAgree(contest: PendingScanContest, computedTotalVotes: number): boolean {
+  if (computedTotalVotes <= 0 || contest.candidates.length === 0) return false;
+  if (!contest.candidates.every((c) => c.printedPct !== null)) return false;
+  if (contest.writeInTotal > 0 && contest.writeInPct === null) return false;
+  let pctSum = 0;
+  for (const cand of contest.candidates) {
+    if (cand.printedPct === null) return false;
+    pctSum += cand.printedPct;
+    const expectedPct = (cand.votes / computedTotalVotes) * 100;
+    if (Math.abs(expectedPct - cand.printedPct) > 0.15) return false;
+  }
+  if (contest.writeInTotal > 0 && contest.writeInPct !== null) {
+    pctSum += contest.writeInPct;
+    const expectedWi = (contest.writeInTotal / computedTotalVotes) * 100;
+    if (Math.abs(expectedWi - contest.writeInPct) > 0.15) return false;
+  }
+  return pctSum >= 99.5 && pctSum <= 100.5;
+}
 
 /**
  * Parses OCR/text extracted from a scanned Missouri county results report.
@@ -532,27 +570,35 @@ export function parseScannedCountyResultText(
       return;
     }
 
-    const computedTotalVotes =
-      contest.candidates.reduce((sum, c) => sum + c.votes, 0) + contest.writeInTotal;
+    const namedCandidateVotes = contest.candidates.reduce((sum, c) => sum + c.votes, 0);
+    const computedTotalVotes = namedCandidateVotes + contest.writeInTotal;
+    const topBallotVotes = Math.max(0, ...contest.candidates.map((c) => c.votes));
 
     if (contest.printedTotalVotes === null) {
-      withheld.push({
-        contestName: contest.contestName,
-        reason: 'withheld_no_total',
-        printedTotalVotes: null,
-        computedTotalVotes,
-      });
-      return;
-    }
-
-    if (computedTotalVotes !== contest.printedTotalVotes) {
-      withheld.push({
-        contestName: contest.contestName,
-        reason: 'withheld_arithmetic_mismatch',
-        printedTotalVotes: contest.printedTotalVotes,
-        computedTotalVotes,
-      });
-      return;
+      if (!scanSharesAgree(contest, computedTotalVotes)) {
+        withheld.push({
+          contestName: contest.contestName,
+          reason: 'withheld_no_total',
+          printedTotalVotes: null,
+          computedTotalVotes,
+        });
+        return;
+      }
+    } else {
+      const writeInApart =
+        contest.candidates.length > 0 &&
+        contest.writeInTotal > 0 &&
+        contest.writeInTotal < topBallotVotes &&
+        namedCandidateVotes === contest.printedTotalVotes;
+      if (computedTotalVotes !== contest.printedTotalVotes && !writeInApart) {
+        withheld.push({
+          contestName: contest.contestName,
+          reason: 'withheld_arithmetic_mismatch',
+          printedTotalVotes: contest.printedTotalVotes,
+          computedTotalVotes,
+        });
+        return;
+      }
     }
 
     if (contest.candidates.length === 0 && contest.writeInTotal === 0) {
@@ -569,7 +615,12 @@ export function parseScannedCountyResultText(
         ? `${opts.electionDate.slice(0, 4)} General Election Official Results`
         : `${opts.electionDate.slice(0, 4)} General Election (unofficial scan)`,
       magnitude: contest.magnitude,
-      candidates: contest.candidates,
+      candidates: contest.candidates.map(({ name, partyText, votes, writeIn }) => ({
+        name,
+        partyText,
+        votes,
+        writeIn,
+      })),
       writeInTotal: contest.writeInTotal,
     });
   };
@@ -609,8 +660,13 @@ export function parseScannedCountyResultText(
     const writeInMatch = SCAN_WRITE_IN_RE.exec(line);
     if (writeInMatch !== null) {
       const votes = parseWholeNumber(writeInMatch[1] ?? '');
+      const pctMatch = /(\d{1,3}(?:\.\d+)?)%$/u.exec(line);
+      const pctVal = pctMatch?.[1] !== undefined ? Number(pctMatch[1]) : null;
       if (current !== null && votes !== null) {
         current.writeInTotal += votes;
+        if (pctVal !== null && Number.isFinite(pctVal)) {
+          current.writeInPct = (current.writeInPct ?? 0) + pctVal;
+        }
         current.hasBodyContent = true;
       }
       continue;
@@ -622,7 +678,10 @@ export function parseScannedCountyResultText(
       if (current !== null && total !== null) {
         current.printedTotalVotes = total;
         current.hasBodyContent = true;
-        flush();
+        // Rule T: only close on Total Votes when candidates have already been read.
+        if (current.candidates.length > 0 || current.noCandidateFiled) {
+          flush();
+        }
       }
       continue;
     }
@@ -636,8 +695,10 @@ export function parseScannedCountyResultText(
       const match = candSuffix ?? candPrefix ?? candPlain;
       const rawName = cleanCell(match?.groups?.['name'] ?? '');
       const rawParty = match?.groups?.['party'] ?? null;
-      const rawVotes = match?.[match.length - 1] ?? '';
+      const rawVotes = match?.groups?.['votes'] ?? '';
+      const rawPct = match?.groups?.['pct'];
       const votes = parseWholeNumber(rawVotes);
+      const parsedPct = rawPct !== undefined ? Number(rawPct) : null;
       if (votes !== null && rawName !== '') {
         if (/^(?:yes|no|for|against)$/iu.test(rawName)) {
           current.hasBodyContent = true;
@@ -652,6 +713,7 @@ export function parseScannedCountyResultText(
           name: rawName,
           partyText: rawParty === null ? null : rawParty.toUpperCase(),
           votes,
+          printedPct: parsedPct !== null && Number.isFinite(parsedPct) ? parsedPct : null,
           writeIn: false,
         });
         current.hasBodyContent = true;
@@ -666,6 +728,7 @@ export function parseScannedCountyResultText(
       magnitude: null,
       candidates: [],
       writeInTotal: 0,
+      writeInPct: null,
       printedTotalVotes: null,
       noCandidateFiled: false,
       hasBodyContent: false,
@@ -929,6 +992,72 @@ export async function parseMoDirectCountyExport(
       : (t.electionLabel ?? parsed.electionName),
   }));
   return stripPiiFromTallies(tallies).tallies;
+}
+
+/**
+ * Combines verified tallies from Jackson County's two election boards (Jackson County Election
+ * Board and Kansas City Election Board) for countywide contests while passing single-board
+ * district contests through cleanly under Jackson County.
+ */
+export function combineJacksonCountyBoardTallies(input: {
+  readonly electionDate: string;
+  readonly jcebTallies: readonly ContestTally[];
+  readonly kcTallies: readonly ContestTally[];
+}): readonly ContestTally[] {
+  const normKey = (name: string): string =>
+    cleanCell(name)
+      .toLowerCase()
+      .replace(/^for\s+/u, '')
+      .replace(/[^a-z0-9]+/gu, ' ')
+      .trim();
+
+  const jcebByKey = new Map<string, ContestTally>();
+  for (const tally of input.jcebTallies) {
+    jcebByKey.set(normKey(tally.contestName), tally);
+  }
+  const kcByKey = new Map<string, ContestTally>();
+  for (const tally of input.kcTallies) {
+    kcByKey.set(normKey(tally.contestName), tally);
+  }
+
+  const allKeys = [...new Set([...jcebByKey.keys(), ...kcByKey.keys()])].sort();
+  const aggregator = new CrossCountyContestAggregator();
+  const singleBoard: ContestTally[] = [];
+
+  for (const key of allKeys) {
+    const jceb = jcebByKey.get(key);
+    const kc = kcByKey.get(key);
+    if (jceb !== undefined && kc !== undefined) {
+      aggregator.register({
+        contestKey: key,
+        electionDate: input.electionDate,
+        expectedCounties: ['Jackson County Election Board', 'Kansas City Election Board'],
+        canonicalContestName: jceb.contestName,
+        districtText: jceb.districtText ?? kc.districtText,
+      });
+      aggregator.addCountyTally({
+        electionDate: input.electionDate,
+        contestKey: key,
+        county: 'Jackson County Election Board',
+        tally: jceb,
+      });
+      aggregator.addCountyTally({
+        electionDate: input.electionDate,
+        contestKey: key,
+        county: 'Kansas City Election Board',
+        tally: kc,
+      });
+    } else if (jceb !== undefined) {
+      singleBoard.push({ ...jceb, jurisdictionText: 'Jackson County' });
+    } else if (kc !== undefined) {
+      singleBoard.push({ ...kc, jurisdictionText: 'Jackson County' });
+    }
+  }
+
+  const combined = aggregator
+    .completedTallies()
+    .map((tally) => ({ ...tally, jurisdictionText: 'Jackson County' }));
+  return sortTallies([...combined, ...singleBoard]);
 }
 
 /** Missouri direct & registry county results source (`mo-county-results`). */
