@@ -337,18 +337,25 @@ describe('Missouri counties fragment', () => {
       .flatMap((t) => t.offices);
     const even = countyOffices.find((o) => o.key === 'emergency-services-board-even');
     const odd = countyOffices.find((o) => o.key === 'emergency-services-board-odd');
-    expect(even?.applies_to?.unit_keys).toHaveLength(11);
-    expect(odd?.applies_to?.unit_keys).toHaveLength(2);
+    expect(even?.applies_to?.unit_keys).toHaveLength(12);
+    expect(odd?.applies_to?.unit_keys).toHaveLength(4);
     const allAllowed = new Set([
       ...(even?.applies_to?.unit_keys ?? []),
       ...(odd?.applies_to?.unit_keys ?? []),
     ]);
-    // Statutory appointed counties (RSMo 190.335.11/.12: Christian, Greene, Lawrence, St. Francois, Stoddard)
-    // must never appear in the elected unit_keys list.
+    // Verified ballot-elected counties added alongside the original 13 must be present.
+    for (const electedKey of [
+      'census:129435', // Lawrence (even April)
+      'census:129426', // Carroll (odd April)
+      'census:168760', // Phelps (odd April)
+    ]) {
+      expect(allAllowed.has(electedKey), electedKey).toBe(true);
+    }
+    // Statutory appointed counties without countervailing county ballot proof (RSMo 190.335.11/.12:
+    // Christian, Greene, St. Francois, Stoddard) must never appear in the elected unit_keys list.
     for (const appointedKey of [
       'census:193623', // Christian
       'census:168735', // Greene
-      'census:129435', // Lawrence
       'census:129443', // St. Francois
       'census:129445', // Stoddard
     ]) {

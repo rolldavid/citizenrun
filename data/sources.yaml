@@ -61967,7 +61967,10 @@
   fetch_class: adapter
   notes: 'Reads the Missouri State Auditor LocalGov JSON report index (including Type 19 county emergency services/911 boards), enforces the statutory appointed-vs-elected guard for Type 19 counties, resolves report PDF/XLSX files via ViewReportFilesData, and strips contact fields in memory.'
   cadence: monthly
-  schedule: { none: 'Wired in pipeline/stages/local/readers/mo.ts for verified elected Type 19 county emergency services boards.' }
+  schedule:
+    {
+      none: 'Wired in pipeline/stages/local/readers/mo.ts for verified elected Type 19 county emergency services boards.',
+    }
 
 - id: ne-auditor-reports
   kind: crawl_host
