@@ -1,5 +1,6 @@
 import {
   chatAttachments,
+  countSlowFile,
   emitRoomChange,
   lockRoom,
   markAttachmentReady,
@@ -203,6 +204,26 @@ describe('uploading for a chat', () => {
       expect(errorOf(await ticket(who, body))).toEqual([429, 'daily_limit_reached']);
     }
   });
+
+  it('takes no more files for the rest of a day in which three took long to look at', async () => {
+    const [a, b] = people();
+    const body = { purpose: 'chat', kind: 'file', contentType: PDF, size: 10 };
+    const midnight = new Date(testApp.deps.clock.now());
+    midnight.setUTCHours(24, 0, 0, 0);
+    testApp.deps.clock.set(new Date(midnight.getTime() - 60_000));
+    for (let n = 0; n < 3; n += 1) {
+      expect((await ticket(a, body)).status).toBe(201);
+      await countSlowFile(db(), a.id, testApp.deps.clock.now());
+    }
+    const refused = await testApp.request.post('/v1/uploads', { auth: a.auth, body });
+    expect([refused.status, refused.headers.get('retry-after')]).toEqual([429, '60']);
+    expect(errorOf(await ticket(a, body))[1]).toBe('daily_limit_reached');
+    const picture = { purpose: 'chat', kind: 'photo', contentType: 'image/png', size: 10 };
+    expect((await ticket(a, picture)).status).toBe(201);
+    expect((await ticket(b, body)).status).toBe(201);
+    testApp.deps.clock.set(midnight);
+    expect((await ticket(a, body)).status).toBe(201);
+  });
 });
 
 describe('a file in a room', () => {
@@ -224,7 +245,7 @@ describe('a file in a room', () => {
     expect(await linksFor(b, full(attachmentId))).toEqual([]);
 
     // The job knows ids alone.
-    const jobs = await queuedJobs(db(), 'media.process.image');
+    const jobs = await queuedJobs(db(), 'media.process.file');
     expect(jobs.map((job) => job.data)).toEqual([{ target: 'chat', attachmentId, heldBy: null }]);
 
     // A repeated send is the same message, and with another file it is refused.
@@ -267,7 +288,7 @@ describe('a file in a room', () => {
     await sendFile(a, roomId, { fileName: `My ${FIXTURE_SLUR}.pdf` });
     await sendFile(a, roomId, { body: `A ${FIXTURE_SLUR}` });
     await sendFile(a, roomId, { body: 'Fine words' });
-    const jobs = await queuedJobs(db(), 'media.process.image');
+    const jobs = await queuedJobs(db(), 'media.process.file');
     expect(jobs.map((job) => (job.data as { heldBy: string | null }).heldBy)).toEqual([
       'slurs',
       'slurs',

@@ -132,13 +132,30 @@ function readEntries(file: Buffer): Entry[] {
     entries.push(entry);
     at += 46 + nameLength + file.readUInt16LE(at + 30) + file.readUInt16LE(at + 32);
   }
-  if (at !== end) {
+  if (at !== end || overlap(file, entries)) {
     throw new Refused('broken');
   }
   if (unpacked > UNPACKED_MAX) {
     throw new Refused('too_large');
   }
   return entries;
+}
+
+/** Where the packed bytes of a part begin. */
+function dataAt(file: Buffer, { at }: Entry): number {
+  return at + 30 + file.readUInt16LE(at + 26) + file.readUInt16LE(at + 28);
+}
+
+/** Whether two parts share bytes: one packed block could then be read again for each of many. */
+function overlap(file: Buffer, entries: readonly Entry[]): boolean {
+  let end = 0;
+  return entries
+    .toSorted((a, b) => a.at - b.at)
+    .some((entry) => {
+      const shares = entry.at < end;
+      end = dataAt(file, entry) + entry.packed;
+      return shares;
+    });
 }
 
 function localAgrees(file: Buffer, entry: Entry, limit: number): boolean {
@@ -156,7 +173,7 @@ function localAgrees(file: Buffer, entry: Entry, limit: number): boolean {
 
 /** One part, unpacked within its limit. */
 function readPart(file: Buffer, entry: Entry, limit: number): Buffer {
-  const from = entry.at + 30 + file.readUInt16LE(entry.at + 26) + file.readUInt16LE(entry.at + 28);
+  const from = dataAt(file, entry);
   const packed = file.subarray(from, from + entry.packed);
   let bytes: Buffer;
   try {
@@ -176,6 +193,45 @@ function readPart(file: Buffer, entry: Entry, limit: number): Buffer {
 
 type Contents = FormulaRefusal | null;
 
+/** What a link may lead to by its kind of address; others hand a text to a program on the computer. */
+const ADDRESSES = new Set([
+  'http',
+  'https',
+  'mailto',
+  'tel',
+  'sms',
+  'ftp',
+  'ftps',
+  'sip',
+  'news',
+  'file',
+  'about',
+]);
+const PROGRAM_FILE =
+  /\.(?:exe|scr|pif|bat|cmd|cpl|dll|lnk|msi|msix|appx|appinstaller|application|appref-ms|hta|js|jse|vbs|vbe|wsf|wsh|ps1|psm1|reg|inf|scf|url|chm|msc|jar)(?=$|[\s?#"'/\\])/iu;
+
+/** Whether a link starts a program when it is pressed: by its own kind of address, or as a file. */
+function startsProgram(target: string): boolean {
+  // Spaces and signs without a picture are passed over in front of an address.
+  const address = decoded(target).replace(/^[\s\p{Cc}\p{Cf}]+/u, '');
+  const [, written = '', port] = /^([a-z][a-z0-9+.-]+):(\d)?/iu.exec(address) ?? [];
+  // A name of a computer with a port looks like one.
+  const isHost = written === '' || (port !== undefined && written.includes('.'));
+  const scheme = isHost ? undefined : written.toLowerCase();
+  if (scheme !== undefined && !ADDRESSES.has(scheme)) {
+    return true;
+  }
+  return (scheme === undefined || scheme === 'file') && PROGRAM_FILE.test(address);
+}
+
+function decoded(target: string): string {
+  try {
+    return decodeURIComponent(target);
+  } catch {
+    return target;
+  }
+}
+
 const STARTS_DDE = /^[\s"\\]*DDE(?:AUTO)?(?![\p{L}\p{N}_])/iu;
 /** Fields that put something from elsewhere into the text, by their names of today and of before. */
 const LOADS =
@@ -187,10 +243,19 @@ const FIELD_PARTS = new Set(['fldChar', 'fldSimple', 'instrText']);
 /** So many fields in one another no real text has. */
 const FIELDS_DEEP = 100;
 
+/** The name of a field to its end, or the sign that begins a sum. */
+const NAMED = /^\s*(?:=|[\p{L}\p{N}_]+[\s"\\])/u;
+/** A field that is a link, and where it leads. */
+const LINKS_TO = /^[\s"\\]*HYPERLINK\s+(?:"([^"]*)|([^\s"]+))/iu;
+
 /** What the instruction of a field does. `cut` when a part of it is another field. */
 function refusalOfField(said: string, cut: boolean): Contents {
   if (STARTS_DDE.test(said)) {
     return 'macros';
+  }
+  const [, quoted, plain] = LINKS_TO.exec(said) ?? [];
+  if (startsProgram(quoted ?? plain ?? '')) {
+    return 'outside_link';
   }
   const loads = LOADS.exec(said);
   return loads !== null && (cut || ELSEWHERE.test(said.slice(loads[0].length)))
@@ -198,11 +263,11 @@ function refusalOfField(said: string, cut: boolean): Contents {
     : null;
 }
 
-type Field = { said: string; spoke: boolean; cut: boolean; done: boolean };
+type Field = { said: string; cut: boolean; done: boolean };
 
 /**
  * Whether a field of a text asks another program for its value, or loads it from an address. Its
- * instruction may be cut into many pieces; one that begins with a field of its own is put together only
+ * instruction may be cut into many pieces; one whose name is made by a field in it is put together only
  * when it is opened.
  */
 function refusalOfFields(xml: string): Contents {
@@ -216,13 +281,12 @@ function refusalOfFields(xml: string): Contents {
     } else if (element.name === 'instrText') {
       if (field?.done === false) {
         field.said += element.words;
-        field.spoke ||= /\S/u.test(element.words);
       } else {
         loose += element.words;
       }
     } else if (attributeOf(element, 'fldCharType') === 'begin') {
       if (field?.done === false) {
-        if (!field.spoke) {
+        if (!NAMED.test(field.said)) {
           return 'macros';
         }
         field.cut = true;
@@ -230,7 +294,7 @@ function refusalOfFields(xml: string): Contents {
       if (open.length >= FIELDS_DEEP) {
         throw new Refused('broken');
       }
-      open.push({ said: '', spoke: false, cut: false, done: false });
+      open.push({ said: '', cut: false, done: false });
     } else if (field !== undefined) {
       refusal = field.done ? null : refusalOfField(field.said, field.cut);
       field.done = true;
@@ -260,7 +324,14 @@ const FORMULAS = new Set([
   'calculatedColumnFormula',
   'totalsRowFormula',
 ]);
-const PICTURES = new Set(['blip']);
+const PICTURES = new Set(['blip', 'svgBlip']);
+/** What older documents draw with a picture, and the attributes that say where it lies. */
+const DRAWN = new Set(['imagedata', 'image', 'fill', 'stroke']);
+const DRAWN_FROM = ['src', 'href', 'althref'];
+/** The elements a reader presses. The one for a pointer that only passes over is none of them. */
+const PRESSED = new Set(['hyperlink', 'hlinkClick']);
+const ACTIONS = new Set(['hlinkClick', 'hlinkHover', 'hlinkMouseOver', 'cmd']);
+const MERGES = new Set(['connectString', 'query', 'dataSource', 'udl']);
 const SOURCES = new Set(['connection', 'queryTable', 'pivotCacheDefinition', 'cacheSource']);
 
 function isOn(element: XmlElement, attribute: string): boolean {
@@ -308,16 +379,59 @@ function refusalOfTable(bytes: Buffer): Contents {
   return null;
 }
 
-/** Whether some words of a document start a program or load something when it is opened. */
-function refusalOfWords(bytes: Buffer, isTable: boolean): Contents {
-  if (bytes.includes('blip')) {
+/** Whether a part loads something from outside, or runs it, by something else than its words. */
+function refusalOfParts(bytes: Buffer, links: ReadonlySet<string>): Contents {
+  const xml = bytes.toString('utf8');
+  if (bytes.includes('blip') || bytes.includes('svgBlip')) {
     // A picture that is linked and not carried, whatever its link says it is.
-    for (const picture of xmlElements(bytes.toString('utf8'), PICTURES)) {
+    for (const picture of xmlElements(xml, PICTURES)) {
       if (attributeOf(picture, 'link') !== '') {
         return 'outside_link';
       }
     }
   }
+  if (bytes.includes('src') || bytes.includes('href')) {
+    for (const { name, attributes } of xmlElements(xml, DRAWN)) {
+      for (const [key, value] of attributes) {
+        const from = DRAWN_FROM.includes(key.slice(key.indexOf(':') + 1));
+        // On a drawn image too `href` alone is a link; with its prefix it is where the image lies.
+        if (from && ELSEWHERE.test(value) && !(name === 'image' && key === 'href')) {
+          return 'outside_link';
+        }
+      }
+    }
+  }
+  if (bytes.includes('hlink') || bytes.includes('cmd')) {
+    for (const element of xmlElements(xml, ACTIONS)) {
+      const action = attributeOf(element, element.name === 'cmd' ? 'type' : 'action');
+      if (/^\s*(?:verb|ppaction:\/\/(?:program|macro|ole))/iu.test(action)) {
+        return 'macros';
+      }
+    }
+  }
+  if (bytes.includes('mailMerge')) {
+    // The people a letter goes to, asked from a database when it is opened.
+    for (const element of xmlElements(xml, MERGES)) {
+      if (attributeOf(element, 'val') !== '' || element.name === 'dataSource') {
+        return 'outside_link';
+      }
+    }
+  }
+  if (links.size > 0) {
+    // An address outside is for a reader to press. Whatever else names it loads it.
+    for (const { name, attributes } of xmlElements(xml, null)) {
+      for (const [key, value] of PRESSED.has(name) ? [] : attributes) {
+        if (links.has(value) && key.includes(':') && !key.startsWith('xmlns:')) {
+          return 'outside_link';
+        }
+      }
+    }
+  }
+  return null;
+}
+
+/** Whether some words of a document start a program or load something when it is opened. */
+function refusalOfWords(bytes: Buffer, isTable: boolean): Contents {
   if (isTable) {
     return refusalOfTable(bytes);
   }
@@ -377,10 +491,14 @@ function checkOffice(file: Buffer, main: { part: string; type: string }): void {
   if (said.length !== 1 || said[0]?.get('ContentType') !== main.type) {
     throw new Refused('bad_type');
   }
+  const links = new Map<string, Set<string>>();
   for (const entry of entries) {
     if (!isRelations(entry)) {
       continue;
     }
+    const outside = new Set<string>();
+    // `word/_rels/document.xml.rels` holds those of `word/document.xml`.
+    links.set(entry.name.toLowerCase().replace(/_rels\/([^/]*)\.rels$/u, '$1'), outside);
     for (const link of elements(read(entry), 'Relationship')) {
       const type = typeOf(link, 'Type');
       if (/\/(?:vbaproject|activexcontrol|xl(?:intl)?macrosheet)/iu.test(type)) {
@@ -398,9 +516,15 @@ function checkOffice(file: Buffer, main: { part: string; type: string }): void {
       ) {
         throw new Refused('outside_link');
       }
+      if (!inside) {
+        if (startsProgram(link.get('Target') ?? '')) {
+          throw new Refused('outside_link');
+        }
+        outside.add(link.get('Id') ?? '');
+      }
     }
   }
-  checkWords(file, main, entries, { defaults, overrides });
+  checkWords(file, main, entries, { defaults, overrides, links });
 }
 
 function isRelations({ name }: Entry): boolean {
@@ -412,7 +536,14 @@ function checkWords(
   file: Buffer,
   main: { part: string },
   entries: readonly Entry[],
-  { defaults, overrides }: Record<'defaults' | 'overrides', ReadonlyMap<string, string>[]>,
+  {
+    defaults,
+    overrides,
+    links,
+  }: Record<'defaults' | 'overrides', ReadonlyMap<string, string>[]> & {
+    /** The ids of what lies outside, for each part that names some. */
+    links: ReadonlyMap<string, ReadonlySet<string>>;
+  },
 ): void {
   const named = (list: ReadonlyMap<string, string>[], key: string) =>
     new Set(
@@ -431,7 +562,9 @@ function checkWords(
     }
     const bytes = readPart(file, entry, Math.min(WORDS_MAX, left));
     left -= bytes.length;
-    const refusal = refusalOfWords(bytes, main.part.startsWith('xl/'));
+    const refusal =
+      refusalOfParts(bytes, links.get(name) ?? new Set()) ??
+      refusalOfWords(bytes, main.part.startsWith('xl/'));
     if (refusal !== null) {
       throw new Refused(refusal);
     }

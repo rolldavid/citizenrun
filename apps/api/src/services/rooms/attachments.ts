@@ -19,6 +19,7 @@ import type {
   AttachmentLinksBody,
   AttachmentLinksResponse,
   ChatAttachment,
+  JobName,
 } from '@citizenrun/shared';
 import { chatAttachmentKeys } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
@@ -101,6 +102,12 @@ export async function takeUpload(
   };
 }
 
+const PROCESS_QUEUES = {
+  photo: 'media.process.image',
+  video: 'media.process.video',
+  file: 'media.process.file',
+} as const satisfies Record<AttachmentKind, JobName>;
+
 /** Puts an upload on the message that was just stored and has it looked at; then the message is shown. */
 export async function attachUpload(
   deps: Deps,
@@ -122,7 +129,7 @@ export async function attachUpload(
     now,
   });
   await enqueueOf(deps)(
-    kind === 'video' ? 'media.process.video' : 'media.process.image',
+    PROCESS_QUEUES[kind],
     { target: 'chat', attachmentId: id, heldBy: input.heldBy },
     { tx },
   );

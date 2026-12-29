@@ -1,5 +1,5 @@
 import { createPresignedPost } from '@aws-sdk/s3-presigned-post';
-import { people, uploads, users } from '@citizenrun/db';
+import { areFilesStopped, people, uploads, users } from '@citizenrun/db';
 import {
   ApiError,
   AVATAR_UPLOADS_PER_DAY,
@@ -15,6 +15,7 @@ import type { CreateUploadBody, UploadTicket } from '@citizenrun/shared';
 import { incomingUploadKey } from '@citizenrun/shared/storage';
 import { and, eq, gte, sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
+import { retryAfterSeconds } from '../../middleware/rate-limit-store.ts';
 import type { Platform, Viewer } from '../../middleware/session.ts';
 import { requireSwitch } from '../moderation/switches.ts';
 import { checkUploadQuota } from './quota.ts';
@@ -83,7 +84,8 @@ export async function createUpload(
  * seconds (D-248, CTL-05). In order: the switch `uploads_open`, then for a web video
  * `web_video_open`, and for a file or a video of a chat `room_files_open`; a size over the limit for the kind and the platform answers 422
  * `upload_too_large`; the twenty-first avatar ticket in 24 hours, or an upload past the daily quota
- * of the account's age, answers 429 `daily_limit_reached`. Both counts run with the user's row
+ * of the account's age, answers 429 `daily_limit_reached`, as does every file for the rest of a day in
+ * which some of the account took long to look at. Both counts run with the user's row
  * locked, so tickets asked for at once are counted one after another. `platform` is the request's;
  * a caller without one, the admin web app (D-801), is `web`. Nothing is logged here: never the
  * URL, the fields or the key.
@@ -101,6 +103,9 @@ export async function issueUploadTicket(
   }
   if (body.kind === 'file' || (body.purpose === 'chat' && body.kind === 'video')) {
     await requireSwitch(deps, 'room_files_open', 'uploads_paused');
+  }
+  if (body.kind === 'file' && (await areFilesStopped(deps.db, userId, now))) {
+    throw new ApiError('daily_limit_reached', { retryAfterSeconds: retryAfterSeconds('1d', now) });
   }
   const maxBytes = maxBytesFor(body.kind, platform);
   if (body.size > maxBytes) {

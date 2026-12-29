@@ -260,6 +260,7 @@ describe('the queue registry', () => {
       'rooms.reconcile': ['stately', 300, 3600, 900, null],
       'rooms.refresh-author': ['standard', 30, 600, 900, null],
       'rooms.fill': ['stately', 30, 600, 300, null],
+      'media.process.file': ['standard', 2, 60, 120, null],
     };
     const boss = await startBoss();
     // ops.dead last: the other queues name it as their dead letter.
@@ -1802,6 +1803,8 @@ describe('the video queue', () => {
     });
     // Photos run on their own queue, two at a time, never behind a video.
     expect(QUEUE_OPTIONS['media.process.image'].work.localConcurrency).toBe(2);
+    // The same for the files of the chats: one takes seconds when it was made to.
+    expect(QUEUE_OPTIONS['media.process.file'].work.localConcurrency).toBe(1);
   });
 });
 

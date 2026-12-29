@@ -15,6 +15,7 @@ const PDF = 'application/pdf';
 const { docx, xlsx, pptx } = OFFICE_TYPES;
 const pdf = Buffer.from('%PDF-1.7\n1 0 obj\n<<>>\nendobj\n%%EOF');
 const RELS = 'word/_rels/document.xml.rels';
+const LINK = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink';
 
 const textFile = (name: string, text: string) => officeFile('docx', [{ name, text }]);
 const tableFile = (text: string) =>
@@ -197,6 +198,156 @@ describe('what a file in a chat is', () => {
     expect(refusalOfChatFile(officeFile('docx', [words(fine)]), docx)).toBeNull();
   });
 
+  it('refuses a text with a field whose name another field makes', () => {
+    const word = (name: string) => field(run(` QUOTE ${name} `));
+    for (const text of [
+      field(`${run('D')}${word('68 69 65 85 84 79')}${run(' c:\\\\a.exe')}`),
+      field(`${run(' INCLUDEPIC')}${word('84 85 82 69')}${run(' "http://example.test/a.png"')}`),
+      field(`${run('"D')}${word('68 69')}`),
+    ]) {
+      expect(refusalOfChatFile(textFile('word/header1.xml', text), docx), text).toBe('macros');
+    }
+    for (const text of [
+      field(`${run(' IF ')}${field(run(' MERGEFIELD a '))}${run(' = "b" "c" "d" ')}`),
+      field(`${run(' = ')}${field(run(' MERGEFIELD a '))}${run(' * 2 ')}`),
+      field(`${run('=')}${field(run('PAGE'))}${run('+1')}`),
+    ]) {
+      expect(refusalOfChatFile(textFile('word/header1.xml', text), docx), text).toBeNull();
+    }
+  });
+
+  it('refuses a link that starts a program, and lets one to a page or a letter be', () => {
+    const link = (target: string) =>
+      officeFile('docx', [
+        relationsPart(
+          RELS,
+          `<Relationship Id="r9" Type="${LINK}" Target="${target}" TargetMode="External"/>`,
+        ),
+      ]);
+    for (const target of [
+      'ms-msdt:/id a',
+      ' search-ms:query=a',
+      'ms%2Dmsdt:/id',
+      'file:///\\\\192.0.2.1\\a.exe',
+      '..\\a.lnk',
+      'a.hta?b',
+      'cmd.exe%20/c%20a',
+      'javascript:a',
+    ]) {
+      expect(refusalOfChatFile(link(target), docx), target).toBe('outside_link');
+      const said = field(run(` HYPERLINK "${target}" `));
+      expect(refusalOfChatFile(textFile('word/header1.xml', said), docx), target).toBe(
+        'outside_link',
+      );
+    }
+    for (const target of [
+      'https://example.test/setup.exe',
+      'mailto:a@example.test',
+      'tel:555',
+      'www.example.test',
+      'example.test:8080/a',
+      'file:///C:/a/b.docx',
+      '../a.pdf',
+      '#b',
+    ]) {
+      expect(refusalOfChatFile(link(target), docx), target).toBeNull();
+    }
+  });
+
+  it('refuses a letter that asks a database whom it goes to', () => {
+    const merge = (text: string) =>
+      officeFile('docx', [
+        { name: 'word/settings.xml', text: `<w:mailMerge>${text}</w:mailMerge>` },
+      ]);
+    for (const text of ['connectString w:val="DSN=a"', 'query w:val="SELECT 1"', 'dataSource']) {
+      expect(refusalOfChatFile(merge(`<w:${text}/>`), docx), text).toBe('outside_link');
+    }
+    const plain = '<w:mainDocumentType w:val="formLetters"/><w:connectString w:val=""/>';
+    expect(refusalOfChatFile(merge(plain), docx)).toBeNull();
+  });
+
+  it('refuses a link of a reader that something else in the part loads', () => {
+    const part = (kind: 'docx' | 'pptx', name: string, text: string) => {
+      const cut = name.lastIndexOf('/') + 1;
+      return refusalOfChatFile(
+        officeFile(kind, [
+          relationsPart(
+            `${name.slice(0, cut)}_rels/${name.slice(cut)}.rels`,
+            `<Relationship Id="r9" Type="${LINK}" Target="http://example.test/a" TargetMode="External"/>`,
+          ),
+          { name, text },
+        ]),
+        OFFICE_TYPES[kind],
+      );
+    };
+    for (const text of [
+      '<v:imagedata r:href="r9"/>',
+      '<v:imagedata r:pict="r&#57;"/>',
+      '<a:blip r:embed="r1"><a:extLst><b:svgBlip c:link="r9"/></a:extLst></a:blip>',
+      '<w:frame><w:sourceFileName r:id="r9"/></w:frame>',
+      '<w:attachedTemplate r:id="r9"/>',
+      '<a:hlinkMouseOver r:id="r9"/>',
+    ]) {
+      expect(part('docx', 'word/header1.xml', text), text).toBe('outside_link');
+    }
+    const video = '<p:nvPr><a:videoFile r:link="r9"/></p:nvPr>';
+    expect(part('pptx', 'ppt/slides/slide1.xml', video)).toBe('outside_link');
+    const chart = '<c:externalData r:id="r9"/>';
+    expect(part('pptx', 'ppt/charts/chart1.xml', chart)).toBe('outside_link');
+    for (const text of [
+      '<w:hyperlink r:id="r9"/>',
+      '<a:hlinkClick r:id="r9"/>',
+      '<w:p id="r9"/>',
+    ]) {
+      expect(part('docx', 'word/header1.xml', text), text).toBeNull();
+    }
+  });
+
+  it('refuses a drawn picture that lies at an address', () => {
+    const drawn = (text: string) =>
+      refusalOfChatFile(officeFile('docx', [{ name: 'word/header1.xml', text }]), docx);
+    for (const text of [
+      '<v:imagedata src="http://example.test/a.png"/>',
+      '<v:imagedata src="\\\\192.0.2.1\\a.png"/>',
+      '<v:fill o:href="http://example.test/a.png" type="frame"/>',
+      '<v:stroke o:althref="file:///a"/>',
+      '<v:image src="https://example.test/a.png"/>',
+    ]) {
+      expect(drawn(text), text).toBe('outside_link');
+    }
+    for (const text of [
+      '<v:shape href="https://example.test/"><v:imagedata r:id="r1" o:title="a"/></v:shape>',
+      '<v:image href="https://example.test/" src="a.png"/>',
+      '<v:imagedata src="cid:a"/>',
+    ]) {
+      expect(drawn(text), text).toBeNull();
+    }
+  });
+
+  it('refuses a slide that starts a program or a macro', () => {
+    const slide = (text: string) =>
+      refusalOfChatFile(
+        officeFile('pptx', [{ name: 'ppt/slides/slide1.xml', text }]),
+        OFFICE_TYPES.pptx,
+      );
+    for (const text of [
+      '<a:hlinkClick r:id="" action="ppaction://program"/>',
+      '<a:hlinkMouseOver r:id="" action="PPACTION://program"/>',
+      '<a:hlinkClick r:id="" action="&#112;paction://macro?name=a"/>',
+      '<a:hlinkClick r:id="" action="ppaction://ole?verb=0"/>',
+      '<p:cmd type="verb" cmd="0"/>',
+    ]) {
+      expect(slide(text), text).toBe('macros');
+    }
+    for (const text of [
+      '<a:hlinkClick r:id="r1" action="ppaction://hlinksldjump"/>',
+      '<a:hlinkClick r:id="" action="ppaction://hlinkshowjump?jump=nextslide"/>',
+      '<p:cmd type="call" cmd="playFrom(0.0)"/>',
+    ]) {
+      expect(slide(text), text).toBeNull();
+    }
+  });
+
   it('refuses a text with a field that loads from an address', () => {
     const at = '&quot;https://example.test/a.png&quot;';
     for (const body of [
@@ -272,6 +423,30 @@ describe('what a file in a chat is', () => {
     expect(table(`<c><f>${fine}</f><v>CALL(1)</v></c>`)).toBeNull();
   });
 
+  it('takes a table with a bar in a sum, and a list from another sheet beside one', () => {
+    const list = (formula: string) =>
+      `<x14:dataValidation><x14:formula1><xm:f>${formula}</xm:f></x14:formula1></x14:dataValidation>`;
+    const rule = '<x14:cfRule><xm:f>Sheet2!A1&gt;1</xm:f></x14:cfRule>';
+    for (const formula of [
+      'A1&amp;"|"&amp;B1',
+      'IF(A1="call",1,2)',
+      'SUM({1|2})',
+      'SUM({1|2})+B!A1',
+    ]) {
+      const text = `<c><f>${formula}</f></c>${list('Sheet2!$A$1:$A$9')}${rule}`;
+      expect(refusalOfChatFile(tableFile(text), xlsx), formula).toBeNull();
+    }
+    for (const formula of ["cmd|'a'!A0", 'cmd|a!A0']) {
+      expect(refusalOfChatFile(tableFile(list(formula)), xlsx), formula).toBe('macros');
+      const around = `<x14:formula1>"<xm:f>${formula}</xm:f>"</x14:formula1>`;
+      expect(refusalOfChatFile(tableFile(around), xlsx), formula).toBe('macros');
+      const outer = `<x14:formula1><xm:f>1</xm:f>${formula}</x14:formula1>`;
+      expect(refusalOfChatFile(tableFile(outer), xlsx), formula).toBe('macros');
+    }
+    const deep = '<c><f>A|B</f><formula1><f><formula1>1</formula1></f></formula1></c>';
+    expect(refusalOfChatFile(tableFile(deep), xlsx)).toBe('broken');
+  });
+
   it('refuses a table whose data comes from outside when it is opened', () => {
     for (const text of [
       '<connections><connection id="1" type="4" refreshOnLoad="1"><webPr url="a"/></connection></connections>',
@@ -317,6 +492,40 @@ describe('what a file in a chat is', () => {
       '"- one\n- two | three",4',
     ]) {
       expect(lines(text), text).toBeNull();
+    }
+  });
+
+  it('takes the lines of a list that only look like a formula', () => {
+    for (const line of [
+      '-see you|there!',
+      '- image (1)',
+      '+1 555|call me!',
+      '- item | done!',
+      '- we call (often) | a',
+      '=A1&"|"&"!"',
+      '- a (call), an image',
+    ]) {
+      expect(refusalOfChatFile(Buffer.from(`a,b\n${line}\n`), 'text/csv'), line).toBeNull();
+    }
+    for (const line of [
+      "=cmd|'/c a'!A0",
+      "=cmd | '/c a' !A0",
+      "-1+cmd|'/c a'!A0",
+      "@SUM(1+1)*cmd|' /C a'!A0",
+      "+cmd|'/c ''a'' b'!A0",
+      '-cmd|a!A0',
+      '=1+CALL ("a")',
+      '-CALL("a")',
+      '-1+call("a")',
+      '- RTD ("a")',
+      '- call ("a")',
+    ]) {
+      expect(refusalOfChatFile(Buffer.from(`a,b\n${line}\n`), 'text/csv'), line).toBe('macros');
+    }
+    for (const line of ['-IMAGE(A1)', '=IF(1,IMAGE (A1))', '+1+webservice (A1)']) {
+      expect(refusalOfChatFile(Buffer.from(`a,b\n${line}\n`), 'text/csv'), line).toBe(
+        'outside_link',
+      );
     }
   });
 
@@ -648,6 +857,19 @@ describe('what a file in a chat is', () => {
     expect(refusalOfChatFile(officeFile('docx', parts), docx)).toBe('too_large');
   });
 
+  it('refuses a zip in which many parts share one packed block', () => {
+    const many = officeFile('docx', [
+      { name: 'word/a.xml', text: '<a/>' },
+      { name: 'word/b.xml', text: '<b/>' },
+    ]);
+    const [first, second] = ['word/a.xml', 'word/b.xml'].map((name) => many.indexOf(name) - 30);
+    expect(refusalOfChatFile(many, docx)).toBeNull();
+    // The first part states an extra field that reaches over the head of the second.
+    const all = Buffer.from(many);
+    all.writeUInt16LE((second ?? 0) - (first ?? 0), (first ?? 0) + 28);
+    expect(refusalOfChatFile(all, docx)).toBe('broken');
+  });
+
   it('refuses a zip that two programs could read in two ways', () => {
     const good = officeFile('docx');
     expect(refusalOfChatFile(good.subarray(0, good.length - 30), docx)).toBe('broken');
@@ -688,7 +910,7 @@ describe('what a file in a chat is', () => {
     for (const text of [
       '<w:instrText>'.repeat(large / 13),
       `<w:instrText>${'<!-- '.repeat(large / 5)}`,
-      `<w:fldChar w:fldCharType="begin"/>a<w:instrText>a</w:instrText>`.repeat(large / 64),
+      `<w:fldChar w:fldCharType="begin"/>a<w:instrText>a </w:instrText>`.repeat(large / 65),
       `<w:instrText>${'&'.repeat(large)}</w:instrText>`,
     ]) {
       const part = { name: 'word/header1.xml', text };

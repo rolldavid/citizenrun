@@ -1,5 +1,7 @@
 import {
+  areFilesStopped,
   blockRoomMessage,
+  countSlowFile,
   emitEvent,
   emitRoomChange,
   flagRoomMessage,
@@ -313,11 +315,16 @@ async function screenFile(
   if (!FILE_CONTENT_TYPES.some((type) => type === contentType)) {
     return 'blocked';
   }
-  const bytes = await readChatOriginal(
-    ctx,
-    originalOf(upload),
-    async (read) => (await checkChatFile(read, contentType, ctx.signal)) === null,
-  );
+  if (await areFilesStopped(ctx.db, upload.userId, ctx.now())) {
+    return 'blocked';
+  }
+  const bytes = await readChatOriginal(ctx, originalOf(upload), async (read) => {
+    const { refusal, slow } = await checkChatFile(read, contentType, ctx.signal);
+    if (slow) {
+      await countSlowFile(ctx.db, upload.userId, ctx.now());
+    }
+    return refusal === null;
+  });
   if (bytes === null) {
     return 'blocked';
   }
@@ -447,10 +454,10 @@ async function settle(
 }
 
 function wrongQueue(): never {
-  throw new Error('A video came to the queue of images.');
+  throw new Error('A video came to a queue without its bounds.');
 }
 
-/** J-media.process for a chat: `video` holds the bounds of the video queue, and is null on the other. */
+/** J-media.process for a chat: `video` holds the bounds of the video queue, and is null on the others. */
 export async function processChatAttachment(
   payload: { attachmentId: string; heldBy: HeldBy },
   ctx: JobContext,

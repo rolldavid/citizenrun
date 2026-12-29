@@ -996,4 +996,21 @@ export const QUEUE_OPTIONS: {
       pollingIntervalSeconds: 2,
     },
   },
+  'media.process.file': {
+    queue: {
+      policy: JOB_POLICIES['media.process.file'],
+      retryLimit: 2, // D-238
+      retryDelay: 2,
+      retryBackoff: true, // D-238
+      retryDelayMax: 60,
+      expireInSeconds: 120, // one check takes 15 at most
+      heartbeatSeconds: null,
+      deleteAfterSeconds: 86400, // finished jobs kept 24 hours
+      deadLetter: 'ops.dead', // D-238
+    },
+    work: {
+      localConcurrency: 1,
+      pollingIntervalSeconds: 1, // the sender waits for it
+    },
+  },
 };

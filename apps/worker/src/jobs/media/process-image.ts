@@ -10,7 +10,8 @@ import { processEarlyPhoto, processPostPhoto } from './post-photo.ts';
 /**
  * J-media.process on the image queue (D-238): re-encodes one uploaded photo through the shared
  * photo function, for an avatar, a post photo, a message photo or a person photo, or for a photo
- * that has arrived before its post. A photo or a file of a chat goes here too.
+ * that has arrived before its post. A photo of a chat goes here too, and a file that an API without
+ * the queue for files has sent.
  */
 export const mediaProcessImage: JobDefinition<'media.process.image'> = {
   name: 'media.process.image',

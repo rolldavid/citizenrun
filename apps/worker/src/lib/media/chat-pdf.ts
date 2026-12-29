@@ -240,11 +240,24 @@ class Ahead {
   }
 }
 
+/** The bytes a name that matters here can begin with, one of them written with `#`. */
+const BEGINS = new Uint8Array(256);
+for (const name of [
+  ...[...REFUSED.keys(), ...OPENS, SCRIPT, CARRIED, FILE_SYSTEM],
+  ...[RENDITION, OBJECT_STREAM, FIRST, '#'],
+]) {
+  BEGINS[name.charCodeAt(0)] = 1;
+}
+
 /** Refuses these bytes for a name in them, and notes where those stand that alone do not say enough. */
 function readNames(bytes: Buffer, seen: Seen): Marks {
   const marks: Marks = { objectStreams: [], firsts: [], mayOpen: false, opens: [] };
   const ahead = new Ahead(bytes);
-  for (let at = bytes.indexOf(SLASH); at >= 0; at = bytes.indexOf(SLASH, at + 1)) {
+  // Byte by byte: a search from each slash to the next costs far more where there is nothing else.
+  for (let at = 0; at < bytes.length; at += 1) {
+    if (bytes[at] !== SLASH || BEGINS[bytes[at + 1] ?? 0] !== 1) {
+      continue;
+    }
     const name = nameAt(bytes, at);
     if (name === null) {
       continue;
