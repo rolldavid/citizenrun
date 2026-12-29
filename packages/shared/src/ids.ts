@@ -1,16 +1,8 @@
-import { v4, v7 } from 'uuid';
+import { v7 } from 'uuid';
 
 /** A new version 7 uuid: sorts by creation time to the millisecond (D-063, D-239). */
 export function newId(): string {
   return v7();
-}
-
-/**
- * A new random id for a discussion. Not a version 7 one: the time inside it would tell the second
- * member when somebody first joined.
- */
-export function newDiscussionId(): string {
-  return v4();
 }
 
 /** The time a version 7 uuid was made at, in milliseconds: its first 48 bits. */

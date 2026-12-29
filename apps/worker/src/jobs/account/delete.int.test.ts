@@ -39,6 +39,7 @@ import {
   uploads,
   userDistricts,
   users,
+  roomMembers,
 } from '@citizenrun/db';
 import type { AuthIdentityRow, Db, Tx } from '@citizenrun/db';
 import {
@@ -284,7 +285,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   survey_counts: 'monthly tallies with no user id',
   rooms: 'a room names a public record or a group, and nobody who is in it',
   room_messages:
-    'no code writes a message of a room; the sender column is cleared by its foreign key',
+    'the switch for sending in rooms stays off until deletion clears what a user wrote; the sender column is cleared by its foreign key',
   chat_attachments: 'no code writes an attachment; it goes with its message',
 };
 
@@ -821,9 +822,15 @@ describe('J-account.delete', () => {
     expect(seats).toEqual([
       { kind: 'discussion', counted: 0, active: 0 },
       { kind: 'discussion', counted: 1, active: 1 },
-      { kind: 'group', counted: 0, active: 0 },
+      { kind: 'group', counted: 1, active: 1 },
       { kind: 'group', counted: 1, active: 1 },
     ]);
+    // The group the user made goes on under the member who is left in it.
+    const owners = await getTestDb()
+      .select({ userId: roomMembers.userId })
+      .from(roomMembers)
+      .where(eq(roomMembers.role, 'owner'));
+    expect(owners).toEqual([{ userId: kind.other.id }, { userId: kind.other.id }]);
     // Only a suspended account leaves a ban.
     expect(await bansStored()).toEqual([]);
     // The user's claims and help offers, made and received, went with the user row; the merge

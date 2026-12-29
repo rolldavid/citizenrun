@@ -65,6 +65,7 @@ import {
   insertRollCall,
   insertUser,
   setUserIssues,
+  userOfEvent,
 } from '@citizenrun/db/testing';
 import type { DeclarationOverrides, OsEventCapture } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -401,7 +402,7 @@ describe('J-notify.event public_declaration', () => {
     await live.flush();
     expect(live.events).toHaveLength(2500);
     expect(live.events.every((item) => item.t === 'notification')).toBe(true);
-    const recipients = new Set(live.events.map((item) => item.u));
+    const recipients = new Set(live.events.map(userOfEvent));
     expect(recipients.size).toBe(2500);
     const followers = await db.execute<{ id: string }>(
       sql`select follower_id as id from follows where target_id = ${officeId}::uuid`,
@@ -3931,7 +3932,7 @@ describe('J-notify.event live events', () => {
     await run({ event: 'public_declaration', declarationId: declaration.id });
 
     await live.flush();
-    const sorted = [...live.events].sort((a, b) => a.u.localeCompare(b.u));
+    const sorted = [...live.events].sort((a, b) => userOfEvent(a).localeCompare(userOfEvent(b)));
     expect(sorted).toStrictEqual(
       [first.id, second.id].sort().map((u) => ({ u, t: 'notification' })),
     );

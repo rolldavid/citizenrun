@@ -11,7 +11,10 @@ export type LeaveOutcome =
   | { outcome: 'changed' }
   | { outcome: 'not_member' };
 
-/** Ends a person's own membership of a discussion; a group is left by its own rules. `epoch` is the entry they saw when they asked. */
+/**
+ * Ends a person's own membership of a discussion; a group is left by its own rules. `epoch` is the entry
+ * they saw when they asked.
+ */
 export async function leaveDiscussion(
   tx: Tx,
   input: { roomId: string; userId: string; epoch: number; now: Date },

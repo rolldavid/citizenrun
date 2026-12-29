@@ -13,6 +13,8 @@ export const RoomSubjectSchema = DiscussionSubjectSchema.extend({
   photo: MediaSchema.nullable(),
   /** The credit of `photo`, shown with it; null when it has none. */
   photoCredit: z.string().nullable(),
+  /** The type of the office, or of the office that gives a person their place; null without one. */
+  officeTypeId: z.string().nullable(),
   /** `ended`: a retired office or person, or a government that is over. */
   standing: z.enum(['current', 'ended']),
 }).meta({ id: 'RoomSubject' });

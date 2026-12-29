@@ -42,10 +42,13 @@ beforeEach(async () => {
 
 const db = () => testApp.deps.db;
 
-async function office(): Promise<{ id: string; slug: string; title: string; place: string }> {
+type Seat = { id: string; slug: string; title: string; place: string; officeTypeId: string };
+
+async function office(): Promise<Seat> {
   const jurisdiction = await insertJurisdiction(db(), { name: 'Fixture Town' });
   const row = await insertOffice(db(), { jurisdictionId: jurisdiction.id, title: 'Fixture Seat' });
-  return { id: row.id, slug: row.slug, title: 'Fixture Seat', place: 'Fixture Town' };
+  const { id, slug, officeTypeId } = row;
+  return { id, slug, officeTypeId, title: 'Fixture Seat', place: 'Fixture Town' };
 }
 
 async function turn(key: string, enabled: boolean): Promise<void> {
@@ -102,6 +105,7 @@ describe('Discuss', () => {
         photo: null,
         photoCredit: null,
         standing: 'current',
+        officeTypeId: seat.officeTypeId,
       },
       state: 'none',
       roomId: null,
@@ -166,10 +170,10 @@ describe('Discuss', () => {
   it('a busy room answers 503 with a time to wait, and leaves nothing waiting', async () => {
     const { auth } = await memberOf(testApp);
     const seat = await office();
-    await join((await memberOf(testApp)).auth, 'office', seat.id);
+    const { roomId } = doorOf(await join((await memberOf(testApp)).auth, 'office', seat.id));
     let release: () => void = () => undefined;
     const held = roomGateOf(db()).run(
-      `office:${seat.id}`,
+      roomGateOf(db()).ofRoom(roomId ?? ''),
       () =>
         new Promise<void>((resolve) => {
           release = resolve;
@@ -178,10 +182,13 @@ describe('Discuss', () => {
 
     const refused = await join(auth, 'office', seat.id);
     const waiting = chatOf(await follow(auth, seat.id));
+    // Reads stand in the same line, so the room never holds a second connection.
+    const alsoRefused = await ask(testApp.request.get(`/v1/rooms/${roomId ?? ''}`, { auth }));
     release();
     await held;
 
     expect(errorOf(refused)).toEqual([503, 'unavailable']);
+    expect(errorOf(alsoRefused)).toEqual([503, 'unavailable']);
     expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
     // The follow is saved, and only it left a join behind.
     expect(waiting).toEqual({ state: 'pending', roomId: null });

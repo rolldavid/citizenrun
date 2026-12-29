@@ -1,8 +1,8 @@
 import type { IncomingMessage } from 'node:http';
 import { createPool, emitEvent } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { OS_EVENTS_CHANNEL, WS_PATH, WsServerFrameSchema, newId } from '@citizenrun/shared';
-import type { WsServerFrame } from '@citizenrun/shared';
+import { OS_EVENTS_CHANNEL, WS_PATH, WsAnyServerFrameSchema, newId } from '@citizenrun/shared';
+import type { WsAnyServerFrame } from '@citizenrun/shared';
 import { WebSocket } from 'ws';
 import type { RawData } from 'ws';
 import { SESSION_COOKIE_BASE, isHttpsOrigin } from '../middleware/session-cookie.ts';
@@ -40,10 +40,10 @@ export class UpgradeRefused extends Error {
 }
 
 export type TestWsClient = {
-  frames: WsServerFrame[]; // every frame received, in order
-  violations: string[]; // frames that failed WsServerFrameSchema or carried a key the schema does not know
-  next(predicate: (f: WsServerFrame) => boolean, timeoutMs?: number): Promise<WsServerFrame>; // default 2,000 ms
-  untilBarrier(barrierId: string, timeoutMs?: number): Promise<WsServerFrame[]>; // frames since the previous barrier, before this one
+  frames: WsAnyServerFrame[]; // every frame received, in order
+  violations: string[]; // frames that failed WsAnyServerFrameSchema or carried a key the schema does not know
+  next(predicate: (f: WsAnyServerFrame) => boolean, timeoutMs?: number): Promise<WsAnyServerFrame>; // default 2,000 ms
+  untilBarrier(barrierId: string, timeoutMs?: number): Promise<WsAnyServerFrame[]>; // frames since the previous barrier, before this one
   closed: Promise<{ code: number }>;
   send(data: string | Buffer): void;
   close(code?: number): void;
@@ -73,14 +73,14 @@ function isRecord(value: unknown): value is Record<string, unknown> {
 }
 
 /** The frame, or null when it fails the schema or carries a key the schema does not know. */
-function parseFrame(text: string): WsServerFrame | null {
+function parseFrame(text: string): WsAnyServerFrame | null {
   let raw: unknown;
   try {
     raw = JSON.parse(text);
   } catch {
     return null;
   }
-  const parsed = WsServerFrameSchema.safeParse(raw);
+  const parsed = WsAnyServerFrameSchema.safeParse(raw);
   if (!parsed.success || !isRecord(raw)) {
     return null;
   }
@@ -107,14 +107,14 @@ function bodyOf(text: string): unknown {
   }
 }
 
-function describeTypes(frames: readonly WsServerFrame[]): string {
+function describeTypes(frames: readonly WsAnyServerFrame[]): string {
   return frames.map((frame) => frame.type).join(', ') || 'none';
 }
 
 type Waiter = { check(): boolean };
 
 function wrap(socket: WebSocket): TestWsClient {
-  const frames: WsServerFrame[] = [];
+  const frames: WsAnyServerFrame[] = [];
   const violations: string[] = [];
   const taken = new Set<number>();
   const waiters = new Set<Waiter>();

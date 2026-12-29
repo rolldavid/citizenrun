@@ -40,7 +40,11 @@ export const leaveRoomRoute = defineRoute({
       content: ERROR_RESPONSE,
     },
     404: { description: 'Nothing with that id is open to the viewer.', content: ERROR_RESPONSE },
-    409: { description: 'The membership is not the one named.', content: ERROR_RESPONSE },
+    409: {
+      description:
+        'The membership is not the one named, or the group has other members and needs a new owner first.',
+      content: ERROR_RESPONSE,
+    },
     426: { description: 'The build is too old.', content: ERROR_RESPONSE },
     429: {
       description: 'Too many requests, or the daily limit is reached.',
@@ -61,6 +65,7 @@ export const leaveRoomRoute = defineRoute({
     'account_suspended',
     'not_found',
     'membership_changed',
+    'owner_must_transfer',
     'payload_too_large',
     'upgrade_required',
     'rate_limited',

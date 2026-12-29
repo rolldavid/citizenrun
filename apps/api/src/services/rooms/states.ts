@@ -5,6 +5,7 @@ import type { FollowChat } from '@citizenrun/shared';
 import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { enterAs } from './enter.ts';
+import { roomGateOf } from './gate.ts';
 
 // What a follow, an unfollow and a list of followed records say about the viewer's own chats. The
 // chat never decides about the follow: whatever fails here, the follow or unfollow has been saved.
@@ -32,11 +33,10 @@ export async function chatAfterFollow(
   input: { userId: string; subject: DiscussionSubjectRef; now: Date },
 ): Promise<FollowChat> {
   try {
-    const result = await enterAs(deps, {
-      ...input,
-      source: 'follow',
-      lockMs: FOLLOW_JOIN_LOCK_MS,
-    });
+    const line = roomGateOf(deps.db);
+    const result = await line.run(line.ofRecord(input.subject), () =>
+      enterAs(deps, { ...input, source: 'follow', lockMs: FOLLOW_JOIN_LOCK_MS }),
+    );
     if (result === null) {
       return { state: 'unavailable', roomId: null };
     }
@@ -55,10 +55,10 @@ export async function chatAfterUnfollow(
 ): Promise<FollowChat | null> {
   try {
     const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
-    const states = await discussionStates(deps.db, input.userId, [input.subject], {
-      joinsOpen,
-      now: input.now,
-    });
+    const line = roomGateOf(deps.db);
+    const states = await line.run(line.ofRecord(input.subject), () =>
+      discussionStates(deps.db, input.userId, [input.subject], { joinsOpen, now: input.now }),
+    );
     return states.get(subjectKey(input.subject)) ?? null;
   } catch (error) {
     deps.logger.warn('rooms.unfollow_state_unread', { error });

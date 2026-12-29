@@ -5,7 +5,13 @@ import { eq } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import type { Db } from '../client.ts';
 import { authChallenges, sessions, users } from '../schema/accounts.ts';
-import { captureOsEvents, getTestDb, insertConversation, insertUser } from '../testing/index.ts';
+import {
+  captureOsEvents,
+  getTestDb,
+  insertConversation,
+  insertUser,
+  userOfEvent,
+} from '../testing/index.ts';
 import type { OsEventCapture } from '../testing/index.ts';
 import { markAccountDeleting } from './mark-deleting.ts';
 
@@ -152,7 +158,8 @@ describe('markAccountDeleting live events', () => {
   }
 
   function byUserAndType(events: readonly OsEvent[]): OsEvent[] {
-    return [...events].sort((a, b) => `${a.u}|${a.t}`.localeCompare(`${b.u}|${b.t}`));
+    const key = (event: OsEvent): string => `${userOfEvent(event)}|${event.t}`;
+    return [...events].sort((a, b) => key(a).localeCompare(key(b)));
   }
 
   it('marking an account deleting sends session_ended without s and unread to each partner once', async () => {
