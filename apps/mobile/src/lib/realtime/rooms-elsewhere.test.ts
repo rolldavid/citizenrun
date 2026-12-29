@@ -27,3 +27,23 @@ it('asks for the count within the time the server names, a whole minute in a cro
   elsewhere.stop();
   client.clear();
 });
+
+it('a small room and the end of a membership are read at once, whatever waits for a crowd', async () => {
+  for (const frame of [
+    { type: 'room', roomId: ROOM_ID, revision: 4, spreadMs: 0 },
+    { type: 'room_out', roomId: ROOM_ID },
+  ]) {
+    const client = new QueryClient();
+    const reads = vi.spyOn(client, 'invalidateQueries');
+    const elsewhere = createRoomsElsewhere(client);
+    elsewhere.frame({ type: 'room', roomId: ROOM_ID, revision: 3, spreadMs: MINUTE });
+    elsewhere.frame(frame);
+    await vi.advanceTimersByTimeAsync(0);
+    const read = reads.mock.calls.length;
+    expect(read, frame.type).toBeGreaterThan(0);
+    await vi.advanceTimersByTimeAsync(MINUTE);
+    expect(reads.mock.calls.length, frame.type).toBe(read);
+    elsewhere.stop();
+    client.clear();
+  }
+});

@@ -198,6 +198,37 @@ describe('what the open room does with a word of the socket', () => {
     expect(open.asks).toBe(1);
   });
 
+  it('an answer to the person is asked for at once, whatever waits for the crowd', async () => {
+    const open = room(A);
+    watching.watchRoom(client, open);
+    await run();
+    confirm();
+    hear({ type: 'room', roomId: A, revision: 11, spreadMs: MINUTE });
+    await run(1_000);
+    hear({ type: 'room', roomId: A, revision: 12, spreadMs: 0 });
+    await run();
+    expect(open.asks).toBe(1);
+    // It took the place of the one that waited, and a later notice puts none off.
+    open.known = 12;
+    await run(MINUTE);
+    expect(open.asks).toBe(1);
+    hear({ type: 'room', roomId: A, revision: 13, spreadMs: 4_000 });
+    hear({ type: 'room', roomId: A, revision: 14, spreadMs: MINUTE });
+    await run(2_000);
+    expect(open.asks).toBe(2);
+  });
+
+  it('what is out of date stays so where an earlier notice takes its place', async () => {
+    const open = room(A);
+    watching.watchRoom(client, open);
+    await run();
+    confirm();
+    hear({ type: 'room', roomId: A, revision: 11, spreadMs: MINUTE, reset: true });
+    hear({ type: 'room', roomId: A, revision: 12, spreadMs: 0 });
+    await run();
+    expect(open).toMatchObject({ asks: 0, renewals: 1 });
+  });
+
   it('asks for what it missed after a gap, spread, and at once as it is opened', async () => {
     const open = room(A);
     watching.watchRoom(client, open);
@@ -287,6 +318,20 @@ describe('the lists and the other rooms', () => {
     hear({ type: 'room', roomId: B, revision: 30, spreadMs: 400 });
     await run(10_000);
     expect(listReads(invalidate)).toBe(before);
+  });
+
+  it('a crowded room does not hold up what a small one tells the lists', async () => {
+    const invalidate = vi.spyOn(client, 'invalidateQueries');
+    watching.watchChats(client);
+    await run(10_000);
+    const before = listReads(invalidate);
+    hear({ type: 'room', roomId: A, revision: 3, spreadMs: MINUTE });
+    hear({ type: 'room', roomId: B, revision: 4, spreadMs: 250 });
+    await run(250);
+    const read = listReads(invalidate);
+    expect(read).toBeGreaterThan(before);
+    await run(MINUTE);
+    expect(listReads(invalidate)).toBe(read);
   });
 
   it('keeps nothing of a room the person is out of, or of any after a block', async () => {

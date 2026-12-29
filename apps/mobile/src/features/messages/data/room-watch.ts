@@ -51,8 +51,8 @@ let confirmed: string | null = null;
 let isBack = false;
 let sentAt: number[] = [];
 let sending: { timer: Timer; due: number } | null = null;
-let coming: { timer: Timer; reset: boolean } | null = null;
-let lists: Timer | null = null;
+let coming: { timer: Timer; due: number; reset: boolean } | null = null;
+let lists: { timer: Timer; due: number } | null = null;
 let listsAt = -Infinity;
 let holds = 0;
 let heldUntil = 0;
@@ -77,7 +77,7 @@ function forgetComing(): void {
 
 function finish(): void {
   if (sending !== null) clearTimeout(sending.timer);
-  if (lists !== null) clearTimeout(lists);
+  if (lists !== null) clearTimeout(lists.timer);
   sending = null;
   lists = null;
   forgetComing();
@@ -132,14 +132,21 @@ function tell(): void {
   if (claims.length === 0) finish();
 }
 
-/** The room in front asks, or is read anew, once for all that is said meanwhile. */
+/**
+ * The room in front asks, or is read anew, once for all that is said meanwhile, at the earliest time of
+ * them: an answer to the person does not wait for the notice of a crowd.
+ */
 function heard(roomId: string, wait: number, reset: boolean): void {
-  if (coming !== null) {
-    coming.reset ||= reset;
+  const due = Date.now() + wait;
+  const isOld = reset || coming?.reset === true;
+  if (coming !== null && coming.due <= due) {
+    coming.reset = isOld;
     return;
   }
+  forgetComing();
   const mine = {
-    reset,
+    due,
+    reset: isOld,
     timer: setTimeout(() => {
       coming = null;
       const room = roomInFront();
@@ -152,9 +159,14 @@ function heard(roomId: string, wait: number, reset: boolean): void {
 }
 
 function readListsIn(wait: number): void {
-  if (lists !== null) return;
-  lists = setTimeout(
-    () => {
+  const due = Math.max(Date.now() + wait, listsAt + LISTS_EVERY_MS);
+  if (lists !== null) {
+    if (lists.due <= due) return;
+    clearTimeout(lists.timer);
+  }
+  lists = {
+    due,
+    timer: setTimeout(() => {
       lists = null;
       listsAt = Date.now();
       if (client === null) return;
@@ -165,9 +177,8 @@ function readListsIn(wait: number): void {
       // Read on the way back to the app.
       void client.invalidateQueries({ queryKey: chatsKeys.lists(), refetchType: 'none' });
       void client.invalidateQueries({ queryKey: chatsKeys.unread(), refetchType: 'none' });
-    },
-    Math.max(wait, listsAt + LISTS_EVERY_MS - Date.now()),
-  );
+    }, due - Date.now()),
+  };
 }
 
 function take(frame: WsRoomFrame, held: QueryClient): void {

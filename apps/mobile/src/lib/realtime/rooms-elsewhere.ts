@@ -16,20 +16,26 @@ const SPREAD_MOST_MS = 60_000;
  * the business of a page of Chats, which reads for itself.
  */
 export function createRoomsElsewhere(client: QueryClient): RoomsReader & { stop: () => void } {
-  let timer: ReturnType<typeof setTimeout> | null = null;
+  let coming: { timer: ReturnType<typeof setTimeout>; due: number } | null = null;
   let readAt = -Infinity;
   // A server that does not know the frame closes the connection over it: it is told once.
   let isKnown = true;
 
+  /** One read for all that is said meanwhile, at the earliest time of them. */
   const readIn = (wait: number): void => {
-    timer ??= setTimeout(
-      () => {
-        timer = null;
+    const due = Math.max(Date.now() + wait, readAt + EVERY_MS);
+    if (coming !== null) {
+      if (coming.due <= due) return;
+      clearTimeout(coming.timer);
+    }
+    coming = {
+      due,
+      timer: setTimeout(() => {
+        coming = null;
         readAt = Date.now();
         refreshChats(client);
-      },
-      Math.max(wait, readAt + EVERY_MS - Date.now()),
-    );
+      }, due - Date.now()),
+    };
   };
   return {
     opened: () => {
@@ -63,8 +69,8 @@ export function createRoomsElsewhere(client: QueryClient): RoomsReader & { stop:
       }
     },
     stop: () => {
-      if (timer !== null) clearTimeout(timer);
-      timer = null;
+      if (coming !== null) clearTimeout(coming.timer);
+      coming = null;
     },
   };
 }
