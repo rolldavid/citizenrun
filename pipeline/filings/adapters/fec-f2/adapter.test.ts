@@ -16,8 +16,10 @@ import { readSavedSample } from '../../../testing/saved-sample.ts';
 import { putRawSnapshot } from '../../raw-snapshot.ts';
 import type { ParseContext, PreviousSnapshot } from '../../types.ts';
 import { fecParseContext } from '../fec/__fixtures__/zz-parse-context.fixtures.ts';
+import { isStatutoryCandidateRecord } from '../fec/candidate-master.ts';
 import { openFecForm2FilingsUrl } from '../fec/openfec-check.ts';
 import {
+  buildCrossCycleMasterTables,
   combineF2ApiParts,
   combineF2Parts,
   createFecF2,
@@ -738,5 +740,63 @@ describe('the Forms 2 adapter', () => {
     });
     const body = (await bucket.getBytes(snapshot?.bodyKey ?? '')) ?? new Uint8Array();
     expect(adapter.parse(body, PARSE)).toMatchObject({ rows: [], errors: 0, withheld: 1 });
+  });
+
+  it('preserves forward-year 2028/2030 records and prior principal committee links across periods while never upgrading status N to C', () => {
+    const tables = buildCrossCycleMasterTables(
+      [
+        {
+          candidateId: 'S8VA00999',
+          name: 'RIVER, JORDAN',
+          partyCode: 'DEM',
+          electionYear: 2028,
+          officeState: 'VA',
+          office: 'S',
+          district: '00',
+          status: 'N',
+        },
+      ],
+      [
+        {
+          candidateId: 'S8VA00999',
+          name: 'RIVER, JORDAN',
+          partyCode: 'DEM',
+          electionYear: 2028,
+          officeState: 'VA',
+          office: 'S',
+          district: '00',
+          status: 'N',
+          principalCommitteeId: 'C00999001',
+        },
+        {
+          candidateId: 'S0NC00888',
+          name: 'VALE, MORGAN',
+          partyCode: 'REP',
+          electionYear: 2030,
+          officeState: 'NC',
+          office: 'S',
+          district: '00',
+          status: 'C',
+          principalCommitteeId: 'C00888002',
+        },
+      ],
+      2028,
+    );
+
+    const statusN = tables.byId.get('S8VA00999');
+    expect(statusN).toBeDefined();
+    expect(statusN?.principalCommitteeId).toBe('C00999001');
+    expect(statusN?.status).toBe('N');
+    if (statusN !== undefined) {
+      expect(isStatutoryCandidateRecord(statusN)).toBe(false);
+    }
+
+    const forward2030 = tables.byId.get('S0NC00888');
+    expect(forward2030).toBeDefined();
+    expect(forward2030?.electionYear).toBe(2030);
+    expect(forward2030?.principalCommitteeId).toBe('C00888002');
+    if (forward2030 !== undefined) {
+      expect(isStatutoryCandidateRecord(forward2030)).toBe(true);
+    }
   });
 });

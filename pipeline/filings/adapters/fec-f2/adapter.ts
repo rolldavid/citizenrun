@@ -499,6 +499,41 @@ export function buildMasterTables(
   };
 }
 
+/**
+ * Pure: merges current and prior two-year candidate master files into `MasterTables` for `cycle`,
+ * keeping forward-year (2028/2030) records and prior-period principal committee associations
+ * intact when a candidate-year pair is absent from the newer period, without ever upgrading
+ * `CAND_STATUS === 'N'` to statutory `'C'`.
+ */
+export function buildCrossCycleMasterTables(
+  currentRecords: readonly CandidateMasterRecord[],
+  priorRecords: readonly CandidateMasterRecord[],
+  cycle: number,
+): MasterTables {
+  const merged = new Map<string, CandidateMasterRecord>();
+  const keyOf = (record: CandidateMasterRecord): string =>
+    `${record.candidateId}|${record.electionYear === null ? '' : String(record.electionYear)}`;
+  for (const record of priorRecords) {
+    merged.set(keyOf(record), record);
+  }
+  for (const record of currentRecords) {
+    const key = keyOf(record);
+    const prior = merged.get(key);
+    // Keep prior principal committee link as historical provenance if the newer master omits it,
+    // while strictly preserving the newer master's CAND_STATUS (never upgrading 'N' to 'C').
+    if (
+      prior !== undefined &&
+      record.principalCommitteeId === undefined &&
+      prior.principalCommitteeId !== undefined
+    ) {
+      merged.set(key, { ...record, principalCommitteeId: prior.principalCommitteeId });
+    } else {
+      merged.set(key, record);
+    }
+  }
+  return buildMasterTables([...merged.values()], cycle);
+}
+
 function candidateIdState(candidateId: string): string {
   return CAND_ID_STATE.exec(candidateId)?.[1] ?? '';
 }

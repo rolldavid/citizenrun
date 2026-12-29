@@ -82,6 +82,7 @@ import {
   BudgetRefreshError,
   STATE_GOVERNMENT_BUDGET_COUNTER,
   WebsiteRefreshError,
+  bodyRecorder,
   loadSchool,
   runState,
   s01Base,
@@ -2073,5 +2074,35 @@ describe('stage 1: voting districts', () => {
       ['tiger-vtd20', '2020'],
       ['tiger-baf2020', '2020'],
     ]);
+  });
+
+  it('bodyRecorder records both requested and final URLs so listed home pages are cached without a second request', async () => {
+    const sha = 'a'.repeat(64);
+    const cacheKey = bucketKeys.rawCache(sha, 'html');
+    let fetches = 0;
+    const recorded = bodyRecorder({
+      fetch: () => {
+        fetches += 1;
+        return Promise.resolve({
+          kind: 'ok',
+          finalUrl: 'https://www.listedtown.example.gov/home?ref=1',
+          status: 200,
+          contentType: 'text/html; charset=utf-8',
+          etag: '"v1"',
+          lastModified: null,
+          sha256: sha,
+          bytes: 120,
+          cacheKey,
+        });
+      },
+      download: () => Promise.reject(new Error('unused')),
+      stream: () => Promise.reject(new Error('unused')),
+    });
+
+    await recorded.fetcher.fetch({ url: 'https://listedtown.example.gov/', class: 'crawl' });
+    expect(fetches).toBe(1);
+    expect(recorded.body('https://listedtown.example.gov/')?.sha256).toBe(sha);
+    expect(recorded.body('https://www.listedtown.example.gov/home')?.cacheKey).toBe(cacheKey);
+    expect(recorded.body('https://www.listedtown.example.gov/home?ref=1')?.status).toBe(200);
   });
 });

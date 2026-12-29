@@ -9,10 +9,12 @@ import type { StageId } from '../lib/runner.ts';
 import { captureLogger } from '../testing/capture-log.ts';
 import { filingsRunContext, memoryBucket, writeStageOutput } from '../testing/filings.ts';
 import {
+  detectParallelTrackOverlaps,
   dueThisRun,
   findSeasonCalendarGaps,
   isOpen,
   isSeasonWatchDue,
+  openParallelTracks,
   openWindows,
   stateWindows,
   windowsFromSeasonFilings,
@@ -540,6 +542,142 @@ describe('2027 season table windows and calendar check', () => {
         place: 'Kentucky statewide',
         electionDate: '2027-05-18',
         role: 'election_date',
+      },
+    ]);
+  });
+});
+
+describe('parallel filing tracks overlapping primaries and write-in deadlines', () => {
+  it('keeps write-in tracks open after regular close and keeps general/independent tracks independent of linked primaries', () => {
+    const tracks = [
+      // Same-cycle regular close already past while write-in deadline remains open.
+      {
+        officeSlug: 'il-cedar-village-trustee',
+        electionDate: '2027-04-06',
+        contestKind: 'general',
+        track: 'nonpartisan',
+        opensOn: '2026-12-07',
+        closesOn: '2026-12-14',
+      },
+      {
+        officeSlug: 'il-cedar-village-trustee',
+        electionDate: '2027-04-06',
+        contestKind: 'general',
+        track: 'write_in',
+        opensOn: null,
+        closesOn: '2027-02-04',
+      },
+      // General independent route closing before linked primary in the same year.
+      {
+        officeSlug: 'mi-oak-city-council',
+        electionDate: '2027-08-03',
+        contestKind: 'primary',
+        track: 'party_primary',
+        opensOn: '2027-01-15',
+        closesOn: '2027-04-20',
+      },
+      {
+        officeSlug: 'mi-oak-city-council',
+        electionDate: '2027-11-02',
+        contestKind: 'general',
+        track: 'independent',
+        opensOn: '2027-02-01',
+        closesOn: '2027-07-15',
+      },
+      // General route opening (via early petition circulation) before linked primary.
+      {
+        officeSlug: 'pa-pine-county-commissioner',
+        electionDate: '2027-05-18',
+        contestKind: 'primary',
+        track: 'party_primary',
+        opensOn: '2027-02-16',
+        closesOn: '2027-03-09',
+      },
+      {
+        officeSlug: 'pa-pine-county-commissioner',
+        electionDate: '2027-11-02',
+        contestKind: 'general',
+        track: 'independent',
+        opensOn: '2027-03-10',
+        closesOn: '2027-08-02',
+        petitionOpens: '2027-02-17',
+      },
+      // Special election coexisting with regular contest on the same office.
+      {
+        officeSlug: 'va-maple-town-council',
+        electionDate: '2027-03-09',
+        contestKind: 'special',
+        track: 'nonpartisan',
+        opensOn: '2026-12-15',
+        closesOn: '2027-01-08',
+      },
+      {
+        officeSlug: 'va-maple-town-council',
+        electionDate: '2027-11-02',
+        contestKind: 'general',
+        track: 'nonpartisan',
+        opensOn: '2027-01-02',
+        closesOn: '2027-06-15',
+      },
+    ];
+
+    // On 2027-01-20: IL regular track is closed, yet IL write-in track stays independently open.
+    const openJan20 = openParallelTracks(tracks, '2027-01-20');
+    expect(
+      openJan20
+        .filter((w) => w.officeSlug === 'il-cedar-village-trustee')
+        .map((w) => [w.track, w.closesOn]),
+    ).toEqual([['write_in', '2027-02-04']]);
+
+    // On 2027-06-01: MI primary track is closed, yet MI independent general track stays open before the August primary.
+    const openJun01 = openParallelTracks(tracks, '2027-06-01');
+    expect(
+      openJun01
+        .filter((w) => w.officeSlug === 'mi-oak-city-council')
+        .map((w) => [w.contestKind, w.track, w.closesOn]),
+    ).toEqual([['general', 'independent', '2027-07-15']]);
+
+    // On 2027-02-18: PA independent general track is already open via petition availability alongside primary.
+    const openFeb18 = openParallelTracks(tracks, '2027-02-18');
+    expect(
+      openFeb18
+        .filter((w) => w.officeSlug === 'pa-pine-county-commissioner')
+        .map((w) => [w.contestKind, w.track]),
+    ).toEqual([
+      ['primary', 'party_primary'],
+      ['general', 'independent'],
+    ]);
+
+    // On 2027-01-05: VA special and regular tracks are both open simultaneously; on 2027-02-01 special closed, regular stays open.
+    expect(
+      openParallelTracks(tracks, '2027-01-05')
+        .filter((w) => w.officeSlug === 'va-maple-town-council')
+        .map((w) => w.contestKind),
+    ).toEqual(['special', 'general']);
+    expect(
+      openParallelTracks(tracks, '2027-02-01')
+        .filter((w) => w.officeSlug === 'va-maple-town-council')
+        .map((w) => w.contestKind),
+    ).toEqual(['general']);
+
+    expect(detectParallelTrackOverlaps(tracks)).toEqual([
+      {
+        officeSlug: 'il-cedar-village-trustee',
+        generalBeforePrimary: false,
+        writeInAfterRegularClose: true,
+        petitionBeforeOpen: false,
+      },
+      {
+        officeSlug: 'mi-oak-city-council',
+        generalBeforePrimary: true,
+        writeInAfterRegularClose: false,
+        petitionBeforeOpen: false,
+      },
+      {
+        officeSlug: 'pa-pine-county-commissioner',
+        generalBeforePrimary: true,
+        writeInAfterRegularClose: false,
+        petitionBeforeOpen: true,
       },
     ]);
   });

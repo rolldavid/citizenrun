@@ -1,7 +1,18 @@
+import { createHash } from 'node:crypto';
 import { contactPlaceKeys, contactPointSet } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { confirmPhoneContacts } from '../contacts/confirm.ts';
-import { extractUnitHomePageContacts } from './unit-contact.ts';
+import { writePageIndex } from '../crawlers/page-index.ts';
+import type { PipelineEnv } from '../env.ts';
+import { bucketKeys } from '../lib/bucket.ts';
+import { NO_FETCHER, createRunContext } from '../lib/runner.ts';
+import { captureLogger } from '../testing/capture-log.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
+  extractStateUnitHomePageContacts,
+  extractUnitHomePageContacts,
+  loadStoredUnitHomePages,
+} from './unit-contact.ts';
 
 describe('extractUnitHomePageContacts (rev-35 collector rules)', () => {
   it('reads footer first, strips nav menus, rejects vendor meeting links, and extracts valid contact points passing contactPointSet', () => {
@@ -335,5 +346,134 @@ describe('extractUnitHomePageContacts (rev-35 collector rules)', () => {
       facebook: 'https://www.facebook.com/LincolnCountyNC',
       x: 'https://x.com/LincolnCountyNC',
     });
+  });
+
+  it('loads stored home pages with zero HTTP requests largest places first and prioritizes dedicated agenda links', async () => {
+    const bucket = createMemoryBucket();
+    const { log } = captureLogger();
+    const env: PipelineEnv = Object.freeze({
+      DATA_BUCKET: 'fixture',
+      DATA_ENDPOINT: 'http://localhost:8333',
+      DATA_REGION: 'us-east-1',
+      DATA_ACCESS_KEY_ID: 'fixture',
+      DATA_SECRET_ACCESS_KEY: 'fixture',
+      S3_FORCE_PATH_STYLE: true,
+      LOG_LEVEL: 'error',
+      PIPELINE_RUN_ID: 'unit-contact-test',
+      FEC_API_KEY: null,
+      PIPELINE_SCRATCH_URL: null,
+      ANTHROPIC_API_KEY: null,
+      AI_BUDGET_USD: null,
+      AI_LABELS_BUDGET_USD: null,
+      isCi: false,
+    });
+    const ctx = createRunContext({
+      env,
+      now: new Date('2026-12-29T12:00:00.000Z'),
+      bucket,
+      fetcher: NO_FETCHER,
+      log,
+    });
+
+    const smallHtml = `<!doctype html><html><head><title>Town of Smallville</title></head><body>
+      <a href="/contact">Contact Us</a>
+      <a href="/meetings">Meetings</a>
+      <a href="/agendas">Council Agendas</a>
+      <footer><p>Town Hall Main Office: (540) 555-2200</p></footer>
+    </body></html>`;
+    const bigHtml = `<!doctype html><html><head><title>City of Bigtown</title></head><body>
+      <a href="/contact-us">Contact Us</a>
+      <a href="/agendas-and-minutes">Agendas and Minutes</a>
+      <footer>
+        <p>Mayor Morgan Rivera: (540) 555-2999</p>
+        <p>City Hall Main Office: (540) 555-2300</p>
+        <p>City Hall<br />123 Main St, Bigtown, VA 22001</p>
+      </footer>
+    </body></html>`;
+
+    const smallBytes = Buffer.from(smallHtml, 'utf8');
+    const bigBytes = Buffer.from(bigHtml, 'utf8');
+    const smallSha = createHash('sha256').update(smallBytes).digest('hex');
+    const bigSha = createHash('sha256').update(bigBytes).digest('hex');
+
+    await bucket.putBytes(bucketKeys.rawCache(smallSha, 'html'), smallBytes, 'text/html');
+    await bucket.putBytes(bucketKeys.rawCache(bigSha, 'html'), bigBytes, 'text/html');
+    await writePageIndex(bucket, 'VA', [
+      {
+        url: 'https://smallville.example.invalid/',
+        host: 'smallville.example.invalid',
+        jurisdiction_key: 'census:510001',
+        kind: 'html',
+        status: 200,
+        etag: null,
+        last_modified: null,
+        raw_sha256: smallSha,
+        text_sha256: null,
+        fetched_at: '2026-12-28T10:00:00.000Z',
+        checked_at: '2026-12-28T10:00:00.000Z',
+        selected: true,
+        reason: 'unit_home_validated',
+      },
+      {
+        url: 'https://bigtown.example.invalid/',
+        host: 'bigtown.example.invalid',
+        jurisdiction_key: 'census:510002',
+        kind: 'html',
+        status: 200,
+        etag: null,
+        last_modified: null,
+        raw_sha256: bigSha,
+        text_sha256: null,
+        fetched_at: '2026-12-28T10:00:00.000Z',
+        checked_at: '2026-12-28T10:00:00.000Z',
+        selected: true,
+        reason: 'unit_home_validated',
+      },
+    ]);
+
+    const stored = await loadStoredUnitHomePages(ctx, 'VA', [
+      {
+        source_key: 'census:510001',
+        name: 'Smallville town',
+        state: 'VA',
+        kind: 'city',
+        website: 'https://smallville.example.invalid/',
+        population: 1_200,
+        census_active: true,
+      },
+      {
+        source_key: 'census:510002',
+        name: 'Bigtown city',
+        state: 'VA',
+        kind: 'city',
+        website: 'https://bigtown.example.invalid/',
+        population: 250_000,
+        census_active: true,
+      },
+    ]);
+
+    expect(stored.map((item) => item.jurisdiction.source_key)).toEqual([
+      'census:510002',
+      'census:510001',
+    ]);
+
+    const batch = extractStateUnitHomePageContacts({
+      pages: stored,
+      peopleByUnit: new Map([['census:510002', ['Morgan Rivera']]]),
+    });
+    expect(batch.scanned).toBe(2);
+    expect(batch.hijacked).toBe(0);
+    // Dedicated /agendas link is chosen over /meetings for Smallville.
+    expect(
+      batch.contactPoints.find(
+        (point) => point.owner_key === 'census:510001' && point.kind === 'meeting_link',
+      )?.value,
+    ).toBe('https://smallville.example.invalid/agendas');
+    // Listed person's phone is never emitted; City Hall main phone is kept.
+    expect(
+      batch.contactPoints.find(
+        (point) => point.owner_key === 'census:510002' && point.kind === 'phone',
+      )?.value,
+    ).toBe('(540) 555-2300');
   });
 });

@@ -34,6 +34,26 @@ export type WindowTrack = {
   readonly closesOn: string | null;
   readonly petitionOpens?: string | null;
   readonly openingBasis?: OpeningBasis | null;
+  readonly track?: string | null;
+  readonly contestKind?: string | null;
+};
+
+/** One track's independently evaluated filing window on an office. */
+export type ParallelTrackWindow = {
+  readonly officeSlug: string;
+  readonly electionDate: string;
+  readonly contestKind: string | null;
+  readonly track: string | null;
+  readonly opensOn: string;
+  readonly closesOn: string;
+};
+
+/** Parallel-track overlap diagnostics for a single office within a cycle. */
+export type ParallelTrackOverlap = {
+  readonly officeSlug: string;
+  readonly generalBeforePrimary: boolean;
+  readonly writeInAfterRegularClose: boolean;
+  readonly petitionBeforeOpen: boolean;
 };
 
 /** The office of a track: its slug and the jurisdiction it belongs to. */
@@ -127,6 +147,158 @@ export function isOpen(window: FilingWindow, today: string): boolean {
     addDays(window.opensOn, -WINDOW_LEAD_DAYS) <= today &&
     today <= addDays(window.closesOn, WINDOW_GRACE_DAYS)
   );
+}
+
+/**
+ * Resolves each track's own independent `(opensOn, closesOn)` window without collapsing sibling
+ * tracks on the same office or cycle. A track whose regular close has passed never closes an
+ * independent general track, a linked primary track, a special-election track, or a later
+ * same-cycle write-in track.
+ */
+export function parallelTrackWindows(tracks: readonly WindowTrack[]): ParallelTrackWindow[] {
+  const out: ParallelTrackWindow[] = [];
+  for (const track of tracks) {
+    if (track.closesOn === null) continue;
+    const baseOpensOn =
+      effectiveOpeningDate({
+        opens_on: track.opensOn,
+        closes_on: track.closesOn,
+        petition_opens: track.petitionOpens ?? null,
+        opening_basis: track.openingBasis ?? null,
+      }) ?? addDays(track.closesOn, -UNKNOWN_OPEN_LOOKBACK_DAYS);
+    const opensOn =
+      track.petitionOpens !== undefined &&
+      track.petitionOpens !== null &&
+      track.petitionOpens < baseOpensOn
+        ? track.petitionOpens
+        : baseOpensOn;
+    out.push({
+      officeSlug: track.officeSlug,
+      electionDate: track.electionDate,
+      contestKind: track.contestKind ?? null,
+      track: track.track ?? null,
+      opensOn,
+      closesOn: track.closesOn,
+    });
+  }
+  return out.sort(
+    (a, b) =>
+      byteOrder(a.officeSlug, b.officeSlug) ||
+      byteOrder(a.electionDate, b.electionDate) ||
+      byteOrder(a.contestKind ?? '', b.contestKind ?? '') ||
+      byteOrder(a.track ?? '', b.track ?? '') ||
+      byteOrder(a.opensOn, b.opensOn) ||
+      byteOrder(a.closesOn, b.closesOn),
+  );
+}
+
+/**
+ * Returns every filing track independently open on `today` (using `opensOn - 1 <= today <= closesOn + 7`).
+ * Closing one track on an office never closes parallel general, primary, special, or write-in tracks.
+ */
+export function openParallelTracks(
+  tracks: readonly WindowTrack[],
+  today: string,
+): ParallelTrackWindow[] {
+  return parallelTrackWindows(tracks).filter(
+    (win) =>
+      addDays(win.opensOn, -WINDOW_LEAD_DAYS) <= today &&
+      today <= addDays(win.closesOn, WINDOW_GRACE_DAYS),
+  );
+}
+
+/**
+ * Detects offices whose linked tracks overlap in ways that must remain open independently:
+ * - `generalBeforePrimary`: a general/independent route opens or closes before the earliest linked
+ *   primary election date in the same calendar year.
+ * - `writeInAfterRegularClose`: a same-cycle write-in deadline closes strictly after a regular
+ *   (non-write-in) track on the same election closes.
+ * - `petitionBeforeOpen`: petition availability precedes the application opening date.
+ */
+export function detectParallelTrackOverlaps(
+  tracks: readonly WindowTrack[],
+): ParallelTrackOverlap[] {
+  const byOffice = new Map<string, WindowTrack[]>();
+  for (const track of tracks) {
+    const list = byOffice.get(track.officeSlug) ?? [];
+    list.push(track);
+    byOffice.set(track.officeSlug, list);
+  }
+  const overlaps: ParallelTrackOverlap[] = [];
+  for (const [officeSlug, officeTracks] of byOffice) {
+    const earliestPrimaryByYear = new Map<string, string>();
+    for (const t of officeTracks) {
+      if (t.contestKind === 'primary' || t.track === 'party_primary') {
+        const year = t.electionDate.slice(0, 4);
+        const prev = earliestPrimaryByYear.get(year);
+        if (prev === undefined || t.electionDate < prev) {
+          earliestPrimaryByYear.set(year, t.electionDate);
+        }
+      }
+    }
+
+    let generalBeforePrimary = false;
+    let writeInAfterRegularClose = false;
+    let petitionBeforeOpen = false;
+
+    const regularCloseByElection = new Map<string, string>();
+    for (const t of officeTracks) {
+      if (
+        t.petitionOpens !== undefined &&
+        t.petitionOpens !== null &&
+        t.opensOn !== null &&
+        t.petitionOpens < t.opensOn
+      ) {
+        petitionBeforeOpen = true;
+      }
+      if (t.closesOn === null) continue;
+      if (t.track !== 'write_in') {
+        const prev = regularCloseByElection.get(t.electionDate);
+        if (prev === undefined || t.closesOn > prev) {
+          regularCloseByElection.set(t.electionDate, t.closesOn);
+        }
+      }
+      if (t.contestKind === 'general' || t.track === 'independent') {
+        const year = t.electionDate.slice(0, 4);
+        const primaryDate = earliestPrimaryByYear.get(year);
+        if (primaryDate !== undefined) {
+          const openDate = effectiveOpeningDate({
+            opens_on: t.opensOn,
+            closes_on: t.closesOn,
+            petition_opens: t.petitionOpens ?? null,
+            opening_basis: t.openingBasis ?? null,
+          });
+          const earliestStart =
+            t.petitionOpens !== undefined &&
+            t.petitionOpens !== null &&
+            (openDate === null || t.petitionOpens < openDate)
+              ? t.petitionOpens
+              : openDate;
+          if (t.closesOn < primaryDate || (earliestStart !== null && earliestStart < primaryDate)) {
+            generalBeforePrimary = true;
+          }
+        }
+      }
+    }
+
+    for (const t of officeTracks) {
+      if (t.track !== 'write_in' || t.closesOn === null) continue;
+      const regularClose = regularCloseByElection.get(t.electionDate);
+      if (regularClose !== undefined && t.closesOn > regularClose) {
+        writeInAfterRegularClose = true;
+      }
+    }
+
+    if (generalBeforePrimary || writeInAfterRegularClose || petitionBeforeOpen) {
+      overlaps.push({
+        officeSlug,
+        generalBeforePrimary,
+        writeInAfterRegularClose,
+        petitionBeforeOpen,
+      });
+    }
+  }
+  return overlaps.sort((a, b) => byteOrder(a.officeSlug, b.officeSlug));
 }
 
 /** The local date at `now` in `zone`; the fallback zone (America/New_York) when the zone is null. */

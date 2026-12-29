@@ -23,6 +23,12 @@ import {
 } from '../contacts/filter.ts';
 import type { ContactFilterEdition } from '../contacts/filter.ts';
 import type { ContactPoint } from '../contacts/schema.ts';
+import {
+  UNIT_HOMEPAGE_SOURCE_ID,
+  extractStateUnitHomePageContacts,
+  loadStoredUnitHomePages,
+} from '../crawl/unit-contact.ts';
+import type { StoredUnitHomePage } from '../crawl/unit-contact.ts';
 import { isReadSource, loadSources } from '../lib/data-files.ts';
 import type { SourceEntry } from '../lib/data-files.ts';
 import { readStageMeta } from '../lib/runner.ts';
@@ -121,6 +127,7 @@ export const S06_CONTACT_SOURCE_IDS = [
   VT_MUNI_SOURCE_ID,
   ME_CLERK_SOURCE_ID,
   DC_ANC.key,
+  UNIT_HOMEPAGE_SOURCE_ID,
 ] as const;
 
 type SourceRow = Pick<SourceEntry, 'id' | 'forbidden' | 'adapter' | 'link_only'>;
@@ -154,6 +161,11 @@ export type S06ContactsDeps = {
     ctx: RunContext,
   ) => Promise<ContactFeedLoadResult<StateDirectoryContactRow>>;
   readonly fetchDcAncMailboxes?: (ctx: RunContext) => Promise<readonly AncSeatMailbox[]>;
+  readonly loadUnitHomePages?: (
+    ctx: RunContext,
+    state: string,
+    jurisdictions: readonly BJurisdiction[],
+  ) => Promise<readonly StoredUnitHomePage[]>;
 };
 
 type MemoizedNationalFeeds = {
@@ -349,6 +361,10 @@ export function makeS06Contacts(deps: S06ContactsDeps = {}): StageModule {
   const fetchMe = deps.fetchMeClerks ?? ((ctx: RunContext) => fetchMeClerkContacts(ctx));
   const fetchDcAnc =
     deps.fetchDcAncMailboxes ?? ((ctx: RunContext) => fetchDcAncSeatMailboxes(ctx));
+  const loadUnitHomePages =
+    deps.loadUnitHomePages ??
+    ((ctx: RunContext, state: string, jurisdictions: readonly BJurisdiction[]) =>
+      loadStoredUnitHomePages(ctx, state, jurisdictions));
 
   const memoByCtx = new WeakMap<RunContext, MemoizedNationalFeeds>();
   let cachedSources: Promise<readonly SourceRow[]> | null = null;
@@ -614,6 +630,44 @@ export function makeS06Contacts(deps: S06ContactsDeps = {}): StageModule {
             feedRefusals.add('owner_not_found');
           }
           feedCounts[DC_ANC.key] = matched.contacts.length;
+        }
+      }
+
+      // 6. Stored official government unit home pages (zero additional HTTP requests, largest places first).
+      if (canReadSource(UNIT_HOMEPAGE_SOURCE_ID, sources)) {
+        const storedHomePages = await safeLoadFeed(ctx, UNIT_HOMEPAGE_SOURCE_ID, () =>
+          loadUnitHomePages(ctx, state, jurisdictions),
+        );
+        if (storedHomePages !== null && storedHomePages.length > 0) {
+          const peopleByKey = new Map(people.map((person) => [person.source_key, person.name]));
+          const unitByOffice = new Map(
+            offices.map((office) => [office.slug, office.jurisdiction_key]),
+          );
+          const peopleByUnit = new Map<string, Set<string>>();
+          for (const holder of officeholders) {
+            const name = peopleByKey.get(holder.person_key);
+            const unitKey = unitByOffice.get(holder.office_key);
+            if (name === undefined || unitKey === undefined) continue;
+            let set = peopleByUnit.get(unitKey);
+            if (set === undefined) {
+              set = new Set<string>();
+              peopleByUnit.set(unitKey, set);
+            }
+            set.add(name);
+          }
+          const peopleListByUnit = new Map<string, readonly string[]>(
+            [...peopleByUnit.entries()].map(([unitKey, names]) => [unitKey, [...names]]),
+          );
+          const extracted = extractStateUnitHomePageContacts({
+            pages: storedHomePages,
+            peopleByUnit: peopleListByUnit,
+            sourceId: UNIT_HOMEPAGE_SOURCE_ID,
+          });
+          candidates.push(...extracted.contactPoints);
+          for (let i = 0; i < extracted.hijacked; i += 1) {
+            feedRefusals.add('hijacked_homepage');
+          }
+          feedCounts[UNIT_HOMEPAGE_SOURCE_ID] = extracted.contactPoints.length;
         }
       }
 

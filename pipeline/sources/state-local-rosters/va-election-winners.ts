@@ -86,7 +86,7 @@ export const VA_ELECTION_WINNERS: DirectorySource = {
 const JSON_MAX_BYTES = 10_000_000;
 const CSV_MAX_BYTES = 10_000_000;
 
-/** Raw columns of Virginia's "Election Winners" Windows-1252 CSV report. */
+/** Raw columns of Virginia's "Election Winners" CSV report. */
 export type WinnerCsvRow = {
   readonly locality: string;
   readonly district: string;
@@ -94,6 +94,11 @@ export type WinnerCsvRow = {
   readonly politicalParty: string;
   readonly ballotName: string;
   readonly seats: number;
+  /**
+   * Optional source CandidateId token, kept strictly internal for within-scope collision checks
+   * and never emitted on DirectoryRow or used as a cross-election person identifier.
+   */
+  readonly candidateId?: string;
 };
 
 /** One general Election Winners CSV file together with its election metadata. */
@@ -372,9 +377,40 @@ function extractTownWardSeat(district: string, office: string): string | null {
   return null;
 }
 
-/** Parses RFC-4180 CSV bytes encoded in Windows-1252 into typed `WinnerCsvRow` objects. */
-export function parseWindows1252Csv(bytes: Uint8Array): WinnerCsvRow[] {
-  const text = new TextDecoder('windows-1252').decode(bytes);
+/**
+ * Namespaces a Virginia Election Winners `CandidateId` token strictly by issuer, election,
+ * contest, district, and term class so source tokens never collide across elections or offices.
+ */
+export function vaScopedWinnerCandidateKey(input: {
+  readonly election: string;
+  readonly contest: string;
+  readonly district: string;
+  readonly termClass: 'regular' | 'special';
+  readonly candidateId: string;
+}): string | null {
+  const token = words(input.candidateId);
+  if (token === '') return null;
+  const part = (value: string): string => words(value).toLowerCase();
+  return [
+    'va-enr',
+    part(input.election),
+    part(input.contest),
+    part(input.district),
+    input.termClass,
+    token,
+  ].join('|');
+}
+
+function decodeVaCsvBytes(bytes: Uint8Array): string {
+  try {
+    return new TextDecoder('utf-8', { fatal: true }).decode(bytes);
+  } catch {
+    return new TextDecoder('windows-1252').decode(bytes);
+  }
+}
+
+function parseVaWinnersCsvInternal(bytes: Uint8Array, includeScopedToken: boolean): WinnerCsvRow[] {
+  const text = decodeVaCsvBytes(bytes);
   const grid: string[][] = [];
   let row: string[] = [];
   let field = '';
@@ -417,10 +453,13 @@ export function parseWindows1252Csv(bytes: Uint8Array): WinnerCsvRow[] {
   const iParty = indexOf('PoliticalParty');
   const iBallot = indexOf('BallotName');
   const iSeats = indexOf('Seats');
+  const iCandidateId = indexOf('CandidateId');
   if (iLoc < 0 || iDist < 0 || iOff < 0 || iBallot < 0) return [];
   const out: WinnerCsvRow[] = [];
   for (const cells of grid.slice(1)) {
     const seatsRaw = iSeats >= 0 ? Number.parseInt((cells[iSeats] ?? '').trim(), 10) : 1;
+    const candidateId =
+      includeScopedToken && iCandidateId >= 0 ? words(cells[iCandidateId] ?? '') : '';
     out.push({
       locality: words(cells[iLoc] ?? ''),
       district: words(cells[iDist] ?? ''),
@@ -428,9 +467,20 @@ export function parseWindows1252Csv(bytes: Uint8Array): WinnerCsvRow[] {
       politicalParty: iParty >= 0 ? words(cells[iParty] ?? '') : '',
       ballotName: words(cells[iBallot] ?? ''),
       seats: Number.isFinite(seatsRaw) && seatsRaw > 0 ? seatsRaw : 1,
+      ...(candidateId !== '' ? { candidateId } : {}),
     });
   }
   return out;
+}
+
+/** Parses RFC-4180 CSV bytes (UTF-8 with Windows-1252 fallback) into typed `WinnerCsvRow` objects while dropping CandidateId. */
+export function parseWindows1252Csv(bytes: Uint8Array): WinnerCsvRow[] {
+  return parseVaWinnersCsvInternal(bytes, false);
+}
+
+/** Parses Election Winners CSV bytes keeping `candidateId` strictly for within-scope collision checks. */
+export function parseVaWinnersCsvWithScopedTokens(bytes: Uint8Array): WinnerCsvRow[] {
+  return parseVaWinnersCsvInternal(bytes, true);
 }
 
 /** Extracts the Election Winners CSV report metadata from an election detail JSON object. */
@@ -1335,11 +1385,30 @@ function isInferredTwoYearCouncil(
   );
 }
 
+/**
+ * Charter-verified Virginia town mayor term durations (in years) where the mayor's term differs
+ * from the generic 4-year default or from the town council's cycle:
+ * - 2-year mayor charters: Saltville, Onancock, Appomattox, Hillsville, Pamplin City, Purcellville
+ *   (https://law.lis.virginia.gov/charters/<town>/)
+ * - 4-year mayor charter: Exmore (https://law.lis.virginia.gov/charters/exmore/)
+ */
+export const VA_TOWN_MAYOR_CHARTER_TERM_YEARS: Readonly<Record<string, number>> = {
+  'town|saltville|mayor': 2,
+  'town|onancock|mayor': 2,
+  'town|appomattox|mayor': 2,
+  'town|hillsville|mayor': 2,
+  'town|pamplin city|mayor': 2,
+  'town|purcellville|mayor': 2,
+  'town|exmore|mayor': 4,
+};
+
 function defaultTermYears(
   target: NormalizedUnitTarget,
   mode: ClassMode,
   isTwoYearSchedule: boolean,
 ): number {
+  const charterTerm = VA_TOWN_MAYOR_CHARTER_TERM_YEARS[bodyKeyOf(target)];
+  if (charterTerm !== undefined) return charterTerm;
   if (isTwoYearSchedule) return 2;
   if (target.termYearsHint !== null) return target.termYearsHint;
   if (mode === 'two_class' || mode === 'annual_4yr') return 4;
@@ -1458,6 +1527,8 @@ export function buildVirginiaWinnersRoster(input: {
   }
 
   const records: ParsedWinnerRecord[] = [];
+  const rawRows: DirectoryRow[] = [];
+  const unread: string[] = [];
   // Track all non-special single-seat regular contest years per label — including write-in wins
   // whose placeholder name is skipped — so an even-year unexpired election following a 2023/2025
   // write-in full-term election (e.g. Mecklenburg County School Board District 4) still preserves
@@ -1467,6 +1538,40 @@ export function buildVirginiaWinnersRoster(input: {
   for (const file of input.generalFiles) {
     const electionYear = Number.parseInt(file.electionDate.slice(0, 4), 10);
     if (!Number.isFinite(electionYear)) continue;
+
+    // Detect incompatible normalized names sharing the same scoped CandidateId within this file.
+    // Cross-election reuse gets distinct scoped keys and never collides; within-scope collisions
+    // are held out of seating rather than silently merged.
+    const namesByScopedToken = new Map<string, Set<string>>();
+    for (const row of file.rows) {
+      if (row.candidateId === undefined || row.candidateId === '') continue;
+      const winner = cleanWinnerName(row.ballotName);
+      if (winner === '' || WRITE_IN_PLACEHOLDER_RE.test(winner)) continue;
+      const isSpecial = /\bSpecial\b/iu.test(row.office);
+      const scoped = vaScopedWinnerCandidateKey({
+        election: file.electionId || file.electionDate,
+        contest: row.office,
+        district: row.district || row.locality,
+        termClass: isSpecial ? 'special' : 'regular',
+        candidateId: row.candidateId,
+      });
+      if (scoped === null) continue;
+      const normName = personKeyOfRaw(winner) ?? winner.toLowerCase();
+      let names = namesByScopedToken.get(scoped);
+      if (names === undefined) {
+        names = new Set<string>();
+        namesByScopedToken.set(scoped, names);
+      }
+      names.add(normName);
+    }
+    const collidingScopedTokens = new Set<string>();
+    for (const [scoped, names] of namesByScopedToken) {
+      if (names.size > 1) {
+        collidingScopedTokens.add(scoped);
+      }
+    }
+    const reportedCollisions = new Set<string>();
+
     for (const row of file.rows) {
       const targets = normalizeVirginiaUnit(row.locality, row.district, row.office);
       if (targets.length === 0) continue;
@@ -1481,6 +1586,24 @@ export function buildVirginiaWinnersRoster(input: {
       }
       const winner = cleanWinnerName(row.ballotName);
       if (winner === '' || WRITE_IN_PLACEHOLDER_RE.test(winner)) continue;
+      if (row.candidateId !== undefined && row.candidateId !== '') {
+        const scoped = vaScopedWinnerCandidateKey({
+          election: file.electionId || file.electionDate,
+          contest: row.office,
+          district: row.district || row.locality,
+          termClass: isSpecial ? 'special' : 'regular',
+          candidateId: row.candidateId,
+        });
+        if (scoped !== null && collidingScopedTokens.has(scoped)) {
+          if (!reportedCollisions.has(scoped)) {
+            reportedCollisions.add(scoped);
+            unread.push(
+              `Held scoped CandidateId collision in ${file.electionDate} for ${row.locality || row.district} | ${row.office}`,
+            );
+          }
+          continue;
+        }
+      }
       const party = normalizeParty(row.politicalParty);
       for (const target of targets) {
         records.push({
@@ -1524,9 +1647,6 @@ export function buildVirginiaWinnersRoster(input: {
       cityJointContests.set(key, partnerships);
     }
   }
-
-  const rawRows: DirectoryRow[] = [];
-  const unread: string[] = [];
 
   for (const [key, group] of groups) {
     const sampleTarget = group[0]?.target;
@@ -2080,7 +2200,7 @@ export async function readVirginiaElectionWinners(
       electionId,
       electionDate: report.electionDate,
       sourceUrl: csvBody.finalUrl,
-      rows: parseWindows1252Csv(csvBody.bytes),
+      rows: parseVaWinnersCsvWithScopedTokens(csvBody.bytes),
     });
   }
 
