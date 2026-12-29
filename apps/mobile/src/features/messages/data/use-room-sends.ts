@@ -7,8 +7,8 @@ import { useCallback, useMemo } from 'react';
 import { isAppOnline } from '@/lib/app-activity';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { holdSession } from '@/lib/session-generation';
-
 import { busyFor } from '@/lib/when-free';
+
 import type {
   ChatAttachmentKind,
   RoomMessageInput,

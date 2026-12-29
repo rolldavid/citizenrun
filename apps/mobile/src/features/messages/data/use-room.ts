@@ -4,8 +4,8 @@ import type { UseQueryResult } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 
 import { isAppFocused, isAppOnline, subscribeAppReturn } from '@/lib/app-activity';
-
 import { whenFree } from '@/lib/when-free';
+
 import { IDLE_EDGES, createRoomLive } from './room-live';
 import type { Edges, RoomLive } from './room-live';
 import { roomRequests } from './room-requests';
