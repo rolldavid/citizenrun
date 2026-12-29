@@ -1,5 +1,5 @@
 import type { TFunction } from '@citizenrun/shared';
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
 
@@ -7,7 +7,7 @@ import { useScreenFocused } from '@/lib/navigation';
 import { noteOpener } from '@/lib/opener';
 import { Button } from '@/ui/components/button';
 import { IconButton } from '@/ui/components/icon-button';
-import { showToast } from '@/ui/components/toast';
+import { hideToast, showToast } from '@/ui/components/toast';
 import { useFocusBackOnReturn } from '@/ui/focus-back';
 
 import { useDiscussEntry } from '../view-models/use-discuss-entry';
@@ -27,12 +27,16 @@ export type DiscussEntryProps = {
   testID?: string;
 };
 
+/** What the entry says, while its page is the one in front. */
+const NOTICE = 'discuss.notice';
+
 function sayRefusal(refusal: DiscussRefusal, t: TFunction): void {
   switch (refusal.status) {
     case 'left':
       showToast({
         kind: 'info',
         text: t('campaigns:discussion.left'),
+        testID: NOTICE,
         action: {
           label: t('campaigns:discussion.rejoin'),
           onPress: refusal.onAgain,
@@ -44,6 +48,7 @@ function sayRefusal(refusal: DiscussRefusal, t: TFunction): void {
       showToast({
         kind: 'info',
         text: t('campaigns:discussion.full'),
+        testID: NOTICE,
         action: {
           label: t('common:ui.retry'),
           onPress: refusal.onAgain,
@@ -53,7 +58,11 @@ function sayRefusal(refusal: DiscussRefusal, t: TFunction): void {
       return;
     case 'paused':
     case 'unavailable':
-      showToast({ kind: 'info', text: t(`campaigns:discussion.${refusal.status}`) });
+      showToast({
+        kind: 'info',
+        text: t(`campaigns:discussion.${refusal.status}`),
+        testID: NOTICE,
+      });
       return;
     case 'failed':
       // The one sentence that needs a date this page does not have reads the generic one.
@@ -62,6 +71,7 @@ function sayRefusal(refusal: DiscussRefusal, t: TFunction): void {
         text: t(
           refusal.code === 'handle_change_too_soon' ? 'errors:generic' : `errors:${refusal.code}`,
         ),
+        testID: NOTICE,
       });
   }
 }
@@ -86,8 +96,16 @@ export function DiscussEntry({
     },
     [t],
   );
-  const { opening, onPress } = useDiscussEntry(subject, onRefused);
-  useFocusBackOnReturn(useScreenFocused());
+  const inFront = useScreenFocused();
+  const { opening, onPress } = useDiscussEntry(subject, inFront, onRefused);
+  useFocusBackOnReturn(inFront);
+  // Its buttons act for this page alone.
+  useEffect(() => {
+    if (!inFront) return undefined;
+    return () => {
+      hideToast(NOTICE);
+    };
+  }, [inFront, subject.id]);
   const press = (): void => {
     noteOpener();
     onPress();

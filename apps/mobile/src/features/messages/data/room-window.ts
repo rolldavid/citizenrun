@@ -10,6 +10,8 @@ export type RoomWindow = {
   hasBefore: boolean;
   hasAfter: boolean;
   revision: number;
+  /** The messages that came while the room was open, by their ids: these alone are new on screen. */
+  arrived: readonly string[];
 };
 
 /** The most messages held at once: reading on lets go of those farthest from the reader. */
@@ -32,6 +34,7 @@ export function windowOf(page: RoomMessagesPage): RoomWindow {
     hasBefore: page.hasBefore,
     hasAfter: page.hasAfter,
     revision: page.revision,
+    arrived: [],
   };
 }
 
@@ -98,6 +101,20 @@ function put(window: RoomWindow, message: RoomMessageView): RoomWindow {
   };
 }
 
+/** Marks those of `changed` as arrived that `before` did not hold and `after` does. */
+function withArrivals(
+  before: RoomWindow,
+  after: RoomWindow,
+  changed: readonly RoomMessageView[],
+): RoomWindow {
+  const isIn = (window: RoomWindow, id: string): boolean =>
+    window.messages.some((held) => held.id === id) || window.pending.some((held) => held.id === id);
+  const came = changed.flatMap(({ id }) => (isIn(after, id) && !isIn(before, id) ? [id] : []));
+  return came.length === 0
+    ? after
+    : { ...after, arrived: [...before.arrived, ...came].slice(-WINDOW_MOST) };
+}
+
 /**
  * Whether a message is gone for this person: taken back, or of somebody who is hidden from them. One
  * that lies outside of the part held is not known to be.
@@ -158,14 +175,16 @@ export function withChanges(
     };
   }
   if (gone.size > 0) next = { ...next, messages: forget(next.messages, gone) };
-  return reader.atEnd || next.messages.length <= WINDOW_MOST
-    ? trimmed(next)
-    : { ...next, messages: next.messages.slice(0, WINDOW_MOST), hasAfter: true };
+  next =
+    reader.atEnd || next.messages.length <= WINDOW_MOST
+      ? trimmed(next)
+      : { ...next, messages: next.messages.slice(0, WINDOW_MOST), hasAfter: true };
+  return withArrivals(window, next, changes.changed);
 }
 
 /** One's own message as the server answered it. The changes of others are still to be asked for. */
 export function withSent(window: RoomWindow, message: RoomMessageView): RoomWindow {
-  return trimmed(put(window, message));
+  return withArrivals(window, trimmed(put(window, message)), [message]);
 }
 
 /** A message one took back: its place stays, with nothing in it. */
@@ -200,6 +219,6 @@ function trimmed(window: RoomWindow): RoomWindow {
 /** What is kept of a room that is left: its end, for the next visit; nothing where it is far away. */
 export function keptOf(window: RoomWindow, most: number): RoomWindow | null {
   if (window.hasAfter) return null;
-  if (window.messages.length <= most) return window;
-  return { ...window, messages: window.messages.slice(-most), hasBefore: true };
+  if (window.messages.length <= most) return { ...window, arrived: [] };
+  return { ...window, messages: window.messages.slice(-most), hasBefore: true, arrived: [] };
 }

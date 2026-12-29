@@ -7,6 +7,7 @@ import { assertRouterPath } from './router-path';
 import { holdSession } from './session-generation';
 import { getSessionPresence } from './session-state';
 import { failureCode, readApiFailure } from './view-models/query';
+import { whenFree } from './when-free';
 
 // The one way into a civic discussion (D-1175). Every Discuss of the app calls it, and no other code
 // knows the request behind it.
@@ -21,8 +22,8 @@ export type DiscussionSubject = {
 
 export type DiscussOutcome =
   | { status: 'joined'; roomId: string }
-  /** The person left it before: joining again takes a press of its own. */
-  | { status: 'left_before' }
+  /** The person left it before: joining again takes a press of its own. `roomId` is where. */
+  | { status: 'left_before'; roomId?: string }
   | { status: 'full' }
   | { status: 'paused' }
   | { status: 'unavailable' }
@@ -30,9 +31,14 @@ export type DiscussOutcome =
   | { status: 'signIn' }
   | { status: 'failed'; code: ErrorCode };
 
+/** A discussion's page: its messages, or for somebody who left it the way back in. */
+export function discussionPath(roomId: string): string {
+  return `/chats/discussion/${roomId}`;
+}
+
 /** Opens a discussion the person is in. */
 export function openRoom(roomId: string): void {
-  const path = `/chats/discussion/${roomId}`;
+  const path = discussionPath(roomId);
   assertRouterPath(path);
   router.push(path);
 }
@@ -45,7 +51,7 @@ function cameOf({ state, roomId }: DiscussionDoor, isStillHere: () => boolean): 
       if (isStillHere()) openRoom(roomId);
       return { status: 'joined', roomId };
     case 'left':
-      return { status: 'left_before' };
+      return roomId === null ? { status: 'left_before' } : { status: 'left_before', roomId };
     case 'full':
     case 'paused':
       return { status: state };
@@ -64,27 +70,36 @@ function cameOf({ state, roomId }: DiscussionDoor, isStillHere: () => boolean): 
  * Takes up the membership the person had ended. The door says which one that is; where another device
  * was quicker, it is read once more.
  */
-async function rejoin(path: string): Promise<DiscussionDoor> {
-  const read = (): Promise<DiscussionDoor> => apiFetch<DiscussionDoor>(path, { method: 'GET' });
+async function rejoin(path: string, isWanted: () => boolean): Promise<DiscussionDoor> {
+  const read = (): Promise<DiscussionDoor> =>
+    whenFree(() => apiFetch<DiscussionDoor>(path, { method: 'GET' }), isWanted);
   const door = await read();
   const { state, roomId, epoch } = door;
   if (state !== 'left' || roomId === null || epoch === null) return door;
   try {
-    return await apiFetch<DiscussionDoor>(`/v1/rooms/${roomId}/rejoin`, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ epoch }),
-    });
+    return await whenFree(
+      () =>
+        apiFetch<DiscussionDoor>(`/v1/rooms/${roomId}/rejoin`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ epoch }),
+        }),
+      isWanted,
+    );
   } catch (error) {
     if (error instanceof ApiError && error.code === 'membership_changed') return read();
     throw error;
   }
 }
 
-/** Joins the subject's discussion and opens it. It never follows and never opens the record page. */
+/**
+ * Joins the subject's discussion and opens it. It never follows and never opens the record page. Where
+ * many come at once it waits for its turn. `isWanted` says whether the person still waits for it: a
+ * chat never opens over another page than the one it was asked for on.
+ */
 export async function openDiscussion(
   { kind, id, slug }: DiscussionSubject,
-  options: { rejoin?: boolean } = {},
+  options: { rejoin?: boolean; isWanted?: () => boolean } = {},
 ): Promise<DiscussOutcome> {
   if (getSessionPresence() === 'absent') {
     keepForSignIn(
@@ -94,13 +109,17 @@ export async function openDiscussion(
     );
     return { status: 'signIn' };
   }
-  const isStillHere = holdSession();
+  const isSameSession = holdSession();
+  const isStillHere = (): boolean => isSameSession() && options.isWanted?.() !== false;
   const path = `/v1/discussions/${kind}/${id}`;
   try {
     const door =
       options.rejoin === true
-        ? await rejoin(path)
-        : await apiFetch<DiscussionDoor>(`${path}/join`, { method: 'POST' });
+        ? await rejoin(path, isStillHere)
+        : await whenFree(
+            () => apiFetch<DiscussionDoor>(`${path}/join`, { method: 'POST' }),
+            isStillHere,
+          );
     return cameOf(door, isStillHere);
   } catch (error) {
     const code = failureCode(readApiFailure(error));

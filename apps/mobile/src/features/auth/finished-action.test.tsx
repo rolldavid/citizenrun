@@ -122,6 +122,11 @@ describe('FinishedActionSlot', () => {
     await said(UNFINISHED, 'That is no longer listed, so nothing was done.');
     end({ kind: 'message', userId: USER.id, handle: USER.handle }, 'forbidden');
     await said(UNFINISHED, 'You cannot message this person.');
+    const discuss: PendingAction = { kind: 'discuss_office', ...AT };
+    end(discuss, 'group_full');
+    await said(UNFINISHED, 'This discussion is full.');
+    end(discuss, 'room_paused');
+    await said(UNFINISHED, 'Joining discussions is paused right now. Try again later.');
   });
 
   it('says nothing for a like: the filled heart is the answer', async () => {

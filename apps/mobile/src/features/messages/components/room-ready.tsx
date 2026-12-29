@@ -249,6 +249,7 @@ function MemberRoom({
       <LeaveChatDialog
         open={leaveOpen}
         discussion={room.kind === 'discussion'}
+        isLast={room.kind === 'group' && room.memberCount === 1}
         onCancel={() => {
           setLeaveOpen(false);
         }}

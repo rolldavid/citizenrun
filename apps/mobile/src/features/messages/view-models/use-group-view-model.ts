@@ -116,16 +116,23 @@ export function useGroupViewModel({
     invite: 'members',
     name: 'members',
   };
-  const before = back[step];
+  // Nothing of a step is left for somebody who may not take it any more.
+  const isOver =
+    (step === 'person' && (person === null || !canChange(person))) ||
+    (step === 'confirm' && person === null) ||
+    (!runs && (step === 'invite' || step === 'name'));
+  const before = back[isOver ? 'members' : step];
   return {
     open,
-    // Somebody who is gone from the group, or whom one may do nothing about any more, has no step.
-    step: person === null && (step === 'person' || step === 'confirm') ? 'members' : step,
+    step: isOver ? 'members' : step,
     status: data !== undefined ? 'ready' : isError ? 'failed' : 'loading',
     people,
     invited: useMemo(
-      () => sent.data?.invitations.map(({ id, invitee }) => ({ id, user: invitee })) ?? [],
-      [sent.data],
+      () =>
+        runs
+          ? (sent.data?.invitations.map(({ id, invitee }) => ({ id, user: invitee })) ?? [])
+          : [],
+      [runs, sent.data],
     ),
     runs,
     person,

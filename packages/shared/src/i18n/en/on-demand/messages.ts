@@ -230,6 +230,7 @@ export const messages = {
     title: 'Leave this chat?',
     body: "You'll stop receiving messages here. Your Campaigns won't change.",
     bodyGroup: "You'll stop receiving messages here. To come back you need a new invitation.",
+    bodyLast: 'You are the only one in this group. Leaving ends it for good.',
     stay: 'Stay',
     confirm: 'Leave chat',
   },

@@ -61,8 +61,10 @@ export function unfinishedText(
       ? t('common:ui.finished.messageRefused')
       : t('common:ui.finished.messageFailed');
   }
-  if (code === 'forbidden' && (kind === 'discuss_office' || kind === 'discuss_person')) {
-    return t('common:ui.finished.discussClosed');
+  if (kind === 'discuss_office' || kind === 'discuss_person') {
+    if (code === 'forbidden') return t('common:ui.finished.discussClosed');
+    if (code === 'group_full') return t('auth:waiting.discussFull');
+    if (code === 'room_paused') return t('auth:waiting.discussPaused');
   }
   if (code === 'not_found') {
     return t('common:ui.finished.gone');

@@ -76,7 +76,7 @@ describe('openDiscussion', () => {
     });
 
     it.each([
-      ['left', { status: 'left_before' }],
+      ['left', { status: 'left_before', roomId: ROOM }],
       ['full', { status: 'full' }],
       ['paused', { status: 'paused' }],
       ['closed', { status: 'unavailable' }],
@@ -130,6 +130,42 @@ describe('openDiscussion', () => {
         roomId: ROOM,
       });
       expect(sent()).toEqual([`GET ${DOOR}`, `POST ${REJOIN}`, `GET ${DOOR}`]);
+    });
+
+    it('waits for its turn where many come at once, and says nothing of it', async () => {
+      vi.useFakeTimers();
+      try {
+        let turns = 0;
+        stub.use([
+          {
+            method: 'POST',
+            path: JOIN,
+            reply: () => {
+              turns += 1;
+              return turns === 1
+                ? apiError(503, 'unavailable', { retryAfterSeconds: 2 })
+                : json(200, door('joined'));
+            },
+          },
+        ]);
+        const came = openDiscussion(OFFICE);
+        await vi.advanceTimersByTimeAsync(1_900);
+        expect(turns).toBe(1);
+        await vi.advanceTimersByTimeAsync(200);
+        await expect(came).resolves.toEqual({ status: 'joined', roomId: ROOM });
+        expect(routerCalls).toHaveLength(1);
+      } finally {
+        vi.useRealTimers();
+      }
+    });
+
+    it('opens nothing for somebody who does not wait for it any more', async () => {
+      stub.use([{ method: 'POST', path: JOIN, reply: json(200, door('joined')) }]);
+      await expect(openDiscussion(OFFICE, { isWanted: () => false })).resolves.toEqual({
+        status: 'joined',
+        roomId: ROOM,
+      });
+      expect(routerCalls).toEqual([]);
     });
 
     it('opens nothing in the session after the one it was pressed in', async () => {

@@ -3,12 +3,15 @@ import { act } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
+import { queryClient } from '@/platform/query-client';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
+import { setScreenFocused } from '@/test/router';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { ROOM_ID, roomServer } from '../data/__fixtures__/room-server';
+import { chatsKeys } from '../data/use-chats';
 
 import { useInvitationsViewModel } from './use-invitations-view-model';
 
@@ -114,6 +117,18 @@ describe('useInvitationsViewModel', () => {
     expect(vm().answering).toBeNull();
   });
 
+  it('opens nothing for somebody who went on to another page', async () => {
+    answer();
+    const vm = await draw();
+    await run(() => {
+      vm().onAccept(ONE.id);
+      setScreenFocused(false);
+    });
+    setScreenFocused(true);
+    expect(stub.requests.filter(({ method }) => method === 'POST')).toHaveLength(1);
+    expect(routerCalls).toEqual([]);
+  });
+
   it('declines without going anywhere', async () => {
     answer();
     const vm = await draw();
@@ -128,12 +143,15 @@ describe('useInvitationsViewModel', () => {
   it('says that one is no longer open, and takes it away', async () => {
     answer({ accept: apiError(409, 'invitation_closed') });
     const vm = await draw();
+    queryClient.get().setQueryData(chatsKeys.unread(), { count: 1 });
     open = [TWO];
     await run(() => {
       vm().onAccept(ONE.id);
     });
     expect(vm().toast).toEqual({ seq: 1, code: 'invitation_closed' });
     expect(vm().items.map(({ id }) => id)).toEqual([TWO.id]);
+    // It counts as new no more.
+    expect(queryClient.get().getQueryState(chatsKeys.unread())?.isInvalidated).toBe(true);
     expect(routerCalls).toEqual([]);
   });
 

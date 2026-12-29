@@ -229,6 +229,44 @@ describe('a room as it is read', () => {
     expect(places(member().entries)).toEqual(range(11, 50));
   });
 
+  it('never takes in a page from before a message was taken back', async () => {
+    start(50);
+    const before = json(200, {
+      messages: range(11, 30).map((place) => roomMessage(place)),
+      pending: [],
+      hasBefore: true,
+      hasAfter: true,
+      before: 11,
+      after: 30,
+      revision: server.room.revision,
+    });
+    const { member } = await open();
+    server.put(roomMessage(15, { status: 'removed', author: null, body: null }));
+    await advance(10_000);
+    server.instead[`GET ${PATH}/messages`] = before;
+    await run(member().onOlder);
+    expect(places(member().entries)).toEqual(range(31, 50));
+    expect(member().older).toBe('loading');
+    server.instead[`GET ${PATH}/messages`] = null;
+    await advance(1_000);
+    expect(places(member().entries)).toEqual(range(11, 50));
+    expect(member().entries[4]?.message).toMatchObject({ status: 'removed', body: null });
+  });
+
+  it('counts as new what arrives, and nothing that is only read further on', async () => {
+    start(60, { lastReadPosition: 20 });
+    const { member } = await open();
+    await run(member().onNewer);
+    await run(member().onNewer);
+    expect(places(member().entries).at(-1)).toBe(60);
+    const entering = () =>
+      member().entries.flatMap(({ enter, message }) => (enter === null ? [] : [message.position]));
+    expect(entering()).toEqual([]);
+    server.put(roomMessage(61));
+    await advance(10_000);
+    expect(entering()).toEqual([61]);
+  });
+
   it('hears what has changed every ten seconds, and reads no page again', async () => {
     start(20);
     const { member } = await open();
@@ -544,6 +582,112 @@ describe('a message that is written', () => {
     expect(member().entries.at(-1)).toMatchObject({ key: failed?.key, local: null });
   });
 
+  it('goes one after the other, in the order it was written', async () => {
+    start(20);
+    const { member } = await open();
+    const bodies = () =>
+      asked('POST', `${PATH}/messages`).map(({ body }) => (body as { body: string }).body);
+    server.instead[`POST ${PATH}/messages`] = { kind: 'hang' };
+    act(() => {
+      member().composer.onSend('One');
+      member().composer.onSend('Two');
+    });
+    await advance();
+    // The second waits until the first is answered.
+    expect(bodies()).toEqual(['One']);
+    expect(
+      member()
+        .entries.slice(-2)
+        .map(({ message }) => message.body),
+    ).toEqual(['One', 'Two']);
+  });
+
+  it('is sent again as the membership is by then', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = apiError(409, 'membership_changed');
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    server.room = { ...server.room, epoch: 7 };
+    await advance(60_000);
+    server.instead[`POST ${PATH}/messages`] = null;
+    await run(() => {
+      member().onRetry(member().entries.at(-1)?.key ?? '');
+    });
+    const epochs = asked('POST', `${PATH}/messages`).map(
+      ({ body }) => (body as { epoch: number }).epoch,
+    );
+    expect(epochs).toEqual([1, 7]);
+  });
+
+  it('leaves no failed copy behind once it turns out to have arrived', async () => {
+    start(20);
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = { kind: 'network_error' };
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    await advance(10_000);
+    const key = member().entries.at(-1)?.key ?? '';
+    expect(member().entries.at(-1)?.local?.status).toBe('failed');
+    server.put(roomMessage(21, { own: true, sendKey: key, body: 'Hello' }));
+    await advance(10_000);
+    // Taken from the room again, nothing of it comes back.
+    server.take(roomMessage(21).id);
+    await advance(10_000);
+    expect(places(member().entries)).toEqual(range(1, 20));
+  });
+
+  it('stands under what is held while the newest part does not come', async () => {
+    start(100, { lastReadPosition: 20 });
+    const { member, data } = await open();
+    server.instead[`GET ${PATH}/messages`] = apiError(500, 'internal');
+    server.instead[`POST ${PATH}/messages`] = { kind: 'hang' };
+    act(() => {
+      member().composer.onSend('Hello');
+    });
+    await advance();
+    expect(data().toast).toMatchObject({ kind: 'error', code: 'unavailable' });
+    expect(member().entries.at(-1)).toMatchObject({
+      local: { status: 'pending' },
+      message: { body: 'Hello' },
+    });
+    expect(member().toEnd).toBe(1);
+  });
+
+  it('says nothing of a way to the end that a second message took over', async () => {
+    start(100, { lastReadPosition: 20 });
+    const { member, data } = await open();
+    await run(() => {
+      member().composer.onSend('One');
+      member().composer.onSend('Two');
+    });
+    expect(data().toast).toBeNull();
+    expect(
+      member()
+        .entries.slice(-2)
+        .map(({ message }) => message.body),
+    ).toEqual(['One', 'Two']);
+  });
+
+  it('is shown in the newest part as soon as that can be read', async () => {
+    start(100, { lastReadPosition: 20 });
+    const { member } = await open();
+    server.instead[`GET ${PATH}/messages`] = apiError(500, 'internal');
+    server.instead[`POST ${PATH}/messages`] = apiError(500, 'internal');
+    act(() => {
+      member().composer.onSend('Hello');
+    });
+    await advance();
+    server.instead[`GET ${PATH}/messages`] = null;
+    server.instead[`POST ${PATH}/messages`] = null;
+    // The message is tried again after a second.
+    await advance(1_000);
+    expect(member().newer).toBe('end');
+    expect(member().entries.at(-1)).toMatchObject({ local: null, message: { body: 'Hello' } });
+  });
+
   it('can be dropped where it was not sent, with the reason said', async () => {
     start(20);
     const { member } = await open();
@@ -664,6 +808,35 @@ describe('a message that is written', () => {
     const left = Date.parse(member().composer.nextAt ?? '') - Date.now();
     expect(left).toBeGreaterThan(29_000);
     expect(left).toBeLessThanOrEqual(30_000);
+  });
+
+  it('starts no pause with a message that was not sent', async () => {
+    start(20);
+    server.room = {
+      ...server.room,
+      send: { can: true, attachments: [], links: true, slowModeSeconds: 30, nextAt: null },
+    };
+    const { member } = await open();
+    server.instead[`POST ${PATH}/messages`] = apiError(422, 'invalid_request');
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    expect(member().composer.nextAt).toBeNull();
+    server.instead[`POST ${PATH}/messages`] = null;
+    await run(() => {
+      member().onRetry(member().entries.at(-1)?.key ?? '');
+    });
+    expect(member().composer.nextAt).not.toBeNull();
+  });
+
+  it('takes nothing from an account that is suspended', async () => {
+    start(20);
+    const { member } = await open('discussion', fixtureMe({ status: 'suspended' }));
+    expect(member().composer.closed).toEqual({ reason: 'suspended', until: null });
+    await run(() => {
+      member().composer.onSend('Hello');
+    });
+    expect(asked('POST', `${PATH}/messages`)).toHaveLength(0);
   });
 
   it('sends nothing where nothing may be written, and says why', async () => {
@@ -1009,6 +1182,22 @@ describe('what a person does in a room', () => {
     });
     await run(member().onDiscuss);
     expect(routerCalls).toContainEqual({ op: 'replace', path: `/chats/discussion/${other}` });
+  });
+
+  it('says why the discussion cannot be opened that takes the place of a frozen one', async () => {
+    const other = '01890000-0000-7000-8000-0000000071f1';
+    const JOIN = `POST /v1/discussions/office/${SUBJECT.id}/join`;
+    start(20, { movedTo: { ...SUBJECT } });
+    server.room = { ...server.room, send: { can: false, reason: 'moved', until: null } };
+    const { member, data } = await open();
+    server.instead[JOIN] = json(200, { ...server.door, state: 'full', roomId: null, epoch: null });
+    await run(member().onDiscuss);
+    expect(data().toast).toMatchObject({ kind: 'door', state: 'full' });
+    expect(routerCalls).toEqual([]);
+    // Its own page says it to somebody who left it, and has the way back.
+    server.instead[JOIN] = json(200, { ...server.door, state: 'left', roomId: other });
+    await run(member().onDiscuss);
+    expect(routerCalls).toEqual([{ op: 'replace', path: `/chats/discussion/${other}` }]);
   });
 
   it('asks for the addresses of photos on screen, all at once and once', async () => {

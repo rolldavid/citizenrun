@@ -4,16 +4,20 @@ import type { QueryClient } from '@tanstack/react-query';
 
 import { holdLive } from '@/lib/realtime/live-session';
 
-import { whenFree } from './busy';
+import { whenFree } from '@/lib/when-free';
 import { roomRequests } from './room-requests';
 import type { RoomPart } from './room-requests';
 import { changeWindow, loseRoom, roomKeys } from './room-store';
 import { newestOf, oldestOf, windowOf, withChanges, withNewer, withOlder } from './room-window';
 import type { RoomWindow } from './room-window';
 import { pauseLeft } from './use-chats';
+import { forgetArrived } from './use-room-sends';
 
 /** Pages of changes read one after the other; what is left waits for the next time. */
 const CHANGES_ROUNDS = 5;
+/** How often a page is asked for that is older than what is known of the room, and the pause between. */
+const PAGE_TRIES = 3;
+const PAGE_PAUSE_MS = 1_000;
 /** The pause after questions that came to nothing: it grows, and half of it is chance. */
 const REST_MS = 10_000;
 const REST_MOST_MS = 5 * 60_000;
@@ -28,7 +32,10 @@ export type Reader = { atEnd: boolean; position: number | null };
 export type RoomLive = {
   /** The part of the room that belongs on screen now, asked for at the start and after a block. */
   first: (from: number | null, signal: AbortSignal) => Promise<RoomWindow>;
-  /** Puts another part in place of the one held: around a place, or the newest. Null where it did not come. */
+  /**
+   * Puts another part in place of the one held: around a place, or the newest. Null where it did not
+   * come; the part that is held by then where another one was asked for meanwhile.
+   */
   goTo: (place: number | null) => Promise<RoomWindow | null>;
   older: () => void;
   newer: () => void;
@@ -88,11 +95,14 @@ export function createRoomLive(
         () => roomRequests.messages(roomId, place === null ? 'newest' : { around: place }),
         () => part === mine && isLive(),
       );
-      if (part !== mine || !isLive()) return null;
+      if (!isLive()) return null;
+      if (part !== mine) return read() ?? null;
       const window = windowOf(page);
       client.setQueryData<RoomWindow>(queryKey, window);
+      forgetArrived(client, [...page.messages, ...page.pending]);
       return window;
     } catch (error) {
+      if (part !== mine && isLive()) return read() ?? null;
       failed(error);
       return null;
     }
@@ -103,14 +113,24 @@ export function createRoomLive(
     setEdges((now) => ({ ...now, [side]: 'loading' }));
     let edge: Edge = 'idle';
     try {
-      const page = await whenFree(
-        () => roomRequests.messages(roomId, asked),
-        () => part === mine && isLive(),
-      );
-      if (part !== mine || !isLive()) return;
-      changeWindow(client, roomId, (held) =>
-        side === 'older' ? withOlder(held, page) : withNewer(held, page),
-      );
+      for (let turns = 1; ; turns += 1) {
+        const page = await whenFree(
+          () => roomRequests.messages(roomId, asked),
+          () => part === mine && isLive(),
+        );
+        if (part !== mine || !isLive()) return;
+        // One read before the changes that are known may hold words that were taken back since.
+        if (page.revision >= (read()?.revision ?? 0)) {
+          changeWindow(client, roomId, (held) =>
+            side === 'older' ? withOlder(held, page) : withNewer(held, page),
+          );
+          forgetArrived(client, page.messages);
+          break;
+        }
+        if (turns === PAGE_TRIES) throw new Error('the page is older than the room');
+        await new Promise((resolve) => setTimeout(resolve, PAGE_PAUSE_MS));
+        if (part !== mine || !isLive()) return;
+      }
     } catch (error) {
       failed(error);
       edge = 'error';
@@ -150,6 +170,7 @@ export function createRoomLive(
       }
       failures = 0;
       changeWindow(client, roomId, (now) => withChanges(now, answer, reader));
+      forgetArrived(client, answer.changed);
       if (!answer.more) return;
     }
   };
@@ -191,12 +212,12 @@ export function createRoomLive(
       const place = read() === undefined ? from : reader.atEnd ? null : reader.position;
       part += 1;
       const asked = place === null ? 'newest' : { around: place };
-      return windowOf(
-        await whenFree(
-          () => roomRequests.messages(roomId, asked, signal),
-          () => !signal.aborted,
-        ),
+      const page = await whenFree(
+        () => roomRequests.messages(roomId, asked, signal),
+        () => !signal.aborted,
       );
+      forgetArrived(client, [...page.messages, ...page.pending]);
+      return windowOf(page);
     },
     goTo,
     older: () => {

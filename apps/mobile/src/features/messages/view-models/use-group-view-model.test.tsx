@@ -112,6 +112,9 @@ const sent = (): string[] =>
         `${method} ${path}${body == null ? '' : ` ${JSON.stringify(body)}`}`,
     );
 
+const reads = (what: 'members' | 'invitations'): number =>
+  stub.requests.filter(({ method, path }) => method === 'GET' && path === `${AT}/${what}`).length;
+
 async function settle(): Promise<void> {
   for (let round = 0; round < 12; round += 1) {
     await act(async () => {
@@ -131,12 +134,19 @@ async function open(role: RoomView['role'] = 'owner', entry: GroupEntry = 'membe
     { ref: '01890000-0000-7000-8000-000000004910', user: fixtureUser({ id: ME.id }), role },
     { ref: DANA_REF, user: DANA, role: 'member' },
   ];
-  const room = group(role);
+  let room = group(role);
   const hook = renderHookWithClient(() =>
     useGroupViewModel({ room, open: true, entry, onClose, onLeave }),
   );
   await settle();
-  return () => hook.result.current;
+  return Object.assign(() => hook.result.current, {
+    /** The person has another part in the group now. */
+    as: async (next: RoomView['role']) => {
+      room = group(next);
+      hook.rerender();
+      await settle();
+    },
+  });
 }
 
 beforeEach(() => {
@@ -221,6 +231,8 @@ describe('useGroupViewModel', () => {
     });
     expect(sent()).toEqual([`PUT ${AT}/members/${DANA_REF}/role {"role":"admin"}`]);
     expect(vm().step).toBe('members');
+    // The list says so once it is read again.
+    expect(reads('members')).toBe(2);
   });
 
   it('hands the group over before its owner leaves, and leaves only then', async () => {
@@ -291,6 +303,19 @@ describe('useGroupViewModel', () => {
       vm().onTakeBack(SENT.id);
     });
     expect(sent()).toEqual([`DELETE /v1/invitations/${SENT.id}`]);
+    expect(reads('invitations')).toBe(2);
+  });
+
+  it('offers nothing of an admin to somebody who is none any more', async () => {
+    answer();
+    const vm = await open('admin');
+    expect(vm().invited).toHaveLength(1);
+    await run(() => {
+      vm().onInvite();
+    });
+    expect(vm().step).toBe('invite');
+    await vm.as('member');
+    expect(vm()).toMatchObject({ step: 'members', runs: false, invited: [], onBack: null });
   });
 
   it('renames, begins with the name there is, and says what is wrong with the new one', async () => {

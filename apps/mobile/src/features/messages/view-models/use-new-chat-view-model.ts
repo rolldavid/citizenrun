@@ -1,7 +1,7 @@
 import { ApiError, newId } from '@citizenrun/shared';
 import type { ErrorCode, FlagState, SharedItem } from '@citizenrun/shared';
 import { useQueryClient } from '@tanstack/react-query';
-import { useRouter } from 'expo-router';
+import { useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { useMe } from '@/features/system';
@@ -54,12 +54,16 @@ export function useNewChatViewModel({
   const [name, setName] = useState('');
   const [nameError, setNameError] = useState<NewChatViewModel['nameError']>(null);
   const [creating, setCreating] = useState(false);
-  // One key for the whole sheet: however often it is sent, one group is made.
-  const [createKey] = useState(newId);
+  // One key for the same people and the same name: however often it is sent, one group is made.
+  const lastTry = useRef<{ key: string; of: string } | null>(null);
 
-  const latest = useRef({ people, name, ids: chosen.ids });
+  const isHere = useIsFocused() && open;
+  const latest = useRef({ people, name, ids: chosen.ids, isHere });
   useEffect(() => {
-    latest.current = { people, name, ids: chosen.ids };
+    latest.current = { people, name, ids: chosen.ids, isHere };
+    return () => {
+      latest.current = { ...latest.current, isHere: false };
+    };
   });
 
   const goTo = useCallback(
@@ -81,6 +85,8 @@ export function useNewChatViewModel({
       if (entry !== undefined) rememberRecipient(entry.user);
       void fetchConversationLookup(client, userId)
         .then((lookup) => {
+          // Whoever closed the sheet or left the page goes nowhere.
+          if (!latest.current.isHere) return;
           const outcome = pickOutcome(lookup, userId);
           if (outcome.kind === 'refuse') {
             showError(outcome.code);
@@ -103,13 +109,15 @@ export function useNewChatViewModel({
     const wrong = nameErrorOf(raw);
     setNameError(wrong);
     if (wrong !== null) return;
+    const of = JSON.stringify([raw, inviteeIds]);
+    if (lastTry.current?.of !== of) lastTry.current = { key: newId(), of };
     isBusy.current = true;
     setCreating(true);
     groups
-      .create({ createKey, name: raw, inviteeIds: [...inviteeIds] })
+      .create({ createKey: lastTry.current.key, name: raw, inviteeIds: [...inviteeIds] })
       .then(
         (room) => {
-          goTo(chatPath('group', room.id));
+          if (latest.current.isHere) goTo(chatPath('group', room.id));
         },
         (error: unknown) => {
           const refused = refusedPeople(error, inviteeIds);
@@ -129,7 +137,7 @@ export function useNewChatViewModel({
         isBusy.current = false;
         setCreating(false);
       });
-  }, [createKey, goTo, groups, setRefused, showFailure]);
+  }, [goTo, groups, setRefused, showFailure]);
 
   const isFirst = step === 'choice' || sharing !== null;
   return {

@@ -19,15 +19,17 @@ export type DiscussRefusal =
  */
 export function useDiscussEntry(
   subject: DiscussionSubject,
+  /** Whether the page is the one in front: nothing opens or is said over another. */
+  inFront: boolean,
   onRefused: (refusal: DiscussRefusal) => void,
 ): { opening: boolean; onPress: () => void } {
   const [opening, setOpening] = useState(false);
   const busy = useRef(false);
   // The page may be another subject's, or gone, once the answer is here.
-  const latest = useRef({ subject, onRefused });
+  const latest = useRef({ subject, inFront, onRefused });
   const mounted = useRef(true);
   useEffect(() => {
-    latest.current = { subject, onRefused };
+    latest.current = { subject, inFront, onRefused };
   });
   useEffect(() => {
     mounted.current = true;
@@ -40,15 +42,20 @@ export function useDiscussEntry(
     if (busy.current) return;
     busy.current = true;
     setOpening(true);
-    const isStillHere = holdSession();
-    void openDiscussion(asked, { rejoin })
+    const isSameSession = holdSession();
+    const isWanted = (): boolean =>
+      mounted.current &&
+      latest.current.inFront &&
+      latest.current.subject.id === asked.id &&
+      isSameSession();
+    void openDiscussion(asked, { rejoin, isWanted })
       .catch(() => ({ status: 'failed', code: 'internal' }) as const)
       .then((outcome) => {
         busy.current = false;
         if (!mounted.current) return;
         setOpening(false);
         const now = latest.current;
-        if (!isStillHere() || now.subject.id !== asked.id) return;
+        if (!isWanted()) return;
         switch (outcome.status) {
           case 'joined':
           case 'signIn':
@@ -58,7 +65,7 @@ export function useDiscussEntry(
             now.onRefused({
               status: 'left',
               onAgain: () => {
-                if (mounted.current) join(asked, true);
+                if (isWanted()) join(asked, true);
               },
             });
             return;
@@ -66,7 +73,7 @@ export function useDiscussEntry(
             now.onRefused({
               status: 'full',
               onAgain: () => {
-                if (mounted.current) join(asked, rejoin);
+                if (isWanted()) join(asked, rejoin);
               },
             });
             return;

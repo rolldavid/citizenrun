@@ -77,29 +77,30 @@ function localEntry(
 /**
  * The messages of a room by their places, then one's own that wait for one, then what the device
  * still sends. Something that is on its way stands at the newest end alone: while the part that is
- * read ends before it, it waits there unseen. `since`: the newest place as the room was opened.
+ * read ends before it, it waits there unseen, unless the newest part could not be read: then
+ * `showsSends` puts it after what is held.
  */
 export function roomEntries(input: {
   window: RoomWindow;
   sends: readonly RoomSendState[];
-  since: number;
+  showsSends: boolean;
 }): RoomEntry[] {
-  const { window, sends, since } = input;
+  const { window, sends, showsSends } = input;
   const known = new Set<string>();
+  const arrived = new Set(window.arrived);
   const entries = window.messages.map((message): RoomEntry => {
     const key = keyOf(message);
     known.add(key);
-    const isNew = message.position !== null && message.position > since;
     return {
       key,
       message,
       local: null,
       localAttachment: null,
-      enter: isNew ? (message.own ? 'sent' : 'incoming') : null,
+      enter: arrived.has(message.id) ? (message.own ? 'sent' : 'incoming') : null,
     };
   });
-  if (window.hasAfter) return entries;
-  for (const message of window.pending) {
+  if (window.hasAfter && !showsSends) return entries;
+  for (const message of window.hasAfter ? [] : window.pending) {
     const key = keyOf(message);
     if (known.has(key)) continue;
     known.add(key);

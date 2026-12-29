@@ -8,7 +8,7 @@ import { isAppOnline } from '@/lib/app-activity';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { holdSession } from '@/lib/session-generation';
 
-import { busyFor } from './busy';
+import { busyFor } from '@/lib/when-free';
 import type {
   ChatAttachmentKind,
   RoomMessageInput,
@@ -108,6 +108,17 @@ function failedSends(client: QueryClient, sendKey: string): AnyMutation[] {
     status: 'error',
     predicate: (mutation) => sendOf(mutation).input.sendKey === sendKey,
   });
+}
+
+/** One that failed for want of an answer did arrive: its copy on this device goes. */
+export function forgetArrived(client: QueryClient, messages: readonly RoomMessageView[]): void {
+  for (const { sendKey } of messages) {
+    if (sendKey === null) continue;
+    const failed = failedSends(client, sendKey);
+    if (failed.length === 0) continue;
+    for (const mutation of failed) client.getMutationCache().remove(mutation);
+    releaseLocalPhoto(sendKey);
+  }
 }
 
 /** The message stands in the room, the sender has read it, and its chat moves up in the inbox. */

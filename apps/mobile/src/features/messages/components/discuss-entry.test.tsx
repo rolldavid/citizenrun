@@ -4,11 +4,24 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { DiscussionSubject, DiscussOutcome } from '@/lib/discuss';
 import { endSession } from '@/lib/session-generation';
 import { renderWithProviders } from '@/test/render';
+import { setScreenFocused } from '@/test/router';
 import { ToastHost } from '@/ui/components/toast';
 
 import { DiscussEntry } from './discuss-entry';
 
-vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
+// Its effect of the page in front follows setScreenFocused, as the router's does.
+vi.mock('expo-router', async () => {
+  const { routerModule } = await import('@/test/router-mock');
+  const { useTestIsFocused } = await import('@/test/router');
+  const { useEffect } = await import('react');
+  return {
+    ...routerModule,
+    useFocusEffect: (effect: () => (() => void) | undefined): void => {
+      const inFront = useTestIsFocused();
+      useEffect(() => (inFront ? effect() : undefined), [inFront, effect]);
+    },
+  };
+});
 vi.mock('expo-constants', () => ({
   default: { expoConfig: { extra: { variant: 'development' } } },
 }));
@@ -41,6 +54,9 @@ const PERSON: DiscussionSubject = {
   name: 'Lee Park',
   place: null,
 };
+
+/** What the entry asks with: whether to come back, and whether the page still waits for it. */
+const asks = (rejoin: boolean): unknown => ({ rejoin, isWanted: expect.any(Function) as unknown });
 
 let settle: ((outcome: DiscussOutcome) => void)[];
 
@@ -82,6 +98,7 @@ beforeEach(() => {
 });
 
 afterEach(() => {
+  setScreenFocused(true);
   vi.restoreAllMocks();
 });
 
@@ -91,7 +108,7 @@ describe('Discuss on a record page', () => {
     expect(discuss.open).not.toHaveBeenCalled();
     press();
     press();
-    expect(discuss.open.mock.calls).toEqual([[OFFICE, { rejoin: false }]]);
+    expect(discuss.open.mock.calls).toEqual([[OFFICE, asks(false)]]);
     await answer({ status: 'joined', roomId: 'room' });
     expect(screen.queryByRole('status')?.textContent ?? '').toBe('');
     press();
@@ -114,7 +131,7 @@ describe('Discuss on a record page', () => {
     expect(await screen.findByText('You left this discussion.')).toBeTruthy();
     expect(discuss.open).toHaveBeenCalledTimes(1);
     fireEvent.click(screen.getByRole('button', { name: 'Rejoin chat' }));
-    expect(discuss.open.mock.calls[1]).toEqual([OFFICE, { rejoin: true }]);
+    expect(discuss.open.mock.calls[1]).toEqual([OFFICE, asks(true)]);
   });
 
   it('offers a full discussion to be tried again', async () => {
@@ -123,7 +140,7 @@ describe('Discuss on a record page', () => {
     await answer({ status: 'full' });
     expect(await screen.findByText('This discussion is full.')).toBeTruthy();
     fireEvent.click(screen.getByTestId('discuss.retry'));
-    expect(discuss.open.mock.calls[1]).toEqual([OFFICE, { rejoin: false }]);
+    expect(discuss.open.mock.calls[1]).toEqual([OFFICE, asks(false)]);
   });
 
   it.each<[DiscussOutcome, string]>([
@@ -167,6 +184,48 @@ describe('Discuss on a record page', () => {
       expect(
         screen.getByRole('button', { name: 'Discuss Lee Park' }).getAttribute('aria-busy'),
       ).not.toBe('true');
+    });
+  });
+
+  it('opens and says nothing once another page is in front, and its notice goes with its page', async () => {
+    const other = (inFront: boolean) => {
+      act(() => {
+        setScreenFocused(inFront);
+      });
+    };
+    draw();
+    press();
+    const { isWanted } = discuss.open.mock.calls[0]?.[1] as { isWanted: () => boolean };
+    expect(isWanted()).toBe(true);
+    other(false);
+    expect(isWanted()).toBe(false);
+    await answer({ status: 'full' });
+    expect(screen.queryByText('This discussion is full.')).toBeNull();
+
+    other(true);
+    press();
+    await answer({ status: 'left_before' });
+    expect(await screen.findByRole('button', { name: 'Rejoin chat' })).toBeTruthy();
+    other(false);
+    expect(screen.queryByRole('button', { name: 'Rejoin chat' })).toBeNull();
+  });
+
+  it('has the focus again as the chat it opened is left', async () => {
+    draw();
+    const button = screen.getByRole('button', { name: 'Discuss School Board, District 3' });
+    button.focus();
+    press();
+    await answer({ status: 'joined', roomId: 'room' });
+    act(() => {
+      setScreenFocused(false);
+    });
+    button.blur();
+    expect(document.activeElement).not.toBe(button);
+    act(() => {
+      setScreenFocused(true);
+    });
+    await waitFor(() => {
+      expect(document.activeElement).toBe(button);
     });
   });
 });

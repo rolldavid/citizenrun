@@ -22,6 +22,7 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, RecordedRequest, StubReply } from '@/test/api-stub';
 import { queryClientFake } from '@/test/platform/query-client';
 import { renderHookWithClient } from '@/test/render-hook';
+import { setScreenFocused } from '@/test/router';
 import { resetRouterMock, routerCalls } from '@/test/router-mock';
 
 import { ROOM_ID, roomServer } from '../data/__fixtures__/room-server';
@@ -167,6 +168,7 @@ afterEach(() => {
   vi.unstubAllGlobals();
   vi.restoreAllMocks();
   resetRouterMock();
+  setScreenFocused(true);
   queryClientFake.setOnline(true);
 });
 
@@ -448,6 +450,47 @@ describe('a new group', () => {
     expect(new Set(keys).size).toBe(1);
     expect(vm()).toMatchObject({ step: 'name', name: 'Neighbors', creating: false });
     expect(vm().toast?.seq).toBe(2);
+  });
+
+  it('is another group under another name', async () => {
+    const { vm } = await chosen({ kind: 'network_error' });
+    await run(() => {
+      vm().onNext();
+    });
+    for (const name of ['Neighbors', 'Friends']) {
+      await run(() => {
+        vm().onName(name);
+      });
+      await run(() => {
+        vm().onCreate();
+      });
+    }
+    const keys = requestsTo(GROUPS).map(({ body }) => (body as { createKey: string }).createKey);
+    expect(new Set(keys).size).toBe(2);
+  });
+
+  it('opens for nobody who went on to another page', async () => {
+    const { vm } = await chosen();
+    await run(() => {
+      vm().onNext();
+    });
+    await run(() => {
+      vm().onName('Neighbors');
+    });
+    await run(() => {
+      vm().onCreate();
+      setScreenFocused(false);
+    });
+    expect(requestsTo(GROUPS)).toHaveLength(1);
+    expect(routerCalls).toEqual([]);
+    await run(() => {
+      setScreenFocused(true);
+    });
+    await run(() => {
+      vm().onPick(DANA.id);
+      setScreenFocused(false);
+    });
+    expect(routerCalls).toEqual([]);
   });
 
   it('marks who cannot be invited, and leaves them out with one press', async () => {

@@ -122,14 +122,13 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const [group, setGroup] = useState<{ seq: number; open: boolean; entry: GroupEntry } | null>(
     null,
   );
-  const [lastSentAt, setLastSentAt] = useState<number | null>(null);
+  const [lastSent, setLastSent] = useState<{ key: string; at: number } | null>(null);
   const [atEnd, setAtEnd] = useState(true);
   const [seenTo, setSeenTo] = useState(0);
-  // The newest place as the room was first drawn: what comes after it arrives, and rises into place.
-  const [since, setSince] = useState<number | null>(null);
   const newestHeld = window?.messages.at(-1)?.position ?? 0;
-  if (since === null && window !== null) setSince(newestHeld);
-  if (since !== null && window === null) setSince(null);
+  // The newest part did not come after something was sent: it stands under what is held.
+  const [isCut, setIsCut] = useState(false);
+  if (isCut && window?.hasAfter !== true) setIsCut(false);
 
   const showToast = useCallback((input: ToastInput) => {
     setToast((last) => ({ ...input, seq: (last?.seq ?? 0) + 1 }));
@@ -142,14 +141,16 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   );
 
   const entries = useMemo(
-    () => (window === null ? [] : roomEntries({ window, sends, since: since ?? 0 })),
-    [window, sends, since],
+    () => (window === null ? [] : roomEntries({ window, sends, showsSends: isCut })),
+    [window, sends, isCut],
   );
 
+  const closed = room === null ? null : closedOf(room, me?.status === 'suspended');
+
   // The values the callbacks read, as of the last render.
-  const latest = useRef({ room, window, entries, replyTo, sharing, atEnd });
+  const latest = useRef({ room, window, entries, replyTo, sharing, atEnd, closed });
   useEffect(() => {
-    latest.current = { room, window, entries, replyTo, sharing, atEnd };
+    latest.current = { room, window, entries, replyTo, sharing, atEnd, closed };
   });
 
   // While the room is in front the push filter and the marks apply to it.
@@ -195,19 +196,32 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     else setSharing(item);
   }, [isMember, roomId, showToast]);
 
-  const goToNewest = useCallback(() => {
-    const next = (): void => {
-      setToEnd((count) => count + 1);
-    };
-    if (latest.current.window?.hasAfter !== true) {
-      next();
-      return;
-    }
-    void live.goTo(null).then((came) => {
-      if (came !== null) next();
-      else showToast({ kind: 'error', code: 'unavailable' });
-    });
-  }, [live, showToast]);
+  const goToNewest = useCallback(
+    (hasSent: boolean) => {
+      const next = (): void => {
+        setToEnd((count) => count + 1);
+      };
+      if (latest.current.window?.hasAfter !== true) {
+        next();
+        return;
+      }
+      void live.goTo(null).then((came) => {
+        setIsCut(came === null && hasSent);
+        if (came !== null || hasSent) next();
+        if (came === null) showToast({ kind: 'error', code: 'unavailable' });
+      });
+    },
+    [live, showToast],
+  );
+  const onNewest = useCallback(() => {
+    goToNewest(false);
+  }, [goToNewest]);
+
+  // What was sent stands in the newest part by now, which is asked for once more.
+  const hasSends = sends.length > 0;
+  useEffect(() => {
+    if (isCut && !hasSends) void live.goTo(null);
+  }, [hasSends, isCut, live]);
 
   const onQuote = useCallback(
     (reply: RoomReply) => {
@@ -242,7 +256,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       const now = latest.current;
       const body = text.trim();
       const shared = sharedRef(now.sharing);
-      if (now.room?.send.can !== true) return;
+      if (now.room === null || now.closed !== null) return;
       if (body === '' && shared === null) return;
       if (Array.from(body).length > MESSAGE_BODY_MAX_CODE_POINTS) return;
       const sendKey = newId(); // once for each message, and the same for every try
@@ -263,10 +277,10 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
         },
       });
       dropDraft(roomId);
-      setLastSentAt(Date.now());
+      setLastSent({ key: sendKey, at: Date.now() });
       setQuoted(null);
       setSharing(null);
-      goToNewest();
+      goToNewest(true);
     },
     [goToNewest, roomId, sender],
   );
@@ -349,13 +363,19 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
 
   /** After a way in was taken: the room itself, which may be another one than this address names. */
   const enter = useCallback(
-    (way: Promise<DiscussionDoor>) => {
+    (way: Promise<DiscussionDoor>, isElsewhere: boolean) => {
       setBusy('joining');
       setJustLeft(false);
       way
         .then((answer) => {
-          if (answer.state !== 'joined' || answer.roomId === null || answer.roomId === roomId)
+          const isIn = answer.state === 'joined';
+          // This page says of its own chat why it cannot be opened; of another one it is said here,
+          // or by that one's page to somebody who left it.
+          if (answer.roomId === roomId || (!isIn && !isElsewhere)) return;
+          if (answer.roomId === null || (!isIn && answer.state !== 'left')) {
+            showToast({ kind: 'door', state: answer.state });
             return;
+          }
           const path = chatPath('discussion', answer.roomId);
           assertRouterPath(path);
           router.replace(path);
@@ -364,17 +384,17 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
           setBusy(null);
         });
     },
-    [roomId, router, showFailure],
+    [roomId, router, showFailure, showToast],
   );
   const doorHeld = door.data ?? null;
   const onJoin = useCallback(() => {
     if (outside === null) return;
     const isMine = doorHeld?.state === 'left' && doorHeld.roomId === roomId;
-    enter(isMine && doorHeld.epoch !== null ? rejoin(doorHeld.epoch) : join(outside));
+    enter(isMine && doorHeld.epoch !== null ? rejoin(doorHeld.epoch) : join(outside), false);
   }, [doorHeld, enter, join, outside, rejoin, roomId]);
   const movedTo = room?.movedTo ?? null;
   const onDiscuss = useCallback(() => {
-    if (movedTo !== null) enter(join(movedTo));
+    if (movedTo !== null) enter(join(movedTo), true);
   }, [enter, join, movedTo]);
 
   const { onOpen: openReport } = report;
@@ -391,6 +411,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const epoch = room?.epoch ?? 0;
   const onRetry = useCallback(
     (key: string) => {
+      setLastSent({ key, at: Date.now() });
       sender.retry(key, epoch);
     },
     [epoch, sender],
@@ -422,11 +443,15 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
 
   if (room !== null) {
     if (window === null) return { status: 'loading' };
+    // One that was not sent starts no pause.
+    const wasSent =
+      lastSent !== null &&
+      !sends.some(({ send, status }) => status === 'error' && send.input.sendKey === lastSent.key);
     const composer: RoomComposer = {
-      closed: closedOf(room, me?.status === 'suspended'),
+      closed,
       // No upload serves a room yet, so the bar offers none, whatever the server would take.
       attach: NO_KINDS,
-      nextAt: nextAtOf(room, lastSentAt),
+      nextAt: nextAtOf(room, wasSent ? lastSent.at : null),
       readDraft,
       onDraftChange,
       replyTo,
@@ -456,7 +481,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       toEnd,
       atEnd,
       links,
-      onNewest: goToNewest,
+      onNewest,
       onQuote,
       onOpenAuthor,
       onVisible,
@@ -473,7 +498,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       onLeave,
       leaving: busy === 'leaving',
       onOpenGroup: room.kind === 'group' ? onOpenGroup : null,
-      // The last member leaves without a word: the group ends with them.
+      // The last member is told that the group ends with them.
       onHandOver: room.role === 'owner' && room.memberCount !== 1 ? onHandOver : null,
       group: group === null ? null : { ...group, onClose: onCloseGroup, onLeave },
       onDiscuss,

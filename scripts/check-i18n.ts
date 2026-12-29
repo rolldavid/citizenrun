@@ -71,6 +71,7 @@ const ON_DEMAND_READERS = [
   'apps/mobile/src/features/messages/components/people-picker.tsx',
   'apps/mobile/src/features/messages/components/person-line.tsx',
   'apps/mobile/src/features/messages/components/present-chat-row.ts',
+  'apps/mobile/src/features/messages/components/present-door.ts',
   'apps/mobile/src/features/messages/components/present-message-rows.ts',
   'apps/mobile/src/features/messages/components/present-message.ts',
   'apps/mobile/src/features/messages/components/present-room.ts',

@@ -83,7 +83,11 @@ export type GroupPanel = {
   onLeave: () => void;
 };
 
-export type RoomToast = ThreadToast | { seq: number; kind: 'copied' };
+export type RoomToast =
+  | ThreadToast
+  | { seq: number; kind: 'copied' }
+  /** Another discussion could not be opened, by what its door says. */
+  | { seq: number; kind: 'door'; state: DiscussionState };
 
 /** A room as its member sees it. */
 export type RoomMember = {

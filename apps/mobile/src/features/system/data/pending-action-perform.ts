@@ -15,7 +15,7 @@ import {
 import type { QueryClient } from '@tanstack/react-query';
 
 import { dmPath, newDmPath } from '@/lib/chat-paths';
-import { openDiscussion } from '@/lib/discuss';
+import { discussionPath, openDiscussion } from '@/lib/discuss';
 import type { DiscussionSubject } from '@/lib/discuss';
 import { currentPath } from '@/lib/navigation';
 import type { PendingAction, PendingActionRecord } from '@/lib/pending-action';
@@ -107,11 +107,19 @@ async function joinDiscussion(action: DiscussAction, client: QueryClient): Promi
   const outcome = await openDiscussion(subject);
   switch (outcome.status) {
     case 'joined':
-    case 'left_before':
       void client.invalidateQueries();
       return { ok: true, opens: null };
+    // Its own page says that they left it, and offers to come back.
+    case 'left_before':
+      void client.invalidateQueries();
+      return {
+        ok: true,
+        opens: outcome.roomId === undefined ? null : discussionPath(outcome.roomId),
+      };
     case 'full':
+      return { ok: false, code: 'group_full' };
     case 'paused':
+      return { ok: false, code: 'room_paused' };
     case 'unavailable':
       return { ok: false, code: 'forbidden' };
     case 'signIn':

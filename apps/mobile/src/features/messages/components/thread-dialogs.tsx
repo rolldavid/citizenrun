@@ -76,9 +76,14 @@ export function RemoveMessageDialog({
 export function LeaveChatDialog({
   open,
   discussion,
+  isLast,
   onCancel,
   onConfirm,
-}: ConfirmProps & { discussion: boolean }): JSX.Element {
+}: ConfirmProps & {
+  discussion: boolean;
+  /** Nobody else is in the group: it ends with this person. */
+  isLast: boolean;
+}): JSX.Element {
   const { t } = useInboxT();
   return (
     <Dialog
@@ -86,7 +91,13 @@ export function LeaveChatDialog({
       onClose={onCancel}
       size="sm"
       title={t('messages:leave.title')}
-      body={discussion ? t('messages:leave.body') : t('messages:leave.bodyGroup')}
+      body={
+        discussion
+          ? t('messages:leave.body')
+          : isLast
+            ? t('messages:leave.bodyLast')
+            : t('messages:leave.bodyGroup')
+      }
       actions={[
         {
           label: t('messages:leave.stay'),

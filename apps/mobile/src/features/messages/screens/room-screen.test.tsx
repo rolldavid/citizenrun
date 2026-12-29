@@ -8,6 +8,7 @@ import { NowOverrideContext } from '@/lib/now';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, routerCalls, setCanGoBack } from '@/test/router-mock';
 import type * as ToastModule from '@/ui/components/toast';
+import { color } from '@/ui/tokens';
 
 import { loadChatParts, loadInboxParts } from '../components/ready-parts';
 import * as inboxFixtures from '../view-models/inbox.fixtures';
@@ -153,6 +154,13 @@ vi.mock('@/ui/components/toast', async (importOriginal) => {
   return { ...actual, showToast: toasts.show };
 });
 
+/** A colour as the page writes it, whichever way it was given; '' for none. */
+function rgb(value: string): string {
+  const probe = document.createElement('i');
+  probe.style.color = value;
+  return probe.style.color;
+}
+
 const NOW = new Date('2026-11-16T17:00:00.000Z');
 const COMPACT = [390, 844] as const;
 const EXPANDED = [1440, 900] as const;
@@ -251,8 +259,34 @@ describe('a room', () => {
   });
 
   it('draws red on nothing but what is destructive, and no word Send', async () => {
-    await draw(fixtures.roomMessages);
-    expect(screen.queryByText('Send')).toBeNull();
+    const reds = new Set(
+      [color.light, color.dark].flatMap(({ accent, danger, highlight }) =>
+        [accent, danger, highlight].map(rgb),
+      ),
+    );
+    const inRed = (): string[] =>
+      Array.from(document.body.querySelectorAll<HTMLElement>('*'))
+        .filter((node) => {
+          const style = window.getComputedStyle(node);
+          const words = Array.from(node.childNodes).some(({ nodeType }) => nodeType === 3);
+          const { backgroundColor, borderTopColor, borderLeftColor } = style;
+          return [
+            ...[backgroundColor, borderTopColor, borderLeftColor].map(rgb),
+            ...['fill', 'stroke'].map((name) => rgb(node.getAttribute(name) ?? '')),
+            ...(words ? [rgb(style.color)] : []),
+          ].some((each) => reds.has(each));
+        })
+        .map((node) => node.textContent);
+    for (const vm of [fixtures.roomDiscussion, fixtures.roomGroup, fixtures.roomPaused]) {
+      await draw(vm);
+      expect(inRed()).toEqual([]);
+      expect(screen.queryByText('Send')).toBeNull();
+    }
+    // What ends something is red, and nothing beside it.
+    await draw(fixtures.roomDiscussion);
+    press('messages.menu');
+    await settle();
+    expect(new Set(inRed().filter((text) => text !== ''))).toEqual(new Set(['Leave chat']));
   });
 
   it('is left only from its menu, after a question that stays by default', async () => {
@@ -277,6 +311,18 @@ describe('a room', () => {
     await settle();
     press('messages.leave-confirm');
     expect(onLeave).toHaveBeenCalledTimes(1);
+  });
+
+  it('tells the last one in a group that it ends as they leave', async () => {
+    const { room: group } = room({}, fixtures.roomGroup).data as RoomMember;
+    await draw(room({ room: { ...group, memberCount: 1 }, onHandOver: null }, fixtures.roomGroup));
+    press('messages.menu');
+    await settle();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Leave chat' }));
+    await settle();
+    expect(screen.getByTestId('messages.leave-dialog').textContent).toContain(
+      'You are the only one in this group. Leaving ends it for good.',
+    );
   });
 
   it('has its members in the menu of a group, and no question before an owner chooses another', async () => {

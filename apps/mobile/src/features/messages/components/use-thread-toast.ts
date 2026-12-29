@@ -7,12 +7,15 @@ import { showToast } from '@/ui/components/toast';
 import type { RoomToast } from '../view-models/room.types';
 
 import { errorSentence, useInboxT } from './inbox-t';
+import { wayOf } from './present-door';
 
 type Said = { kind: 'info' | 'warning' | 'error'; text: string };
 
 /** The words and the kind of a one-shot message of a thread. */
 function toastOf(toast: RoomToast, t: TFunction): Said {
   switch (toast.kind) {
+    case 'door':
+      return { kind: 'info', text: wayOf(toast.state, false, t).sentence };
     case 'copied':
       return { kind: 'info', text: t('messages:room.copied') };
     case 'photoOnly':

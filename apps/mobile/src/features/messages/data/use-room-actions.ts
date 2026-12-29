@@ -6,7 +6,7 @@ import { useMemo } from 'react';
 
 import { refreshChats } from '@/lib/realtime/refresh';
 
-import { whenFree } from './busy';
+import { whenFree } from '@/lib/when-free';
 import { pressed } from './pressed';
 import { roomRequests } from './room-requests';
 import type { SubjectRef } from './room-requests';

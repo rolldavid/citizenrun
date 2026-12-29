@@ -1,3 +1,4 @@
+import { ApiError } from '@citizenrun/shared';
 import type {
   AcceptInvitationResponse,
   CreateGroupBody,
@@ -19,7 +20,7 @@ import { useMemo } from 'react';
 
 import { refreshChats } from '@/lib/realtime/refresh';
 
-import { whenFree } from './busy';
+import { whenFree } from '@/lib/when-free';
 import { groupRequests } from './group-requests';
 import { pressed } from './pressed';
 import { roomKeys } from './room-store';
@@ -126,6 +127,31 @@ export function useGroupActions(): GroupActions {
       );
       void client.invalidateQueries({ queryKey: chatsKeys.unread() });
     };
+    /** An answer to an invitation. One that is closed by now goes, and counts as new no more. */
+    const answered = async <T>(invitationId: string, ask: () => Promise<T>): Promise<T> => {
+      try {
+        const answer = await press(ask);
+        dropInvitation(invitationId);
+        return answer;
+      } catch (error) {
+        if (
+          error instanceof ApiError &&
+          (error.code === 'invitation_closed' || error.code === 'not_found')
+        ) {
+          dropInvitation(invitationId);
+        }
+        throw error;
+      }
+    };
+    /** A change of the group. One that is refused may mean that one's own part in it has changed. */
+    const change = async <T>(roomId: string, ask: () => Promise<T>): Promise<T> => {
+      try {
+        return await press(ask);
+      } catch (error) {
+        void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
+        throw error;
+      }
+    };
     const membersChanged = (roomId: string): void => {
       void client.invalidateQueries({ queryKey: groupKeys.members(roomId) });
       void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
@@ -133,39 +159,37 @@ export function useGroupActions(): GroupActions {
     return {
       create: async (body) => entered((await press(() => groupRequests.create(body))).room),
       accept: async (invitationId) => {
-        const { room }: AcceptInvitationResponse = await press(() =>
+        const { room }: AcceptInvitationResponse = await answered(invitationId, () =>
           groupRequests.accept(invitationId),
         );
-        dropInvitation(invitationId);
         return entered(room);
       },
       decline: async (invitationId) => {
-        await press(() => groupRequests.decline(invitationId));
-        dropInvitation(invitationId);
+        await answered(invitationId, () => groupRequests.decline(invitationId));
       },
       rename: async (roomId, name) => {
-        entered(await press(() => groupRequests.rename(roomId, name)));
+        entered(await change(roomId, () => groupRequests.rename(roomId, name)));
       },
       setRole: async (roomId, ref, role) => {
-        await press(() => groupRequests.setRole(roomId, ref, role));
+        await change(roomId, () => groupRequests.setRole(roomId, ref, role));
         membersChanged(roomId);
       },
       transfer: async (roomId, toRef) => {
-        await press(() => groupRequests.transfer(roomId, toRef));
+        await change(roomId, () => groupRequests.transfer(roomId, toRef));
         // What one may do now differs: the caller goes on once it is known.
         await client.invalidateQueries({ queryKey: roomKeys.access(roomId) });
         void client.invalidateQueries({ queryKey: groupKeys.members(roomId) });
       },
       removeMember: async (roomId, ref) => {
-        await press(() => groupRequests.removeMember(roomId, ref));
+        await change(roomId, () => groupRequests.removeMember(roomId, ref));
         membersChanged(roomId);
       },
       invite: async (roomId, inviteeIds) => {
-        await press(() => groupRequests.invite(roomId, inviteeIds));
+        await change(roomId, () => groupRequests.invite(roomId, inviteeIds));
         void client.invalidateQueries({ queryKey: groupKeys.sent(roomId) });
       },
       withdraw: async (roomId, invitationId) => {
-        await press(() => groupRequests.withdraw(invitationId));
+        await change(roomId, () => groupRequests.withdraw(invitationId));
         void client.invalidateQueries({ queryKey: groupKeys.sent(roomId) });
       },
     };

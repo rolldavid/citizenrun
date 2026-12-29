@@ -5,7 +5,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { holdLive } from '@/lib/realtime/live-session';
 import { holdSession } from '@/lib/session-generation';
 
-import { whenFree } from './busy';
+import { whenFree } from '@/lib/when-free';
 import { roomRequests } from './room-requests';
 import { changeChat, chatsKeys } from './use-chats';
 import { changeRoom } from './room-store';

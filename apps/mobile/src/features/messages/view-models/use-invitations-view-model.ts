@@ -1,7 +1,7 @@
 import { ApiError } from '@citizenrun/shared';
 import type { ErrorCode } from '@citizenrun/shared';
-import { useRouter } from 'expo-router';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useIsFocused, useRouter } from 'expo-router';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { assertRouterPath } from '@/lib/router-path';
 
@@ -20,6 +20,14 @@ export function useInvitationsViewModel(): InvitationsViewModel {
   const [answering, setAnswering] = useState<InvitationsViewModel['answering']>(null);
   const [toast, setToast] = useState<SheetToast | null>(null);
   const isBusy = useRef(false);
+  const inFront = useIsFocused();
+  const isHere = useRef(inFront);
+  useEffect(() => {
+    isHere.current = inFront;
+    return () => {
+      isHere.current = false;
+    };
+  }, [inFront]);
 
   const answer = useCallback(
     (id: string, way: 'accept' | 'decline') => {
@@ -30,6 +38,8 @@ export function useInvitationsViewModel(): InvitationsViewModel {
         way === 'decline'
           ? actions.decline(id)
           : actions.accept(id).then((room) => {
+              // Who went on elsewhere finds the group in the list.
+              if (!isHere.current) return;
               const path: string = chatPath('group', room.id);
               assertRouterPath(path);
               router.push(path);

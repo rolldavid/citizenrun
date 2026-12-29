@@ -145,6 +145,16 @@ describe('what has changed in a room', () => {
     expect(deleted.messages[2]?.replyTo?.text).toBeNull();
   });
 
+  it('knows what came while it was open from what was only read', () => {
+    const start = windowOf(page(50, 60, { hasAfter: false }));
+    expect(withOlder(start, page(45, 49)).arrived).toEqual([]);
+    const next = withChanges(start, changes([message(60, { body: 'other' }), message(61)]), AT_END);
+    expect(next.arrived).toEqual(['m61']);
+    expect(withSent(next, message(62)).arrived).toEqual(['m61', 'm62']);
+    // On the next visit nothing of it is new.
+    expect(keptOf(next, 60)?.arrived).toEqual([]);
+  });
+
   it('is not taken back by an answer that comes late', () => {
     const window = windowOf(page(1, 3));
     const late = changes([message(2, { body: 'old' })], { revision: 99 });
