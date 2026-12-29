@@ -1,4 +1,13 @@
-import { comments, follows, helpOffers, likes, posts, reports } from '@citizenrun/db';
+import {
+  comments,
+  follows,
+  helpOffers,
+  likes,
+  posts,
+  reports,
+  roomMembers,
+  rooms,
+} from '@citizenrun/db';
 import {
   insertPost,
   insertUser,
@@ -170,7 +179,39 @@ async function insertRows(kind: SocialKind, userId: string, times: readonly Date
       );
       return;
     }
+    case 'discussJoins':
+      await insertMemberships(userId, 'discuss', times);
+      return;
   }
+}
+
+/** One room per membership: a person is in a room once. */
+async function insertMemberships(
+  userId: string,
+  entry: 'discuss' | 'follow',
+  times: readonly Date[],
+  status: 'active' | 'left' = 'active',
+): Promise<void> {
+  const db = testApp.deps.db;
+  const joined = times.map((joinedAt) => ({ roomId: newId(), joinedAt }));
+  await db.insert(rooms).values(
+    joined.map(({ roomId }) => ({
+      id: roomId,
+      kind: 'discussion' as const,
+      subjectKind: 'office' as const,
+      subjectId: newId(),
+    })),
+  );
+  await db.insert(roomMembers).values(
+    joined.map(({ roomId, joinedAt }) => ({
+      roomId,
+      userId,
+      entry,
+      joinedAt,
+      status,
+      endedAt: status === 'left' ? NOW : null,
+    })),
+  );
 }
 
 /** `count` times inside the window, the oldest 23 hours before NOW. */
@@ -189,6 +230,7 @@ const SOCIAL_LIMITS: readonly (readonly [SocialKind, number, number])[] = [
   ['likes', 1_000, 1_000],
   ['reports', 20, 20],
   ['helpOffers', 20, 20],
+  ['discussJoins', 50, 200],
 ];
 const ACCOUNTS = [
   ['a new account', 2 * DAY_MS],
@@ -300,6 +342,16 @@ describe('checkDailyLimit, the social kinds', () => {
     expect(await checkDailyLimit(testApp.deps.db, 'comments', viewer, NOW)).toMatchObject({
       ok: false,
     });
+  });
+
+  it('a chat somebody left counts, and one a follow brought does not', async () => {
+    const viewer = await userAged(2 * DAY_MS);
+    await insertMemberships(viewer.userId, 'follow', windowTimes(50));
+    await insertMemberships(viewer.userId, 'discuss', windowTimes(49), 'left');
+    const check = () => checkDailyLimit(testApp.deps.db, 'discussJoins', viewer, NOW);
+    expect(await check()).toEqual({ ok: true });
+    await insertMemberships(viewer.userId, 'discuss', windowTimes(1));
+    expect(await check()).toMatchObject({ ok: false });
   });
 
   it('follows still count every target type', async () => {

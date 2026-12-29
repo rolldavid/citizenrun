@@ -40,7 +40,10 @@ describe('Campaigns before what draws its list is here', () => {
     renderWithProviders(<CampaignsScreenView vm={campaignsFixtures.campaignsReady} />);
     expect(screen.getAllByTestId('campaigns.waiting')).toHaveLength(4);
     expect(screen.queryByTestId('campaigns.search')).toBeNull();
-    expect(await screen.findByTestId('campaigns.list')).toBeTruthy();
+    // Its code is read from the disk here, which takes a busy machine longer than a second.
+    expect(
+      await screen.findByTestId('campaigns.list', undefined, { timeout: 10_000 }),
+    ).toBeTruthy();
     expect(screen.queryByTestId('campaigns.waiting')).toBeNull();
   });
 
