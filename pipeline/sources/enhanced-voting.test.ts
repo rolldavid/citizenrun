@@ -539,4 +539,44 @@ describe('reading through the fetcher', () => {
       },
     ]);
   });
+
+  it('captures contestGroups headings onto contestGroupText for county exports such as Ontario 2023', () => {
+    const payload = Buffer.from(
+      JSON.stringify({
+        jurisdiction: { name: [{ languageId: 'en', text: 'Ontario County' }] },
+        election: {
+          name: [{ languageId: 'en', text: '2023 General Election' }],
+          electionDate: '2023-11-07',
+          isOfficialResults: true,
+        },
+        contestGroups: [
+          {
+            id: 'grp-bristol',
+            name: [{ languageId: 'en', text: 'Town of Bristol' }],
+          },
+        ],
+        ballotItems: [
+          {
+            name: [{ languageId: 'en', text: 'Town Supervisor' }],
+            voteFor: [{ languageId: 'en', text: 'Vote for 1' }],
+            contestType: 'Candidate',
+            contestGroupId: 'grp-bristol',
+            summaryResults: {
+              ballotOptions: [
+                {
+                  name: [{ languageId: 'en', text: 'Alex Sample' }],
+                  voteCount: 512,
+                  party: { abbreviation: 'REP' },
+                  isWriteIn: false,
+                  isQualifiedWriteIn: false,
+                },
+              ],
+            },
+          },
+        ],
+      }),
+    );
+    const parsed = parseEnhancedVotingData(payload, 'county');
+    expect(parsed.tallies[0]?.contestGroupText).toBe('Town of Bristol');
+  });
 });

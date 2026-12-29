@@ -507,6 +507,11 @@ function resolveWhollyContainedCountyContest(
   const cleanedTally: ContestTally = {
     ...tally,
     contestName: cleanEnhancedTitle(tally.contestName),
+    districtText:
+      tally.districtText ??
+      (state === 'NY' && tally.contestGroupText != null && tally.contestGroupText.trim() !== ''
+        ? tally.contestGroupText.trim()
+        : null),
     jurisdictionText: countyUnit.name,
   };
   const officeSlug = mapper(contestRow(state, cleanedTally, electionDate, sourceUrl), countyParse);
