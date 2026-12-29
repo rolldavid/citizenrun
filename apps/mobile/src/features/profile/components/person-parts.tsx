@@ -43,8 +43,9 @@ export function openedBy(
 
 /**
  * The parts of a person's page, in their one order: votes, money, filings, the offices held, the
- * record of an office that casts no votes, what else is known, and where the office is. A part with nothing in it has no row, and nothing says that
- * it is missing. The part an address names is there whatever it holds: it says so itself.
+ * record of an office that casts no votes, what else is known, and where the office is. A part with
+ * nothing in it has no row, and nothing says that it is missing. The part an address names is there
+ * whatever it holds: it says so itself.
  */
 export function personParts(input: {
   data: PersonReadyData;

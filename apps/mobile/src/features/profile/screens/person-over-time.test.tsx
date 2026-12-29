@@ -51,10 +51,15 @@ function rolesOf(vm: PersonViewModel): PersonReadyData['roles'] {
   return vm.data.roles;
 }
 
+/** Opens the row of what is known of the person beside the office. */
+function openBackground(): void {
+  fireEvent.click(screen.getByTestId('person.part-background'));
+}
+
 /** The lines of facts that stand, each as it reads. */
 const lines = (): string[] =>
   within(screen.getByTestId('person.about'))
-    .getAllByTestId(/^person\.about-(?!more)/u)
+    .getAllByTestId(/^person\.about-/u)
     .map((line) => line.textContent.trim());
 
 beforeAll(async () => {
@@ -66,14 +71,14 @@ beforeEach(() => {
 });
 
 describe('the role on the page of a person', () => {
-  it('stands under the office, as words', () => {
+  it('stands in the row of the office, as words', () => {
     draw(fixtures.personFacts);
-    const duty = within(screen.getByTestId('person.header')).getByTestId('person.duty');
-    expect(duty.textContent).toBe('Board president');
     const office = screen.getByTestId('person.office');
-    expect(office.compareDocumentPosition(duty) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    // Nothing to press: it opens no source.
-    expect(duty.closest('[role="button"], [role="link"]')).toBeNull();
+    const duty = within(office).getByTestId('person.duty');
+    expect(duty.textContent).toBe('Board president');
+    // The row leads to the office and says the role in its name; the role opens nothing itself.
+    expect(office.getAttribute('aria-label')).toMatch(/\. Board president$/u);
+    expect(duty.closest('[role="button"], [role="link"]')).toBe(office);
   });
 
   it('says nothing of its age or of how sure it is', () => {
@@ -94,12 +99,13 @@ describe('the role on the page of a person', () => {
   it('says the most important of several, and the rest with what is known of the person', () => {
     draw(fixtures.personFactsLong);
     expect(screen.getByTestId('person.duty').textContent).toBe('Board president');
+    openBackground();
     const roles = screen.getByTestId('person.about-roles').textContent;
     expect(roles).toContain('Clerk of the Pension Board');
     expect(roles).toContain('Lower Alder Reservoir');
   });
 
-  it('says which office it belongs to where the header names another', () => {
+  it('says which office it belongs to where the row names another', () => {
     const roles = rolesOf(fixtures.personFacts).map((line) => ({
       ...line,
       office: { id: 'another', title: 'County Board' },
@@ -112,36 +118,37 @@ describe('the role on the page of a person', () => {
 describe('the facts about a person', () => {
   it('are nowhere where nothing is known', () => {
     draw(fixtures.personOfficeholder);
-    expect(screen.queryByTestId('person.about')).toBeNull();
+    expect(screen.queryByTestId('person.part-background')).toBeNull();
   });
 
   it('are one line where one is known, with nothing more to open', () => {
     draw(fixtures.personFactOne);
+    openBackground();
     expect(lines()).toEqual(['Job Certified public accountant']);
-    expect(screen.queryByTestId('person.about-more')).toBeNull();
   });
 
-  it('are three lines under the header, and the rest after one press', () => {
+  it('are one row that names its kinds, and every line after one press', () => {
     draw(fixtures.personFacts);
+    expect(screen.queryByTestId('person.about')).toBeNull();
+    expect(screen.getByTestId('person.part-background').textContent).toMatch(/Job · Education/u);
+    openBackground();
     expect(lines()).toEqual([
       'Role Board president · Since Jan 2026 · Chosen by the board',
       'Job Certified public accountant',
       'Education Master of Public Policy, Fixture State University, 2004 · B.A. in economics, Wren College, 1998',
-    ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Show 3 more' }));
-    expect(lines().slice(3)).toEqual([
       'Military service Captain, Fixture Coast Guard Reserve, 2001',
       'Public service Library board · Planning commission · Fire district · From their campaign site',
       'Evaluation Fixture Commission on Judicial Performance, 2024: Meets performance standards',
     ]);
-    fireEvent.click(screen.getByRole('button', { name: 'Show fewer' }));
-    expect(lines()).toHaveLength(3);
+    openBackground();
+    expect(screen.queryByTestId('person.about')).toBeNull();
   });
 
   it('are words, with no source to open', () => {
     draw(fixtures.personFacts);
+    openBackground();
     const about = within(screen.getByTestId('person.about'));
-    expect(about.getAllByRole('button').map((each) => each.textContent)).toEqual(['Show 3 more']);
+    expect(about.queryAllByRole('button')).toEqual([]);
     expect(about.queryAllByRole('link')).toEqual([]);
   });
 
@@ -155,6 +162,7 @@ describe('the facts about a person', () => {
       for (const theme of ['light', 'dark'] as const) {
         setViewport(width, height);
         draw(fixtures.personFactsLong, { textScale: 1.3, theme });
+        openBackground();
         const words = screen.getByText(/^Doctor of Philosophy/u);
         expect(words.textContent, String(width)).toMatch(/Lower Alder Vale, 1988$/u);
         expect(words.style.webkitLineClamp, String(width)).toBe('');

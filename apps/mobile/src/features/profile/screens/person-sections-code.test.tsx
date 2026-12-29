@@ -75,8 +75,8 @@ const SUPPORT: PersonReadyData['support'] = {
   volunteer: null,
 };
 
-/** The officeholder with no posts, whose first section with something is the Record or Funding. */
-function pageWith(tab: 'record' | 'funding'): PersonViewModel {
+/** The officeholder with votes or with money on file, whose part asks for it itself. */
+function pageWith(section: 'record' | 'funding'): PersonViewModel {
   const vm = fixtures.personOfficeholder;
   if (vm.status !== 'ready') throw new Error('the fixture is ready');
   const { person } = vm.data;
@@ -88,11 +88,11 @@ function pageWith(tab: 'record' | 'funding'): PersonViewModel {
       support: SUPPORT,
       person: {
         ...person,
-        ...(tab === 'record'
+        ...(section === 'record'
           ? { record: { coverage: 'covered', countedVotes: null, topicsWithCounts: null } }
           : { funding: { cycle: 2026 } }),
       },
-      ...(tab === 'record'
+      ...(section === 'record'
         ? {
             record: {
               href: '/c/carol-wynn/record',
@@ -106,27 +106,29 @@ function pageWith(tab: 'record' | 'funding'): PersonViewModel {
 
 it.each(['record', 'funding'] as const)(
   'says that the code of the %s did not load, draws the rest, and tries again',
-  async (tab) => {
+  async (section) => {
     setViewport(390, 844);
     catalogs.fail = true;
     renderWithProviders(
       <WithTestClient>
-        <PersonScreenView vm={pageWith(tab)} />
+        <PersonScreenView vm={pageWith(section)} />
       </WithTestClient>,
     );
-    expect(screen.queryByTestId('person.aside')).toBeNull();
+    const row = screen.getByTestId(
+      section === 'record' ? 'person.part-votes' : 'person.part-money',
+    );
+    fireEvent.click(row);
     const retry = await screen.findByTestId('person.section-retry');
     expect(retry.textContent).toBe('Try again');
     expect(screen.getByRole('heading', { name: "This didn't load." })).toBeTruthy();
     expect(screen.getByTestId('person.aside')).toBeTruthy();
-    expect(screen.getByTestId(`person.tab-${tab}`).getAttribute('aria-selected')).toBe('true');
+    expect(row.getAttribute('aria-expanded')).toBe('true');
 
-    // The reader asked for the section, so what its request comes to moves nobody.
     configureTestApiClient();
     installApiStub([
       {
         method: 'GET',
-        path: `/v1/people/${PERSON_ID}/${tab === 'record' ? 'record' : 'money'}`,
+        path: `/v1/people/${PERSON_ID}/${section === 'record' ? 'record' : 'money'}`,
         reply: apiError(500, 'internal'),
       },
     ]);
@@ -134,9 +136,9 @@ it.each(['record', 'funding'] as const)(
     fireEvent.click(retry);
     await waitFor(() => {
       expect(screen.queryByTestId('person.section-retry')).toBeNull();
-      expect(screen.getByTestId(`${tab}.section-retry`)).toBeTruthy();
+      expect(screen.getByTestId(`${section}.section-retry`)).toBeTruthy();
     });
-    expect(screen.getByTestId(`person.tab-${tab}`).getAttribute('aria-selected')).toBe('true');
+    expect(row.getAttribute('aria-expanded')).toBe('true');
     // The rest never leaves again.
     expect(screen.getByTestId('person.aside')).toBeTruthy();
   },
