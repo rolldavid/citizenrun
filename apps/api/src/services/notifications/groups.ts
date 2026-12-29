@@ -12,6 +12,8 @@ import { z } from 'zod';
 
 export const NOTIFICATIONS_WINDOW_DAYS = 7; // L-notification-groups
 export const NOTIFICATIONS_MAX_WINDOWS = 26; // L-notification-groups: 182 days, past the 180-day retention
+/** A window holds more days than NOTIFICATIONS_WINDOW_DAYS while they hold fewer rows than this. */
+const WINDOW_ROWS = 200;
 export const PINNED_MAX = 5; // NotificationsPage.pinned
 
 /**
@@ -66,6 +68,17 @@ export function dayFloors(day: string): { lo: string; hi: string } {
 
 type GroupDbRow = { gk: string; dayIdx: number; headId: string; n: number; read: boolean };
 
+/** Whole UTC days, by the midnights in milliseconds of the first and of the last. */
+type DayRange = { firstMs: number; lastMs: number };
+
+/** The uuid floors of the midnights of `days` and of the midnight after them, oldest first. */
+function floorsOf(days: DayRange): string[] {
+  const count = (days.lastMs - days.firstMs) / DAY_MS + 1;
+  return Array.from({ length: count + 1 }, (_, index) =>
+    uuidFloor(new Date(days.firstMs + index * DAY_MS)),
+  );
+}
+
 /** The viewer's vote and money rows from `lo` to `hi` that show nothing now. */
 async function hiddenAlertsBetween(
   db: Db | Tx,
@@ -83,39 +96,31 @@ async function hiddenAlertsBetween(
   return hiddenAlertIds(db, rows, switches);
 }
 
-/** The groups of one 7-day window whose first day starts at `firstDayMs`, newest head first. */
+/** The groups of the days of `window`, newest head first. */
 async function windowGroups(
   db: Db | Tx,
   viewerId: string,
-  firstDayMs: number,
+  window: DayRange,
   cursorHead: string | null,
   take: number,
   switches: AlertSwitches,
 ): Promise<GroupDescriptor[]> {
-  const f = Array.from({ length: NOTIFICATIONS_WINDOW_DAYS + 1 }, (_, index) =>
-    uuidFloor(new Date(firstDayMs + index * DAY_MS)),
-  );
-  const at = (index: number) => sql`${f[index]}::uuid`;
+  const floors = floorsOf(window);
+  const lo = floors[0];
+  const hi = floors.at(-1);
   // uuid has no max(); the canonical text form under the C collation sorts as the uuid does.
   const head = sql`max(n.id::text collate "C")::uuid`;
-  const hidden = await hiddenAlertsBetween(
-    db,
-    viewerId,
-    { lo: f[0], hi: f[NOTIFICATIONS_WINDOW_DAYS] },
-    switches,
-  );
-  // index: notifications_user
+  const hidden = await hiddenAlertsBetween(db, viewerId, { lo, hi }, switches);
+  // index: notifications_user. width_bucket answers 1 from the first floor on, 2 from the second.
   const rows = await db.execute<GroupDbRow>(
     sql`select coalesce(n.group_key, 'id:' || n.id::text) as gk,
-               case when n.id >= ${at(6)} then 6 when n.id >= ${at(5)} then 5
-                    when n.id >= ${at(4)} then 4 when n.id >= ${at(3)} then 3
-                    when n.id >= ${at(2)} then 2 when n.id >= ${at(1)} then 1 else 0 end as "dayIdx",
+               width_bucket(n.id, ${sql.param(floors)}::uuid[]) - 1 as "dayIdx",
                ${head} as "headId",
                count(*)::int as n,
                bool_and(n.read_at is not null) as read
         from notifications n
         where n.user_id = ${viewerId}::uuid
-          and n.id >= ${at(0)} and n.id < ${at(7)}
+          and n.id >= ${lo}::uuid and n.id < ${hi}::uuid
           and not (n.pinned and n.read_at is null)
           and n.id <> all(${sql.param(hidden)}::uuid[])
           and ${listedNotificationSql(viewerId)}
@@ -127,23 +132,50 @@ async function windowGroups(
   );
   return rows.map((row) => ({
     groupKey: row.gk,
-    day: utcDate(new Date(firstDayMs + row.dayIdx * DAY_MS)),
+    day: utcDate(new Date(window.firstMs + row.dayIdx * DAY_MS)),
     headId: row.headId,
     count: row.n,
     read: row.read,
   }));
 }
 
-/** Whether the viewer has a listed row older than the uuid floor `floor`. */
-async function hasOlderRow(db: Db | Tx, viewerId: string, floor: string): Promise<boolean> {
+/**
+ * The next days to read of `range`, null when none of them holds a row a group could have: from the
+ * day of the newest such row back over NOTIFICATIONS_WINDOW_DAYS, or further while the days hold
+ * fewer than WINDOW_ROWS. Only the cheap tests are made here; what else hides a row is the window's.
+ */
+async function nextWindow(
+  db: Db | Tx,
+  viewerId: string,
+  range: DayRange,
+  cursorHead: string | null,
+): Promise<DayRange | null> {
   // index: notifications_user
-  const rows = await db.execute<{ one: number }>(
-    sql`select 1 as one from notifications
-        where user_id = ${viewerId}::uuid and id < ${floor}::uuid and type <> 'admin_alert'
-        limit 1`,
+  const rows = await db.execute<{ id: string }>(
+    sql`select id from notifications
+        where user_id = ${viewerId}::uuid
+          and id >= ${uuidFloor(new Date(range.firstMs))}::uuid
+          and id < ${uuidFloor(new Date(range.lastMs + DAY_MS))}::uuid
+          ${cursorHead === null ? sql`` : sql`and id < ${cursorHead}::uuid`}
+          and type <> 'admin_alert' and not (pinned and read_at is null)
+        order by id desc
+        limit ${WINDOW_ROWS}`,
     'objects',
   );
-  return rows.length > 0;
+  const newest = rows[0];
+  const oldest = rows.at(-1);
+  if (newest === undefined || oldest === undefined) {
+    return null;
+  }
+  const lastMs = midnightOf(utcDayOfId(newest.id));
+  const firstMs =
+    rows.length < WINDOW_ROWS
+      ? range.firstMs
+      : Math.min(
+          midnightOf(utcDayOfId(oldest.id)),
+          lastMs - (NOTIFICATIONS_WINDOW_DAYS - 1) * DAY_MS,
+        );
+  return { firstMs: Math.max(firstMs, range.firstMs), lastMs };
 }
 
 /** One page of groups, newest head first, and whether more exist. */
@@ -156,27 +188,21 @@ export async function selectGroupPage(
   switches: AlertSwitches,
 ): Promise<{ groups: GroupDescriptor[]; hasMore: boolean }> {
   const found: GroupDescriptor[] = [];
-  // The window is the 7 UTC days ending at the cursor's day (first page: today).
-  let lastDayMs = midnightOf(cursor?.d ?? utcDate(now));
-  for (let window = 0; window < NOTIFICATIONS_MAX_WINDOWS; window += 1) {
-    const firstDayMs = lastDayMs - (NOTIFICATIONS_WINDOW_DAYS - 1) * DAY_MS;
+  const cursorHead = cursor?.h ?? null;
+  // The days of the page end at the cursor's day (first page: today).
+  const lastMs = midnightOf(cursor?.d ?? utcDate(now));
+  const daysBack = NOTIFICATIONS_MAX_WINDOWS * NOTIFICATIONS_WINDOW_DAYS - 1;
+  // No version 7 id is of a day before 1970.
+  let left: DayRange = { firstMs: Math.max(lastMs - daysBack * DAY_MS, 0), lastMs };
+  while (found.length <= limit && left.firstMs <= left.lastMs) {
+    const window = await nextWindow(db, viewerId, left, cursorHead);
+    if (window === null) {
+      break;
+    }
     found.push(
-      ...(await windowGroups(
-        db,
-        viewerId,
-        firstDayMs,
-        cursor?.h ?? null,
-        limit + 1 - found.length,
-        switches,
-      )),
+      ...(await windowGroups(db, viewerId, window, cursorHead, limit + 1 - found.length, switches)),
     );
-    if (found.length > limit) {
-      break;
-    }
-    if (!(await hasOlderRow(db, viewerId, uuidFloor(new Date(firstDayMs))))) {
-      break;
-    }
-    lastDayMs = firstDayMs - DAY_MS;
+    left = { firstMs: left.firstMs, lastMs: window.firstMs - DAY_MS };
   }
   return { groups: found.slice(0, limit), hasMore: found.length > limit };
 }
