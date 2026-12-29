@@ -1,7 +1,11 @@
-import { readFileSync } from 'node:fs';
-import path from 'node:path';
-
 import { beforeEach, describe, expect, it, vi } from 'vitest';
+
+// Read as text: which module comes first is what counts.
+const SOURCES = import.meta.glob(['../../../index.ts', '../../../first-page.ts'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+});
 
 const asked = vi.hoisted(() => ({ codes: [] as string[], comes: true }));
 
@@ -51,11 +55,9 @@ describe('the code of the opened page', () => {
 
   it('comes first of all, right after the loader of chunks', () => {
     const importsOf = (file: string): string[] =>
-      [
-        ...readFileSync(path.resolve(import.meta.dirname, '../../..', file), 'utf8').matchAll(
-          /^import .*?'([^']+)';$/gm,
-        ),
-      ].map((match) => match[1] ?? '');
+      [...(SOURCES[`../../../${file}`] ?? '').matchAll(/^import .*?'([^']+)';$/gm)].map(
+        (match) => match[1] ?? '',
+      );
     expect(importsOf('index.ts')[0]).toBe('./first-page');
     expect(importsOf('first-page.ts')[0]).toBe('expo');
   });

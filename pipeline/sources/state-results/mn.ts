@@ -1062,8 +1062,23 @@ export function parseMnText(
 }
 
 const MN_RESULTS_FIRST_YEAR = 2022;
-const MN_UNIFORM_DATES_START_YEAR = 2027;
+const MN_UNIFORM_DATES_START_YEAR = 2025;
 const MN_LISTED_DATES_END_YEAR = 2027;
+
+/**
+ * Verified non-uniform Minnesota special election dates published by the Secretary of State under
+ * `electionresultsfiles.sos.mn.gov/<YYYYMMDD>/allracesbycounty.txt` (state legislative special
+ * primaries and special generals held outside the five Minn. Stat. 205.10, subd. 3a uniform dates).
+ */
+export const MN_SPECIAL_ELECTION_DATES: readonly string[] = Object.freeze([
+  '2025-04-15',
+  '2025-04-29',
+  '2025-08-26',
+  '2025-09-16',
+  '2026-01-27',
+]);
+
+const MN_SPECIAL_ELECTION_DATE_SET: ReadonlySet<string> = new Set(MN_SPECIAL_ELECTION_DATES);
 
 function isoDateUtc(year: number, month: number, day: number): string {
   return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
@@ -1085,8 +1100,8 @@ function novemberElectionIso(year: number): string {
 
 /**
  * Official Minnesota uniform election dates for one year (Minn. Stat. 205.10, subd. 3a):
- * - 2022–2026: the regular August primary and November general folders published by MN SOS.
- * - 2027+: all five statutory uniform election dates (second Tuesday in February, April, May,
+ * - 2022–2024: the regular August primary and November general folders published by MN SOS.
+ * - 2025+: all five statutory uniform election dates (second Tuesday in February, April, May,
  *   and August, plus the first Tuesday after the first Monday in November). Spring dates with no
  *   special election return HTTP 404, which `fetchDate` treats as unpublished.
  */
@@ -1110,36 +1125,39 @@ export function mnUniformElectionDatesForYear(year: number): readonly string[] {
 
 /**
  * Computes every Minnesota results date from 2022 through `today` using the Minn. Stat. 205.10,
- * subd. 3a calendar rule so 2027 and later years need no manual date-list updates.
+ * subd. 3a calendar rule plus verified non-uniform special election dates so 2025–2026 special
+ * elections and 2027+ uniform dates are all read without manual list churn.
  */
 export function mnElectionDatesUpTo(today: string): readonly string[] {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(today)) {
     return [];
   }
   const endYear = Number(today.slice(0, 4));
-  const out: string[] = [];
+  const dates = new Set<string>();
   for (let year = MN_RESULTS_FIRST_YEAR; year <= endYear; year += 1) {
     for (const date of mnUniformElectionDatesForYear(year)) {
-      if (date <= today) out.push(date);
+      if (date <= today) dates.add(date);
     }
   }
-  return out;
+  for (const date of MN_SPECIAL_ELECTION_DATES) {
+    if (date <= today) dates.add(date);
+  }
+  return [...dates].sort();
 }
 
-/** Official Minnesota election dates (2022–2027), computed from Minn. Stat. 205.10, subd. 3a. */
+/** Official Minnesota election dates (2022–2027), computed from Minn. Stat. 205.10, subd. 3a plus verified 2025–2026 special elections. */
 export const MN_ELECTION_DATES: readonly string[] = Object.freeze(
-  Array.from(
-    { length: MN_LISTED_DATES_END_YEAR - MN_RESULTS_FIRST_YEAR + 1 },
-    (_, offset) => MN_RESULTS_FIRST_YEAR + offset,
-  ).flatMap((year) => mnUniformElectionDatesForYear(year)),
+  mnElectionDatesUpTo(`${String(MN_LISTED_DATES_END_YEAR)}-12-31`),
 );
 
 /**
  * Static media files to download for one Minnesota election date.
- * Regular even-year August and November folders publish `allracesbycounty.txt` (which includes
- * county races); odd-year elections and spring uniform special election dates publish
- * `cntyRaces.txt` instead. `BallotQuestions.txt` is always fetched so passed township Option B
- * and Option D questions nullify same-day clerk/treasurer contests (Minn. Stat. 367.34 / 367.36).
+ * Regular even-year August and November folders and non-uniform special election dates publish
+ * `allracesbycounty.txt` (which includes county races); odd-year uniform elections and spring
+ * county/local special election dates publish `cntyRaces.txt` (with `fetchDate` also falling back
+ * to `allracesbycounty.txt` when `cntyRaces.txt` is unpublished). `BallotQuestions.txt` is always
+ * fetched so passed township Option B and Option D questions nullify same-day clerk/treasurer
+ * contests (Minn. Stat. 367.34 / 367.36).
  */
 export function mnExportFilesForDate(date: string): readonly string[] {
   if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) {
@@ -1147,6 +1165,15 @@ export function mnExportFilesForDate(date: string): readonly string[] {
   }
   const year = Number(date.slice(0, 4));
   const month = Number(date.slice(5, 7));
+  if (MN_SPECIAL_ELECTION_DATE_SET.has(date)) {
+    return [
+      'allracesbycounty.txt',
+      'local.txt',
+      'cntyRaces.txt',
+      'SDRace.txt',
+      'BallotQuestions.txt',
+    ];
+  }
   return year % 2 === 0 && (month === 8 || month === 11)
     ? ['allracesbycounty.txt', 'local.txt', 'SDRace.txt', 'BallotQuestions.txt']
     : ['local.txt', 'cntyRaces.txt', 'SDRace.txt', 'BallotQuestions.txt'];
@@ -1205,12 +1232,33 @@ export const SOURCE: StateResultsSource = {
     if (!/^\d{4}-\d{2}-\d{2}$/u.test(date)) return null;
     const folder = date.replaceAll('-', '');
     let first: StoredExport | null = null;
-    for (const fileName of mnExportFilesForDate(date)) {
+    const files = mnExportFilesForDate(date);
+    let gotCountyOrAllRaces = false;
+    for (const fileName of files) {
       const url = `${MN_FILES_BASE_URL}/${folder}/${fileName}`;
       const stored = await downloadExport(ctx, SOURCE, {
         date,
         url,
         fileName,
+        previous: previous?.url === url ? previous : null,
+        notPublished: [403, 404],
+      });
+      if (
+        stored !== null &&
+        (fileName === 'allracesbycounty.txt' || fileName === 'cntyRaces.txt')
+      ) {
+        gotCountyOrAllRaces = true;
+      }
+      first ??= stored;
+    }
+    // Some odd-year uniform dates (such as August special primaries) publish county and legislative
+    // special races in `allracesbycounty.txt` while `cntyRaces.txt` returns 404.
+    if (!gotCountyOrAllRaces && !files.includes('allracesbycounty.txt')) {
+      const url = `${MN_FILES_BASE_URL}/${folder}/allracesbycounty.txt`;
+      const stored = await downloadExport(ctx, SOURCE, {
+        date,
+        url,
+        fileName: 'allracesbycounty.txt',
         previous: previous?.url === url ? previous : null,
         notPublished: [403, 404],
       });
@@ -1278,8 +1326,19 @@ export const SOURCE: StateResultsSource = {
 
     // When a date folder holds both `localprct.txt` and summary files (`local.txt` or `SDRace.txt`),
     // deduplicate overlapping contests out of `localprct.txt` so no contest is emitted twice.
+    // Likewise, when both `allracesbycounty.txt` and `cntyRaces.txt` are stored for the same date,
+    // deduplicate overlapping county contests out of `cntyRaces.txt`.
     const coveredBySummary = new Set<string>();
+    const coveredByAllRaces = new Set<string>();
     for (const item of exports) {
+      const kind = fileKindFromStored(item.stored);
+      if (kind === 'allracesbycounty') {
+        for (const tally of item.tallies) {
+          if (!isMnInternalQuestionMarker(tally)) {
+            coveredByAllRaces.add(mnTallyIdentity(tally));
+          }
+        }
+      }
       if (isLocalPrecinctExport(item.stored)) continue;
       for (const tally of item.tallies) {
         if (!isMnInternalQuestionMarker(tally)) {
@@ -1289,11 +1348,14 @@ export const SOURCE: StateResultsSource = {
     }
 
     return exports.map((item) => {
-      const dropOverlap = isLocalPrecinctExport(item.stored) && coveredBySummary.size > 0;
+      const dropLocalOverlap = isLocalPrecinctExport(item.stored) && coveredBySummary.size > 0;
+      const dropCountyOverlap =
+        fileKindFromStored(item.stored) === 'cntyRaces' && coveredByAllRaces.size > 0;
       const cleaned = item.tallies.filter(
         (tally) =>
           !isMnInternalQuestionMarker(tally) &&
-          (!dropOverlap || !coveredBySummary.has(mnTallyIdentity(tally))),
+          (!dropLocalOverlap || !coveredBySummary.has(mnTallyIdentity(tally))) &&
+          (!dropCountyOverlap || !coveredByAllRaces.has(mnTallyIdentity(tally))),
       );
       return {
         ...item,

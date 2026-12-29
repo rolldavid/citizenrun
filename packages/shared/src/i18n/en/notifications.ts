@@ -1,40 +1,15 @@
 export const notifications = {
   channel: {
-    social: 'New followers',
-    messages: 'Messages',
+    social: 'Followers and offers of help',
+    messages: 'Chats and groups',
     civic: 'Offices and candidates',
     deadlines: 'Filing deadlines',
     account: 'Your account',
-  },
-  like: {
-    single: '{{actor}} liked your post.',
-    grouped_one: '{{actor}} and {{count, number}} other person liked your post.',
-    grouped_other: '{{actor}} and {{count, number}} other people liked your post.',
-  },
-  comment: {
-    single: '{{actor}} commented on your post.',
-    grouped_one: '{{actor}} and {{count, number}} other person commented on your post.',
-    grouped_other: '{{actor}} and {{count, number}} other people commented on your post.',
-  },
-  reply: {
-    single: '{{actor}} replied to your comment.',
-    grouped_one: '{{actor}} and {{count, number}} other person replied to your comment.',
-    grouped_other: '{{actor}} and {{count, number}} other people replied to your comment.',
-  },
-  repost: {
-    single: '{{actor}} reposted your post.',
-    grouped_one: '{{actor}} and {{count, number}} other person reposted your post.',
-    grouped_other: '{{actor}} and {{count, number}} other people reposted your post.',
   },
   follow: {
     single: '{{actor}} followed you.',
     grouped_one: '{{actor}} and {{count, number}} other person followed you.',
     grouped_other: '{{actor}} and {{count, number}} other people followed you.',
-  },
-  tag: {
-    single: '{{actor}} tagged you in a post.',
-    grouped_one: '{{actor}} and {{count, number}} other person tagged you in posts.',
-    grouped_other: '{{actor}} and {{count, number}} other people tagged you in posts.',
   },
   helpOffer: {
     single: '{{actor}} offered to help your campaign.',
@@ -45,16 +20,41 @@ export const notifications = {
     single: "{{actor}} says they're running for {{office}}. Not verified.",
   },
   newFiling: {
-    single: 'Someone filed for {{office}}.',
+    single: '{{person}} filed for {{office}}.',
+  },
+  // What a list changed about somebody who is a candidate, in a push and in Activity.
+  candidacyChanged: {
+    qualified: '{{person}} qualified as a candidate for {{office}}.',
+    onBallot: '{{person}} is on the ballot for {{office}}.',
+    advanced: '{{person}} advanced in the race for {{office}}.',
+    // A list tells who is no longer on it, not why (D-1147).
+    withdrawn: '{{person}} is no longer running for {{office}}.',
+    disqualified: '{{person}} was disqualified from the race for {{office}}.',
+    again: '{{person}} is a candidate for {{office}} again.',
+  },
+  newChat: {
+    single: 'New chat with {{actor}}.',
+  },
+  discussionAdded: {
+    single: '{{subject}} was added to your chats.',
+    grouped_one: '{{count, number}} discussion was added to your chats.',
+    grouped_other: '{{count, number}} discussions were added to your chats.',
+  },
+  groupInvited: {
+    single: '{{actor}} invited you to {{group}}.',
+  },
+  roomReply: {
+    single: '{{actor}} replied to you in {{room}}.',
+    grouped_one: '{{actor}} and {{count, number}} other person replied to you in {{room}}.',
+    grouped_other: '{{actor}} and {{count, number}} other people replied to you in {{room}}.',
   },
   newRegistration: {
-    row: '{{person}} registered to run.',
+    single: '{{person}} registered to run for {{office}}.',
   },
-  // What follows the sentence of an alert, in a push and under an Activity row: the office the news
-  // is about, and in Activity its official source.
+  // What follows the sentence, in a push and under an Activity row.
   rowOffice: '{{office}}.',
   rowAmong: 'Among them: {{office}}.',
-  rowSource: 'Source: {{host}}',
+  rowElection: 'Election of {{date}}.',
   newVote: {
     row: {
       yes: '{{person}} voted yes on {{identifier}} "{{title}}".',
@@ -67,10 +67,6 @@ export const notifications = {
       other: '{{person}} is recorded as "{{option}}" on {{identifier}} "{{title}}".',
     },
     rowDay: 'Vote of {{date}}.',
-    // A vote the record does not name. It says so first, so a cut push never reads as recorded.
-    workedOut: 'Worked out from the result: {{sentence}}',
-    fromAttendance: 'Taken from the attendance: {{sentence}}',
-    // The counts hold worked-out votes too, so they claim no record.
     rowMore_one: '{{count}} more new vote.',
     rowMore_other: '{{count}} more new votes.',
     allIssues: '{{count}} new votes in all, including on {{issues}}.',
@@ -85,17 +81,18 @@ export const notifications = {
   },
   resultCertified: {
     row: 'Results are certified: {{office}}.',
-    rowDay: 'Election of {{date}}.',
-    grouped_one: 'Certified results for {{count}} office you follow.',
-    grouped_other: 'Certified results for {{count}} offices you follow.',
+    // Under the row of somebody who follows a candidate of the race.
+    rowPerson: '{{person}} was in this race.',
+    grouped_one: 'Certified results for {{count}} office.',
+    grouped_other: 'Certified results for {{count}} offices.',
   },
   holderChanged: {
     row: '{{person}} is new in office.',
     rowMore_one: '{{person}} and {{count}} more person are new in office.',
     rowMore_other: '{{person}} and {{count}} more people are new in office.',
     rowSince: 'In office since {{date}}.',
-    grouped_one: 'New people in {{count}} office you follow.',
-    grouped_other: 'New people in {{count}} offices you follow.',
+    grouped_one: 'New people in {{count}} office.',
+    grouped_other: 'New people in {{count}} offices.',
   },
   claimPrompt: {
     body: 'Someone filed for {{office}}. Is this you?',
@@ -129,9 +126,14 @@ export const notifications = {
     removedPost: 'We removed your post because it broke the content policy.',
     removedComment: 'We removed your comment because it broke the content policy.',
     removedDeclaration: 'We hid your public declaration from the office page.',
-    postFailed: "Your post couldn't be processed. Try posting it again.",
     exportReady: 'Your data export is ready. Download it from Settings within 24 hours.',
     profileReset:
       'We removed part of your profile because it broke the content policy. Check your profile.',
+    chatRemoved: 'You can no longer take part in one of your chats.',
+    chatRemovedAppeal:
+      'You can no longer take part in one of your chats. To appeal, email {{supportEmail}}.',
+    chatReadOnly: 'You can no longer write in one of your chats.',
+    chatReadOnlyAppeal:
+      'You can no longer write in one of your chats. To appeal, email {{supportEmail}}.',
   },
 } as const;

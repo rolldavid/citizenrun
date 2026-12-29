@@ -605,7 +605,7 @@ describe('MapSheet', () => {
     const { testID } = STATES.half;
     await open(STATES.half);
     const water = part(testID, 'fixture-office-3');
-    // An unknown closing day is said and never guessed; an unknown pay is left out.
+    // An unknown deadline is said and never guessed; an unknown pay is left out.
     expect(water.textContent).not.toMatch(/pay/iu);
     expect(water.textContent).toContain('Filing closes: date unavailable');
     // A day count never stands without its date.

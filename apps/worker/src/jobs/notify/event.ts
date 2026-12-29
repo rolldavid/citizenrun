@@ -6,7 +6,7 @@ import {
   commentRow,
   deadlineChangedRow,
   electionStandsSql,
-  emitEvent,
+  feedOpen,
   followRow,
   governmentEndedOnSql,
   governmentEndSourceSql,
@@ -14,10 +14,6 @@ import {
   helpOfferRow,
   insertNotificationRows,
   likeRow,
-  newFilingRow,
-  newMoneyRow,
-  newRegistrationRow,
-  newVoteRow,
   officeTodaySql,
   publicDeclarationRow,
   replyRow,
@@ -27,7 +23,12 @@ import {
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
 import { assertNever, newId, noticeWanted, resolveNotificationSetting } from '@citizenrun/shared';
-import type { DeadlineChange, JobPayload } from '@citizenrun/shared';
+import type {
+  AccountNoticeKind,
+  DeadlineChange,
+  FollowedEvent,
+  JobPayload,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -37,21 +38,24 @@ import { lineElectionId } from './ballot-track.ts';
 import type { UpcomingElection } from './ballot-track.ts';
 import { NOTIFY_BATCH_SIZE, enqueuePushFor } from './batching.ts';
 import { bundleAllows } from './bundle-wait.ts';
-import { moneyFollowerBatch, readMoneyOffices } from './money-recipients.ts';
-import { readFilingSubject, readNewCandidacy } from './new-candidacy.ts';
-import {
-  holderNews,
-  newsFollowerBatch,
-  readTold,
-  resultNews,
-  rowsFor,
-} from './office-news-rows.ts';
-import type { OfficeNews } from './office-news-rows.ts';
-import { editionBefore, groupBy, readCertifiedResults, readNewHolders } from './office-news.ts';
+import { chatEvent } from './chats.ts';
+import { readFollowedNews } from './followed-news.ts';
+import { FIRST_USER_ID } from './followers.ts';
+import { loadNews } from './load-news.ts';
+import { sortRunners } from './new-candidacy.ts';
 import { adminRecipients, socialRecipient, tagRecipients } from './social-recipients.ts';
-import type { Recipient as SocialRecipient } from './social-recipients.ts';
 import { stillChanged } from './still-changed.ts';
-import { planVote, readVoteOffices, voteFollowerBatch } from './vote-recipients.ts';
+import { startWalk } from './walk.ts';
+import {
+  NO_EMAIL,
+  drop,
+  finish,
+  heartbeat,
+  recipientsOf,
+  sendNotificationEvents,
+  writePlanned,
+} from './write-rows.ts';
+import type { Counts, DropReason } from './write-rows.ts';
 
 type NotifyEventPayload = JobPayload<'notify.event'>;
 type PublicDeclarationEvent = Extract<NotifyEventPayload, { event: 'public_declaration' }>;
@@ -65,60 +69,8 @@ type FollowEvent = Extract<NotifyEventPayload, { event: 'follow' }>;
 type RepostEvent = Extract<NotifyEventPayload, { event: 'repost' }>;
 type PostLiveEvent = Extract<NotifyEventPayload, { event: 'post_live' }>;
 type ReportDecidedEvent = Extract<NotifyEventPayload, { event: 'report_decided' }>;
-type NewCandidacyEvent = Extract<NotifyEventPayload, { event: 'new_candidacy' }>;
-type NewRegistrationEvent = Extract<NotifyEventPayload, { event: 'new_registration' }>;
-type NewVotesEvent = Extract<NotifyEventPayload, { event: 'new_votes' }>;
-type NewMoneyEvent = Extract<NotifyEventPayload, { event: 'new_money' }>;
-type OfficeNewsEvent = Extract<NotifyEventPayload, { event: 'office_news' }>;
 type HelpOfferEvent = Extract<NotifyEventPayload, { event: 'help_offer' }>;
 type ClaimDecidedEvent = Extract<NotifyEventPayload, { event: 'claim_decided' }>;
-
-/** Why an event writes no notification; logged as `notify.event.dropped`. */
-type DropReason =
-  | 'gone'
-  | 'not_public'
-  | 'announced'
-  | 'actor_inactive'
-  | 'office_mismatch'
-  | 'ended'
-  | 'recipient_inactive'
-  | 'undone'
-  | 'first_load'
-  | 'contest_passed'
-  | 'not_mine'
-  | 'not_ready'
-  | 'not_live'
-  | 'no_recipient'
-  | 'undecided'
-  | 'no_reporter'
-  | 'not_suspended'
-  | 'not_active'
-  | 'not_removed'
-  | 'not_failed'
-  | 'not_notifiable'
-  | 'not_listed'
-  | 'reported'
-  | 'switch_off'
-  | 'withdrawn'
-  | 'unclaimed';
-
-type Counts = { recipients: number; inserted: number };
-
-// The keyset start: no user id sorts before it.
-const FIRST_USER_ID = '00000000-0000-0000-0000-000000000000';
-
-// The event's name goes in `notifyEvent`: `event` is the log line's own key.
-function drop(ctx: JobContext, event: NotifyEventPayload['event'], reason: DropReason): void {
-  ctx.log.info('notify.event.dropped', { notifyEvent: event, reason });
-}
-
-function finish(ctx: JobContext, event: NotifyEventPayload['event'], counts: Counts): void {
-  ctx.log.info('notify.event.done', {
-    notifyEvent: event,
-    recipients: counts.recipients,
-    inserted: counts.inserted,
-  });
-}
 
 // The UTC calendar date of `now`, which dated dedupe keys carry.
 function utcDateOf(now: Date): string {
@@ -170,17 +122,6 @@ async function recipientBatch(
         limit ${NOTIFY_BATCH_SIZE}`,
     'objects',
   );
-}
-
-// Step 5's live event: one `notification` per distinct recipient of the rows a batch inserted, in
-// that batch's transaction (E-13). A batch that inserted nothing sends nothing.
-async function sendNotificationEvents(
-  tx: Tx,
-  created: ReadonlyArray<{ userId: string }>,
-): Promise<void> {
-  for (const userId of new Set(created.map((row) => row.userId))) {
-    await emitEvent(tx, { u: userId, t: 'notification' });
-  }
 }
 
 // Steps 4 and 5 for one batch, in the caller's transaction: a row and its debounced push for each
@@ -505,65 +446,6 @@ async function governmentEnds(
         : null,
   );
   finish(ctx, event, { recipients: 1, inserted });
-}
-
-/** One row to write for one recipient. */
-type Planned = { recipient: SocialRecipient; row: NotificationRowInput };
-
-/** The email a written row sends, decided from its recipient's settings; null for none. */
-type EmailFor = (
-  notificationId: string,
-  recipient: SocialRecipient,
-) => JobPayload<'notify.email'> | null;
-
-const NO_EMAIL: EmailFor = () => null;
-
-// Steps 4 and 5 for the planned rows, a batch per transaction: the rows, and for each inserted
-// row its push (never for an admin alert, D-801) and its email. News of offices is written only for
-// a recipient whose switch is on (D-1144). Returns the rows inserted.
-async function writePlanned(
-  ctx: JobContext,
-  plans: readonly Planned[],
-  emailFor: EmailFor,
-): Promise<number> {
-  const planned = plans.filter(({ recipient, row }) =>
-    noticeWanted(recipient.notificationSettings, row.type),
-  );
-  let inserted = 0;
-  for (let start = 0; start < planned.length; start += NOTIFY_BATCH_SIZE) {
-    const batch = planned.slice(start, start + NOTIFY_BATCH_SIZE);
-    const byId = new Map(batch.map((plan) => [newId(), plan]));
-    inserted += await ctx.db.transaction(async (tx) => {
-      const created = await insertNotificationRows(
-        tx,
-        [...byId].map(([id, plan]) => ({ ...plan.row, id, userId: plan.recipient.userId })),
-      );
-      await sendNotificationEvents(tx, created);
-      for (const notification of created) {
-        const plan = byId.get(notification.id);
-        if (plan === undefined) {
-          continue;
-        }
-        const { type } = plan.row;
-        if (
-          type !== 'admin_alert' &&
-          resolveNotificationSetting(plan.recipient.notificationSettings, type, 'push')
-        ) {
-          await enqueuePushFor(ctx.enqueue, tx, {
-            id: notification.id,
-            userId: notification.userId,
-            type,
-          });
-        }
-        const email = emailFor(notification.id, plan.recipient);
-        if (email !== null) {
-          await ctx.enqueue('notify.email', email, { tx });
-        }
-      }
-      return created.length;
-    });
-  }
-  return inserted;
 }
 
 // A recipient's account row, for the notices about their own account.
@@ -948,6 +830,17 @@ async function noticeHolds(
         ))
         ? null
         : 'not_failed';
+    case 'chat_removed':
+    case 'chat_read_only':
+      // index: room_sanctions_one
+      return subjectType === 'room' &&
+        (await exists(
+          sql`select 1 as one from room_sanctions where room_id = ${subjectId}::uuid
+                and user_id = ${userId}::uuid and lifted_at is null
+                and kind = ${kind === 'chat_removed' ? 'ban' : 'read_only'}`,
+        ))
+        ? null
+        : 'gone';
     case 'profile_reset':
       return (await exists(sql`select 1 as one from users where id = ${userId}::uuid`))
         ? null
@@ -1194,286 +1087,97 @@ async function adminAlert(payload: AdminAlertEvent, ctx: JobContext, now: Date):
   finish(ctx, event, { recipients: admins.length, inserted });
 }
 
-// The settings of each recipient, read when its rows are written.
-async function recipientsOf(
-  ctx: JobContext,
-  userIds: readonly string[],
-): Promise<SocialRecipient[]> {
-  if (userIds.length === 0) {
-    return [];
-  }
-  // index: users_pkey
-  const rows = await ctx.db.execute<{ id: string; notification_settings: unknown }>(
-    sql`select id, notification_settings from users
-        where id = any(${sql.param([...userIds])}::uuid[]) and status = 'active'
-        order by id`,
-    'objects',
-  );
-  return rows.map((row) => ({ userId: row.id, notificationSettings: row.notification_settings }));
-}
-
-// A new candidacy: `claim_prompt` to the declarers the prompt is for, `new_filing` to the office's
-// followers and the other declarers. No actor, no email; pushes per the
-// recipient's settings, `new_filing` debounced 60 seconds per user (PC04-27).
-async function newCandidacy(payload: NewCandidacyEvent, ctx: JobContext): Promise<void> {
+// The news of a candidacy: a filing (D-356), a registration (D-945) or what a list changed (D-1180). Who
+// runs for the office comes first, "Is this you?" before the rest, and is asked that only of a filing.
+// The followers of the office and of the person come after them, a page at a time (walk.ts). A filing
+// that was withdrawn or reported since tells nothing. Pushes debounced 60 seconds per user, no email.
+async function followedNews(payload: FollowedEvent, ctx: JobContext): Promise<void> {
   const { event } = payload;
-  const read = await readNewCandidacy(
-    ctx.db,
-    { candidacyId: payload.candidacyId, now: ctx.now() },
-    ctx.flags,
-  );
+  const read = await readFollowedNews(ctx, payload);
   if ('dropped' in read) {
     drop(ctx, event, read.dropped);
     return;
   }
-  const { fanout } = read;
-  const ids = {
-    candidacyId: fanout.candidacyId,
-    officeId: fanout.officeId,
-    personId: fanout.personId,
-  };
+  const { news } = read;
   const totals: Counts = { recipients: 0, inserted: 0 };
-  const lists = [
-    { userIds: fanout.claimPrompt, row: claimPromptRow(ids) },
-    { userIds: fanout.newFiling, row: newFilingRow(ids) },
-  ];
-  for (const list of lists) {
-    for (let start = 0; start < list.userIds.length; start += NOTIFY_BATCH_SIZE) {
-      const recipients = await recipientsOf(
-        ctx,
-        list.userIds.slice(start, start + NOTIFY_BATCH_SIZE),
-      );
-      const planned = recipients.map((recipient) => ({ recipient, row: list.row }));
-      totals.recipients += planned.length;
-      totals.inserted += await writePlanned(ctx, planned, NO_EMAIL);
-      await ctx.touch();
-      if (ctx.signal.aborted) {
-        throw new RetryableJobError('shutdown');
-      }
-    }
-  }
-  finish(ctx, event, totals);
-}
-
-// The office's followers and the users with an open declaration on it, active, once each; one batch
-// keyset by user id. A bookmark is not a follow.
-async function registrationBatch(
-  ctx: JobContext,
-  officeId: string,
-  after: string,
-): Promise<SocialRecipient[]> {
-  // index: follows_target; declarations_office
-  const rows = await ctx.db.execute<Recipient>(
-    sql`select r.user_id, u.notification_settings
-        from (
-          select f.follower_id as user_id from follows f
-          where f.target_type = 'office' and f.target_id = ${officeId}::uuid
-          union
-          select d.user_id from declarations d
-          where d.office_id = ${officeId}::uuid and d.ended_at is null
-        ) r
-        join users u on u.id = r.user_id and u.status = 'active'
-        where r.user_id > ${after}::uuid
-        order by r.user_id
-        limit ${NOTIFY_BATCH_SIZE}`,
-    'objects',
-  );
-  return rows.map((row) => ({
-    userId: row.user_id,
-    notificationSettings: row.notification_settings,
-  }));
-}
-
-// Between batches: the heartbeat, and a retry when the worker is shutting down.
-async function heartbeat(ctx: JobContext): Promise<void> {
-  await ctx.touch();
-  if (ctx.signal.aborted) {
-    throw new RetryableJobError('shutdown');
-  }
-}
-
-// A candidacy that is only registered (D-945): `new_registration` to the office's followers and its
-// declarers, as `new_filing` tells them but with no "Is this you?" prompt. A candidacy that filed
-// before the job ran is told as `new_filing`; a withdrawn, disqualified or reported one is told
-// nothing. Pushes debounced 60 seconds per user, no email.
-async function newRegistration(payload: NewRegistrationEvent, ctx: JobContext): Promise<void> {
-  const { event } = payload;
-  const found = await readFilingSubject(
-    ctx.db,
-    { candidacyId: payload.candidacyId, now: ctx.now() },
-    event,
-  );
-  if ('dropped' in found) {
-    drop(ctx, event, found.dropped);
-    return;
-  }
-  const { subject } = found;
-  const row = newRegistrationRow({
-    candidacyId: subject.id,
-    officeId: subject.office_id,
-    personId: subject.person_id,
-  });
-  const totals: Counts = { recipients: 0, inserted: 0 };
-  let after = FIRST_USER_ID;
-  for (;;) {
-    const batch = await registrationBatch(ctx, subject.office_id, after);
-    totals.recipients += batch.length;
-    totals.inserted += await writePlanned(
-      ctx,
-      batch.map((recipient) => ({ recipient, row })),
-      NO_EMAIL,
-    );
-    await heartbeat(ctx);
-    const last = batch.at(-1);
-    if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
-      break;
-    }
-    after = last.userId;
-  }
-  finish(ctx, event, totals);
-}
-
-// A holder's recorded votes in one records load (D-945 item 4, D-948): one `new_vote` row per
-// follower and office, carrying the count, the follower's matching issues and the headline vote.
-// Sent only while `records_on` is on; each follower batch is written in its own transaction, with its
-// pushes debounced 15 minutes per user. No email.
-async function newVotes(payload: NewVotesEvent, ctx: JobContext): Promise<void> {
-  const { event } = payload;
-  if (!(await ctx.flags.isOn('records_on'))) {
-    drop(ctx, event, 'switch_off');
-    return;
-  }
-  const offices = await readVoteOffices(ctx.db, payload);
-  const totals: Counts = { recipients: 0, inserted: 0 };
-  for (const office of offices) {
-    let after = FIRST_USER_ID;
-    for (;;) {
-      const batch = await voteFollowerBatch(ctx.db, office.officeId, after);
-      const planned = batch.flatMap((follower): Planned[] => {
-        const plan = planVote(office, follower.issueIds);
-        if (plan === null) {
-          return [];
-        }
-        const row = newVoteRow({ officeId: office.officeId, bundleId: payload.bundleId, ...plan });
-        return [{ recipient: follower, row }];
-      });
-      totals.recipients += planned.length;
-      totals.inserted += await writePlanned(ctx, planned, NO_EMAIL);
-      await heartbeat(ctx);
-      const last = batch.at(-1);
-      if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
-        break;
-      }
-      after = last.userId;
-    }
-  }
-  finish(ctx, event, totals);
-}
-
-// New money in one scope (D-948): one `new_money` row per follower, office and person whose covered
-// cycle total the load changed. Sent only while `funding_on` is on; a scope with no loaded cycle
-// admits no person (fundingShown). Batches and pushes as `new_votes`; no email.
-async function newMoney(payload: NewMoneyEvent, ctx: JobContext): Promise<void> {
-  const { event } = payload;
-  if (!(await ctx.flags.isOn('funding_on'))) {
-    drop(ctx, event, 'switch_off');
-    return;
-  }
-  const offices = await readMoneyOffices(ctx.db, { ...payload, now: ctx.now() });
-  const totals: Counts = { recipients: 0, inserted: 0 };
-  for (const office of offices) {
-    const row = newMoneyRow({ ...office, bundleId: payload.bundleId, scope: payload.scope });
-    let after = FIRST_USER_ID;
-    for (;;) {
-      const batch = await moneyFollowerBatch(ctx.db, office.officeId, after);
-      totals.recipients += batch.length;
+  const tell = async (userIds: readonly string[], row: NotificationRowInput): Promise<void> => {
+    for (let start = 0; start < userIds.length; start += NOTIFY_BATCH_SIZE) {
+      const some = await recipientsOf(ctx, userIds.slice(start, start + NOTIFY_BATCH_SIZE));
+      totals.recipients += some.length;
       totals.inserted += await writePlanned(
         ctx,
-        batch.map((recipient) => ({ recipient, row })),
+        some.map((recipient) => ({ recipient, row })),
         NO_EMAIL,
       );
       await heartbeat(ctx);
-      const last = batch.at(-1);
-      if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
-        break;
-      }
-      after = last.userId;
     }
+  };
+  if (news.officeHears) {
+    const { claimPrompt, others } = await sortRunners(ctx.db, news.subject, {
+      asks: event === 'new_candidacy',
+      flags: ctx.flags,
+    });
+    await tell(
+      claimPrompt,
+      claimPromptRow({
+        candidacyId: news.subject.id,
+        officeId: news.subject.office_id,
+        personId: news.subject.person_id,
+      }),
+    );
+    await tell(others, news.row);
   }
+  await startWalk(ctx, payload, news);
   finish(ctx, event, totals);
 }
 
-// The certified results and the new holders of a full load: a row per follower, office and election
-// day, or office and new holder, the newest first. Someone who follows more offices with news than
-// NEWS_PER_PERSON_MAX gets one row of the type, which says how many. A follower is read when their
-// row is written, so one who has unfollowed gets none. Pushes debounced 15 minutes per user and
-// type; no email.
-async function officeNews(payload: OfficeNewsEvent, ctx: JobContext, now: Date): Promise<void> {
-  const { bundleId, event } = payload;
-  if ((await editionBefore(ctx.db, bundleId)) === null) {
-    drop(ctx, event, 'first_load');
-    return;
-  }
-  const totals: Counts = { recipients: 0, inserted: 0 };
-  await tellFollowers(resultNews(bundleId, await readCertifiedResults(ctx.db, { bundleId, now })), {
-    bundleId,
-    ctx,
-    totals,
-  });
-  await tellFollowers(holderNews(bundleId, await readNewHolders(ctx.db, { bundleId, now })), {
-    bundleId,
-    ctx,
-    totals,
-  });
-  finish(ctx, event, totals);
-}
+// Whether an event tells of a post, or of what was done with one. Each has its line, so that a new
+// one is decided on before it is sent.
+const TELLS_OF_A_POST: Record<Exclude<NotifyEventPayload['event'], 'account_notice'>, boolean> = {
+  like: true,
+  comment_live: true,
+  repost: true,
+  post_live: true,
+  follow: false,
+  help_offer: false,
+  new_candidacy: false,
+  new_registration: false,
+  public_declaration: false,
+  deadline_changed: false,
+  claim_decided: false,
+  report_decided: false,
+  admin_alert: false,
+  new_votes: false,
+  new_money: false,
+  government_ends: false,
+  office_news: false,
+  candidacy_changed: false,
+  chat_started: false,
+  discussion_added: false,
+  group_invited: false,
+  room_reply: false,
+  group_active: false,
+};
 
-// Writes the news of one type to the followers of its offices, a batch of people at a time, so that
-// each is told of all their offices at once and a count says the true number.
-async function tellFollowers(
-  { type, items }: OfficeNews,
-  { bundleId, ctx, totals }: { bundleId: string; ctx: JobContext; totals: Counts },
-): Promise<void> {
-  const places = groupBy(
-    items.map((item, place) => ({ item, place })),
-    ({ item }) => item.officeId,
-  );
-  const officeIds = [...places.keys()];
-  let counted = 0;
-  let leftOut = 0;
-  let after = FIRST_USER_ID;
-  while (officeIds.length > 0) {
-    const batch = await newsFollowerBatch(ctx.db, officeIds, after);
-    const told = await readTold(ctx.db, {
-      type,
-      bundleId,
-      userIds: batch.map((follower) => follower.userId),
-    });
-    const planned = batch.flatMap((recipient) => {
-      const mine = recipient.officeIds
-        .flatMap((id) => places.get(id) ?? [])
-        .sort((a, b) => a.place - b.place)
-        .map(({ item }) => item);
-      const news = rowsFor(mine, told.get(recipient.userId));
-      if (noticeWanted(recipient.notificationSettings, type)) {
-        counted += news.counted;
-        leftOut += news.leftOut;
-      }
-      return news.rows.map((row) => ({ recipient, row }));
-    });
-    totals.recipients += batch.length;
-    totals.inserted += await writePlanned(ctx, planned, NO_EMAIL);
-    await heartbeat(ctx);
-    const last = batch.at(-1);
-    if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {
-      break;
-    }
-    after = last.userId;
-  }
-  // The offices told of only as a number, and those a person was not told of.
-  if (counted + leftOut > 0) {
-    ctx.log.info('notify.event.capped', { notifyEvent: 'office_news', type, counted, leftOut });
-  }
+// The same of the notices about an account. A removal is told whatever was removed.
+const NOTICE_TELLS_OF_A_POST: Record<AccountNoticeKind, boolean> = {
+  post_failed: true,
+  suspended: false,
+  restored: false,
+  content_removed: false,
+  export_ready: false,
+  profile_reset: false,
+  links_approved: false,
+  links_rejected: false,
+  chat_removed: false,
+  chat_read_only: false,
+};
+
+/** Whether the event is told only while the feed is part of the app. */
+function isOfTheFeed(payload: NotifyEventPayload): boolean {
+  return payload.event === 'account_notice'
+    ? NOTICE_TELLS_OF_A_POST[payload.kind]
+    : TELLS_OF_A_POST[payload.event];
 }
 
 /**
@@ -1490,6 +1194,10 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
   async handle(payload, ctx) {
     const now = ctx.now();
     if ('bundleId' in payload && !(await bundleAllows(ctx, payload, now))) {
+      return;
+    }
+    if (isOfTheFeed(payload) && !feedOpen()) {
+      drop(ctx, payload.event, 'feed_closed');
       return;
     }
     switch (payload.event) {
@@ -1514,15 +1222,13 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
       case 'report_decided':
         return reportDecided(payload, ctx);
       case 'new_candidacy':
-        return newCandidacy(payload, ctx);
       case 'new_registration':
-        return newRegistration(payload, ctx);
+      case 'candidacy_changed':
+        return followedNews(payload, ctx);
       case 'new_votes':
-        return newVotes(payload, ctx);
       case 'new_money':
-        return newMoney(payload, ctx);
       case 'office_news':
-        return officeNews(payload, ctx, now);
+        return loadNews(payload, ctx);
       case 'repost':
         return repost(payload, ctx, now);
       case 'help_offer':
@@ -1534,9 +1240,7 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
       case 'group_invited':
       case 'room_reply':
       case 'group_active':
-        // Activity does not list chats yet.
-        drop(ctx, payload.event, 'not_listed');
-        return;
+        return chatEvent(ctx, payload, now);
       default:
         return assertNever(payload);
     }

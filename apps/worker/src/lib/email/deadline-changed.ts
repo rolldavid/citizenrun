@@ -36,8 +36,8 @@ const FIELD_SENTENCES = {
 } as const satisfies Record<DeadlineChangeField, (t: NotificationsT) => string>;
 
 /**
- * The "deadline or requirement changed" email: the office, one sentence per changed field
- * in the payload's order, and the caution, with a button to the run plan. The generic form for a
+ * The "deadline or requirement changed" email: the office and one sentence per changed field
+ * in the payload's order, with a button to the run plan. The generic form for a
  * private declaration names no office and links to the profile. It names no party or
  * ballot line. The footer carries the address, why, the unsubscribe link and the settings
  * link.
@@ -58,11 +58,7 @@ export function deadlineChangedParts(data: Data, t: NotificationsT): EmailParts 
       : `${data.publicUrl}/office/${encodeURIComponent(named.slug)}/run`;
   return {
     subject,
-    paragraphs: [
-      intro,
-      ...data.fields.map((field) => FIELD_SENTENCES[field](t)),
-      t('notifications:emailDeadlineChanged.caution', PLAIN_TEXT),
-    ],
+    paragraphs: [intro, ...data.fields.map((field) => FIELD_SENTENCES[field](t))],
     footer: null,
     button: { label: t('notifications:emailDeadlineChanged.cta', PLAIN_TEXT), url: target },
     footerLines: optOutFooterLines(

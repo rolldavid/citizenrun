@@ -76,13 +76,13 @@ vi.mock('@/features/profile/components/own-profile-ready', async () => {
   await fetching.arrive('profile');
   return { ProfileReady: StandIn };
 });
-vi.mock('@/features/messages/components/inbox-ready', async () => {
+vi.mock('@/features/messages/screens/inbox-parts', async () => {
   await fetching.arrive('inbox');
-  return { ReadyBox: StandIn };
+  return { ReadyBox: StandIn, ConnectedListPane: Nothing, NewChat: Nothing };
 });
-vi.mock('@/features/messages/components/thread-ready', async () => {
+vi.mock('@/features/messages/screens/chat-parts', async () => {
   await fetching.arrive('thread');
-  return { ReadyThread: StandIn };
+  return { ReadyThread: StandIn, ReadyRoom: Nothing, GroupInfo: Nothing };
 });
 vi.mock('@/features/run/components/run-plan-ready', async () => {
   await fetching.arrive('run');

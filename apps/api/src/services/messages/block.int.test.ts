@@ -157,7 +157,7 @@ describe('applyBlockToConversations', () => {
     expect(await messageIds(declined.id)).toHaveLength(1);
   });
 
-  it('a block sends unread to both, and tells both to read rooms again', async () => {
+  it('a block sends unread to both, and tells only who blocks to read rooms again', async () => {
     const a = await member();
     const b = await member();
     const started = await startCapture();
@@ -167,12 +167,11 @@ describe('applyBlockToConversations', () => {
       { u: a.id, t: 'unread' },
       { u: b.id, t: 'unread' },
       { u: a.id, t: 'rooms_reset' },
-      { u: b.id, t: 'rooms_reset' },
     ]);
     expect(started.invalidPayloads).toEqual([]);
   });
 
-  it('an unblock sends unread to both and changes no row', async () => {
+  it('an unblock sends unread to both, rooms again only to who unblocks, and changes no row', async () => {
     const a = await member();
     const b = await member();
     const active = await insertConversation(testApp.deps.db, { users: [a.id, b.id] });
@@ -192,7 +191,6 @@ describe('applyBlockToConversations', () => {
       { u: a.id, t: 'unread' },
       { u: b.id, t: 'unread' },
       { u: a.id, t: 'rooms_reset' },
-      { u: b.id, t: 'rooms_reset' },
     ]);
     expect(await conversationRow(active.id)).toEqual(before);
     expect(await threadStatus(active.id, a)).toBe(200);

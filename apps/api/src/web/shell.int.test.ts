@@ -12,6 +12,7 @@ import {
   insertPerson,
   insertPost,
   insertUser,
+  itWithFeedOpen,
 } from '@citizenrun/db/testing';
 import type { OfficeRow } from '@citizenrun/db';
 import {
@@ -1035,7 +1036,7 @@ describe('the first page and the public pages', () => {
     expect((await send(testApp, 'GET', '/explore')).status).toBe(200);
   });
 
-  it('public paths reach their pages', async () => {
+  itWithFeedOpen('public paths reach their pages', async () => {
     const testApp = await createTestApp();
     const { db } = testApp.deps;
     const office = await scoredOffice(testApp, 'ZZ', '10');

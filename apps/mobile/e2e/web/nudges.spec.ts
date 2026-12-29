@@ -3,7 +3,7 @@ import { expect, test } from '@playwright/test';
 import type { Browser, Page, TestInfo } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
-import { expectNoA11yViolations, expectNoA11yViolationsAtRunners } from './helpers/a11y.ts';
+import { expectNoA11yViolations } from './helpers/a11y.ts';
 import { closeAppBar } from './helpers/app-bar.ts';
 import { common, t } from './helpers/catalog.ts';
 import { E2E_NOW, freezeClock } from './helpers/clock.ts';
@@ -138,8 +138,9 @@ test.describe('a member who acts', () => {
       ).toBeLessThanOrEqual(STILL_PX);
     }
 
-    // Another office in the same visit, opened from Explore.
-    await page.getByTestId((isDesktop(testInfo) ? shell.rail : shell.tab).id('explore')).click();
+    // Another office in the same visit, opened from Explore. An office has no tabs on a phone.
+    const toExplore = isDesktop(testInfo) ? shell.rail.id('explore') : shell.appBarBack;
+    await page.getByTestId(toExplore).filter({ visible: true }).click();
     const others = page
       .getByTestId(explore.gridList)
       .locator(`a[href^="/office/"]:not([href="/office/${officeWithDeadline}"])`);
@@ -161,9 +162,9 @@ test.describe('a member who acts', () => {
     }
     expect(await isUncovered(seat)).toBe(true);
     await expectNoCspViolations(page, 'the office page');
-    // Taken before the page is scrolled to a row of it.
     await shot(page, 'nudges-after-follow-office');
-    await expectNoA11yViolationsAtRunners(page);
+    // Whichever office Explore shows first: it may have nobody running.
+    await expectNoA11yViolations(page);
   });
 
   test('after_run in run plan block 4', async ({ page }) => {

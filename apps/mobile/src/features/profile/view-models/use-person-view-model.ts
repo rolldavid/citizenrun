@@ -8,10 +8,8 @@ import {
   navigateTo,
   openExploreOnOffice,
   publicPageUrl,
-  rememberFeedOrigin,
   replaceWith,
   takeClaimDialogRequest,
-  useFeedOriginReporter,
 } from '@/lib/navigation';
 import { useNow } from '@/lib/now';
 import { askForAccount } from '@/lib/pending-action';
@@ -25,7 +23,6 @@ import type { ViewerIssue } from '@/lib/view-models/win.types';
 import { useViewerPresence } from '@/lib/viewer';
 import { links } from '@/platform/links';
 
-import { helpPressEvent } from '../data/help-offer';
 import { personPlaceholderFromPage } from '../data/person-page-data';
 import { useClaimPerson } from '../data/use-claim-person';
 import { useHelpOffer } from '../data/use-help-offer';
@@ -46,7 +43,6 @@ import {
   helpTargetFor,
   mapOfficeSlug,
   messageHrefFor,
-  personFollowEvent,
   personMenu,
   signInHrefFor,
 } from './person.build';
@@ -84,9 +80,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
     () => (answer === null ? null : personPlaceholderFromPage(answer)),
     [answer],
   );
-  // The feed item this page was opened from, if any: the share menu, Follow and "I'll help" report to it.
-  const feed = useFeedOriginReporter(`/c/${slug}`);
-  const feedOrigin = feed.origin;
   const person = usePerson(slug, placeholder);
   const detail = person.data;
   const currentSeat = detail?.seats.find((seat) => seat.current) ?? null;
@@ -195,7 +188,6 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         key: personKey,
         path: `/c/${shareSlug}`,
         message: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
-        feedOrigin,
       })
     ) {
       return;
@@ -207,27 +199,20 @@ export function usePersonViewModel(slug: string): PersonViewModel {
         title: shareName ?? shareSlug,
       },
       {
-        feedOrigin,
         extras: {
-          onRepost: null,
-          onShareToFollowers: null,
           sendInMessage: sendInMessage === null ? null : { type: 'person', person: sendInMessage },
         },
       },
     );
-  }, [feedOrigin, openShareMenu, personKey, sendInMessage, shareSlug, shareName]);
+  }, [openShareMenu, personKey, sendInMessage, shareSlug, shareName]);
 
   // A merged person answers with the surviving person, whose page this then is. The route is
   // replaced, so Back never returns to the old slug.
   useEffect(() => {
     if (answeredSlug !== null && answeredSlug !== slug) {
-      // The replacing page claims the feed item this one was opened from.
-      if (feedOrigin !== null) {
-        rememberFeedOrigin(feedOrigin, `/c/${answeredSlug}`);
-      }
       replaceWith(`/c/${answeredSlug}`);
     }
-  }, [answeredSlug, feedOrigin, slug]);
+  }, [answeredSlug, slug]);
 
   // "Message" to the owner: a new pair's thread reads the owner from memory.
   const messageHref = detail === undefined ? null : messageHrefFor(detail, ownerProfile);
@@ -292,17 +277,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
           sending: offer.sending,
           errorCode: offer.errorCode,
           // With no session useHelpOffer asks for an account and sends nothing.
-          onToggle: () => {
-            // Reported at the press that makes the offer, before it is sent; it stands when the
-            // server refuses it.
-            const event = helpPressEvent({
-              offered: offer.offered,
-              sending: offer.sending,
-              signedIn,
-            });
-            if (event !== null) feed.report(event);
-            offer.toggle();
-          },
+          onToggle: offer.toggle,
         };
 
   const owner: PersonOwner | null =
@@ -322,12 +297,7 @@ export function usePersonViewModel(slug: string): PersonViewModel {
     detail === undefined || isOwner
       ? null
       : signedIn
-        ? () => {
-            // Reported at the press that follows, from the person as it stood at the press.
-            const event = personFollowEvent(detail);
-            if (event !== null) feed.report(event);
-            toggleFollow();
-          }
+        ? toggleFollow
         : () => {
             askForAccount(
               { kind: 'follow_person', personId: detail.id, slug: detail.slug },

@@ -1,3 +1,5 @@
+import type { FileContentType } from '../rooms/file-types.ts';
+
 // The upload constants (L-upload-policy). Sizes are binary megabytes.
 
 const MIB = 1024 * 1024;
@@ -20,10 +22,12 @@ export const PHOTO_CONTENT_TYPES = ['image/jpeg', 'image/png', 'image/webp'] as 
 /** The content types a video upload may declare (L-upload-policy, D-248). */
 export const VIDEO_CONTENT_TYPES = ['video/mp4', 'video/quicktime', 'video/webm'] as const;
 
-export type UploadContentType =
+type PictureContentType =
   (typeof PHOTO_CONTENT_TYPES)[number] | (typeof VIDEO_CONTENT_TYPES)[number];
 
-/** The file extension of an upload's object key for each allowed content type (L-object-keys). */
+export type UploadContentType = PictureContentType | FileContentType;
+
+/** The file extension of an upload's object key for each type of picture (L-object-keys). */
 export const UPLOAD_EXTENSIONS = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
@@ -31,7 +35,7 @@ export const UPLOAD_EXTENSIONS = {
   'video/mp4': 'mp4',
   'video/quicktime': 'mov',
   'video/webm': 'webm',
-} as const satisfies Record<UploadContentType, string>;
+} as const satisfies Record<PictureContentType, string>;
 
 /** Avatar upload tickets one user may take in a rolling 24 hours (L-upload-policy). */
 export const AVATAR_UPLOADS_PER_DAY = 20;
@@ -41,6 +45,6 @@ export const AVATAR_UPLOADS_PER_DAY = 20;
  * or older, and younger accounts. `bytes` is the sum of the declared sizes.
  */
 export const DAILY_UPLOAD_QUOTA = {
-  established: { photos: 200, videos: 10, bytes: 1_073_741_824 },
-  newAccount: { photos: 50, videos: 3, bytes: 314_572_800 },
+  established: { photos: 200, videos: 10, files: 50, bytes: 1_073_741_824 },
+  newAccount: { photos: 50, videos: 3, files: 10, bytes: 314_572_800 },
 } as const;

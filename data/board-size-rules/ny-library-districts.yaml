@@ -1,0 +1,269 @@
+# Live-verified New York school-district and special-legislative-district public library board
+# sizes grounded from official library board-of-trustees pages and adopted bylaws under
+# N.Y. Educ. Law § 260 (school district public libraries) and special-district enabling acts.
+# Uses `replaces_default: true` to supersede earlier name-count entries with printed charter/bylaw
+# board sizes (including vacant seats) and to add newly verified districts.
+schema_version: 1
+sources:
+  - url: https://ossininglibrary.org/about-opl/trustees/about-board/
+    quote: 'The Ossining Public Library is governed by seven trustees, who are elected by the Ossining community to serve three-year terms.'
+  - url: https://www.albanypubliclibrary.org/about/board-of-trustees/
+    quote: 'The library’s nine-member elected Board of Trustees is charged with ensuring that the library fulfills its mission in a fiscally and organizationally responsible manner.'
+  - url: https://guilderlandlibrary.org/wp-content/uploads/By-Laws-Approved-2026-08-07-revision.docx.pdf
+    quote: 'Board of Trustees (the “Board”), consisting of nine (9) members/trustees that are elected'
+  - url: https://www.nopl.org/about-nopl/meet-the-board/
+    quote: 'There are 12 Board of Trustee positions, 4 in each district of Brewerton, Cicero and North Syracuse. The positions are elected by registered voters who are residents of the NOPL district.'
+  - url: https://ntlibrary.org/about-us/
+    quote: 'A five member Board of Trustees establishes Library policies. Trustees are elected for five year terms.'
+  - url: https://ebcpl.org/library-board
+    quote: 'Our Board of Trustees: Lois Berkowitz, President; Richard Arnold, Vice-President; Lynne Albuquerque, Finance Officer; Rebecca Kemp, Secretary; Vacant; Vacant; Vacant (7 seats under Charter 21.125 / Ch. 229 L. 1991).'
+  - url: https://wadslib.com/governance/board-of-trustees/
+    quote: 'Wadsworth Library’s Board of Trustees is made up of seven members.'
+  - url: https://www.fairportlibrary.org/about/board-of-trustees/
+    quote: 'The Board of Trustees is a group of five residents of the Fairport Central School District. One trustee is elected annually at the May school district election/budget vote for a five-year term.'
+  - url: https://pearlriverlibrary.org/board-of-trustees/
+    quote: 'The Pearl River Public Library Board is comprised of seven elected trustees who serve 5-year terms.'
+  - url: https://highlandlibrary.org/board-of-trustees/
+    quote: 'Library Trustees: seven sitting elected trustees listed on the official Highland Public Library Board of Trustees page under N.Y. Educ. Law § 260.'
+  - url: https://oswegopubliclibrary.org/wp-content/uploads/2026/04/OPL-Bylaws-As-Amended-3.10.2026.pdf
+    quote: '2.2 Board of Trustees: The Board shall consist of nine persons. Trustees shall be elected'
+  - url: https://norwoodnylibrary.org/trustees/
+    quote: 'Board of Trustees: nine elected trustees with staggered three-year terms (excluding external accountant treasurer) on the official Norwood Public Library trustees page.'
+  - url: https://longbeachlibrary.org/library-board-of-trustees/
+    quote: 'FY 2027 Trustees (July 1, 2026 to June 30, 2027): five elected trustees listed on the official Long Beach Public Library Board of Trustees page under N.Y. Educ. Law § 260.'
+  - url: https://mcplibrary.org/about/the-library/trustees-admin-and-coordinators/
+    quote: 'Board of Trustees: five elected trustees listed separately from Library Administration on the official Middle Country Public Library page under N.Y. Educ. Law § 260.'
+  - url: https://myhpl.org/board-of-trustees-8792
+    quote: 'The Huntington Public Library is governed by a 5-member, publicly elected Board of Trustees.'
+  - url: https://www.cornwallpubliclibrary.org/about-us/library-board/
+    quote: 'The Board of Trustees consists of seven members who are elected by the voters of the Cornwall Central School District.'
+  - url: https://www.sachemlibrary.org/about/board-of-trustees/
+    quote: 'Sachem Public Library is governed by a Board consisting of 5 elected Trustees'
+  - url: https://www.galwaypubliclibrary.org/board/
+    quote: 'There is a seven member Board of Trustees for the Library. Each member serves a five-year term.'
+  - url: https://www.sspl.org/about/be-involved/library-board/
+    quote: 'There is a seven member Board of Trustees for the Library. Each member serves a five-year term.'
+  - url: https://gplny.org/governance/
+    quote: 'A seven member Board of Trustees governs the Geneva Public Library under New York State Education Law.'
+sizes:
+  - state: NY
+    unit_key: census:191034
+    office_type_id: special-district-other
+    seats: 7
+    basis: charter_or_official_record
+    source: 0
+    derived_from: 'N.Y. Educ. Law § 260; official Ossining Public Library board page (seven elected trustees, including one vacant seat)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:221110
+    office_type_id: special-district-other
+    seats: 9
+    basis: charter_or_official_record
+    source: 1
+    derived_from: 'N.Y. Educ. Law § 260; official Albany Public Library board page (nine-member elected board, eight seated plus one vacant)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:211942
+    office_type_id: special-district-other
+    seats: 9
+    basis: charter_or_official_record
+    source: 2
+    derived_from: 'N.Y. Educ. Law § 260; adopted Guilderland Public Library By-Laws (August 7, 2026 revision, nine elected trustees)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:153137
+    office_type_id: special-district-other
+    seats: 12
+    basis: charter_or_official_record
+    source: 3
+    derived_from: 'Northern Onondaga Public Library District official Meet the Board page (12 elected positions, 4 per district)'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:221341
+    office_type_id: special-district-other
+    seats: 5
+    basis: charter_or_official_record
+    source: 4
+    derived_from: 'N.Y. Educ. Law § 260; official North Tonawanda Public Library About Us page (five-member elected board)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:215385
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 5
+    derived_from: 'Ch. 229 L. 1991; official Ethelbert B. Crawford Public Library board page (4 seated officers plus 3 vacant seats)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:243405
+    office_type_id: special-district-other
+    seats: 7
+    basis: charter_or_official_record
+    source: 6
+    derived_from: 'N.Y. Educ. Law § 260; official Wadsworth Library board page (seven members, excluding non-trustee treasurer)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:202240
+    office_type_id: special-district-other
+    seats: 5
+    basis: charter_or_official_record
+    source: 7
+    derived_from: 'N.Y. Educ. Law § 260; official Fairport Public Library board page (five elected trustees, five-year terms)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:153207
+    office_type_id: special-district-other
+    seats: 7
+    basis: charter_or_official_record
+    source: 8
+    derived_from: 'N.Y. Educ. Law § 260; official Pearl River Public Library board page (seven elected trustees, five-year terms)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:109874
+    office_type_id: special-district-other
+    seats: 7
+    basis: official_source
+    source: 9
+    derived_from: 'N.Y. Educ. Law § 260; official Highland Public Library board-of-trustees page (seven sitting trustees)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:221350
+    office_type_id: special-district-other
+    seats: 9
+    basis: charter_or_official_record
+    source: 10
+    derived_from: 'N.Y. Educ. Law § 260; adopted Oswego School District Public Library Bylaws § 2.2 (March 10, 2026, nine elected trustees)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:244714
+    office_type_id: special-district-other
+    seats: 9
+    basis: official_source
+    source: 11
+    derived_from: 'Official Norwood Public Library trustees page (nine elected trustees with term dates, excluding external accountant treasurer)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:221363
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 12
+    derived_from: 'N.Y. Educ. Law § 260; official Long Beach Public Library FY 2027 Trustees page (five elected trustees)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:202255
+    office_type_id: special-district-other
+    seats: 5
+    basis: official_source
+    source: 13
+    derived_from: 'N.Y. Educ. Law § 260; official Middle Country Public Library Trustees page (five elected trustees)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:131618
+    office_type_id: special-district-other
+    seats: 5
+    basis: charter_or_official_record
+    source: 14
+    derived_from: 'N.Y. Educ. Law § 260; official Huntington Public Library board page (5-member publicly elected board)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:153153
+    office_type_id: special-district-other
+    seats: 7
+    basis: charter_or_official_record
+    source: 15
+    derived_from: 'N.Y. Educ. Law § 260; official Cornwall Public Library board page (seven elected members, excluding non-trustee treasurer)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:206915
+    office_type_id: special-district-other
+    seats: 5
+    basis: charter_or_official_record
+    source: 16
+    derived_from: 'N.Y. Educ. Law § 260; official Sachem Public Library board page (5 elected trustees)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:221344
+    office_type_id: special-district-other
+    seats: 7
+    basis: charter_or_official_record
+    source: 17
+    derived_from: 'N.Y. Educ. Law § 260; official Galway Public Library board page (seven-member board, five-year terms)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:221346
+    office_type_id: special-district-other
+    seats: 7
+    basis: charter_or_official_record
+    source: 18
+    derived_from: 'N.Y. Educ. Law § 260; official Saratoga Springs Public Library board page (seven-member board, five-year terms)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NY
+    unit_key: census:221353
+    office_type_id: special-district-other
+    seats: 7
+    basis: charter_or_official_record
+    source: 19
+    derived_from: 'N.Y. Educ. Law § 260; official Geneva Public Library governance page (seven-member board under N.Y. Education Law)'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+    replaces_default: true
+removals: []

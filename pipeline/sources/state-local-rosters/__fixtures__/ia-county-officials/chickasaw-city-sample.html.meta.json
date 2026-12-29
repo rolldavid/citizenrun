@@ -1,0 +1,11 @@
+{
+  "url": "https://chickasawcountyelections.iowa.gov/elected_officials/city/",
+  "fetchedAt": "2026-12-27T13:03:00.000Z",
+  "sha256": "6f885f96da4aca25fc33540e761d68f2db0d63c7405b1651c7fb8055e5471243",
+  "contentType": "text/html",
+  "originalSha256": "9f5c7f4a8ff3e0b89cf669a2ff20973c71f5b276012146a4e9193436c3981ad1",
+  "transformations": [
+    "extracted Nashua city section from official Chickasaw County directory",
+    "removed .cityContact address/phone blocks and redacted all .offContact blocks"
+  ]
+}

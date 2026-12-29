@@ -101,10 +101,19 @@ export async function downloadBulkZip(
 }
 
 /**
+ * Date by which the new cycle's bulk file is expected to be posted (January 10 of the odd year
+ * opening the two-year cycle, e.g. 2027-01-10 for the 2028 cycle).
+ */
+export function cycleFileExpectedBy(cycle: number): string {
+  return `${String(cycle - 1)}-01-10`;
+}
+
+/**
  * Downloads a cycle's bulk zip, or, while the FEC has not posted that period's file yet (a 404),
  * the current period's file `cycle - 2`, whose rows of the election year `cycle` are the new
  * cycle's registrations. The next period's file is asked for first on every run, so the adapter
- * moves to it the day it appears.
+ * moves to it the day it appears. If the new cycle file is still missing on or after
+ * `cycleFileExpectedBy(cycle)`, emits a warning before falling back to `cycle - 2`.
  */
 export async function downloadCycleZip(
   run: RunContext,
@@ -121,6 +130,16 @@ export async function downloadCycleZip(
   } catch (error) {
     if (!(error instanceof BulkNotPostedError)) {
       throw error;
+    }
+    const expectedBy = cycleFileExpectedBy(input.cycle);
+    if (run.today >= expectedBy) {
+      run.log.warn('fec.cycle_file_missing', {
+        source: input.source,
+        prefix: input.prefix,
+        cycle: input.cycle,
+        expectedBy,
+        today: run.today,
+      });
     }
   }
   try {

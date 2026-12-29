@@ -113,20 +113,11 @@ export const common = {
         "This sign-in option isn't available right now. Try another way to sign in.",
     },
     photos: { blocked: 'Photo access is off for this app. Allow it in Settings to choose photos.' },
-    camera: {
-      denied: 'Allow camera access to take photos and videos.',
-      blocked: 'Camera access is off for this app. Turn it on in Settings.',
-      failed: "We couldn't use the camera. Choose a photo or video you already have.",
-    },
     map: {
       loadFailed: "The map didn't load.",
       unavailable: "The map can't be shown in this browser. Use the list instead.",
     },
     upload: {
-      tooManyPhotos: 'You can post up to 10 photos. We kept the first 10.',
-      photosOrVideo: 'Choose up to 10 photos or one video.',
-      videoTooLong: 'Videos can be up to 60 seconds. Choose a shorter clip.',
-      videoTooLarge: 'This video is too large.',
       unsupportedFormat:
         "This file type isn't supported. Choose a JPEG, PNG or WebP photo, or an MP4, MOV or WebM video.",
       photoTooLarge: 'This photo is too large.',
@@ -455,7 +446,7 @@ export const common = {
       pending: 'Following. Adding chat …',
       full: 'Following. This discussion is full.',
       chatLimit: 'Following. You are in as many chats as we allow.',
-      paused: 'Following. Joining discussions is paused right now.',
+      paused: 'Following.',
       left: 'Following. You left this discussion.',
       noChat: "Following. The discussion can't be added right now.",
       openChat: 'Open chat',
@@ -474,8 +465,6 @@ export const common = {
       logOutUnconfirmed:
         "You're logged out on this device. We couldn't reach our server, so we'll finish there as soon as we can.",
       run: 'Run did not go through. Try again.',
-      repost: 'Repost did not go through. Try again.',
-      unrepost: 'Repost was not removed. Try again.',
       metricsRefresh: 'The figures were not counted again. Try again.',
     },
     nav: {
@@ -586,23 +575,9 @@ export const common = {
       signatures_other: 'signatures',
     },
     calendar: { day: '{{day}} {{weekday}}, {{event}}' },
-    ledger: {
-      row_one: '{{office}}, {{line}}. {{count}} day from now.',
-      row_other: '{{office}}, {{line}}. {{count}} days from now.',
-      today: '{{office}}, {{line}}. Today.',
-      left_one: 'Closes in {{count}} day',
-      left_other: 'Closes in {{count}} days',
-      leftToday: 'Closes today',
-      see: 'See this seat',
-    },
     carousel: {
       previous: 'Previous',
       next: 'Next',
-      position: 'Page {{current}} of {{total}}',
-    },
-    media: {
-      counter: '{{current}} / {{total}}',
-      photoOf: 'Photo {{current}} of {{total}}',
     },
     video: { mute: 'Mute', unmute: 'Unmute', play: 'Play video' },
     crop: {
@@ -623,10 +598,5 @@ export const common = {
       block: 'Block',
       report: 'Report',
     },
-    conversation: {
-      label: '{{name}}. {{time}}. {{preview}}',
-      labelMuted: '{{name}}. {{time}}. {{preview}}. Muted',
-    },
-    tagPicker: { remove: 'Remove {{label}}' },
   },
 } as const;

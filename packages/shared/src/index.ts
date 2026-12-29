@@ -18,6 +18,7 @@ export * from './schemas/index.ts';
 export * from './http/index.ts';
 export * from './design/index.ts';
 export * from './slide/index.ts';
+export { loadEmojis } from './slide/emoji.ts';
 export * from './jobs.ts';
 export * from './constants/index.ts';
 export * from './legal/index.ts';

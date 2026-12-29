@@ -2,12 +2,14 @@ import {
   EMAIL_CHANNEL_TYPES,
   OFFICE_NEWS_TYPES,
   SettableNotificationTypeSchema,
+  applyNotificationSettingsUpdate,
   resolveNotificationSettings,
 } from '@citizenrun/shared';
 import type { NotificationSettings } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 
 import {
+  NOTIFICATION_GROUPS,
   NOTIFICATION_ROWS,
   emailUpdate,
   isEmailRow,
@@ -19,20 +21,17 @@ import type { NotificationRowId } from './notification-rows';
 
 const DEFAULTS = resolveNotificationSettings({});
 const ROW_IDS: readonly NotificationRowId[] = [
-  'social',
-  'tags_help',
-  'messages',
   'offices',
   'money_votes',
   'results',
   'holders',
   'deadline_reminder',
   'deadline_changed',
+  'help',
+  'messages',
+  'followers',
   'account',
 ];
-
-/** No longer sent: a switch for one of them would do nothing. */
-const ABOUT_POSTS = ['like', 'comment', 'reply', 'repost', 'tag'] as const;
 
 function withPush(
   settings: NotificationSettings,
@@ -46,13 +45,62 @@ function withPush(
 }
 
 describe('the notification rows', () => {
-  it('covers every settable type once, except those about posts', () => {
+  it('covers every settable type once, and none of the feed', () => {
     const covered = NOTIFICATION_ROWS.flatMap((row) => row.types);
     expect(new Set(covered).size).toBe(covered.length);
-    expect([...covered, ...ABOUT_POSTS].sort()).toEqual(
+    const feed = ['like', 'comment', 'reply', 'repost', 'tag'];
+    expect([...covered, ...feed].sort()).toEqual(
       [...SettableNotificationTypeSchema.options].sort(),
     );
     expect(covered).toHaveLength(16);
+  });
+
+  it('every row stands in one group, in the order of the rows', () => {
+    expect(NOTIFICATION_GROUPS.map((group) => group.id)).toEqual([
+      'races',
+      'own_run',
+      'chats',
+      'account',
+    ]);
+    expect(NOTIFICATION_GROUPS.flatMap((group) => group.rows)).toEqual(ROW_IDS);
+  });
+
+  it('what was switched off before the rows were gathered anew is still off', () => {
+    // The rows of the version before, each written by one switch.
+    const earlier = {
+      social: ['like', 'comment', 'reply', 'repost', 'follow'],
+      tags_help: ['tag', 'help_offer'],
+      messages: ['message'],
+      offices: ['new_filing', 'public_declaration', 'claim_prompt', 'new_registration'],
+    } as const;
+    const now = {
+      social: 'followers',
+      tags_help: 'help',
+      messages: 'messages',
+      offices: 'offices',
+    } as const;
+    for (const row of Object.keys(earlier) as (keyof typeof earlier)[]) {
+      const stored = applyNotificationSettingsUpdate(
+        {},
+        { items: earlier[row].map((type) => ({ type, push: false })) },
+      );
+      const settings = resolveNotificationSettings(stored);
+      const off = ROW_IDS.filter((id) => !rowPushOn(settings, id));
+      expect(off, row).toEqual([now[row]]);
+      // Switched on again, only this row changes.
+      const on = resolveNotificationSettings(
+        applyNotificationSettingsUpdate(stored, pushUpdate(now[row], true)),
+      );
+      expect(rowPushOn(on, now[row]), row).toBe(true);
+    }
+    // Stored before votes, money, results and holders had switches: they follow the filings.
+    const first = resolveNotificationSettings({ new_filing: { push: false } });
+    expect(ROW_IDS.filter((id) => !rowPushOn(first, id))).toEqual([
+      'offices',
+      'money_votes',
+      'results',
+      'holders',
+    ]);
   });
 
   it('the rows of news of offices are the types whose switch keeps the notice itself back', () => {
@@ -86,16 +134,14 @@ describe('the notification rows', () => {
     for (const row of ROW_IDS) {
       expect(rowPushOn(DEFAULTS, row)).toBe(true);
     }
-    const filingOff = withPush(DEFAULTS, 'new_filing', false);
-    expect(rowPushOn(filingOff, 'offices')).toBe(false);
-    for (const row of ROW_IDS.filter((id) => id !== 'offices')) {
-      expect(rowPushOn(filingOff, row)).toBe(true);
+    const moneyOff = withPush(DEFAULTS, 'new_money', false);
+    expect(rowPushOn(moneyOff, 'money_votes')).toBe(false);
+    for (const row of ROW_IDS.filter((id) => id !== 'money_votes')) {
+      expect(rowPushOn(moneyOff, row)).toBe(true);
     }
-    // What was chosen for posts before moves no switch that is left.
-    for (const type of ABOUT_POSTS) {
-      for (const row of ROW_IDS) {
-        expect(rowPushOn(withPush(DEFAULTS, type, false), row)).toBe(true);
-      }
+    // What is stored of the feed switches nothing off.
+    for (const row of ROW_IDS) {
+      expect(rowPushOn(withPush(DEFAULTS, 'comment', false), row)).toBe(true);
     }
     expect(rowPushOn(withPush(DEFAULTS, 'report_outcome', false), 'account')).toBe(false);
   });
@@ -110,8 +156,8 @@ describe('the notification rows', () => {
         { type: 'new_registration', push: false },
       ],
     });
-    expect(pushUpdate('social', false)).toEqual({ items: [{ type: 'follow', push: false }] });
-    expect(pushUpdate('tags_help', false)).toEqual({
+    expect(pushUpdate('followers', false)).toEqual({ items: [{ type: 'follow', push: false }] });
+    expect(pushUpdate('help', false)).toEqual({
       items: [{ type: 'help_offer', push: false }],
     });
     for (const item of body.items ?? []) {
@@ -138,7 +184,7 @@ describe('the notification rows', () => {
     expect(rowEmailOn(DEFAULTS, 'deadline_reminder')).toBe(false);
     expect(rowEmailOn(DEFAULTS, 'deadline_changed')).toBe(true);
     expect(rowEmailOn(DEFAULTS, 'account')).toBe(true);
-    expect(rowEmailOn(DEFAULTS, 'social')).toBeNull();
+    expect(rowEmailOn(DEFAULTS, 'followers')).toBeNull();
   });
 
   it('only the three email rows send email, and only on a type with an email channel', () => {

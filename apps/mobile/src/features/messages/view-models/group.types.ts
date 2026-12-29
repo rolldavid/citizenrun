@@ -1,0 +1,62 @@
+import type { GroupMember, UserSummary } from '@citizenrun/shared';
+
+import type { ChosenPeople, GroupNameError, PeopleSearch, SheetToast } from './new-chat.types';
+
+/**
+ * What stands in the sheet of a group: who is in it, one of them, a question before something that
+ * cannot be undone, whom to invite, its name, or who runs it after its owner has left.
+ */
+export type GroupStep = 'members' | 'person' | 'confirm' | 'invite' | 'name' | 'successor';
+
+/** How the sheet opens: at the members, or for an owner who wants to leave. */
+export type GroupEntry = 'members' | 'successor';
+
+/** What is asked before it is done; `handOver` makes somebody the owner and leaves. */
+export type GroupQuestion = 'remove' | 'owner' | 'handOver';
+
+/** Somebody in the group, with what the viewer may do about them. */
+export type GroupPerson = {
+  ref: GroupMember['ref'];
+  /** Null for a person who is hidden. */
+  user: UserSummary | null;
+  role: GroupMember['role'];
+  isViewer: boolean;
+  can: { setRole: boolean; makeOwner: boolean; remove: boolean };
+};
+
+export type SentTo = { id: string; user: UserSummary | null };
+
+export type GroupViewModel = {
+  open: boolean;
+  step: GroupStep;
+  status: 'loading' | 'failed' | 'ready';
+  people: readonly GroupPerson[];
+  /** Who was invited and has not answered; for those who run the group. */
+  invited: readonly SentTo[];
+  /** The viewer runs the group: invites, renames, and takes invitations back. */
+  runs: boolean;
+  /** Whom the step is about. */
+  person: GroupPerson | null;
+  question: GroupQuestion | null;
+  search: PeopleSearch;
+  chosen: ChosenPeople;
+  name: string;
+  nameError: GroupNameError | null;
+  busy: boolean;
+  onRetry: () => void;
+  onPerson: (ref: string) => void;
+  onProfile: () => void;
+  onSetAdmin: (isAdmin: boolean) => void;
+  onAsk: (question: Exclude<GroupQuestion, 'handOver'>) => void;
+  onConfirm: () => void;
+  onInvite: () => void;
+  onSendInvitations: () => void;
+  onTakeBack: (invitationId: string) => void;
+  onRename: () => void;
+  onName: (name: string) => void;
+  onSaveName: () => void;
+  /** One step back; null on the first one. */
+  onBack: (() => void) | null;
+  onClose: () => void;
+  toast: SheetToast | null;
+};

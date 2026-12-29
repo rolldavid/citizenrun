@@ -9,6 +9,7 @@ import {
   directoryRow,
   failureOf,
   holderName,
+  isTermEndBeyondReaderFloor,
   parseSlashDate,
   readFailure,
   rowCarriesContact,
@@ -121,7 +122,7 @@ export function justiceRow(
     edition.asOf < VT_JP_DATE ||
     edition.asOf > day ||
     day < edition.termStart ||
-    day > edition.termEnd ||
+    isTermEndBeyondReaderFloor(edition.termEnd, day) ||
     !holder?.first ||
     !holder.last ||
     holder.full !== name ||

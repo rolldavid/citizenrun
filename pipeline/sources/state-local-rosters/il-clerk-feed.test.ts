@@ -1,7 +1,9 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
 import type { DirectoryUnitRef } from '../../stages/local/directory-match.ts';
 import { matchDirectoryUnit } from '../../stages/local/directory-match.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   IL_CLERK_FEED_CONFIGS,
   IL_CLERK_FEED_SOURCES,
@@ -533,5 +535,54 @@ describe('Illinois county clerk JSONP feed reader (Will & Macoupin)', () => {
       ['Jordan Alvarez', 'President'],
       ['Morgan Reid', 'Vice President'],
     ]);
+  });
+
+  it('parses the real Macoupin County Clerk JSONP feed fixture cleanly with zero PII and zero unclassified rows', async () => {
+    const sample = await readSavedSample(
+      join(
+        import.meta.dirname,
+        '__fixtures__',
+        'il-clerk-feed',
+        'macoupin-elected-officials.jsonp',
+      ),
+    );
+    const raw = new TextDecoder('utf-8').decode(sample.bytes);
+    const parsed = parseIlClerkFeedWithStats(raw, {
+      directory: 'il-macoupin-clerk-feed',
+      county: 'Macoupin',
+      sourceUrl: sample.meta.url,
+      readOn: '2026-12-27',
+    });
+
+    expect(parsed.ok).toBe(true);
+    expect(parsed.stats.emitted).toBe(548);
+    expect(parsed.stats.skippedUnclassified).toBe(0);
+    expect(parsed.stats.skippedEmptyHolder).toBe(60);
+    expect(parsed.stats.skippedStaleOrUndated).toBe(15);
+    expect(parsed.stats.skippedAppointedOrExcluded).toBe(136);
+    expect(parsed.rows.every((row) => !rowCarriesContact(row))).toBe(true);
+
+    const countyBoardRows = parsed.rows.filter(
+      (r) => r.unit.kind === 'county' && r.officeTitle === 'County Board Member',
+    );
+    expect(countyBoardRows).toHaveLength(18);
+    expect(new Set(countyBoardRows.map((r) => r.seat)).size).toBe(9);
+
+    // Special districts sharing a base name with a village stay special_district (never village/city).
+    const brightonVillage = parsed.rows.filter(
+      (r) => r.unit.kind === 'village' && r.unit.name === 'Brighton',
+    );
+    const brightonSpecial = parsed.rows.filter(
+      (r) => r.unit.kind === 'special_district' && /Brighton/iu.test(r.unit.name),
+    );
+    expect(brightonVillage.length).toBeGreaterThan(0);
+    expect(brightonSpecial.length).toBeGreaterThan(0);
+    expect(
+      parsed.rows.some(
+        (r) =>
+          (r.unit.kind === 'city' || r.unit.kind === 'village') &&
+          /\b(?:park|library|fire|water|sanitary|school|college)\b/iu.test(r.unit.name),
+      ),
+    ).toBe(false);
   });
 });

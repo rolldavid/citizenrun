@@ -1,4 +1,5 @@
-import type { ConversationLookup, ConversationView, UserSummary } from '@citizenrun/shared';
+import type { UserSummary } from '@citizenrun/shared';
+import type { ConversationView } from '@citizenrun/shared/api';
 import { describe, expect, it } from 'vitest';
 
 import { fixtureOfficeSummary, personSummaryParty } from '@/lib/view-models/__fixtures__/civic';
@@ -6,22 +7,16 @@ import { fixturePost, fixtureUser } from '@/lib/view-models/__fixtures__/social'
 
 import type { ConversationPage } from '../data/use-conversations';
 
+import { chatOf } from './chat-paths';
 import {
-  PICKER_QUERY_MAX,
-  RECENT_MAX,
+  chatEntries,
   conversationEntries,
   inboxRouteInputFor,
-  normalizePickerQuery,
   pagedStatus,
-  pickOutcome,
-  pickerResults,
-  pickerStatus,
-  recentRecipients,
   sharingRef,
   userEntryFor,
 } from './inbox.build';
 
-const VIEWER = '01890000-0000-7000-8000-000000003000';
 const CONVERSATION = '01890000-0000-7000-8000-000000003001';
 const OTHER = '01890000-0000-7000-8000-000000003002';
 
@@ -37,7 +32,7 @@ function conversation(
   n: number,
   other: UserSummary,
   state: ConversationView['state'] = 'active',
-): ConversationView {
+): ConversationPage['items'][number] {
   return {
     id: id(200 + n),
     other,
@@ -55,7 +50,10 @@ function conversation(
   };
 }
 
-function page(items: ConversationView[], nextCursor: string | null = null): ConversationPage {
+function page(
+  items: ConversationPage['items'],
+  nextCursor: string | null = null,
+): ConversationPage {
   return { items, nextCursor };
 }
 
@@ -64,26 +62,31 @@ describe('inboxRouteInputFor', () => {
     expect(inboxRouteInputFor('/chats', {}, 'requests')).toEqual({
       box: 'inbox',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
     expect(inboxRouteInputFor('/chats/requests', {}, 'inbox')).toEqual({
       box: 'requests',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
     expect(inboxRouteInputFor(`/chats/dm/${CONVERSATION}`, {}, 'requests')).toEqual({
       box: 'requests',
       selectedId: CONVERSATION,
+      selectedKind: 'dm',
       share: false,
     });
     expect(inboxRouteInputFor(`/chats/dm/to-${OTHER}`, {}, 'inbox')).toEqual({
       box: 'inbox',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
     expect(inboxRouteInputFor('/chats/requests/', {}, 'inbox')).toEqual({
       box: 'requests',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
     expect(inboxRouteInputFor('/chats/', {}, 'requests').box).toBe('inbox');
@@ -92,8 +95,21 @@ describe('inboxRouteInputFor', () => {
     ).toEqual({
       box: 'inbox',
       selectedId: null,
+      selectedKind: null,
       share: false,
     });
+  });
+
+  it('a room is opened beside the chats, never beside the requests', () => {
+    for (const kind of ['group', 'discussion'] as const) {
+      expect(inboxRouteInputFor(`/chats/${kind}/${CONVERSATION}`, {}, 'requests')).toEqual({
+        box: 'inbox',
+        selectedId: CONVERSATION,
+        selectedKind: kind,
+        share: false,
+      });
+    }
+    expect(inboxRouteInputFor('/chats/group/zz', {}, 'inbox').selectedId).toBeNull();
   });
 
   it('reads share=1 only', () => {
@@ -119,6 +135,40 @@ describe('conversationEntries', () => {
   it('is empty with no pages', () => {
     expect(conversationEntries(undefined)).toEqual([]);
     expect(conversationEntries([])).toEqual([]);
+  });
+});
+
+describe('chatEntries', () => {
+  it('links each chat by its kind', () => {
+    const threads = (['dm', 'group', 'discussion'] as const).map((kind, n) => ({
+      kind,
+      id: id(300 + n),
+      title: 'Fixture',
+      subtitle: null,
+      photo: null,
+      activityAt: '2026-11-16T12:00:00.000Z',
+      preview: null,
+      unread: false,
+      muted: false,
+      subject: null,
+    }));
+    const entries = chatEntries({
+      threads,
+      nextCursor: null,
+      asOf: '2026-11-16T12:00:00.000Z',
+      addedByFollowsAt: null,
+      joinsOpen: true,
+      refreshSeconds: 60,
+    });
+    expect(entries.map(({ href }) => href)).toEqual([
+      `/chats/dm/${id(300)}`,
+      `/chats/group/${id(301)}`,
+      `/chats/discussion/${id(302)}`,
+    ]);
+    for (const [index, { href }] of entries.entries()) {
+      expect(chatOf(href)).toEqual({ kind: threads[index]?.kind, id: threads[index]?.id });
+    }
+    expect(chatEntries(undefined)).toEqual([]);
   });
 });
 
@@ -161,69 +211,6 @@ describe('userEntryFor', () => {
   });
 });
 
-describe('recentRecipients', () => {
-  it('recent is the newest 10 active', () => {
-    const items: ConversationView[] = [];
-    for (let n = 1; n <= 14; n += 1) {
-      const state = n % 3 === 0 ? 'request_outgoing' : 'active';
-      items.push(conversation(n, user(n), state));
-    }
-    // A repeated other: the same user again in a later active conversation.
-    items.splice(4, 0, conversation(40, user(1)));
-    const recent = recentRecipients(
-      [page(items.slice(0, 7), 'next'), page(items.slice(7))],
-      VIEWER,
-    );
-    const active = items.filter((item) => item.state === 'active').slice(0, RECENT_MAX);
-    const expected = [...new Set(active.map((item) => item.other.id))];
-    expect(recent.map((entry) => entry.user.id)).toEqual(expected);
-    expect(expected).toHaveLength(RECENT_MAX - 1);
-    expect(recent.some((entry) => entry.user.id === user(3).id)).toBe(false);
-    expect(recent[0]?.href).toBe('/u/test_user_1');
-  });
-
-  it('drops the viewer and answers nothing with no pages', () => {
-    const self = fixtureUser({ id: VIEWER, avatar: null });
-    expect(recentRecipients([page([conversation(1, self)])], VIEWER)).toEqual([]);
-    expect(recentRecipients(undefined, VIEWER)).toEqual([]);
-  });
-});
-
-describe('pickerResults', () => {
-  it('results drop the viewer', () => {
-    const self = fixtureUser({ id: VIEWER, avatar: null });
-    const results = pickerResults([user(1), self, user(2)], VIEWER);
-    expect(results.map((entry) => entry.user.id)).toEqual([user(1).id, user(2).id]);
-    expect(results[1]).toEqual({ user: user(2), href: '/u/test_user_2', onToggleFollow: null });
-  });
-});
-
-describe('normalizePickerQuery', () => {
-  it('query normalising', () => {
-    expect(normalizePickerQuery('  @da ')).toBe('da');
-    expect(normalizePickerQuery('@d')).toBeNull();
-    expect(normalizePickerQuery('d')).toBeNull();
-    expect(normalizePickerQuery('')).toBeNull();
-    expect(normalizePickerQuery('@ ')).toBeNull();
-    expect(normalizePickerQuery('@@da')).toBe('@da');
-    expect(normalizePickerQuery('a'.repeat(250))).toBe('a'.repeat(PICKER_QUERY_MAX));
-    expect(normalizePickerQuery('👍👍')).toBe('👍👍');
-    expect(normalizePickerQuery('👍')).toBeNull();
-  });
-});
-
-describe('pickerStatus', () => {
-  it('picker status', () => {
-    expect(pickerStatus(null, 'ready', 3)).toBe('idle');
-    expect(pickerStatus(null, 'loading', 0)).toBe('idle');
-    expect(pickerStatus('da', 'loading', 0)).toBe('loading');
-    expect(pickerStatus('da', 'error', 0)).toBe('idle');
-    expect(pickerStatus('da', 'ready', 0)).toBe('empty');
-    expect(pickerStatus('da', 'ready', 2)).toBe('ready');
-    expect(pickerStatus('da', 'idle', 0)).toBe('idle');
-  });
-});
-
 describe('sharingRef', () => {
   it('sharing ref', () => {
     const post = fixturePost();
@@ -242,32 +229,5 @@ describe('sharingRef', () => {
     expect(sharingRef({ type: 'office', office: null })).toBeNull();
     expect(sharingRef({ type: 'person', person: null })).toBeNull();
     expect(sharingRef({ type: 'user', user: null })).toBeNull();
-  });
-});
-
-describe('pickOutcome', () => {
-  it('pick outcome', () => {
-    const existing = conversation(1, user(1));
-    const found: ConversationLookup = { conversation: existing, startMode: null };
-    expect(pickOutcome(found, user(1).id)).toEqual({
-      kind: 'open',
-      href: `/chats/dm/${existing.id}`,
-      target: { conversationId: existing.id },
-    });
-    for (const startMode of ['active', 'request'] as const) {
-      expect(pickOutcome({ conversation: null, startMode }, OTHER)).toEqual({
-        kind: 'open',
-        href: `/chats/dm/to-${OTHER}`,
-        target: { userId: OTHER },
-      });
-    }
-    expect(pickOutcome({ conversation: null, startMode: 'not_allowed' }, OTHER)).toEqual({
-      kind: 'refuse',
-      code: 'messages_not_allowed',
-    });
-    expect(pickOutcome({ conversation: null, startMode: null }, OTHER)).toEqual({
-      kind: 'refuse',
-      code: 'not_found',
-    });
   });
 });

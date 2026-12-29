@@ -14,6 +14,9 @@ const POST: AutoHideTarget = { type: 'post', hasMedia: false };
 const POST_WITH_MEDIA: AutoHideTarget = { type: 'post', hasMedia: true };
 const COMMENT: AutoHideTarget = { type: 'comment', hasMedia: false };
 const USER: AutoHideTarget = { type: 'user', hasMedia: false };
+const ROOM_MESSAGE: AutoHideTarget = { type: 'room_message', hasMedia: false };
+const ROOM_PHOTO: AutoHideTarget = { type: 'room_message', hasMedia: true };
+const ROOM: AutoHideTarget = { type: 'room', hasMedia: true };
 
 /** A counting report (✓ in the table). */
 function yes(reason: ReportReason, addr: string | null): OpenReport {
@@ -38,6 +41,18 @@ describe('autoHide', () => {
     expect(
       autoHide(POST, [yes('harassment', 'a'), yes('spam', 'b'), yes('harassment', 'c')]),
     ).toEqual({ hide: true, trigger: 'three_reports', alert: 'now' });
+  });
+
+  it('a message of a room is held as a post is, and a room itself never is', () => {
+    const three = [yes('spam', 'a'), yes('spam', 'b'), yes('spam', 'c')];
+    expect(autoHide(ROOM_MESSAGE, three)).toMatchObject({ hide: true, trigger: 'three_reports' });
+    expect(autoHide(ROOM_MESSAGE, three.slice(1)).hide).toBe(false);
+    for (const reason of ['child_safety', 'intimate_image'] as const) {
+      expect(autoHide(ROOM_PHOTO, [yes(reason, 'a')])).toMatchObject({ hide: true, alert: 'now' });
+      expect(autoHide(ROOM_PHOTO, [no(reason, 'a')]).hide).toBe(false);
+      expect(autoHide(ROOM_MESSAGE, [yes(reason, 'a')]).hide).toBe(false);
+      expect(autoHide(ROOM, [yes(reason, 'a'), ...three]).hide).toBe(false);
+    }
   });
 
   it('row 2: three counting reports from two addresses do not hide', () => {

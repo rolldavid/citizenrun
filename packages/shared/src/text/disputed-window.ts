@@ -91,25 +91,58 @@ export function trackDispute(track: WindowTrack, conflict: WindowConflicts): Win
   return disputeOf(track, found(conflict, track.track));
 }
 
-/** The tracks of a few: who is not on the ballot, and who holds the seat. */
+/** The tracks of a few, each heard only where none before it is: who is not on the ballot, who holds the seat. */
 const SIDE_TRACKS: readonly string[] = ['write_in', 'incumbent'];
 
 /**
- * What the sources differ on for an election's main dates, by the tracks that give them. The write-in
- * and the incumbent track count only where no other one gives the date: a dispute about them alone
- * never takes the day of everybody else away, and their agreement never makes that day sure. Of the
- * others one disputed track is enough. Without its tracks every entry counts.
+ * The tracks that speak for a day everybody goes by: the ordinary ones. The write-in track speaks only
+ * where there is no ordinary one, and the incumbent track only where there is neither: a dispute about
+ * them never takes the day of everybody else away, and their agreement never makes that day sure.
+ */
+export function speakingTracks<T extends { track: string }>(tracks: readonly T[]): readonly T[] {
+  const ordinary = tracks.filter(({ track }) => !SIDE_TRACKS.includes(track));
+  if (ordinary.length > 0) return ordinary;
+  const side = SIDE_TRACKS.find((kind) => tracks.some(({ track }) => track === kind));
+  return tracks.filter(({ track }) => track === side);
+}
+
+/** The closing day a track is sure of, or the first and the last one its sources give. */
+export type TrackDays = {
+  track: string;
+  closesOn: string | null;
+  unsettled: WindowDispute['closes'];
+};
+
+/**
+ * The first and the last day the sources give in place of `day`, by the tracks that speak for it; null
+ * while they do not differ on it. One track whose sources give that very day and another is enough. A
+ * day that only lies between two of them stands where another speaking track is sure of it.
+ */
+export function dayDispute(day: string, tracks: readonly TrackDays[]): WindowDispute['closes'] {
+  const speaking = speakingTracks(tracks);
+  const holding = speaking.flatMap(({ unsettled }) =>
+    unsettled !== null && unsettled.first <= day && day <= unsettled.last ? [unsettled] : [],
+  );
+  const given = holding.some(({ first, last }) => first === day || last === day);
+  if (!given && speaking.some(({ closesOn }) => closesOn === day)) return null;
+  const days = holding.flatMap(({ first, last }) => [first, last]).sort();
+  const [first] = days;
+  const last = days.at(-1);
+  return first === undefined || last === undefined ? null : { first, last };
+}
+
+/**
+ * What the sources differ on for an election's main dates, by the tracks that give them and speak for
+ * everybody (`speakingTracks`): one disputed track among them is enough. Without its tracks every
+ * entry counts.
  */
 export function headlineDispute(
   main: Window & { petitionDue?: string | null },
   tracks: readonly WindowTrack[],
   conflict: WindowConflicts,
 ): WindowDispute {
-  const giving = (gives: (track: WindowTrack) => boolean): Found[] => {
-    const all = tracks.filter(gives);
-    const others = all.filter(({ track }) => !SIDE_TRACKS.includes(track));
-    return (others.length === 0 ? all : others).map(({ track }) => found(conflict, track));
-  };
+  const giving = (gives: (track: WindowTrack) => boolean): Found[] =>
+    speakingTracks(tracks.filter(gives)).map(({ track }) => found(conflict, track));
   const closing = giving((track) => track.closesOn === main.closesOn);
   if (closing.length === 0) {
     const parts = found(conflict, null);

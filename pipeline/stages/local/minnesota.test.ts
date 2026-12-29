@@ -133,7 +133,7 @@ describe('minnesota townshipSeats', () => {
     }
   });
 
-  it('places a 5-seat board without a chair and rejects seat-count mismatches', () => {
+  it('places a 5-seat board without a chair, keeps partial clear boards, and rejects over-capacity boards', () => {
     const fiveRows = [
       makeMorrisonRow('Agram', 'Supervisor', 'Alice', 'Anderson', '2024', '2027'),
       makeMorrisonRow('Agram', 'Supervisor', 'Bob', 'Baker', '2024', '2027'),
@@ -195,8 +195,8 @@ describe('minnesota townshipSeats', () => {
     });
     expect(mismatchFiveOnThree.size).toBe(0);
 
-    // 3 rows must never be placed onto a 5-seat board.
-    const mismatchThreeOnFive = townshipSeats({
+    // Partial clear board (3 of 5 seats) stays seated without fabricating the missing seats.
+    const partialThreeOnFive = townshipSeats({
       rows: fiveRows.slice(0, 3),
       units: [unit],
       refs: [fiveSeatRef],
@@ -212,7 +212,7 @@ describe('minnesota townshipSeats', () => {
       ]),
       today: '2026-12-26',
     });
-    expect(mismatchThreeOnFive.size).toBe(0);
+    expect(partialThreeOnFive.size).toBe(3);
   });
 
   it('still places a 3-seat board with a Chairperson and single-seat Clerk', () => {

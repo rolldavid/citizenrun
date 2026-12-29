@@ -23,7 +23,9 @@ import {
   buildStateDirectoryFunnel,
   detectStateHolderDropAlarms,
   detectStateHolderDrops,
+  detectUnexplainedHolderDropFallbacks,
   emitBundleDirectoryFunnelLogs,
+  holderDropFallbackActive,
   previousStateHolderCounts,
   reconcileBundleDirectoryFunnel,
   stateHolderDropAlarmChecks,
@@ -702,5 +704,111 @@ describe('directory funnel accounting', () => {
           line.parsed.event === 'bundle.directory_funnel_unreadable' && line.parsed.state === 'ZZ',
       ),
     ).toBe(true);
+  });
+});
+
+describe('per-state unexplained holder-drop fallback', () => {
+  it('stays warn-only through January and switches on February 1', () => {
+    expect(holderDropFallbackActive('2026-12-29')).toBe(false);
+    expect(holderDropFallbackActive('2027-01-01')).toBe(false);
+    expect(holderDropFallbackActive('2027-01-31')).toBe(false);
+    expect(holderDropFallbackActive('2027-02-01')).toBe(true);
+    expect(holderDropFallbackActive('2027-11-15')).toBe(true);
+    expect(holderDropFallbackActive('2028-01-15')).toBe(false);
+    expect(holderDropFallbackActive('2028-02-01')).toBe(true);
+  });
+
+  it('separates ended-term turnover from unexplained losses and triggers fallback only on >5% and >10 unexplained', () => {
+    const endedKeys = new Set(
+      Array.from({ length: 15 }, (_, i) => `de-seat-${String(i)}|p-ended-${String(i)}`),
+    );
+    const previousHolders = {
+      status: 'ok' as const,
+      version: '20270204T080000Z-full',
+      counts: new Map([
+        ['DE', 30], // 15 ended terms leave -> 0 unexplained (no fallback)
+        ['MD', 30], // 15 continuing terms vanish -> 15 unexplained >5% and >10 (fallback)
+        ['VT', 30], // 15 continuing terms vanish, but on planned-changes list (no fallback)
+        ['WY', 100], // 10 continuing terms vanish -> not strictly >10 (no fallback)
+      ]),
+      termEndedKeysByState: new Map([['DE', endedKeys]]),
+    };
+
+    const makeHolders = (state: string, count: number) =>
+      Array.from({ length: count }, (_, i) => ({
+        office_key: `${state.toLowerCase()}-keep-${String(i)}`,
+        person_key: `p-keep-${String(i)}`,
+        until: null,
+      }));
+
+    const febPlan = detectUnexplainedHolderDropFallbacks({
+      states: [
+        { state: 'DE', officeholders: makeHolders('DE', 15) },
+        { state: 'MD', officeholders: makeHolders('MD', 15) },
+        { state: 'VT', officeholders: makeHolders('VT', 15) },
+        { state: 'WY', officeholders: makeHolders('WY', 90) },
+      ],
+      previousHolders,
+      today: '2027-02-05',
+      expectedTurnoverStates: new Set(['VT']),
+    });
+    expect(febPlan.active).toBe(true);
+    expect([...febPlan.fallbackStates.keys()]).toEqual(['MD']);
+    expect(febPlan.fallbackStates.get('MD')).toEqual(['holder_drop:MD']);
+    expect(febPlan.termEndedDroppedByState.get('DE')).toBe(15);
+    expect(febPlan.drops).toHaveLength(1);
+    expect(febPlan.drops[0]).toMatchObject({
+      state: 'MD',
+      previous: 30,
+      current: 15,
+      dropped: 15,
+      term_ended_dropped: 0,
+      unexplained_dropped: 15,
+    });
+
+    // In January, the same unexplained drop only warns and triggers no fallback.
+    const janPlan = detectUnexplainedHolderDropFallbacks({
+      states: [
+        { state: 'DE', officeholders: makeHolders('DE', 15) },
+        { state: 'MD', officeholders: makeHolders('MD', 15) },
+        { state: 'VT', officeholders: makeHolders('VT', 15) },
+        { state: 'WY', officeholders: makeHolders('WY', 90) },
+      ],
+      previousHolders,
+      today: '2027-01-20',
+      expectedTurnoverStates: new Set(['VT']),
+    });
+    expect(janPlan.active).toBe(false);
+    expect(janPlan.fallbackStates.size).toBe(0);
+    expect(janPlan.drops).toHaveLength(1);
+  });
+
+  it('stateHolderDropAlarmChecks marks failed when failUnresolved is enabled', () => {
+    const checks = stateHolderDropAlarmChecks(
+      {
+        stateDropAlarms: [
+          {
+            state: 'DE',
+            previous: 100,
+            current: 50,
+            dropped: 50,
+            drop_percent: 50,
+            term_ended_dropped: 10,
+            unexplained_dropped: 40,
+            unexplained_drop_percent: 40,
+          },
+        ],
+        baselineVersion: '20270204T080000Z-full',
+      },
+      { failUnresolved: true },
+    );
+    expect(checks).toEqual([
+      {
+        name: 'state_holder_drop_alarm:DE',
+        passed: false,
+        detail:
+          'failed previous=100 current=50 dropped=50 drop_percent=50 term_ended_dropped=10 unexplained_dropped=40 baseline_version=20270204T080000Z-full',
+      },
+    ]);
   });
 });

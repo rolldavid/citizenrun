@@ -1,6 +1,6 @@
 import { createI18n, relativeAge } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
-import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
 import { cloneElement, createElement, useImperativeHandle } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -14,7 +14,7 @@ import { renderWithProviders, setViewport } from '@/test/render';
 import type { RenderWithProvidersOptions } from '@/test/render';
 import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { Icon } from '@/ui/components/icon';
-import { space } from '@/ui/tokens';
+import { size, space } from '@/ui/tokens';
 
 import * as fixtures from '../view-models/activity.fixtures';
 import type { ActivityRow, ActivityViewModel } from '../view-models/activity.types';
@@ -423,9 +423,9 @@ describe('ActivityScreenView', () => {
     // A person leads with an avatar, a reminder and an export with theirs, hidden from a reader.
     expect(all[4]?.getAttribute('href')).toBe('/office/fixture-county-treasurer/run');
     expect(all[2]?.getAttribute('href')).toBe('/settings');
-    // The likes of three people are one row, to the post.
+    // The answers of three people are one row, to the chat.
     expect(nameOf(all[3] ?? document.body)).toContain(
-      '@test_bell and 2 other people liked your post.',
+      '@test_bell and 2 other people replied to you in Fixture Neighbors.',
     );
   });
 
@@ -504,7 +504,7 @@ describe('ActivityScreenView', () => {
     draw(fixtures.activityCandidates);
     const rowsGiven = given(fixtures.activityCandidates);
     const sentences = [
-      'Unread. Someone filed for Fixture County Treasurer.',
+      'Unread. Fixture Candidate Lee filed for Fixture County Treasurer.',
       'Unread. @test_ames and 2 other people offered to help your campaign.',
       'Your claim to the profile of Fixture Candidate Lee was approved.',
       'The new links on your candidate profile are live.',
@@ -672,73 +672,97 @@ describe('ActivityScreenView', () => {
     );
   });
 
-  it('every social row is one whole sentence', () => {
-    draw(fixtures.activitySocial);
+  it('every row about a chat is one whole sentence, to its chat', () => {
+    draw(fixtures.activityChats);
     const all = rows();
-    const rowsGiven = given(fixtures.activitySocial);
-    expect(all).toHaveLength(9);
+    const rowsGiven = given(fixtures.activityChats);
     const sentences = [
-      '@test_ames liked your post.',
-      '@test_bell commented on your post. A fixture comment on the square photo, kept short.',
-      '@test_cruz replied to your comment. A fixture reply to the first comment.',
-      '@test_diaz tagged you in a post.',
-      '@test_ames followed you.',
-      '@test_bell and 2 other people liked your post.',
-      '@test_bell and 4 other people followed you.',
-      'Thanks for your report. We reviewed it and found no break of the content policy.',
-      'Thanks for your report. We took action on the content or the account.',
-    ];
-    for (const [index, sentence] of sentences.entries()) {
+      ['Unread. @test_cruz invited you to Fixture Neighbors.', '/chats/requests'],
+      ['Unread. New chat with @test_bell.', '/messages/'],
+      ['Unread. @test_diaz replied to you in Fixture County Treasurer.', '/chats/discussion/'],
+      ['Fixture County Treasurer was added to your chats.', '/chats/discussion/'],
+      ['@test_ames and 5 other people replied to you in Fixture Neighbors.', '/chats/group/'],
+      ['4 discussions were added to your chats.', '/chats'],
+    ] as const;
+    for (const [index, [said, href]] of sentences.entries()) {
       const row = all[index] ?? document.body;
-      const unread = index < 2 ? 'Unread. ' : '';
-      expect(nameOf(row), sentence).toBe(`${unread}${sentence} ${ageOf(rowsGiven[index])}`);
+      expect(nameOf(row)).toBe(`${said} ${ageOf(rowsGiven[index])}`);
+      expect(row.getAttribute('href'), said).toContain(href);
       expect(row.getAttribute('role')).toBe('link');
     }
     // The handle is in the strong face, inside the sentence it belongs to.
-    const liker = within(all[0] ?? document.body).getByText('@test_ames');
-    expect(liker.parentElement?.textContent).toBe('@test_ames liked your post.');
-    expect(liker.style.fontFamily).not.toBe(liker.parentElement?.style.fontFamily);
-    // Where each row goes: the post, the follower, the place reports are explained.
-    expect(all[0]?.getAttribute('href')).toMatch(/^\/p\/[0-9a-f-]+$/);
-    expect(all[3]?.getAttribute('href')).toMatch(/^\/p\/[0-9a-f-]+$/);
-    expect(all[4]?.getAttribute('href')).toBe('/u/test_ames');
-    expect(all[6]?.getAttribute('href')).toBe('/u/test_bell');
-    // Only the one new follower can be followed from here.
-    const follows = screen.getAllByTestId('activity.follow-back');
-    expect(follows).toHaveLength(1);
-    const [follow] = follows;
-    expect(before(all[4] ?? document.body, follow ?? document.body)).toBe(true);
-    expect(before(follow ?? document.body, all[5] ?? document.body)).toBe(true);
+    const inviter = within(all[0] ?? document.body).getByText('@test_cruz');
+    expect(inviter.style.fontFamily).not.toBe(inviter.parentElement?.style.fontFamily);
   });
 
-  it('a comment row quotes the comment on a line of its own', () => {
-    draw(fixtures.activitySocial);
-    const row = rows()[1] ?? document.body;
-    const quoted = within(row).getByText('A fixture comment on the square photo, kept short.');
-    // The quoted words are a smaller line inside the row's one text, after the whole sentence.
-    const sentence = quoted.parentElement;
-    expect(sentence?.textContent.trimEnd()).toBe(
-      '@test_bell commented on your post.\nA fixture comment on the square photo, kept short.',
+  it('news of a race says what changed and for which election, and no source', () => {
+    draw(fixtures.activityRaces);
+    const names = rows().map(nameOf);
+    expect(names[0]).toMatch(
+      /^Unread\. Fixture Candidate Lee filed for Fixture County Treasurer\. Election of /,
     );
-    expect(Number.parseFloat(quoted.style.fontSize)).toBeLessThan(
-      Number.parseFloat(sentence?.style.fontSize ?? '0'),
+    expect(names[1]).toContain(
+      'Fixture Candidate Ortiz is no longer running for Fixture County Treasurer.',
     );
-    // A like quotes nothing.
-    expect(rows()[0]?.textContent).not.toContain('\n');
+    expect(names[3]).toContain('Fixture Candidate Lee was in this race.');
+    for (const vm of [
+      fixtures.activityRaces,
+      fixtures.activityAlerts,
+      fixtures.activityOfficeNews,
+    ]) {
+      draw(vm);
+      expect(screen.getByTestId('activity.screen').textContent).not.toMatch(/source|confirm/i);
+    }
   });
 
-  it('the words drawn in a comment row are the words of its name', () => {
-    draw(fixtures.activityLongText);
-    const n = fixtures.activityLongText.data.days
-      .flatMap((day) => day.rows)
-      .map((row) => row.notification)
-      .find((notification) => notification.type === 'comment');
-    if (n?.type !== 'comment') throw new Error('the fixture has a comment row');
-    const row = rows().find((element) => element.textContent.includes(n.comment.excerpt));
-    if (row === undefined) throw new Error('the comment row is drawn');
-    // The age is a word of its own after the quoted words, as it is in the name.
-    const drawn = row.textContent.replace(/\s+/gu, ' ').trim();
-    expect(nameOf(row)).toContain(drawn);
+  it('mark all as read stands beside the newest day, and nothing moves as it goes', () => {
+    const onMarkAllRead = vi.fn();
+    const firstHeadBox = (): HTMLElement | null =>
+      dayHeads()[0]?.closest<HTMLElement>('[data-cell] > div > div') ?? null;
+    for (const viewport of [COMPACT, MEDIUM, EXPANDED]) {
+      for (const vm of [fixtures.activityMixed, fixtures.activityPinned]) {
+        onMarkAllRead.mockClear();
+        draw(withData(vm, { onMarkAllRead }), viewport);
+        const buttons = screen.getAllByTestId('activity.mark-all-read');
+        expect(buttons).toHaveLength(1);
+        const [button] = buttons;
+        const [today, yesterday] = dayHeads();
+        if (button === undefined || today === undefined || yesterday === undefined) {
+          throw new Error('a button and two days are drawn');
+        }
+        expect(button.getAttribute('role')).toBe('button');
+        expect(nameOf(button) || button.textContent).toBe('Mark all as read');
+        expect(before(today, button)).toBe(true);
+        expect(before(button, yesterday)).toBe(true);
+        fireEvent.click(button);
+        expect(onMarkAllRead).toHaveBeenCalledTimes(1);
+        const room = firstHeadBox()?.style.minHeight;
+        expect(room).toBe(`${String(size.buttonSmall + space.x2)}px`);
+        draw(withData(vm, { onMarkAllRead: null }), viewport);
+        expect(screen.queryByTestId('activity.mark-all-read')).toBeNull();
+        expect(firstHeadBox()?.style.minHeight).toBe(room);
+      }
+    }
+  });
+
+  it('a focus on mark all as read goes to the title when the button goes', async () => {
+    cleanup();
+    setViewport(EXPANDED[0], EXPANDED[1]);
+    const page = (vm: ActivityViewModel): ReactElement => (
+      <NowOverrideContext.Provider value={NOW}>
+        <ActivityScreenView vm={vm} />
+      </NowOverrideContext.Provider>
+    );
+    const drawn = renderWithProviders(page(fixtures.activityMixed));
+    const button = screen.getByTestId('activity.mark-all-read');
+    act(() => {
+      button.focus();
+    });
+    expect(document.activeElement).toBe(button);
+    drawn.rerender(page(withData(fixtures.activityMixed, { onMarkAllRead: null })));
+    await waitFor(() => {
+      expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+    });
   });
 
   it('a single new follower can be followed back', () => {
@@ -782,7 +806,6 @@ describe('ActivityScreenView', () => {
       'Your account is suspended. You can read, but you cannot write.',
       'Your account has been restored.',
       'We removed your post because it broke the content policy.',
-      "Your post couldn't be processed. Try posting it again.",
       'We removed part of your profile because it broke the content policy. Check your profile.',
     ];
     expect(all).toHaveLength(sentences.length);
@@ -924,7 +947,7 @@ describe('ActivityScreenView', () => {
     expect(screen.getByRole('heading', { level: 2 }).textContent).toBe('Nothing yet.');
     expect(
       screen.getByText(
-        'Follow an office and you will hear when someone files or a deadline nears.',
+        'Follow an office or a candidate to see here who files, who is no longer running and when results are in. New chats, invitations and replies to you come here too.',
       ),
     ).toBeDefined();
     const explore = screen.getByTestId('activity.empty-explore');
@@ -1017,12 +1040,12 @@ describe('ActivityScreenView', () => {
       const given = [...pinned, ...listed].map((row) => row.notification);
       expect(all).toHaveLength(given.length);
       // At the default size each row's sentence under a day is cut at three lines; with larger text
-      // it is drawn whole (06a section 9 rule 6). The two other limits are the app bar's title and
-      // the label of the claim prompt's button.
+      // it is drawn whole (06a section 9 rule 6). The three other limits are the app bar's title and
+      // the labels of the claim prompt's button and of "Mark all as read".
       const limits = texts.props
         .map((props) => props['numberOfLines'])
         .filter((lines) => lines !== undefined);
-      expect(limits).toEqual(textScale === 1 ? [1, 2, ...listed.map(() => 3)] : [1, 2]);
+      expect(limits).toEqual(textScale === 1 ? [1, 2, 2, ...listed.map(() => 3)] : [1, 2, 2]);
       for (const sentence of texts.props.filter((props) => props['numberOfLines'] === 3)) {
         expect(sentence['style']).not.toHaveProperty('height');
         expect(sentence['style']).not.toHaveProperty('maxHeight');
@@ -1034,7 +1057,7 @@ describe('ActivityScreenView', () => {
         const said = [
           ...('office' in n ? [n.office.title] : []),
           ...(n.type === 'claim_decision' ? [n.person.name] : []),
-          ...(n.type === 'comment' ? [n.comment.excerpt] : []),
+          ...(n.type === 'room_reply' ? [n.room.name ?? ''] : []),
           ...(n.actors[0] === undefined ? [] : [`@${n.actors[0].handle}`]),
         ];
         for (const words of said) expect(nameOf(row)).toContain(words);

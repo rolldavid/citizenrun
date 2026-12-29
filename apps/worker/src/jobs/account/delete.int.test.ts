@@ -60,6 +60,7 @@ import {
   insertUser,
   listTestKeys,
   makeReport,
+  noJobs,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -76,6 +77,7 @@ import { CaptureMailer } from '../../testing/fakes/mailer.ts';
 import { createFakeOutbound } from '../../testing/fakes/outbound.ts';
 import type { FakeOutbound } from '../../testing/fakes/outbound.ts';
 import { peekQueue, runJob, runQueued } from '../../testing/job.ts';
+import { chatAttachment } from '../../lib/media/testing/chat-attachment.ts';
 import { legalHoldJob } from '../legal/hold.ts';
 import { notifyEmail } from '../notify/email.ts';
 import {
@@ -168,6 +170,9 @@ const COVERED: readonly string[] = [
   'room_invitations',
   'room_join_intents',
   'room_backfills',
+  // An empty place without an author stays of each message.
+  'room_messages',
+  'chat_attachments',
 ];
 
 // The tables that hold no user's data, each with the reason.
@@ -212,6 +217,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   candidacies: 'civic data loaded from public records',
   candidacy_filings: 'civic data loaded from public records',
   data_bundles: 'data-load history with no user id',
+  activity_reads: 'how far the news of each load was read, with no user id',
   bundle_changes: 'data-load history with no user id',
   state_rules: 'per-state rules; the admin column is cleared by its foreign key',
   usage_counters: 'service counters with no user id',
@@ -287,9 +293,6 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   banned_identities: 'keyed hashes kept on purpose after a suspended account is deleted',
   survey_counts: 'monthly tallies with no user id',
   rooms: 'a room names a public record or a group, and nobody who is in it',
-  room_messages:
-    'the switch for sending in rooms stays off until deletion clears what a user wrote; the sender column is cleared by its foreign key',
-  chat_attachments: 'no code writes an attachment; it goes with its message',
 };
 
 function testKeys(): KeyRing {
@@ -308,7 +311,7 @@ async function scenario(clock: FakeClock, options: EveryKindOptions = {}): Promi
 }
 
 async function markDeleting(userId: string): Promise<void> {
-  await getTestDb().transaction((tx) => markAccountDeleting(tx, userId));
+  await getTestDb().transaction((tx) => markAccountDeleting(tx, userId, noJobs));
 }
 
 function lines(event: string): Record<string, unknown>[] {
@@ -637,7 +640,7 @@ describe('J-account.delete', () => {
     const enqueue = createEnqueue(await createTestBoss());
 
     await db.transaction(async (tx) => {
-      await markAccountDeleting(tx, kind.user.id);
+      await markAccountDeleting(tx, kind.user.id, noJobs);
       await enqueue('account.delete', { userId: kind.user.id, skipDeferral: false }, { tx });
     });
 
@@ -777,6 +780,8 @@ describe('J-account.delete', () => {
         moderationFlags: 4,
         sharedCardsCleared: 1,
         roomsLeft: 3,
+        roomMessagesEnded: 3,
+        roomObjectsDeleted: 0,
         objects: kind.objectKeys.user.length + kind.social.postObjectKeys.length,
         // The user's photo and its thumbnail, and the other user's blocked original.
         conversationObjectsDeleted: kind.social.userPhotoKeys.length + 1,
@@ -2336,6 +2341,54 @@ describe('J-account.delete', () => {
     expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
   });
 
+  it('waits for a legal hold whose job failed for good, until one is made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const db = getTestDb();
+    const target = kind.social.postIds[0] ?? '';
+    const enqueue = createEnqueue(await createTestBoss());
+    const ask = async (): Promise<string> => {
+      const holdId = newId();
+      await enqueue('legal.hold', {
+        holdId,
+        reason: 'ncmec_report',
+        targetType: 'post',
+        targetId: target,
+        adminId: kind.other.id,
+      });
+      await db.insert(adminActions).values({
+        id: newId(),
+        adminId: kind.other.id,
+        action: 'legal_hold.request',
+        target: { type: 'post', id: target, reason: 'ncmec_report', hold_id: holdId },
+        createdAt: clock.now(),
+      });
+      return holdId;
+    };
+    await ask();
+    const before = await postObjectsOf([target]);
+    await db.execute(sql`update pgboss.job set state = 'failed' where name = 'legal.hold'`);
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+    // A day later the queue has forgotten the job.
+    await db.execute(sql`delete from pgboss.job where name = 'legal.hold'`);
+    await run(kind.user.id, clock);
+    expect(lines('account.delete.waiting')).toHaveLength(2);
+    expect(await postObjectsOf([target])).toEqual(before);
+    expect(await signInsOf(kind.user.id)).toHaveLength(3);
+
+    clock.advance(1000);
+    const holdId = await ask();
+    await runQueued({ queues: ['legal.hold'], clock });
+    // The first request stays in the log, and the hold that was made stands for it.
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await db.select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.objectKeys.length).toBeGreaterThan(0);
+    expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
+  });
+
   it('waits for a legal hold asked for while the run was already looking', async () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
@@ -2412,6 +2465,37 @@ describe('J-account.delete', () => {
       user: { id: kind.other.id },
       content: { body: expect.any(String) as unknown },
     });
+  });
+
+  it('waits while a legal hold on what they sent in a room is being made', async () => {
+    const clock = new FakeClock();
+    const kind = await scenario(clock);
+    const sent = await chatAttachment(clock, Buffer.from('%PDF-1.7 fixture'), {
+      in: 'discussion',
+      kind: 'file',
+      contentType: 'application/pdf',
+      sender: kind.user,
+    });
+    const holdId = newId();
+    await createEnqueue(await createTestBoss())('legal.hold', {
+      holdId,
+      reason: 'ncmec_report',
+      targetType: 'room_message',
+      targetId: sent.messageId,
+      adminId: null,
+    });
+    await markDeleting(kind.user.id);
+
+    await run(kind.user.id, clock);
+    expect(lines('account.delete.waiting')).toHaveLength(1);
+    expect(await userCount(kind.user.id)).toBe(1);
+
+    await runQueued({ queues: ['legal.hold'], clock });
+    await run(kind.user.id, clock);
+    expect(await userCount(kind.user.id)).toBe(0);
+    const [stored] = await getTestDb().select().from(legalHolds).where(eq(legalHolds.id, holdId));
+    expect(stored?.objectKeys).toEqual([`holds/${holdId}/${sent.upload.key}`]);
+    expect(stored?.userSnapshot).toMatchObject({ user: { email: kind.user.email } });
   });
 
   it("waits while a legal hold on another person's item it removes is being made", async () => {

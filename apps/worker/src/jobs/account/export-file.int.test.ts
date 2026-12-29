@@ -23,6 +23,7 @@ import {
   insertPost,
   insertUser,
   insertUserAffinity,
+  noJobs,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { ExportFileSchema, resolveNotificationSettings } from '@citizenrun/shared';
@@ -45,6 +46,7 @@ const NO_FEATURE_ROWS: FeatureSections = {
   repliesWritten: [],
   conversations: () => Promise.resolve(),
   rooms: [],
+  roomMessages: () => Promise.resolve(),
 };
 
 const TEXT = 'Fixture \u00e9 \u6f22\u5b57 \ud83d\uddf3 "quoted" \\ and\nthe next line';
@@ -163,7 +165,7 @@ describe('the export file', () => {
       NO_FEATURE_ROWS,
       async () => {
         pages += 1;
-        await db.transaction((tx) => markAccountDeleting(tx, user.id));
+        await db.transaction((tx) => markAccountDeleting(tx, user.id, noJobs));
       },
     );
     await expect(writing).rejects.toThrow(ExportOwnerGoneError);

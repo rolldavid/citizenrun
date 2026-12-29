@@ -12,6 +12,7 @@ import { errorSentence, usePersonT } from '@/features/profile/components/use-per
 import { useTakeOver } from '@/features/profile/components/use-take-over';
 import type { PersonViewModel } from '@/features/profile/view-models/person.types';
 import { usePersonViewModel } from '@/features/profile/view-models/use-person-view-model';
+import type { DiscussSlot } from '@/lib/discuss-slot';
 import { goBack } from '@/lib/navigation';
 import { head } from '@/platform/head';
 import { EmptyState } from '@/ui/components/empty-state';
@@ -20,7 +21,11 @@ import { Skeleton } from '@/ui/components/skeleton';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
-export type PersonScreenProps = { slug: string };
+export type PersonScreenProps = {
+  slug: string;
+  /** The way into the person's discussion; null draws nothing and keeps no room. */
+  discuss?: DiscussSlot | null;
+};
 
 const STATE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x8 };
 // The loading blocks stand where the header and the first section will.
@@ -109,15 +114,27 @@ function PersonLoading(): JSX.Element {
 }
 
 /** SCR-c-slug: a person's page in every state of its view-model, all of them one visit. */
-export function PersonScreenView({ vm }: { vm: PersonViewModel }): JSX.Element {
+export function PersonScreenView({
+  vm,
+  discuss = null,
+}: {
+  vm: PersonViewModel;
+  discuss?: DiscussSlot | null;
+}): JSX.Element {
   return (
     <ScreenVisit>
-      <PersonStates vm={vm} />
+      <PersonStates vm={vm} discuss={discuss} />
     </ScreenVisit>
   );
 }
 
-function PersonStates({ vm }: { vm: PersonViewModel }): JSX.Element {
+function PersonStates({
+  vm,
+  discuss,
+}: {
+  vm: PersonViewModel;
+  discuss: DiscussSlot | null;
+}): JSX.Element {
   const t = usePersonT();
   // What draws a loaded person arrives on demand, asked for while the person is on the way.
   const page = usePersonPage();
@@ -182,7 +199,7 @@ function PersonStates({ vm }: { vm: PersonViewModel }): JSX.Element {
       );
     case 'ready':
       if (page.parts !== null) {
-        return <page.parts.PersonPage vm={vm} onBack={leave} />;
+        return <page.parts.PersonPage vm={vm} onBack={leave} discuss={discuss} />;
       }
       // The person has answered before the code that draws the page: the loading blocks stay
       // until it arrives. When it cannot be fetched, the screen says so and offers another try.
@@ -210,7 +227,7 @@ function PersonStates({ vm }: { vm: PersonViewModel }): JSX.Element {
   }
 }
 
-export function PersonScreen({ slug }: PersonScreenProps): JSX.Element {
+export function PersonScreen({ slug, discuss = null }: PersonScreenProps): JSX.Element {
   const t = usePersonT();
   const vm = usePersonViewModel(slug);
   return (
@@ -223,7 +240,7 @@ export function PersonScreen({ slug }: PersonScreenProps): JSX.Element {
           {t('common:documentTitle', { title: t('profile:person.documentTitle') })}
         </head.Title>
       )}
-      <PersonScreenView vm={vm} />
+      <PersonScreenView vm={vm} discuss={discuss} />
     </>
   );
 }

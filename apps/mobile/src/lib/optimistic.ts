@@ -20,8 +20,6 @@ export type OptimisticToggleOptions<V> = {
   field: (vars: V) => string;
   places: (vars: V) => readonly CachePlace[];
   invalidate: (vars: V) => readonly QueryFilters[];
-  /** False when the caller shows the refusal itself: a failure restores every place with no toast and no haptic. */
-  errorToast?: boolean;
   /**
    * Runs once the server has answered with success, before the places settle. It is the mutation's own
    * option, so it still runs when the component that pressed has unmounted.
@@ -111,8 +109,6 @@ function settle(
 /** The one helper for optimistic toggles: patch at once, put back on failure, re-read when settled. */
 export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
   toggle: (vars: V) => void;
-  /** The same toggle, answering the response, or rejecting with the request's error after the places are restored. */
-  toggleAsync: (vars: V) => Promise<unknown>;
   pending: boolean;
 } {
   const client = useQueryClient();
@@ -179,26 +175,23 @@ export function useOptimisticToggle<V>(options: OptimisticToggleOptions<V>): {
         settle(client, snapshot ?? [], { ok: true });
       } else {
         settle(client, snapshot ?? [], { ok: false });
-        if (options.errorToast !== false) {
-          reportOptimisticFailure({
-            action: options.action(vars),
-            code: failureCode(readApiFailure(error)),
-          });
-        }
+        reportOptimisticFailure({
+          action: options.action(vars),
+          code: failureCode(readApiFailure(error)),
+        });
       }
       for (const filters of options.invalidate(vars)) {
         void client.invalidateQueries(filters);
       }
     },
   });
-  // The mutation's own functions keep their identity, so these do too.
-  const { mutate, mutateAsync } = mutation;
+  // The mutation's own function keeps its identity, so this does too.
+  const { mutate } = mutation;
   const toggle = useCallback(
     (vars: V) => {
       mutate(vars);
     },
     [mutate],
   );
-  const toggleAsync = useCallback((vars: V) => mutateAsync(vars), [mutateAsync]);
-  return { toggle, toggleAsync, pending: mutation.isPending };
+  return { toggle, pending: mutation.isPending };
 }

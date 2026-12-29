@@ -1,5 +1,5 @@
-import { ownPost, posts, users, visiblePost } from '@citizenrun/db';
-import { and, eq, or, sql } from 'drizzle-orm';
+import { feedOpen, ownPost, posts, users, visiblePost } from '@citizenrun/db';
+import { and, eq, isNull, or, sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
 import type { Deps } from '../../deps.ts';
@@ -51,13 +51,15 @@ async function loadPost(
   return { id: row.repostOf ?? row.id, authorId: row.originalAuthorId ?? row.authorId };
 }
 
-/** For reading: the post passes visiblePost or ownPost. */
+/** For reading: the post passes visiblePost or ownPost; without the feed, ownPost alone. */
 export function postForReading(
   deps: Deps,
   viewerId: string | null,
   postId: string,
 ): Promise<CommentPost | null> {
-  const admitted = or(visiblePost(viewerId, p, au), ownPost(viewerId, p));
+  const admitted = feedOpen()
+    ? or(visiblePost(viewerId, p, au), ownPost(viewerId, p))
+    : and(ownPost(viewerId, p), isNull(p.repostOf));
   return loadPost(deps, viewerId, postId, admitted ?? sql`(false)`);
 }
 

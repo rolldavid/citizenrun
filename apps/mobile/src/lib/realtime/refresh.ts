@@ -25,8 +25,14 @@ export function refreshThread(
   else parts.refreshThread(client, conversationId, messageId);
 }
 
+/** The first page of the inbox on screen, and its counts. */
+export function refreshChats(client: QueryClient): void {
+  readAllAgain(client, [liveKeys.chats(), liveKeys.chatsUnread()]);
+}
+
 /** The top of each mounted conversation list (E-MSG-01), and the row of the conversation named. */
 export function refreshConversationLists(client: QueryClient, conversationId: string | null): void {
+  refreshChats(client);
   const parts = pageReads();
   if (parts === null) readAllAgain(client, liveKeys.conversationLists());
   else parts.refreshConversationLists(client, conversationId);

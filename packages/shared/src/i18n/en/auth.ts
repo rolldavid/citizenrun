@@ -114,5 +114,7 @@ export const auth = {
     tooOld:
       '“{{action}}” was over an hour ago, so it will not finish by itself. Press it again after you sign up.',
     failed: '“{{action}}” did not finish. {{reason}}',
+    discussFull: 'This discussion is full.',
+    discussPaused: 'Joining discussions is paused right now. Try again later.',
   },
 } as const;

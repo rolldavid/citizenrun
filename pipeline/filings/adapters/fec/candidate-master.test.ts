@@ -440,4 +440,89 @@ describe('the candidate master fetch', () => {
       ).rejects.toMatchObject({ name: 'FilingFetchError', reason });
     }
   });
+
+  it('logs a missing-file warning on January 10 when the new cycle file is still unposted', async () => {
+    const CN26 = 'https://www.fec.gov/files/bulk-downloads/2026/cn26.zip';
+    const zip = storedZip([{ name: 'cn.txt', data: await excerpt() }]);
+    const { ctx } = scriptedRun(
+      (url) =>
+        url === CN26 ? { kind: 'body', contentType: 'application/zip', body: zip } : undefined,
+      new Date('2027-01-10T12:00:00.000Z'),
+    );
+    const warnings: { event: string; fields: Record<string, unknown> }[] = [];
+    const loggedCtx = {
+      ...ctx,
+      log: {
+        ...ctx.log,
+        warn: (event: string, fields: Record<string, unknown> = {}) => {
+          warnings.push({ event, fields });
+        },
+      },
+    };
+    const snapshot = await fetchCandidateMaster({
+      run: loggedCtx,
+      parse: fecParseContext,
+      previous: null,
+    });
+    expect(snapshot).toMatchObject({ url: CN26 });
+    expect(warnings).toContainEqual({
+      event: 'fec.cycle_file_missing',
+      fields: expect.objectContaining({
+        source: 'fec',
+        prefix: 'cn',
+        cycle: 2028,
+        expectedBy: '2027-01-10',
+        today: '2027-01-10',
+      }),
+    });
+  });
+
+  it('holds removals when an empty early 2028 file would drop 183 prior registered candidates', async () => {
+    const CN26 = 'https://www.fec.gov/files/bulk-downloads/2026/cn26.zip';
+    const lines183 = Array.from(
+      { length: 183 },
+      (_, i) =>
+        `H8ZZ${String(10_000 + i)}|CANDIDATE ${String(i + 1)}, FIXTURE|DEM|2028|NC|H|01|C|C|C${String(10_000_000 + i)}|123 MAIN ST||TESTVILLE|ZZ|00000`,
+    ).join('\n');
+    const prevZip = storedZip([{ name: 'cn.txt', data: Buffer.from(`${lines183}\n`) }]);
+    const empty28Zip = storedZip([{ name: 'cn.txt', data: Buffer.from('') }]);
+    const { ctx, bucket } = scriptedRun(
+      (url) =>
+        url === CN28
+          ? { kind: 'body', contentType: 'application/zip', body: empty28Zip }
+          : undefined,
+      new Date('2027-01-05T12:00:00.000Z'),
+    );
+    const prevKey = 'raw/filings/US/2027-01-04/fec/092900Z.zip';
+    await bucket.putBytes(prevKey, prevZip, 'application/zip');
+    const warnings: { event: string; fields: Record<string, unknown> }[] = [];
+    const loggedCtx = {
+      ...ctx,
+      log: {
+        ...ctx.log,
+        warn: (event: string, fields: Record<string, unknown> = {}) => {
+          warnings.push({ event, fields });
+        },
+      },
+    };
+    const previous: PreviousSnapshot = {
+      url: CN26,
+      rawKey: prevKey,
+      sha256: 'a'.repeat(64),
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2027-01-04T09:29:00.000Z',
+    };
+    const result = await fetchCandidateMaster({ run: loggedCtx, parse: fecParseContext, previous });
+    expect(result).toBeNull();
+    expect(warnings).toContainEqual({
+      event: 'fec.early_cycle_file_held',
+      fields: expect.objectContaining({
+        cycle: 2028,
+        previousCandidates: 183,
+        currentCandidates: 0,
+        holdDays: 1,
+      }),
+    });
+  });
 });

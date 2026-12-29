@@ -1,4 +1,7 @@
+import type { NotificationView, NotificationsPage } from '@citizenrun/shared';
+import { getListNotificationsInfiniteQueryKey } from '@citizenrun/shared/api';
 import { QueryClient } from '@tanstack/react-query';
+import type { InfiniteData } from '@tanstack/react-query';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { meQueryKey, writeMeToCache } from '@/features/system';
@@ -8,7 +11,8 @@ import { apiError, configureTestApiClient, installApiStub, json } from '@/test/a
 import type { ApiStub, StubReply } from '@/test/api-stub';
 import { hapticsFake } from '@/test/platform/haptics';
 
-import { READ_BATCH, markNotificationsReadByIds } from './mark-read';
+import { markActivityRead } from './mark-read';
+import { ACTIVITY_PAGE_SIZE } from './notification-pages';
 
 // The system feature's index also loads its screens: the web builds of these two libraries, as its
 // own tests use. That index loads expo at import, which the unit project cannot, so this file is a
@@ -31,19 +35,42 @@ const PATH = '/v1/notifications/read';
 let stub: ApiStub;
 let client: QueryClient;
 
-function ids(count: number): string[] {
-  return Array.from(
-    { length: count },
-    (_each, index) => `01890000-0000-7000-8000-${String(5000 + index).padStart(12, '0')}`,
-  );
+function id(n: number): string {
+  return `01890000-0000-7000-8000-${String(5000 + n).padStart(12, '0')}`;
 }
 
-function answer(reply: StubReply | ((callIndex: number) => StubReply)): void {
+function row(n: number, read = false): NotificationView {
+  return {
+    id: id(n),
+    createdAt: '2027-03-05T15:00:00.000Z',
+    read,
+    pinned: false,
+    count: 1,
+    actors: [],
+    actorCount: 0,
+    type: 'report_outcome',
+    reportId: id(900),
+    outcome: 'actioned',
+  };
+}
+
+const KEY = getListNotificationsInfiniteQueryKey({ limit: ACTIVITY_PAGE_SIZE });
+
+/** The numbers of the rows the cached list shows as unread. */
+function unreadRows(): string[] {
+  const list = client.getQueryData<InfiniteData<NotificationsPage>>(KEY);
+  return (list?.pages ?? [])
+    .flatMap((page) => [...page.pinned, ...page.items])
+    .filter((each) => !each.read)
+    .map((each) => each.id);
+}
+
+function answer(reply: StubReply): void {
   stub.use([
     {
       method: 'POST',
       path: PATH,
-      reply: (_request, callIndex) => (typeof reply === 'function' ? reply(callIndex) : reply),
+      reply,
     },
   ]);
 }
@@ -60,39 +87,38 @@ afterEach(() => {
   client.clear();
 });
 
-describe('markNotificationsReadByIds', () => {
-  it('posts ids in batches of fifty', async () => {
-    answer(json(200, { unread: 0 }));
-    const all = ids(120);
-    await expect(markNotificationsReadByIds(client, all)).resolves.toEqual([]);
-    expect(READ_BATCH).toBe(50);
-    expect(stub.requests.map((request) => [request.method, request.path])).toEqual([
-      ['POST', PATH],
-      ['POST', PATH],
-      ['POST', PATH],
-    ]);
-    expect(stub.requests.map((request) => request.body)).toEqual([
-      { ids: all.slice(0, 50) },
-      { ids: all.slice(50, 100) },
-      { ids: all.slice(100, 120) },
-    ]);
+describe('markActivityRead', () => {
+  beforeEach(() => {
+    client.setQueryData<InfiniteData<NotificationsPage>>(KEY, {
+      pages: [
+        { items: [row(8), row(6), row(5, true)], pinned: [row(7)], nextCursor: 'next' },
+        { items: [row(4)], pinned: [], nextCursor: null },
+      ],
+      pageParams: [undefined, 'next'],
+    });
+    writeMeToCache(client, fixtureMe({ unreadNotifications: 9 }));
   });
 
-  it("writes the server's count into Me", async () => {
-    const me = fixtureMe({ unreadNotifications: 9 });
-    writeMeToCache(client, me);
+  it('takes the mark off one row at once, and writes the count of the server into Me', async () => {
     answer(json(200, { unread: 7 }));
-    await markNotificationsReadByIds(client, ids(2));
-    expect(client.getQueryData(meQueryKey())).toEqual({ ...me, unreadNotifications: 7 });
+    const marking = markActivityRead(client, { id: id(6) });
+    expect(unreadRows()).toEqual([id(7), id(8), id(4)]);
+    await expect(marking).resolves.toBe(true);
+    expect(stub.requests.map(({ method, path, body }) => [method, path, body])).toEqual([
+      ['POST', PATH, { ids: [id(6)] }],
+    ]);
+    expect(client.getQueryData(meQueryKey())).toMatchObject({ unreadNotifications: 7 });
   });
 
-  it('makes no request for no ids', async () => {
-    answer(json(200, { unread: 0 }));
-    await expect(markNotificationsReadByIds(client, [])).resolves.toEqual([]);
-    expect(stub.requests).toEqual([]);
+  it('marks every row up to the one given, on every page, and none after it', async () => {
+    answer(json(200, { unread: 1 }));
+    await expect(markActivityRead(client, { upTo: id(7) })).resolves.toBe(true);
+    expect(stub.requests.map((request) => request.body)).toEqual([{ upTo: id(7) }]);
+    // The row that came later stays unread.
+    expect(unreadRows()).toEqual([id(8)]);
   });
 
-  it('reports failed ids and stays quiet', async () => {
+  it('puts the marks back when the server does not answer, and stays quiet', async () => {
     const failures: unknown[] = [];
     const unsubscribe = subscribeOptimisticFailures((failure) => {
       failures.push(failure);
@@ -100,15 +126,14 @@ describe('markNotificationsReadByIds', () => {
     const consoleSpies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((method) =>
       vi.spyOn(console, method),
     );
-    writeMeToCache(client, fixtureMe({ unreadNotifications: 60 }));
-    answer((callIndex) =>
-      callIndex === 0 ? json(200, { unread: 50 }) : apiError(403, 'account_suspended'),
-    );
-    const all = ids(100);
-    await expect(markNotificationsReadByIds(client, all)).resolves.toEqual(all.slice(50, 100));
-    expect(stub.requests).toHaveLength(2);
-    expect(client.getQueryData(meQueryKey())).toMatchObject({ unreadNotifications: 50 });
-    // Nothing reaches the toast host: no failure report, no warning haptic, no log.
+    const before = unreadRows();
+    for (const reply of [apiError(403, 'account_suspended'), { kind: 'network_error' } as const]) {
+      answer(reply);
+      await expect(markActivityRead(client, { upTo: id(8) })).resolves.toBe(false);
+      // The row that was read before is not unread now.
+      expect(unreadRows()).toEqual(before);
+    }
+    expect(client.getQueryData(meQueryKey())).toMatchObject({ unreadNotifications: 9 });
     expect(failures).toEqual([]);
     expect(hapticsFake.calls).toEqual([]);
     for (const spy of consoleSpies) {
@@ -117,9 +142,10 @@ describe('markNotificationsReadByIds', () => {
     unsubscribe();
   });
 
-  it('a network failure is reported the same way', async () => {
-    answer({ kind: 'network_error' });
-    const some = ids(3);
-    await expect(markNotificationsReadByIds(client, some)).resolves.toEqual(some);
+  it('marks on the server with no list in the cache', async () => {
+    client.removeQueries({ queryKey: KEY });
+    answer(json(200, { unread: 0 }));
+    await expect(markActivityRead(client, { id: id(6) })).resolves.toBe(true);
+    expect(client.getQueryData(KEY)).toBeUndefined();
   });
 });

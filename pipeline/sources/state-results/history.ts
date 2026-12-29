@@ -331,7 +331,7 @@ function historyRows(input: {
       kind: contest.kind,
       party: contest.party,
       magnitude,
-      officeSeats: office?.seats,
+      officeSeats: input.seatCountKnown.get(contest.officeSlug) === false ? null : office?.seats,
       electionKey: contest.electionKey,
       turnoutClass,
       certified,

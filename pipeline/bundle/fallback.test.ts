@@ -377,20 +377,67 @@ describe('per-state bundle fallback', () => {
     );
   });
 
-  it('allows up to 10 fallback states and refuses strictly more than 10', () => {
-    const ten = new Map(
-      ['AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA'].map((s) => [
-        s,
-        [`calendar_stale:${s}:s02-known/s04-expand`],
-      ]),
+  it('allows up to 40 fallback states (including 11) and refuses strictly more than 40', () => {
+    const fortyStates = [
+      'AL',
+      'AK',
+      'AZ',
+      'AR',
+      'CA',
+      'CO',
+      'CT',
+      'DE',
+      'FL',
+      'GA',
+      'HI',
+      'ID',
+      'IL',
+      'IN',
+      'IA',
+      'KS',
+      'KY',
+      'LA',
+      'ME',
+      'MD',
+      'MA',
+      'MI',
+      'MN',
+      'MS',
+      'MO',
+      'MT',
+      'NE',
+      'NV',
+      'NH',
+      'NJ',
+      'NM',
+      'NY',
+      'NC',
+      'ND',
+      'OH',
+      'OK',
+      'OR',
+      'PA',
+      'RI',
+      'SC',
+    ];
+    expect(MAX_FALLBACK_STATES).toBe(40);
+
+    const eleven = new Map(
+      fortyStates.slice(0, 11).map((s) => [s, [`calendar_stale:${s}:s02-known/s04-expand`]]),
     );
-    const atLimit = evaluateFallbackPolicy({ states: {} }, ten, '2026-12-28');
-    expect(MAX_FALLBACK_STATES).toBe(10);
+    const atEleven = evaluateFallbackPolicy({ states: {} }, eleven, '2026-12-28');
+    expect(atEleven.allowed).toBe(true);
+    expect(atEleven.tooManyStates).toBe(false);
+
+    const forty = new Map(
+      fortyStates.map((s) => [s, [`calendar_stale:${s}:s02-known/s04-expand`]]),
+    );
+    const atLimit = evaluateFallbackPolicy({ states: {} }, forty, '2026-12-28');
     expect(atLimit.allowed).toBe(true);
     expect(atLimit.tooManyStates).toBe(false);
 
-    const eleven = new Map([...ten, ['HI', ['calendar_stale:HI:s02-known/s04-expand']]]);
-    const overLimit = evaluateFallbackPolicy({ states: {} }, eleven, '2026-12-28');
+    const fortyOne = new Map([...forty, ['SD', ['calendar_stale:SD:s02-known/s04-expand']]]);
+    const overLimit = evaluateFallbackPolicy({ states: {} }, fortyOne, '2026-12-28');
     expect(overLimit.allowed).toBe(false);
     expect(overLimit.tooManyStates).toBe(true);
   });

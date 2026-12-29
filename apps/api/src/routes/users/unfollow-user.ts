@@ -58,10 +58,6 @@ export function unfollowUserHandler(deps: Deps): Handler<RouterEnv, string, Unfo
     if (viewer === null) {
       throw new Error('The middleware chain set no viewer.');
     }
-    return respond(
-      c,
-      UnfollowUserResponseSchema,
-      await unfollowUser(deps, viewer, id, deps.clock.now()),
-    );
+    return respond(c, UnfollowUserResponseSchema, await unfollowUser(deps, viewer, id));
   };
 }

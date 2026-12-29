@@ -132,10 +132,11 @@ describe('FL SOE helpers and guards', () => {
     expect(parseFlTermEnd('Retention Election: 2026')).toBe('2026');
 
     expect(isFlTermExpired('2025-11', '2026-12-27')).toBe(true);
-    expect(isFlTermExpired('2026-11', '2026-12-27')).toBe(true);
-    expect(isFlTermExpired('2026', '2026-12-27')).toBe(true);
+    expect(isFlTermExpired('2024', '2026-12-27')).toBe(true);
+    expect(isFlTermExpired('2026-11', '2026-12-27')).toBe(false);
+    expect(isFlTermExpired('2026', '2026-12-27')).toBe(false);
     expect(isFlTermExpired('2027-01-02', '2026-12-27')).toBe(false);
-    expect(isFlTermExpired('2027-01-02', '2027-01-03')).toBe(true);
+    expect(isFlTermExpired('2027-01-02', '2028-01-03')).toBe(true);
     expect(isFlTermExpired('2027-01', '2026-12-27')).toBe(false);
     expect(isFlTermExpired('2028', '2026-12-27')).toBe(false);
   });
@@ -234,10 +235,13 @@ describe('FL county and league directory parsers', () => {
       mkCtx('fl-volusia-local-directory', 'Volusia'),
     );
     const ctyRows = parseVolusiaCountyHtml(ctyHtml, mkCtx('fl-volusia-local-directory', 'Volusia'));
-    expect(munRows).toHaveLength(1);
+    expect(munRows).toHaveLength(2);
     expect(munRows[0]?.unit.name).toBe('City of DeLand');
-    expect(munRows[0]?.officeTitle).toBe('Commissioner');
-    expect(munRows[0]?.role).toBe('Vice Mayor');
+    expect(munRows[0]?.officeTitle).toBe('Mayor');
+    expect(munRows[0]?.termEnd).toBe('2026');
+    expect(munRows[1]?.unit.name).toBe('City of DeLand');
+    expect(munRows[1]?.officeTitle).toBe('Commissioner');
+    expect(munRows[1]?.role).toBe('Vice Mayor');
     expect(ctyRows.map((r) => `${r.unit.name}|${r.holder?.full ?? ''}`)).toEqual([
       'West Volusia Hospital Authority|Roger Accardi',
       'Indigo Community Development District|John McCarthy',
@@ -301,7 +305,10 @@ describe('FL county and league directory parsers', () => {
       parsePutnamHtml(putHtml, mkCtx('fl-putnam-local-directory', 'Putnam')).map(
         (r) => `${r.unit.name}|${s(r.seat)}|${r.holder?.full ?? ''}`,
       ),
-    ).toEqual(['City of Palatka|Group 1|Annie Henderson Davis']);
+    ).toEqual([
+      'City of Palatka|null|Robbi Correa',
+      'City of Palatka|Group 1|Annie Henderson Davis',
+    ]);
   });
 
   it('Gadsden PDF + HTML: strips home street addresses and skips appointed seats', () => {
@@ -349,7 +356,9 @@ describe('FL county and league directory parsers', () => {
     );
     expect(rows.map((r) => `${r.unit.name}|${r.holder?.full ?? ''}|${s(r.termEnd)}`)).toEqual([
       'Indian River County Hospital District|Allen Jones|2028',
+      'Indian River County Hospital District|Michael Kint|2026',
       'City of Fellsmere|Ben Baker|2027',
+      'City of Fellsmere|Shayla Macias|2026',
     ]);
   });
 
@@ -529,6 +538,7 @@ describe('FL county and league directory parsers', () => {
     );
     expect(gulfRows.map((r) => `${r.unit.name}|${r.holder?.full ?? ''}`)).toEqual([
       'City of Port St. Joe|Rex Buzzett',
+      'City of Port St. Joe|Brett Lowry',
     ]);
 
     const lbRows = parseLakeButlerOfficialsHtml(

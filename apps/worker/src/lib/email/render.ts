@@ -50,7 +50,6 @@ export type EmailTemplateData = {
       closesOn: string;
       closesTime: string | null;
       timezone: string | null;
-      track: { confidence: 'high' | 'medium' | 'low'; sourceUrl: string | null } | null;
     } | null;
   };
   deadline_changed: {
@@ -72,7 +71,6 @@ export type EmailTemplateData = {
       endsOn: string;
       /** The last day has come in the zone of the office. */
       ended: boolean;
-      sourceUrl: string;
     } | null;
   };
   // `link` is ADMIN_URL followed by the item's admin path.

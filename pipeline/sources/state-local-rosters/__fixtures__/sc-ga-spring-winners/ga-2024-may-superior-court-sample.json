@@ -1,0 +1,185 @@
+{
+  "electionDate": "2024-05-21",
+  "electionName": "May 21, 2024 - General Primary - Nonpartisan Election",
+  "results": {
+    "ballotItems": [
+      {
+        "id": "165100",
+        "name": "Judge - Superior Court - Alcovy Judicial Circut (Foster)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Alex Adams (I)",
+            "voteCount": 24090
+          }
+        ]
+      },
+      {
+        "id": "200100",
+        "name": "Judge - Superior Court - Augusta Judicial Circut (Craig)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Jordan Davis",
+            "voteCount": 12845
+          },
+          {
+            "name": "Taylor Grant",
+            "voteCount": 9103
+          },
+          {
+            "name": "Morgan Jenkins",
+            "voteCount": 7622
+          }
+        ]
+      },
+      {
+        "id": "235200",
+        "name": "Judge - Superior Court - Chattachoochee (Martin, Sr.)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Casey Miller (I)",
+            "voteCount": 22652
+          }
+        ]
+      },
+      {
+        "id": "285200",
+        "name": "Judge - Superior Court - Dougherty Judicial Circuit (Lockette)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Riley Parker",
+            "voteCount": 3133
+          },
+          {
+            "name": "Quinn Sutton",
+            "voteCount": 4773
+          },
+          {
+            "name": "Avery Walsh",
+            "voteCount": 1775
+          }
+        ]
+      },
+      {
+        "id": "290100",
+        "name": "Judge - Superior Court - Douglas Judicial Circuit (McClain)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Jamie Adams",
+            "voteCount": 3997
+          },
+          {
+            "name": "Robin Davis",
+            "voteCount": 7167
+          },
+          {
+            "name": "Dana Grant",
+            "voteCount": 6306
+          }
+        ]
+      },
+      {
+        "id": "300100",
+        "name": "Judge - Superior Court - Eastern Judicial Circuit (Colbert)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Pat Jenkins (I)",
+            "voteCount": 26315
+          }
+        ]
+      },
+      {
+        "id": "330300",
+        "name": "Judge - Superior Court - Gwinnett Judicial Circuit (Beyers)/ Para Juez, Tribunal Superior del Circuito Judicial de Gwinnett",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Sam Miller",
+            "voteCount": 16768
+          },
+          {
+            "name": "Drew Parker",
+            "voteCount": 31527
+          },
+          {
+            "name": "Kelly Sutton",
+            "voteCount": 21620
+          }
+        ]
+      },
+      {
+        "id": "340100",
+        "name": "Judge - Superior Court - Lookout Mountain (Arnt)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Blair Walsh (I)",
+            "voteCount": 20700
+          }
+        ]
+      },
+      {
+        "id": "370100",
+        "name": "Judge - Superior Court - Mountain Judicial Circuit (Caudell)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Cameron Adams (I)",
+            "voteCount": 12915
+          }
+        ]
+      },
+      {
+        "id": "375100",
+        "name": "Judge - Superior Court - Northeastern Judicial Circuit (Bearden)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Devon Davis (I)",
+            "voteCount": 23056
+          }
+        ]
+      },
+      {
+        "id": "387200",
+        "name": "Judge - Superior Court - Ogechee Judicial Circuit (Muldrew)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Ellis Grant (I)",
+            "voteCount": 17404
+          }
+        ]
+      },
+      {
+        "id": "460100",
+        "name": "Judge - Superior Court - Stone Mountain Judicial Circuit (Adams)",
+        "voteFor": 1,
+        "contestType": "Candidate",
+        "ballotOptions": [
+          {
+            "name": "Finley Jenkins (I)",
+            "voteCount": 76973
+          }
+        ]
+      }
+    ]
+  },
+  "localResults": []
+}

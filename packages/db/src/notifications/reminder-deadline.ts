@@ -1,8 +1,10 @@
 // The deadline a stored reminder names when it is sent or listed, read from current rows.
 import {
+  dayDispute,
   filingWindowState,
   headlineDispute,
   isTrackKind,
+  speakingTracks,
   sureWindow,
   trackDispute,
   trackSelected,
@@ -189,9 +191,8 @@ function selectedTracks(election: ReminderElection, declaration: Declared): Remi
 }
 
 /**
- * The days the sources give in place of the one a reminder counted to: that day lies among those of a
- * track the declaration selects, or with none of the election, and no such track is sure of it. Null
- * while they do not differ on it.
+ * The days the sources give in place of the one a reminder counted to, by the tracks the declaration
+ * selects, or with none by the election's own (`dayDispute`). Null while they do not differ on it.
  */
 function daysInDispute(
   election: ReminderElection | undefined,
@@ -202,25 +203,14 @@ function daysInDispute(
     return null;
   }
   const selected = selectedTracks(election, declaration);
-  const asked = selected.length > 0 ? selected : [election, ...election.tracks];
-  const own = selected.length > 0 ? selected : election.tracks;
-  if (own.some((row) => row.closesOn === storedDay)) {
-    return null;
+  if (selected.length > 0) {
+    return dayDispute(storedDay, selected);
   }
-  const holding = asked.flatMap(({ unsettled }) =>
-    unsettled !== null && unsettled.first <= storedDay && storedDay <= unsettled.last
-      ? [unsettled]
-      : [],
-  );
-  return holding.reduce<UnsettledDays>(
-    (days, { first, last }) =>
-      days === null
-        ? { first, last }
-        : {
-            first: first < days.first ? first : days.first,
-            last: last > days.last ? last : days.last,
-          },
-    null,
+  // The main day speaks for everybody too: it may be disputed with no track on file that gives it.
+  const main = { track: 'main', closesOn: null, unsettled: election.unsettled };
+  return dayDispute(
+    storedDay,
+    election.unsettled === null ? election.tracks : [main, ...election.tracks],
   );
 }
 
@@ -246,8 +236,9 @@ export function reminderUnsettled(
  * date, the declarer's own before the incumbent track. When no selected track closes that day any
  * more, the date moved: of the tracks still open, the own ones first, the one closing nearest to
  * the stored date. A closed track is taken only when every one has closed, and the caller then
- * skips the reminder. With no declaration, or no such track, the election's headline deadline; for
- * a follower a track still closing on the stored date goes before a headline that moved off it.
+ * skips the reminder. A track of a few never stands in for a disputed one. With no declaration, or no
+ * such track, the election's headline deadline; for a follower a track that speaks for everybody and
+ * still closes on the stored date goes before a headline that moved off it.
  * Null when the election is retired, states no date any more or its sources differ on the stored day:
  * a date no row holds is not sent.
  * An election that is not held keeps the stored values.
@@ -272,8 +263,13 @@ export function currentDeadline(
         Number(a.track === 'incumbent') - Number(b.track === 'incumbent');
       const dated = selected.filter(isDated);
       const [unmoved] = dated.filter((row) => row.closesOn === stored.closesOn).sort(byKind);
-      const open = dated.filter((row) => row.closesOn >= today);
-      const [moved] = (open.length > 0 ? open : dated).sort(
+      const speaking = speakingTracks(selected);
+      const unsure = speaking.some((row) => row.unsettled !== null);
+      const movable = dated.filter(
+        (row) => !unsure || (speaking.includes(row) && dayDispute(row.closesOn, selected) === null),
+      );
+      const open = movable.filter((row) => row.closesOn >= today);
+      const [moved] = (open.length > 0 ? open : movable).sort(
         (a, b) =>
           byKind(a, b) ||
           daysApart(a.closesOn, stored.closesOn) - daysApart(b.closesOn, stored.closesOn) ||
@@ -286,7 +282,9 @@ export function currentDeadline(
   }
   const { filingDeadline } = election;
   if (declaration === null && filingDeadline !== stored.closesOn) {
-    const kept = tracks.filter(isDated).find((row) => row.closesOn === stored.closesOn);
+    const kept = speakingTracks(tracks)
+      .filter(isDated)
+      .find((row) => row.closesOn === stored.closesOn);
     if (kept !== undefined) {
       return deadlineOf(kept, kept);
     }

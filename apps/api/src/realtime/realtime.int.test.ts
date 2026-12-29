@@ -7,15 +7,16 @@ import {
 } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import {
-  FIXTURE_BLURHASH,
   captureLogs,
   captureOsEvents,
+  FIXTURE_BLURHASH,
   getTestDatabaseUrl,
   idAt,
   insertBlock,
   insertConversation,
   insertMessage,
   insertUser,
+  itWithFeedOpen,
   makeNotification,
   uploadWithPolicy,
 } from '@citizenrun/db/testing';
@@ -599,14 +600,14 @@ describe('event rows across replicas', () => {
         expect(await unreadCountOf(pair.a, auth)).toEqual(counts);
       }
       await capture.flush();
-      // Exactly one `unread` and one `rooms_reset` event for each of the pair, and no other event.
-      expect(capture.events).toHaveLength(4);
-      for (const { id } of [w.A, w.B]) {
-        expect(capture.forUser(id)).toEqual([
-          { u: id, t: 'unread' },
-          { u: id, t: 'rooms_reset' },
-        ]);
-      }
+      // Exactly one `unread` event for each of the pair, one `rooms_reset` for B, who blocks, and no
+      // other event.
+      expect(capture.events).toHaveLength(3);
+      expect(capture.forUser(w.A.id)).toEqual([{ u: w.A.id, t: 'unread' }]);
+      expect(capture.forUser(w.B.id)).toEqual([
+        { u: w.B.id, t: 'unread' },
+        { u: w.B.id, t: 'rooms_reset' },
+      ]);
       // Only once every frame has arrived and every barrier passed does the next step start, so
       // the hub's coalescing window of this step has closed.
       const barriers = new Map<string, string>();
@@ -648,7 +649,7 @@ describe('event rows across replicas', () => {
     }
   });
 
-  it('E-13 notification rows inserted', async () => {
+  itWithFeedOpen('E-13 notification rows inserted', async () => {
     const w = await trio(pair);
     const capture = await startCapture();
     await db(pair).transaction(async (tx) => {

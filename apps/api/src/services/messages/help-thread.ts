@@ -2,6 +2,7 @@ import { emitEvent, insertMessage, users } from '@citizenrun/db';
 import type { FlagsAhead, Tx } from '@citizenrun/db';
 import { LIMITS, createI18n, decideStart, isNewAccount, newId } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
+import { countInTurn } from '../limits/daily-limits.ts';
 import { canStartConversation } from './lookup.ts';
 import { startCounts } from './queries.ts';
 import { insertPair, lockPair } from './start.ts';
@@ -140,6 +141,10 @@ export async function openHelpThread(
     throw new Error('The offerer has no users row.');
   }
   const args = { offererId, candidateId, notifiedAt, now, locale: offerer.locale };
+  if (pair === null) {
+    await countInTurn(tx, offererId);
+    pair = await lockPair(tx, offererId, candidateId);
+  }
   if (pair !== null) {
     return onExistingPair(tx, pair, args);
   }

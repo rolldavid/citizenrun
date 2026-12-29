@@ -1,3 +1,4 @@
+import { feedOpen } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, PROFILE_RUNNING_MAX, localDateTimeIn, parseSafeUrl } from '@citizenrun/shared';
 import type { ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
@@ -121,14 +122,17 @@ export async function getUserProfile(
     throw new ApiError('not_found');
   }
   const personId = await ownedPersonId(deps.db, user.id);
-  const counts = await profileCounts(
+  const isSelf = viewerId === user.id;
+  const feed = feedOpen();
+  const counted = await profileCounts(
     deps.db,
     user.id,
     personId,
-    await flagsOf(deps).isOn('shares_open'),
+    !feed || (await flagsOf(deps).isOn('shares_open')),
   );
+  // The number of posts is the length of the grid: without the feed both are the author's alone.
+  const counts = feed || isSelf ? counted : { ...counted, posts: 0 };
   const running = await loadRunning(deps, user.id, viewerId, now);
-  const isSelf = viewerId === user.id;
   // A logged-out read and one's own profile answer false without reading the switch.
   const dmsOpen = viewerId !== null && !isSelf && (await flagsOf(deps).isOn('dms_open'));
   const messageable = await canMessage(deps.db, {

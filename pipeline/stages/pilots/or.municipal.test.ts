@@ -182,12 +182,20 @@ describe('Oregon municipal family', () => {
           'portland-city-council',
           'eugene-mayor',
           'salem-mayor',
+          'eugene-water-electric-board',
+          'springfield-utility-board',
+          'ashland-park-commission',
+          'ashland-municipal-judge',
+          'prescott-recorder',
+          'prescott-treasurer',
+          'ballot-verified-elected-mayor',
           'city-council',
         ],
       ],
     ]);
     const [type] = municipalTypes();
-    const [mayor, auditor, council, eugeneMayor, salemMayor, placeholder] = type?.offices ?? [];
+    const [mayor, auditor, council, eugeneMayor, salemMayor] = type?.offices ?? [];
+    const placeholder = type?.offices.find((o) => o.key === 'city-council');
     expect([
       eugeneMayor?.applies_to?.name_pattern,
       eugeneMayor?.term_years?.value,

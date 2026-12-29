@@ -7,6 +7,7 @@ import {
   rooms,
   users,
 } from '@citizenrun/db';
+import { insertBlock } from '@citizenrun/db/testing';
 import {
   FIRST_CONTACTS_PER_DAY,
   GROUPS_PER_DAY,
@@ -58,6 +59,7 @@ const db = () => testApp.deps.db;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   crew = [];
   for (let n = 0; n < 4; n += 1) {
@@ -159,6 +161,27 @@ describe('making a group', () => {
     // The same key of somebody else is another group.
     expect(groupOf(await tryGroup(testApp, c, [b], { createKey })).room.id).not.toBe(made.room.id);
     expect(await db().select().from(rooms)).toHaveLength(2);
+  });
+
+  it('waits while joining is closed, and so does coming into one', async () => {
+    const [a, b, c] = people();
+    const createKey = newId();
+    const made = groupOf(await tryGroup(testApp, a, [b, c], { createKey }));
+    const [first, second] = [await invitationOf(testApp, b), await invitationOf(testApp, c)];
+    expect((await accept(testApp, b, first)).status).toBe(200);
+    await turn(testApp, 'room_joins_open', false);
+    expect(errorOf(await tryGroup(testApp, a, [b]))).toEqual([503, 'room_paused']);
+    expect(await db().select().from(rooms)).toHaveLength(1);
+    expect(errorOf(await accept(testApp, c, second))).toEqual([503, 'room_paused']);
+    await seatsMatch(made.room.id, 2);
+    // What was done before is answered as before, and the invitation is still there.
+    expect(groupOf(await tryGroup(testApp, a, [b, c], { createKey }), 200).room.id).toBe(
+      made.room.id,
+    );
+    expect((await accept(testApp, b, first)).status).toBe(200);
+    expect(await inbox(c)).toHaveLength(1);
+    await turn(testApp, 'room_joins_open', true);
+    expect((await accept(testApp, c, second)).status).toBe(200);
   });
 
   it('refuses a bad name and somebody who takes no messages, and makes nothing', async () => {
@@ -297,6 +320,59 @@ describe('invitations', () => {
     expect((await listed(a, room.id)).map((sent) => sent.id)).toEqual(
       invitations.map((sent) => sent.id),
     );
+  });
+
+  it('lets nobody in who is blocked at that moment, also while it still waits', async () => {
+    const [a, b, c] = people();
+    groupOf(await tryGroup(testApp, a, [b, c]));
+    const ids = [await invitationOf(testApp, b), await invitationOf(testApp, c)];
+    // The blocks alone, as they are found when they come between the two looks.
+    await insertBlock(db(), { blockerId: a.id, blockedId: b.id });
+    await insertBlock(db(), { blockerId: c.id, blockedId: a.id });
+    for (const [index, person] of [b, c].entries()) {
+      expect(errorOf(await accept(testApp, person, ids[index] ?? ''))).toEqual([
+        409,
+        'invitation_closed',
+      ]);
+    }
+    expect((await db().select().from(roomMembers)).map(({ userId }) => userId)).toEqual([a.id]);
+  });
+
+  it.each([
+    ['was made a member again', (a: Person, id: string, b: Person) => roleTo(a, id, b, 'member')],
+    [
+      'was taken out',
+      async (a: Person, id: string, b: Person) => takeOut(a, id, await refOf(a, id, b)),
+    ],
+    ['has left', (_: Person, id: string, b: Person) => leave(b, id)],
+  ])('ends with the rights of an admin who %s', async (_, lose) => {
+    const [a, b, c, d] = people();
+    const roomId = await groupWith(testApp, a, [b]);
+    expect((await roleTo(a, roomId, b, 'admin')).status).toBeLessThan(300);
+    sentOf(await invite(b, roomId, [c, d]));
+    const [open, declined] = [await invitationOf(testApp, c), await invitationOf(testApp, d)];
+    await decline(d, declined);
+    expect((await lose(a, roomId, b)).status).toBeLessThan(300);
+
+    expect(errorOf(await accept(testApp, c, open))).toEqual([409, 'invitation_closed']);
+    expect(await inbox(c)).toEqual([]);
+    // Both are gone from the list, so it does not tell who had declined.
+    expect(await listed(a, roomId)).toEqual([]);
+    await seatsMatch(roomId, (await members(a, roomId)).length);
+    // Whoever runs the group now may ask again.
+    sentOf(await invite(a, roomId, [c]));
+    expect((await accept(testApp, c, await invitationOf(testApp, c))).status).toBe(200);
+  });
+
+  it('of an earlier admin lets nobody in, also when it was left open', async () => {
+    const [a, b, c] = people();
+    const roomId = await groupWith(testApp, a, [b]);
+    await roleTo(a, roomId, b, 'admin');
+    sentOf(await invite(b, roomId, [c]));
+    const id = await invitationOf(testApp, c);
+    await db().update(roomMembers).set({ role: 'member' }).where(eq(roomMembers.userId, b.id));
+    expect(errorOf(await accept(testApp, c, id))).toEqual([409, 'invitation_closed']);
+    await seatsMatch(roomId, 2);
   });
 
   it('can be taken back by who runs the group, and by nobody else', async () => {

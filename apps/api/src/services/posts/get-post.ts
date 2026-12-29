@@ -1,7 +1,7 @@
-import { ownPost, posts, users, visiblePost } from '@citizenrun/db';
+import { feedOpen, ownPost, posts, users, visiblePost } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { PostView } from '@citizenrun/shared';
-import { and, eq, or } from 'drizzle-orm';
+import { and, eq, isNull, or } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 import { loadPostViews, postViewContextOf } from './post-view.ts';
@@ -18,15 +18,17 @@ export async function getPost(
 ): Promise<PostView> {
   const viewerId = viewer?.userId ?? null;
   const now = deps.clock.now();
+  // Without the feed a post is its author's alone, who can still delete it; a repost shows another's.
+  const admits = feedOpen()
+    ? or(visiblePost(viewerId, posts, users), ownPost(viewerId, posts))
+    : and(ownPost(viewerId, posts), isNull(posts.repostOf));
   const ctx = await postViewContextOf(deps, now);
   // index: posts primary key
   const [admitted] = await deps.db
     .select({ id: posts.id })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.authorId))
-    .where(
-      and(eq(posts.id, postId), or(visiblePost(viewerId, posts, users), ownPost(viewerId, posts))),
-    );
+    .where(and(eq(posts.id, postId), admits));
   if (admitted !== undefined) {
     const view = (await loadPostViews(deps.db, viewerId, [admitted.id], ctx)).get(admitted.id);
     if (view === undefined) {

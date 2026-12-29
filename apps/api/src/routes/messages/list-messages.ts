@@ -11,6 +11,7 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { listMessages } from '../../services/messages/read.ts';
+import { messageFor } from '../../services/messages/older-builds.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -63,6 +64,11 @@ export function listMessagesHandler(deps: Deps): Handler<RouterEnv, string, List
     if (viewer === null) {
       throw new Error('The middleware chain set no viewer.');
     }
-    return respond(c, ListMessagesResponseSchema, await listMessages(deps, viewer, id, query));
+    const client = c.get('client');
+    const page = await listMessages(deps, viewer, id, query);
+    return respond(c, ListMessagesResponseSchema, {
+      ...page,
+      items: page.items.map((item) => messageFor(client, item)),
+    });
   };
 }

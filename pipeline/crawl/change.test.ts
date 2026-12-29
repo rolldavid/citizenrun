@@ -4,7 +4,15 @@ import { describe, expect, it } from 'vitest';
 import { extractHtmlText } from '../crawlers/text-html.ts';
 import type { FetchResult } from '../lib/fetch/types.ts';
 import { learnBoilerplate } from './boilerplate.ts';
-import { CrawlPageSchema, changeHash, classify } from './change.ts';
+import { PageIndexRowSchema } from '../extract/stage6-files.ts';
+import {
+  CrawlPageSchema,
+  changeHash,
+  classify,
+  exceedsSkippedItemLimit,
+  isNonStandardHttpStatus,
+  normalizeHttpStatus,
+} from './change.ts';
 import type { CrawlPage } from './change.ts';
 
 const FIXTURES = join(import.meta.dirname, '__fixtures__', 'change');
@@ -176,5 +184,38 @@ describe('CrawlPageSchema', () => {
     expect(CrawlPageSchema.safeParse({ ...base, url: 'http://zz.example.test/' }).success).toBe(
       false,
     );
+  });
+
+  it('stores null for non-standard HTTP status 999 in both crawl and stage 6 schemas and enforces the >2% skipped limit', () => {
+    expect(isNonStandardHttpStatus(999)).toBe(true);
+    expect(isNonStandardHttpStatus(200)).toBe(false);
+    expect(normalizeHttpStatus(999)).toBeNull();
+    expect(normalizeHttpStatus(404)).toBe(404);
+
+    const parsedCrawl = CrawlPageSchema.parse({ ...row(), last_status: 999 });
+    expect(parsedCrawl.last_status).toBeNull();
+
+    const parsedStage6 = PageIndexRowSchema.parse({
+      url: 'https://zz.example.invalid/page',
+      host: 'zz.example.invalid',
+      jurisdiction_key: 'state:ZZ',
+      kind: 'html',
+      status: 999,
+      etag: null,
+      last_modified: null,
+      raw_sha256: null,
+      text_sha256: null,
+      fetched_at: null,
+      checked_at: null,
+      selected: false,
+      reason: 'http_status',
+    });
+    expect(parsedStage6.status).toBeNull();
+
+    expect(exceedsSkippedItemLimit(1, 3)).toBe(false);
+    expect(exceedsSkippedItemLimit(2, 100)).toBe(false);
+    expect(exceedsSkippedItemLimit(3, 100)).toBe(true);
+    expect(exceedsSkippedItemLimit(3, 150)).toBe(false);
+    expect(exceedsSkippedItemLimit(4, 150)).toBe(true);
   });
 });

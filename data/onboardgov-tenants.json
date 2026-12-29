@@ -24,6 +24,7 @@
     {
       "host": "boards.coventryct.org",
       "title": "Town of Coventry",
+      "unitKey": "census:161509",
       "memberRows": 272,
       "boards": 100,
       "electedSeatsCurrent": 20
@@ -115,6 +116,7 @@
     {
       "host": "onboard.berlinct.gov",
       "title": "Town of Berlin",
+      "unitKey": "census:193134",
       "memberRows": 233,
       "boards": 47,
       "electedSeatsCurrent": 30
@@ -122,6 +124,7 @@
     {
       "host": "onboard.bethel-ct.gov",
       "title": "Town of Bethel",
+      "unitKey": "census:124045",
       "memberRows": 190,
       "boards": 43,
       "electedSeatsCurrent": 42
@@ -129,6 +132,7 @@
     {
       "host": "onboard.bloomfieldct.gov",
       "title": "Town of Bloomfield CT",
+      "unitKey": "census:124048",
       "memberRows": 219,
       "boards": 37,
       "electedSeatsCurrent": 35
@@ -164,6 +168,7 @@
     {
       "host": "onboard.brookfieldct.gov",
       "title": "Town of Brookfield CT",
+      "unitKey": "census:193133",
       "memberRows": 281,
       "boards": 66,
       "electedSeatsCurrent": 29
@@ -430,6 +435,7 @@
     {
       "host": "onboard.oldlyme-ct.gov",
       "title": "Town of Old Lyme",
+      "unitKey": "census:161505",
       "memberRows": 240,
       "boards": 44,
       "electedSeatsCurrent": 52
@@ -542,6 +548,7 @@
     {
       "host": "onboard.rockyhillct.gov",
       "title": "Rocky Hill, CT",
+      "unitKey": "census:207639",
       "memberRows": 176,
       "boards": 25,
       "electedSeatsCurrent": 30
@@ -598,6 +605,7 @@
     {
       "host": "onboard.suffieldct.gov",
       "title": "Town of Suffield",
+      "unitKey": "census:101718",
       "memberRows": 232,
       "boards": 39,
       "electedSeatsCurrent": 56
@@ -612,6 +620,7 @@
     {
       "host": "onboard.tollandct.gov",
       "title": "Town of Tolland",
+      "unitKey": "census:124063",
       "memberRows": 204,
       "boards": 33,
       "electedSeatsCurrent": 28
@@ -675,6 +684,7 @@
     {
       "host": "onboard.waterfordct.org",
       "title": "Town of Waterford",
+      "unitKey": "census:183953",
       "memberRows": 278,
       "boards": 36,
       "electedSeatsCurrent": 59
@@ -703,6 +713,7 @@
     {
       "host": "onboard.wiltonct.gov",
       "title": "Town of Wilton CT",
+      "unitKey": "census:124047",
       "memberRows": 156,
       "boards": 33,
       "electedSeatsCurrent": 43
@@ -710,6 +721,7 @@
     {
       "host": "onboard.windhamct.gov",
       "title": "Windham CT",
+      "unitKey": "census:161519",
       "memberRows": 137,
       "boards": 26,
       "electedSeatsCurrent": 42
@@ -787,6 +799,7 @@
     {
       "host": "onboardgov.reddingct.gov",
       "title": "Town of Redding CT",
+      "unitKey": "census:161458",
       "memberRows": 128,
       "boards": 27,
       "electedSeatsCurrent": 51
@@ -815,6 +828,7 @@
     {
       "host": "onboardgov.townofprospect.gov",
       "title": "Town of Prospect CT",
+      "unitKey": "census:124058",
       "memberRows": 147,
       "boards": 28,
       "electedSeatsCurrent": 21

@@ -1,3 +1,4 @@
+import { withFeedOpen } from '@citizenrun/db/testing';
 import { ApiError } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -6,6 +7,9 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { requireSwitch } from './switches.ts';
 import type { GatedSwitch } from './switches.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 const PAIRS = [
   ['signups_open', 'signups_closed'],

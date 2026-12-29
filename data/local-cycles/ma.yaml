@@ -1,0 +1,495 @@
+# Cited 2027 annual town election dates for Massachusetts towns verified from each town's official
+# election calendar page (M.G.L. c. 39, § 9).
+
+# Bedford (Middlesex County): Town Caucus January 12, 2027; nomination papers due January 22, 2027
+# at 5:00 p.m.; Annual Town Election Saturday, March 13, 2027.
+- state: MA
+  unit_key: 'census:183905'
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-03-13'
+  status: held
+  citation: 'Town of Bedford, Elections: 2027 Election Calendar; M.G.L. c. 39, § 9'
+  source_url: 'https://www.bedfordma.gov/1133/Elections-2027-Election-Calendar'
+  quote: 'Annual Town Election Saturday, March 13, 2027'
+  read_on: '2026-12-28'
+
+# Freetown (Bristol County): nomination papers available December 28, 2026 (note: the summary box on
+# the town page misprints the year as 2027; the body text gives Monday, December 28, 2026) and due
+# February 12, 2027 at 5:00 p.m.; Annual Town Election Monday, April 5, 2027 (13 titles, 15 seats).
+- state: MA
+  unit_key: 'census:166479'
+  office_type_id: township-board
+  seat_label: null
+  first: 2027
+  every: 1
+  election_date: '2027-04-05'
+  status: held
+  citation: 'Town of Freetown, 2027 Annual Town Election; M.G.L. c. 39, § 9'
+  source_url: 'https://www.freetownma.gov/1299/2027-Annual-Town-Election'
+  quote: 'The 2027 Annual Local Town Election will be held on Monday, April 5, 2027'
+  read_on: '2026-12-28'
+
+# Verified municipal and local election cycles for MA.
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:128108
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.boston.gov/departments/city-council
+  quote: Councilors are elected every two years by the citizens of Boston
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106079
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.worcesterma.gov/city-council
+  quote: The terms of the City Council and Mayor are two years. Elections for seats on the City Council are held in odd numbered years
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106079
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.worcesterma.gov/city-council
+  quote: The terms of the City Council and Mayor are two years. Elections for seats on the City Council are held in odd numbered years
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106079
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.worcesterma.gov/city-council
+  quote: The terms of the City Council and Mayor are two years. Elections for seats on the City Council are held in odd numbered years
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106079
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.worcesterma.gov/city-council
+  quote: The terms of the City Council and Mayor are two years. Elections for seats on the City Council are held in odd numbered years
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106079
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.worcesterma.gov/city-council
+  quote: The terms of the City Council and Mayor are two years. Elections for seats on the City Council are held in odd numbered years
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106079
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.worcesterma.gov/city-council
+  quote: The terms of the City Council and Mayor are two years. Elections for seats on the City Council are held in odd numbered years
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106079
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.worcesterma.gov/city-council
+  quote: The terms of the City Council and Mayor are two years. Elections for seats on the City Council are held in odd numbered years
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: null
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: Ward 1
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: Ward 2
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: Ward 3
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: Ward 4
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: Ward 5
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: Ward 6
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: Ward 7
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:106061
+  office_type_id: city-council
+  seat_label: Ward 8
+  first: 2025
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.springfield-ma.gov/elections/ward-representation
+  quote: The Springfield City Council consists of 13 members elected for a two year term
+  read_on: 2026-12-27
+- state: MA
+  unit_key: census:166448
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166449
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  citation: M.G.L. c. 43, § 109 (Plan E)
+  source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section109
+  quote: The regular municipal election under this plan shall take place on the Tuesday next following the first Monday of November in every odd numbered year, and all members of the city council, the school committee and any board of trustees or other officers referred to in section ninety-five, and no others, shall be elected at each such election.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:190439
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.cityofattleboro.us/DocumentCenter/View/620
+  quote: The regular city election shall be held on the first Tuesday following the first Monday in November in each odd-numbered year.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:106052
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.beverlyma.gov/817/Upcoming-Election
+  quote: 'Municipal General Election: November 2, 2027'
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166440
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.fallriverma.gov/departments/elections/voter___election_information_/2025_municipal_election_candidates.php
+  quote: 2027 Municipal Election Candidates Preliminary Election Tuesday, September 21st Biennial Municipal Election Tuesday, November 2nd
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:194918
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.franklinma.gov/DocumentCenter/View/1135/Town-Charter-PDF
+  quote: The regular biennial election for all Town offices and Town Council members shall be by official ballot held on the first Tuesday following the first Monday in November of each odd numbered year.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:193465
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.haverhillma.gov/government/elections/elected-officials/
+  quote: City elections are held on the first Tuesday in November during odd-numbered years.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:128107
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.cityofmelrose.org/257/Charter-Election-Provisions
+  quote: The regular general city election shall be held on the first Tuesday following the first Monday in November in each odd-numbered year.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:212032
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.amherstma.gov/1079/Running-for-Elected-Office
+  quote: The Biennial Town Election shall be held on the first Tuesday following the first Monday in November in each odd-numbered year.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:128103
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-11-02
+  source_url: https://www.cityoflawrence.com/DocumentCenter/View/1341/City-Charter-PDF
+  quote: The regular city election shall be held on the first Tuesday following the first Monday in November in each odd-numbered year.
+  read_on: 2026-12-28
+- state: MA
+  unit_key: census:166480
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 2
+  election_date: 2027-04-06
+  source_url: https://www.nattleboro.com/411/Voting-in-North-Attleboro
+  quote: Our Annual Town Election is held on the first Tuesday in April.
+  read_on: 2026-12-28

@@ -37,7 +37,7 @@ export function uuidArray(ids: readonly string[]): SQL {
 }
 
 /** SQL: a takedown of the whole person `<p>` is in force, whether or not somebody claimed the page. */
-function withheld(sourceKey: SQL): SQL {
+export function withheld(sourceKey: SQL): SQL {
   // index: suppressions_target_key
   return sql`exists (select 1 from suppressions wsx
     where wsx.target_table = 'people' and wsx.target_key = ${sourceKey} and wsx.field = '*')`;

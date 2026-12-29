@@ -8,17 +8,40 @@ import {
 } from './mn-town-board-pages.ts';
 
 describe('mn-town-board-pages', () => {
-  it('registers all 37 checked towns (5 standalone) without out-of-state namesake domains', () => {
+  it('registers all 45 checked towns (14 standalone) without out-of-state namesake domains', () => {
     expect(SOURCE_IDS).toEqual(['mn-town-board-pages']);
     expect(/^mn-\d{5}-townships$/u.test(MN_TOWN_BOARD_PAGES.key)).toBe(false);
-    expect(MN_CHECKED_TOWN_PAGES).toHaveLength(37);
+    expect(MN_CHECKED_TOWN_PAGES).toHaveLength(45);
     expect(MN_STANDALONE_TOWN_PAGES.map((p) => p.town)).toEqual([
       'Castle Rock',
       'Marshan',
       'Eureka',
       'Waterford',
       'Ida',
+      'Shafer',
+      'Canosia',
+      'Solway',
+      'Midway',
+      'Cherry',
+      'McDavitt',
+      'Ellsburg',
+      'Gnesen',
+      'Pokegama',
     ]);
+    // St. Louis County Midway (168396) is listed, never Cottonwood County Midway (167871).
+    expect(MN_CHECKED_TOWN_PAGES.find((p) => p.town === 'Midway')?.censusKey).toBe('census:168396');
+    expect(MN_CHECKED_TOWN_PAGES.some((p) => p.censusKey === 'census:167871')).toBe(false);
+    // Gnesen appoints clerk & treasurer; Pokegama has a five-member board.
+    expect(MN_CHECKED_TOWN_PAGES.find((p) => p.town === 'Gnesen')).toMatchObject({
+      electedClerk: false,
+      electedTreasurer: false,
+    });
+    expect(MN_CHECKED_TOWN_PAGES.find((p) => p.town === 'Pokegama')).toMatchObject({
+      censusKey: 'census:129022',
+      boardSeats: 5,
+      electedClerk: false,
+      electedTreasurer: false,
+    });
     // Out-of-state namesake domains must never appear in the catalog.
     expect(
       MN_CHECKED_TOWN_PAGES.some(

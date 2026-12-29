@@ -1,4 +1,4 @@
-import type { ErrorCode, PostView, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
+import type { ErrorCode, ProfileRunningEntry, UserProfile } from '@citizenrun/shared';
 
 import type { PublicPageChrome } from '@/features/nudges';
 
@@ -28,9 +28,6 @@ export type FollowListViewModel = {
   capped: boolean; // a non-owner reached the 1,000-entry limit
   onClose: () => void;
 };
-
-/** A cell of a post grid: a post with a finished first media item, and its page. */
-export type PostCell = { post: PostView; href: Href };
 
 export type UserProfileViewModel = ViewState<{
   profile: UserProfile;

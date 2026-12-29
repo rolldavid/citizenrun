@@ -1,0 +1,10 @@
+{
+  "url": "https://www.cityofeastdubuque.com/departments/elected-officials/",
+  "fetchedAt": "2026-12-27T12:49:00.000Z",
+  "sha256": "8cae2a38a501e414e547189910352ddfb58d23706ce869e8d7006d16ccae6490",
+  "contentType": "text/html",
+  "originalSha256": "011942574fb20c29230ff10d277a0e20b159a61930b10be45807dd0596d2cfc4",
+  "transformations": [
+    "Removed scripts, styles, and embedded assets; redacted emails, phone numbers, and street addresses."
+  ]
+}

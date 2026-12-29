@@ -1,21 +1,16 @@
-import { ctx as routeContext } from 'expo-router/_ctx';
 import { useEffect } from 'react';
 
-import { loadThreadReady } from './thread-ready-loader';
-
-// From app/, as the router names its files.
-const THREAD_ROUTE_FILE = './chats/dm/[id].tsx';
-
 /**
- * On the web a route's code, and then what draws a ready thread, arrive when a thread first opens.
- * Both are fetched with the inbox, so a press on a row leaves no blank page behind it. Code that
- * does not come is asked for again by the thread itself.
+ * On the web a route's code, and then what draws a ready chat, arrive when a chat first opens. Both
+ * are fetched once the inbox stands, so a press on a row leaves no blank page behind it.
  */
 export function useThreadCode(): void {
   useEffect(() => {
-    Promise.resolve(THREAD_ROUTE_FILE)
-      .then(routeContext)
-      .catch(() => undefined);
-    loadThreadReady().catch(() => undefined);
+    import('./thread-code').then(
+      ({ loadThreadCode }) => {
+        loadThreadCode();
+      },
+      () => undefined,
+    );
   }, []);
 }

@@ -1,4 +1,12 @@
-import { conversations, roomInvitations, roomMembers, rooms } from '@citizenrun/db';
+import {
+  conversations,
+  roomBackfills,
+  roomInvitations,
+  roomJoinIntents,
+  roomMembers,
+  rooms,
+} from '@citizenrun/db';
+import { insertFollow, insertOffice } from '@citizenrun/db/testing';
 import { ChatsPageSchema, ChatsUnreadSchema, newId } from '@citizenrun/shared';
 import type { ChatThread, ChatsPage, ChatsUnread } from '@citizenrun/shared';
 import { and, eq } from 'drizzle-orm';
@@ -28,6 +36,7 @@ const db = () => testApp.deps.db;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   me = await personOf(testApp);
   other = await personOf(testApp);
@@ -114,6 +123,20 @@ describe('the list of chats', () => {
     expect(ids(await chats('?filter=discussion'))).toEqual([roomId]);
   });
 
+  it('puts who opens it before everybody else while older follows are filled in', async () => {
+    const officeId = (await insertOffice(db())).id;
+    await insertFollow(db(), { followerId: me.id, targetType: 'office', targetId: officeId });
+    await chats();
+    expect(await db().select().from(roomJoinIntents)).toEqual([]);
+    await db().insert(roomBackfills).values({ id: newId(), mode: 'run' });
+    await chats('?filter=dm');
+    expect(await db().select().from(roomJoinIntents)).toEqual([]);
+    await chats();
+    expect(await db().select().from(roomJoinIntents)).toMatchObject([
+      { userId: me.id, subjectKind: 'office', subjectId: officeId, source: 'fill_in' },
+    ]);
+  });
+
   it('reads on without a double or a gap, and says when something moved meanwhile', async () => {
     const made: string[] = [];
     for (let n = 0; n < 5; n += 1) {
@@ -160,6 +183,12 @@ describe('the list of chats', () => {
       expect(seen).toHaveLength(5);
       expect([...seen].sort()).toEqual([...all].sort());
     }
+  });
+
+  it('says whether people are let into rooms', async () => {
+    expect((await chats()).joinsOpen).toBe(true);
+    await turn(testApp, 'room_joins_open', false);
+    expect((await chats()).joinsOpen).toBe(false);
   });
 
   it('takes a cursor only from the person and the filter it was made for', async () => {

@@ -1,10 +1,15 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
-import type { BJurisdiction, BOffice } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
 import { parse as parseYaml } from 'yaml';
 import { dataDir } from '../../lib/paths.ts';
+import {
+  MN_CFB_OFFICIALS,
+  MN_CFB_VIEWER_URL,
+} from '../../sources/state-local-rosters/mn-cfb-officials.ts';
+import type { BJurisdiction, BOffice } from '@citizenrun/shared';
+import { describe, expect, it } from 'vitest';
 import { AZ_MARICOPA_JUDGES } from '../../sources/state-local-rosters/az-maricopa-judges.ts';
+import { GA_SUPERIOR_JUDGES } from '../../sources/state-local-rosters/ga-superior-judges.ts';
 import { IL_COOK_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/il-cook-circuit-judges.ts';
 import {
   IL_SBE_JUDICIAL_PDF_URL,
@@ -16,10 +21,6 @@ import {
   parseInCourtsPages,
 } from '../../sources/state-local-rosters/in-courts-judges.ts';
 import { MD_MSA_CIRCUIT_JUDGES } from '../../sources/state-local-rosters/md-msa-circuit-judges.ts';
-import {
-  MN_CFB_OFFICIALS,
-  MN_CFB_VIEWER_URL,
-} from '../../sources/state-local-rosters/mn-cfb-officials.ts';
 import { NE_JUDICIAL_JUDGES } from '../../sources/state-local-rosters/ne-judicial-judges.ts';
 import { OR_JUDGES, OR_JUDGES_PAGE_URL } from '../../sources/state-local-rosters/or-judges.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -1078,6 +1079,415 @@ Hon. Kent A. Jeffirs, Judge`;
         null,
         '2030-12-02',
       ],
+    ]);
+  });
+
+  it('seats Georgia Superior Court judges from ga-superior-judges with unit_kind null onto statewide circuit offices', () => {
+    expect(isStateJudgeBatch2Directory(GA_SUPERIOR_JUDGES.key)).toBe(true);
+
+    const alcovy = makeOffice({
+      slug: 'ga/superior-court-judge-alcovy',
+      source_key: 'ga/superior-court-judge-alcovy',
+      jurisdiction_key: 'state:GA',
+      office_type_id: 'trial-judge',
+      title: 'Judge of the Superior Court, Alcovy Judicial Circuit',
+      seats: 5,
+      body_size: 5,
+      partisan: false,
+    });
+    const dekalb = makeOffice({
+      slug: 'ga/superior-court-judge-dekalb',
+      source_key: 'ga/superior-court-judge-dekalb',
+      jurisdiction_key: 'state:GA',
+      office_type_id: 'trial-judge',
+      title: 'Judge of the Superior Court, DeKalb Judicial Circuit',
+      seats: 10,
+      body_size: 10,
+      partisan: false,
+    });
+
+    const gaOffices = [alcovy, dekalb];
+    const gaRefs = gaOffices.map((o) =>
+      makeRef({
+        slug: o.slug,
+        jurisdiction_key: 'state:GA',
+        jurisdiction_kind: 'state',
+        office_type_id: 'trial-judge',
+        seats: o.seats,
+        body_size: o.body_size,
+        template_seats: o.seats,
+      }),
+    );
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'GA',
+      source: 'directories',
+      read_on: '2026-12-27',
+      read_at: '2026-12-27T12:00:00.000Z',
+      payload: {
+        outcomes: { [GA_SUPERIOR_JUDGES.key]: 'ok' },
+        rows: [
+          makeRow({
+            directory: GA_SUPERIOR_JUDGES.key,
+            unit_name: 'Georgia',
+            unit_kind: null,
+            office_title: 'Judge of the Superior Court, Alcovy Judicial Circuit',
+            seat: 'Seat A',
+            name: 'Avery Mercer',
+            first: 'Avery',
+            last: 'Mercer',
+            term_start: '2025-01-01',
+            term_end: '2028-12-31',
+            source_url: 'https://example.gov/ga/2024-may-results',
+            quote: 'May 2024 Nonpartisan General … Alcovy Judicial Circuit … Avery Mercer',
+            read_on: '2026-12-27',
+          }),
+          makeRow({
+            directory: GA_SUPERIOR_JUDGES.key,
+            unit_name: 'Georgia',
+            unit_kind: null,
+            office_title: 'Judge of the Superior Court, DeKalb Judicial Circuit',
+            seat: 'Seat B',
+            name: 'Jordan Brooks',
+            first: 'Jordan',
+            last: 'Brooks',
+            term_start: '2027-01-01',
+            term_end: '2030-12-31',
+            source_url: 'https://example.gov/ga/2026-may-results',
+            quote: 'May 2026 Nonpartisan General … DeKalb Judicial Circuit … Jordan Brooks',
+            read_on: '2026-12-27',
+          }),
+        ],
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-27T18:00:00.000Z'),
+      refs: gaRefs,
+      records: new Map(gaOffices.map((o) => [o.slug, o])),
+      units: [],
+      blocked: new Set(),
+    });
+
+    expect(
+      placed.map((h) => [h.officeKey, h.directory, h.name, h.seatLabel, h.since, h.termEnd]),
+    ).toEqual([
+      [
+        'ga/superior-court-judge-alcovy',
+        GA_SUPERIOR_JUDGES.key,
+        'Avery Mercer',
+        'Seat A',
+        '2025-01-01',
+        '2028-12-31',
+      ],
+      [
+        'ga/superior-court-judge-dekalb',
+        GA_SUPERIOR_JUDGES.key,
+        'Jordan Brooks',
+        'Seat B',
+        '2027-01-01',
+        '2030-12-31',
+      ],
+    ]);
+  });
+
+  it('places Wisconsin municipal judges across cities, disambiguated towns, Milwaukee branches, and joint courts', () => {
+    const wiUnits = [
+      {
+        source_key: 'census:177091',
+        state: 'WI',
+        kind: 'city',
+        name: 'Allouez village',
+        census_active: true,
+        population: 14156,
+        website: null,
+        timezone: 'America/Chicago',
+        field_meta: {},
+      },
+      {
+        source_key: 'census:136562',
+        state: 'WI',
+        kind: 'city',
+        name: 'Milwaukee city',
+        census_active: true,
+        population: 577222,
+        website: null,
+        timezone: 'America/Chicago',
+        field_meta: {},
+      },
+      {
+        source_key: 'census:209863',
+        state: 'WI',
+        kind: 'township',
+        name: 'Dunn town',
+        census_active: true,
+        population: 4862,
+        website: null,
+        timezone: 'America/Chicago',
+        field_meta: {},
+      },
+      {
+        source_key: 'census:999001',
+        state: 'WI',
+        kind: 'township',
+        name: 'Dunn town',
+        census_active: true,
+        population: 1400,
+        website: null,
+        timezone: 'America/Chicago',
+        field_meta: {},
+      },
+      {
+        source_key: 'census:177059',
+        state: 'WI',
+        kind: 'county',
+        name: 'Dane County',
+        census_active: true,
+        population: 561504,
+        website: null,
+        timezone: 'America/Chicago',
+        field_meta: {},
+      },
+      {
+        source_key: 'census:177063',
+        state: 'WI',
+        kind: 'county',
+        name: 'Dunn County',
+        census_active: true,
+        population: 45440,
+        website: null,
+        timezone: 'America/Chicago',
+        field_meta: {},
+      },
+    ] as unknown as BJurisdiction[];
+
+    const wiRefs: OfficeRefRow[] = [
+      makeRef({
+        slug: 'wi-dane-county-clerk',
+        office_type_id: 'county-clerk',
+        jurisdiction_key: 'census:177059',
+        jurisdiction_kind: 'county',
+        county_geoid: '55025',
+        seats: 1,
+        body_size: null,
+      }),
+      makeRef({
+        slug: 'wi-dunn-county-clerk',
+        office_type_id: 'county-clerk',
+        jurisdiction_key: 'census:177063',
+        jurisdiction_kind: 'county',
+        county_geoid: '55033',
+        seats: 1,
+        body_size: null,
+      }),
+      makeRef({
+        slug: 'wi-allouez-village-municipal-judge',
+        office_type_id: 'trial-judge',
+        jurisdiction_key: 'census:177091',
+        jurisdiction_kind: 'city',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeRef({
+        slug: 'wi-milwaukee-city-municipal-judge-branch-1',
+        office_type_id: 'trial-judge',
+        jurisdiction_key: 'census:136562',
+        jurisdiction_kind: 'city',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeRef({
+        slug: 'wi-dunn-town-dane-municipal-judge',
+        office_type_id: 'trial-judge',
+        jurisdiction_key: 'census:209863',
+        jurisdiction_kind: 'township',
+        county_geoid: '55025',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeRef({
+        slug: 'wi-dunn-town-dunn-municipal-judge',
+        office_type_id: 'trial-judge',
+        jurisdiction_key: 'census:999001',
+        jurisdiction_kind: 'township',
+        county_geoid: '55033',
+        seats: 1,
+        body_size: 1,
+      }),
+      makeRef({
+        slug: 'wi-evansville-union-joint-municipal-judge',
+        office_type_id: 'trial-judge',
+        jurisdiction_key: 'state:WI',
+        jurisdiction_kind: 'state',
+        seats: 1,
+        body_size: 1,
+      }),
+    ];
+
+    const wiOffices = new Map<string, BOffice>([
+      [
+        'wi-allouez-village-municipal-judge',
+        makeOffice({
+          slug: 'wi-allouez-village-municipal-judge',
+          source_key: 'wi-allouez-village-municipal-judge',
+          title: 'Allouez village Municipal Judge',
+          office_type_id: 'trial-judge',
+          jurisdiction_key: 'census:177091',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        'wi-milwaukee-city-municipal-judge-branch-1',
+        makeOffice({
+          slug: 'wi-milwaukee-city-municipal-judge-branch-1',
+          source_key: 'wi-milwaukee-city-municipal-judge-branch-1',
+          title: 'Milwaukee city Municipal Judge, Branch 1',
+          office_type_id: 'trial-judge',
+          jurisdiction_key: 'census:136562',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        'wi-dunn-town-dane-municipal-judge',
+        makeOffice({
+          slug: 'wi-dunn-town-dane-municipal-judge',
+          source_key: 'wi-dunn-town-dane-municipal-judge',
+          title: 'Dunn town Municipal Judge',
+          office_type_id: 'trial-judge',
+          jurisdiction_key: 'census:209863',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        'wi-dunn-town-dunn-municipal-judge',
+        makeOffice({
+          slug: 'wi-dunn-town-dunn-municipal-judge',
+          source_key: 'wi-dunn-town-dunn-municipal-judge',
+          title: 'Dunn town Municipal Judge',
+          office_type_id: 'trial-judge',
+          jurisdiction_key: 'census:999001',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      [
+        'wi-evansville-union-joint-municipal-judge',
+        makeOffice({
+          slug: 'wi-evansville-union-joint-municipal-judge',
+          source_key: 'wi-evansville-union-joint-municipal-judge',
+          title: 'Municipal Judge, Evansville and Union Joint Municipal Court',
+          office_type_id: 'trial-judge',
+          jurisdiction_key: 'state:WI',
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+    ]);
+
+    const read: RosterRead<StoredDirectories> = {
+      state: 'WI',
+      source: 'directories',
+      read_on: '2026-12-27',
+      read_at: '2026-12-27T03:17:00.000Z',
+      payload: {
+        outcomes: { 'wi-ethics-municipal-judges': 'ok' },
+        rows: [
+          makeRow({
+            directory: 'wi-ethics-municipal-judges',
+            unit_name: 'Allouez village',
+            unit_kind: 'city',
+            office_title: 'Allouez village Municipal Judge',
+            seat: null,
+            name: 'Morgan A. Alder',
+            first: 'Morgan',
+            middle: 'A.',
+            last: 'Alder',
+            role: null,
+            term_end: null,
+            source_url:
+              'https://ethics.wi.gov/Documents/Municipal%20Judge%20SEI%20Filing%20Status.xlsx',
+            quote: 'Allouez village Municipal Judge | Morgan A. Alder | Incumbent (I)',
+            read_on: '2026-12-27',
+          }),
+          makeRow({
+            directory: 'wi-ethics-municipal-judges',
+            unit_name: 'Milwaukee city',
+            unit_kind: 'city',
+            office_title: 'Milwaukee city Municipal Judge, Branch 1',
+            seat: 'Branch 1',
+            name: 'Jordan Birch',
+            first: 'Jordan',
+            middle: null,
+            last: 'Birch',
+            role: null,
+            term_end: null,
+            source_url:
+              'https://ethics.wi.gov/Documents/Municipal%20Judge%20SEI%20Filing%20Status.xlsx',
+            quote: 'Milwaukee city Municipal Judge, Branch 1 | Jordan Birch | Incumbent (I)',
+            read_on: '2026-12-27',
+          }),
+          makeRow({
+            directory: 'wi-ethics-municipal-judges',
+            unit_name: 'Dunn town',
+            unit_kind: 'township',
+            unit_county: 'Dane County',
+            office_title: 'Dunn town Municipal Judge',
+            seat: null,
+            name: 'Casey M. Delta',
+            first: 'Casey',
+            middle: 'M.',
+            last: 'Delta',
+            role: null,
+            term_end: null,
+            source_url:
+              'https://ethics.wi.gov/Documents/Municipal%20Judge%20SEI%20Filing%20Status.xlsx',
+            quote: 'Dunn town Municipal Judge | Casey M. Delta | Incumbent (I)',
+            read_on: '2026-12-27',
+          }),
+          makeRow({
+            directory: 'wi-ethics-municipal-judges',
+            unit_name: 'Wisconsin',
+            unit_kind: null,
+            office_title: 'Municipal Judge, Evansville and Union Joint Municipal Court',
+            seat: null,
+            name: 'Riley K. Elm',
+            first: 'Riley',
+            middle: 'K.',
+            last: 'Elm',
+            role: null,
+            term_end: null,
+            source_url:
+              'https://ethics.wi.gov/Documents/Municipal%20Judge%20SEI%20Filing%20Status.xlsx',
+            quote:
+              'Municipal Judge, Evansville and Union Joint Municipal Court | Riley K. Elm | Incumbent (I)',
+            read_on: '2026-12-27',
+          }),
+        ],
+      },
+    };
+
+    const placed = stateJudgeSeatsBatch2({
+      read,
+      now: new Date('2026-12-27T12:00:00.000Z'),
+      refs: wiRefs,
+      records: wiOffices,
+      units: wiUnits,
+      blocked: new Set(),
+    });
+
+    expect(
+      placed
+        .map((h) => [h.officeKey, h.name])
+        .sort((a, b) => (a[0] ?? '').localeCompare(b[0] ?? '')),
+    ).toEqual([
+      ['wi-allouez-village-municipal-judge', 'Morgan A. Alder'],
+      ['wi-dunn-town-dane-municipal-judge', 'Casey M. Delta'],
+      ['wi-evansville-union-joint-municipal-judge', 'Riley K. Elm'],
+      ['wi-milwaukee-city-municipal-judge-branch-1', 'Jordan Birch'],
     ]);
   });
 

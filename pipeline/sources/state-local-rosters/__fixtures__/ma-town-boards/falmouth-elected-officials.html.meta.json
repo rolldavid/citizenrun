@@ -1,0 +1,10 @@
+{
+  "url": "https://www.falmouthma.gov/722/Local-Elected-Officials",
+  "fetchedAt": "2026-12-27T12:35:56.520Z",
+  "sha256": "333949b4f190672e4f27099115d127f91a0d9ca4829c1111cd0b722156873ded",
+  "contentType": "text/html",
+  "originalSha256": "b728759a666882ed1050c2a97bccc208a408273ffed7ece8281fde7fe80606ac",
+  "transformations": [
+    "Extracted main elected-officials content, removed scripts/styles/chrome, and redacted all emails, phone numbers, and street addresses."
+  ]
+}

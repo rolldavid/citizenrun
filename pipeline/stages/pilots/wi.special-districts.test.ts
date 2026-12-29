@@ -164,6 +164,7 @@ describe('Wisconsin special districts', () => {
     expect(template.special_districts.map((b) => [b.key, b.elected.value])).toEqual([
       ['joint-fire-department', false],
       ['water-authority', false],
+      ['elected-town-sanitary-district', true],
       ['town-sanitary-district', true],
       ['lake-district', true],
       ['housing-authority', false],
@@ -178,6 +179,7 @@ describe('Wisconsin special districts', () => {
     ]);
     // Only the lake district block has an office entry; every other block has none.
     expect(template.special_districts.map((b) => b.offices.map((o) => o.key))).toEqual([
+      [],
       [],
       [],
       [],

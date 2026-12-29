@@ -1,0 +1,39 @@
+# Verified Oregon city council sizes from Oregon Secretary of State official county election
+# abstracts (excluding general-law 3-per-cycle ambiguous counts and unexpired-term vacancies).
+schema_version: 1
+sources:
+  - url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10575037
+    quote: 'Amity, Councilor, Position 1, At-Large - 4 Year Term; Position 3, At-Large; Position 5, At-Large (odd positions 1, 3, 5 in 2024; even positions 2, 4, 6 in alternate cycle)'
+  - url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10575003
+    quote: 'Keizer, Councilor, Position #1 4-Year Term; Position #2; Position #3 (three of six numbered council positions elected each even year)'
+  - url: https://records.sos.state.or.us/ORSOSCMSearch/Search/DocumentStream.ashx?uri=10574999
+    quote: 'Florence Councilors (Vote for 2) (two 4-year councilor seats elected each even-year November; four-member council plus directly elected mayor)'
+sizes:
+  - state: OR
+    unit_key: census:187147
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 0
+    derived_from: 'Yamhill County November 2024 official abstract prints Amity Councilor Positions 1, 3, and 5 (4-year terms; alternating with Positions 2, 4, and 6)'
+    arrangement: at_large
+    grade: A
+  - state: OR
+    unit_key: census:202433
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 1
+    derived_from: 'Marion County November 2024 official abstract prints Keizer Councilor Positions #1, #2, and #3 (4-year terms; alternating with Positions #4, #5, and #6)'
+    arrangement: at_large
+    grade: A
+  - state: OR
+    unit_key: census:202430
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 2
+    derived_from: 'Lane County November 2024 official abstract prints Florence Councilors (Vote for 2) for 4-year staggered terms (4 councilors plus directly elected mayor)'
+    arrangement: at_large
+    grade: A
+removals: []

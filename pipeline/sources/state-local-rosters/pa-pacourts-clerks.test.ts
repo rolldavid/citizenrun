@@ -233,4 +233,39 @@ describe('Pennsylvania Unified Judicial System court clerks adapter', () => {
       url: PA_PROTHONOTARIES_URL,
     });
   });
+
+  it('includes Lackawanna County Clerk of Judicial Records and Register of Wills', () => {
+    const built = buildPaPacourtsClerkRows(
+      {
+        prothonotaries: [
+          {
+            county: 'Lackawanna County',
+            name: 'Pat Sample',
+            sourceUrl: PA_PROTHONOTARIES_URL,
+          },
+        ],
+        clerksOfCourts: [
+          {
+            county: 'Lackawanna County',
+            name: 'Pat Sample',
+            sourceUrl: PA_CLERKS_OF_COURTS_URL,
+          },
+        ],
+        registersOfWills: [
+          {
+            county: 'Lackawanna County',
+            name: 'Robin Example',
+            sourceUrl: PA_REGISTERS_OF_WILLS_URL,
+          },
+        ],
+      },
+      '2026-12-29',
+      null,
+    );
+    expect(built).not.toBeNull();
+    expect(built?.rows.map((row) => [row.unit.name, row.officeTitle, row.holder?.full])).toEqual([
+      ['Lackawanna County', 'Clerk of Judicial Records', 'Pat Sample'],
+      ['Lackawanna County', "Register of Wills and Clerk of Orphans' Court", 'Robin Example'],
+    ]);
+  });
 });

@@ -9,7 +9,7 @@
 // the last Saturday in January (W. Va. Code § 3-5-7(c)).
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
-import { MONDAY, SATURDAY, novemberElectionDay, nthWeekdayOfMonth } from '../../dates.ts';
+import { MONDAY, SATURDAY, TUESDAY, novemberElectionDay, nthWeekdayOfMonth } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
 import type {
   Citation,
@@ -17,11 +17,15 @@ import type {
   ContestOut,
   ContestRef,
   IsoDate,
+  OfficeRef,
   TrackKind,
   TrackOut,
 } from '../../types.ts';
 
 const CODE = 'https://code.wvlegislature.gov/';
+const MORGANTOWN_ELECTIONS_URL = 'https://www.morgantownwv.gov/157/Election-Information';
+const MORGANTOWN_ORDINANCE_URL =
+  'https://www.morgantownwv.gov/DocumentCenter/View/6852/Ordinance_2026-20---Amend-City-Charter---Elections-Date';
 
 /** The day of a municipality's regular election: set by each municipality, never computed. */
 export const WV_MUNI_LOCAL_DATE = 'wv_muni_local_date';
@@ -31,8 +35,15 @@ export const WV_MUNI_LOCAL_DATE = 'wv_muni_local_date';
  * and W. Va. Code §§ 8-5-5(a), 3-1-31(a).
  */
 export const WV_MUNI_CHARLESTON_GENERAL = 'wv_muni_charleston_general';
+/**
+ * Morgantown's staggered ward council elections (odd wards 1, 3, 5, 7 on April 27, 2027; even
+ * wards 2, 4, 6 on April 24, 2029) under Morgantown City Charter and Ordinance 2026-20.
+ */
+export const WV_MUNI_MORGANTOWN = 'wv_muni_morgantown';
 /** The certificates of announcement filed with the recorder or clerk before that locally set day. */
 export const WV_MUNI_LOCAL_FILING = 'wv_muni_local_filing';
+/** Morgantown's charter nominating petition window (first Monday in January to second Monday in February). */
+export const WV_MUNI_MORGANTOWN_FILING = 'wv_muni_morgantown_filing';
 
 const CHARLESTON_FIRST_GENERAL_YEAR = 2018;
 
@@ -49,15 +60,50 @@ const CHARLESTON_GENERAL_DAY: Citation = {
   validTo: null,
 };
 
+const MORGANTOWN_ELECTION_DAY: Citation = {
+  citation: 'Morgantown City Charter; Morgantown Ordinance 2026-20',
+  sourceUrl: MORGANTOWN_ELECTIONS_URL,
+  quote: 'The next Morgantown City Council Election takes place on April 27, 2027.',
+  validFrom: '2026-01-01',
+  validTo: null,
+};
+
+const MORGANTOWN_FILING_WINDOW: Citation = {
+  citation: 'Morgantown City Charter; Morgantown Ordinance 2026-20',
+  sourceUrl: MORGANTOWN_ORDINANCE_URL,
+  quote:
+    'Nominating petitions open on the first Monday in January and close on the second Monday in February preceding the regular April municipal election.',
+  validFrom: '2026-01-01',
+  validTo: null,
+};
+
+function morgantownWardNumber(office: Pick<OfficeRef, 'districtKey'>): number | null {
+  const key = office.districtKey ?? null;
+  if (key === null) return null;
+  const match = /(?:^|:|-)ward-(\d+)$/iu.exec(key);
+  if (match === null) return null;
+  const n = Number(match[1]);
+  return Number.isInteger(n) && n >= 1 && n <= 7 ? n : null;
+}
+
+/** Morgantown charter petition window for an April election year: first Monday in Jan to second Monday in Feb. */
+export function morgantownFilingPeriod(year: number): { opens: IsoDate; closes: IsoDate } {
+  return {
+    opens: nthWeekdayOfMonth(year, 1, MONDAY, 1),
+    closes: nthWeekdayOfMonth(year, 2, MONDAY, 2),
+  };
+}
+
 /**
  * The election day is the municipality's own: concurrent with a statewide primary or general
  * election by agreement with the county commission (8-5-5(a), 3-1-31(a)), or its charter's day until
  * the charter conforms (8-5-5(b)). No contest is given for general municipalities (D-330);
  * Charleston holds its quadrennial municipal election concurrently with the November general
- * election (2018, 2022, 2026, 2030, ...).
+ * election (2018, 2022, 2026, 2030, ...); Morgantown elects odd wards (1, 3, 5, 7) on the last
+ * Tuesday in April 2027 and even wards (2, 4, 6) on the last Tuesday in April 2029.
  */
 function contests(input: {
-  readonly office: { readonly schedule: string };
+  readonly office: Pick<OfficeRef, 'schedule' | 'districtKey'>;
   readonly year: number;
 }): readonly ContestOut[] {
   switch (input.office.schedule) {
@@ -80,6 +126,23 @@ function contests(input: {
           electsOutright: false,
         },
       ];
+    }
+    case WV_MUNI_MORGANTOWN: {
+      const ward = morgantownWardNumber(input.office);
+      if (ward === null) return [];
+      const isOddWard = ward % 2 === 1;
+      if ((isOddWard && input.year === 2027) || (!isOddWard && input.year === 2029)) {
+        return [
+          {
+            date: nthWeekdayOfMonth(input.year, 4, TUESDAY, -1),
+            kind: 'general',
+            party: null,
+            dateCitation: MORGANTOWN_ELECTION_DAY,
+            electsOutright: true,
+          },
+        ];
+      }
+      return [];
     }
     default:
       throw new RangeError(`wv municipal: unknown schedule ${input.office.schedule}`);
@@ -156,6 +219,32 @@ function filingTracks(input: {
             'check with your town recorder (municipal clerk or recorder; charter or ordinance may set different dates)',
             MUNICIPAL_GENERAL_LAW,
           ),
+          withdrawalDeadline: null,
+        },
+      ];
+    }
+    case WV_MUNI_MORGANTOWN_FILING: {
+      const { date, kind } = input.contest;
+      const year = Number(date.slice(0, 4));
+      if (kind !== 'general' || (year !== 2027 && year !== 2029)) {
+        return [];
+      }
+      if (date !== nthWeekdayOfMonth(year, 4, TUESDAY, -1)) {
+        return [];
+      }
+      const { opens, closes } = morgantownFilingPeriod(year);
+      return [
+        {
+          track: 'nonpartisan',
+          opensOn: computed(opens, MORGANTOWN_FILING_WINDOW),
+          closesOn: computed(closes, MORGANTOWN_FILING_WINDOW),
+          closesTime: null,
+          petitionOpens: computed(opens, MORGANTOWN_FILING_WINDOW),
+          petitionDue: computed(closes, MORGANTOWN_FILING_WINDOW),
+          fee: null,
+          signatures: null,
+          alternatives: [],
+          whereToFile: computed('Morgantown City Clerk', MORGANTOWN_FILING_WINDOW),
           withdrawalDeadline: null,
         },
       ];
@@ -256,8 +345,8 @@ function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
 /** West Virginia's municipal family: city, town and village offices elected on locally set days. */
 export const wvMunicipalPart: StateRulesPart = {
   family: 'municipal',
-  schedules: [WV_MUNI_LOCAL_DATE, WV_MUNI_CHARLESTON_GENERAL],
-  trackSets: [WV_MUNI_LOCAL_FILING],
+  schedules: [WV_MUNI_LOCAL_DATE, WV_MUNI_CHARLESTON_GENERAL, WV_MUNI_MORGANTOWN],
+  trackSets: [WV_MUNI_LOCAL_FILING, WV_MUNI_MORGANTOWN_FILING],
   runPlanOfficeTypes: [...WV_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,

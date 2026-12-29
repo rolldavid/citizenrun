@@ -29,6 +29,11 @@ export const DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT = 50;
 /** The first characters of a message that an answer to it repeats. */
 export const ROOM_REPLY_PREVIEW_MAX = 140;
 
+/** Links to attachments in one request. */
+export const ATTACHMENT_LINKS_MAX = 20;
+/** Seconds a link to an attachment works, by what it opens. */
+export const ATTACHMENT_LINK_SECONDS = { file: 60, image: 300, video: 900 } as const;
+
 export const CHATS_PAGE_DEFAULT = 30;
 export const CHATS_PAGE_MAX = 50;
 /** How far down one room is searched for a message the viewer may see, and in one request. */
@@ -42,8 +47,13 @@ export const GROUP_LIST_PAGE = 50;
 
 /** How open apps are told that a room has changed. */
 export const ROOM_WATCH = {
-  /** The time between two notices of a room, and over which its readers spread their questions. */
-  spread: { perWatcherMs: 5, leastMs: 250, mostMs: 10_000 },
+  /**
+   * The time between two notices of a room, and over which its readers spread their questions: about
+   * 200 a second for one server, however many apps are open.
+   */
+  spread: { perWatcherMs: 5, leastMs: 250, mostMs: 60_000 },
+  /** With so few open apps a room is told after `leastMs`, however busy the others are. */
+  smallRoom: 20,
   /** Between two notices of a group to its members who have another screen open. */
   groupMs: 1_000,
   /** Sockets written to before the process does something else. */

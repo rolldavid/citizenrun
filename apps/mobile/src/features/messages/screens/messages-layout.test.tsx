@@ -1,17 +1,21 @@
+import type { SharedItem } from '@citizenrun/shared';
 import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
-import { cloneElement, createElement, useCallback, useImperativeHandle } from 'react';
+import { cloneElement, createElement, useContext, useImperativeHandle, useState } from 'react';
 import type { ComponentType, ReactElement, ReactNode, Ref } from 'react';
 import { View } from 'react-native';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 
+import { fixturePost } from '@/lib/view-models/__fixtures__/social';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { resetRouterMock, setRoute } from '@/test/router-mock';
 
 import type { InboxRouteInput, InboxViewModel } from '../view-models/inbox.types';
+import { NewChatContext } from '../view-models/new-chat-start';
+import type { NewChatViewModel } from '../view-models/new-chat.types';
 
 import { InboxScreen } from './inbox-screen';
 import { MessagesLayout } from './messages-layout';
-import { loadInboxReady } from '../components/inbox-ready-loader';
+import { loadInboxParts } from '../components/ready-parts';
 
 /** The two methods of the library's list that the pane's list calls. */
 type Handle = { scrollToOffset: () => void; getScrollableNode: () => null };
@@ -95,33 +99,53 @@ const seen = vi.hoisted(() => {
 });
 vi.mock('../view-models/use-inbox-view-model', async () => {
   const fixtures = await import('../view-models/inbox.fixtures');
-  const { usePickerHold } = await import('../view-models/picker-hold');
   return {
     useInboxViewModel: (input: InboxRouteInput): InboxViewModel => {
       seen.inputs.push(input);
-      const ready = fixtures.inboxReady;
+      const ready = input.box === 'requests' ? fixtures.requestsReady : fixtures.inboxReady;
       if (ready.status !== 'ready') {
         throw new Error('the fixture is not a ready state');
       }
-      const hold = usePickerHold(input.box);
-      const { setPicker } = hold;
-      const onNewMessage = useCallback((): void => {
-        setPicker({ open: true, sharing: null });
-      }, [setPicker]);
       return {
         ...ready,
         data: {
           ...ready.data,
           box: input.box,
           selectedId: input.selectedId,
-          onNewMessage,
-          picker: {
-            ...ready.data.picker,
-            open: hold.picker.open,
-            text: hold.text,
-            onQueryChange: hold.setText,
-          },
         },
+      };
+    },
+  };
+});
+
+// New chat's own view-model asks a server. This stands in for it: it goes to the people and keeps
+// what is typed, as long as it stays the same sheet.
+vi.mock('../view-models/use-new-chat-view-model', async () => {
+  const { newChat } = await import('../view-models/new-chat.fixtures');
+  return {
+    useNewChatViewModel: ({
+      open,
+      sharing,
+      onClose,
+    }: {
+      open: boolean;
+      sharing: SharedItem | null;
+      onClose: () => void;
+    }): NewChatViewModel => {
+      const [step, setStep] = useState<NewChatViewModel['step']>(
+        sharing === null ? 'choice' : 'direct',
+      );
+      const [text, setText] = useState('');
+      return {
+        ...newChat,
+        open,
+        step,
+        sharing: sharing !== null,
+        people: { ...newChat.people, text, onQueryChange: setText },
+        onDirect: () => {
+          setStep('direct');
+        },
+        onClose,
       };
     },
   };
@@ -154,11 +178,10 @@ function lastInput(): InboxRouteInput {
   return input;
 }
 
-function selectedTab(): string | null {
-  const [tab] = screen
-    .getAllByRole('tab')
-    .filter((each) => each.getAttribute('aria-selected') === 'true');
-  return tab?.getAttribute('data-testid') ?? null;
+/** What the pane is headed: the chats, or what waits for an answer. */
+function headed(): string | null {
+  const pane = screen.getByTestId('messages.list-pane');
+  return within(pane).getByRole('heading', { level: 1 }).textContent;
 }
 
 afterEach(() => {
@@ -168,7 +191,7 @@ afterEach(() => {
 
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
-  await loadInboxReady();
+  await loadInboxParts();
 }, 60_000);
 
 describe('MessagesLayout', () => {
@@ -192,13 +215,18 @@ describe('MessagesLayout', () => {
     // The list stands before the stack, and holds none of it.
     expect(pane.contains(stack)).toBe(false);
     expect(pane.compareDocumentPosition(stack) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
-    expect(within(pane).getAllByTestId('messages.row')).toHaveLength(5);
-    expect(within(pane).getByRole('heading', { level: 1 }).textContent).toBe('Messages');
+    expect(within(pane).getAllByTestId('messages.row')).toHaveLength(7);
+    expect(within(pane).getByRole('heading', { level: 1 }).textContent).toBe('Chats');
     // The pane is no screen: it has no way back and marks no main landmark.
     expect(within(pane).queryByTestId('shell.app-bar-back')).toBeNull();
     expect(pane.querySelector('[role="main"]')).toBeNull();
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
-    expect(selectedTab()).toBe('messages.tabs-inbox');
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: null,
+      selectedKind: null,
+      share: false,
+    });
+    expect(headed()).toBe('Chats');
   });
 
   it('a tablet has the two panes too, with a narrower list', () => {
@@ -208,22 +236,37 @@ describe('MessagesLayout', () => {
     draw(MEDIUM);
     expect(screen.getByTestId('messages.list-pane').style.width).toBe('300px');
     expect(screen.getByTestId('test.stack')).toBeTruthy();
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: THREAD,
+      selectedKind: 'dm',
+      share: false,
+    });
   });
 
   it('the pane remembers the box', () => {
     setRoute('/chats/requests');
     draw(EXPANDED);
-    expect(lastInput()).toEqual({ box: 'requests', selectedId: null, share: false });
-    expect(selectedTab()).toBe('messages.requests-tab');
+    expect(lastInput()).toEqual({
+      box: 'requests',
+      selectedId: null,
+      selectedKind: null,
+      share: false,
+    });
+    expect(headed()).toBe('Requests');
     const stack = screen.getByTestId('test.stack');
 
     // A thread opened from Requests: the pane keeps that box and marks the thread's row.
     act(() => {
       setRoute(`/chats/dm/${THREAD}`);
     });
-    expect(lastInput()).toEqual({ box: 'requests', selectedId: THREAD, share: false });
-    expect(selectedTab()).toBe('messages.requests-tab');
+    expect(lastInput()).toEqual({
+      box: 'requests',
+      selectedId: THREAD,
+      selectedKind: 'dm',
+      share: false,
+    });
+    expect(headed()).toBe('Requests');
     // The stack at its right was not drawn anew.
     expect(screen.getByTestId('test.stack')).toBe(stack);
 
@@ -231,56 +274,134 @@ describe('MessagesLayout', () => {
     act(() => {
       setRoute('/chats');
     });
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: null,
+      selectedKind: null,
+      share: false,
+    });
     act(() => {
       setRoute(`/chats/dm/${THREAD}`);
     });
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
-    expect(selectedTab()).toBe('messages.tabs-inbox');
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: THREAD,
+      selectedKind: 'dm',
+      share: false,
+    });
+    expect(headed()).toBe('Chats');
 
     // A pair with no conversation yet is no row: nothing is marked.
     act(() => {
       setRoute('/chats/dm/to-01890000-0000-7000-8000-000000002802');
     });
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: false });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: null,
+      selectedKind: null,
+      share: false,
+    });
   });
 
   it('a first render on a thread uses the inbox', () => {
     setRoute(`/chats/dm/${THREAD}`);
     draw(EXPANDED);
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: THREAD, share: false });
-    expect(selectedTab()).toBe('messages.tabs-inbox');
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: THREAD,
+      selectedKind: 'dm',
+      share: false,
+    });
+    expect(headed()).toBe('Chats');
+  });
+
+  it('a room opens beside the chats, with its row marked', () => {
+    setRoute('/chats/requests');
+    draw(EXPANDED);
+    act(() => {
+      setRoute(`/chats/discussion/${THREAD}`);
+    });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: THREAD,
+      selectedKind: 'discussion',
+      share: false,
+    });
+    expect(headed()).toBe('Chats');
   });
 
   it('the share request reaches the pane', () => {
     setRoute('/chats', { share: '1' });
     draw(EXPANDED);
-    expect(lastInput()).toEqual({ box: 'inbox', selectedId: null, share: true });
+    expect(lastInput()).toEqual({
+      box: 'inbox',
+      selectedId: null,
+      selectedKind: null,
+      share: true,
+    });
   });
 });
 
-describe('a window that changes its width', () => {
-  it('keeps the picker of a new message open, with what was typed in it', () => {
+/** Draws the frame with the inbox as its screen, as the route of the list does. */
+function drawInbox(viewport: readonly [number, number], stack: ReactElement | null = null): void {
+  cleanup();
+  setRoute('/chats');
+  setViewport(viewport[0], viewport[1]);
+  renderWithProviders(<MessagesLayout>{stack ?? <InboxScreen box="inbox" />}</MessagesLayout>);
+}
+
+const searchField = (): HTMLInputElement => screen.getByTestId('messages.picker-search');
+
+/** Presses New chat, wherever it stands, and goes to the people. */
+function startDirect(): void {
+  fireEvent.click(screen.getAllByTestId('messages.new')[0] ?? document.body);
+  fireEvent.click(screen.getByTestId('messages.new-direct'));
+}
+
+describe('New chat', () => {
+  it('stays open with what was typed in it while the window changes its width', () => {
     for (const [first, ...rest] of [
       [COMPACT, MEDIUM, COMPACT],
       [EXPANDED, NARROW, EXPANDED],
     ] as const) {
-      cleanup();
-      setRoute('/chats');
-      setViewport(first[0], first[1]);
-      renderWithProviders(
-        <MessagesLayout>
-          <InboxScreen box="inbox" />
-        </MessagesLayout>,
-      );
-      fireEvent.click(screen.getAllByTestId('messages.new')[0] ?? document.body);
-      const field = (): HTMLInputElement => screen.getByTestId('messages.picker-search');
-      fireEvent.change(field(), { target: { value: 'jordan' } });
+      drawInbox(first);
+      startDirect();
+      fireEvent.change(searchField(), { target: { value: 'jordan' } });
       for (const [width, height] of rest) {
         setViewport(width, height);
-        expect(field().value, String(width)).toBe('jordan');
-        expect(screen.getByTestId('messages.picker').contains(document.activeElement)).toBe(true);
+        expect(searchField().value, String(width)).toBe('jordan');
+        expect(screen.getByTestId('messages.new-chat').contains(document.activeElement)).toBe(true);
       }
     }
+  });
+
+  it('begins anew each time', () => {
+    drawInbox(COMPACT);
+    startDirect();
+    fireEvent.change(searchField(), { target: { value: 'jordan' } });
+    fireEvent.click(screen.getByTestId('messages.new-chat-cancel'));
+    startDirect();
+    expect(searchField().value).toBe('');
+  });
+
+  it('opens at the people for something shared', () => {
+    function Shares(): ReactElement {
+      const start = useContext(NewChatContext);
+      return (
+        <button
+          data-testid="test.share"
+          onClick={() => {
+            start?.({ type: 'post', post: fixturePost() });
+          }}
+        />
+      );
+    }
+    drawInbox(COMPACT, <Shares />);
+    expect(screen.queryByTestId('messages.new-chat')).toBeNull();
+    fireEvent.click(screen.getByTestId('test.share'));
+    expect(
+      within(screen.getByTestId('messages.new-chat')).getByRole('heading', { level: 2 })
+        .textContent,
+    ).toBe('Send to');
   });
 });

@@ -67,7 +67,6 @@ export const campaigns = {
   discussion: {
     unavailable: "This discussion can't be opened right now.",
     full: 'This discussion is full.',
-    paused: 'Joining discussions is paused right now.',
     left: 'You left this discussion.',
     rejoin: 'Rejoin chat',
   },

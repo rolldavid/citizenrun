@@ -3,8 +3,7 @@ import type { SharedItem } from '@citizenrun/shared';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
 import { CHATS_SHARE_PATH } from '@/lib/chat-paths';
-import { captureFeedReporter, navigateTo } from '@/lib/navigation';
-import type { FeedOrigin } from '@/lib/navigation';
+import { navigateTo } from '@/lib/navigation';
 import { setPendingShare } from '@/lib/share-handoff';
 import type { ShareMenuItemId, ShareMenuViewModel } from '@/lib/view-models/common.types';
 import { share } from '@/platform/share';
@@ -16,18 +15,14 @@ export type ShareMenuFlags = {
   downloadSupported: boolean;
 };
 
-/** The share menu's repost, office-share and message items, after the module's items, in this order. */
-export type ShareMenuExtraId = 'repost' | 'shareToFollowers' | 'sendInMessage';
+/** The share menu's own items, after the module's. */
+export type ShareMenuExtraId = 'sendInMessage';
 export type ShareMenuExtras = {
-  onRepost: (() => void) | null; // a post the viewer may repost: opens the repost dialog
-  onShareToFollowers: (() => void) | null; // an office: opens the same dialog for E-POST-09
   sendInMessage: SharedItem | null; // a signed-in viewer: the item handed to the recipient picker
 };
 
 /** What an opener may pass with its request. */
 export type ShareMenuOpenOptions = {
-  /** The feed item the share started from, or the one the page was opened from. */
-  feedOrigin?: FeedOrigin | null;
   /** The extra items of the opening; none when absent. */
   extras?: ShareMenuExtras;
 };
@@ -48,13 +43,9 @@ export function shareMenuItemIds(
   return items;
 }
 
-/** The extra items to show, in the order of ShareMenuExtraId. */
+/** The extra items to show. */
 export function shareMenuExtraIds(extras: ShareMenuExtras): readonly ShareMenuExtraId[] {
-  const ids: ShareMenuExtraId[] = [];
-  if (extras.onRepost !== null) ids.push('repost');
-  if (extras.onShareToFollowers !== null) ids.push('shareToFollowers');
-  if (extras.sendInMessage !== null) ids.push('sendInMessage');
-  return ids;
+  return extras.sendInMessage === null ? [] : ['sendInMessage'];
 }
 
 /** The module's capability flags, read from the module, never from a platform name. */
@@ -85,8 +76,8 @@ function linkRequestOf(request: ShareRequest): ShareRequest {
 /**
  * The share menu over PM-share and PM-share-image (D-541): `open` prepares the share and then opens
  * the menu, for an office waiting up to SHARE_IMAGE_WAIT_MS for its image; an item runs on the
- * prepared share before any await, while the tap's activation is live (D-184); a `share` feed event
- * is reported here for an origin it was given; closing and unmounting release what was prepared.
+ * prepared share before any await, while the tap's activation is live (D-184); closing and unmounting
+ * release what was prepared.
  */
 export function useShareMenu(): {
   vm: ShareMenuViewModel;
@@ -97,7 +88,6 @@ export function useShareMenu(): {
   const phase = useRef<Phase>('closed');
   const link = useRef<PreparedShare | null>(null);
   const image = useRef<PreparedShare | null>(null);
-  const reporter = useRef<ReturnType<typeof captureFeedReporter> | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   // Rises at each opening and closing, so an answer that comes after either is not acted on.
   const opening = useRef(0);
@@ -116,7 +106,6 @@ export function useShareMenu(): {
     const held = [link.current, image.current];
     link.current = null;
     image.current = null;
-    reporter.current = null;
     for (const each of held) {
       if (each !== null) share.release(each);
     }
@@ -140,7 +129,6 @@ export function useShareMenu(): {
       opening.current += 1;
       const ticket = opening.current;
       phase.current = 'opening';
-      reporter.current = captureFeedReporter(options?.feedOrigin ?? null);
       const current = (): boolean => opening.current === ticket && mounted.current;
       const show = (madeImage: PreparedShare | null): void => {
         phase.current = 'open';
@@ -190,7 +178,6 @@ export function useShareMenu(): {
         () => {
           if (!current()) return;
           phase.current = 'closed';
-          reporter.current = null;
           raise('failed');
         },
       );
@@ -203,7 +190,6 @@ export function useShareMenu(): {
       const heldLink = link.current;
       if (phase.current !== 'open' || heldLink === null) return;
       const heldImage = image.current;
-      const report = reporter.current;
       const ticket = opening.current;
       // Called before any await: the browser accepts the share only within the tap (D-184).
       let call: Promise<ShareOutcome>;
@@ -227,18 +213,14 @@ export function useShareMenu(): {
       const answer = (outcome: ShareOutcome): void => {
         const stillOpen = opening.current === ticket;
         switch (outcome) {
-          case 'shared':
-          case 'downloaded':
-            report?.('share');
-            if (stillOpen) close();
-            return;
           case 'copied':
-            report?.('share');
             if (stillOpen) {
               close();
               raise('copied');
             }
             return;
+          case 'shared':
+          case 'downloaded':
           case 'cancelled':
             if (stillOpen) close();
             return;
@@ -267,35 +249,18 @@ export function useShareMenu(): {
     };
   }, [releaseHeld]);
 
-  // The extra items close the menu first, so one overlay is open at a time; none reports a share event.
+  // An extra item closes the menu first, so one overlay is open at a time.
   const extraItems = useMemo<ShareMenuViewModel['extraItems']>(() => {
     const extras = menu.extras;
     if (extras === null) return [];
-    const run = (id: ShareMenuExtraId): void => {
-      if (phase.current !== 'open') return;
+    const { sendInMessage } = extras;
+    const send = (): void => {
+      if (phase.current !== 'open' || sendInMessage === null) return;
       close();
-      switch (id) {
-        case 'repost':
-          extras.onRepost?.();
-          return;
-        case 'shareToFollowers':
-          extras.onShareToFollowers?.();
-          return;
-        case 'sendInMessage':
-          if (extras.sendInMessage === null) return;
-          setPendingShare(extras.sendInMessage);
-          navigateTo(CHATS_SHARE_PATH);
-          return;
-        default:
-          assertNever(id);
-      }
+      setPendingShare(sendInMessage);
+      navigateTo(CHATS_SHARE_PATH);
     };
-    return shareMenuExtraIds(extras).map((id) => ({
-      id,
-      onSelect: () => {
-        run(id);
-      },
-    }));
+    return shareMenuExtraIds(extras).map((id) => ({ id, onSelect: send }));
   }, [menu.extras, close]);
 
   const vm = useMemo<ShareMenuViewModel>(

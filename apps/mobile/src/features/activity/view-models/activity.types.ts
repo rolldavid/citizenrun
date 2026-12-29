@@ -28,4 +28,5 @@ export type ActivityViewModel = ViewState<{
   exploreHref: Href;
   zone: string; // added: the device's IANA zone, for day headings and times
   onRefresh: () => void;
+  onMarkAllRead: (() => void) | null; // null with nothing unread, and offline
 }>;

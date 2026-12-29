@@ -15,10 +15,16 @@ import {
   BUNDLE_SCHEMA_REVISION,
 } from '@citizenrun/shared';
 import type { BExecutiveActionLabel } from '@citizenrun/shared';
-import { KindManifestSchema, KindPointerSchema, RECORDS_FILES_R29 } from '@citizenrun/shared/kinds';
+import {
+  KindManifestSchema,
+  KindPointerSchema,
+  RECORDS_FILES_R29,
+  RECORDS_ROW_SCHEMAS,
+} from '@citizenrun/shared/kinds';
 import type {
   BIssueFamily,
   BMeasureLabel,
+  BPersonDocument,
   KindManifest,
   RecordsLoadFileName,
 } from '@citizenrun/shared/kinds';
@@ -117,6 +123,7 @@ import type {
   DatasetsBlock,
   ScopeExecutive,
   ScopeReportMember,
+  ServiceRows,
   ServiceScope,
 } from './bundle-rows.ts';
 import { committeesScopes, copiedServiceScope, copyCommittees } from './build-service.ts';
@@ -173,6 +180,199 @@ export type RecordsBundleOutcome = { result: StageResult; published: string | nu
 const MANIFEST_FILE = 'manifest.json';
 const ATTRIBUTION_FILE = 'ATTRIBUTION.md';
 const ONE_SECOND_MS = 1000;
+
+/** Maximum share (in percent) of referenced persons or person-referencing records that may be unknown before refusing the records bundle. */
+export const UNKNOWN_PERSON_MAX_PERCENT = 2;
+
+export type UnknownPeopleFilterResult =
+  | { readonly kind: 'none' }
+  | {
+      readonly kind: 'held_back';
+      readonly rows: FinalRows;
+      readonly documents: readonly BPersonDocument[];
+      readonly service: ServiceRows;
+      readonly executiveParts: readonly ExecutivePart[];
+      readonly unknownPeople: number;
+      readonly referencedPeople: number;
+      readonly heldBackRows: number;
+      readonly totalPersonRows: number;
+      readonly byFile: Record<string, number>;
+    }
+  | {
+      readonly kind: 'over_threshold';
+      readonly unknownPeople: number;
+      readonly referencedPeople: number;
+      readonly unknownRows: number;
+      readonly totalPersonRows: number;
+      readonly byFile: Record<string, number>;
+    };
+
+function referencedPersonKey(row: unknown): string | null {
+  const key = (row as { person_key?: unknown } | null | undefined)?.person_key;
+  if (typeof key !== 'string' || key === '' || key.startsWith('filing:')) return null;
+  return key;
+}
+
+/**
+ * Checks every person-referencing table against `knownPeople`. When at most
+ * `UNKNOWN_PERSON_MAX_PERCENT` (2%) of referenced persons AND at most 2% of person-referencing
+ * records are unknown, sets aside only those rows (plus dependent executive action labels) and
+ * reports counts so the rest of the records bundle can publish. Above 2%, returns `over_threshold`
+ * so the records bundle is refused.
+ */
+export function filterUnknownPeople(input: {
+  readonly rows: FinalRows;
+  readonly documents: readonly BPersonDocument[];
+  readonly service: ServiceRows;
+  readonly executiveParts: readonly ExecutivePart[];
+  readonly knownPeople: ReadonlySet<string>;
+  readonly omittedUnknown?: {
+    readonly member_votes?: readonly unknown[];
+    readonly record_body_members?: readonly unknown[];
+  };
+}): UnknownPeopleFilterResult {
+  const referencedPeople = new Set<string>();
+  const unknownPeople = new Set<string>();
+  const byFile: Record<string, number> = {};
+  let totalPersonRows = 0;
+  let unknownRows = 0;
+
+  const inspect = (file: string, list: readonly unknown[]): void => {
+    for (const row of list) {
+      const personKey = referencedPersonKey(row);
+      if (personKey === null) continue;
+      totalPersonRows += 1;
+      referencedPeople.add(personKey);
+      if (!input.knownPeople.has(personKey)) {
+        unknownPeople.add(personKey);
+        unknownRows += 1;
+        byFile[file] = (byFile[file] ?? 0) + 1;
+      }
+    }
+  };
+
+  inspect('measure_sponsors', input.rows.measure_sponsors);
+  inspect('member_votes', input.rows.member_votes);
+  inspect('record_body_members', input.rows.record_body_members);
+  if (input.omittedUnknown?.member_votes !== undefined) {
+    inspect('member_votes', input.omittedUnknown.member_votes);
+  }
+  if (input.omittedUnknown?.record_body_members !== undefined) {
+    inspect('record_body_members', input.omittedUnknown.record_body_members);
+  }
+  inspect('position_claims', input.rows.position_claims);
+  inspect('person_quotes', input.rows.person_quotes);
+  inspect('person_documents', input.documents);
+  inspect(
+    'committee_seats',
+    input.service.committee_seats.map((entry) => entry.row),
+  );
+  inspect('member_attendance', input.service.member_attendance);
+  for (const part of input.executiveParts) {
+    inspect('executive_actions', part.rows);
+  }
+
+  if (unknownPeople.size === 0) {
+    return { kind: 'none' };
+  }
+
+  const peopleWithinLimit =
+    unknownPeople.size * 100 <= referencedPeople.size * UNKNOWN_PERSON_MAX_PERCENT;
+  const rowsWithinLimit = unknownRows * 100 <= totalPersonRows * UNKNOWN_PERSON_MAX_PERCENT;
+  if (!peopleWithinLimit || !rowsWithinLimit) {
+    return {
+      kind: 'over_threshold',
+      unknownPeople: unknownPeople.size,
+      referencedPeople: referencedPeople.size,
+      unknownRows,
+      totalPersonRows,
+      byFile,
+    };
+  }
+
+  const keep = (row: unknown): boolean => {
+    const key = referencedPersonKey(row);
+    return key === null || !unknownPeople.has(key);
+  };
+
+  const rows: FinalRows = {
+    ...input.rows,
+    measure_sponsors: input.rows.measure_sponsors.filter(keep),
+    member_votes: input.rows.member_votes.filter(keep),
+    record_body_members: input.rows.record_body_members.filter(keep),
+    position_claims: input.rows.position_claims.filter(keep),
+    person_quotes: input.rows.person_quotes.filter(keep),
+  };
+  const documents = input.documents.filter(keep);
+  const service: ServiceRows = {
+    ...input.service,
+    committee_seats: input.service.committee_seats.filter((entry) => keep(entry.row)),
+    member_attendance: input.service.member_attendance.filter(keep),
+  };
+
+  let cascadedLabels = 0;
+  const executiveParts = input.executiveParts.map((part) => {
+    const droppedActions = new Set<string>();
+    const keptRows = part.rows.filter((row) => {
+      if (keep(row)) return true;
+      if (typeof row.key === 'string') droppedActions.add(row.key);
+      return false;
+    });
+    if (droppedActions.size === 0) return part;
+    const keptLabels = part.labels.filter((label) => !droppedActions.has(label.action_key));
+    cascadedLabels += part.labels.length - keptLabels.length;
+    return { ...part, rows: keptRows, labels: keptLabels };
+  });
+  if (cascadedLabels > 0) {
+    byFile[EXECUTIVE_LABELS_FILE] = (byFile[EXECUTIVE_LABELS_FILE] ?? 0) + cascadedLabels;
+  }
+
+  return {
+    kind: 'held_back',
+    rows,
+    documents,
+    service,
+    executiveParts,
+    unknownPeople: unknownPeople.size,
+    referencedPeople: referencedPeople.size,
+    heldBackRows: unknownRows + cascadedLabels,
+    totalPersonRows,
+    byFile,
+  };
+}
+
+/** Strict row-schema check for auxiliary tables encoded outside `RECORDS_FILES_R7` before publish. */
+function auxiliarySchemaValidCheck(
+  service: ServiceRows,
+  positionSummaries: readonly unknown[],
+): GateResult {
+  const failures: string[] = [];
+  let checked = 0;
+  for (const entry of service.record_committees) {
+    checked += 1;
+    if (!RECORDS_ROW_SCHEMAS.record_committees.safeParse(entry.row).success) {
+      const key = (entry.row as { source_key?: unknown } | null)?.source_key;
+      failures.push(`record_committees ${typeof key === 'string' ? key : '(no key)'}`);
+    }
+  }
+  for (const row of positionSummaries) {
+    checked += 1;
+    if (!RECORDS_ROW_SCHEMAS.position_summaries.safeParse(row).success) {
+      const key = (row as { source_key?: unknown } | null)?.source_key;
+      failures.push(`position_summaries ${typeof key === 'string' ? key : '(no key)'}`);
+    }
+  }
+  const unique = [...new Set(failures)];
+  const detail =
+    unique.length === 0
+      ? `checked ${String(checked)}; failed 0`
+      : `checked ${String(checked)}; failed ${String(unique.length)}: ${unique.slice(0, GATE_SHOWN_KEYS).join(', ')}`;
+  return {
+    name: 'schema_valid_auxiliary',
+    passed: unique.length === 0,
+    detail: detail.length <= GATE_DETAIL_MAX ? detail : `${detail.slice(0, GATE_DETAIL_MAX - 1)}…`,
+  };
+}
 
 type Check = { name: string; passed: boolean; detail: string };
 
@@ -776,6 +976,10 @@ type Assembled = {
   rows: FinalRows;
   families: Map<string, BIssueFamily>;
   labelState: ReturnType<typeof publishedLabelStates>;
+  omittedUnknown: {
+    readonly member_votes: readonly unknown[];
+    readonly record_body_members: readonly unknown[];
+  };
   reports: Record<string, unknown>;
 };
 
@@ -916,6 +1120,12 @@ async function assemble(
     },
     families,
     labelState,
+    omittedUnknown: {
+      member_votes: applied.memberVotes.filter((vote) => !loaded.people.known.has(vote.person_key)),
+      record_body_members: adjustedMembers.filter(
+        (member) => !loaded.people.known.has(member.person_key),
+      ),
+    },
     reports: {
       'dispute-rate.json': disputeRate({ labels: applied.labels, upheldByIssue }),
       'asymmetry.json': { as_of: ctx.today, bodies: asymmetry },
@@ -1038,7 +1248,6 @@ export async function runRecordsBundle(
   const documents = mergeDocuments(loaded.documents);
   if (documents.duplicate !== null) return refused(ctx, 'duplicate_key', documents.duplicate);
   const sources = opts.sources ?? readSourcesFile();
-  const publishers = documentPublishers(documents.rows, sources);
   const version = await freeVersion(ctx);
 
   // The rubric's phrases are scanned before its families become rows.
@@ -1054,7 +1263,23 @@ export async function runRecordsBundle(
 
   // 5 to 10: disputes, corrections, recompute, stage dates, visibility, asymmetry, change log.
   const assembled = await assemble(ctx, loaded, merged.rows, opts.exportsDir);
-  const rows = assembled.rows;
+  const rawService = mergeService(loaded.service.scopes);
+  const unknownPeopleFilter = filterUnknownPeople({
+    rows: assembled.rows,
+    documents: documents.rows,
+    service: rawService,
+    executiveParts: executive.parts,
+    knownPeople: loaded.people.known,
+    omittedUnknown: assembled.omittedUnknown,
+  });
+  const rows = unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.rows : assembled.rows;
+  const documentRows =
+    unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.documents : documents.rows;
+  const service =
+    unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.service : rawService;
+  const executiveParts =
+    unknownPeopleFilter.kind === 'held_back' ? unknownPeopleFilter.executiveParts : executive.parts;
+  const publishers = documentPublishers(documentRows, sources);
 
   // 12. The reports, before the gates decide, so a refused bundle still leaves them.
   let copied = await copyScopeReports(ctx, version, loaded.outputs);
@@ -1077,8 +1302,25 @@ export async function runRecordsBundle(
     ...loaded.bodies.filter((key) => key.startsWith(MINUTES_BODY_PREFIX)),
   ];
   const parts = rowParts(rows, merged.measureOrigin, new Set(localParts));
-  const service = mergeService(loaded.service.scopes);
-  const preliminary: GateResult[] = [schemaValidCheck(rows)];
+  const shipped = resolvableSummaries(summaries.rows, {
+    ...rows,
+    executive_actions: executiveParts.flatMap((part) => part.rows),
+    executive_action_labels: executiveParts.flatMap((part) => part.labels),
+  });
+  const preliminary: GateResult[] = [
+    schemaValidCheck(rows),
+    auxiliarySchemaValidCheck(service, shipped.rows),
+  ];
+  if (unknownPeopleFilter.kind === 'over_threshold') {
+    preliminary.push({
+      name: 'unknown_people',
+      passed: false,
+      detail:
+        `unknown people=${String(unknownPeopleFilter.unknownPeople)} of ${String(unknownPeopleFilter.referencedPeople)}; ` +
+        `rows=${String(unknownPeopleFilter.unknownRows)} of ${String(unknownPeopleFilter.totalPersonRows)}; ` +
+        `exceeds ${String(UNKNOWN_PERSON_MAX_PERCENT)}% limit`,
+    });
+  }
   if (parts.unknown.length > 0) {
     preliminary.push({
       name: 'parts',
@@ -1098,7 +1340,7 @@ export async function runRecordsBundle(
       loaded.bodies,
       loaded.outputs.flatMap((output) => output.meta.checks),
     ),
-    documentsGate(documents.rows, {
+    documentsGate(documentRows, {
       publishers: publishers.block,
       texts: documents.texts,
       knownPerson: (key) => loaded.people.known.has(key),
@@ -1116,15 +1358,39 @@ export async function runRecordsBundle(
       members: new Set(rows.record_body_members.map((m) => `${m.body_key}|${m.person_key}`)),
     }),
     phrases,
-    personalDataCheck(rows, documentsPersonalData(documents.rows)),
+    personalDataCheck(rows, documentsPersonalData(documentRows)),
     // Gates 12 and 14 run when the bundle carries an executive part, as the database's do.
-    ...(executive.parts.length === 0
+    ...(executiveParts.length === 0
       ? []
       : [
-          executiveGate(executive.parts, await executiveGateIndex(ctx, executive.parts)),
-          executiveLabelsGate(executive.parts, rows.issue_families),
+          executiveGate(executiveParts, await executiveGateIndex(ctx, executiveParts)),
+          executiveLabelsGate(executiveParts, rows.issue_families),
         ]),
+    ...(unknownPeopleFilter.kind === 'held_back'
+      ? [
+          {
+            name: 'unknown_people_held_back',
+            passed: true,
+            detail:
+              `held_back rows=${String(unknownPeopleFilter.heldBackRows)} of ${String(unknownPeopleFilter.totalPersonRows)}; ` +
+              `people=${String(unknownPeopleFilter.unknownPeople)} of ${String(unknownPeopleFilter.referencedPeople)}; ` +
+              Object.entries(unknownPeopleFilter.byFile)
+                .sort(([a], [b]) => byteOrder(a, b))
+                .map(([file, count]) => `${file}=${String(count)}`)
+                .join(' '),
+          },
+        ]
+      : []),
   ];
+  if (unknownPeopleFilter.kind === 'held_back') {
+    ctx.log.warn('records.unknown_people_held_back', {
+      unknownPeople: unknownPeopleFilter.unknownPeople,
+      referencedPeople: unknownPeopleFilter.referencedPeople,
+      heldBackRows: unknownPeopleFilter.heldBackRows,
+      totalPersonRows: unknownPeopleFilter.totalPersonRows,
+      byFile: unknownPeopleFilter.byFile,
+    });
+  }
   if (documentFailures.size > 0) {
     ctx.log.warn('records.documents_gate_failed', { counts: Object.fromEntries(documentFailures) });
   }
@@ -1176,14 +1442,9 @@ export async function runRecordsBundle(
       name: 'person_documents',
       part: '',
       path: filePath('person_documents', ''),
-      ...encodePersonDocuments(documents.rows),
+      ...encodePersonDocuments(documentRows),
     });
     // PIPE-ai-summary step 8: every bundle carries the file, so a summary gone is removed.
-    const shipped = resolvableSummaries(summaries.rows, {
-      ...rows,
-      executive_actions: executive.parts.flatMap((part) => part.rows),
-      executive_action_labels: executive.parts.flatMap((part) => part.labels),
-    });
     ctx.log.info('records.position_summaries', {
       rows: shipped.rows.length,
       unresolved: shipped.unresolved,
@@ -1199,7 +1460,7 @@ export async function runRecordsBundle(
     encoded.sort((a, b) => loadOrder(a.name) - loadOrder(b.name));
     // The executive actions and their labels, one part each per scope, after the files
     // bundle-write lays out.
-    executiveFiles = executive.parts.flatMap((part) => [
+    executiveFiles = executiveParts.flatMap((part) => [
       {
         name: EXECUTIVE_FILE,
         part: part.scope,
@@ -1213,7 +1474,7 @@ export async function runRecordsBundle(
         ...encodeExecutiveLabelsPart(part.labels),
       },
     ]);
-    texts = encodeDocumentTexts(documents.rows, documents.texts);
+    texts = encodeDocumentTexts(documentRows, documents.texts);
     const publishLoadStatus = await currentLoads(ctx.bucket, clock);
     if (publishLoadStatus.status !== 'ok') {
       ctx.log.warn('records.load_status_unavailable', { reason: publishLoadStatus.status });

@@ -206,6 +206,11 @@ export type LedgerBuildOptions = {
   readonly coolingDownMethods?: ReadonlySet<string>;
   /** Unit keys experiencing chronic consecutive zero-yield; suppressed from steady-state priority boosts. */
   readonly chronicZeroYieldUnits?: ReadonlySet<string>;
+  /**
+   * Offices whose sitting member vanished on two distinct good reads (`office_key -> unconfirmedSince`).
+   * Placed first in the work list with daily refresh cadence to check minutes, vacancy notices, and county lists.
+   */
+  readonly vanishedOffices?: ReadonlyMap<string, string>;
 };
 
 export function buildLedger(
@@ -360,7 +365,11 @@ export function buildLedger(
           : conflicts
             ? 'identity'
             : 'free';
-      const days = lost || due ? 1 : spec.refreshDays;
+      const vanishedSince =
+        field === 'sourcedRoster' || field === 'withHolder'
+          ? opts.vanishedOffices?.get(office)
+          : undefined;
+      const days = lost || due || vanishedSince !== undefined ? 1 : spec.refreshDays;
       const primaryMethod = methods[0] ?? 'review';
       const primaryLane = routeFor(primaryMethod);
       const triedPrimary = local.some((t) => t.field === field && t.method === primaryMethod);
@@ -382,12 +391,33 @@ export function buildLedger(
                 clock: same.changes?.[field],
               }
             : undefined;
-        const verified = !missing && !lost && !priority ? checked?.get(field) : undefined;
-        const change = deadlineChange(start, day, office, field, days, lost, verified, old);
+        const verified =
+          !missing && !lost && !priority && vanishedSince === undefined
+            ? checked?.get(field)
+            : undefined;
+        const change = deadlineChange(
+          start,
+          day,
+          office,
+          field,
+          days,
+          lost || vanishedSince !== undefined,
+          verified,
+          old,
+        );
         if (change) (row.changes ??= {})[field] = change;
-        const checkOn = change?.due ?? stagger(start, office, field, days);
+        const checkOn =
+          vanishedSince !== undefined ? day : (change?.due ?? stagger(start, office, field, days));
         countRefresh(refresh, day, checkOn, verified !== undefined);
-        routes.note(row, field, primaryMethod, checkOn, i === undefined, missing, lost);
+        routes.note(
+          row,
+          field,
+          primaryMethod,
+          checkOn,
+          i === undefined,
+          missing || vanishedSince !== undefined,
+          lost || vanishedSince !== undefined,
+        );
         const isCooledUnit = opts.chronicZeroYieldUnits?.has(unit) ?? false;
         const isUntriedOfficial =
           checkOn <= day &&
@@ -437,7 +467,13 @@ export function buildLedger(
         });
       }
       program.push(id);
-      if (missing && (field === 'sourcedRoster' || field === 'contact' || field === 'bodyPage')) {
+      if (vanishedSince !== undefined) {
+        // Vanished sitting names take top priority (score 4 > lost 3) for minutes/vacancy/county checks.
+        scores.set(unit, Math.max(4, scores.get(unit) ?? 0));
+      } else if (
+        missing &&
+        (field === 'sourcedRoster' || field === 'contact' || field === 'bodyPage')
+      ) {
         const isCooledUnit = opts.chronicZeroYieldUnits?.has(unit) ?? false;
         const preferred = primaryMethod === 'body-page' || primaryMethod === 'roster-page';
         const untriedOfficialBoost =

@@ -4,6 +4,7 @@
 import type { PrecinctMapEntry } from '../lib/data-files-precinct-maps.ts';
 import {
   completeStatePrecinctMap,
+  FL_BROWARD_MAP,
   ID_MAP,
   IN_MAP,
   KS_SEDGWICK_MAP,
@@ -17,6 +18,7 @@ import {
 import { vtdCounty } from '../stages/expand/precincts.ts';
 import type { Assembled } from './assemble.ts';
 
+/** Built-in default specs for Michigan, Indiana, and Broward County FL when callers omit an explicit precinct-maps register. */
 export type StatePrecinctMapCheckSpec = Pick<
   PrecinctMapEntry,
   | 'state'
@@ -49,6 +51,14 @@ export const DEFAULT_STATE_PRECINCT_MAPS: readonly StatePrecinctMapCheckSpec[] =
     state_fips: IN_MAP.stateFips,
     expected_count: IN_MAP.count,
     expected_counties: IN_MAP.counties,
+    replaces_2020_vtd: true,
+  },
+  {
+    state: FL_BROWARD_MAP.state,
+    state_fips: FL_BROWARD_MAP.stateFips,
+    expected_count: FL_BROWARD_MAP.count,
+    expected_counties: FL_BROWARD_MAP.counties.length,
+    counties: [...FL_BROWARD_MAP.counties],
     replaces_2020_vtd: true,
   },
   {

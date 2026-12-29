@@ -14,9 +14,11 @@ import type { CampaignItem, CampaignsPage } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { memberOf } from '../../services/people/testing/candidates.ts';
+import { turn } from '../../services/rooms/testing/world.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+import { turn } from '../../services/rooms/testing/world.ts';
 
 const QUERY = '/v1/me/campaigns/query';
 const CLEAR = '/v1/me/campaigns/clear-unavailable';
@@ -106,6 +108,7 @@ describe('POST /v1/me/campaigns/query', () => {
   });
 
   it("says of every row what the viewer's own discussion is, and of nobody else's", async () => {
+    await turn(testApp, 'room_joins_open', true);
     const [joined, left, untouched] = await Promise.all([
       officeIn('Cedar Bend', 'Mayor'),
       officeIn('Cedar Bend', 'Clerk'),

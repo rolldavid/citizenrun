@@ -4,7 +4,7 @@ import { ApiError } from '@citizenrun/shared';
 import { and, eq, sql } from 'drizzle-orm';
 import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
-import { checkDailyLimit } from '../limits/daily-limits.ts';
+import { checkDailyLimit, countInTurn } from '../limits/daily-limits.ts';
 import { personRowOf } from './person-row.ts';
 
 // E-PPL-03: follows a person, idempotent by the follows primary key. The follow is written for the
@@ -44,6 +44,8 @@ export function followPerson(
     ) {
       throw new ApiError('forbidden');
     }
+    // The same follow, sent twice, counts once.
+    await countInTurn(tx, viewer.userId);
     // index: follows_pkey
     const [existing] = await tx
       .select({ followerId: follows.followerId })

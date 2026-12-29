@@ -158,6 +158,27 @@ afterEach(() => {
 });
 
 describe('video.Surface', () => {
+  it('a clip that says when it is over plays once; any other begins again', async () => {
+    const { Surface } = await load('native');
+    const onEnd = vi.fn();
+    const view = render(<Surface {...props('a', { onEnd })} />);
+    const player = playerAt(0);
+    expect(player.loop).toBe(false);
+    act(() => {
+      player.emit('playToEnd', { status: 'idle' });
+    });
+    expect(onEnd).toHaveBeenCalledTimes(1);
+    view.rerender(<Surface {...props('a')} />);
+    expect(player.loop).toBe(true);
+  });
+
+  it('keeps nothing of a clip on the device that has no key', async () => {
+    const { Surface } = await load('native');
+    const uri = 'https://media.example.test/private.mp4';
+    render(<Surface {...props('a', { source: { uri, cacheKey: null } })} />);
+    expect(playerAt(0).calls).toContainEqual(['replaceAsync', { uri, useCaching: false }]);
+  });
+
   it('two surfaces never show one player', async () => {
     const { Surface } = await load('native');
     const view = render(<Surface {...props('a')} />);

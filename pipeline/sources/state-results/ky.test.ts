@@ -87,6 +87,43 @@ describe('ky-sbe-results', () => {
         'https://elect.ky.gov/results/2020-2029/Documents/2024%20Primary%20Results.pdf',
       ],
     ]);
+
+    // Wrong-year certification PDFs in sidebar/nav on the 2026 page are refused, while
+    // January-of-next-year general certification PDFs (such as 2022's 1.17.2023 file) stay valid.
+    const mixed2026Html = `<!doctype html>
+<html><body>
+  <nav>
+    <a href="/results/2020-2029/Documents/2022%20General%20Election%20Results.pdf">2022 General Election Results</a>
+    <a href="/results/2020-2029/Documents/2024%20General%20Election%20Certification.pdf">2024 General Election Certification</a>
+  </nav>
+  <main>
+    <a href="/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf">2026 General Results - Official Certification</a>
+    <a href="/Documents/2026%20Primary%20Certification%20of%20Vote%20Totals%20Final.pdf">2026 Primary Results - Official Certification</a>
+  </main>
+</body></html>`;
+    expect([...parseKyYearPageLinks(mixed2026Html, kyYearPageUrl(2026), 2026).entries()]).toEqual([
+      [
+        '2026-11-03',
+        'https://elect.ky.gov/results/2020-2029/Documents/2026%20General%20Certification%20of%20Vote%20Totals%20Final.pdf',
+      ],
+      [
+        '2026-05-19',
+        'https://elect.ky.gov/Documents/2026%20Primary%20Certification%20of%20Vote%20Totals%20Final.pdf',
+      ],
+    ]);
+    const only2022Html = `<html><body><a href="/results/2020-2029/Documents/2022%20General%20Election%20Results.pdf">2022 General Election Results</a></body></html>`;
+    expect([...parseKyYearPageLinks(only2022Html, kyYearPageUrl(2026), 2026).entries()]).toEqual(
+      [],
+    );
+    const certNextYear2022Html = `<html><body><a href="/results/2020-2029/Documents/1.17.2023%20Certified%20General%20Election%20Results.pdf">Certified General Election Results</a></body></html>`;
+    expect([
+      ...parseKyYearPageLinks(certNextYear2022Html, kyYearPageUrl(2022), 2022).entries(),
+    ]).toEqual([
+      [
+        '2022-11-08',
+        'https://elect.ky.gov/results/2020-2029/Documents/1.17.2023%20Certified%20General%20Election%20Results.pdf',
+      ],
+    ]);
   });
 
   it('parses multi-page contests, stacked single-page contests, and named write-ins', async () => {

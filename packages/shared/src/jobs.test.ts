@@ -47,6 +47,7 @@ const LONGER_BOUND: Readonly<Record<string, number>> = {
   'record-notices.send.bodyKey': 80,
   // The body key of the new_votes event.
   'notify.event|14.bodyKey': 80,
+  'notify.walk|1.load|0.bodyKey': 80,
 };
 
 const EXCEPTIONS: ReadonlySet<string> = new Set(['ops.dead', 'ops.alert.values']);
@@ -151,6 +152,17 @@ const SAMPLE_PAYLOADS: { [N in JobName]: JobPayload<N> } = {
   'places.overlaps': {},
   'rooms.sweep-joins': {},
   'rooms.reconcile': {},
+  'activity.read': {},
+  'notify.walk': {
+    walkId: SAMPLE_ID,
+    about: { event: 'new_candidacy', candidacyId: SAMPLE_ID, bundleId: SAMPLE_ID },
+    targetType: 'office',
+    targetId: SAMPLE_ID,
+    before: 1_830_000_000_000_000,
+  },
+  'rooms.refresh-author': { userId: SAMPLE_ID },
+  'rooms.fill': {},
+  'media.process.file': { target: 'chat', attachmentId: SAMPLE_ID, heldBy: null },
   'notify.event': { event: 'public_declaration', declarationId: SAMPLE_ID },
   'notify.push': { kind: 'notification', notificationId: SAMPLE_ID, sessionIds: null },
   'notify.push-receipts': { ticketRowIds: [SAMPLE_ID], attempt: 1 },
@@ -477,9 +489,26 @@ describe('the job list', () => {
     const schema = JOB_PAYLOADS['cleanup.retention'];
     expect(schema.safeParse({ scope: 'hourly' }).success).toBe(true);
     expect(schema.safeParse({ scope: 'nightly' }).success).toBe(true);
-    expect(schema.safeParse({ scope: 'weekly' }).success).toBe(false);
+    expect(schema.safeParse({ scope: 'weekly' }).success).toBe(true);
+    expect(schema.safeParse({ scope: 'monthly' }).success).toBe(false);
     expect(schema.safeParse({}).success).toBe(false);
     expect(schema.safeParse({ scope: 'hourly', rule: 'H1' }).success).toBe(false);
+  });
+
+  it('only a weekly cleanup.retention may be let past its brake, in one place and up to a number', () => {
+    const schema = JOB_PAYLOADS['cleanup.retention'];
+    const allow = { place: 'incoming', objects: 501 };
+    expect(schema.parse({ scope: 'weekly', allow })).toEqual({ scope: 'weekly', allow });
+    expect(schema.safeParse({ scope: 'hourly', allow }).success).toBe(false);
+    for (const wrong of [
+      { place: 'posts', objects: 501 },
+      { place: 'incoming', objects: 0 },
+      { place: 'incoming', objects: 1.5 },
+      { place: 'incoming' },
+      { ...allow, key: 'a' },
+    ]) {
+      expect(schema.safeParse({ scope: 'weekly', allow: wrong }).success).toBe(false);
+    }
   });
 
   it('an unknown email template is refused', () => {
@@ -688,6 +717,11 @@ describe('the job list', () => {
       'places.overlaps',
       'rooms.sweep-joins',
       'rooms.reconcile',
+      'rooms.refresh-author',
+      'rooms.fill',
+      'activity.read',
+      'notify.walk',
+      'media.process.file',
     ]);
   });
 
@@ -785,6 +819,11 @@ describe('the job list', () => {
       'places.overlaps',
       'rooms.sweep-joins',
       'rooms.reconcile',
+      'rooms.refresh-author',
+      'rooms.fill',
+      'activity.read',
+      'notify.walk',
+      'media.process.file',
     ]);
     expect(JOB_POLICIES['moderate.photo']).toBe('standard');
     expect(JOB_POLICIES['legal.hold']).toBe('exclusive');
@@ -1096,6 +1135,8 @@ describe('the notification vocabularies', () => {
       'profile_reset',
       'links_approved',
       'links_rejected',
+      'chat_removed',
+      'chat_read_only',
     ]);
     expect(AdminAlertKindSchema.options).toEqual([
       'child_safety_report',
@@ -1121,10 +1162,12 @@ describe('the notification vocabularies', () => {
       'public_declaration',
       'new_filing',
       'new_registration',
+      'candidacy_changed',
       'new_vote',
       'new_money',
       'result_certified',
       'holder_changed',
+      'room_reply',
     ]);
     expect(DeadlineChangeSchema.shape.field.options).toHaveLength(11);
   });
@@ -1252,6 +1295,7 @@ describe('the notification vocabularies', () => {
       'new_money',
       'government_ends',
       'office_news',
+      'candidacy_changed',
       'chat_started',
       'discussion_added',
       'group_invited',
@@ -1326,6 +1370,16 @@ describe('the notification vocabularies', () => {
     expect(NotifyPushSchema.safeParse({ ...message, recipientId: undefined }).success).toBe(false);
     // A push payload never carries the text it shows.
     expect(NotifyPushSchema.safeParse({ ...message, body: 'hello' }).success).toBe(false);
+    const active = {
+      kind: 'group_active',
+      roomId: SAMPLE_ID,
+      recipientId: SAMPLE_ID,
+      sessionIds: null,
+    };
+    expect(NotifyPushSchema.parse(active)).toEqual(active);
+    expect(NotifyPushSchema.safeParse({ ...active, sessionIds: [SAMPLE_ID] }).success).toBe(true);
+    expect(NotifyPushSchema.safeParse({ ...active, roomId: undefined }).success).toBe(false);
+    expect(NotifyPushSchema.safeParse({ ...active, body: 'hello' }).success).toBe(false);
   });
 
   it('the notification queues are job names', () => {
@@ -1520,6 +1574,11 @@ describe('the moderation and compliance payloads', () => {
     };
     expect(ReplayLogPayloadSchema.safeParse(replay).success).toBe(true);
     expect(ReplayLogPayloadSchema.safeParse({ ...replay, reason: null }).success).toBe(true);
+    for (const kind of ['post_deleted', 'comment_deleted']) {
+      expect(ReplayLogPayloadSchema.safeParse({ ...replay, kind, reason: null }).success).toBe(
+        true,
+      );
+    }
     expect(ReplayLogPayloadSchema.safeParse({ ...replay, reason: 'legal_hold' }).success).toBe(
       false,
     );
@@ -1638,5 +1697,22 @@ describe('the moderation and compliance payloads', () => {
     expect(schema.parse(payload)).toEqual(payload);
     expect(schema.safeParse({ ...payload, personId: 'not-a-uuid' }).success).toBe(false);
     expect(schema.safeParse({ ...payload, userId: SAMPLE_ID }).success).toBe(false);
+  });
+
+  it('the rest of a load goes on from a place that names no follower', () => {
+    const schema = JOB_PAYLOADS['notify.walk'];
+    const load = { event: 'new_votes', bundleId: SAMPLE_ID, bodyKey: 'us-house' } as const;
+    const from = {
+      part: 'office',
+      targetId: SAMPLE_ID,
+      personId: null,
+      accountsSinceMs: 1_830_000_000_000,
+    } as const;
+    const payload: JobPayload<'notify.walk'> = { load, from };
+    expect(schema.parse(payload)).toEqual(payload);
+    expect(schema.safeParse({ load }).success).toBe(false);
+    expect(schema.safeParse({ load, from: { ...from, userId: SAMPLE_ID } }).success).toBe(false);
+    const like = { event: 'like', postId: SAMPLE_ID, actorId: SAMPLE_ID };
+    expect(schema.safeParse({ load: like, from }).success).toBe(false);
   });
 });

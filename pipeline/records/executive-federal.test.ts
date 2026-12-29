@@ -277,4 +277,63 @@ describe('federal executive actions', () => {
       ]),
     ).toEqual(['senate:119:1:15', 'senate:119:1:372']);
   });
+
+  it('emits White House executive orders on signing day and joins them once the Federal Register prints them', () => {
+    const whOrder = {
+      postId: '59320',
+      kind: 'executive_order' as const,
+      title: 'PROTECTING THE INTEGRITY OF THE SUPPLEMENTAL NUTRITION ASSISTANCE PROGRAM',
+      url: 'https://www.whitehouse.gov/presidential-actions/2026/12/protecting-snap/',
+      publishedAt: '2026-12-24T01:15:00.000Z',
+      publishedDate: '2026-12-23',
+      signingDate: '2026-12-23',
+      categories: ['Presidential Actions', 'Executive Orders'],
+      text: 'By the authority vested in me...',
+    };
+
+    // Before Federal Register publication: White House order stands as pending (number: null).
+    const beforePrint = buildFederalExecutive(
+      input({
+        whiteHouseFeed: { status: 'ok', actions: [whOrder] },
+      }),
+    );
+    expect(beforePrint.rows).toHaveLength(1);
+    expect(beforePrint.rows[0]).toMatchObject({
+      key: 'exec:US:executive_order:wh-59320',
+      kind: 'executive_order',
+      office_key: PRESIDENT_OFFICE,
+      person_key: PRESIDENT_2,
+      holder_basis: 'term_dates',
+      number: null,
+      identifier: null,
+      action_date: '2026-12-23',
+      source_url: whOrder.url,
+    });
+
+    // After Federal Register prints it (even with 1-day post-date lag and Title Case): joined cleanly!
+    const afterPrint = buildFederalExecutive(
+      input({
+        orders: {
+          status: 'ok',
+          orders: [
+            {
+              documentNumber: '2026-29001',
+              orderNumber: '14450',
+              documentType: 'Executive Order',
+              title: 'Protecting the Integrity of the Supplemental Nutrition Assistance Program',
+              signingDate: '2026-12-22',
+              publicationDate: '2026-12-29',
+              presidentName: 'Briar T. Fixture',
+              htmlUrl: 'https://www.federalregister.gov/documents/2026/12/29/2026-29001/snap',
+              rawTextUrl: null,
+              citation: '91 FR 60100',
+            },
+          ],
+        },
+        whiteHouseFeed: { status: 'ok', actions: [whOrder] },
+      }),
+    );
+    expect(afterPrint.rows.map((r) => r.key)).toEqual(['exec:US:executive_order:14450']);
+    expect(afterPrint.report.dropped['whitehouse_orders_joined']).toBe(1);
+  });
 });

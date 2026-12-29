@@ -38,6 +38,7 @@ let testApp: TestApp;
 
 beforeEach(async () => {
   testApp = await createTestApp();
+  await turn('room_joins_open', true);
 });
 
 const db = () => testApp.deps.db;
@@ -173,6 +174,7 @@ describe('Discuss', () => {
     const { roomId } = doorOf(await join((await memberOf(testApp)).auth, 'office', seat.id));
     let release: () => void = () => undefined;
     const held = roomGateOf(db()).run(
+      'other',
       roomGateOf(db()).ofRoom(roomId ?? ''),
       () =>
         new Promise<void>((resolve) => {
@@ -182,13 +184,13 @@ describe('Discuss', () => {
 
     const refused = await join(auth, 'office', seat.id);
     const waiting = chatOf(await follow(auth, seat.id));
-    // Reads stand in the same line, so the room never holds a second connection.
-    const alsoRefused = await ask(testApp.request.get(`/v1/rooms/${roomId ?? ''}`, { auth }));
+    // Who only looks waits for no row of the room, so it does not hold them up.
+    const looked = await ask(testApp.request.get(`/v1/rooms/${roomId ?? ''}`, { auth }));
     release();
     await held;
 
     expect(errorOf(refused)).toEqual([503, 'unavailable']);
-    expect(errorOf(alsoRefused)).toEqual([503, 'unavailable']);
+    expect(looked.status).toBe(200);
     expect(Number(refused.headers.get('Retry-After'))).toBeGreaterThanOrEqual(1);
     // The follow is saved, and only it left a join behind.
     expect(waiting).toEqual({ state: 'pending', roomId: null });
@@ -341,7 +343,7 @@ describe('follow and unfollow', () => {
     expect(chatOf(await follow(auth, seat.id))).toEqual({ state: 'left', roomId: added?.roomId });
   });
 
-  it('is saved while joining is paused, and the chat waits', async () => {
+  it('is saved while chats are not open yet, and the chat waits', async () => {
     const { user, auth } = await memberOf(testApp);
     const seat = await office();
     await turn('room_joins_open', false);
@@ -351,7 +353,11 @@ describe('follow and unfollow', () => {
       1,
     );
     expect(await db().select().from(roomJoinIntents)).toHaveLength(1);
+    // The page of the record says so too, and not that the chat is on its way.
+    expect(doorOf(await read(auth, 'office', seat.id)).state).toBe('paused');
     expect(doorOf(await join(auth, 'office', seat.id)).state).toBe('paused');
+    await turn('room_joins_open', true);
+    expect(doorOf(await read(auth, 'office', seat.id)).state).toBe('pending');
   });
 
   it('a full discussion leaves the follow and nothing waiting', async () => {

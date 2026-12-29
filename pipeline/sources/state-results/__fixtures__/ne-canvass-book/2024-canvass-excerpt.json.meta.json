@@ -1,0 +1,11 @@
+{
+  "url": "https://sos.nebraska.gov/sites/default/files/doc/elections/2024/2024%20General%20Canvass%20Book.pdf",
+  "fetchedAt": "2026-12-27T13:09:40.000Z",
+  "sha256": "ba1ef987bb3e17a40a4c05387b2741540ccc5de8e1e56a006cce83eb562e889a",
+  "contentType": "application/json",
+  "originalSha256": "4887fb1caab820ab737adaaff9b73ee601e37a707fb0002d8901fd674e8efbe9",
+  "transformations": [
+    "kept pages 1, 35, 39, 55, 58, 70, and 74 as unpdf positioned text items",
+    "replaced candidate and compiler personal names with synthetic Candidate<n> labels while preserving coordinates and check marks"
+  ]
+}

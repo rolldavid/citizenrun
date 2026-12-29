@@ -123,6 +123,28 @@ describe('useReportFlow', () => {
     expect(hook.result.current.errorCode).toBeNull();
   });
 
+  it.each([
+    ['office_discussion', 'office'],
+    ['person_discussion', 'person'],
+  ] as const)(
+    'reports the discussion of a page by what the page is about (%s)',
+    async (type, kind) => {
+      const path = `/v1/discussions/${kind}/${TARGET.id}/report`;
+      stub.use([{ method: 'POST', path, reply: json(202, { received: true }) }]);
+      const hook = mount();
+      act(() => {
+        hook.result.current.onOpen({ type, id: TARGET.id });
+      });
+      act(() => {
+        hook.result.current.onSubmit({ reason: 'impersonation', note: ' x ' });
+      });
+      await waitFor(() => {
+        expect(hook.result.current.status).toBe('sent');
+      });
+      expect(stub.requests).toMatchObject([{ path, body: { reason: 'impersonation', note: 'x' } }]);
+    },
+  );
+
   it('keeps the error code', async () => {
     reply(apiError(429, 'rate_limited', { retryAfterSeconds: 60 }));
     const hook = mount();

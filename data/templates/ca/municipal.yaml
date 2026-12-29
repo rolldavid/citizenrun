@@ -1784,3 +1784,106 @@ government_types:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+      - key: municipal-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          unit_keys:
+            - 'census:100666'
+            - 'census:100729'
+            - 'census:100750'
+            - 'census:100753'
+            - 'census:123094'
+            - 'census:123110'
+            - 'census:123118'
+            - 'census:123134'
+            - 'census:123135'
+            - 'census:123149'
+            - 'census:123150'
+            - 'census:161122'
+            - 'census:161126'
+            - 'census:161135'
+            - 'census:161138'
+            - 'census:161158'
+            - 'census:161166'
+            - 'census:161169'
+            - 'census:161176'
+            - 'census:161220'
+            - 'census:161227'
+            - 'census:161244'
+            - 'census:161250'
+            - 'census:161254'
+            - 'census:161255'
+            - 'census:161257'
+            - 'census:161259'
+            - 'census:161265'
+            - 'census:161286'
+            - 'census:161288'
+            - 'census:161290'
+            - 'census:161302'
+            - 'census:183842'
+            - 'census:183843'
+            - 'census:183853'
+            - 'census:184434'
+            - 'census:189641'
+            - 'census:193119'
+            - 'census:207578'
+            - 'census:207597'
+            - 'census:207599'
+            - 'census:207602'
+            - 'census:211207'
+            - 'census:211213'
+            - 'census:211981'
+            - 'census:225766'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=36503
+            quote: Except as otherwise provided in this title, all elective city offices shall be filled by the city electorate at a general municipal election.
+            citation: Cal. Government Code § 36503
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://law.onecle.com/california/government/36503.html'
+          quote: 'City officers holding elective city office shall hold office for their prescribed terms from the date of the installation of officers following adoption by the council of the official canvass of their election'
+          citation: 'Cal. Gov. Code 36503; Elec. Code 10263'
+        schedule: ca_local_general
+        track_set: ca_local_nonpartisan
+        partisan:
+          value: false
+          source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=CONS&sectionNum=SEC.%206.&article=II
+          quote: (a)All judicial, school, county, and city offices, including the Superintendent of Public Instruction, shall be nonpartisan.
+          citation: Cal. Const. art. II, § 6(a)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the city when nomination papers are issued.
+            source_url: https://leginfo.legislature.ca.gov/faces/codes_displaySection.xhtml?lawCode=GOV&sectionNum=36502
+            quote: unless he or she is at the time of assuming the office an elector of the city, and was a registered voter of the city at the time nomination papers are issued to the candidate
+            citation: Cal. Gov. Code § 36502(a)
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

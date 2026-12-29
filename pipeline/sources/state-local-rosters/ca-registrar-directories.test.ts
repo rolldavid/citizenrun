@@ -392,15 +392,17 @@ describe('ca-registrar-directories', () => {
         sourceUrl: 'https://sonomacounty.gov/Sonoma%20County%20Special%20District%20Roster.pdf',
       });
 
-      expect(rows).toHaveLength(2);
+      expect(rows).toHaveLength(3);
       expect(rows.every((r) => !rowCarriesContact(r))).toBe(true);
       expect(rows[0]?.holder?.full).toBe('Morgan Parker');
       expect(rows[0]?.role).toBe('President');
       expect(rows[0]?.termEnd).toBe('2028-12-01');
       expect(rows[0]?.asOf).toBe('2026-03');
       expect(rows[0]?.unitSite).toBe('https://www.cloverdalefiredistrict.com/');
-      expect(rows[1]?.holder?.full).toBe('Casey Reed');
-      expect(rows[1]?.termEnd).toBe('2029-12-07');
+      expect(rows[1]?.holder?.full).toBe('Jordan Ellis');
+      expect(rows[1]?.termEnd).toBe('2026-12-04');
+      expect(rows[2]?.holder?.full).toBe('Casey Reed');
+      expect(rows[2]?.termEnd).toBe('2029-12-07');
     });
   });
 

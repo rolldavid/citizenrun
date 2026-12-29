@@ -1,6 +1,7 @@
 import { act, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, expect, it, vi } from 'vitest';
 
+import { liveKeys } from '@/lib/realtime/query-keys';
 import { apiError, configureTestApiClient, installApiStub, json } from '@/test/api-stub';
 import type { ApiStub } from '@/test/api-stub';
 import { renderHookWithClient } from '@/test/render-hook';
@@ -77,4 +78,8 @@ it('asks again as often as the server says, each app a fifth sooner or later', (
   expect(askAgainAfter({ refreshSeconds: 30 }, 500)).toBe(30_000);
   expect(askAgainAfter({ refreshSeconds: 300 }, 999)).toBeCloseTo(359_880);
   expect(askAgainAfter(undefined, 500)).toBe(60_000);
+});
+
+it('stands under the key that every page and the live connection read again', () => {
+  expect(CHATS_UNREAD_KEY).toEqual(liveKeys.chatsUnread());
 });

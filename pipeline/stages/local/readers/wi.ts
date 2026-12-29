@@ -57,7 +57,15 @@ import {
   WI_APPEALS_JUDGES,
   readWiAppealsJudges,
 } from '../../../sources/state-local-rosters/wi-appeals-judges.ts';
+import {
+  WI_MUNICIPAL_JUDGES,
+  readWiMunicipalJudges,
+} from '../../../sources/state-local-rosters/wi-municipal-judges.ts';
 import { WI_WEC_CLERKS, readWisconsinClerks } from '../../../sources/state-local-rosters/wi.ts';
+import {
+  WI_TYPE_A_SPRING_NOTICES,
+  readWiSpringNotices,
+} from '../../../sources/state-local-rosters/wi-spring-notices.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [WI_WEC_CLERKS.key, (ctx) => readWisconsinClerks(ctx)],
@@ -75,6 +83,7 @@ export const READERS: readonly DirectoryReader[] = [
   [WI_VILAS_TOWNS.key, readWiVilasTowns],
   [WI_WCCA_CLERKS.key, readWiWccaClerks],
   [WI_APPEALS_JUDGES.key, readWiAppealsJudges],
+  [WI_MUNICIPAL_JUDGES.key, readWiMunicipalJudges],
   [
     WI_REPUBLICAN_EXECUTIVE_COMMITTEE.key,
     (ctx) => readStatePartyBatch19(ctx, 'wi-republican-executive-committee'),
@@ -86,6 +95,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   ...WI_BATCH23_READERS,
   ...countyLocalDirectoryReaders('WI'),
+  [WI_TYPE_A_SPRING_NOTICES.key, (ctx) => readWiSpringNotices(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [

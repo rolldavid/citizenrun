@@ -90,8 +90,6 @@ export function useUserProfileViewModel(input: { handle: string }): UserProfileV
       { kind: 'link', url: publicPageUrl(`/u/${shareHandle}`), title: `@${shareHandle}` },
       {
         extras: {
-          onRepost: null,
-          onShareToFollowers: null,
           sendInMessage: sendInMessage === null ? null : { type: 'user', user: sendInMessage },
         },
       },

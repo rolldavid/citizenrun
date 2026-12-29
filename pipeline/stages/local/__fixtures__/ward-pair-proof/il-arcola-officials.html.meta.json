@@ -1,0 +1,10 @@
+{
+  "url": "https://www.arcolaillinois.org/officials",
+  "fetchedAt": "2026-12-27T12:49:00.000Z",
+  "sha256": "dfb6aa29650669d841f729f7c5d1cbfc35a741af2a5db67218fc55d99620071a",
+  "contentType": "text/html",
+  "originalSha256": "6f7f2eb00c8955923db0d0d72fbcada01db9f1c210dc5f711b2d350ca85e0c3d",
+  "transformations": [
+    "Removed scripts, styles, and embedded assets; redacted emails, phone numbers, and street addresses."
+  ]
+}

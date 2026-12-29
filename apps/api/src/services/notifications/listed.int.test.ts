@@ -1,14 +1,19 @@
 import {
   FLAG_CACHE_MS,
+  candidacyChangedRow,
   claimDecisionRow,
   claimPromptRow,
   commentRow,
+  discussionAddedRow,
+  groupInvitedRow,
   insertNotificationRows,
   likeRow,
+  newChatRow,
   newFilingRow,
   newMoneyRow,
   newRegistrationRow,
   newVoteRow,
+  roomReplyRow,
 } from '@citizenrun/db';
 import type { NotificationRowInput } from '@citizenrun/db';
 import {
@@ -16,13 +21,18 @@ import {
   insertBlock,
   insertCandidacy,
   insertComment,
+  insertConversation,
+  insertConversationMember,
   insertDataBundle,
+  insertDiscussion,
   insertElection,
   insertFinanceFilerLink,
+  insertGroup,
   insertJurisdiction,
   insertMeasure,
   insertMeasureVersion,
   insertMemberVote,
+  insertMessage,
   insertMoneyPersonCycle,
   insertMoneyScope,
   insertOffice,
@@ -31,15 +41,23 @@ import {
   insertRecordBody,
   insertRecordHold,
   insertRecordOverride,
+  insertReport,
   insertRollCall,
+  insertRoomInvitation,
+  insertRoomMember,
+  insertRoomMessage,
   insertUser,
+  itWithFeedOpen,
+  updateRoomMember,
 } from '@citizenrun/db/testing';
 import {
+  CHATS_CLIENT_MIN,
   MarkNotificationsReadResponseSchema,
   MeSchema,
   NotificationsPageSchema,
   newId,
 } from '@citizenrun/shared';
+import type { CandidacyNews, CandidacyStatus } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
@@ -94,11 +112,11 @@ async function write(userId: string, row: NotificationRowInput): Promise<string>
 }
 
 /** The type and row count of each listed group, and the unread count of the viewer's `Me`. */
-async function shown(me: Viewer) {
-  const list = await testApp.request.get('/v1/notifications', { auth: me.auth });
+async function shown(me: Viewer, client = 'ios/1.4.0') {
+  const list = await testApp.request.get('/v1/notifications', { auth: me.auth, client });
   expect(list.status).toBe(200);
   const page = NotificationsPageSchema.parse(await list.json());
-  const own = await testApp.request.get('/v1/me', { auth: me.auth });
+  const own = await testApp.request.get('/v1/me', { auth: me.auth, client });
   expect(own.status).toBe(200);
   return {
     listed: [...page.pinned, ...page.items].map((view) => [view.type, view.count]),
@@ -221,6 +239,150 @@ describe('a registration in the list and the count', () => {
   it.each(Object.entries(HIDES))('is in neither once %s', async (_, hide) => {
     const me = await viewer();
     await hide(await registration(me));
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+});
+
+/** A filed candidacy whose history then takes the steps, and the row that tells of the last one. */
+async function changed(me: Viewer, news: CandidacyNews, status: CandidacyStatus) {
+  testApp.deps.chatsClientMin = { ios: '1.4.0', android: '1.4.0', web: '1.4.0' };
+  const office = await houseOffice();
+  const election = await insertElection(db(), { officeId: office.id });
+  const person = await insertPerson(db(), { name: 'Fixture Candidate' });
+  const candidacy = await insertCandidacy(db(), {
+    personId: person.id,
+    electionId: election.id,
+    party: 'democratic',
+    status,
+  });
+  const ids = { candidacyId: candidacy.id, officeId: office.id, personId: person.id };
+  await write(me.id, candidacyChangedRow({ ...ids, contestId: candidacy.id, news, step: 1 }));
+  return { office, election, person, candidacy, ids };
+}
+
+function setStatus(id: string, status: CandidacyStatus, absent = false) {
+  const step = { status, on: '2027-02-01', source_url: null, ...(absent ? { absent } : {}) };
+  return run(sql`update candidacies
+    set status = ${status}, status_history = status_history || ${JSON.stringify([step])}::jsonb
+    where id = ${id}::uuid`);
+}
+
+describe('news of a known candidacy in the list and the count', () => {
+  const ROW = { listed: [['candidacy_changed', 1]], unread: 1 };
+
+  it.each<[CandidacyNews, CandidacyStatus, CandidacyStatus[], CandidacyStatus[]]>([
+    ['withdrawn', 'withdrawn', [], ['filed', 'on_ballot', 'disqualified']],
+    ['disqualified', 'disqualified', [], ['filed', 'withdrawn']],
+    ['qualified', 'qualified', ['on_ballot', 'won', 'lost'], ['filed', 'withdrawn']],
+    ['on_ballot', 'on_ballot', ['advanced', 'lost'], ['qualified', 'disqualified']],
+    ['advanced', 'advanced', ['won'], ['on_ballot', 'withdrawn']],
+    ['again', 'filed', ['qualified', 'won'], ['withdrawn', 'committee_registered']],
+  ])('"%s" is in both while it is so', async (news, status, stays, ends) => {
+    const me = await viewer();
+    const { candidacy } = await changed(me, news, status);
+    expect(await shown(me)).toEqual(ROW);
+    for (const next of stays) {
+      await setStatus(candidacy.id, next);
+      expect(await shown(me), next).toEqual(ROW);
+    }
+    for (const next of ends) {
+      await setStatus(candidacy.id, next);
+      expect(await shown(me), next).toEqual(NOTHING);
+    }
+    await setStatus(candidacy.id, status);
+    expect(await shown(me)).toEqual(ROW);
+  });
+
+  it('a withdrawal no list states any more is in neither', async () => {
+    const me = await viewer();
+    const { candidacy } = await changed(me, 'withdrawn', 'withdrawn');
+    await setStatus(candidacy.id, 'withdrawn', true);
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it('who still stands on another party line has not left the race', async () => {
+    const me = await viewer();
+    const { person, election } = await changed(me, 'withdrawn', 'withdrawn');
+    const other = await insertCandidacy(db(), {
+      personId: person.id,
+      electionId: election.id,
+      party: 'working_families',
+      status: 'filed',
+    });
+    expect(await shown(me)).toEqual(NOTHING);
+    await setStatus(other.id, 'withdrawn');
+    expect(await shown(me)).toEqual(ROW);
+  });
+
+  it.each<[string, (made: Awaited<ReturnType<typeof changed>>) => Promise<unknown>]>([
+    ['its office is retired', ({ office }) => retireOffice(office.id)],
+    ['its person is retired', ({ person }) => retirePerson(person.id)],
+    [
+      'an undone load took the candidacy away',
+      ({ candidacy }) => run(sql`delete from candidacies where id = ${candidacy.id}::uuid`),
+    ],
+  ])('is in neither once %s', async (_, hide) => {
+    const me = await viewer();
+    await hide(await changed(me, 'on_ballot', 'on_ballot'));
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it('an app that has no words for it neither lists nor counts it', async () => {
+    const me = await viewer();
+    const { ids } = await changed(me, 'on_ballot', 'on_ballot');
+    await write(me.id, newFilingRow(ids));
+    const older = { listed: [['new_filing', 1]], unread: 1 };
+    for (const client of ['ios/1.3.9', 'web']) {
+      expect(await shown(me, client), client).toEqual(older);
+    }
+    expect((await shown(me, 'ios/1.4.0')).unread).toBe(2);
+    // Marking all read answers the count of the same app.
+    const answer = await testApp.request.post('/v1/notifications/read', {
+      auth: me.auth,
+      client: 'ios/1.3.9',
+      body: { ids: [newId()] },
+    });
+    expect(MarkNotificationsReadResponseSchema.parse(await answer.json()).unread).toBe(1);
+    testApp.deps.chatsClientMin = CHATS_CLIENT_MIN;
+    expect(await shown(me)).toEqual(older);
+  });
+
+  it.each<[string, (made: Awaited<ReturnType<typeof changed>>) => Promise<unknown>]>([
+    [
+      'while a report on the candidacy is open',
+      ({ candidacy }) =>
+        insertReport(db(), { targetType: 'candidacy', targetId: candidacy.id, status: 'open' }),
+    ],
+    [
+      'once the election is retired',
+      ({ election }) =>
+        run(sql`update elections set retired_at = now() where id = ${election.id}::uuid`),
+    ],
+  ])('no news of a candidacy is in either %s', async (_, hide) => {
+    const me = await viewer();
+    const made = await changed(me, 'on_ballot', 'on_ballot');
+    await write(me.id, newFilingRow(made.ids));
+    const registered = await insertCandidacy(db(), {
+      personId: made.person.id,
+      electionId: made.election.id,
+      status: 'committee_registered',
+    });
+    await write(me.id, newRegistrationRow({ ...made.ids, candidacyId: registered.id }));
+    expect((await shown(me)).unread).toBe(3);
+    await hide(made);
+    await hide({ ...made, candidacy: registered });
+    expect(await shown(me)).toEqual(NOTHING);
+    await run(sql`update reports set status = 'dismissed'`);
+    await run(sql`update elections set retired_at = null`);
+    expect((await shown(me)).unread).toBe(3);
+  });
+
+  it('a filing is in neither once its candidacy is gone', async () => {
+    const me = await viewer();
+    const { candidacy, ids } = await registration(me);
+    await write(me.id, newFilingRow(ids));
+    expect((await shown(me)).unread).toBe(2);
+    await run(sql`delete from candidacies where id = ${candidacy.id}::uuid`);
     expect(await shown(me)).toEqual(NOTHING);
   });
 });
@@ -348,29 +510,32 @@ describe('the other rows in the list and the count', () => {
     expect(await shown(me)).toEqual(NOTHING);
   });
 
-  it('a like of a removed post and a row of a blocked user are in neither', async () => {
-    const me = await viewer();
-    const [liker, commenter] = [await insertUser(db()), await insertUser(db())];
-    const post = await insertPost(db(), { authorId: me.id });
-    const comment = await insertComment(db(), { postId: post.id, authorId: commenter.id });
-    await write(me.id, likeRow({ postId: post.id, actorId: liker.id, utcDate: '2027-03-01' }));
-    await write(
-      me.id,
-      commentRow({
-        commentId: comment.id,
-        postId: post.id,
-        actorId: commenter.id,
-        utcDate: '2027-03-01',
-      }),
-    );
-    expect((await shown(me)).unread).toBe(2);
-    await insertBlock(db(), { blockerId: me.id, blockedId: commenter.id });
-    expect(await shown(me)).toEqual({ listed: [['like', 1]], unread: 1 });
-    await run(sql`update posts set status = 'removed' where id = ${post.id}::uuid`);
-    expect(await shown(me)).toEqual(NOTHING);
-  });
+  itWithFeedOpen(
+    'a like of a removed post and a row of a blocked user are in neither',
+    async () => {
+      const me = await viewer();
+      const [liker, commenter] = [await insertUser(db()), await insertUser(db())];
+      const post = await insertPost(db(), { authorId: me.id });
+      const comment = await insertComment(db(), { postId: post.id, authorId: commenter.id });
+      await write(me.id, likeRow({ postId: post.id, actorId: liker.id, utcDate: '2027-03-01' }));
+      await write(
+        me.id,
+        commentRow({
+          commentId: comment.id,
+          postId: post.id,
+          actorId: commenter.id,
+          utcDate: '2027-03-01',
+        }),
+      );
+      expect((await shown(me)).unread).toBe(2);
+      await insertBlock(db(), { blockerId: me.id, blockedId: commenter.id });
+      expect(await shown(me)).toEqual({ listed: [['like', 1]], unread: 1 });
+      await run(sql`update posts set status = 'removed' where id = ${post.id}::uuid`);
+      expect(await shown(me)).toEqual(NOTHING);
+    },
+  );
 
-  it('a removed comment leaves its group, and the others stay', async () => {
+  itWithFeedOpen('a removed comment leaves its group, and the others stay', async () => {
     const me = await viewer();
     const post = await insertPost(db(), { authorId: me.id });
     const made = [];
@@ -391,5 +556,173 @@ describe('the other rows in the list and the count', () => {
     expect(await shown(me)).toEqual({ listed: [['comment', 2]], unread: 2 });
     await run(sql`update comments set status = 'removed' where id = ${made[1]?.id ?? ''}::uuid`);
     expect(await shown(me)).toEqual({ listed: [['comment', 1]], unread: 1 });
+  });
+});
+
+type ChatType = 'new_chat' | 'group_invited' | 'discussion_added' | 'room_reply';
+
+/** Each kind of row about a chat, as it is stored when it is told; it is listed and counted. */
+async function toldOfChat(type: ChatType) {
+  testApp.deps.chatsClientMin = { ios: '1.4.0', android: '1.4.0', web: '1.4.0' };
+  const made = await storeChatRow(type);
+  expect(await shown(made.me)).toEqual({ listed: [[type, 1]], unread: 1 });
+  return made;
+}
+
+async function storeChatRow(type: ChatType) {
+  const me = await viewer();
+  const other = (await insertUser(db())).id;
+  switch (type) {
+    case 'new_chat': {
+      const { id } = await insertConversation(db(), { users: [me.id, other] });
+      await insertMessage(db(), { conversationId: id, senderId: other });
+      await write(me.id, newChatRow({ conversationId: id, otherId: other }));
+      return { me, other, id };
+    }
+    case 'group_invited': {
+      const room = await insertGroup(db());
+      await insertRoomMember(db(), room.id, other, { role: 'owner', entry: 'created' });
+      const input = { roomId: room.id, inviterId: other };
+      const { id } = await insertRoomInvitation(db(), { ...input, inviteeId: me.id });
+      await write(me.id, groupInvitedRow({ ...input, invitationId: id, day: '2027-01-21' }));
+      return { me, other, id, roomId: room.id };
+    }
+    case 'discussion_added': {
+      const person = await insertPerson(db(), { name: 'Fixture Subject' });
+      const room = await insertDiscussion(db(), { kind: 'person', id: person.id });
+      const joinedAt = new Date('2027-01-21T23:59:00.000Z');
+      await insertRoomMember(db(), room.id, me.id, { entry: 'follow', joinedAt });
+      await write(me.id, discussionAddedRow({ day: '2027-01-21' }));
+      return { me, other, id: person.id, roomId: room.id };
+    }
+    case 'room_reply': {
+      const room = await insertDiscussion(db(), { kind: 'office', id: (await houseOffice()).id });
+      await insertRoomMember(db(), room.id, me.id);
+      await insertRoomMember(db(), room.id, other);
+      const said = await insertRoomMessage(db(), { roomId: room.id, senderId: me.id });
+      const reply = { roomId: room.id, senderId: other };
+      const { id, position } = await insertRoomMessage(db(), { ...reply, replyToId: said.id });
+      await write(me.id, roomReplyRow({ ...reply, messageId: id, position }));
+      return { me, other, id, roomId: room.id };
+    }
+  }
+}
+
+describe('rows about chats in the list and the count', () => {
+  const leave = { status: 'left', endedAt: new Date() } as const;
+
+  it.each(['new_chat', 'group_invited', 'discussion_added', 'room_reply'] as const)(
+    '%s is in both for an app with chats, and in neither for one without',
+    async (type) => {
+      const { me } = await toldOfChat(type);
+      expect(await shown(me, 'ios/1.3.9')).toEqual(NOTHING);
+    },
+  );
+
+  it.each(['new_chat', 'group_invited', 'room_reply'] as const)(
+    '%s is in neither across a block, whoever made it, or once the other one is suspended',
+    async (type) => {
+      const { me, other } = await toldOfChat(type);
+      await insertBlock(db(), { blockerId: me.id, blockedId: other });
+      expect(await shown(me)).toEqual(NOTHING);
+      await run(sql`delete from blocks`);
+      expect((await shown(me)).unread).toBe(1);
+      await insertBlock(db(), { blockerId: other, blockedId: me.id });
+      expect(await shown(me)).toEqual(NOTHING);
+      await run(sql`delete from blocks`);
+      await run(sql`update users set status = 'suspended', suspended_at = now(),
+        suspended_reason = 'spam' where id = ${other}::uuid`);
+      expect(await shown(me)).toEqual(NOTHING);
+    },
+  );
+
+  it('a conversation whose only message is held, refused or removed has no row', async () => {
+    const { me } = await toldOfChat('new_chat');
+    for (const change of [
+      sql`status = 'processing', media_key = 'fixture'`,
+      sql`status = 'blocked', media_key = 'fixture'`,
+      sql`status = 'sent', deleted_at = now()`,
+    ]) {
+      await run(sql`update messages set ${change}`);
+      expect(await shown(me)).toEqual(NOTHING);
+    }
+  });
+
+  it.each<[string, { muted?: boolean; clearedAt?: Date } | 'declined']>([
+    ['muted', { muted: true }],
+    ['deleted by the viewer', { clearedAt: new Date() }],
+    ['declined', 'declined'],
+  ])('a conversation that is %s has no row', async (_, change) => {
+    const { me, id } = await toldOfChat('new_chat');
+    if (change === 'declined') {
+      await run(sql`update conversations set status = 'declined', declined_at = now()
+        where id = ${id}::uuid`);
+    } else {
+      await insertConversationMember(db(), { conversationId: id, userId: me.id, ...change });
+    }
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it.each<[string, SQL]>([
+    ['accepted', sql`update room_invitations set status = 'accepted', decided_at = now()`],
+    ['declined', sql`update room_invitations set status = 'declined', decided_at = now()`],
+    ['taken back', sql`update room_invitations set status = 'revoked', decided_at = now()`],
+    ['past its last day', sql`update room_invitations set expires_at = now()`],
+    ['silent', sql`update room_invitations set silent = true`],
+    ['into a group that was closed', sql`update rooms set state = 'archived'`],
+  ])('an invitation that is %s has no row', async (_, statement) => {
+    const { me } = await toldOfChat('group_invited');
+    await run(statement);
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it.each<[string, (made: { me: Viewer; roomId: string }) => Promise<unknown>]>([
+    ['is left', ({ me, roomId }) => updateRoomMember(db(), roomId, me.id, leave)],
+    ['is muted', ({ me, roomId }) => updateRoomMember(db(), roomId, me.id, { muted: true })],
+    ['is hidden', ({ roomId }) => run(sql`update rooms set state = 'hidden' where id = ${roomId}`)],
+  ])('an added discussion and an answer have no row once the room %s', async (_, hide) => {
+    for (const type of ['discussion_added', 'room_reply'] as const) {
+      const { me, roomId = '' } = await toldOfChat(type);
+      await hide({ me, roomId });
+      expect(await shown(me), type).toEqual(NOTHING);
+    }
+  });
+
+  it('an added discussion goes with the page of its person, and stays with a retired one', async () => {
+    const { me, id } = await toldOfChat('discussion_added');
+    await retirePerson(id);
+    expect((await shown(me)).unread).toBe(1);
+    await run(sql`insert into suppressions (id, target_table, target_key, field, reason)
+      select ${newId()}::uuid, 'people', source_key, '*', 'legal' from people
+      where id = ${id}::uuid`);
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it('only discussions that a follow of the day brought count for its row', async () => {
+    const { me, roomId = '' } = await toldOfChat('discussion_added');
+    await run(sql`update room_members set joined_at = '2027-01-22T00:00:00Z'
+      where room_id = ${roomId}::uuid`);
+    expect(await shown(me)).toEqual(NOTHING);
+    await run(sql`update room_members set joined_at = '2027-01-21T00:00:00Z', entry = 'fill_in'
+      where room_id = ${roomId}::uuid`);
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it.each<[string, SQL]>([
+    [
+      'removed',
+      sql`update room_messages set deleted_at = now(), removed_by = 'author' where id = `,
+    ],
+    ['held', sql`update room_messages set status = 'held' where id = `],
+  ])('an answer that is %s has no row', async (_, statement) => {
+    const { me, id } = await toldOfChat('room_reply');
+    await run(sql`${statement} ${id}::uuid`);
+    expect(await shown(me)).toEqual(NOTHING);
+  });
+
+  it('an answer from before the viewer came back has no row', async () => {
+    const { me, roomId = '' } = await toldOfChat('room_reply');
+    await updateRoomMember(db(), roomId, me.id, { historyFloor: 2 });
+    expect(await shown(me)).toEqual(NOTHING);
   });
 });

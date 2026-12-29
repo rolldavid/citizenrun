@@ -1,14 +1,20 @@
-// Arkansas sitting elected county constitutional row officers across all 75 Arkansas counties
-// from the Association of Arkansas Counties county directory (`www.arcounties.org/county-search/`).
+// Arkansas sitting elected county constitutional row officers and Quorum Court members
+// (Justices of the Peace) across all 75 Arkansas counties from the Association of Arkansas
+// Counties county directory (`www.arcounties.org/county-search/`).
 //
 // Scope:
-// - Reads ONLY the six elected county row offices NOT covered by the Arkansas Judiciary reader
+// - Reads the six elected county row offices NOT covered by the Arkansas Judiciary reader
 //   (`ar.ts`, which reads County Judge and County Circuit Clerk): County Sheriff, County Clerk,
 //   County Treasurer, County Tax Collector, County Assessor, and County Coroner (Ark. Const.
 //   art. 7, § 46; amend. 55).
-// - On each county page, reads ONLY `<p><strong>Title</strong><br>Name` (stopping at the first
-//   line break after the officer's name); phone numbers, fax numbers, and mailing addresses are
-//   never parsed or retained, and every output row passes `cleanRows`.
+// - Reads the Quorum Court (Justices of the Peace, Districts 1..N in listed order, Ark. Code
+//   § 14-14-402) from the `<p><strong>Justices of the Peace</strong>` paragraph, preserving
+//   1-based district slots across vacant seats and splitting both comma-separated entries
+//   (keeping comma-preceded generational suffixes attached) and conjunction-joined final pairs
+//   ("A and B").
+// - On each county page, row-officer parsing reads ONLY `<p><strong>Title</strong><br>Name`
+//   (stopping at the first line break after the officer's name); phone numbers, fax numbers, and
+//   mailing addresses are never parsed or retained, and every output row passes `cleanRows`.
 import { load } from 'cheerio';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -31,6 +37,7 @@ export const SOURCE_IDS = ['ar-aac-county-officers'] as const;
 export const AR_AAC_INDEX_URL = 'https://www.arcounties.org/county-search/';
 export const AR_AAC_ORIGIN = 'https://www.arcounties.org';
 export const AR_COUNTY_COUNT = 75;
+const AR_MAX_QUORUM_DISTRICTS = 15;
 
 export const AR_AAC_COUNTY_OFFICERS: DirectorySource = {
   key: 'ar-aac-county-officers',
@@ -47,19 +54,30 @@ export const AR_AAC_COUNTY_OFFICERS: DirectorySource = {
     sentence: null,
     readOn: '2026-12-23',
   },
-  fields: ['officeTitle', 'holder', 'selection'],
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'selection'],
   notes:
-    'Reads sitting elected Arkansas County Sheriffs, County Clerks, County Treasurers, County Tax Collectors, County Assessors, and County Coroners across all 75 Arkansas counties from www.arcounties.org. Omits County Judge and Circuit Clerk (already read from arcourts.gov) and drops all phone, fax and street address lines at parse.',
+    'Reads sitting elected Arkansas County Sheriffs, County Clerks, County Treasurers, County Tax Collectors, County Assessors, County Coroners, and Quorum Court Justices of the Peace (Districts 1-15) across all 75 Arkansas counties from www.arcounties.org. Omits County Judge and Circuit Clerk (already read from arcourts.gov) and drops all phone, fax and street address lines at parse.',
 };
 
 const MAX_BYTES = 1_000_000;
 const BLOCKED_NAME_RE =
   /\b(?:vacant|vacancy|tbd|tba|unknown|open|unfilled|none|n\/a|interim|acting|pending|office|county|sheriff|clerk|treasurer|collector|assessor|coroner|phone|fax|address|po\s+box)\b/iu;
+const VACANT_SLOT_RE = /^(?:vacant|vacancy|open|unfilled|tbd|tba|none|n\/a)$/iu;
+const SUFFIX_TOKEN_RE = /^(?:Jr\.?|Sr\.?|Junior|Senior|II|III|IV|V|VI)$/iu;
+const JP_HEADING_RE = /^justices?\s+of\s+the\s+peace$/iu;
+const JP_DISTRICT_SEAT_RE = /^District ([1-9]|1[0-5])$/u;
 
 const IsoDateSchema = z.iso.date();
 
 export type ArAacOfficerRole =
-  'Sheriff' | 'Clerk' | 'Circuit Clerk' | 'Treasurer' | 'Tax Collector' | 'Assessor' | 'Coroner';
+  | 'Sheriff'
+  | 'Clerk'
+  | 'Circuit Clerk'
+  | 'Treasurer'
+  | 'Tax Collector'
+  | 'Assessor'
+  | 'Coroner'
+  | 'Justice of the Peace';
 
 /**
  * The 16 Arkansas counties where one elected official serves as both County Clerk and Circuit
@@ -185,15 +203,33 @@ function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
 }
 
-/** Resolves an exact Arkansas county row-officer title for `exactTitles` in `s09-local`. */
+function seatOrder(a: string | null, b: string | null): number {
+  if (a === b) return 0;
+  if (a === null) return -1;
+  if (b === null) return 1;
+  const aNum = Number(JP_DISTRICT_SEAT_RE.exec(a)?.[1] ?? Number.NaN);
+  const bNum = Number(JP_DISTRICT_SEAT_RE.exec(b)?.[1] ?? Number.NaN);
+  if (Number.isFinite(aNum) && Number.isFinite(bNum) && aNum !== bNum) {
+    return aNum - bNum;
+  }
+  return byteOrder(a, b);
+}
+
+/** Resolves an exact Arkansas county officer or Quorum Court district title for `exactTitles` in `s09-local`. */
 export function arAacOfficerTitle(
   unitName: string,
   role: string,
   seat: string | null,
 ): string | null {
-  if (seat !== null) return null;
   const cleanUnit = words(unitName);
   const cleanRole = words(role);
+  if (cleanRole === 'Justice of the Peace') {
+    if (seat === null) return null;
+    const cleanSeat = words(seat);
+    if (!JP_DISTRICT_SEAT_RE.test(cleanSeat)) return null;
+    return `${cleanUnit} Justice of the Peace, ${cleanSeat}`;
+  }
+  if (seat !== null) return null;
   if (
     cleanRole === 'Sheriff' ||
     cleanRole === 'Clerk' ||
@@ -234,8 +270,60 @@ export function parseArAacIndexHtml(html: string): readonly ArAacCountyEntry[] {
   return entries;
 }
 
+function normalizeNicknameQuotes(raw: string): string {
+  // Normalize mismatched curly quotes around a nickname (e.g. `Randy “Hank“ Sherrell`) into
+  // balanced quotes so the shared name parser preserves the nickname token cleanly.
+  return raw.replace(/[“”]([^“”"]+)[“”]/gu, '“$1”');
+}
+
+function stripTrailingSentencePeriod(raw: string): string {
+  const trimmed = raw.trim();
+  if (!trimmed.endsWith('.')) return trimmed;
+  if (/(?:\b(?:Jr|Sr|Dr|Rev|Hon)|\b[A-Z])\.$/iu.test(trimmed)) return trimmed;
+  return trimmed.slice(0, -1).trim();
+}
+
+/**
+ * Splits a county page's `Justices of the Peace` list into ordered 1-based district entries:
+ * - preserves generational suffixes preceded by a comma (`Name, Jr.`, `Name, Sr.`, `Name, III`);
+ * - splits conjunction-joined pairs (`Name A and Name B`, as printed on Cleburne and Arkansas
+ *   county pages);
+ * - keeps explicit `Vacant` markers in place so subsequent districts keep their exact numbers.
+ */
+export function splitQuorumCourtEntries(raw: string): readonly string[] {
+  const normalized = words(raw);
+  if (normalized === '') return [];
+  const commaParts = normalized.split(',').map((part) => part.trim());
+  const merged: string[] = [];
+
+  for (const part of commaParts) {
+    if (part === '') continue;
+    const candidateSuffix = stripTrailingSentencePeriod(part);
+    if (merged.length > 0 && SUFFIX_TOKEN_RE.test(candidateSuffix)) {
+      const previous = merged[merged.length - 1];
+      if (previous !== undefined) {
+        merged[merged.length - 1] = `${previous}, ${candidateSuffix}`;
+      }
+      continue;
+    }
+    merged.push(part);
+  }
+
+  const entries: string[] = [];
+  for (const item of merged) {
+    const pieces = item.split(/\s+and\s+/iu);
+    for (const piece of pieces) {
+      const cleaned = stripTrailingSentencePeriod(piece);
+      if (cleaned !== '') {
+        entries.push(cleaned);
+      }
+    }
+  }
+  return entries;
+}
+
 function cleanPersonName(raw: string): string {
-  return words(raw)
+  return words(normalizeNicknameQuotes(raw))
     .replace(/^(?:Hon\.?|Sheriff|Judge|Dr\.?|Rev\.?)\s+/iu, '')
     .replace(/\s*\([^)]*\)\s*/gu, ' ')
     .replace(/\s+,/gu, ',')
@@ -245,7 +333,8 @@ function cleanPersonName(raw: string): string {
 
 /**
  * Parses one Association of Arkansas Counties county page into `DirectoryRow` records for the
- * six elected county row offices (Sheriff, Clerk, Treasurer, Tax Collector, Assessor, Coroner).
+ * six elected county row offices (Sheriff, Clerk, Treasurer, Tax Collector, Assessor, Coroner)
+ * and the county's Quorum Court Justices of the Peace (`District 1` .. `District N`).
  */
 export function parseArAacCountyHtml(
   html: string,
@@ -260,6 +349,7 @@ export function parseArAacCountyHtml(
   const rows: DirectoryRow[] = [];
   const unread: string[] = [];
   const seenRoles = new Set<ArAacOfficerRole>();
+  let parsedQuorumCourt = false;
   const isCombinedClerkCounty = AR_COMBINED_CLERK_COUNTIES.has(countyName);
   const isSplit2027County = AR_TAX_COLLECTOR_SPLIT_2027_COUNTIES.has(countyName);
 
@@ -267,6 +357,60 @@ export function parseArAacCountyHtml(
     const p = $(pEl);
     const strong = p.find('strong').first();
     if (strong.length === 0) continue;
+
+    const strongHeading = words(strong.text()).replace(/:$/u, '').toLowerCase();
+
+    if (JP_HEADING_RE.test(strongHeading)) {
+      if (parsedQuorumCourt) continue;
+      parsedQuorumCourt = true;
+
+      const innerHtml = p.html() ?? '';
+      const withoutStrong = innerHtml.replace(/<strong[^>]*>[\s\S]*?<\/strong>/iu, '');
+      const listText = words(
+        load(`<span>${withoutStrong.replace(/<br\s*\/?>/giu, ' ')}</span>`).text(),
+      );
+      const entries = splitQuorumCourtEntries(listText);
+      if (entries.length === 0 || entries.length > AR_MAX_QUORUM_DISTRICTS) {
+        if (listText !== '') {
+          unread.push(`${countyName} | Justice of the Peace | ${listText}`);
+        }
+        continue;
+      }
+
+      for (let idx = 0; idx < entries.length; idx += 1) {
+        const entry = entries[idx] ?? '';
+        const seat = `District ${String(idx + 1)}`;
+        if (VACANT_SLOT_RE.test(entry)) continue;
+
+        const cleaned = cleanPersonName(entry);
+        if (cleaned === '' || BLOCKED_NAME_RE.test(cleaned)) {
+          unread.push(`${countyName} | Justice of the Peace (${seat}) | ${entry}`);
+          continue;
+        }
+
+        const holder = holderName(cleaned);
+        if (holder === null || hasUnsafeComma(cleaned, holder)) {
+          unread.push(`${countyName} | Justice of the Peace (${seat}) | ${entry}`);
+          continue;
+        }
+
+        rows.push(
+          directoryRow({
+            directory: AR_AAC_COUNTY_OFFICERS.key,
+            unit: { state: 'AR', name: countyName, kind: 'county', county: null },
+            officeTitle: 'Justice of the Peace',
+            bodyName: 'Quorum Court',
+            seat,
+            holder,
+            selection: 'elected',
+            sourceUrl: source.sourceUrl,
+            quote: `${countyName} — Justices of the Peace (${seat}): ${holder.full}`,
+            readOn: source.readOn,
+          }),
+        );
+      }
+      continue;
+    }
 
     // Split paragraph HTML on `<br>` so split-strong headings such as Pulaski County's
     // `<strong>County Clerk</strong>/<strong>Circuit Clerk</strong><br>Name` keep the full
@@ -407,7 +551,8 @@ export async function readArAacCountyOfficers(
   allRows.sort(
     (a, b) =>
       byteOrder(a.unit.name.toLowerCase(), b.unit.name.toLowerCase()) ||
-      byteOrder(a.officeTitle ?? '', b.officeTitle ?? ''),
+      byteOrder(a.officeTitle ?? '', b.officeTitle ?? '') ||
+      seatOrder(a.seat, b.seat),
   );
 
   const cleaned = cleanRows(allRows);

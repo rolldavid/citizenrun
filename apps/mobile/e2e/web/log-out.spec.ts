@@ -1,6 +1,6 @@
 /// <reference lib="dom" />
 import { expect, test } from '@playwright/test';
-import type { BrowserContext, Page } from '@playwright/test';
+import type { BrowserContext, Page, Response } from '@playwright/test';
 
 import { SELECTORS } from '../selectors.ts';
 import { signUpThroughApi } from './helpers/accounts.ts';
@@ -40,6 +40,17 @@ async function handleOnServer(page: Page): Promise<string | null> {
   if (me.status() === 401) return null;
   const body: unknown = await me.json();
   return typeof body === 'object' && body !== null && 'handle' in body ? String(body.handle) : null;
+}
+
+/**
+ * The first answer to a log-out in any tab. Each tab tells the server again by itself, at its start, on
+ * focus and after a while, so this is called before the server can be reached: a blocked request has no
+ * answer, and the first one that has may be sent as soon as the block is lifted.
+ */
+function logoutAnswer(context: BrowserContext): Promise<Response> {
+  return context.waitForEvent('response', {
+    predicate: (response) => new URL(response.url()).pathname === operationPath('logout'),
+  });
 }
 
 /** Leaves words of the person who is here in the browser, as an older version's composer kept them. */
@@ -105,8 +116,7 @@ test('a log-out the server does not hear of is over here, in every tab, and told
   expect(await handleOnServer(page)).toBe(handle);
   await expectSignedOut(page);
 
-  // Heard from here on: the page may try again by itself before it starts anew.
-  const told = page.waitForResponse(LOGOUT);
+  const told = logoutAnswer(context);
   await context.unroute(LOGOUT);
   await page.reload();
   expect((await told).status()).toBe(204);
@@ -123,8 +133,8 @@ test('a late try never ends the session of whoever signed in since', async ({ co
 
   // The next person's cookie is there before the server hears of the first one's log-out.
   const next = await signUp(context);
+  const told = logoutAnswer(context);
   await context.unroute(LOGOUT);
-  const told = page.waitForResponse(LOGOUT);
   await page.reload();
   const answer = await told;
   // It ended nothing, and says so.

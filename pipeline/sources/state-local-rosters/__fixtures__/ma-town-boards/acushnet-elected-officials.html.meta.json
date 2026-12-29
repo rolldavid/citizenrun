@@ -1,0 +1,10 @@
+{
+  "url": "https://www.acushnet.ma.us/1200/Elected-Officials",
+  "fetchedAt": "2026-12-27T12:35:55.495Z",
+  "sha256": "9ce3220aff453b17a889a4db382039264d41a16d0a88d2dded2cdc5bfd0dc33d",
+  "contentType": "text/html",
+  "originalSha256": "564fe760b8871c0d2ae645714853d4d35ebfd96cc57a9a9eea928dbd0180608f",
+  "transformations": [
+    "Extracted main elected-officials content, removed scripts/styles/chrome, and redacted all emails, phone numbers, and street addresses."
+  ]
+}

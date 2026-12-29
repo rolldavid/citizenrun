@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { bucketKeys } from '../../lib/bucket.ts';
 import { prepare } from './engine.ts';
-import { ORDER_KEY, OrderSchema, orderFor, workload } from './work-order.ts';
+import { ORDER_KEY, OrderSchema, attachEndedTerms, orderFor, workload } from './work-order.ts';
 import type { Work } from './work-order.ts';
 
 const version = '20261217T050000Z-full',
@@ -121,4 +121,43 @@ it('puts changed rosters ahead of a larger gap while preserving deadlines and me
   const ctx = await fixture();
   expect(await orderFor(ctx, 'local', states, new Set(['WI']))).toEqual(['WA', 'NC', 'WI', 'KY']);
   expect(await orderFor(ctx, 'local', states)).toEqual(['WA', 'NC', 'KY', 'WI']);
+});
+
+it('attaches ended-term office keys and prioritizes states with ended terms ahead of routine gaps', async () => {
+  const enriched = attachEndedTerms(rows, [
+    {
+      officeKey: 'wi-sample-mayor',
+      state: 'WI',
+      officeType: 'mayor',
+      population: 250_000,
+      state_of_seat: 'empty',
+      cause: 'vote_not_read',
+      since: '2026-12-14',
+      lastVote: '2026-11-03',
+    },
+    {
+      officeKey: 'ky-sample-mayor',
+      state: 'KY',
+      officeType: 'mayor',
+      population: 120_000,
+      state_of_seat: 'soon',
+      cause: 'second_vote_not_read',
+      since: '2027-01-01',
+      lastVote: '2026-11-03',
+    },
+  ]);
+  expect(enriched.find((r) => r.lane === 'local' && r.state === 'WI')?.endedTermOffices).toEqual([
+    'wi-sample-mayor',
+  ]);
+  expect(enriched.find((r) => r.lane === 'local' && r.state === 'KY')?.endedTermOffices).toEqual([
+    'ky-sample-mayor',
+  ]);
+
+  const ctx = await fixture([
+    { ...base, state: 'KY', gap: 500 },
+    { ...base, state: 'WI', gap: 1, endedTermOffices: ['wi-sample-mayor'] },
+    { ...base, state: 'NC', loss: 1 },
+    { ...base, state: 'WA', deadlines: [day] },
+  ]);
+  expect(await orderFor(ctx, 'local', states, new Set(['KY']))).toEqual(['WA', 'NC', 'WI', 'KY']);
 });

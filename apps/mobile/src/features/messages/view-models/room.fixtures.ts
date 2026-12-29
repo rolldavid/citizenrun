@@ -1,0 +1,491 @@
+import type { DiscussionState, SharedItem, UserSummary } from '@citizenrun/shared';
+
+import { fixtureOfficeSummary } from '@/lib/view-models/__fixtures__/civic';
+import { noop } from '@/lib/view-models/__fixtures__/common';
+import { LONG_TEXT } from '@/lib/view-models/__fixtures__/long-text';
+import {
+  fixtureBlockFlow,
+  fixtureReportFlow,
+  fixtureUser,
+} from '@/lib/view-models/__fixtures__/social';
+
+import {
+  AGENDA,
+  CHOSEN_FILE,
+  CHOSEN_VIDEO,
+  HALL,
+  WALK,
+  fixtureAccess,
+} from './__fixtures__/attachments';
+import { edgeOf, replyOf } from './room.build';
+import type {
+  RoomComposer,
+  RoomEntry,
+  RoomMember,
+  RoomMessageView,
+  RoomOutside,
+  RoomReady,
+  RoomViewModel,
+} from './room.types';
+import type { ChosenAttachment } from './thread.types';
+
+// Invented rooms: a school board and a ward of Cedar Bend in the state ZZ, a group of neighbors and
+// people of the example domain. No real person, office or place appears.
+
+const ZONE = 'America/New_York';
+
+function fixtureId(n: number): string {
+  return `01890000-0000-7000-8000-${String(7600 + n).padStart(12, '0')}`;
+}
+
+function person(n: number, handle: string, name: string | null): UserSummary {
+  return fixtureUser({ id: fixtureId(n), handle, name, avatar: null });
+}
+
+const MORGAN = person(1, 'morgan.vale', 'Morgan Vale');
+const LEE = person(2, 'test_lee', 'Lee Fixture');
+const JO = person(3, 'test_jo', 'Jo Fixture');
+const LONG_PERSON = person(4, LONG_TEXT.handle, LONG_TEXT.personName);
+
+const PLACEHOLDER_URI = `data:image/svg+xml;utf8,${encodeURIComponent(
+  '<svg xmlns="http://www.w3.org/2000/svg" width="4" height="3" viewBox="0 0 4 3">' +
+    '<rect width="4" height="3" fill="#9aa5b1"/></svg>',
+)}`;
+
+let serial = 100;
+
+function message(
+  position: number | null,
+  at: string,
+  author: UserSummary | null,
+  body: string | null,
+  more: Partial<RoomMessageView> = {},
+): RoomMessageView {
+  serial += 1;
+  return {
+    id: fixtureId(serial),
+    position,
+    sendKey: null,
+    author,
+    own: false,
+    sentAt: `2026-11-16T${at}:00.000Z`,
+    status: 'sent',
+    body,
+    replyTo: null,
+    attachment: null,
+    shared: null,
+    canRemove: false,
+    ...more,
+  };
+}
+
+function own(
+  position: number | null,
+  at: string,
+  body: string | null,
+  more: Partial<RoomMessageView> = {},
+): RoomMessageView {
+  return message(position, at, JO, body, { own: true, canRemove: true, ...more });
+}
+
+function entry(view: RoomMessageView, more: Partial<RoomEntry> = {}): RoomEntry {
+  return {
+    key: view.id,
+    message: view,
+    local: null,
+    localAttachment: null,
+    enter: null,
+    ...more,
+  };
+}
+
+const ACCESS = fixtureAccess({
+  links: { [`${HALL.id}:full`]: PLACEHOLDER_URI, [`${WALK.id}:poster`]: PLACEHOLDER_URI },
+});
+
+const SHARED_WARD: SharedItem = {
+  type: 'office',
+  office: fixtureOfficeSummary({
+    id: fixtureId(400),
+    slug: 'zz-cedar-bend-ward-2',
+    title: 'City Council, Ward 2',
+  }),
+};
+
+const QUESTIONS = message(
+  41,
+  '15:35',
+  MORGAN,
+  'Can we collect questions for the school board meeting?',
+);
+const LIST = own(43, '15:42', "I'll bring a list. What should we ask first?", {
+  replyTo: replyOf(QUESTIONS),
+});
+
+const TALK: readonly RoomEntry[] = [
+  entry(message(38, '13:02', LEE, 'The board meets on Thursday at seven.')),
+  entry(message(39, '13:03', LEE, 'The room is on the second floor.')),
+  entry(QUESTIONS),
+  entry(message(42, '15:37', MORGAN, 'I can type them up.')),
+  entry(LIST),
+  entry(message(44, '15:44', LEE, 'Is there an agenda yet?')),
+];
+
+const ROOM: RoomMember['room'] = {
+  id: fixtureId(300),
+  kind: 'discussion',
+  title: 'School Board, District 3',
+  subject: {
+    kind: 'office',
+    id: fixtureId(401),
+    slug: 'zz-cedar-bend-school-board-3',
+    name: 'School Board, District 3',
+    place: 'Cedar Bend',
+    photo: null,
+    photoCredit: null,
+    standing: 'current',
+    officeTypeId: 'school-board',
+  },
+  movedTo: null,
+  audience: 'any_member_signed_in',
+  epoch: 1,
+  role: 'member',
+  muted: false,
+  lastReadPosition: 44,
+  latestPosition: 44,
+  revision: 80,
+  send: {
+    can: true,
+    attachments: ['photo', 'video', 'file'],
+    links: true,
+    slowModeSeconds: 0,
+    nextAt: null,
+  },
+  memberCount: null,
+};
+const GROUP: RoomMember['room'] = {
+  ...ROOM,
+  id: fixtureId(301),
+  kind: 'group',
+  title: 'Neighbors for Cedar Bend',
+  subject: null,
+  audience: 'invited_members',
+  role: 'owner',
+  memberCount: 6,
+};
+
+const COMPOSER: RoomComposer = {
+  closed: null,
+  attach: ['photo', 'video', 'file'],
+  nextAt: null,
+  readDraft: () => '',
+  onDraftChange: noop,
+  replyTo: null,
+  onReply: noop,
+  sharing: null,
+  attachment: null,
+  dragging: false,
+  onAttach: noop,
+  onRetryAttachment: noop,
+  onRemoveAttachment: noop,
+  onSend: noop,
+};
+
+const roomMember: RoomMember = {
+  access: 'member',
+  room: ROOM,
+  recordHref: '/office/zz-cedar-bend-school-board-3',
+  entries: TALK,
+  older: 'end',
+  newer: edgeOf(false, 'idle'),
+  onOlder: noop,
+  onNewer: noop,
+  newFrom: null,
+  hasUnseen: false,
+  show: { seq: 0, key: null },
+  toEnd: 0,
+  atEnd: true,
+  attachments: ACCESS,
+  onNewest: noop,
+  onQuote: noop,
+  onOpenAuthor: noop,
+  onVisible: noop,
+  onAtEnd: noop,
+  composer: COMPOSER,
+  onRetry: noop,
+  onDiscard: noop,
+  onCopy: noop,
+  onRemove: noop,
+  onReportMessage: noop,
+  onReportRoom: noop,
+  onToggleMute: noop,
+  onLeave: noop,
+  leaving: false,
+  onOpenGroup: null,
+  onHandOver: null,
+  group: null,
+  onDiscuss: noop,
+  discussing: false,
+  report: fixtureReportFlow(),
+  block: fixtureBlockFlow(),
+};
+
+function ready(
+  data: RoomMember | RoomOutside,
+  more: Partial<Pick<RoomReady, 'toast'>> & { stale?: boolean } = {},
+): RoomViewModel {
+  const { stale = false, toast = null } = more;
+  return {
+    status: 'ready',
+    data: { ...data, zone: ZONE, toast, onRefresh: noop },
+    refreshing: false,
+    stale,
+  };
+}
+
+function member(fields: Partial<RoomMember>): RoomViewModel {
+  return ready({ ...roomMember, ...fields });
+}
+
+function closed(
+  reason: NonNullable<RoomComposer['closed']>['reason'],
+  until: string | null = null,
+  room: Partial<RoomMember['room']> = {},
+): RoomViewModel {
+  return member({
+    room: { ...ROOM, ...room },
+    composer: { ...COMPOSER, attach: [], closed: { reason, until } },
+  });
+}
+
+export const roomDiscussion = member({});
+
+/** Every kind of message, and one's own in each of its states. */
+export const roomMessages = member({
+  entries: [
+    ...TALK,
+    entry(message(45, '15:45', MORGAN, 'This is the last one.', { attachment: AGENDA })),
+    entry(message(46, '15:46', MORGAN, null, { attachment: HALL })),
+    entry(message(47, '15:47', LEE, null, { attachment: WALK })),
+    entry(message(48, '15:48', LEE, null, { shared: SHARED_WARD })),
+    entry(message(49, '15:49', null, null, { status: 'removed' })),
+    entry(message(50, '15:50', null, 'I moved away, but good luck.')),
+    entry(
+      own(51, '15:51', 'Thank you both.', {
+        replyTo: {
+          messageId: fixtureId(99),
+          position: null,
+          author: null,
+          text: null,
+          attachment: null,
+        },
+      }),
+    ),
+    entry(own(null, '15:52', 'Here is a word that waits.', { status: 'held' })),
+    entry(
+      own(null, '15:53', null, {
+        status: 'processing',
+        attachment: { ...HALL, state: 'processing' },
+      }),
+    ),
+    entry(own(null, '15:54', 'I will be there at seven.'), {
+      local: { status: 'pending', errorCode: null, isReplyRefused: false },
+    }),
+    entry(own(null, '15:55', 'Can somebody bring chairs?'), {
+      local: { status: 'failed', errorCode: null, isReplyRefused: false },
+    }),
+  ],
+});
+
+function chosen(attachment: ChosenAttachment): RoomViewModel {
+  return member({ composer: { ...COMPOSER, attachment } });
+}
+export const roomFile = chosen(CHOSEN_FILE);
+export const roomVideo = chosen(CHOSEN_VIDEO);
+export const roomPreparing = chosen({ ...CHOSEN_VIDEO, status: 'preparing', progress: 0.3 });
+/** No video and no file can be added: + opens the photos at once. */
+export const roomPhotosOnly = ready({
+  ...roomMember,
+  room: {
+    ...GROUP,
+    send: { can: true, attachments: ['photo'], links: true, slowModeSeconds: 0, nextAt: null },
+  },
+  recordHref: null,
+  composer: { ...COMPOSER, attach: ['photo'] },
+});
+export const roomUploading = chosen({ ...CHOSEN_FILE, status: 'uploading', progress: 0.6 });
+export const roomWaiting = chosen({ ...CHOSEN_FILE, status: 'waiting' });
+export const roomStopped = chosen({ ...CHOSEN_VIDEO, status: 'stopped' });
+export const roomNotUploaded = chosen({
+  ...CHOSEN_FILE,
+  status: 'failed',
+  problem: 'uploads_paused',
+});
+export const roomRefused = chosen({
+  ...CHOSEN_FILE,
+  name: `${LONG_TEXT.officeTitle}.pdf`,
+  size: 31_000_000,
+  status: 'refused',
+  problem: 'tooLarge',
+});
+
+/** One's own that did not pass the check, and a file on its way. */
+export const roomBlocked = member({
+  entries: [
+    ...TALK.slice(-2),
+    entry(
+      own(null, '15:56', 'The sign-up sheet.', {
+        status: 'blocked',
+        attachment: { ...AGENDA, state: 'blocked' },
+      }),
+    ),
+    entry(own(null, '15:57', null, { attachment: { ...AGENDA, state: 'processing' } }), {
+      local: { status: 'pending', errorCode: null, isReplyRefused: false },
+    }),
+  ],
+});
+
+/** It opens at what is new. */
+export const roomNew = member({
+  entries: [
+    ...TALK,
+    ...Array.from({ length: 14 }, (_, at) =>
+      entry(
+        message(
+          45 + at,
+          `16:${String(at + 10)}`,
+          at % 3 === 0 ? LEE : MORGAN,
+          `New line ${String(at + 1)} of the evening.`,
+        ),
+      ),
+    ),
+  ],
+  newFrom: 44,
+  hasUnseen: true,
+  atEnd: false,
+});
+
+export const roomEmpty = member({ entries: [] });
+export const roomGroup = member({
+  room: GROUP,
+  recordHref: null,
+  onOpenGroup: noop,
+  onHandOver: noop,
+});
+/** A video, a file and a photo in a group, somebody else's and one's own. */
+export const roomGroupFiles = member({
+  room: GROUP,
+  recordHref: null,
+  onOpenGroup: noop,
+  entries: [
+    entry(message(41, '15:41', LEE, 'The way to the hall.', { attachment: WALK })),
+    entry(message(45, '15:45', MORGAN, 'This is the last one.', { attachment: AGENDA })),
+    entry(own(46, '15:46', 'The hall, set up.', { attachment: HALL })),
+    entry(own(47, '15:47', null, { attachment: AGENDA })),
+  ],
+});
+export const roomMuted = member({ room: { ...ROOM, muted: true } });
+export const roomReplying = member({ composer: { ...COMPOSER, replyTo: QUESTIONS } });
+export const roomOlderLoading = member({ older: 'loading' });
+export const roomOlderFailed = member({ older: 'failed' });
+export const roomNewerFailed = member({ newer: 'failed', atEnd: false });
+export const roomSlow = member({
+  composer: {
+    ...COMPOSER,
+    readDraft: () => 'A second thought.',
+    nextAt: '2026-11-16T17:00:14.000Z',
+  },
+});
+export const roomPaused = closed('paused');
+export const roomReadOnly = closed('read_only');
+export const roomArchived = closed('archived');
+export const roomRestricted = closed('restricted', '2026-11-20T15:00:00.000Z');
+export const roomSuspended = closed('suspended');
+export const roomMoved = closed('moved', null, {
+  movedTo: {
+    kind: 'office',
+    id: fixtureId(402),
+    slug: 'zz-cedar-bend-school-board',
+    name: 'School Board',
+    place: 'Cedar Bend',
+  },
+});
+
+const LONG_FIRST = message(1, '15:35', LONG_PERSON, LONG_TEXT.message);
+export const roomLongText = member({
+  room: {
+    ...ROOM,
+    title: LONG_TEXT.officeTitle,
+    subject: {
+      kind: 'office',
+      id: fixtureId(403),
+      slug: 'zz-long',
+      name: LONG_TEXT.officeTitle,
+      place: LONG_TEXT.placeName,
+      officeTypeId: 'school-board',
+      photo: null,
+      photoCredit: null,
+      standing: 'current',
+    },
+  },
+  entries: [
+    entry(LONG_FIRST),
+    entry(
+      message(2, '15:36', LEE, LONG_TEXT.url, {
+        replyTo: replyOf(LONG_FIRST),
+        attachment: { ...AGENDA, name: `${LONG_TEXT.officeTitle}.pdf` },
+      }),
+    ),
+    entry(own(3, '15:37', LONG_TEXT.message, { replyTo: replyOf(LONG_FIRST) })),
+  ],
+  composer: { ...COMPOSER, replyTo: LONG_FIRST },
+});
+
+/** As many messages as are ever held at once. */
+export const roomMany = member({
+  older: 'more',
+  entries: Array.from({ length: 400 }, (_, at) => {
+    const minute = 6 * 60 + at;
+    const clock = `${String(Math.floor(minute / 60)).padStart(2, '0')}:${String(minute % 60).padStart(2, '0')}`;
+    const words = 'words of a longer line '.repeat(1 + (at % 5));
+    return entry(
+      at % 7 === 0
+        ? own(at + 1, clock, `Mine ${String(at)}`)
+        : message(at + 1, clock, at % 3 === 0 ? LEE : MORGAN, `Line ${String(at)}, ${words}`),
+    );
+  }),
+});
+
+const SUBJECT = ROOM.subject;
+
+function outside(state: DiscussionState, justLeft = false): RoomViewModel {
+  if (SUBJECT === null) throw new Error('The room of the fixtures has a subject.');
+  return ready({
+    access: 'none',
+    subject: SUBJECT,
+    recordHref: '/office/zz-cedar-bend-school-board-3',
+    state,
+    justLeft,
+    joining: false,
+    onJoin: noop,
+    onReport: noop,
+    report: fixtureReportFlow(),
+    block: fixtureBlockFlow(),
+  });
+}
+
+export const roomOutside = outside('none');
+export const roomLeft = outside('left');
+export const roomJustLeft = outside('left', true);
+export const roomPending = outside('pending');
+export const roomFull = outside('full');
+export const roomChatLimit = outside('chat_limit');
+export const roomJoinsPaused = outside('paused');
+export const roomClosed = outside('closed');
+export const roomUnavailable = outside('unavailable');
+
+export const roomStale = ready(roomMember, { stale: true });
+export const roomLoading: RoomViewModel = { status: 'loading' };
+export const roomOffline: RoomViewModel = { status: 'offline', onRetry: noop };
+export const roomError: RoomViewModel = { status: 'error', code: 'internal', onRetry: noop };
+export const roomNotFound: RoomViewModel = { status: 'error', code: 'not_found', onRetry: noop };

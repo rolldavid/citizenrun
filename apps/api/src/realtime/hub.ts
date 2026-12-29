@@ -358,6 +358,9 @@ export function createHub(deps: {
         case 'message':
           sendToUser(event.u, { type: 'message', conversationId: event.c, messageId: event.m });
           return;
+        case 'room_reply':
+          rooms.answered(event.u, event.r, event.v);
+          return;
         case 'read':
           sendToUser(event.u, { type: 'read', conversationId: event.c, messageId: event.m });
           return;

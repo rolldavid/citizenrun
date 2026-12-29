@@ -5,6 +5,7 @@ import {
   insertPost,
   insertPostTag,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, PostViewPageSchema } from '@citizenrun/shared';
 import type { ErrorCode, PostViewPage } from '@citizenrun/shared';
@@ -13,6 +14,9 @@ import { signIn } from '../../testing/auth.ts';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-PPL-02: GET /v1/people/:id/posts, the posts that tag a person. Authors are factory users made
 // 30 days before the real time, so establishedAuthor (the database's clock) admits them.

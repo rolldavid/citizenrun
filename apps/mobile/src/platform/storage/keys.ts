@@ -293,6 +293,13 @@ export const STORAGE_KEY_RULES = {
     isExpired: pendingExpired,
     normalize: (value) => pendingRecordOf(value) ?? value,
   },
+  'chats.addedSeen': {
+    scope: 'persistent',
+    userData: true,
+    isValid: isIsoInstant,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
   'appBar.closedAt': {
     scope: 'persistent',
     userData: false,

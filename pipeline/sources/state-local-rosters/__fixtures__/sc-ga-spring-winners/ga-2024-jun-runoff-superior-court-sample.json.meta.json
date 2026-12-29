@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-sources-ga/master/2024/export-2024JunPriRunoff.json",
+  "fetchedAt": "2026-12-27T13:05:00.000Z",
+  "sha256": "2ebb558d54b98f0f89fc2b4b692eced5216d32763886ba47f3298da230dbe413",
+  "contentType": "application/json",
+  "originalSha256": "f0fe527182061cbca377d6471b19dea3884eef3f0a3f04998ec5477bd6e279d5",
+  "transformations": [
+    "kept all 4 Superior Court runoff contests from GA June 2024 OpenElections export and replaced candidate names with synthetic placeholders"
+  ]
+}

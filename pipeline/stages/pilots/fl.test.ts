@@ -408,7 +408,7 @@ describe('Florida, the merged template', () => {
       ],
     ]);
     expect(shortRows(districts, LEE_MOSQUITO, 'special-districts')).toEqual([
-      ['Lee County Mosquito Control District Commissioner', 'special-district-other', 3, false],
+      ['Lee County Mosquito Control District Commissioner', 'special-district-other', 7, false],
     ]);
     expect(shortRows(districts, PORT_MALABAR, 'special-districts')).toEqual([
       [
@@ -591,7 +591,7 @@ describe('Florida, the merged template', () => {
     ).toEqual(generals);
     expect(
       datesOf(districts, LEE_MOSQUITO, 'Lee County Mosquito Control District Commissioner'),
-    ).toEqual(['2028-11-07 general null']);
+    ).toEqual(['2026-11-03 general null', '2028-11-07 general null']);
     expect(
       datesOf(
         districts,

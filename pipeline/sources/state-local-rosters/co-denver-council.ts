@@ -15,6 +15,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   words,
 } from './types.ts';
@@ -111,6 +112,24 @@ export function parseDenverCouncilHtml(
       continue;
     }
 
+    if (isExplicitVacancyText(rawName)) {
+      rows.push(
+        directoryRow({
+          directory: CO_DENVER_COUNCIL.key,
+          unit: { state: 'CO', name: 'Denver', kind: 'city', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat,
+          holder: null,
+          vacant: true,
+          selection: 'elected',
+          sourceUrl: source.sourceUrl,
+          quote: desc !== '' ? `${rawName} | ${seat} | ${desc}` : `${rawName} | ${seat}`,
+          readOn: source.readOn,
+        }),
+      );
+      continue;
+    }
     if (BLOCKED_NAME.test(rawName)) {
       unread.push(`${seat} | ${rawName}`);
       continue;

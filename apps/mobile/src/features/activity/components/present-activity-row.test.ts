@@ -3,6 +3,7 @@ import { createI18n, relativeAge } from '@citizenrun/shared';
 import type {
   ActivityOfficeRef,
   ActivityPostRef,
+  ActivityRoomRef,
   NotificationView,
   PersonSummary,
   TFunction,
@@ -11,7 +12,7 @@ import type {
 import type { ReactElement } from 'react';
 import { describe, expect, it, vi } from 'vitest';
 
-import { activityHref } from '../view-models/activity.build';
+import { activityHref, isShownInActivity } from '../view-models/activity.build';
 import type { ActivityRow } from '../view-models/activity.types';
 
 import { presentActivityRow } from './present-activity-row';
@@ -71,6 +72,7 @@ const COMMENT = {
 };
 
 const PARENT_COMMENT_ID = '01890000-0000-7000-8000-000000001772';
+const ROOM_ID = '01890000-0000-7000-8000-000000001774';
 const REPORT_ID = '01890000-0000-7000-8000-000000001773';
 
 const TREASURER: ActivityOfficeRef = {
@@ -80,6 +82,20 @@ const TREASURER: ActivityOfficeRef = {
   jurisdictionName: 'Fixture County',
   officeTypeId: 'county-treasurer',
 };
+
+const DISCUSSION: ActivityRoomRef = {
+  id: ROOM_ID,
+  kind: 'discussion',
+  name: null,
+  subject: {
+    kind: 'office',
+    id: TREASURER.id,
+    slug: TREASURER.slug,
+    name: TREASURER.title,
+    place: 'Fixture County',
+  },
+};
+const NAMELESS_ROOM: ActivityRoomRef = { ...DISCUSSION, subject: null };
 
 const COMMON = {
   id: '01890000-0000-7000-8000-000000001701',
@@ -168,6 +184,7 @@ const FILED: NotificationView = {
   office: TREASURER,
   person: ORTIZ,
   candidacyId: CANDIDACY_ID,
+  electionDate: null,
 };
 
 const PROMPT: NotificationView = {
@@ -214,11 +231,6 @@ function said(notification: NotificationView, given: ActivityRowCtx = ctx): stri
 /** The parts of the sentence a row draws. */
 function partsOf(text: unknown): readonly SentencePart[] {
   return (text as ReactElement<{ parts: readonly SentencePart[] }>).props.parts;
-}
-
-/** The words a row quotes on a line of their own under its sentence. */
-function underOf(text: unknown): string | null {
-  return (text as ReactElement<{ under: string | null }>).props.under;
 }
 
 function strongOf(text: unknown): string[] {
@@ -382,7 +394,7 @@ describe('presentActivityRow', () => {
     expect(props?.href).toBe('/office/fixture-county-treasurer/run');
   });
 
-  it('the end of a government gives its day and, on a line of its own, its source', () => {
+  it('the end of a government gives its day and names no source', () => {
     const ends = (
       endsOn: string,
       over: Partial<Extract<NotificationView, { type: 'government_ends' }>> = {},
@@ -401,10 +413,8 @@ describe('presentActivityRow', () => {
     expect(saidOf(props?.text)).toBe(
       'The government of Fixture County Treasurer ends on Dec 31, 2027.',
     );
-    expect(props?.note).toBe('Source: laws.example.test');
-    expect(props?.accessibleText).toBe(
-      'The government of Fixture County Treasurer ends on Dec 31, 2027. Source: laws.example.test',
-    );
+    expect(props?.note).toBeUndefined();
+    expect(props?.accessibleText).toBe(saidOf(props?.text));
     expect(strongOf(props?.text)).toEqual(['Fixture County Treasurer']);
     expect(props?.leading.kind).toBe('office');
     expect(props?.href).toBe('/office/fixture-county-treasurer/run');
@@ -413,10 +423,6 @@ describe('presentActivityRow', () => {
     expect(said(ends('2027-03-06'), late)).toContain('ended on Mar 6, 2027.');
     expect(said(ends('2027-03-06', { timezone: 'America/Los_Angeles' }), late)).toContain(
       'ends on Mar 6, 2027.',
-    );
-    // An address with no host to name leaves the line out.
-    expect(said(ends('2027-12-31', { sourceUrl: 'not an address' }))).toBe(
-      'The government of Fixture County Treasurer ends on Dec 31, 2027.',
     );
   });
 
@@ -428,22 +434,21 @@ describe('presentActivityRow', () => {
         office: TREASURER,
         person: ORTIZ,
         candidacyId: CANDIDACY_ID,
+        electionDate: null,
       }),
       t,
       ctx,
       'day',
     );
-    expect(saidOf(props?.text)).toBe('Fixture Candidate Ortiz registered to run.');
-    expect(props?.note).toBe('Fixture County Treasurer.');
     expect(props?.accessibleText).toBe(
-      'Fixture Candidate Ortiz registered to run. Fixture County Treasurer.',
+      'Fixture Candidate Ortiz registered to run for Fixture County Treasurer.',
     );
-    expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz']);
+    expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz', 'Fixture County Treasurer']);
     expect(props?.leading.kind).toBe('office');
     expect(props?.href).toBe('/c/fixture-candidate-ortiz');
   });
 
-  it('a vote says how the holder voted, on what, on which day, and where it is recorded', () => {
+  it('a vote says how the holder voted, on what, and on which day', () => {
     const voted = (
       option: string,
       over: Partial<Extract<NotificationView, { type: 'new_vote' }>> = {},
@@ -468,9 +473,7 @@ describe('presentActivityRow', () => {
     expect(saidOf(props?.text)).toBe(
       'Fixture Candidate Ortiz voted no on H.R. 7 "A fixture measure".',
     );
-    expect(props?.note).toBe(
-      'Fixture County Treasurer. Vote of Mar 1, 2027. Source: rolls.example.test',
-    );
+    expect(props?.note).toBe('Fixture County Treasurer. Vote of Mar 1, 2027.');
     expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz']);
     expect(props?.leading.kind).toBe('office');
     expect(props?.href).toBe('/c/fixture-candidate-ortiz/record');
@@ -490,28 +493,13 @@ describe('presentActivityRow', () => {
     // An option this build has no sentence for is given as the record has it.
     expect(said(voted('paired_yes'))).toContain('is recorded as "paired yes" on H.R. 7');
     // The day is the newest vote's, so a row of several votes names no day beside the one it shows.
-    expect(said(voted('yes', { rollCallCount: 3 }))).toContain(
-      '2 more new votes. Source: rolls.example.test',
-    );
-    expect(said(voted('yes', { rollCallCount: 2 }))).toContain('1 more new vote. Source');
-    // A vote worked out from the result says so before the name, and never reads as a recorded one.
-    const vote = {
-      measureNumber: 'H.R. 7',
-      measureTitle: 'A fixture measure',
-      voteBasis: 'tally_derived',
-      option: 'yes',
-      itemUrl: 'https://www.rolls.example.test/2027/7',
-    } as const;
-    const workedOut = presentActivityRow(rowOf(voted('yes', { vote })), t, ctx, 'day');
-    expect(saidOf(workedOut?.text)).toBe(
-      'Worked out from the result: Fixture Candidate Ortiz voted yes on H.R. 7 "A fixture measure".',
-    );
-    expect(strongOf(workedOut?.text)).toEqual(['Fixture Candidate Ortiz']);
+    expect(said(voted('yes', { rollCallCount: 3 }))).toMatch(/2 more new votes\.$/);
+    expect(said(voted('yes', { rollCallCount: 2 }))).toMatch(/1 more new vote\.$/);
     // No sentence without the vote, as while it is held.
     expect(presentActivityRow(rowOf(voted('no', { vote: null })), t, ctx, 'day')).toBeNull();
   });
 
-  it('a long measure title is cut and the source still named', () => {
+  it('a long measure title is cut', () => {
     const props = presentActivityRow(
       rowOf({
         ...COMMON,
@@ -537,7 +525,7 @@ describe('presentActivityRow', () => {
     expect(saidOf(props?.text)).toContain('…"');
   });
 
-  it('a money report gives the total, its day and its filing', () => {
+  it('a money report gives the total and its day', () => {
     const raised = (
       over: Partial<Extract<NotificationView, { type: 'new_money' }>> = {},
     ): NotificationView => ({
@@ -557,7 +545,7 @@ describe('presentActivityRow', () => {
     expect(saidOf(props?.text)).toBe(
       'Fixture Candidate Ortiz has raised $43,210 in 2025-26, as of Sep 30, 2026.',
     );
-    expect(props?.note).toBe('Fixture County Treasurer. Source: filings.example.test');
+    expect(props?.note).toBe('Fixture County Treasurer.');
     expect(props?.leading.kind).toBe('office');
     expect(props?.href).toBe('/c/fixture-candidate-ortiz/funding');
     // The total before the newest report stands with its own day.
@@ -570,25 +558,22 @@ describe('presentActivityRow', () => {
       /^It was \$30,000 as of Jun 30, 2026\./,
     );
     // The newest person is named, and the others of the office are counted.
-    expect(said(raised({ count: 3 }))).toContain(
-      '2 more people with new reports for this office. Source: filings.example.test',
-    );
-    // No filing to name leaves the source out.
-    expect(said(raised({ sourceUrl: null }))).toMatch(/Sep 30, 2026\. Fixture County Treasurer\.$/);
+    expect(said(raised({ count: 3 }))).toMatch(/2 more people with new reports for this office\.$/);
     // A report that states no last day: the total and its period, and no day.
     expect(said(raised({ asOf: null }))).toBe(
-      'Fixture Candidate Ortiz has raised $43,210 in 2025-26. Fixture County Treasurer. Source: filings.example.test',
+      'Fixture Candidate Ortiz has raised $43,210 in 2025-26. Fixture County Treasurer.',
     );
     expect(
       presentActivityRow(rowOf(raised({ totalReceiptsCents: null })), t, ctx, 'day'),
     ).toBeNull();
   });
 
-  it('results say the election and the source, and no count of votes', () => {
+  it('results say the election, and no count of votes', () => {
     const results: NotificationView = {
       ...COMMON,
       type: 'result_certified',
       office: TREASURER,
+      person: null,
       electionDate: '2026-11-03',
       officeCount: 1,
       sourceUrl: 'https://www.results.example.test/2026',
@@ -596,12 +581,9 @@ describe('presentActivityRow', () => {
     const props = presentActivityRow(rowOf(results), t, ctx, 'day');
     expect(saidOf(props?.text)).toBe('Results are certified: Fixture County Treasurer.');
     expect(strongOf(props?.text)).toEqual(['Fixture County Treasurer']);
-    expect(props?.note).toBe('Election of Nov 3, 2026. Source: results.example.test');
+    expect(props?.note).toBe('Election of Nov 3, 2026.');
     expect(props?.leading.kind).toBe('office');
     expect(props?.href).toBe(`/office/${TREASURER.slug}?section=results`);
-    expect(presentActivityRow(rowOf({ ...results, sourceUrl: null }), t, ctx, 'day')?.note).toBe(
-      'Election of Nov 3, 2026.',
-    );
   });
 
   it('a new holder is named with the office and the first day', () => {
@@ -619,9 +601,7 @@ describe('presentActivityRow', () => {
     // The office stands in the note, where a long name cannot push it out of the row.
     expect(saidOf(props?.text)).toBe('Fixture Candidate Ortiz is new in office.');
     expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz']);
-    expect(props?.note).toBe(
-      'Fixture County Treasurer. In office since Jan 4, 2027. Source: council.example.test',
-    );
+    expect(props?.note).toBe('Fixture County Treasurer. In office since Jan 4, 2027.');
     expect(props?.href).toBe(`/office/${TREASURER.slug}`);
     expect(said({ ...taken, moreCount: 2 })).toContain(
       'Fixture Candidate Ortiz and 2 more people are new in office. Fixture County Treasurer.',
@@ -635,12 +615,18 @@ describe('presentActivityRow', () => {
   it('a row for many offices says how many and names the newest', () => {
     const many = { office: TREASURER, officeCount: 12, sourceUrl: 'https://a.example.test/1' };
     const results = presentActivityRow(
-      rowOf({ ...COMMON, ...many, type: 'result_certified', electionDate: '2026-11-03' }),
+      rowOf({
+        ...COMMON,
+        ...many,
+        type: 'result_certified',
+        person: null,
+        electionDate: '2026-11-03',
+      }),
       t,
       ctx,
       'day',
     );
-    expect(saidOf(results?.text)).toBe('Certified results for 12 offices you follow.');
+    expect(saidOf(results?.text)).toBe('Certified results for 12 offices.');
     expect(results?.note).toBe('Among them: Fixture County Treasurer.');
     const holders = presentActivityRow(
       rowOf({
@@ -655,7 +641,7 @@ describe('presentActivityRow', () => {
       ctx,
       'day',
     );
-    expect(saidOf(holders?.text)).toBe('New people in 12 offices you follow.');
+    expect(saidOf(holders?.text)).toBe('New people in 12 offices.');
     expect(holders?.note).toBe('Among them: Fixture County Treasurer.');
   });
 
@@ -693,35 +679,36 @@ describe('presentActivityRow', () => {
     expect(at(CREATED)).not.toMatch(/\d:\d\d/);
   });
 
-  it('a like names who liked the post', () => {
-    const one = presentActivityRow(
-      rowOf({ ...by([BELL]), type: 'like', post: POST }),
-      t,
-      ctx,
-      'day',
-    );
-    expect(one?.accessibleText).toBe('@test_bell liked your post.');
-    expect(saidOf(one?.text)).toBe(one?.accessibleText);
-    expect(strongOf(one?.text)).toEqual(['@test_bell']);
-    expect(underOf(one?.text)).toBeNull();
-    expect(one?.leading).toEqual({
-      kind: 'avatar',
-      image: null,
-      name: 'Bell Fixture',
-      handle: 'test_bell',
-    });
-    expect(one?.href).toBe(`/p/${POST.id}`);
-    expect(one?.followBack).toBeNull();
+  it('the notices of the feed are left out', () => {
+    const feed: NotificationView[] = [
+      { ...by([BELL]), type: 'like', post: POST },
+      { ...by([BELL]), type: 'comment', post: POST, comment: COMMENT },
+      {
+        ...by([BELL]),
+        type: 'reply',
+        post: POST,
+        comment: COMMENT,
+        parentCommentId: PARENT_COMMENT_ID,
+      },
+      { ...by([BELL, CRUZ], 3), type: 'repost', post: POST },
+      { ...by([BELL]), type: 'tag', post: POST },
+      notice('post_failed', 'post'),
+    ];
+    for (const n of feed) {
+      const row: ActivityRow = { notification: n, href: null, action: null, onOpen };
+      expect(presentActivityRow(row, t, ctx, 'day'), n.type).toBeNull();
+      expect(isShownInActivity(n), n.type).toBe(false);
+    }
   });
 
   it('a grouped row shows two people and counts the others', () => {
     const three = presentActivityRow(
-      rowOf({ ...by([BELL, CRUZ], 3), type: 'like', post: POST }),
+      rowOf({ ...by([BELL, CRUZ], 3), type: 'follow' }),
       t,
       ctx,
       'day',
     );
-    expect(three?.accessibleText).toBe('@test_bell and 2 other people liked your post.');
+    expect(three?.accessibleText).toBe('@test_bell and 2 other people followed you.');
     expect(saidOf(three?.text)).toBe(three?.accessibleText);
     expect(strongOf(three?.text)).toEqual(['@test_bell']);
     expect(three?.leading).toEqual({
@@ -732,37 +719,13 @@ describe('presentActivityRow', () => {
       ],
     });
     // Two people: the one named and one other.
-    expect(said({ ...by([BELL, CRUZ]), type: 'like', post: POST })).toBe(
-      '@test_bell and 1 other person liked your post.',
+    expect(said({ ...by([BELL, CRUZ]), type: 'follow' })).toBe(
+      '@test_bell and 1 other person followed you.',
     );
     // A group whose second person cannot be shown still counts everyone, behind one face.
     const alone = presentActivityRow(rowOf({ ...by([BELL], 4), type: 'follow' }), t, ctx, 'day');
     expect(alone?.leading.kind).toBe('avatar');
     expect(alone?.accessibleText).toBe('@test_bell and 3 other people followed you.');
-  });
-
-  it('a single repost row reads the single sentence and names who reposted', () => {
-    const one = presentActivityRow(
-      rowOf({ ...by([BELL]), type: 'repost', post: POST }),
-      t,
-      ctx,
-      'day',
-    );
-    expect(one?.accessibleText).toBe('@test_bell reposted your post.');
-    expect(saidOf(one?.text)).toBe(one?.accessibleText);
-    expect(strongOf(one?.text)).toEqual(['@test_bell']);
-    // Nothing of the post or of a line added to the repost stands under it.
-    expect(underOf(one?.text)).toBeNull();
-    expect(one?.leading).toEqual({
-      kind: 'avatar',
-      image: null,
-      name: 'Bell Fixture',
-      handle: 'test_bell',
-    });
-    expect(one?.followBack).toBeNull();
-    expect(one?.pinned).toBe(false);
-    expect(one?.unread).toBe(true);
-    expect(one?.ageLabel).toBe('56m');
   });
 
   it('a count of a thousand and more is grouped, in the sentence and in the name', () => {
@@ -773,109 +736,6 @@ describe('presentActivityRow', () => {
       'day',
     );
     expect(row?.accessibleText).toBe('@test_bell and 1,234,566 other people followed you.');
-  });
-
-  it('a grouped repost row reads the grouped sentence with count 2 for three actors and two avatars', () => {
-    const three = presentActivityRow(
-      rowOf({ ...by([BELL, CRUZ], 3), type: 'repost', post: POST }),
-      t,
-      ctx,
-      'day',
-    );
-    expect(three?.accessibleText).toBe('@test_bell and 2 other people reposted your post.');
-    expect(saidOf(three?.text)).toBe(three?.accessibleText);
-    // One name in the strong face: never a second person's.
-    expect(strongOf(three?.text)).toEqual(['@test_bell']);
-    expect(three?.leading).toEqual({
-      kind: 'avatars',
-      people: [
-        { kind: 'avatar', image: null, name: 'Bell Fixture', handle: 'test_bell' },
-        { kind: 'avatar', image: null, name: null, handle: 'test_cruz' },
-      ],
-    });
-    // Two people: the one named and one other.
-    expect(said({ ...by([BELL, CRUZ]), type: 'repost', post: POST })).toBe(
-      '@test_bell and 1 other person reposted your post.',
-    );
-    // Nobody left to name: no row.
-    expect(
-      presentActivityRow(rowOf({ ...by([]), type: 'repost', post: POST }), t, ctx, 'day'),
-    ).toBeNull();
-  });
-
-  it('a repost row opens its href', () => {
-    const notification: NotificationView = { ...by([BELL]), type: 'repost', post: POST };
-    const onOpen = vi.fn();
-    const props = presentActivityRow({ ...rowOf(notification), onOpen }, t, ctx, 'day');
-    // The original post: the one the viewer wrote.
-    expect(props?.href).toBe(`/p/${POST.id}`);
-    expect(props?.href).toBe(activityHref(notification));
-    props?.onPress?.();
-    expect(onOpen).toHaveBeenCalledTimes(1);
-  });
-
-  it('a comment and a reply quote how they start', () => {
-    const comment = presentActivityRow(
-      rowOf({ ...by([BELL]), type: 'comment', post: POST, comment: COMMENT }),
-      t,
-      ctx,
-      'day',
-    );
-    // The sentence is whole; the quoted words stand under it and follow it in the name.
-    expect(saidOf(comment?.text)).toBe('@test_bell commented on your post.');
-    expect(underOf(comment?.text)).toBe('A fixture comment, kept short.');
-    expect(comment?.accessibleText).toBe(
-      '@test_bell commented on your post. A fixture comment, kept short.',
-    );
-    expect(strongOf(comment?.text)).toEqual(['@test_bell']);
-    expect(comment?.leading.kind).toBe('avatar');
-
-    const reply = presentActivityRow(
-      rowOf({
-        ...by([CRUZ]),
-        type: 'reply',
-        post: POST,
-        comment: COMMENT,
-        parentCommentId: PARENT_COMMENT_ID,
-      }),
-      t,
-      ctx,
-      'day',
-    );
-    expect(saidOf(reply?.text)).toBe('@test_cruz replied to your comment.');
-    expect(underOf(reply?.text)).toBe('A fixture comment, kept short.');
-
-    // Grouped, with the newest one's words.
-    expect(said({ ...by([BELL, CRUZ], 3), type: 'comment', post: POST, comment: COMMENT })).toBe(
-      '@test_bell and 2 other people commented on your post. A fixture comment, kept short.',
-    );
-    expect(
-      said({
-        ...by([BELL, CRUZ]),
-        type: 'reply',
-        post: POST,
-        comment: COMMENT,
-        parentCommentId: PARENT_COMMENT_ID,
-      }),
-    ).toBe('@test_bell and 1 other person replied to your comment. A fixture comment, kept short.');
-    // A comment with nothing to quote is its sentence alone.
-    const bare = presentActivityRow(
-      rowOf({ ...by([BELL]), type: 'comment', post: POST, comment: { ...COMMENT, excerpt: '' } }),
-      t,
-      ctx,
-      'day',
-    );
-    expect(underOf(bare?.text)).toBeNull();
-    expect(bare?.accessibleText).toBe('@test_bell commented on your post.');
-  });
-
-  it('a tag names who tagged you', () => {
-    expect(said({ ...by([BELL]), type: 'tag', post: POST })).toBe(
-      '@test_bell tagged you in a post.',
-    );
-    expect(said({ ...by([BELL, CRUZ], 3), type: 'tag', post: POST })).toBe(
-      '@test_bell and 2 other people tagged you in posts.',
-    );
   });
 
   it('a single new follower can be followed back', () => {
@@ -941,16 +801,29 @@ describe('presentActivityRow', () => {
     expect(said(notice('content_removed', 'declaration'))).toBe(
       'We hid your public declaration from the office page.',
     );
-    expect(said(notice('post_failed', 'post'))).toBe(
-      "Your post couldn't be processed. Try posting it again.",
-    );
     expect(said(notice('profile_reset', 'user'))).toBe(
       'We removed part of your profile because it broke the content policy. Check your profile.',
     );
-    for (const kind of ['restored', 'post_failed', 'profile_reset'] as const) {
+    for (const kind of ['restored', 'profile_reset'] as const) {
       const props = presentActivityRow(rowOf(notice(kind, 'user')), t, ctx, 'day');
       expect(props?.leading).toEqual({ kind: 'icon', icon: 'info' });
       expect(strongOf(props?.text)).toEqual([]);
+    }
+  });
+
+  it('a sanction in a chat says what it means and where to appeal, when there is an address', () => {
+    const withAddress = { ...ctx, supportEmail: 'help@example.org' };
+    for (const [kind, sentence] of [
+      ['chat_removed', 'You can no longer take part in one of your chats.'],
+      ['chat_read_only', 'You can no longer write in one of your chats.'],
+    ] as const) {
+      const row = rowOf(notice(kind, 'room'));
+      expect(
+        presentActivityRow(row, t, { ...ctx, supportEmail: null }, 'day')?.accessibleText,
+      ).toBe(sentence);
+      expect(presentActivityRow(row, t, withAddress, 'day')?.accessibleText).toBe(
+        `${sentence} To appeal, email help@example.org.`,
+      );
     }
   });
 
@@ -994,9 +867,11 @@ describe('presentActivityRow', () => {
 
   it('words a new filing', () => {
     const props = presentActivityRow(rowOf(FILED), t, ctx, 'day');
-    expect(props?.accessibleText).toBe('Someone filed for Fixture County Treasurer.');
+    expect(props?.accessibleText).toBe(
+      'Fixture Candidate Ortiz filed for Fixture County Treasurer.',
+    );
     expect(saidOf(props?.text)).toBe(props?.accessibleText);
-    expect(strongOf(props?.text)).toEqual(['Fixture County Treasurer']);
+    expect(strongOf(props?.text)).toEqual(['Fixture Candidate Ortiz', 'Fixture County Treasurer']);
     // The office's own drawing stands before the sentence.
     expect(typeof illustrationFor('county-treasurer')).toBe('string');
     expect(props?.leading).toEqual({
@@ -1005,10 +880,10 @@ describe('presentActivityRow', () => {
     });
     expect(props?.href).toBe('/c/fixture-candidate-ortiz');
     expect(props?.ageLabel).toBe(relativeAge(CREATED, NOW, 'en', t));
-    // Nothing is offered beside it, and it says no more than that someone filed.
+    // Nothing is offered beside it, and it says no more than who filed.
     expect(props?.claim).toBeNull();
     expect(props?.followBack).toBeNull();
-    expect(props?.accessibleText).not.toMatch(/just|Ortiz/);
+    expect(props?.accessibleText).not.toMatch(/just/);
   });
 
   it('words a claim prompt', () => {
@@ -1166,12 +1041,9 @@ describe('presentActivityRow', () => {
   it('a kind this build does not draw', () => {
     // The removal of something that is not a post, a comment or a declaration has no sentence.
     expect(presentActivityRow(rowOf(notice('content_removed', 'user')), t, ctx, 'day')).toBeNull();
-    // A declaration whose declarer is gone has nobody to name, and so has a like.
+    // A declaration whose declarer is gone has nobody to name.
     expect(
       presentActivityRow(rowOf({ ...DECLARED, actors: [], actorCount: 0 }), t, ctx, 'day'),
-    ).toBeNull();
-    expect(
-      presentActivityRow(rowOf({ ...by([]), type: 'like', post: POST }), t, ctx, 'day'),
     ).toBeNull();
   });
 
@@ -1185,15 +1057,155 @@ describe('presentActivityRow', () => {
     expect(saidOf(props?.text)).not.toMatch(/[\uE000\uE001]/);
   });
 
-  it('a row about a post carries its picture, and only that row does', () => {
-    const thumb = { key: 'fixture/thumb.jpg', url: '/fixture/thumb.jpg', width: 320, height: 320 };
-    const post = { ...POST, thumb };
-    const about = (n: NotificationView) => presentActivityRow(rowOf(n), t, ctx, 'day')?.thumb;
-    const picture = { key: thumb.key, url: thumb.url };
-    expect(about({ ...by([AMES]), type: 'like', post })).toEqual(picture);
-    expect(about({ ...by([AMES]), type: 'comment', post, comment: COMMENT })).toEqual(picture);
-    // A repost, a share and a post of words send none.
-    expect(about({ ...by([AMES]), type: 'like', post: POST })).toBeNull();
-    expect(about({ ...by([AMES]), type: 'follow' })).toBeNull();
+  it('says what a list changed about a candidate, and for which election', () => {
+    type News = Extract<NotificationView, { type: 'candidacy_changed' }>['news'];
+    const changed = (news: News, electionDate: string | null = '2027-11-02'): NotificationView => ({
+      ...COMMON,
+      type: 'candidacy_changed',
+      office: TREASURER,
+      person: ORTIZ,
+      candidacyId: CANDIDACY_ID,
+      news,
+      electionDate,
+    });
+    const sentences = {
+      qualified: 'Fixture Candidate Ortiz qualified as a candidate for Fixture County Treasurer.',
+      on_ballot: 'Fixture Candidate Ortiz is on the ballot for Fixture County Treasurer.',
+      advanced: 'Fixture Candidate Ortiz advanced in the race for Fixture County Treasurer.',
+      withdrawn: 'Fixture Candidate Ortiz is no longer running for Fixture County Treasurer.',
+      disqualified:
+        'Fixture Candidate Ortiz was disqualified from the race for Fixture County Treasurer.',
+      again: 'Fixture Candidate Ortiz is a candidate for Fixture County Treasurer again.',
+    } as const satisfies Record<News, string>;
+    for (const news of Object.keys(sentences) as News[]) {
+      const props = presentActivityRow(rowOf(changed(news)), t, ctx, 'day');
+      expect(saidOf(props?.text), news).toBe(sentences[news]);
+      expect(strongOf(props?.text), news).toEqual([
+        'Fixture Candidate Ortiz',
+        'Fixture County Treasurer',
+      ]);
+      expect(props?.note, news).toBe('Election of Nov 2, 2027.');
+      expect(props?.accessibleText, news).toBe(`${sentences[news]} Election of Nov 2, 2027.`);
+      expect(props?.leading, news).toEqual({
+        kind: 'office',
+        illustration: illustrationFor('county-treasurer'),
+      });
+      expect(props?.href, news).toBe('/c/fixture-candidate-ortiz');
+    }
+    // An election with no day on file is not named.
+    const dayless = presentActivityRow(rowOf(changed('withdrawn', null)), t, ctx, 'day');
+    expect(dayless?.accessibleText).toBe(sentences.withdrawn);
+    // News this build does not know is not drawn.
+    const later = { ...changed('withdrawn'), news: 'future_news' } as unknown as NotificationView;
+    expect(presentActivityRow(rowOf(later), t, ctx, 'day')).toBeNull();
+  });
+
+  it('a filing and a registration say for which election', () => {
+    const filed = { ...FILED, electionDate: '2027-11-02' } as NotificationView;
+    expect(said(filed)).toBe(
+      'Fixture Candidate Ortiz filed for Fixture County Treasurer. Election of Nov 2, 2027.',
+    );
+  });
+
+  it('results name the candidate the reader follows', () => {
+    const results: NotificationView = {
+      ...COMMON,
+      type: 'result_certified',
+      office: TREASURER,
+      person: ORTIZ,
+      electionDate: '2026-11-03',
+      officeCount: 1,
+      sourceUrl: null,
+    };
+    expect(presentActivityRow(rowOf(results), t, ctx, 'day')?.note).toBe(
+      'Fixture Candidate Ortiz was in this race. Election of Nov 3, 2026.',
+    );
+  });
+
+  it('words a new chat, an invitation, added discussions and answers', () => {
+    const chat = presentActivityRow(
+      rowOf({ ...by([BELL]), type: 'new_chat', conversationId: ROOM_ID }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(chat?.accessibleText).toBe('New chat with @test_bell.');
+    expect(chat?.leading.kind).toBe('avatar');
+    expect(chat?.href).toBe(`/messages/${ROOM_ID}`);
+
+    const invited = presentActivityRow(
+      rowOf({
+        ...by([BELL]),
+        type: 'group_invited',
+        invitationId: ROOM_ID,
+        groupName: 'Fixture Neighbors',
+      }),
+      t,
+      ctx,
+      'day',
+    );
+    expect(invited?.accessibleText).toBe('@test_bell invited you to Fixture Neighbors.');
+    expect(strongOf(invited?.text)).toEqual(['@test_bell', 'Fixture Neighbors']);
+    expect(invited?.href).toBe('/chats/requests');
+
+    const added: NotificationView = {
+      ...COMMON,
+      type: 'discussion_added',
+      room: DISCUSSION,
+      discussionCount: 1,
+    };
+    const one = presentActivityRow(rowOf(added), t, ctx, 'day');
+    expect(one?.accessibleText).toBe('Fixture County Treasurer was added to your chats.');
+    expect(one?.leading).toEqual({ kind: 'icon', icon: 'chats' });
+    expect(one?.href).toBe(`/chats/discussion/${ROOM_ID}`);
+    const several = presentActivityRow(rowOf({ ...added, discussionCount: 3 }), t, ctx, 'day');
+    expect(several?.accessibleText).toBe('3 discussions were added to your chats.');
+    expect(several?.href).toBe('/chats');
+
+    const reply: NotificationView = {
+      ...by([BELL]),
+      type: 'room_reply',
+      room: DISCUSSION,
+      messageId: ROOM_ID,
+      position: 7,
+    };
+    expect(said(reply)).toBe('@test_bell replied to you in Fixture County Treasurer.');
+    expect(activityHref(reply)).toBe(`/chats/discussion/${ROOM_ID}`);
+    const group = { id: ROOM_ID, kind: 'group', name: 'Fixture Neighbors', subject: null } as const;
+    expect(said({ ...reply, ...by([BELL, CRUZ], 3), room: group })).toBe(
+      '@test_bell and 2 other people replied to you in Fixture Neighbors.',
+    );
+  });
+
+  it('a row about a chat with nobody or nothing to name is left out', () => {
+    const gone: NotificationView[] = [
+      { ...by([]), type: 'new_chat', conversationId: ROOM_ID },
+      { ...by([]), type: 'group_invited', invitationId: ROOM_ID, groupName: 'Fixture' },
+      {
+        ...by([]),
+        type: 'room_reply',
+        room: DISCUSSION,
+        messageId: ROOM_ID,
+        position: 1,
+      },
+      { ...COMMON, type: 'discussion_added', room: NAMELESS_ROOM, discussionCount: 1 },
+      {
+        ...by([BELL]),
+        type: 'room_reply',
+        room: NAMELESS_ROOM,
+        messageId: ROOM_ID,
+        position: 1,
+      },
+    ];
+    for (const n of gone) {
+      expect(presentActivityRow(rowOf(n), t, ctx, 'day'), n.type).toBeNull();
+      expect(isShownInActivity(n), n.type).toBe(false);
+    }
+  });
+
+  it('no row names a source', () => {
+    for (const n of [FILED, DECLARED, CHANGED, PROMPT]) {
+      expect(said(n)).not.toMatch(/source|confirm|checked/i);
+    }
   });
 });

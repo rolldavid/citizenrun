@@ -48,8 +48,19 @@ export const STATES = {
     name: 'Dana Okafor',
     handle: 'dana_okafor',
   },
+  // In a list of many people, and on the open row of that list.
+  tinted: { size: 'md', image: null, name: 'Carol Wynn', handle: 'carol_wynn', ground: 'tint' },
+  tintedOpen: {
+    size: 'md',
+    image: null,
+    name: 'Carol Wynn',
+    handle: 'carol_wynn',
+    ground: 'surface',
+  },
 } as const satisfies Readonly<Record<string, AvatarProps>>;
 
 export const PREVIEW: Readonly<Partial<Record<keyof typeof STATES, InteractionPreviewState>>> = {};
 
-export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {};
+export const GROUND: Readonly<Partial<Record<keyof typeof STATES, ColorToken>>> = {
+  tintedOpen: 'tintBlue',
+};

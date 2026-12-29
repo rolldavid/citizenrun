@@ -32,6 +32,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110036
     office_type_id: city-council
     term_years: 2
@@ -50,6 +51,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110038
     office_type_id: city-council
     term_years: 4
@@ -86,6 +88,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110047
     office_type_id: city-council
     term_years: 4
@@ -104,6 +107,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110051
     office_type_id: city-council
     term_years: 4
@@ -113,6 +117,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110052
     office_type_id: city-council
     term_years: 4
@@ -131,6 +136,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110055
     office_type_id: city-council
     term_years: 4
@@ -140,6 +146,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110056
     office_type_id: city-council
     term_years: 4
@@ -176,6 +183,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110062
     office_type_id: city-council
     term_years: 4
@@ -185,6 +193,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110063
     office_type_id: city-council
     term_years: 4
@@ -194,6 +203,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110065
     office_type_id: city-council
     term_years: 4
@@ -212,6 +222,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110069
     office_type_id: city-council
     term_years: 4
@@ -221,6 +232,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110071
     office_type_id: city-council
     term_years: 4
@@ -230,6 +242,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110072
     office_type_id: city-council
     term_years: 4
@@ -239,6 +252,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110076
     office_type_id: city-council
     term_years: 4
@@ -320,6 +334,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110093
     office_type_id: city-council
     term_years: 4
@@ -329,6 +344,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110094
     office_type_id: city-council
     term_years: 4
@@ -347,6 +363,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110096
     office_type_id: city-council
     term_years: 4
@@ -356,6 +373,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110097
     office_type_id: city-council
     term_years: 2
@@ -383,6 +401,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110100
     office_type_id: city-council
     term_years: 4
@@ -401,6 +420,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110102
     office_type_id: city-council
     term_years: 2
@@ -437,6 +457,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110108
     office_type_id: city-council
     term_years: 4
@@ -464,6 +485,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110112
     office_type_id: city-council
     term_years: 4
@@ -491,6 +513,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110117
     office_type_id: city-council
     term_years: 4
@@ -518,6 +541,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:110120
     office_type_id: city-council
     term_years: 4
@@ -527,6 +551,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:110121
     office_type_id: city-council
     term_years: 2
@@ -554,6 +579,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131692
     office_type_id: city-council
     term_years: 4
@@ -572,6 +598,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131694
     office_type_id: city-council
     term_years: 4
@@ -581,6 +608,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131695
     office_type_id: city-council
     term_years: 4
@@ -635,6 +663,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131702
     office_type_id: city-council
     term_years: 4
@@ -653,6 +682,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131704
     office_type_id: city-council
     term_years: 4
@@ -662,6 +692,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131705
     office_type_id: city-council
     term_years: 2
@@ -698,6 +729,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131709
     office_type_id: city-council
     term_years: 4
@@ -716,6 +748,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131711
     office_type_id: city-council
     term_years: 4
@@ -743,6 +776,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131714
     office_type_id: city-council
     term_years: 4
@@ -761,6 +795,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131716
     office_type_id: city-council
     term_years: 4
@@ -770,6 +805,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131717
     office_type_id: city-council
     term_years: 2
@@ -806,6 +842,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131721
     office_type_id: city-council
     term_years: 4
@@ -824,6 +861,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131723
     office_type_id: city-council
     term_years: 4
@@ -833,6 +871,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131724
     office_type_id: city-council
     term_years: 4
@@ -860,6 +899,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131728
     office_type_id: city-council
     term_years: 4
@@ -869,6 +909,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131729
     office_type_id: city-council
     term_years: 4
@@ -896,6 +937,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131732
     office_type_id: city-council
     term_years: 4
@@ -905,6 +947,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131733
     office_type_id: city-council
     term_years: 4
@@ -938,6 +981,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131737
     office_type_id: city-council
     term_years: 2
@@ -965,6 +1009,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131740
     office_type_id: city-council
     term_years: 4
@@ -1010,6 +1055,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 4
   - unit_key: census:131745
     office_type_id: city-council
     term_years: 4
@@ -1019,6 +1065,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131746
     office_type_id: city-council
     term_years: 4
@@ -1028,6 +1075,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131747
     office_type_id: city-council
     term_years: 4
@@ -1037,6 +1085,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131748
     office_type_id: city-council
     term_years: 4
@@ -1055,6 +1104,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131750
     office_type_id: city-council
     term_years: 4
@@ -1073,6 +1123,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131752
     office_type_id: city-council
     term_years: 2
@@ -1136,6 +1187,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131759
     office_type_id: city-council
     term_years: 4
@@ -1163,6 +1215,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131762
     office_type_id: city-council
     term_years: 4
@@ -1226,6 +1279,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131770
     office_type_id: city-council
     term_years: 4
@@ -1253,6 +1307,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131773
     office_type_id: city-council
     term_years: 4
@@ -1271,6 +1326,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131775
     office_type_id: city-council
     term_years: 4
@@ -1289,6 +1345,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131777
     office_type_id: city-council
     term_years: 4
@@ -1298,6 +1355,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131778
     office_type_id: city-council
     term_years: 2
@@ -1334,6 +1392,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:131782
     office_type_id: city-council
     term_years: 4
@@ -1343,6 +1402,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131783
     office_type_id: city-council
     term_years: 4
@@ -1352,6 +1412,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:131784
     office_type_id: city-council
     term_years: 4
@@ -1361,6 +1422,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:139452
     office_type_id: city-council
     term_years: 4
@@ -1370,6 +1432,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:139453
     office_type_id: city-council
     term_years: 4
@@ -1379,6 +1442,7 @@ entries:
     schedule: nc_municipal_partisan
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:139454
     office_type_id: city-council
     term_years: 4
@@ -1397,6 +1461,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:139456
     office_type_id: city-council
     term_years: 4
@@ -1439,6 +1504,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171126
     office_type_id: city-council
     term_years: 4
@@ -1466,6 +1532,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171129
     office_type_id: city-council
     term_years: 2
@@ -1484,6 +1551,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171131
     office_type_id: city-council
     term_years: 4
@@ -1529,6 +1597,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171136
     office_type_id: city-council
     term_years: 2
@@ -1574,6 +1643,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171142
     office_type_id: city-council
     term_years: 4
@@ -1583,6 +1653,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171143
     office_type_id: city-council
     term_years: 4
@@ -1601,6 +1672,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171145
     office_type_id: city-council
     term_years: 4
@@ -1610,6 +1682,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171146
     office_type_id: city-council
     term_years: 4
@@ -1619,6 +1692,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171147
     office_type_id: city-council
     term_years: 4
@@ -1628,6 +1702,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171148
     office_type_id: city-council
     term_years: 4
@@ -1652,6 +1727,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171151
     office_type_id: city-council
     term_years: 4
@@ -1670,6 +1746,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171153
     office_type_id: city-council
     term_years: 4
@@ -1706,6 +1783,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 4
   - unit_key: census:171157
     office_type_id: city-council
     term_years: 4
@@ -1715,6 +1793,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171158
     office_type_id: city-council
     term_years: 4
@@ -1733,6 +1812,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171160
     office_type_id: city-council
     term_years: 4
@@ -1742,6 +1822,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171161
     office_type_id: city-council
     term_years: 4
@@ -1787,6 +1868,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171166
     office_type_id: city-council
     term_years: 4
@@ -1796,6 +1878,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171167
     office_type_id: city-council
     term_years: 4
@@ -1805,6 +1888,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171168
     office_type_id: city-council
     term_years: 4
@@ -1832,6 +1916,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171171
     office_type_id: city-council
     term_years: 4
@@ -1841,6 +1926,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171172
     office_type_id: city-council
     term_years: 4
@@ -1877,6 +1963,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171176
     office_type_id: city-council
     term_years: 2
@@ -1913,6 +2000,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171180
     office_type_id: city-council
     term_years: 4
@@ -1931,6 +2019,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171182
     office_type_id: city-council
     term_years: 2
@@ -1967,6 +2056,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171186
     office_type_id: city-council
     term_years: 4
@@ -1985,6 +2075,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171188
     office_type_id: city-council
     term_years: 4
@@ -1994,6 +2085,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171189
     office_type_id: city-council
     term_years: 4
@@ -2003,6 +2095,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171190
     office_type_id: city-council
     term_years: 4
@@ -2012,6 +2105,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171191
     office_type_id: city-council
     term_years: 4
@@ -2063,6 +2157,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171197
     office_type_id: city-council
     term_years: 4
@@ -2099,6 +2194,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171202
     office_type_id: city-council
     term_years: 4
@@ -2135,6 +2231,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171206
     office_type_id: city-council
     term_years: 4
@@ -2144,6 +2241,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171207
     office_type_id: city-council
     term_years: 4
@@ -2162,6 +2260,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171209
     office_type_id: city-council
     term_years: 4
@@ -2171,6 +2270,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171210
     office_type_id: city-council
     term_years: 4
@@ -2180,6 +2280,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171211
     office_type_id: city-council
     term_years: 4
@@ -2189,6 +2290,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171212
     office_type_id: city-council
     term_years: 4
@@ -2207,6 +2309,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171215
     office_type_id: city-council
     term_years: 4
@@ -2216,6 +2319,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 4
   - unit_key: census:171216
     office_type_id: city-council
     term_years: 4
@@ -2261,6 +2365,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171221
     office_type_id: city-council
     term_years: 4
@@ -2279,6 +2384,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171223
     office_type_id: city-council
     term_years: 4
@@ -2297,6 +2403,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171225
     office_type_id: city-council
     term_years: 4
@@ -2414,6 +2521,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171239
     office_type_id: city-council
     term_years: 4
@@ -2423,6 +2531,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171240
     office_type_id: city-council
     term_years: 4
@@ -2432,6 +2541,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171241
     office_type_id: city-council
     term_years: 4
@@ -2459,6 +2569,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171245
     office_type_id: city-council
     term_years: 4
@@ -2504,6 +2615,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171250
     office_type_id: city-council
     term_years: 2
@@ -2522,6 +2634,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171252
     office_type_id: city-council
     term_years: 4
@@ -2531,6 +2644,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171255
     office_type_id: city-council
     term_years: 2
@@ -2603,6 +2717,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171264
     office_type_id: city-council
     term_years: 4
@@ -2612,6 +2727,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171265
     office_type_id: city-council
     term_years: 2
@@ -2630,6 +2746,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171267
     office_type_id: city-council
     term_years: 4
@@ -2657,6 +2774,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171270
     office_type_id: city-council
     term_years: 4
@@ -2666,6 +2784,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171271
     office_type_id: city-council
     term_years: 4
@@ -2693,6 +2812,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171274
     office_type_id: city-council
     term_years: 4
@@ -2720,6 +2840,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171277
     office_type_id: city-council
     term_years: 4
@@ -2765,6 +2886,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171283
     office_type_id: city-council
     term_years: 4
@@ -2774,6 +2896,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171284
     office_type_id: city-council
     term_years: 4
@@ -2792,6 +2915,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171286
     office_type_id: city-council
     term_years: 4
@@ -2819,6 +2943,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171289
     office_type_id: city-council
     term_years: 4
@@ -2888,6 +3013,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171297
     office_type_id: city-council
     term_years: 4
@@ -2906,6 +3032,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171299
     office_type_id: city-council
     term_years: 4
@@ -2915,6 +3042,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171301
     office_type_id: city-council
     term_years: 2
@@ -2933,6 +3061,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171303
     office_type_id: city-council
     term_years: 4
@@ -2942,6 +3071,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171304
     office_type_id: city-council
     term_years: 4
@@ -2951,6 +3081,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171306
     office_type_id: city-council
     term_years: 4
@@ -2960,6 +3091,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:171308
     office_type_id: city-council
     term_years: 4
@@ -2969,6 +3101,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 4
   - unit_key: census:171309
     office_type_id: city-council
     term_years: 4
@@ -2996,6 +3129,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:171313
     office_type_id: city-council
     term_years: 2
@@ -3041,6 +3175,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:186770
     office_type_id: city-council
     term_years: 4
@@ -3068,6 +3203,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:186775
     office_type_id: city-council
     term_years: 4
@@ -3086,6 +3222,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:186780
     office_type_id: city-council
     term_years: 4
@@ -3104,6 +3241,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:186782
     office_type_id: city-council
     term_years: 2
@@ -3140,6 +3278,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:186791
     office_type_id: city-council
     term_years: 4
@@ -3164,6 +3303,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:186796
     office_type_id: city-council
     term_years: 4
@@ -3173,6 +3313,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:186797
     office_type_id: city-council
     term_years: 4
@@ -3209,6 +3350,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:191042
     office_type_id: city-council
     term_years: 4
@@ -3236,6 +3378,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:191045
     office_type_id: city-council
     term_years: 4
@@ -3272,6 +3415,7 @@ entries:
     schedule: nc_municipal_primary
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:191049
     office_type_id: city-council
     term_years: 4
@@ -3281,6 +3425,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:191050
     office_type_id: city-council
     term_years: 4
@@ -3317,6 +3462,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:191054
     office_type_id: city-council
     term_years: 4
@@ -3353,6 +3499,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:193807
     office_type_id: city-council
     term_years: 4
@@ -3362,6 +3509,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:193808
     office_type_id: city-council
     term_years: 4
@@ -3371,6 +3519,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 1
   - unit_key: census:193809
     office_type_id: city-council
     term_years: 2
@@ -3425,6 +3574,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:193816
     office_type_id: city-council
     term_years: 4
@@ -3452,6 +3602,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:193819
     office_type_id: city-council
     term_years: 4
@@ -3461,6 +3612,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:193820
     office_type_id: city-council
     term_years: 4
@@ -3479,6 +3631,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:194725
     office_type_id: city-council
     term_years: 4
@@ -3515,6 +3668,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:194730
     office_type_id: city-council
     term_years: 4
@@ -3560,6 +3714,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 4
   - unit_key: census:194735
     office_type_id: city-council
     term_years: 4
@@ -3578,6 +3733,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:194738
     office_type_id: city-council
     term_years: 2
@@ -3602,6 +3758,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:194741
     office_type_id: city-council
     term_years: 4
@@ -3653,6 +3810,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:202299
     office_type_id: city-council
     term_years: 4
@@ -3680,6 +3838,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:202302
     office_type_id: city-council
     term_years: 4
@@ -3713,6 +3872,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:202306
     office_type_id: city-council
     term_years: 2
@@ -3731,6 +3891,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:202308
     office_type_id: city-council
     term_years: 4
@@ -3794,6 +3955,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:205064
     office_type_id: city-council
     term_years: 4
@@ -3803,6 +3965,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:205065
     office_type_id: city-council
     term_years: 4
@@ -3830,6 +3993,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:205068
     office_type_id: city-council
     term_years: 4
@@ -3839,6 +4003,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:205069
     office_type_id: city-council
     term_years: 4
@@ -3866,6 +4031,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:205072
     office_type_id: city-council
     term_years: 4
@@ -3875,6 +4041,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:205073
     office_type_id: city-council
     term_years: 4
@@ -3902,6 +4069,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 1
   - unit_key: census:205076
     office_type_id: city-council
     term_years: 4
@@ -3911,6 +4079,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:205077
     office_type_id: city-council
     term_years: 4
@@ -3920,6 +4089,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:205078
     office_type_id: city-council
     term_years: 2
@@ -3938,6 +4108,7 @@ entries:
     schedule: nc_municipal_primary
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:205080
     office_type_id: city-council
     term_years: 4
@@ -3971,6 +4142,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:205084
     office_type_id: city-council
     term_years: 4
@@ -3989,6 +4161,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:205086
     office_type_id: city-council
     term_years: 4
@@ -3998,6 +4171,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208940
     office_type_id: city-council
     term_years: 4
@@ -4007,6 +4181,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208941
     office_type_id: city-council
     term_years: 4
@@ -4061,6 +4236,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208947
     office_type_id: city-council
     term_years: 4
@@ -4079,6 +4255,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208949
     office_type_id: city-council
     term_years: 4
@@ -4097,6 +4274,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208951
     office_type_id: city-council
     term_years: 4
@@ -4187,6 +4365,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208961
     office_type_id: city-council
     term_years: 4
@@ -4196,6 +4375,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208962
     office_type_id: city-council
     term_years: 4
@@ -4205,6 +4385,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208963
     office_type_id: city-council
     term_years: 4
@@ -4295,6 +4476,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208973
     office_type_id: city-council
     term_years: 4
@@ -4313,6 +4495,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208975
     office_type_id: city-council
     term_years: 4
@@ -4322,6 +4505,7 @@ entries:
     schedule: nc_municipal_partisan
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208976
     office_type_id: city-council
     term_years: 4
@@ -4349,6 +4533,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208979
     office_type_id: city-council
     term_years: 4
@@ -4376,6 +4561,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208983
     office_type_id: city-council
     term_years: 4
@@ -4394,6 +4580,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208985
     office_type_id: city-council
     term_years: 4
@@ -4412,6 +4599,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208987
     office_type_id: city-council
     term_years: 4
@@ -4421,6 +4609,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208988
     office_type_id: city-council
     term_years: 4
@@ -4430,6 +4619,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208989
     office_type_id: city-council
     term_years: 4
@@ -4439,6 +4629,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208990
     office_type_id: city-council
     term_years: 4
@@ -4466,6 +4657,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208993
     office_type_id: city-council
     term_years: 4
@@ -4484,6 +4676,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208995
     office_type_id: city-council
     term_years: 4
@@ -4493,6 +4686,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:208996
     office_type_id: city-council
     term_years: 4
@@ -4511,6 +4705,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:208998
     office_type_id: city-council
     term_years: 4
@@ -4547,6 +4742,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:211804
     office_type_id: city-council
     term_years: 4
@@ -4556,6 +4752,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:211805
     office_type_id: city-council
     term_years: 4
@@ -4619,6 +4816,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:212213
     office_type_id: city-council
     term_years: 4
@@ -4628,6 +4826,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:212214
     office_type_id: city-council
     term_years: 4
@@ -4637,6 +4836,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:212215
     office_type_id: city-council
     term_years: 4
@@ -4646,6 +4846,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:212216
     office_type_id: city-council
     term_years: 4
@@ -4673,6 +4874,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:212978
     office_type_id: city-council
     term_years: 4
@@ -4682,6 +4884,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:212979
     office_type_id: city-council
     term_years: 2
@@ -4700,6 +4903,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:213138
     office_type_id: city-council
     term_years: 4
@@ -4736,6 +4940,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:215229
     office_type_id: city-council
     term_years: 4
@@ -4763,6 +4968,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2026
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:215234
     office_type_id: city-council
     term_years: 4
@@ -4772,6 +4978,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:219558
     office_type_id: city-council
     term_years: 4
@@ -4808,6 +5015,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 2
   - unit_key: census:224109
     office_type_id: city-council
     term_years: 4
@@ -4817,6 +5025,7 @@ entries:
     schedule: nc_municipal
     cycle_first: 2025
     cycle_every: 2
+    seats_up: 3
   - unit_key: census:228312
     office_type_id: city-council
     term_years: 2

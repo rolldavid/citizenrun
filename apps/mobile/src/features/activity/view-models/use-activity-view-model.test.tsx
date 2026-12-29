@@ -157,6 +157,14 @@ async function focus(focused: boolean): Promise<void> {
   await flush();
 }
 
+/** The unread rows of the screen, the pinned ones first. */
+function unreadIds(vm: ActivityViewModel): string[] {
+  const { pinned, days } = readyData(vm);
+  return [...pinned, ...days.flatMap((day) => day.rows)]
+    .filter((row) => !row.notification.read)
+    .map((row) => row.notification.id);
+}
+
 function readyData(vm: ActivityViewModel) {
   if (vm.status !== 'ready') throw new Error(`expected ready, got ${vm.status}`);
   return vm.data;
@@ -188,100 +196,95 @@ afterEach(() => {
 });
 
 describe('useActivityViewModel', () => {
-  it('marks the loaded unread heads one second after focus', async () => {
+  it('reads no row by being looked at', async () => {
     answer({ '': json(200, FIRST) }, json(200, { unread: 1 }));
     const hook = await render();
     expect(hook.result.current.status).toBe('ready');
     expect(requestsTo('GET', LIST)[0]?.query).toEqual({ limit: String(ACTIVITY_PAGE_SIZE) });
-
-    await advance(999);
+    await advance(60_000);
     expect(readBodies()).toEqual([]);
-
-    await advance(1);
-    expect(readBodies()).toEqual([{ ids: [UNREAD_A.id, UNREAD_B.id] }]);
-    expect(queryClient.get().getQueryData<Me>(meQueryKey())?.unreadNotifications).toBe(1);
-    // The dots stay for this visit: the rows keep read: false.
-    const rows = readyData(hook.result.current).days.flatMap((day) => day.rows);
-    expect(rows.filter((row) => !row.notification.read)).toHaveLength(2);
+    expect(unreadIds(hook.result.current)).toEqual([PINNED.id, UNREAD_A.id, UNREAD_B.id]);
   });
 
-  it('does not mark while another screen covers it', async () => {
-    answer({ '': json(200, FIRST) }, json(200, { unread: 1 }));
-    await render();
-    await advance(500);
-    await focus(false);
-    await advance(2000);
-    expect(readBodies()).toEqual([]);
-
-    await focus(true);
-    await advance(999);
-    expect(readBodies()).toEqual([]);
-    await advance(1);
-    expect(readBodies()).toEqual([{ ids: [UNREAD_A.id, UNREAD_B.id] }]);
-  });
-
-  it('does not send an id twice', async () => {
-    answer({ '': json(200, FIRST) }, json(200, { unread: 1 }));
+  it('a row is read when it is opened, and its mark goes at once', async () => {
+    answer({ '': json(200, FIRST) }, json(200, { unread: 2 }));
     const hook = await render();
-    await advance(1000);
-    expect(readBodies()).toHaveLength(1);
-
+    const row = readyData(hook.result.current).days[0]?.rows[0];
+    expect(row?.notification.id).toBe(UNREAD_A.id);
     act(() => {
-      readyData(hook.result.current).onRefresh();
+      row?.onOpen();
     });
     await flush();
-    expect(requestsTo('GET', LIST)).toHaveLength(2);
-    await advance(3000);
-    expect(readBodies()).toHaveLength(1);
+    expect(readBodies()).toEqual([{ ids: [UNREAD_A.id] }]);
+    expect(unreadIds(hook.result.current)).toEqual([PINNED.id, UNREAD_B.id]);
+    expect(queryClient.get().getQueryData<Me>(meQueryKey())?.unreadNotifications).toBe(2);
+    // An unpinned row needs no new read of the list, and the link itself opens the page.
+    expect(requestsTo('GET', LIST)).toHaveLength(1);
+    expect(routerCalls).toEqual([]);
   });
 
-  it('retries a failed id at the next focus', async () => {
-    answer({ '': json(200, FIRST) }, apiError(500, 'internal'));
-    await render();
-    await advance(1000);
-    expect(readBodies()).toEqual([{ ids: [UNREAD_A.id, UNREAD_B.id] }]);
-
-    await focus(false);
-    await focus(true);
-    await advance(1000);
-    expect(readBodies()).toEqual([
-      { ids: [UNREAD_A.id, UNREAD_B.id] },
-      { ids: [UNREAD_A.id, UNREAD_B.id] },
-    ]);
-  });
-
-  it('marks a pinned row only when pressed', async () => {
+  it('an opened pinned row is read, and the list asked again for its place', async () => {
     answer({ '': json(200, FIRST) }, json(200, { unread: 1 }));
     const hook = await render();
-    await advance(1000);
-    expect(readBodies()).toHaveLength(1);
-    expect(JSON.stringify(readBodies())).not.toContain(PINNED.id);
-
     const pinnedRow = readyData(hook.result.current).pinned[0];
     expect(pinnedRow?.notification.id).toBe(PINNED.id);
     act(() => {
       pinnedRow?.onOpen();
     });
     await flush();
-    expect(readBodies()[1]).toEqual({ ids: [PINNED.id] });
+    expect(readBodies()).toEqual([{ ids: [PINNED.id] }]);
     expect(requestsTo('GET', LIST)).toHaveLength(2);
     expect(routerCalls).toEqual([]);
   });
 
-  it('marks an ordinary row when pressed and does not navigate', async () => {
-    answer({ '': json(200, FIRST) }, json(200, { unread: 1 }));
+  it('marks all as read up to the newest row shown, once, and then offers it no more', async () => {
+    let served = FIRST;
+    stub.use([
+      { method: 'GET', path: LIST, reply: () => json(200, served) },
+      { method: 'POST', path: READ, reply: json(200, { unread: 0 }) },
+    ]);
     const hook = await render();
-    const row = readyData(hook.result.current).days[0]?.rows[2];
-    expect(row?.notification.id).toBe(READ_C.id);
-    expect(row?.href).toBe('/office/fixture-county-treasurer');
+    const onMarkAllRead = readyData(hook.result.current).onMarkAllRead;
+    const read = (n: NotificationView): NotificationView => ({ ...n, read: true });
+    served = { ...FIRST, items: [...FIRST.pinned, ...FIRST.items].map(read), pinned: [] };
     act(() => {
-      row?.onOpen();
+      onMarkAllRead?.();
+    });
+    // Gone at the press, before the server answers.
+    expect(readyData(hook.result.current).onMarkAllRead).toBeNull();
+    expect(unreadIds(hook.result.current)).toEqual([]);
+    await flush();
+    const newest = [PINNED, UNREAD_A, UNREAD_B, READ_C]
+      .map((n) => n.id)
+      .sort()
+      .at(-1);
+    expect(readBodies()).toEqual([{ upTo: newest }]);
+    expect(queryClient.get().getQueryData<Me>(meQueryKey())?.unreadNotifications).toBe(0);
+    expect(readyData(hook.result.current).onMarkAllRead).toBeNull();
+    expect(readyData(hook.result.current).pinned).toEqual([]);
+  });
+
+  it('offers mark all as read again when it failed', async () => {
+    answer({ '': json(200, FIRST) }, apiError(500, 'internal'));
+    const hook = await render();
+    act(() => {
+      readyData(hook.result.current).onMarkAllRead?.();
     });
     await flush();
-    expect(readBodies()).toEqual([{ ids: [READ_C.id] }]);
-    // An unpinned row needs no refetch.
-    expect(requestsTo('GET', LIST)).toHaveLength(1);
-    expect(routerCalls).toEqual([]);
+    expect(unreadIds(hook.result.current)).toEqual([PINNED.id, UNREAD_A.id, UNREAD_B.id]);
+    expect(readyData(hook.result.current).onMarkAllRead).not.toBeNull();
+  });
+
+  it('offers it while the count of the menu is not zero, though no row shown is unread', async () => {
+    const quiet = { items: [READ_C], pinned: [], nextCursor: 'more' };
+    answer({ '': json(200, quiet) }, json(200, { unread: 0 }));
+    const hook = await render(fixtureMe({ unreadNotifications: 2 }));
+    expect(readyData(hook.result.current).onMarkAllRead).not.toBeNull();
+    act(() => {
+      readyData(hook.result.current).onMarkAllRead?.();
+    });
+    await flush();
+    expect(readyData(hook.result.current).onMarkAllRead).toBeNull();
   });
 
   it('refetches when the tab regains focus', async () => {
@@ -396,6 +399,7 @@ describe('useActivityViewModel', () => {
       });
       await flush();
       expect(readBodies()).toEqual([]);
+      expect(readyData(hook.result.current).onMarkAllRead).toBeNull();
     });
   });
 

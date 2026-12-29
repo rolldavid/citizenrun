@@ -35,6 +35,7 @@ import {
   listTestKeys,
   putTestObject,
   resetStorage,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { takeDown } from '@citizenrun/db/undo';
 import { BRAND, color, createI18n, issue, newId } from '@citizenrun/shared';
@@ -61,6 +62,9 @@ import {
   renderOg,
 } from './og.ts';
 import type { OgParams, OgSource } from './og.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-share-image and the office share of TEST-og (E-WEB-14, L-og-input).
 

@@ -40,9 +40,12 @@ import {
   pgTextArray,
   readApiCursor,
   readDailyBills,
+  readDailyExecutiveActions,
   reconcileMemberVotes,
   writeApiCursor,
+  writeDailyExecutiveActions,
 } from './openstates-daily.ts';
+import { readStateExecutiveInputs } from './executive-states.ts';
 
 const API_FIXTURES = join(import.meta.dirname, '..', 'sources', '__fixtures__', 'openstates-api');
 const KEY = 'fixture-openstates-key-0123456789';
@@ -696,5 +699,72 @@ describe('reconcileMemberVotes', () => {
     expect(result.conflicts).toEqual([
       { source_key: row(1, 'yes').source_key, dump_option: 'yes', daily_option: 'no' },
     ]);
+  });
+});
+
+describe('daily executive bill actions from Open States API', () => {
+  it('populates opencivicdata_billaction for readStateExecutiveInputs and persists deduplicated snapshots', async () => {
+    const ncJurisdiction = 'ocd-jurisdiction/country:us/state:nc/government';
+    const tables = apiTables([
+      {
+        id: 'ocd-bill/00000000-0000-4000-8000-00000000b999',
+        session: '2026',
+        jurisdiction: { id: ncJurisdiction },
+        from_organization: {
+          id: 'ocd-organization/00000000-0000-4000-8000-0000000000c1',
+          name: 'House',
+          classification: 'lower',
+        },
+        identifier: 'HB 999',
+        title: 'Post-Session Signing Act',
+        classification: ['bill'],
+        subject: [],
+        updated_at: '2026-06-10T15:00:00+00:00',
+        votes: [],
+        actions: [
+          {
+            description: 'Signed by Governor',
+            date: '2026-06-10',
+            classification: ['executive-signature'],
+            order: 5,
+            organization: {
+              id: 'ocd-organization/00000000-0000-4000-8000-0000000000e1',
+              name: 'Governor',
+              classification: 'executive',
+            },
+          },
+          {
+            description: 'Vetoed by Governor',
+            date: '2026-06-11',
+            classification: ['executive-veto'],
+            order: 6,
+          },
+        ],
+        sources: [{ url: 'https://www.ncleg.gov/BillLookUp/2026/H999' }],
+      },
+    ]);
+
+    const extracted = await readStateExecutiveInputs(tables, {
+      states: new Set(['NC']),
+      officialHosts: () => ['www.ncleg.gov'],
+    });
+    const nc = extracted.states.get('NC');
+    if (nc === undefined) throw new Error('expected NC executive inputs');
+    expect(nc.actions).toHaveLength(2);
+    expect(nc.bills.get('ocd-bill/00000000-0000-4000-8000-00000000b999')).toEqual({
+      identifier: 'HB 999',
+      title: 'Post-Session Signing Act',
+      sourceUrl: 'https://www.ncleg.gov/BillLookUp/2026/H999',
+    });
+
+    const { ctx } = context(() => page([], 1, 1));
+    await writeDailyExecutiveActions(ctx, 'NC', nc);
+    // Writing the same actions again deduplicates cleanly.
+    await writeDailyExecutiveActions(ctx, 'NC', nc);
+    const loaded = await readDailyExecutiveActions(ctx, 'NC');
+    expect(loaded?.actions).toHaveLength(2);
+    expect(loaded?.bills['ocd-bill/00000000-0000-4000-8000-00000000b999']?.identifier).toBe(
+      'HB 999',
+    );
   });
 });

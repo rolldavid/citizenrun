@@ -1,6 +1,6 @@
 import { JOB_PAYLOADS } from '@citizenrun/shared';
 import type { JobName, JobPayload, Logger } from '@citizenrun/shared';
-import type { JobWithMetadata, PgBoss, Queue, UpdateQueueOptions } from 'pg-boss';
+import type { JobResult, JobWithMetadata, PgBoss, Queue, UpdateQueueOptions } from 'pg-boss';
 import type { z } from 'zod';
 import { deadLetterSource } from './boss.ts';
 import { createJobContext } from './context.ts';
@@ -25,6 +25,7 @@ import { affinityDecayJob } from './jobs/feed/affinity-decay.ts';
 import { suggestionsBuildJob } from './jobs/feed/suggestions-build.ts';
 import { legalDestroyJob } from './jobs/legal/destroy.ts';
 import { legalHoldJob } from './jobs/legal/hold.ts';
+import { mediaProcessFile } from './jobs/media/process-file.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
 import { mlExportJob } from './jobs/ml/export.ts';
@@ -36,6 +37,7 @@ import { moderateText } from './jobs/moderate/text.ts';
 import { notifyDeadlines } from './jobs/notify/deadlines.ts';
 import { notifyEmail } from './jobs/notify/email.ts';
 import { notifyEvent } from './jobs/notify/event.ts';
+import { notifyWalk } from './jobs/notify/walk.ts';
 import { notifyPushReceipts } from './jobs/notify/push-receipts.ts';
 import { notifyPush } from './jobs/notify/push.ts';
 import { opsAlertJob } from './jobs/ops/alert.ts';
@@ -54,7 +56,10 @@ import { recordReportsSla } from './jobs/records/record-reports-sla.ts';
 import { recordsLoad } from './jobs/records/records-load.ts';
 import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
+import { activityRead } from './jobs/activity/read.ts';
+import { roomsFill } from './jobs/rooms/fill.ts';
 import { roomsReconcile } from './jobs/rooms/reconcile.ts';
+import { roomsRefreshAuthor } from './jobs/rooms/refresh-author.ts';
 import { roomsSweepJoins } from './jobs/rooms/sweep-joins.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
@@ -100,7 +105,12 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   placesOverlapsJob,
   roomsSweepJoins,
   roomsReconcile,
+  activityRead,
+  roomsRefreshAuthor,
+  roomsFill,
+  mediaProcessFile,
   notifyEvent,
+  notifyWalk,
   notifyPush,
   notifyPushReceipts,
   notifyDeadlines,
@@ -190,6 +200,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     cron: '15 7 * * *',
     data: { scope: 'nightly' },
     key: 'nightly',
+    missed: 'once',
+  },
+  // Weekly, for what lists a whole part of the bucket.
+  {
+    id: 'S-cleanup.retention.weekly',
+    queue: 'cleanup.retention',
+    cron: '45 8 * * 0',
+    data: { scope: 'weekly' },
+    key: 'weekly',
     missed: 'once',
   },
   // Every 5 minutes (D-1135); the next tick comes soon, so a missed one is skipped.
@@ -320,6 +339,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: '',
     missed: 'skip',
   },
+  // A load is read half an hour after its filings were matched, so ten minutes is soon enough.
+  {
+    id: 'S-activity.read',
+    queue: 'activity.read',
+    cron: '*/10 * * * *',
+    data: {},
+    key: '',
+    missed: 'skip',
+  },
   // Daily, so next month's partitions exist well before the month turns (D-237).
   {
     id: 'S-partitions.ensure',
@@ -439,6 +467,9 @@ export type RegisterOverrides = {
 
 /** What `work` calls with each batch of one job, fetched with its metadata. */
 export type WorkHandler = (jobs: JobWithMetadata<unknown>[]) => Promise<void>;
+
+/** What `work` calls with a batch whose jobs run side by side; one job's failure leaves the others be. */
+export type BatchHandler = (jobs: JobWithMetadata<unknown>[]) => Promise<JobResult[]>;
 
 /** How one run of a handler ended. */
 export type JobOutcome = { outcome: 'completed' | 'permanent' | 'failed'; error: unknown };
@@ -602,9 +633,28 @@ export function wrapHandler(
   };
 }
 
+/** The handler `work` runs for a definition with a batch size: wrapHandler for each job, all at once. */
+export function wrapBatchHandler(
+  definition: AnyJobDefinition,
+  runtime: WorkerRuntime,
+  boss: PgBoss,
+): BatchHandler {
+  const handle = wrapHandler(definition, runtime, boss);
+  return (jobs) =>
+    Promise.all(
+      jobs.map((job) =>
+        handle([job]).then(
+          (): JobResult => ({ id: job.id, status: 'completed' }),
+          (output: unknown): JobResult => ({ id: job.id, status: 'failed', output }),
+        ),
+      ),
+    );
+}
+
 /**
- * Creates every queue of `registry` (default QUEUE_REGISTRY) and subscribes each handler with one
- * job per batch and the job's metadata.
+ * Creates every queue of `registry` (default QUEUE_REGISTRY) and subscribes each handler with the job's
+ * metadata, one job per batch or the definition's batch size. A full batch is followed by the next one at
+ * once, so that a queue with a batch size is not held to its polls.
  */
 export async function registerQueues(
   boss: PgBoss,
@@ -619,17 +669,23 @@ export async function registerQueues(
     overrides,
   );
   for (const definition of registry) {
-    await boss.work(
-      definition.name,
-      {
-        batchSize: 1,
-        includeMetadata: true,
-        localConcurrency: definition.work.localConcurrency,
-        pollingIntervalSeconds:
-          overrides.pollingIntervalSeconds ?? definition.work.pollingIntervalSeconds,
-      },
-      wrapHandler(definition, runtime, boss),
-    );
+    const { localConcurrency, batchSize = 1 } = definition.work;
+    const options = {
+      batchSize,
+      includeMetadata: true,
+      localConcurrency,
+      pollingIntervalSeconds:
+        overrides.pollingIntervalSeconds ?? definition.work.pollingIntervalSeconds,
+    } as const;
+    if (batchSize === 1) {
+      await boss.work(definition.name, options, wrapHandler(definition, runtime, boss));
+    } else {
+      await boss.work(
+        definition.name,
+        { ...options, perJobResults: true, burstWhenBatchFull: true },
+        wrapBatchHandler(definition, runtime, boss),
+      );
+    }
   }
 }
 

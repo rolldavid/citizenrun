@@ -32,9 +32,9 @@ vi.mock('@/features/messages/screens/messages-layout', () => ({
     <div data-testid="messages-layout">{children}</div>
   ),
 }));
-vi.mock('@/features/messages/components/thread-ready-loader', () => ({
-  loadThreadReady: (): Promise<void> => {
-    asked.push('thread-ready');
+vi.mock('@/features/messages/components/ready-parts', () => ({
+  loadChatParts: (): Promise<void> => {
+    asked.push('chat-parts');
     return Promise.reject(new Error('the code did not come'));
   },
 }));
@@ -54,10 +54,16 @@ describe('the chats layout', () => {
     expect(getByTestId('over-tab-bar').contains(getByTestId('messages-layout'))).toBe(true);
   });
 
-  it('asks for all of the code of the thread as the inbox opens', async () => {
+  it('asks for all of the code of every kind of chat as the inbox opens', async () => {
     render(<ChatsRouteLayout />);
     await vi.waitFor(() => {
-      expect([...asked].sort()).toEqual(['./chats/dm/[id].tsx', 'thread-ready']);
+      // The layout of the test before asks too, once its code is here.
+      expect([...new Set(asked)].sort()).toEqual([
+        './chats/discussion/[id].tsx',
+        './chats/dm/[id].tsx',
+        './chats/group/[id].tsx',
+        'chat-parts',
+      ]);
     });
   });
 });
@@ -77,7 +83,7 @@ describe('a link over the plan', () => {
     openPlan(390);
     legacy_subscribe(() => undefined);
     openStartLink();
-    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/chats');
+    expect(redirectSystemPath({ path: '/chats', initial: false })).toBe('/chats');
     expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE }]);
   });
 
@@ -85,7 +91,7 @@ describe('a link over the plan', () => {
     openPlan(1024);
     legacy_subscribe(() => undefined);
     openStartLink();
-    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('/chats');
+    expect(redirectSystemPath({ path: '/chats', initial: false })).toBe('/chats');
     expect(routerCalls).toEqual([]);
   });
 
@@ -93,7 +99,7 @@ describe('a link over the plan', () => {
     const opened: string[] = [];
     openPlan(390);
     legacy_subscribe((url) => opened.push(url));
-    expect(redirectSystemPath({ path: '/messages', initial: false })).toBe('');
+    expect(redirectSystemPath({ path: '/chats', initial: false })).toBe('');
     expect(routerCalls).toEqual([]);
     openStartLink();
     expect(routerCalls).toEqual([{ op: 'dismissTo', path: OFFICE }]);

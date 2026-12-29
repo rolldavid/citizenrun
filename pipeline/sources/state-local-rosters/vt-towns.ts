@@ -224,13 +224,14 @@ export function vtBoards(pages: readonly (readonly PdfItem[])[], day: string) {
   }
   const out: DirectoryRow[] = [];
   for (const group of groups.values()) {
-    // 17 V.S.A. §§2649–2650. A five-member list cannot identify which
-    // three seats have the ordinary three-year terms in the current model.
-    if (group.length !== 3 || !group.every((r) => r !== null)) continue;
+    // 17 V.S.A. §§ 2649–2650: Vermont town selectboards have 3, 5, or 7 members.
+    // Leave term dates empty so multi-seat rotations are never guessed.
+    const size = group.length;
+    if ((size !== 3 && size !== 5 && size !== 7) || !group.every((r) => r !== null)) continue;
     const names = new Set(
       group.map((r) => nameKey(r.holder?.first ?? null, r.holder?.last ?? null)),
     );
-    if (names.size === 3 && !names.has(null)) out.push(...group);
+    if (names.size === size && !names.has(null)) out.push(...group);
   }
   const shapeCheck = acceptEdition({
     today: day,

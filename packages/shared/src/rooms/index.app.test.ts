@@ -7,7 +7,9 @@ describe('the entry of the chats', () => {
   it('no other page of the app loads what only a chat or the server needs', () => {
     const everywhere = new Set(Object.keys(root));
     const chats = Object.keys(rooms);
-    expect(chats).toContain('WsRoomFrameSchema');
+    expect(chats).toContain('FILE_MAX_BYTES');
+    // A schema would bring the whole library of schemas into every page of Chats.
+    expect(chats.filter((name) => name.endsWith('Schema'))).toEqual([]);
     for (const name of [
       ...chats,
       'groupIdOf',

@@ -51,6 +51,7 @@ export { sentOrNull } from './text/sent-or-null.ts';
 export { formatPartDay, saysWhyUnnamed, unnamedSeatLines } from './text/unnamed-seats.ts';
 export { lastDayOf } from './freshness/part-day.ts';
 export { formatUsPhone, usPhoneHref } from './text/us-phone.ts';
+export { loadEmojis } from './slide/emoji.ts';
 export type { DealInput } from './text/deal-line.ts';
 export type { WindowConflicts, WindowDispute, WindowTrack } from './text/disputed-window.ts';
 export type { UnnamedSeatLine } from './text/unnamed-seats.ts';
@@ -147,6 +148,7 @@ export type * from './schemas/messages.ts';
 // The rooms' shapes, as types only.
 export type * from './schemas/discussions.ts';
 export type * from './schemas/rooms.ts';
+export type * from './schemas/attachments.ts';
 export type * from './schemas/room-messages.ts';
 export type * from './schemas/chats.ts';
 export type * from './schemas/groups.ts';

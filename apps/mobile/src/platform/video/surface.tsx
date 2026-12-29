@@ -150,6 +150,21 @@ export function createSurface(
       });
     }, [owner, player, playing]);
 
+    const once = props.onEnd !== undefined;
+    useEffect(() => {
+      if (player === null || !once) {
+        return undefined;
+      }
+      player.loop = false;
+      const subscription = player.addListener('playToEnd', () => {
+        latest.current.onEnd?.();
+      });
+      return () => {
+        subscription.remove();
+        player.loop = true;
+      };
+    }, [player, once]);
+
     useEffect(() => {
       if (player === null) {
         return undefined;

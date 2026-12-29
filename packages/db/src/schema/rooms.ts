@@ -452,9 +452,10 @@ export const chatAttachments = pgTable(
     check('chat_attachments_name_check', sql`char_length(${table.name}) between 1 and 160`),
     check('chat_attachments_size_check', sql`${table.sizeBytes} > 0`),
     check('chat_attachments_sha256_check', sql`${table.sha256} ~ '^[0-9a-f]{64}$'`),
-    index('chat_attachments_blocked')
+    // What still waits or was refused, until its objects are gone.
+    index('chat_attachments_unsettled')
       .on(table.createdAt)
-      .where(sql`${table.state} = 'blocked' and ${table.objectDeletedAt} is null`),
+      .where(sql`${table.state} <> 'ready' and ${table.objectDeletedAt} is null`),
   ],
 );
 

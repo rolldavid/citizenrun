@@ -19,6 +19,7 @@ import {
   refreshThread,
 } from '@/lib/realtime/refresh';
 
+import { changeChat, dropChat } from './use-chats';
 import { invalidateConversationLists } from './use-send-message';
 
 // E-MSG-06 to E-MSG-11. None is optimistic: each call waits for the answer, then patches or
@@ -35,6 +36,12 @@ export type ConversationActions = {
 
 function invalidate(client: QueryClient, queryKey: QueryKey): void {
   void client.invalidateQueries({ queryKey, refetchType: 'active' });
+}
+
+/** What waits and what is unread, as the menu and the inbox count it. */
+function readCountsAgain(client: QueryClient): void {
+  invalidate(client, liveKeys.unreadCounts());
+  invalidate(client, liveKeys.chatsUnread());
 }
 
 function markStale(client: QueryClient, queryKey: QueryKey): void {
@@ -106,25 +113,28 @@ export function useConversationActions(conversationId: string | null): Conversat
         const answer: ConversationView = await acceptConversation(id);
         writeConversation(client, answer);
         invalidateConversationLists(client);
-        invalidate(client, liveKeys.unreadCounts());
+        readCountsAgain(client);
         refreshThread(client, id, null);
       },
       decline: async () => {
         await declineConversation(id);
         dropThread(client, id);
+        dropChat(client, 'dm', id);
         invalidateConversationLists(client);
-        invalidate(client, liveKeys.unreadCounts());
+        readCountsAgain(client);
       },
       setMuted: async (muted) => {
         const answer: ConversationView = await updateConversation(id, { muted });
         writeConversation(client, answer);
+        changeChat(client, 'dm', id, { muted });
         refreshConversationLists(client, id);
       },
       deleteConversation: async () => {
         await deleteConversation(id);
         dropThread(client, id);
+        dropChat(client, 'dm', id);
         invalidateConversationLists(client);
-        invalidate(client, liveKeys.unreadCounts());
+        readCountsAgain(client);
       },
       removeMessage: async (messageId) => {
         await removeMessage(messageId);
@@ -153,7 +163,8 @@ export function useConversationActions(conversationId: string | null): Conversat
         }
         if (readsConversation) refreshConversation(client, id);
         if (readsLists) refreshConversationLists(client, id);
-        invalidate(client, liveKeys.unreadCounts());
+        changeChat(client, 'dm', id, { unread: false });
+        readCountsAgain(client);
       },
     };
   }, [client, conversationId]);

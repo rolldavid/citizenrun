@@ -7,6 +7,7 @@ import {
   insertPostTag,
   insertUser,
   makeOffice,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ExploreItemPageSchema,
@@ -24,6 +25,9 @@ import { createTestApp } from '../testing/app.ts';
 import type { TestApp } from '../testing/app.ts';
 import { signIn } from '../testing/auth.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // What a visitor with no account reads of Explore (D-1088): public items alone, no account in a
 // search, no answer kept by a cache, and no more than a bounded list at a bounded pace.

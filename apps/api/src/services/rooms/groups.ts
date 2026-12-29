@@ -37,12 +37,14 @@ import type {
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { z } from 'zod';
+import { flagsOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
 import { countWindow } from '../../middleware/rate-limit-store.ts';
 import { civicReadContextOf } from '../civic/loaders.ts';
 import { canStartConversation } from '../messages/lookup.ts';
 import { startCounts } from '../messages/queries.ts';
+import { countInTurn } from '../limits/daily-limits.ts';
 import { firstContactWait } from '../limits/first-contacts.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
 import { loadUserSummaries } from '../users/user-summary.ts';
@@ -75,19 +77,17 @@ function tooMany(oldest: Date | null, now: Date): ApiError {
   });
 }
 
-/** The people written to for the first time in the last day, by a conversation or an invitation. */
-async function requireFirstContacts(
-  deps: Deps,
-  actor: Actor,
-  added: number,
-  now: Date,
-): Promise<void> {
+/**
+ * The people written to for the first time in the last day, by a conversation or an invitation. It is
+ * the turn of the person.
+ */
+async function requireFirstContacts(tx: Tx, actor: Actor, added: number, now: Date): Promise<void> {
   const limit = isNewAccount(actor.createdAt, now)
     ? FIRST_CONTACTS_PER_DAY.newAccount
     : FIRST_CONTACTS_PER_DAY.established;
   const since = new Date(now.getTime() - DAY_MS);
-  const started = await startCounts(deps.db, { viewerId: actor.userId, now });
-  const sent = await countInvitationsSent(deps.db, { userId: actor.userId, since });
+  const started = await startCounts(tx, { viewerId: actor.userId, now });
+  const sent = await countInvitationsSent(tx, { userId: actor.userId, since });
   if (started.conversationsStartedLast24h + sent.count + added > limit) {
     throw new ApiError('daily_limit_reached', {
       retryAfterSeconds: firstContactWait([started.oldestStartedAt, sent.oldest], now),
@@ -151,41 +151,68 @@ async function sentViews(
   return rows.map(({ inviteeId, ...row }) => ({ ...row, invitee: people.get(inviteeId) ?? null }));
 }
 
-/** Sends the invitations of one request into a group the person runs. */
-async function sendInvitations(
+/** Stores the invitations of one request into a group the person runs. It is the person's turn. */
+async function storeInvitations(
   deps: Deps,
-  actor: Actor,
-  roomId: string,
-  invitees: readonly Invitee[],
-  now: Date,
-): Promise<SentInvitation[]> {
-  const name = (await readRoomNames(deps.db, [roomId])).get(roomId) ?? '';
+  tx: Tx,
+  input: { actor: Actor; roomId: string; invitees: readonly Invitee[]; now: Date },
+): Promise<SentInvitationRow[]> {
+  const { actor, roomId, invitees, now } = input;
+  const open = new Set((await readSentInvitations(tx, roomId, now)).map((row) => row.inviteeId));
+  // One that is still open is not sent a second time and counts nothing.
+  const added = invitees.filter(({ userId }) => !open.has(userId)).length;
+  if (added > 0) {
+    await requireFirstContacts(tx, actor, added, now);
+  }
+  const name = (await readRoomNames(tx, [roomId])).get(roomId) ?? '';
   // The one text of a group that reaches somebody who did not ask for it.
   const reachesStrangers = matchKeywordLists(name) === null;
-  const result = await change(deps, async (tx) => {
-    const invited = await inviteToGroup(tx, {
-      roomId,
-      inviterId: actor.userId,
-      invitees: invitees.map((invitee) => ({
-        ...invitee,
-        reaches: !invitee.silent || reachesStrangers,
-      })),
-      now,
-    });
-    if (invited !== null && invited !== 'full') {
-      for (const invitationId of invited.notify) {
-        await tellInvited(deps, tx, invitationId);
-      }
-    }
-    return invited;
+  const invited = await inviteToGroup(tx, {
+    roomId,
+    inviterId: actor.userId,
+    invitees: invitees.map((invitee) => ({
+      ...invitee,
+      reaches: !invitee.silent || reachesStrangers,
+    })),
+    now,
   });
-  if (result === null) {
+  if (invited === null) {
     throw new ApiError('not_found');
   }
-  if (result === 'full') {
+  if (invited === 'full') {
     throw new ApiError('group_full');
   }
-  return sentViews(deps, actor.userId, result.sent, now);
+  for (const invitationId of invited.notify) {
+    await tellInvited(deps, tx, invitationId);
+  }
+  return invited.sent;
+}
+
+/** Sends the invitations of one request. What a person asks for at once is counted in turn. */
+async function sendInvitations(
+  deps: Deps,
+  input: { actor: Actor; roomId: string; invitees: readonly Invitee[]; now: Date },
+): Promise<SentInvitation[]> {
+  const { actor, now } = input;
+  const sent = await change(deps, async (tx) => {
+    await countInTurn(tx, actor.userId);
+    return storeInvitations(deps, tx, input);
+  });
+  return sentViews(deps, actor.userId, sent, now);
+}
+
+/** The first group of a day too many is refused. It is the person's turn. */
+async function requireGroupLeft(tx: Tx, actor: Actor, now: Date): Promise<void> {
+  const limit = isNewAccount(actor.createdAt, now)
+    ? GROUPS_PER_DAY.newAccount
+    : GROUPS_PER_DAY.established;
+  const made = await countGroupsMade(tx, {
+    userId: actor.userId,
+    since: new Date(now.getTime() - DAY_MS),
+  });
+  if (made.count >= limit) {
+    throw tooMany(made.oldest, now);
+  }
 }
 
 /** Makes a group and invites its first people. The same key makes one group only. */
@@ -202,8 +229,7 @@ export async function makeGroup(
       response: { room: await roomViewOf(deps, opened, actor, now), invitations },
     };
   };
-  // A repeat is answered before every other check. A request that broke off before its invitations
-  // were sent leaves a group without any, and its repeat sends them.
+  // A repeat is answered before every other check. When nobody is asked any more it asks again.
   const repeated = (await readRoomNames(deps.db, [roomId])).has(roomId);
   if (repeated) {
     await openAsMember(deps, { viewerId: actor.userId, id: roomId, now });
@@ -214,27 +240,34 @@ export async function makeGroup(
   }
   const invitees = await judgeInvitees(deps, actor, body.inviteeIds);
   if (repeated) {
-    await requireFirstContacts(deps, actor, invitees.length, now);
-    return answer(200, await sendInvitations(deps, actor, roomId, invitees, now));
+    return answer(200, await sendInvitations(deps, { actor, roomId, invitees, now }));
   }
-  const limit = isNewAccount(actor.createdAt, now)
-    ? GROUPS_PER_DAY.newAccount
-    : GROUPS_PER_DAY.established;
-  const made = await countGroupsMade(deps.db, {
-    userId: actor.userId,
-    since: new Date(now.getTime() - DAY_MS),
+  // Read before the transaction: a request holds one connection at a time (D-138).
+  if (!(await flagsOf(deps).isOn('room_joins_open'))) {
+    throw new ApiError('room_paused');
+  }
+  // The group and its invitations are stored together or not at all.
+  const sent = await change(deps, async (tx) => {
+    await countInTurn(tx, actor.userId);
+    if ((await readRoomNames(tx, [roomId])).has(roomId)) {
+      return null;
+    }
+    await requireGroupLeft(tx, actor, now);
+    const outcome = await createGroup(tx, {
+      roomId,
+      ownerId: actor.userId,
+      name: body.name,
+      now,
+    });
+    if (outcome === 'chat_limit') {
+      throw new ApiError('chat_limit');
+    }
+    return storeInvitations(deps, tx, { actor, roomId, invitees, now });
   });
-  if (made.count >= limit) {
-    throw tooMany(made.oldest, now);
-  }
-  await requireFirstContacts(deps, actor, invitees.length, now);
-  const outcome = await change(deps, (tx) =>
-    createGroup(tx, { roomId, ownerId: actor.userId, name: body.name, now }),
-  );
-  if (outcome === 'chat_limit') {
-    throw new ApiError('chat_limit');
-  }
-  return answer(201, await sendInvitations(deps, actor, roomId, invitees, now));
+  // The same request, sent twice, made it meanwhile: this one is the repeat.
+  return sent === null
+    ? makeGroup(deps, input)
+    : answer(201, await sentViews(deps, actor.userId, sent, now));
 }
 
 /** A group for one of its members; a discussion has no such door. */
@@ -343,15 +376,7 @@ export async function invite(
     throw new ApiError('room_read_only');
   }
   const invitees = await judgeInvitees(deps, actor, inviteeIds);
-  const open = new Set(
-    (await readSentInvitations(deps.db, opened.id, now)).map((row) => row.inviteeId),
-  );
-  // One that is still open is not sent a second time and counts nothing.
-  const added = invitees.filter(({ userId }) => !open.has(userId)).length;
-  if (added > 0) {
-    await requireFirstContacts(deps, actor, added, now);
-  }
-  return sendInvitations(deps, actor, opened.id, invitees, now);
+  return sendInvitations(deps, { actor, roomId: opened.id, invitees, now });
 }
 
 /** The open invitations of a group, for those who run it. */
@@ -436,8 +461,10 @@ export async function acceptInvite(
   input: { actor: Actor; invitationId: string; now: Date },
 ): Promise<RoomView> {
   const { actor, invitationId, now } = input;
+  // Read before the transaction: a request holds one connection at a time (D-138).
+  const joinsOpen = await flagsOf(deps).isOn('room_joins_open');
   const result = await change(deps, (tx) =>
-    acceptInvitation(tx, { invitationId, userId: actor.userId, now }),
+    acceptInvitation(tx, { invitationId, userId: actor.userId, joinsOpen, now }),
   );
   switch (result.outcome) {
     case 'joined': {
@@ -454,6 +481,8 @@ export async function acceptInvite(
       throw new ApiError('group_full');
     case 'chat_limit':
       throw new ApiError('chat_limit');
+    case 'paused':
+      throw new ApiError('room_paused');
     case 'not_found':
       throw new ApiError('not_found');
   }

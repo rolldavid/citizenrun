@@ -1,0 +1,10 @@
+{
+  "url": "https://enr.indianavoters.in.gov/archive/2024General/download/AllOfficeResults.csv",
+  "fetchedAt": "2026-12-27T13:15:00.000Z",
+  "sha256": "dfc51f951278e46518956a90554408d1ba692c59ed9f155e1638f72b2965d989",
+  "contentType": "text/csv",
+  "originalSha256": "aa4d206b529185e7908e89660960babf31a60756070de1ed9948118373486a90",
+  "transformations": [
+    "Selected 2024 coroners, superior/circuit judges (including lone-candidate no-Yes and contested no-Yes), and Hammond contradiction from official CSV."
+  ]
+}

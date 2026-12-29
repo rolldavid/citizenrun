@@ -34,6 +34,7 @@ import {
   readFailure,
   withoutContact,
   words,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource, FetchFailure } from './types.ts';
 
@@ -523,7 +524,7 @@ export function azPrecinctOfficerRows(
     const electionYear = Number(winner.electionDate.slice(0, 4));
     const termStart = `${String(electionYear + 1)}-01-01`;
     const termEnd = `${String(electionYear + 4)}-12-31`;
-    if (termEnd < '2027-01-01' || termEnd < readOn) continue;
+    if (termEnd < '2027-01-01' || isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
 
     const baseRole = winner.role === 'justice_of_the_peace' ? 'Justice of the Peace' : 'Constable';
     const countyName = `${winner.county} County`;
@@ -778,7 +779,10 @@ async function loadLastGoodRows(
           .catch(() => null);
   if (raw === null) return null;
   const active = raw.filter(
-    (row) => row.termEnd !== null && row.termEnd >= '2027-01-01' && row.termEnd >= ctx.today,
+    (row) =>
+      row.termEnd !== null &&
+      row.termEnd >= '2027-01-01' &&
+      !isTermEndBeyondReaderFloor(row.termEnd, ctx.today),
   );
   return active.length > 0 ? active : null;
 }

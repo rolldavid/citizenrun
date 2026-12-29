@@ -129,7 +129,7 @@ export const errors = {
   room_read_only: 'This chat is closed for new messages.',
   room_restricted: 'You cannot write in this chat right now.',
   slow_mode: 'This chat has a pause between messages. Try again in a moment.',
-  room_paused: 'Sending is paused right now. Your message is kept here.',
+  room_paused: 'Chats are paused right now. Nothing is lost.',
   snapshot_expired: 'This list has changed. Refresh to see the latest.',
   outcome_not_allowed: "That action isn't available for this report.",
   target_gone: 'The reported item no longer exists. Dismiss the report instead.',

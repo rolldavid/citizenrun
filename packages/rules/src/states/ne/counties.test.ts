@@ -27,7 +27,12 @@ import type { RuleDeclaration, StateSuiteInput } from '../../testing/check-fixtu
 import { partRulesForTest } from '../../testing/part.ts';
 import type { ContestRef, OfficeRef, RulesFixture, TrackKind } from '../../types.ts';
 import { assertRunPlanTemplate } from '../run-plan-table.ts';
-import { NE_COUNTY_PARTISAN, NE_COUNTY_RUN_PLAN_TYPES, neCountiesPart } from './counties.ts';
+import {
+  NE_COUNTY_NONPARTISAN,
+  NE_COUNTY_PARTISAN,
+  NE_COUNTY_RUN_PLAN_TYPES,
+  neCountiesPart,
+} from './counties.ts';
 
 // The family test runs on the federal list (README "Rules parts" item 4); the state's own holidays
 // are the statewide family's.
@@ -88,6 +93,43 @@ const declaredRules: readonly RuleDeclaration[] = [
       fields: ['closesOn'],
       reason:
         'The second Friday before a primary on the first Tuesday after the second Monday in May falls from April 27 to May 3, and before a general on the first Tuesday after the first Monday in November from October 22 to 28; no federal legal public holiday falls on a Friday in either range.',
+    },
+  },
+  {
+    id: 'ne.ne_county_nonpartisan.incumbent',
+    trackSet: NE_COUNTY_NONPARTISAN,
+    track: 'incumbent',
+    rolled: {
+      published: false,
+      fields: [{ field: 'closesOn', weekday: null }],
+      direction: 'next_business_day',
+      searchedYears: [2022, 2024, 2026],
+      rollCase: { year: 2034, field: 'closesOn', unrolled: '2034-07-15', expected: '2034-07-17' },
+      reason:
+        'Incumbents file by July 15 (32-606(2)), which was a weekday in 2022, 2024 and 2026 and first falls on a weekend in an election year after 2028 on Saturday 15 July 2034, moving to Monday 17 July.',
+    },
+  },
+  {
+    id: 'ne.ne_county_nonpartisan.nonpartisan',
+    trackSet: NE_COUNTY_NONPARTISAN,
+    track: 'nonpartisan',
+    // August 1, 2026 was a Saturday (32-606(2), 32-206(3)).
+    rolled: {
+      caseId: 'ne-2026-general-county-weed-board',
+      field: 'closesOn',
+      unrolled: '2026-08-01',
+      direction: 'next_business_day',
+    },
+  },
+  {
+    id: 'ne.ne_county_nonpartisan.write_in',
+    trackSet: NE_COUNTY_NONPARTISAN,
+    track: 'write_in',
+    rolled: {
+      never: true,
+      fields: ['closesOn'],
+      reason:
+        'The second Friday before the general election falls from October 22 to 28; no federal legal public holiday falls on a Friday in that range.',
     },
   },
 ];
@@ -161,8 +203,8 @@ describe('Nebraska counties family rules', () => {
   it('ids carry the family prefix', () => {
     // The pipeline's ne.counties test checks that the fragment names each id.
     expect(neCountiesPart.family).toBe('counties');
-    expect(neCountiesPart.schedules).toEqual([NE_COUNTY_PARTISAN]);
-    expect(neCountiesPart.trackSets).toEqual([NE_COUNTY_PARTISAN]);
+    expect(neCountiesPart.schedules).toEqual([NE_COUNTY_PARTISAN, NE_COUNTY_NONPARTISAN]);
+    expect(neCountiesPart.trackSets).toEqual([NE_COUNTY_PARTISAN, NE_COUNTY_NONPARTISAN]);
     for (const id of [...neCountiesPart.schedules, ...neCountiesPart.trackSets]) {
       expect(id.startsWith('ne_county_'), id).toBe(true);
     }

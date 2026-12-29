@@ -88,6 +88,11 @@ onFlowComplete:
       - tapOn:
           text: 'Add|Done'
           optional: true
+# The arrow is there once the photo is uploaded, also without words.
+- extendedWaitUntil:
+    visible:
+      id: 'messages.send'
+    timeout: 20000
 - tapOn:
     id: 'messages.send'
 - extendedWaitUntil:

@@ -1,0 +1,160 @@
+import type {
+  UserSummary,
+  DiscussionState,
+  ErrorCode,
+  RoomSubject,
+  RoomView,
+  SharedItem,
+} from '@citizenrun/shared';
+
+import type { BlockFlow, Href, ReportFlow } from '@/lib/view-models/common.types';
+import type { ViewState } from '@/lib/view-state';
+
+import type { ChosenAttachment } from '../data/attachment-upload';
+import type {
+  ChatAttachment,
+  ChatAttachmentKind,
+  LocalAttachment,
+  RoomMessageView,
+  RoomReply,
+} from '../data/chat-types';
+
+import type { GroupEntry } from './group.types';
+import type { AttachmentAccess, ThreadToast } from './thread.types';
+
+export type { ChatAttachment, ChatAttachmentKind, LocalAttachment, RoomMessageView, RoomReply };
+
+/** One message of a room, or one on its way into it. */
+export type RoomEntry = {
+  /** The same from the moment a message is written, so its line is never drawn anew. */
+  key: string;
+  message: RoomMessageView;
+  /** What the device sends and the server has not answered yet. */
+  local: {
+    status: 'pending' | 'failed';
+    errorCode: ErrorCode | null;
+    /** It was refused because the message it answers is gone. */
+    isReplyRefused: boolean;
+  } | null;
+  /** The photo, video or file as the device that sent it still holds it. */
+  localAttachment: LocalAttachment | null;
+  /** It came while the room was open: it rises into place once. */
+  enter: 'sent' | 'incoming' | null;
+};
+
+/** One end of what is read: there is more, it is on its way, it failed, or it is all there. */
+export type RoomEdge = 'more' | 'loading' | 'failed' | 'end';
+
+export type RoomClosed = 'suspended' | 'read_only' | 'archived' | 'moved' | 'paused' | 'restricted';
+
+export type RoomComposer = {
+  /** Why nothing can be written; null where one may write. */
+  closed: { reason: RoomClosed; until: string | null } | null;
+  /** What can be sent besides words. */
+  attach: readonly ChatAttachmentKind[];
+  /** In a room with a pause between messages: when the next one may be sent. */
+  nextAt: string | null;
+  /** What is typed and not sent. A bar asks once, as it is drawn: also after a pause of the room. */
+  readDraft: () => string;
+  onDraftChange: (text: string) => void;
+  /** The message that is being answered. */
+  replyTo: RoomMessageView | null;
+  onReply: (messageId: string | null) => void;
+  sharing: SharedItem | null;
+  attachment: ChosenAttachment | null;
+  dragging: boolean;
+  onAttach: (kind: ChatAttachmentKind) => void;
+  onRetryAttachment: () => void;
+  onRemoveAttachment: () => void;
+  onSend: (text: string) => void;
+};
+
+/** The sheet of a group over its chat; a new `seq` is a new sheet. */
+export type GroupPanel = {
+  seq: number;
+  open: boolean;
+  entry: GroupEntry;
+  onClose: () => void;
+  /** Leaves the group at once: it has another owner now. */
+  onLeave: () => void;
+};
+
+export type RoomToast =
+  | ThreadToast
+  | { seq: number; kind: 'copied' }
+  /** Another discussion could not be opened, by what its door says. */
+  | { seq: number; kind: 'door'; state: DiscussionState };
+
+/** A room as its member sees it. */
+export type RoomMember = {
+  access: 'member';
+  room: RoomView;
+  recordHref: Href | null;
+  entries: readonly RoomEntry[];
+  older: RoomEdge;
+  newer: RoomEdge;
+  onOlder: () => void;
+  onNewer: () => void;
+  /** The place read up to as the room was opened, where something newer waited: the line stands there. */
+  newFrom: number | null;
+  /** Something came that was not on screen yet. */
+  hasUnseen: boolean;
+  /** Shows a message; a new `seq` is a new request. */
+  show: { seq: number; key: string | null };
+  /** Each new value shows the newest message. */
+  toEnd: number;
+  /** The reader stands at the newest message. */
+  atEnd: boolean;
+  attachments: AttachmentAccess;
+  onNewest: () => void;
+  /** The profile of somebody who wrote here. */
+  onOpenAuthor: (author: UserSummary) => void;
+  onQuote: (reply: RoomReply) => void;
+  onVisible: (keys: readonly string[]) => void;
+  onAtEnd: (atEnd: boolean) => void;
+  composer: RoomComposer;
+  onRetry: (key: string) => void;
+  onDiscard: (key: string) => void;
+  onCopy: (messageId: string) => void;
+  onRemove: (messageId: string) => void;
+  onReportMessage: (messageId: string) => void;
+  onReportRoom: () => void;
+  onToggleMute: () => void;
+  onLeave: () => void;
+  leaving: boolean;
+  /** Who is in the group; null for a discussion, which tells nobody. */
+  onOpenGroup: (() => void) | null;
+  /** The viewer owns the group: they choose who takes it over before they leave. Null: they just leave. */
+  onHandOver: (() => void) | null;
+  /** Null before the sheet was ever opened. */
+  group: GroupPanel | null;
+  /** Opens the discussion that goes on in place of a frozen one. */
+  onDiscuss: () => void;
+  discussing: boolean;
+  report: ReportFlow;
+  block: BlockFlow;
+};
+
+/** A discussion as somebody sees it who is not in it. */
+export type RoomOutside = {
+  access: 'none';
+  subject: RoomSubject;
+  recordHref: Href;
+  state: DiscussionState;
+  /** The person left it on this visit. */
+  justLeft: boolean;
+  joining: boolean;
+  onJoin: () => void;
+  /** Reports the discussion without joining it. */
+  onReport: () => void;
+  report: ReportFlow;
+  block: BlockFlow;
+};
+
+export type RoomReady = (RoomMember | RoomOutside) & {
+  zone: string;
+  toast: RoomToast | null;
+  onRefresh: () => void;
+};
+
+export type RoomViewModel = ViewState<RoomReady>;

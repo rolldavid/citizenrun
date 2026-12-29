@@ -1,6 +1,7 @@
 import { decidePost } from '@citizenrun/db';
 import { postMediaKeys } from '@citizenrun/shared/storage';
 import type { JobContext } from '../../context.ts';
+import { processChatAttachment } from '../../lib/media/chat-attachment.ts';
 import { awaitEarly, callOffEarly, runEarly } from '../../lib/media/early-media.ts';
 import { noteOutsideMedia } from '../../lib/media/outside-media.ts';
 import {
@@ -251,10 +252,16 @@ export function createMediaProcessVideo(
     name: 'media.process.video',
     queue: QUEUE_OPTIONS['media.process.video'].queue,
     work: QUEUE_OPTIONS['media.process.video'].work,
-    handle: (payload, ctx) =>
-      payload.target === 'upload'
-        ? processEarlyVideo(payload, ctx, bounds)
-        : handleVideo(payload, ctx, bounds),
+    async handle(payload, ctx) {
+      switch (payload.target) {
+        case 'upload':
+          return processEarlyVideo(payload, ctx, bounds);
+        case 'chat':
+          return processChatAttachment(payload, ctx, bounds);
+        case 'post_media':
+          return handleVideo(payload, ctx, bounds);
+      }
+    },
   };
 }
 

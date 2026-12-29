@@ -1,6 +1,7 @@
 import {
   activeOffices,
   activePeople,
+  feedOpen,
   follows,
   offices,
   ownPost,
@@ -14,6 +15,7 @@ import {
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError, canTagUser } from '@citizenrun/shared';
 import { and, eq, or, sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import type { Viewer } from '../../middleware/session.ts';
 
@@ -145,29 +147,33 @@ export async function checkTags(
   }
 }
 
-/** E-POST-06. */
+// The viewer's own user tag, and the tags of the person the viewer owns. Tags of unclaimed people
+// are left for an admin.
+function tagOfViewer(viewerId: string): SQL {
+  // index: post_tags primary key; people_one_owner
+  return sql`((${postTags.targetType} = 'user' and ${postTags.targetId} = ${viewerId}) or (${postTags.targetType} = 'person' and ${postTags.targetId} = (select ${people.id} from ${people} where ${people.claimedBy} = ${viewerId} and ${people.retiredAt} is null and ${people.mergedInto} is null)))`;
+}
+
+/** E-POST-06. Without the feed only a post that tags the viewer, or their own, is there to take a tag from. */
 export async function removeMyTag(deps: Deps, viewer: Viewer, postId: string): Promise<void> {
   const viewerId = viewer.userId;
+  const tagged = sql`exists (select 1 from ${postTags} where ${postTags.postId} = ${posts.id} and ${tagOfViewer(viewerId)})`;
   // index: posts primary key
   const [post] = await deps.db
     .select({ id: posts.id })
     .from(posts)
     .innerJoin(users, eq(users.id, posts.authorId))
     .where(
-      and(eq(posts.id, postId), or(visiblePost(viewerId, posts, users), ownPost(viewerId, posts))),
+      and(
+        eq(posts.id, postId),
+        or(
+          and(visiblePost(viewerId, posts, users), feedOpen() ? undefined : tagged),
+          ownPost(viewerId, posts),
+        ),
+      ),
     );
   if (post === undefined) {
     throw new ApiError('not_found');
   }
-  // The viewer's own user tag, and the tags of the person the viewer owns. Tags of unclaimed people
-  // are left for an admin.
-  // index: post_tags primary key; people_one_owner
-  await deps.db
-    .delete(postTags)
-    .where(
-      and(
-        eq(postTags.postId, postId),
-        sql`((${postTags.targetType} = 'user' and ${postTags.targetId} = ${viewerId}) or (${postTags.targetType} = 'person' and ${postTags.targetId} = (select ${people.id} from ${people} where ${people.claimedBy} = ${viewerId} and ${people.retiredAt} is null and ${people.mergedInto} is null)))`,
-      ),
-    );
+  await deps.db.delete(postTags).where(and(eq(postTags.postId, postId), tagOfViewer(viewerId)));
 }

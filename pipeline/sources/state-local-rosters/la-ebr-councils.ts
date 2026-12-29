@@ -19,6 +19,7 @@ import {
   holderName,
   readFailure,
   words,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
@@ -274,7 +275,7 @@ export async function readLaEbrCouncils(
     allUnread.push(...parsed.unread);
   }
 
-  const active = allRows.filter((row) => row.termEnd === null || row.termEnd >= ctx.today);
+  const active = allRows.filter((row) => !isTermEndBeyondReaderFloor(row.termEnd, ctx.today));
   const { rows, droppedContact } = cleanRows(active);
 
   return {

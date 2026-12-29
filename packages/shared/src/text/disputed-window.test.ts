@@ -1,7 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import {
+  dayDispute,
   electionWindow,
   headlineDispute,
+  speakingTracks,
   standingWindow,
   sureWindow,
   trackDispute,
@@ -67,6 +69,49 @@ describe('trackDispute', () => {
     expect(about('2027-03-03', '2027-03-03')).toEqual(CALM);
     expect(about(null, '2027-03-05')).toEqual(CALM);
     expect(trackDispute(own, [{ field: 'closes_on', computed: null }])).toEqual(CALM);
+  });
+});
+
+describe('dayDispute', () => {
+  const sure = (kind: string, closesOn: string) => ({ track: kind, closesOn, unsettled: null });
+  const unsure = (kind: string, unsettled = DAYS) => ({ track: kind, closesOn: null, unsettled });
+
+  it('hears a track of a few only where none stands before it', () => {
+    const kinds = (...tracks: string[]) =>
+      speakingTracks(tracks.map((each) => ({ track: each }))).map((each) => each.track);
+    expect(kinds('incumbent', 'party_primary', 'write_in', 'independent')).toEqual([
+      'party_primary',
+      'independent',
+    ]);
+    expect(kinds('incumbent', 'write_in')).toEqual(['write_in']);
+    expect(kinds('incumbent')).toEqual(['incumbent']);
+    expect(kinds()).toEqual([]);
+  });
+
+  it('is not settled by a track of a few that is sure of the day', () => {
+    for (const side of ['write_in', 'incumbent']) {
+      const tracks = [unsure('party_primary'), sure(side, '2027-03-01')];
+      expect(dayDispute('2027-03-01', tracks), side).toEqual(DAYS);
+      expect(dayDispute('2027-03-03', [...tracks, sure(side, '2027-03-03')]), side).toEqual(DAYS);
+      expect(dayDispute('2027-04-01', tracks), side).toBeNull();
+      expect(dayDispute('2027-03-01', [sure('party_primary', '2027-03-01'), unsure(side)])).toBe(
+        null,
+      );
+      expect(dayDispute('2027-03-01', [unsure(side)]), side).toEqual(DAYS);
+    }
+  });
+
+  it('is in dispute on a day one speaking track gives and another is sure of', () => {
+    const tracks = (day: string) => [unsure('party_primary'), sure('independent', day)];
+    expect(dayDispute('2027-03-05', tracks('2027-03-05'))).toEqual(DAYS);
+    // No source of the disputed track gives a day between its two.
+    expect(dayDispute('2027-03-03', tracks('2027-03-03'))).toBeNull();
+    expect(
+      dayDispute('2027-03-05', [
+        unsure('party_primary'),
+        unsure('independent', { first: '2027-03-04', last: '2027-03-09' }),
+      ]),
+    ).toEqual({ first: '2027-03-01', last: '2027-03-09' });
   });
 });
 

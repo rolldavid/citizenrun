@@ -160,13 +160,13 @@ async function writeModeration(entry: Omit<ModerationReplayEntry, 'v'>): Promise
 }
 
 function contentEntry(
-  kind: 'post_removed' | 'comment_removed',
+  kind: 'post_removed' | 'post_deleted' | 'comment_removed' | 'comment_deleted',
   targetId: string,
   at: string,
 ): Omit<ModerationReplayEntry, 'v'> {
   return {
     kind,
-    targetType: kind === 'post_removed' ? 'post' : 'comment',
+    targetType: kind === 'post_removed' || kind === 'post_deleted' ? 'post' : 'comment',
     targetId,
     userHash: null,
     reason: null,
@@ -420,6 +420,47 @@ describe('restore reconciliation', () => {
       { adminId: NIL_ADMIN_ID, target: { type: 'comment', id: fixture.k } },
       { adminId: NIL_ADMIN_ID, target: { type: 'post', id: fixture.r } },
       { adminId: NIL_ADMIN_ID, target: { type: 'user', id: fixture.b } },
+    ]);
+  });
+
+  it('deletes again what its author asked to have deleted, with its counters', async () => {
+    const fixture = await buildFixture();
+    await writeModeration(contentEntry('comment_deleted', fixture.k, atAfter(fixture, 1)));
+    await writeModeration(contentEntry('post_deleted', fixture.r, atAfter(fixture, 2)));
+
+    // A run that does not apply counts and changes nothing.
+    const rehearsal = await reconcile(fixture, { apply: false });
+    expect(rehearsal.moderation).toMatchObject({ entries: 2, applied: 2 });
+    expect(await postRow(fixture.r)).toBeDefined();
+
+    const report = await reconcile(fixture);
+    expect(report.moderation).toEqual({ entries: 2, applied: 2, unchanged: 0, targetMissing: 0 });
+    expect(await postRow(fixture.r)).toBeUndefined();
+    expect(await getTestDb().select().from(comments).where(eq(comments.id, fixture.k))).toEqual([]);
+    expect(await postRow(fixture.p1)).toMatchObject({
+      status: 'live',
+      commentCount: 0,
+      rankedCommentCount: 0,
+      repostCount: 0,
+      rankedRepostCount: 0,
+    });
+    expect(await auditRows()).toEqual([
+      { adminId: NIL_ADMIN_ID, target: { type: 'comment', id: fixture.k } },
+      { adminId: NIL_ADMIN_ID, target: { type: 'post', id: fixture.r } },
+    ]);
+    // Neither had a file; a post that has one leaves it to the cleanup.
+    expect(await peekQueue('uploads.cleanup')).toEqual([]);
+    await writeModeration(contentEntry('post_deleted', fixture.p1, atAfter(fixture, 3)));
+    // A second run finds the first two gone already.
+    expect((await reconcile(fixture)).moderation).toEqual({
+      entries: 3,
+      applied: 1,
+      unchanged: 0,
+      targetMissing: 2,
+    });
+    expect(await postRow(fixture.p1)).toBeUndefined();
+    expect((await peekQueue('uploads.cleanup')).map((job) => job.data)).toEqual([
+      { scope: 'post', postId: fixture.p1, uploadIds: [] },
     ]);
   });
 

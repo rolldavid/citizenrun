@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   PA_SCHOOL_DIRECTORS,
   readPaSchoolDirectors,
@@ -234,6 +235,7 @@ export const READERS: readonly DirectoryReader[] = [
   [PA_ERIE_COURT_CONSTABLES.key, readPaErieCourtConstables],
   [PA_SCHOOL_DIRECTORS.key, (ctx) => readPaSchoolDirectors(ctx)],
   [COUNTY_OFFICE_PAGES.key, (ctx) => readCountyOfficePagesForState(ctx, 'PA')],
+  ...countyLocalDirectoryReaders('PA'),
 ];
 
 export const GATED_READERS: readonly string[] = [

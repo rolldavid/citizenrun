@@ -1,8 +1,9 @@
-import { listedNotificationSql } from '@citizenrun/db';
-import type { Tx } from '@citizenrun/db';
+import { drawnByEveryApp, listedNotificationSql } from '@citizenrun/db';
+import type { NoticeReader, Tx } from '@citizenrun/db';
 import {
   BRAND,
   assertNever,
+  clientHasChats,
   createI18n,
   ignoresQuietHours,
   newId,
@@ -13,6 +14,7 @@ import type { JobPayload } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import type { NotificationsT } from '../../lib/email/render.ts';
+import { dbForPushes } from '../../lib/db.ts';
 import type { PushMessage, PushTicket } from '../../lib/push.ts';
 import { renderPush } from '../../lib/push-text/render.ts';
 import type { PushRow } from '../../lib/push-text/render.ts';
@@ -24,8 +26,10 @@ import {
   PUSH_GROUP_WINDOW_MS,
   PUSH_RECEIPTS_DELAY_SECONDS,
   PUSH_RECEIPTS_MAX_IDS,
+  pushPriorityOf,
 } from './batching.ts';
 import { loadPushRows } from './push-load.ts';
+import { pushGroupActive } from './push-group-active.ts';
 import { pushMessage } from './push-message.ts';
 import type { StoredNotification } from './push-load.ts';
 import { splitByQuietHours } from './quiet-hours.ts';
@@ -50,6 +54,7 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'report_outcome',
   'public_declaration',
   'new_filing',
+  'candidacy_changed',
   'claim_prompt',
   'new_registration',
   'new_vote',
@@ -60,7 +65,12 @@ const PUSH_TYPES: ReadonlySet<string> = new Set<PushType>([
   'deadline_changed',
   'government_ends',
   'account_notice',
+  'group_invited',
+  'room_reply',
 ]);
+
+// What an app cannot draw is settled for each device (loadTokens).
+const ANY_APP: NoticeReader = { hasChats: true };
 
 function isPushType(type: string): type is PushType {
   return PUSH_TYPES.has(type);
@@ -91,21 +101,33 @@ export async function loadRecipient(ctx: JobContext, userId: string): Promise<Re
   return user ?? null;
 }
 
-/** The recipient's devices, restricted to `sessionIds` when given; index push_tokens_user. */
+/**
+ * The recipient's devices, restricted to `sessionIds` when given, and for a `type` an older app does not
+ * know to those whose app draws it; index push_tokens_user.
+ */
 export async function loadTokens(
   ctx: JobContext,
   userId: string,
   sessionIds: readonly string[] | null,
+  type: string,
 ): Promise<QuietTokenRow[]> {
   const sessions =
     sessionIds === null ? sql`` : sql` and session_id = any(${sql.param(sessionIds)}::uuid[])`;
-  const rows = await ctx.db.execute<{ token: string; session_id: string; timezone: string | null }>(
-    sql`select token, session_id, timezone from push_tokens
+  const rows = await ctx.db.execute<{
+    token: string;
+    session_id: string;
+    timezone: string | null;
+    platform: 'ios' | 'android' | 'web';
+    client_version: string | null;
+  }>(
+    sql`select token, session_id, timezone, platform, client_version from push_tokens
         where user_id = ${userId}::uuid${sessions}
         order by token`,
     'objects',
   );
-  return rows.map((row) => ({
+  const draws = (row: (typeof rows)[number]): boolean =>
+    drawnByEveryApp(type) || clientHasChats(row.platform, row.client_version, ctx.chatsClientMin);
+  return rows.filter(draws).map((row) => ({
     token: row.token,
     sessionId: row.session_id,
     timezone: row.timezone,
@@ -175,6 +197,11 @@ async function recordTicket(
       // At once (D-247); its tickets cascade.
       await tx.execute(sql`delete from push_tokens where token = ${token}`);
       return;
+    case 'OtherProject':
+      // It would have every request it is in refused. An app of ours stores its token again when it opens.
+      await tx.execute(sql`delete from push_tokens where token = ${token}`);
+      ctx.log.warn('push.ticket_error', { errorCode: ticket.code });
+      return;
     case 'InvalidCredentials':
     case 'MismatchSenderId':
       outcome.credentials = true;
@@ -234,7 +261,11 @@ export async function sendAndRecord(ctx: JobContext, send: PushSend, now: Date):
       );
     }
     for (const deferred of send.deferred) {
-      await ctx.enqueue('notify.push', deferred.payload, { tx, startAfter: deferred.at });
+      await ctx.enqueue('notify.push', deferred.payload, {
+        tx,
+        startAfter: deferred.at,
+        priority: pushPriorityOf(type),
+      });
     }
     if (outcome.credentials) {
       await raiseCredentialsAlert(ctx, tx);
@@ -273,7 +304,7 @@ async function listed(ctx: JobContext, recipientId: string, id: string): Promise
   // index: notifications_pkey
   const rows = await ctx.db.execute<{ one: number }>(
     sql`select 1 as one from notifications n
-        where n.id = ${id}::uuid and ${listedNotificationSql(recipientId)}`,
+        where n.id = ${id}::uuid and ${listedNotificationSql(recipientId, ANY_APP)}`,
     'objects',
   );
   return rows.length > 0;
@@ -292,12 +323,14 @@ async function pushNotification(
     target: unknown;
     group_key: string | null;
     pushed_at: unknown;
+    read: boolean;
   }>(
-    sql`select id, user_id, type, actor_id, target, group_key, pushed_at
+    sql`select id, user_id, type, actor_id, target, group_key, pushed_at, read_at is not null as read
         from notifications where id = ${payload.notificationId}::uuid`,
     'objects',
   );
-  if (row === undefined) {
+  // What was read in Activity meanwhile needs no push.
+  if (row === undefined || row.read) {
     return;
   }
   // An admin alert is delivered by email only (D-801).
@@ -332,7 +365,7 @@ async function pushNotification(
   if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
     return;
   }
-  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds);
+  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds, type);
   if (tokens.length === 0) {
     return;
   }
@@ -351,7 +384,11 @@ async function pushNotification(
   if (split.awake.length === 0) {
     await ctx.db.transaction(async (tx) => {
       for (const resend of deferred) {
-        await ctx.enqueue('notify.push', resend.payload, { tx, startAfter: resend.at });
+        await ctx.enqueue('notify.push', resend.payload, {
+          tx,
+          startAfter: resend.at,
+          priority: pushPriorityOf(type),
+        });
       }
     });
     return;
@@ -383,6 +420,24 @@ async function pushNotification(
   );
 }
 
+const groupsRunning = new Map<string, Promise<void>>();
+
+// Two jobs of a user's group can be due together, as after the quiet hours. The second one waits until
+// the first has marked what it carried, and finds nothing left.
+async function pushGroupInTurn(payload: GroupPush, ctx: JobContext, now: Date): Promise<void> {
+  const key = `${payload.userId}:${payload.type}`;
+  const before = groupsRunning.get(key) ?? Promise.resolve();
+  const mine = before.catch(() => undefined).then(() => pushGroup(payload, ctx, now));
+  groupsRunning.set(key, mine);
+  try {
+    await mine;
+  } finally {
+    if (groupsRunning.get(key) === mine) {
+      groupsRunning.delete(key);
+    }
+  }
+}
+
 async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promise<void> {
   const recipient = await loadRecipient(ctx, payload.userId);
   if (recipient?.status !== 'active') {
@@ -404,7 +459,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
           from notifications n
           where n.user_id = ${recipient.id}::uuid and n.id >= ${floor}::uuid and n.type = ${payload.type}
             and n.pushed_at is null and n.read_at is null
-            and ${listedNotificationSql(recipient.id)}
+            and ${listedNotificationSql(recipient.id, ANY_APP)}
           order by n.id desc
           limit ${PUSH_GROUP_MAX_ROWS}`,
       'objects',
@@ -417,7 +472,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
   if (!resolveNotificationSetting(recipient.notification_settings, type, 'push')) {
     return;
   }
-  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds);
+  const tokens = await loadTokens(ctx, recipient.id, payload.sessionIds, type);
   if (tokens.length === 0) {
     return;
   }
@@ -429,7 +484,7 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
     await ctx.enqueue(
       'notify.push',
       { kind: 'group', userId: recipient.id, type, sessionIds: payload.sessionIds },
-      { startAfter: earliest.at },
+      { startAfter: earliest.at, priority: pushPriorityOf(type) },
     );
     return;
   }
@@ -468,8 +523,8 @@ async function pushGroup(payload: GroupPush, ctx: JobContext, now: Date): Promis
 }
 
 /**
- * J-notify.push: sends one notification, a user's batched rows of one type, or one message, to the
- * user's devices: the push setting, quiet hours by device (a re-sent job, never a timer), the text in
+ * J-notify.push: sends one notification, a user's batched rows of one type, one message, or that a
+ * group has something new, to the user's devices: the push setting, quiet hours by device (a re-sent job, never a timer), the text in
  * the user's locale, tickets stored by row so no payload holds a token, `pushed_at` once the send
  * returned and the receipts job 20 minutes later. An outage throws before anything is written.
  * Logs counts and codes only.
@@ -478,15 +533,18 @@ export const notifyPush: JobDefinition<'notify.push'> = {
   name: 'notify.push',
   queue: QUEUE_OPTIONS['notify.push'].queue,
   work: QUEUE_OPTIONS['notify.push'].work,
-  async handle(payload, ctx) {
+  async handle(payload, context) {
+    const ctx = { ...context, db: dbForPushes(context.db) };
     const now = ctx.now();
     switch (payload.kind) {
       case 'notification':
         return pushNotification(payload, ctx, now);
       case 'group':
-        return pushGroup(payload, ctx, now);
+        return pushGroupInTurn(payload, ctx, now);
       case 'message':
         return pushMessage(payload, ctx);
+      case 'group_active':
+        return pushGroupActive(payload, ctx);
       default:
         return assertNever(payload);
     }

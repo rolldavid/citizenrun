@@ -1,15 +1,14 @@
 import { subjectKey } from '@citizenrun/db';
 import type { Db, DiscussionSubjectRef } from '@citizenrun/db';
-import {
-  ROOM_DB_SLOTS,
-  ROOM_DB_WAITING_MAX,
-  ROOM_DB_WAITING_PER_ROOM,
-  ROOM_DB_WAIT_MS,
-} from '@citizenrun/shared';
+import { ROOM_DB_LANES, ROOM_DB_SLOTS } from '@citizenrun/shared';
 
 // One popular discussion must not take the service's database connections: whoever waits for a room's
-// row holds one while waiting. So whatever is asked of one room, a read or a change, goes one after
-// another inside this process, all rooms together use a few connections, and who has waited too long is told to come back.
+// row holds one while waiting. So the changes of one room go one after another inside this process, all
+// rooms together use a few connections, and who has waited too long is told to come back. Those who
+// send have a lane of their own, which no number of readers can fill.
+
+/** `send`: writing and taking away; `read`: the shared reads of open rooms; `other`: all the rest. */
+export type RoomLane = 'send' | 'read' | 'other';
 
 /** The room is busy; nothing was written. */
 export class RoomBusyError extends Error {
@@ -20,51 +19,63 @@ export class RoomBusyError extends Error {
   }
 }
 
-type Waiter = { key: string; start: () => void };
+type Waiter = { lane: RoomLane; key: string; start: () => void };
+
+type LaneRoom = { slots: number; waiting: number; waitingPerKey: number; waitMs: number };
 
 export type RoomGate = {
   /** Runs `work` when the key and a slot are free; rejects with RoomBusyError when that takes too long. */
-  run<T>(key: string, work: () => Promise<T>): Promise<T>;
+  run<T>(lane: RoomLane, key: string, work: () => Promise<T>): Promise<T>;
 };
 
 /**
- * A gate of `slots` at one time, one per key, with at most `waiting` in line for `waitMs`, and of those
- * `waitingPerKey` for one key.
+ * A gate of `slots` at one time in all, and in each lane of so many, one per key, with at most
+ * `waiting` in line for `waitMs`, and of those `waitingPerKey` for one key.
  */
 export function createRoomGate(
-  options: { slots: number; waiting: number; waitingPerKey: number; waitMs: number } = {
+  options: { slots: number; lanes: Readonly<Record<RoomLane, LaneRoom>> } = {
     slots: ROOM_DB_SLOTS,
-    waiting: ROOM_DB_WAITING_MAX,
-    waitingPerKey: ROOM_DB_WAITING_PER_ROOM,
-    waitMs: ROOM_DB_WAIT_MS,
+    lanes: ROOM_DB_LANES,
   },
 ): RoomGate {
-  const running = new Set<string>();
+  const { slots, lanes } = options;
+  const running: Record<RoomLane, Set<string>> = {
+    send: new Set(),
+    read: new Set(),
+    other: new Set(),
+  };
   const queue: Waiter[] = [];
 
-  // The oldest waiters whose key is free, as many as there are slots.
+  function isFree(lane: RoomLane, key: string): boolean {
+    const all = running.send.size + running.read.size + running.other.size;
+    return all < slots && running[lane].size < lanes[lane].slots && !running[lane].has(key);
+  }
+
+  // The oldest waiters whose lane and key are free, as many as there are slots.
   function next(): void {
-    for (let index = 0; index < queue.length && running.size < options.slots;) {
+    for (let index = 0; index < queue.length;) {
       const waiter = queue[index];
-      if (waiter === undefined || running.has(waiter.key)) {
+      if (waiter === undefined || !isFree(waiter.lane, waiter.key)) {
         index += 1;
         continue;
       }
       queue.splice(index, 1);
-      running.add(waiter.key);
+      running[waiter.lane].add(waiter.key);
       waiter.start();
     }
   }
 
-  function enter(key: string): Promise<void> {
-    // While a slot is free everybody in line waits for a key that is not, so nobody is overtaken.
-    if (running.size < options.slots && !running.has(key)) {
-      running.add(key);
+  function enter(lane: RoomLane, key: string): Promise<void> {
+    // Whoever is in line waits for something that is not free, so nobody is overtaken.
+    if (isFree(lane, key)) {
+      running[lane].add(key);
       return Promise.resolve();
     }
+    const { waiting, waitingPerKey, waitMs } = lanes[lane];
+    const before = queue.filter((waiter) => waiter.lane === lane);
     if (
-      queue.length >= options.waiting ||
-      queue.filter((waiter) => waiter.key === key).length >= options.waitingPerKey
+      before.length >= waiting ||
+      before.filter((waiter) => waiter.key === key).length >= waitingPerKey
     ) {
       return Promise.reject(new RoomBusyError());
     }
@@ -72,8 +83,9 @@ export function createRoomGate(
       const timer = setTimeout(() => {
         queue.splice(queue.indexOf(waiter), 1);
         reject(new RoomBusyError());
-      }, options.waitMs);
+      }, waitMs);
       const waiter: Waiter = {
+        lane,
         key,
         start: () => {
           clearTimeout(timer);
@@ -81,17 +93,16 @@ export function createRoomGate(
         },
       };
       queue.push(waiter);
-      next();
     });
   }
 
   return {
-    async run(key, work) {
-      await enter(key);
+    async run(lane, key, work) {
+      await enter(lane, key);
       try {
         return await work();
       } finally {
-        running.delete(key);
+        running[lane].delete(key);
         next();
       }
     },
@@ -126,6 +137,11 @@ export function createRoomLines(max = KNOWN_ROOMS_MAX): RoomLines {
       known.set(subjectKey(subject), ofRoom(roomId));
     },
   };
+}
+
+/** The line of somebody who reads what nobody else asks for: it waits for no row of a room. */
+export function readerLine(userId: string): string {
+  return `user:${userId}`;
 }
 
 type Line = RoomGate & RoomLines;

@@ -1,4 +1,4 @@
-import { LICENCE_WORDS, posts, users, visiblePost } from '@citizenrun/db';
+import { LICENCE_WORDS, feedOpen, posts, users, visiblePost } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { LANDING_OFFICES_MAX, LANDING_STRIP_MAX, localDateTimeIn } from '@citizenrun/shared';
 import type { LandingHighlights, LandingStripItem, OfficeSummary } from '@citizenrun/shared';
@@ -160,7 +160,9 @@ type StripIds = { posts: string[]; candidates: { id: string; officeId: string }[
 
 async function stripIds(deps: Deps, now: Date): Promise<StripIds> {
   const nation = { scope: 'nation' as const, state: null, issueIds: [] };
-  const found = await postStreamPage(deps.db, null, NO_HOME, nation, null, LANDING_STRIP_MAX, now);
+  const found = feedOpen()
+    ? await postStreamPage(deps.db, null, NO_HOME, nation, null, LANDING_STRIP_MAX, now)
+    : [];
   const candidates = await mixedCandidatePage(
     deps.db,
     { ...nation, excludeViewerDistricts: false, excludeStates: [] },
@@ -322,7 +324,7 @@ export function landingOfficeIds(deps: Deps, now: Date): Promise<KeptValue<strin
 async function stripItems(deps: Deps, strip: StripIds, now: Date): Promise<LandingStripItem[]> {
   const ctx = civicReadContextOf(deps);
   const viewerId = null;
-  const publicPosts = await stillPublicPosts(deps.db, strip.posts);
+  const publicPosts = feedOpen() ? await stillPublicPosts(deps.db, strip.posts) : new Set<string>();
   const postIds = strip.posts.filter((id) => publicPosts.has(id));
   const views = await loadPostViews(deps.db, viewerId, postIds, await postViewContextOf(deps, now));
   const shownPosts = postIds.flatMap((id): LandingStripItem[] => {

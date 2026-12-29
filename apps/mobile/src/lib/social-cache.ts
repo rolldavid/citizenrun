@@ -1,20 +1,10 @@
 import { getListExploreInfiniteQueryKey } from '@citizenrun/shared/api';
 import type { Query } from '@tanstack/react-query';
 
-// The cached places a post or a user may sit in, by the path the generated query keys start with.
+// The cached places a user may sit in, by the path the generated query keys start with.
 // A generated infinite key puts a marker before the path; it is read from a key function, never
 // written by hand.
 const INFINITE_MARKER = getListExploreInfiniteQueryKey()[0];
-
-/** Every cached query that may hold a post: a post, a user's or an office's or a person's posts, Explore, Activity. */
-export const POST_CACHE_PREFIXES: readonly string[] = [
-  '/v1/posts',
-  '/v1/users/',
-  '/v1/offices/',
-  '/v1/people/',
-  '/v1/explore',
-  '/v1/notifications',
-];
 
 /** Every cached query that may hold a user: profiles and lists, posts, comments, search, Explore, Activity. */
 export const USER_CACHE_PREFIXES: readonly string[] = [
@@ -74,35 +64,6 @@ function walk(value: unknown, visit: (record: Plain) => Plain): unknown {
 
 function moved(count: number, up: boolean): number {
   return Math.max(0, count + (up ? 1 : -1));
-}
-
-/** Sets the viewer's repost of the post with this id, and on every repost of it, wherever it sits in a cached value. */
-export function patchPostReposted(data: unknown, postId: string, reposted: boolean): unknown {
-  return walk(data, (record) => {
-    const original = record['repostOf'];
-    const isPost = record['id'] === postId;
-    const isRepostOf =
-      record['kind'] === 'repost' && isPlain(original) && original['id'] === postId;
-    if (!isPost && !isRepostOf) {
-      return record;
-    }
-    const viewer = record['viewer'];
-    const counts = record['counts'];
-    if (
-      !isPlain(viewer) ||
-      typeof viewer['reposted'] !== 'boolean' ||
-      !isPlain(counts) ||
-      typeof counts['reposts'] !== 'number' ||
-      viewer['reposted'] === reposted
-    ) {
-      return record;
-    }
-    return {
-      ...record,
-      viewer: { ...viewer, reposted },
-      counts: { ...counts, reposts: moved(counts['reposts'], reposted) },
-    };
-  });
 }
 
 /** Sets the viewer's follow of the user with this id wherever the user sits in a cached value; a profile's follower count moves with it. */

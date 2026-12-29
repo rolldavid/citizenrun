@@ -143,7 +143,7 @@ async function stuckDeletions(ctx: JobContext, now: Date): Promise<number> {
           and u.deletion_requested_at < ${cutoff.toISOString()}::timestamptz
           and (u.deletion_requested_at <= ${holdCutoff.toISOString()}::timestamptz
             or not ${emptiedUser()}
-            or not ${reportKeepsContent(sql`u.id`, seenBy)})`,
+            or not ${reportKeepsContent(sql`u.id`, seenBy, now)})`,
     'objects',
   );
   const count = row?.count ?? 0;
@@ -170,7 +170,8 @@ type DigestCounts = {
 
 // The daily digest: counts only, each under its placeholder name in opsAlert.moderationDigest.
 // `reports` is every open report, all reasons together; the held counts are the admin queue's
-// held-media and held-text tabs; `claims` is the pending claims, as the admin queue counts them.
+// held-media and held-text tabs, where a chat message is text only when the word list holds it;
+// `claims` is the pending claims, as the admin queue counts them.
 async function digest(ctx: JobContext, now: Date): Promise<void> {
   // index: reports_queue, moderation_flags_open, claims_queue, unmatched_filings_open,
   // field_reports_queue, removal_requests_queue, people_pending_links
@@ -179,10 +180,12 @@ async function digest(ctx: JobContext, now: Date): Promise<void> {
           (select count(*)::int from reports where status = 'open') as reports,
           (select count(*)::int from moderation_flags
             where resolved_at is null and verdict = 'hold' and source <> 'reports'
-              and (target_type = 'post_media' or field in ('avatar', 'photo'))) as held_media,
+              and (target_type = 'post_media' or field in ('avatar', 'photo')
+                or (target_type = 'room_message' and source <> 'keyword'))) as held_media,
           (select count(*)::int from moderation_flags
             where resolved_at is null and verdict = 'hold' and source <> 'reports'
-              and (target_type in ('post', 'comment') or field in ('bio', 'name', 'handle')))
+              and (target_type in ('post', 'comment') or field in ('bio', 'name', 'handle')
+                or (target_type = 'room_message' and source = 'keyword')))
             as held_text,
           (select count(*)::int from claims where status = 'pending') as claims,
           (select count(*)::int from unmatched_filings where resolved_at is null) as filings,

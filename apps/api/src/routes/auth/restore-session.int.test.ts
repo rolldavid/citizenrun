@@ -5,7 +5,7 @@ import {
   sessions,
   users,
 } from '@citizenrun/db';
-import { insertUser } from '@citizenrun/db/testing';
+import { insertUser, noJobs } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, MeSchema } from '@citizenrun/shared';
 import type { ErrorCode, SessionInfo } from '@citizenrun/shared';
 import { sha256Hex } from '@citizenrun/shared/crypto';
@@ -375,7 +375,7 @@ describe('POST /v1/auth/restore', () => {
     > = [
       [(phone) => (tx) => deleteSession(tx, phone.sessionId), 'identity_token_invalid'],
       [(phone) => (tx) => deleteAllSessions(tx, phone.userId), 'identity_token_invalid'],
-      [(phone) => (tx) => markAccountDeleting(tx, phone.userId), 'account_deleting'],
+      [(phone) => (tx) => markAccountDeleting(tx, phone.userId, noJobs), 'account_deleting'],
     ];
     for (const [changeOf, code] of changes) {
       const phone = await signedInPhone(testApp);

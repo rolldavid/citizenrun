@@ -396,6 +396,14 @@ const MUNICIPAL_ELECTION_CHOICE = cite(
   SL_2025_40_FROM,
 );
 
+/** SDCL 9-13-1.3: a municipal governing body may adopt an ordinance to hold regular elections only in even-numbered years. */
+export const SD_EVEN_YEAR_ORDINANCE_CITATION = cite(
+  'SDCL 9-13-1.3',
+  statuteUrl('9-13-1.3'),
+  'The governing body of a municipality may, by ordinance, require that regular municipal elections be held only in even-numbered years.',
+  SL_2025_40_FROM,
+);
+
 export type MunicipalElectionOption = {
   readonly season: 'june' | 'november';
   readonly electionDate: IsoDate;
@@ -405,16 +413,29 @@ export type MunicipalElectionOption = {
   readonly closesTime: Computed<LocalTime> | null;
   readonly withdrawalDeadline: Computed<IsoDate>;
   readonly choiceDeadlineNote: string;
+  readonly evenYearOptOutCitation: Citation | null;
   readonly unopposedNoElection: true;
+};
+
+export type MunicipalElectionOptionsInput = {
+  /**
+   * True when the municipality adopted an even-year-only election ordinance under SDCL 9-13-1.3,
+   * in which case odd-year regular elections (such as 2027) are not held and expiring terms run a
+   * year longer.
+   */
+  readonly evenYearsOnly?: boolean;
 };
 
 /**
  * The two statutory annual municipal election options for `year` (SDCL 9-13-1) for ordinary
- * municipalities whose choice is not yet fixed. Excludes Sioux Falls (which has its own schedule).
+ * municipalities whose choice is not yet fixed. Excludes Sioux Falls (which has its own schedule),
+ * and returns no options in odd-numbered years when the municipality has adopted an even-year-only
+ * ordinance under SDCL 9-13-1.3.
  */
 export function municipalElectionOptions(
   office: OfficeRef,
   year: number,
+  options: MunicipalElectionOptionsInput = {},
 ): readonly MunicipalElectionOption[] {
   if (
     office.schedule !== SD_MUNI_MUNICIPAL ||
@@ -422,6 +443,10 @@ export function municipalElectionOptions(
     !Number.isInteger(year) ||
     year < 2026
   ) {
+    return [];
+  }
+  const isOddYear = year % 2 === 1;
+  if (isOddYear && options.evenYearsOnly === true) {
     return [];
   }
   const candidates: readonly (readonly ['june' | 'november', IsoDate])[] = [
@@ -442,7 +467,10 @@ export function municipalElectionOptions(
       closesOn: papers.closesOn,
       closesTime: papers.closesTime,
       withdrawalDeadline: papers.withdrawal,
-      choiceDeadlineNote: 'Municipality chooses June or November by January 14.',
+      choiceDeadlineNote: isOddYear
+        ? 'Check first for an even-year-only ordinance (SDCL 9-13-1.3); otherwise the municipality chooses June or November by January 14.'
+        : 'Municipality chooses June or November by January 14.',
+      evenYearOptOutCitation: isOddYear ? SD_EVEN_YEAR_ORDINANCE_CITATION : null,
       unopposedNoElection: true,
     });
   }

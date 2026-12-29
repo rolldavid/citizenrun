@@ -1,35 +1,18 @@
-import {
-  moveReadMark,
-  removeRoomMessage,
-  selectOwnPending,
-  selectRoomChanges,
-  selectRoomMessage,
-  selectRoomPage,
-} from '@citizenrun/db';
+import { selectRoomMessage, selectRoomPage, takeAwayRoomMessage } from '@citizenrun/db';
 import type { Db, RoomPageRange } from '@citizenrun/db';
-import {
-  ApiError,
-  DISCUSS_LOCK_MS,
-  ROOM_CHANGES_BEHIND_MAX,
-  ROOM_PENDING_MAX,
-} from '@citizenrun/shared';
-import type {
-  ListRoomChangesQuery,
-  ListRoomMessagesQuery,
-  ReadRoomBody,
-  ReadRoomResponse,
-  RoomChanges,
-  RoomMessagesPage,
-} from '@citizenrun/shared';
+import { ApiError, DISCUSS_LOCK_MS } from '@citizenrun/shared';
+import type { ListRoomMessagesQuery, RoomMessagesPage } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
-import { roomTransaction } from './enter.ts';
+import { atRoom, roomTransaction } from './enter.ts';
+import { readerLine } from './gate.ts';
 import { openAsMember } from './member.ts';
 import type { OpenedRoom } from './member.ts';
+import { readNewestPage } from './reads.ts';
 import { buildRoomMessageViews } from './views.ts';
 
-// Reading a room, catching up with it, the read mark and removing a message. Every one of them starts
-// with the membership of the person who asks, never with an id they send.
+// Reading a room by pages, and removing a message. Both start with the membership of the person who
+// asks, never with an id they send.
 
 type Asked = { viewerId: string; id: string; now: Date };
 
@@ -38,80 +21,49 @@ function readerOf(opened: OpenedRoom, viewerId: string, now: Date) {
   return { roomId: opened.id, viewerId, kind, role, floor, now };
 }
 
-function rangeOf(query: ListRoomMessagesQuery): RoomPageRange {
+function rangeOf(query: ListRoomMessagesQuery): Exclude<RoomPageRange, { newest: true }> | null {
   if (query.before !== undefined) {
     return { before: query.before };
   }
   if (query.after !== undefined) {
     return { after: query.after };
   }
-  return query.around === undefined ? { newest: true } : { around: query.around };
+  return query.around === undefined ? null : { around: query.around };
 }
 
-/** One page of the messages the viewer may see. */
-export async function listRoomMessages(
+/** One page of the messages the viewer may see. The newest is read once for all who ask for it. */
+export function listRoomMessages(
   deps: Deps,
   asked: Asked,
   query: ListRoomMessagesQuery,
 ): Promise<RoomMessagesPage> {
+  const range = rangeOf(query);
+  return range === null
+    ? readNewestPage(deps, asked, query.limit)
+    : atRoom(deps, 'other', readerLine(asked.viewerId), () =>
+        readOlderPage(deps, asked, range, query.limit),
+      );
+}
+
+async function readOlderPage(
+  deps: Deps,
+  asked: Asked,
+  range: RoomPageRange,
+  limit: number,
+): Promise<RoomMessagesPage> {
   // The revision is read before the messages: a change between the two comes again, never not at all.
   const opened = await openAsMember(deps, asked);
   const reader = readerOf(opened, asked.viewerId, asked.now);
-  const range = rangeOf(query);
-  const page = await selectRoomPage(deps.db, reader, range, query.limit);
-  const own = 'newest' in range ? await selectOwnPending(deps.db, reader, ROOM_PENDING_MAX) : [];
-  const views = await buildRoomMessageViews(deps, reader, [...page.rows, ...own]);
+  const { rows, hasBefore, hasAfter } = await selectRoomPage(deps.db, reader, range, limit);
   return {
-    messages: views.slice(0, page.rows.length),
-    pending: views.slice(page.rows.length),
-    hasBefore: page.hasBefore,
-    hasAfter: page.hasAfter,
-    before: page.hasBefore ? (page.rows.at(0)?.position ?? null) : null,
-    after: page.hasAfter ? (page.rows.at(-1)?.position ?? null) : null,
+    messages: await buildRoomMessageViews(deps, reader, rows),
+    pending: [],
+    hasBefore,
+    hasAfter,
+    before: hasBefore ? (rows.at(0)?.position ?? null) : null,
+    after: hasAfter ? (rows.at(-1)?.position ?? null) : null,
     revision: opened.facts.revision,
   };
-}
-
-/** What changed since a revision, or that the newest page is to be read again. */
-export async function listRoomChanges(
-  deps: Deps,
-  asked: Asked,
-  query: ListRoomChangesQuery,
-): Promise<RoomChanges> {
-  const opened = await openAsMember(deps, asked);
-  const { revision, resetRevision, epoch } = opened.facts;
-  const { after } = query;
-  if (
-    after > revision ||
-    after < resetRevision ||
-    revision - after > ROOM_CHANGES_BEHIND_MAX ||
-    (query.epoch !== undefined && query.epoch !== epoch)
-  ) {
-    return { changed: [], removedIds: [], revision, more: false, reset: true };
-  }
-  const reader = readerOf(opened, asked.viewerId, asked.now);
-  const found = await selectRoomChanges(deps.db, reader, { after, upTo: revision }, query.limit);
-  return {
-    changed: await buildRoomMessageViews(deps, reader, found.rows),
-    removedIds: found.gone,
-    revision: found.upTo,
-    more: found.more,
-    reset: false,
-  };
-}
-
-/** Moves the viewer's own read mark. It never goes back. */
-export async function readRoom(
-  deps: Deps,
-  asked: Asked,
-  body: ReadRoomBody,
-): Promise<ReadRoomResponse> {
-  const { id } = await openAsMember(deps, asked);
-  const moved = await moveReadMark(deps.db, { roomId: id, userId: asked.viewerId, ...body });
-  if (moved === null) {
-    throw new ApiError('membership_changed');
-  }
-  return moved;
 }
 
 /** The room of a message, for who may not know that there is one; null without one. */
@@ -141,11 +93,8 @@ export async function removeMessageOfRoom(
   if (message === null || !(message.own || runsGroup)) {
     throw new ApiError('not_found');
   }
-  if (message.removed) {
-    return;
-  }
   await roomTransaction(deps, DISCUSS_LOCK_MS, (tx) =>
-    removeRoomMessage(tx, {
+    takeAwayRoomMessage(tx, {
       messageId,
       roomId: opened.id,
       by: message.own ? 'author' : 'group_admin',

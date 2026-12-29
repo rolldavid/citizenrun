@@ -208,12 +208,15 @@ export async function readSharedSystemDirectories(
     const reads: DirectoryRead[] = [];
     for (const tenant of tenants) {
       if (tenant.electedSeatsCurrent <= 0) continue;
-      let matchedUnit: UnitRecord | null = null;
-      for (const candidate of parentHostCandidates(tenant.host)) {
-        const found = hosts.get(candidate) ?? null;
-        if (found !== null) {
-          matchedUnit = found;
-          break;
+      let matchedUnit: UnitRecord | null =
+        tenant.unitKey !== undefined ? (bySourceKey.get(tenant.unitKey) ?? null) : null;
+      if (matchedUnit === null) {
+        for (const candidate of parentHostCandidates(tenant.host)) {
+          const found = hosts.get(candidate) ?? null;
+          if (found !== null) {
+            matchedUnit = found;
+            break;
+          }
         }
       }
       if (matchedUnit === null) continue;
