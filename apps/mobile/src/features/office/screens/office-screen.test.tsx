@@ -1201,7 +1201,7 @@ describe('OfficeScreenView', () => {
     expect(
       screen.getAllByTestId(/^office\.field-/u).map((each) => each.getAttribute('data-testid')),
     ).toEqual(['office.field-payAmountCents', 'office.field-termYears']);
-    expect(partsOf()).toEqual(['results', 'pay', 'controls', 'lean', 'where']);
+    expect(partsOf()).toEqual(['win', 'results', 'pay', 'controls', 'lean', 'where']);
     // Each is one button with its state, and opens under itself.
     for (const id of partsOf()) {
       const link = screen.getByTestId(`office.detail-${id}`);
@@ -1220,6 +1220,31 @@ describe('OfficeScreenView', () => {
     expect(screen.getByTestId('office.field-seatsUpNext').textContent).toContain(
       '3 of 7 seats are up',
     );
+  });
+
+  it('how many votes win the office is read before anything is opened, once', () => {
+    draw(fixtures.officeDepthReady);
+    expect(nameOf(screen.getByTestId('office.detail-win'))).toBe(
+      'What it takes to win. About 2,100 votes to win',
+    );
+    expect(document.body.textContent).not.toMatch(/estimated from|estimate/iu);
+    expect(openPart('win').textContent).toContain('About 2,100 votes should win it next time.');
+    // With the sentences of its last result the number still stands in the line, and once in the part.
+    draw(fixtures.officeWinAllKnown);
+    expect(nameOf(screen.getByTestId('office.detail-win'))).toMatch(
+      /^What it takes to win\. (?:About )?[\d,]+ votes to win$/u,
+    );
+    expect(openPart('win').textContent.match(/should win it next time/gu)).toHaveLength(1);
+    // An office whose number is not known says nothing of it.
+    const data = dataOf(fixtures.officeDepthReady);
+    draw({
+      status: 'ready',
+      refreshing: false,
+      stale: false,
+      data: { ...data, office: { ...data.office, votesToWin: null } },
+    });
+    expect(screen.queryByTestId('office.detail-win')).toBeNull();
+    expect(document.body.textContent).not.toMatch(/votes to win/iu);
   });
 
   it('the results and the lean stand in their parts, with no score, no time and no cost', () => {
@@ -1295,6 +1320,7 @@ describe('OfficeScreenView', () => {
   });
 
   it("the map's credits stand from the first draw on, before there is a map", () => {
+    setViewport(...COMPACT);
     const { where } = dataOf(fixtures.officeReady);
     expect(where.outline).not.toBeNull();
     draw(readyWith({ where }));

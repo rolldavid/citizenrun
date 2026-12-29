@@ -62,9 +62,9 @@ export function officeParts(block: OfficeBlockProps, mapped: boolean): OfficePar
       () => <OfficeElectoral {...block} />,
     );
   }
-  const win = ended ? [] : presentWin(office, t, ctx.locale);
-  if (win.length > 0) {
-    add('win', t('office:section.win'), null, () => <OfficeWin sentences={win} />);
+  const win = ended ? null : presentWin(office, t, ctx.locale);
+  if (win !== null) {
+    add('win', t('office:section.win'), win.line, () => <OfficeWin sentences={win.sentences} />);
   }
   if (office.results.length > 0) {
     add('results', t('office:section.results'), presentNewestResult(office, t), () => (

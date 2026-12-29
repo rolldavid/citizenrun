@@ -87,7 +87,7 @@ function disputed(office: OfficeDetail, field: string): OfficeDetail {
   return {
     ...office,
     fieldMeta: { ...office.fieldMeta, [field]: { ...known, conflict: CONFLICT } },
-  } as OfficeDetail;
+  };
 }
 
 const holdersOf = (data: OfficeReadyData, now = ctx.now, depth: OfficeDepth = data.depth) =>
@@ -647,7 +647,7 @@ describe('who holds it', () => {
             holder: {
               ...item.holder,
               leaving: { reason, meta: { ...meta, ...over } },
-            } as typeof item.holder,
+            },
           },
         ],
       })[0]?.leaving;
@@ -671,7 +671,7 @@ describe('who holds it', () => {
       jurisdiction: { ...OFFICE.jurisdiction, timezone: 'America/New_York' },
     });
     const lineAt = (at: string, over: Partial<OfficeDetail> = {}): string | null | undefined =>
-      presentIncoming({ ...office, ...over }, t, { ...ctx, now: new Date(at) })?.[0]?.line;
+      presentIncoming({ ...office, ...over }, t, { ...ctx, now: new Date(at) })[0]?.line;
     const ahead = 'Elected, term begins on Jan 5, 2027';
     expect(lineAt('2026-12-28T17:00:00Z')).toBe(ahead);
     // The first day lasts until midnight in the office's own zone.
@@ -684,14 +684,14 @@ describe('who holds it', () => {
 
   it('several winners are a row each, with the day of their own election', () => {
     const board = presentIncoming(dataOf(fixtures.officeIncomingBoard).office, t, ctx);
-    expect(board?.map((row) => row.testID)).toEqual([
+    expect(board.map((row) => row.testID)).toEqual([
       'office.incoming-1',
       'office.incoming-2',
       'office.incoming-3',
     ]);
-    expect(board?.every((row) => row.href === null)).toBe(true);
+    expect(board.every((row) => row.href === null)).toBe(true);
     const runoff = presentIncoming(dataOf(fixtures.officeIncomingRunoff).office, t, ctx);
-    expect(runoff?.map(({ name, line }) => [name, line])).toEqual([
+    expect(runoff.map(({ name, line }) => [name, line])).toEqual([
       ['Teodoro Reyes Jr.', 'Elected'],
       ['Fern Okafor', 'Elected, term begins on Jan 5, 2027'],
     ]);
@@ -959,7 +959,8 @@ describe('how it is won', () => {
   it('by the rule on file, in sentences with no hours, no cost and no estimate', () => {
     for (const [name, vm] of Object.entries(fixtures)) {
       if (vm.status !== 'ready') continue;
-      for (const line of presentWin(vm.data.office, t, 'en')) {
+      const win = presentWin(vm.data.office, t, 'en');
+      for (const line of [win?.line ?? '', ...(win?.sentences ?? [])]) {
         expect(line, name).not.toMatch(/\bhours?\b|\$|estimate|\d to \d|confidence|Ease|count/iu);
       }
     }
