@@ -1368,6 +1368,7 @@ import {
   NM_COUNTIES_OFFICERS,
   nmCountiesOfficerTitle,
 } from '../sources/state-local-rosters/nm-counties-officers.ts';
+import { NM_OSA_ROSTERS_KEY } from '../sources/audit-rosters/nm-osa-rosters.ts';
 import {
   IL_ILSAAP_STATES_ATTORNEYS,
   ilIlsaapStatesAttorneyTitle,
@@ -5864,7 +5865,9 @@ export function directoryHolderOf(row: DirectoryRow): DirectoryHolder | null {
     quote: row.quote,
     read_on: row.readOn,
     ...(row.savedAt === undefined ? {} : { saved_at: row.savedAt }),
-    ...(row.holder && row.asOf !== null ? { as_of: normalizeDirectoryAsOf(row) } : {}),
+    ...((row.holder !== null || row.vacant === true) && row.asOf !== null
+      ? { as_of: normalizeDirectoryAsOf(row) }
+      : {}),
     ...(row.vacant === true && row.holder === null ? { vacant: true as const } : {}),
   });
   return parsed.success ? parsed.data : null;
@@ -7515,6 +7518,7 @@ export function mergeRosterHolders(input: RosterMergeInput): RosterMergeOutput {
     WI_TYPE_A_SPRING_NOTICES.key,
     MINUTES_ATTENDANCE_SOURCE_ID,
     KS_IKE_LAB_COUNTY_OFFICERS.key,
+    NM_OSA_ROSTERS_KEY,
   ]);
   const isFallbackHolding = (holding: RosterHolding): boolean => {
     if (holding.kind !== 'directory' || holding.directory === undefined) return false;

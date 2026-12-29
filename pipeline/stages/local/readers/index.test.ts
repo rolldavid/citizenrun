@@ -918,6 +918,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nm-district-judges',
     'nm-metro-judges',
     'nm-democratic-county-officers',
+    'nm-osa-rosters',
     'civicpatch-verified-nm',
   ],
   NV: [

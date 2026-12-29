@@ -12646,6 +12646,37 @@
   max_bytes: 12000000
   notes: 'Putnam County 2026 Township Trustee Contacts PDF covering all 15 townships with chair/vice-chair/fiscal-officer markers and recurring meeting schedules; strips phones, emails, and township house addresses.'
 
+- directory: oh-putnam-villages-directory
+  state: OH
+  county: Putnam
+  county_geoid: '39137'
+  publisher: Putnam County
+  landing_url: https://putnamcountyohio.gov/wp-content/uploads/2026/07/Village-Contact-Page-26.1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://putnamcountyohio.gov/wp-content/uploads/2026/07/Village-Contact-Page-26.1.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: none
+  skip_words:
+    - village administrator
+    - administrator
+    - fiscal officer
+    - zoning
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-07'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - village
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Putnam County 2026 Village Officials PDF covering all 15 villages (mayor and council, naming council members on seats nobody stood for); strips appointed fiscal officers, administrators, addresses, phones, and emails.'
+
 - directory: oh-scioto-townships-directory
   state: OH
   county: Scioto
@@ -13851,6 +13882,38 @@
   name_order: first_last
   max_bytes: 12000000
   notes: 'Wyandot County Township Trustees PDF covering all 13 townships with explicit Term Expires dates and sanitized meeting schedules; drops the 26 trustees whose terms expired 2025-12-31 while retaining active 2027-12-31 trustees and 2028-03-31 fiscal officers.'
+
+- directory: oh-wyandot-villages-directory
+  state: OH
+  county: Wyandot
+  county_geoid: '39175'
+  publisher: Wyandot County Board of Elections
+  landing_url: https://www.boe.ohio.gov/wyandot/c/upload/Election_VillageOfficials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.boe.ohio.gov/wyandot/c/upload/Election_VillageOfficials.pdf
+    pick: direct
+  format: pdf
+  shape: oh_county_book
+  term_date_order: same_line
+  skip_words:
+    - fiscal officer
+    - administrator
+    - zoning
+  expected_refresh_by: '2028-03-31'
+  turnover_hold_on: '2028-01-01'
+  edition_date: '2026-11-23'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - village
+    - city
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 12000000
+  notes: 'Primary source: Wyandot County Board of Elections November 23, 2026 city, village, and school officials PDF with term start and end dates plus explicit VACANT lines; strips home addresses, phones, and emails.'
 
 - directory: mo-knox-municipal-directory
   state: MO

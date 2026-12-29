@@ -17087,7 +17087,7 @@
   ci_status: unknown
   notes: "Serves the Florida Statutes (chapter 145 on county officers' salaries, section 1001.395 on school board members, chapter 121 on the Florida Retirement System) that the Florida statute pay file and county pay formula cite, and the sections and the Constitution (www.flsenate.gov/Laws/Constitution) the Florida template cites. The statute pass cites, on www.leg.state.fl.us, ss. 17.57, 20.121, 102.111, 106.24, 195.002, 215.44, 253.51 and 350.031; on www.flsenate.gov /Laws/Statutes/2025/, ss. 30.15, 30.49, 30.53, 98.015, 102.012, 125.01, 192.001, 194.015, 196.1995, 219.075, 1001.32, 1001.42, 1001.51, 1012.27, 218.415, 191.006, 191.008, 191.009, 582.20 and 388.221; on /Laws/Statutes/2026/, ss. 163.3184, 166.241, 180.13, 196.1995, 200.065, 447.403, 553.73, 26.012, 34.01, 34.011, 194.171, 350.128 and 99.021; and Constitution arts. II, III, IV, V, IX and X. Opened 2026-12-06: chapter 145 on www.leg.state.fl.us (index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html) and section 145.031 on www.flsenate.gov (/Laws/Statutes/2025/145.031) both answered 200 with no challenge; the pass's sections answered 200 on 2026-12-21. Robots: www.leg.state.fl.us disallows /employees/ for every agent and nothing else; www.flsenate.gov allows /Laws/ and asks for a crawl delay of 10 seconds."
   state: FL
-  hosts: [www.leg.state.fl.us, www.flsenate.gov]
+  hosts: [www.leg.state.fl.us, www.flsenate.gov, laws.flrules.org]
   robots_decisions:
     - url: 'https://www.leg.state.fl.us/statutes/index.cfm?App_mode=Display_Statute&URL=0100-0199/0145/0145.html'
       decision: allowed
@@ -62039,6 +62039,25 @@
       none: 'Wired in pipeline/stages/local/readers/mo.ts for verified elected Type 19 county emergency services boards.',
     }
 
+- id: nm-osa-rosters
+  kind: crawl_host
+  name: 'New Mexico Office of the State Auditor Financial Audit Official Rosters'
+  publisher: 'New Mexico Office of the State Auditor'
+  url: https://osaconnect.osa.nm.gov/auditReportSearch.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual financial audit filings of New Mexico municipalities, counties, school districts, community colleges, and special districts published by the Office of the State Auditor. Extracts the Official Roster front-matter page as a fallback and corroboration source while discarding all reviewer, staff, and contact PII in memory.'
+  licence_spdx: null
+  attribution: 'New Mexico Office of the State Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NM
+  hosts: [osaconnect.osa.nm.gov, 4re1892e77.execute-api.us-west-2.amazonaws.com]
+  fetch_class: adapter
+  notes: 'Queries the OSA fiscal-year GetAuditReportList JSON endpoint, filters strictly to Financial Audit filings, fetches detail metadata keeping only FinalReportFileGUID and DateOfWebRelease, enforces a 25 MB PDF ceiling, guards pre-2027 county commission turnover and 7-member soil conservation boards, and yields to newer election results or official pages.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ne-auditor-reports
   kind: crawl_host
   name: 'Nebraska Auditor of Public Accounts Audit and Waiver Filings'
@@ -74425,6 +74444,26 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: oh-putnam-villages-directory
+  kind: crawl_host
+  name: 'Putnam County Village Officials Directory'
+  publisher: 'Putnam County'
+  url: https://putnamcountyohio.gov/wp-content/uploads/2026/07/Village-Contact-Page-26.1.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county village directory PDF naming sitting village mayors and council members across 15 villages, including council seats filled without a contested race; appointed fiscal officers, administrators, addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Putnam County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OH
+  county_geoid: '39137'
+  hosts: [putnamcountyohio.gov]
+  fetch_class: adapter
+  notes: 'Putnam County 2026 Village Officials PDF covering all 15 villages; strips all home phones, private emails, village office addresses, appointed fiscal officers, and administrators.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: oh-scioto-townships-directory
   kind: crawl_host
   name: 'Scioto County Townships Directory'
@@ -75202,6 +75241,26 @@
   hosts: [www.co.wyandot.oh.us]
   fetch_class: adapter
   notes: 'Wyandot County Township Trustees PDF covering all 13 townships; drops expired 2025-12-31 terms and retains active 2027-12-31 trustees and 2028-03-31 fiscal officers.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: oh-wyandot-villages-directory
+  kind: crawl_host
+  name: 'Wyandot County Board of Elections City, Village, and School Officials Directory'
+  publisher: 'Wyandot County Board of Elections'
+  url: https://www.boe.ohio.gov/wyandot/c/upload/Election_VillageOfficials.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Ohio county Board of Elections PDF directory naming sitting city, village, and school board officials with term start and end dates plus explicit VACANT lines; home addresses, phones, and emails are stripped at parse.'
+  licence_spdx: null
+  attribution: 'Wyandot County Board of Elections'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: OH
+  county_geoid: '39175'
+  hosts: [www.boe.ohio.gov]
+  fetch_class: adapter
+  notes: 'Primary source for Wyandot County villages, Upper Sandusky, and school boards (23 November 2026 edition); emits explicit VACANT lines and strips all home addresses and phone numbers.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 

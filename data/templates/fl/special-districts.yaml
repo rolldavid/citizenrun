@@ -1730,6 +1730,323 @@ special_districts:
           source_url: 'https://laws.flrules.org/2007/315'
           quote: 'Board member seats shall be numbered 1, 3, and 5 for board members elected pursuant to chapter 298, Florida Statutes, by landowners, and numbered 2 and 4 for members elected by qualified electors.'
           citation: 'ch. 2007-315, s. 1 (amending s. 9(1)), Laws of Fla.'
+  # Four Broward County special-act water control and drainage districts whose boards are elected
+  # by resident qualified electors on nonpartisan general-election ballots rather than landowners.
+  - key: 'south-broward-drainage-district'
+    enabling_statute:
+      value: 'Chapter 98-524, Laws of Florida, as amended by Chapters 2004-459 and 2007-308 (South Broward Drainage District)'
+      source_url: 'https://laws.flrules.org/2004/459'
+      quote: 'An act relating to the South Broward Drainage District, Broward County; amending chapter 98-524, Laws of Florida; providing for the number of supervisors of the district; providing single-member zones; providing the method of election of supervisors'
+      citation: 'ch. 2004-459, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2004/459'
+      quote: 'all supervisors shall be elected by the qualified electors of the district on a nonpartisan basis. Except as stated herein, the seven supervisors shall be elected from seven single-member zones which shall be identified as Zone 1, Zone 2, Zone 3, Zone 4, Zone 5, Zone 6, and Zone 7.'
+      citation: 'ch. 2004-459, s. 1 (amending s. 10(4)), Laws of Fla.'
+    classifier:
+      function_names:
+        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '91 - WATER SUPPLY UTILITY', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^south broward drainage district$']
+      unit_keys: ['census:219932']
+    offices:
+      - key: 'south-broward-drainage-district-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://laws.flrules.org/2004/459'
+            quote: 'The board shall consist of six members, until the first meeting of the board following certification of the November 2006 election, and seven members thereafter.'
+            citation: 'ch. 2004-459, s. 1 (amending s. 10(1)), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://laws.flrules.org/2004/459'
+          quote: 'The board shall consist of six members, until the first meeting of the board following certification of the November 2006 election, and seven members thereafter.'
+          citation: 'ch. 2004-459, s. 1 (amending s. 10(1)), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2004/459'
+          quote: 'each member shall hold office for a term of 4 years and until his or her successor shall be chosen and shall qualify.'
+          citation: 'ch. 2004-459, s. 1 (amending s. 10(1)), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://laws.flrules.org/2004/459'
+          quote: 'all supervisors shall be elected by the qualified electors of the district on a nonpartisan basis.'
+          citation: 'ch. 2004-459, s. 1 (amending s. 10(4)), Laws of Fla.'
+        powers:
+          - power: 'property-tax-levy'
+            relevance: 3
+            source_url: 'https://laws.flrules.org/2007/308'
+            quote: 'The board shall, without any unnecessary delay, levy a tax of such portion of benefits of the district’s plan of reclamation on all lands in the district to which benefits have been assessed'
+            citation: 'ch. 2007-308, s. 1 (amending s. 23), Laws of Fla.'
+        pay: { local: true }
+        pay_range:
+          min_cents: 0
+          max_cents: 480000
+          source_url: 'https://laws.flrules.org/2007/308'
+          quote: 'Each commissioner shall be entitled to receive for his or her services an amount approved by resolution of the board not to exceed $400.00 per month.'
+          citation: 'ch. 2007-308, s. 1 (amending s. 12), Laws of Fla.'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector of the district residing in the zone for 60 days preceding qualification'
+            source_url: 'https://laws.flrules.org/2004/459'
+            quote: 'be a qualified elector of the South Broward Drainage District and shall qualify with the county supervisor of elections in accordance with the Florida Election Code and this act.'
+            citation: 'ch. 2004-459, s. 1 (amending s. 10(2)), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2007/308'
+          quote: 'clarifying the commission zones that will be up for election for 2008, 2010, and subsequent years'
+          citation: 'ch. 2007-308, Laws of Fla.'
+  - key: 'central-broward-water-control-district'
+    enabling_statute:
+      value: 'Chapter 98-501, Laws of Florida, as amended by Chapter 2002-362 (Central Broward Water Control District)'
+      source_url: 'https://laws.flrules.org/2002/362'
+      quote: 'An act relating to the Central Broward Water Control District, Broward County; amending chapter 98-501, Laws of Florida; providing for the election of commissioners; providing for redistricting of commissioners’ zones'
+      citation: 'ch. 2002-362, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2002/362'
+      quote: 'All commissioners shall be elected on an at-large nonpartisan basis, by the qualified electors residing within the district zone that the election is for, in accordance with the procedure provided in this act.'
+      citation: 'ch. 2002-362, s. 1 (amending s. 4.b.), Laws of Fla.'
+    classifier:
+      function_names:
+        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '91 - WATER SUPPLY UTILITY', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^central broward water control district$']
+      unit_keys: ['census:144464']
+    offices:
+      - key: 'central-broward-water-control-district-commissioners'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 6
+            source_url: 'https://laws.flrules.org/2002/362'
+            quote: 'The governing board of the district shall be designated as the board of commissioners of the Central Broward Water Control District and shall be composed of six members who shall be known as commissioners.'
+            citation: 'ch. 2002-362, s. 1 (amending s. 4.a.), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: 'https://laws.flrules.org/2002/362'
+          quote: 'The governing board of the district shall be designated as the board of commissioners of the Central Broward Water Control District and shall be composed of six members who shall be known as commissioners.'
+          citation: 'ch. 2002-362, s. 1 (amending s. 4.a.), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2002/362'
+          quote: 'All commissioners shall serve a term of 4 years. An election shall be held every 2 years to elect successors for each group'
+          citation: 'ch. 2002-362, s. 1 (amending s. 4.e.), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://laws.flrules.org/2002/362'
+          quote: 'All commissioners shall be elected on an at-large nonpartisan basis, by the qualified electors residing within the district zone that the election is for'
+          citation: 'ch. 2002-362, s. 1 (amending s. 4.b.), Laws of Fla.'
+        powers: []
+        pay: { local: true }
+        pay_range:
+          min_cents: 0
+          max_cents: 480000
+          source_url: 'https://laws.flrules.org/2002/362'
+          quote: 'The compensation of each commissioner shall be set by appropriate resolution of the board of commissioners, but shall not exceed $400 dollars per month.'
+          citation: 'ch. 2002-362, s. 1 (amending s. 4.g.), Laws of Fla.'
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified voter in Broward County residing in the respective zone for 30 days preceding qualification'
+            source_url: 'https://laws.flrules.org/2002/362'
+            quote: 'A commissioner at the time of his or her qualification for office shall be a qualified voter in Broward County.'
+            citation: 'ch. 2002-362, s. 1 (amending s. 4.f.), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2002/362'
+          quote: 'Commissioners from Zones 1, 2, and 6 shall be elected in the general election of November 2002. Commissioners from zones 3, 4, and 5 shall be elected in the general election of November 2004.'
+          citation: 'ch. 2002-362, s. 1 (amending s. 4.b.), Laws of Fla.'
+  - key: 'sunshine-water-control-district'
+    enabling_statute:
+      value: 'Chapter 63-609, Laws of Florida, as amended by Chapter 2021-255 (Sunshine Water Control District)'
+      source_url: 'https://laws.flrules.org/2021/255'
+      quote: 'An act relating to the Sunshine Drainage District, Broward County; amending ch. 63-609, Laws of Florida; revising the number of members of the board of supervisors; providing for members of the board of supervisors to be elected by qualified electors of the district'
+      citation: 'ch. 2021-255, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2021/255'
+      quote: 'Notwithstanding any provision of law to the contrary, members of the board of supervisors shall be elected by the qualified electors of the district. Election of board members by the qualified electors shall be the exclusive method for the election of the members of the board of supervisors.'
+      citation: 'ch. 2021-255, s. 1 (creating s. 16(2)), Laws of Fla.'
+    classifier:
+      function_names:
+        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '91 - WATER SUPPLY UTILITY', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: ['^sunshine (water control|drainage) district$']
+      unit_keys: ['census:124301']
+    offices:
+      - key: 'sunshine-water-control-district-supervisors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Supervisor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://laws.flrules.org/2021/255'
+            quote: 'As of November 5, 2024, the board of supervisors shall consist of five members.'
+            citation: 'ch. 2021-255, s. 1 (creating s. 16(1)), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2021/255'
+          quote: 'As of November 5, 2024, the board of supervisors shall consist of five members.'
+          citation: 'ch. 2021-255, s. 1 (creating s. 16(1)), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2021/255'
+          quote: 'Each board member shall be elected by the qualified electors of the district for a term of 4 years, except that, at the first such election, the three members elected to seat 1, seat 2, and seat 3 shall be elected for terms of 4 years each, and the two members elected to seat 4 and seat 5 shall be elected for terms of 2 years each.'
+          citation: 'ch. 2021-255, s. 1 (creating s. 16(3)), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://laws.flrules.org/2021/255'
+          quote: 'Elections of board members by qualified electors held pursuant to this section shall be nonpartisan and shall be conducted in a manner prescribed by law for holding general elections.'
+          citation: 'ch. 2021-255, s. 1 (creating s. 16(4)), Laws of Fla.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector and resident of the district'
+            source_url: 'https://laws.flrules.org/2021/255'
+            quote: 'A candidate qualifying for election must be an elector and resident of the district.'
+            citation: 'ch. 2021-255, s. 1 (creating s. 16(3)), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2021/255'
+          quote: 'Thereafter, there shall be an election held every 2 years for expiring terms and all members shall be elected for terms of 4 years each.'
+          citation: 'ch. 2021-255, s. 1 (creating s. 16(3)), Laws of Fla.'
+  # Pine Tree Water Control District (Broward County, census:217166; distinct from Palm Beach
+  # County's landowner-elected Pinetree Water Control District, census:102078): Seats 1, 2, and 3
+  # are elected by qualified electors on a nonpartisan ballot (ch. 2021-254); the 4th and 5th
+  # members are appointed by the Coral Springs and Parkland City Commissions.
+  - key: 'pine-tree-water-control-district'
+    enabling_statute:
+      value: 'Chapter 2001-320, Laws of Florida, as amended by Chapter 2021-254 (Pine Tree Water Control District)'
+      source_url: 'https://laws.flrules.org/2021/254'
+      quote: 'An act relating to the Pine Tree Water Control District, Broward County; amending ch. 2001-320, Laws of Florida; providing an exception to general law; requiring members of the Board of Supervisors be elected through a general election'
+      citation: 'ch. 2021-254, Laws of Fla.'
+    elected:
+      value: true
+      source_url: 'https://laws.flrules.org/2021/254'
+      quote: 'The Board shall consist of five members and, notwithstanding any other provision of law to the contrary, three members of the Board of Supervisors shall be elected by the qualified electors of the District.'
+      citation: 'ch. 2021-254, s. 1 (amending s. 5(1)), Laws of Fla.'
+    classifier:
+      function_names:
+        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '91 - WATER SUPPLY UTILITY', '99 - OTHER MULTI-FUNCTION DISTRICTS']
+      name_patterns: []
+      unit_keys: ['census:217166']
+    offices:
+      - key: 'pine-tree-water-control-district-supervisors'
+        office_type: 'water-district-board'
+        applies_to: null
+        title: '{jurisdiction} Supervisor (Popularly Elected Seat)'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://laws.flrules.org/2021/254'
+            quote: 'Candidates may qualify for the offices of Board of Supervisors, designated as seat 1, seat 2, and seat 3, each elected at large within the District.'
+            citation: 'ch. 2021-254, s. 1 (amending s. 5(1)(a)), Laws of Fla.'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://laws.flrules.org/2021/254'
+          quote: 'The Board shall consist of five members and, notwithstanding any other provision of law to the contrary, three members of the Board of Supervisors shall be elected by the qualified electors of the District.'
+          citation: 'ch. 2021-254, s. 1 (amending s. 5(1)), Laws of Fla.'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://laws.flrules.org/2021/254'
+          quote: 'Each Board member shall be elected by the qualified electors of the District for a term of 4 years, except that, at the first such election, the two members elected to seat 1 and seat 2 shall be elected for a term of 4 years each, and the member elected to seat 3 shall be elected for a term of 2 years.'
+          citation: 'ch. 2021-254, s. 1 (amending s. 5(1)(a)), Laws of Fla.'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'fl_district_general'
+        track_set: 'fl_district_qualifying'
+        partisan:
+          value: false
+          source_url: 'https://laws.flrules.org/2021/254'
+          quote: 'Elections of board members by qualified electors held pursuant to this subsection shall be nonpartisan and shall be conducted in a manner prescribed by law for holding general elections.'
+          citation: 'ch. 2021-254, s. 1 (amending s. 5(1)(b)), Laws of Fla.'
+        powers: []
+        pay: { local: true }
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'qualified elector and resident of the district'
+            source_url: 'https://laws.flrules.org/2021/254'
+            quote: 'A candidate qualifying for election must be an elector and resident of the District.'
+            citation: 'ch. 2021-254, s. 1 (amending s. 5(1)(a)), Laws of Fla.'
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://laws.flrules.org/2021/254'
+          quote: 'Thereafter, there shall be an election held every 2 years for expiring terms and all members shall be elected for terms of 4 years each.'
+          citation: 'ch. 2021-254, s. 1 (amending s. 5(1)(a)), Laws of Fla.'
   # Then the appointed kinds, largest unit count first: no public office and no placeholder.
   - key: 'housing-authority'
     enabling_statute:
@@ -1817,13 +2134,11 @@ special_districts:
         - census:102027
         - census:102072
         - census:102078
-        - census:124301
         - census:124320
         - census:124358
         - census:144449
         - census:144460
         - census:144461
-        - census:144464
         - census:144472
         - census:144475
         - census:144476
@@ -1842,8 +2157,6 @@ special_districts:
         - census:206233
         - census:216757
         - census:216758
-        - census:217166
-        - census:219932
     offices: []
   - key: water-management-district
     enabling_statute:
