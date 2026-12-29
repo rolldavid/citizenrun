@@ -390,4 +390,39 @@ describe('officer-page-extract', () => {
       'Riley Grant',
     ]);
   });
+
+  it('extracts West Virginia Municipal Officials pages with Town Council rows, grouped Council headings, Recorder, and MM/DD/YYYY date ranges', () => {
+    const wvAuditPage = `
+      TOWN OF SAMPLEVILLE, WEST VIRGINIA
+      MUNICIPAL OFFICIALS
+      For the Fiscal Year Ended June 30, 2025
+
+      Office                 Name                 Term
+      Mayor                  Avery Aldridge       07/01/2023 - 06/30/2027
+      Town Recorder          Blair Beaumont       07/01/2023 - 06/30/2027
+      Town Council           Casey Caldwell       07/01/2023 - 06/30/2027
+                             Devon Delaney        07/01/2023 - 06/30/2027
+                             Emery Ellis          07/01/2023 - 06/30/2027
+      Town Council           Finley Foster        07/01/2021 - 06/30/2025
+    `;
+
+    const result = extractOfficersFromPdfPages([wvAuditPage], {
+      directory: 'wv-sao-audits',
+      unit: { state: 'WV', name: 'Sampleville town', kind: 'city', county: 'Ritchie County' },
+      sourceUrl: 'https://www.wvsao.gov/ChiefInspector/Default',
+      today: '2026-12-29',
+      lastElectionDate: '2025-06-10',
+    });
+
+    expect(result.rejectedReason).toBeNull();
+    // Finley Foster's term ended 2025-06-30 (stale!), while Mayor, Recorder, and 3 Council members with 2027-06-30 survive!
+    expect(result.rows.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+      ['Mayor', 'Avery Aldridge', '2027-06-30'],
+      ['Town Recorder', 'Blair Beaumont', '2027-06-30'],
+      ['Town Council', 'Casey Caldwell', '2027-06-30'],
+      ['Council Member', 'Devon Delaney', '2027-06-30'],
+      ['Council Member', 'Emery Ellis', '2027-06-30'],
+    ]);
+    expect(result.droppedStale).toBe(1);
+  });
 });

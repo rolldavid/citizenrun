@@ -79812,3 +79812,76 @@
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ma-town-results
+  kind: crawl_host
+  name: 'Massachusetts Municipal Town Election Result Papers'
+  publisher: 'Massachusetts Towns and Town Clerks'
+  url: https://www.sec.state.ma.us/divisions/elections/elections-and-voting.htm
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official annual town election result tables published by Massachusetts town clerks on each municipality official website. Contests are proved arithmetically (candidate votes plus blanks plus write-ins equal total, and total agrees with vote-for times ballots cast), winners are selected strictly by top vote totals, close margins are held 30 days for recounts, and personal contact data is stripped in memory.'
+  licence_spdx: null
+  attribution: 'Massachusetts Towns and Town Clerks'
+  robots_checked_on: null
+  ci_status: unknown
+  state: MA
+  results_host: true
+  fetch_class: crawl
+  notes: 'Reads 193 verified municipal election result papers across 67 Massachusetts towns (2022-2026), tracks 20 regional school district voting rules and 97 additional towns with known result addresses, routes Town Housing Authority contests to special-district units, enforces 1 request/second rate limiting and immediate stop on robot checks, and keeps unofficial/preliminary papers uncertified.'
+  cadence: weekly
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+
+- id: nh-town-reports
+  kind: crawl_host
+  name: 'New Hampshire Municipal Annual Town Reports'
+  publisher: 'New Hampshire Towns and Municipalities'
+  url: https://www.nh.gov/municipal/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on New Hampshire municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces March town-meeting turnover so ended terms are never published, and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'New Hampshire Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: NH
+  fetch_class: crawl
+  notes: 'Reads verified New Hampshire annual town reports from data/new-england-town-reports.yaml with two-column splitting, heading open/close isolation, suffix preservation, two-name seat holding, and second-Tuesday-in-March term expiration.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: vt-town-reports
+  kind: crawl_host
+  name: 'Vermont Municipal Annual Town Reports'
+  publisher: 'Vermont Towns and Municipalities'
+  url: https://www.vermont.gov/towns
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on Vermont municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces first-Tuesday-in-March town-meeting turnover so ended terms are never published, and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'Vermont Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: VT
+  fetch_class: crawl
+  notes: 'Reads verified Vermont annual town reports from data/new-england-town-reports.yaml alongside Vermont state directories and town-meeting election feeds with column splitting, heading open/close isolation, and March Town Meeting Day expiration.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: me-town-reports
+  kind: crawl_host
+  name: 'Maine Municipal Annual Town Reports'
+  publisher: 'Maine Towns and Municipalities'
+  url: https://www.maine.gov/portal/government/municipal.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public annual town reports and town-meeting election results published on Maine municipal websites. Streams PDFs strictly in memory, requires explicit term-end years, enforces March-June town-meeting turnover so ended terms are never published, excludes per-meeting moderators (30-A M.R.S. 2524), and checks verified report list pages nightly from January 15.'
+  licence_spdx: null
+  attribution: 'Maine Towns and Municipalities'
+  robots_checked_on: null
+  ci_status: unknown
+  state: ME
+  fetch_class: crawl
+  notes: 'Reads verified Maine annual town reports from data/new-england-town-reports.yaml with two-column splitting, heading open/close isolation, March-June turnover expiration, and nightly January 15+ edition discovery.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

@@ -679,6 +679,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'me-macd-conservation-websites',
     'me-mrda-deeds-websites',
     'me-democratic-state-committee',
+    'me-town-reports',
     'civicpatch-verified-me',
   ],
   MI: [
@@ -876,6 +877,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nh-concord-council',
     'nh-democratic-officers',
     'nh-sos-county-roster',
+    'nh-town-reports',
     'civicpatch-verified-nh',
   ],
   NJ: [
@@ -1389,6 +1391,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'vt-sos-nov-2026-winners',
     'vt-school-boards',
     'vt-sos-town-meetings',
+    'vt-town-reports',
     'civicpatch-verified-vt',
   ],
   WA: [
