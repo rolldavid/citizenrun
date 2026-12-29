@@ -163,9 +163,10 @@ describe('Montana counties fragment', () => {
       ['coroner', 'county-row-other', MT_COUNTY_CYCLE],
       ['public-administrator', 'county-row-other', MT_COUNTY_CYCLE],
     ]);
-    expect(nonpartisanOffices.map((o) => o.key)).toEqual(
-      partisanOffices.map((o) => `${o.key}-nonpartisan`),
-    );
+    expect(nonpartisanOffices.map((o) => o.key)).toEqual([
+      'granite-county-commissioners-nonpartisan',
+      ...partisanOffices.map((o) => `${o.key}-nonpartisan`),
+    ]);
     expect(nonpartisanOffices.every((o) => o.partisan?.value === false)).toBe(true);
     const consolidated = whole.template.government_types
       .filter((t) => t.key === 'municipality')
@@ -203,22 +204,53 @@ describe('Montana counties fragment', () => {
     expect(partisanOffices[0]?.term_years?.value).toBe(6);
     expect(partisanOffices.slice(1).every((o) => o.term_years?.value === 4)).toBe(true);
     const pattern = new RegExp(partisanOffices[0]?.applies_to?.name_pattern ?? '');
-    const nonpartisanPattern = new RegExp(nonpartisanOffices[0]?.applies_to?.name_pattern ?? '');
+    const partisanOfficerPattern = new RegExp(partisanOffices[1]?.applies_to?.name_pattern ?? '');
+    const nonpartisanPattern = new RegExp(
+      nonpartisanOffices.find((o) => o.key === 'county-commissioners-nonpartisan')?.applies_to
+        ?.name_pattern ?? '',
+    );
+    const nonpartisanOfficerPattern = new RegExp(
+      nonpartisanOffices.find((o) => o.key === 'sheriff-nonpartisan')?.applies_to?.name_pattern ??
+        '',
+    );
     expect(pattern.test('Beaverhead County')).toBe(true);
     expect(pattern.test('Park County')).toBe(false);
     expect(nonpartisanPattern.test('Park County')).toBe(true);
     expect(nonpartisanPattern.test('Beaverhead County')).toBe(false);
+    expect(nonpartisanOfficerPattern.test('Granite County')).toBe(true);
     expect(pattern.test('Butte-Silver Bow')).toBe(false);
     expect(pattern.test('Anaconda-Deer Lodge County')).toBe(false);
+    // Granite County stays on the 6-year commissioners entry until 2027-07-01 via exclude_unit_keys_from.
+    expect(pattern.test('Granite County')).toBe(true);
+    expect(partisanOffices[0]?.applies_to?.exclude_unit_keys_from).toEqual([
+      { unit_key: 'county:30039', from: '2027-07-01' },
+    ]);
+    expect(partisanOfficerPattern.test('Granite County')).toBe(false);
+    const graniteCommissioners = offices.find(
+      (o) => o.key === 'granite-county-commissioners-nonpartisan',
+    );
+    expect(graniteCommissioners?.term_years?.value).toBe(4);
+    expect(graniteCommissioners?.partisan?.value).toBe(false);
+    expect(graniteCommissioners?.effective_from?.value).toBe('2027-07-01');
+    expect(graniteCommissioners?.effective_from?.quote).toContain('fiscal year');
     expect(
-      partisanOffices.every(
-        (o) => o.applies_to?.name_pattern === partisanOffices[0]?.applies_to?.name_pattern,
-      ),
+      partisanOffices
+        .slice(1)
+        .every((o) => o.applies_to?.name_pattern === partisanOffices[1]?.applies_to?.name_pattern),
     ).toBe(true);
     expect(
-      nonpartisanOffices.every(
-        (o) => o.applies_to?.name_pattern === nonpartisanOffices[0]?.applies_to?.name_pattern,
-      ),
+      nonpartisanOffices
+        .filter(
+          (o) =>
+            o.key !== 'granite-county-commissioners-nonpartisan' &&
+            o.key !== 'county-commissioners-nonpartisan',
+        )
+        .every(
+          (o) =>
+            o.applies_to?.name_pattern ===
+            nonpartisanOffices.find((entry) => entry.key === 'sheriff-nonpartisan')?.applies_to
+              ?.name_pattern,
+        ),
     ).toBe(true);
     // 7-6-2401(1): the auditor's office exists in every county of more than 15,000 people; only
     // the auditor entries are narrowed by population.

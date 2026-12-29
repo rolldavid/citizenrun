@@ -133,7 +133,7 @@ function unitOffices(from: PilotRun, key: string): Row[] {
  * fiscal court, one magistrates' placeholder seat or three commissioners by district (KRS 67.040,
  * 67.060).
  */
-function expectedOffices(county: string, commissioners: boolean): Row[] {
+function expectedOffices(county: string, commissioners: boolean, constables: number): Row[] {
   const rows: Row[] = [
     [`${county} Attorney`, 'district-attorney', 1, false],
     [`${county} Circuit Court Clerk`, 'county-row-other', 1, false],
@@ -145,6 +145,9 @@ function expectedOffices(county: string, commissioners: boolean): Row[] {
     [`${county} Sheriff`, 'sheriff', 1, false],
     [`${county} Surveyor`, 'county-row-other', 1, false],
   ];
+  for (let n = 1; n <= constables; n++) {
+    rows.push([`${county} Constable, District ${String(n)}`, 'county-row-other', 1, false]);
+  }
   if (commissioners) {
     for (let n = 1; n <= 3; n++) {
       rows.push([`${county} Commissioner, District ${String(n)}`, 'county-commission', 1, false]);
@@ -222,6 +225,15 @@ describe('Kentucky counties fragment', () => {
       'surveyor',
       'property-valuation-administrator',
       'circuit-court-clerk',
+      'constables-3',
+      'constables-4',
+      'constables-5',
+      'constables-6',
+      'constables-7',
+      'constables-8',
+      'daviess-constables',
+      'mclean-constables',
+      'simpson-constables',
     ]);
     const offices = [
       ...own.flatMap((t) => t.offices),
@@ -233,6 +245,17 @@ describe('Kentucky counties fragment', () => {
     expect(offices.filter((o) => o.schedule === KY_COUNTY_QUADRENNIAL).map((o) => o.key)).toEqual([
       'county-commissioners',
       'magistrates',
+      'constables-3',
+      'constables-4',
+      'constables-5',
+      'constables-6',
+      'constables-7',
+      'constables-8',
+      'daviess-constables',
+      'mclean-constables',
+      'simpson-constables',
+      'jefferson-constables',
+      'fayette-constables',
     ]);
     expect(new Set(offices.map((o) => o.track_set))).toEqual(new Set([KY_COUNTY_PARTISAN]));
     expect(kyCountiesPart.schedules).toEqual([KY_COUNTY_PARTISAN, KY_COUNTY_QUADRENNIAL]);
@@ -247,10 +270,15 @@ describe('Kentucky counties fragment', () => {
   });
 
   it('each saved unit expands to its offices', () => {
-    expect(unitOffices(run, ADAIR_COUNTY)).toEqual(expectedOffices('Adair County', false));
-    expect(unitOffices(run, KENTON_COUNTY)).toEqual(expectedOffices('Kenton County', true));
-    expect(unitOffices(run, ROBERTSON_COUNTY)).toEqual(expectedOffices('Robertson County', false));
-    expect(unitOffices(run, WARREN_COUNTY)).toEqual(expectedOffices('Warren County', false));
+    expect(unitOffices(run, ADAIR_COUNTY)).toEqual(expectedOffices('Adair County', false, 7));
+    expect(unitOffices(run, KENTON_COUNTY)).toEqual(expectedOffices('Kenton County', true, 3));
+    expect(unitOffices(run, ROBERTSON_COUNTY)).toEqual(
+      expectedOffices('Robertson County', false, 5),
+    );
+    expect(unitOffices(run, WARREN_COUNTY)).toEqual(expectedOffices('Warren County', false, 6));
+    expect(electionDates(run, ADAIR_COUNTY, 'Adair County Constable, District 1')).toEqual(
+      ELECTED_2026,
+    );
   });
 
   it('the consolidated governments carry their county officers', () => {
@@ -258,13 +286,16 @@ describe('Kentucky counties fragment', () => {
     // government; Fayette County's are kept under the urban county government. In both counties
     // the offices of jailer and sheriff are consolidated (Ky. Const. sec. 105, KRS 71.110), so
     // neither has a jailer; neither has a county judge/executive of this family: the mayor is the
-    // municipal family's office.
+    // municipal family's office. Both elect three constables by magisterial district (Ky. Const. sec. 99).
     const officers = (county: string): Row[] =>
       (
         [
           [`${county} Attorney`, 'district-attorney', 1, false],
           [`${county} Circuit Court Clerk`, 'county-row-other', 1, false],
           [`${county} Clerk`, 'county-clerk', 1, false],
+          [`${county} Constable, District 1`, 'county-row-other', 1, false],
+          [`${county} Constable, District 2`, 'county-row-other', 1, false],
+          [`${county} Constable, District 3`, 'county-row-other', 1, false],
           [`${county} Coroner`, 'county-row-other', 1, false],
           [`${county} Property Valuation Administrator`, 'county-assessor', 1, false],
           [`${county} Sheriff`, 'sheriff', 1, false],
@@ -276,6 +307,9 @@ describe('Kentucky counties fragment', () => {
     expect(electionDates(consolidated, LOUISVILLE_JEFFERSON, 'Jefferson County Sheriff')).toEqual(
       ELECTED_2026,
     );
+    expect(
+      electionDates(consolidated, LOUISVILLE_JEFFERSON, 'Jefferson County Constable, District 1'),
+    ).toEqual(ELECTED_2026);
   });
 
   it('magistrates sit on the fiscal court', () => {

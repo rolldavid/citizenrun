@@ -1,0 +1,11 @@
+{
+  "url": "https://prod-container.trueprodigyapi.com/public/meetingboardmembers",
+  "fetchedAt": "2026-12-27T10:12:32.529Z",
+  "sha256": "0b9d0e17434bdee319364a3022c0a06c58bebd1096ee8f21eb52c3883355df4f",
+  "contentType": "application/json",
+  "originalSha256": "3a991c8ad2c2f06852cd77d7f7b9f3b3a51e7ed9462a1baa069a415afe5dde84",
+  "transformations": [
+    "redacted email, createdBy, and updatedBy fields from TrueProdigy Ellis meetingboardmembers response",
+    "formatted JSON with LF line endings"
+  ]
+}

@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__gregg__precinct.csv",
+  "fetchedAt": "2026-12-27T10:12:33.777Z",
+  "sha256": "5f23672f1eab9851e0bfca4b468ca66e563fded33c0b5cdf40be78be2d10a924",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "90acc1d9ad4a4289890cd622623bdaba092b88f940afdadd5701e014bbb70593",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

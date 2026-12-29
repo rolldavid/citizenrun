@@ -212,6 +212,58 @@ function matchesPlaceSeat(office: ContestOffice, baseTitle: string, place: numbe
   return norm.startsWith(baseTitle) && office.districtKey.endsWith(`:place-${String(place)}`);
 }
 
+/** Parsed Alabama constable county and precinct/district/beat seat extracted from a contest title. */
+export type AlConstableSeat = {
+  readonly county: string | null;
+  readonly seat: string;
+};
+
+function normalizeAlConstableSeatLabel(raw: string): string {
+  return normaliseOfficeText(raw)
+    .replace(/\b(precinct|district|beat)\s+no\.?\s+/gu, '$1 ')
+    .replace(/\s*,\s*/gu, ', ')
+    .replace(/\s+/gu, ' ')
+    .trim();
+}
+
+/**
+ * Extracts county (when printed in the title) and normalized precinct/district/beat seat label
+ * from an Alabama constable contest title (`BARBOUR COUNTY CONSTABLE, PRECINCT 8A`,
+ * `CONSTABLE, MOBILE COUNTY, PRECINCT NO. 1`, `CONSTABLE, WILCOX COUNTY, PRECINCT 3, BOX 6`,
+ * `CONSTABLE DISTRICT NO. 15`).
+ */
+export function parseAlConstableSeat(officeText: string): AlConstableSeat | null {
+  const text = normaliseOfficeText(officeText)
+    .replace(/^for /u, '')
+    .replace(/\s*(?:\((?:rep|dem|republican|democratic)\)|-\s*(?:rep|dem))$/u, '')
+    .trim();
+
+  const countyFirst = /^(?<county>[a-z][a-z .'-]*?) county constable,\s*(?<seat>.+)$/u.exec(text);
+  if (countyFirst?.groups?.['county'] !== undefined && countyFirst.groups['seat'] !== undefined) {
+    const seat = normalizeAlConstableSeatLabel(countyFirst.groups['seat']);
+    return seat === '' ? null : { county: foldCounty(countyFirst.groups['county']), seat };
+  }
+
+  const constableCounty = /^constable,\s*(?<county>[a-z][a-z .'-]*?) county,\s*(?<seat>.+)$/u.exec(
+    text,
+  );
+  if (
+    constableCounty?.groups?.['county'] !== undefined &&
+    constableCounty.groups['seat'] !== undefined
+  ) {
+    const seat = normalizeAlConstableSeatLabel(constableCounty.groups['seat']);
+    return seat === '' ? null : { county: foldCounty(constableCounty.groups['county']), seat };
+  }
+
+  const bareDistrict = /^constable\s+(?<seat>(?:district|precinct|beat)\s+.+)$/u.exec(text);
+  if (bareDistrict?.groups?.['seat'] !== undefined) {
+    const seat = normalizeAlConstableSeatLabel(bareDistrict.groups['seat']);
+    return seat === '' ? null : { county: null, seat };
+  }
+
+  return null;
+}
+
 /** The slug of the one Alabama federal, statewide, legislative or single-seat local office a contest places; null otherwise. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   if (parse.state !== 'AL' || row.district_text !== null) {
@@ -416,6 +468,27 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
       );
     }
     return null;
+  }
+
+  // County precinct/district/beat constables across the 16 Alabama counties that elect them
+  // (Ala. Code § 36-23-1; 2024 Secretary of State precinct-level results).
+  const constable = parseAlConstableSeat(row.office_text);
+  if (constable !== null) {
+    if (constable.county !== null && !sameCounty(constable.county, row)) return null;
+    const county =
+      constable.county ?? (row.jurisdiction_text !== null ? foldCounty(row.jurisdiction_text) : '');
+    if (county === '') return null;
+    const wanted = `${county} county constable, ${constable.seat}`;
+    return pickOne(
+      parse.offices.filter(
+        (office) =>
+          office.officeTypeId === 'county-row-other' &&
+          office.seats === 1 &&
+          normaliseOfficeText(office.title).replace(/\s*,\s*/gu, ', ') === wanted,
+      ),
+      row,
+      parse,
+    );
   }
 
   // Single-seat county row offices in `<Role>, <County> County` or `<County> County <Role>` forms

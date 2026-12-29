@@ -1,0 +1,11 @@
+{
+  "url": "https://brazoscad.org/board-of-directors/",
+  "fetchedAt": "2026-12-27T09:45:46.554Z",
+  "sha256": "52d24de20805baeacd4417895f17ec239cdd6e23707f6e499b2ab3e401653129",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "a0bcfcdb020dea7c619948e433177a8ba285bb41c9c482a901bf5cb91f3f7960",
+  "transformations": [
+    "stripped script and style tags",
+    "redacted email addresses, phone numbers, and street/PO box addresses"
+  ]
+}

@@ -1964,3 +1964,237 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Odd-year home rule cities with directly elected mayors verified on official November 2023
+      # and November 2025 county election results and candidate listings across Genesee, Jackson,
+      # Macomb, Muskegon, Oakland, and Washtenaw counties (33 cities beside Warren).
+      - key: mi-city-odd-biennial-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106378 # Whitehall (Muskegon County, 2023 & 2025 ballots)
+            - census:106387 # Novi (Oakland County, 2025 ballot: 2 Year Term)
+            - census:128352 # Northville (Oakland County, 2025 ballot: 2 Year Term)
+            - census:166730 # New Baltimore (Macomb County, 2023 ballot: 2 Year Term)
+            - census:166758 # Berkley (Oakland County, 2025 ballot: 2 Year Term)
+            - census:166764 # Oak Park (Oakland County, 2025 ballot: 2 Year Term)
+            - census:166767 # Royal Oak (Oakland County, 2025 ballot: 2 Year Term)
+            - census:166768 # South Lyon (Oakland County, 2025 ballot: 2 Year Term)
+            - census:166775 # Farmington Hills (Oakland County, 2025 ballot: 2 Year Term)
+            - census:194792 # Madison Heights (Oakland County, 2025 ballot: 2 Year Term)
+            - census:204665 # Ferndale (Oakland County, 2025 ballot: 2 Year Term)
+            - census:204666 # Wixom (Oakland County, 2025 ballot: 2 Year Term)
+            - census:208290 # Fenton (Genesee County, 2023 & 2025 ballots)
+            - census:208299 # Jackson (Jackson County, 2023 ballot: 2 Year Term)
+            - census:208311 # North Muskegon (Muskegon County, 2025 ballot: 2 Year Term)
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
+            quote: 'Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary.'
+            citation: MCL 117.3(a); official 2023 and 2025 county election ballots (Genesee, Jackson, Macomb, Muskegon, Oakland)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
+          quote: 'Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary.'
+          citation: MCL 117.3(a)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://results.enr.clarityelections.com/MI/Oakland/124349/
+          quote: 'Mayor — 2 Year Term, Vote for not more than 1'
+          citation: Official November 2023 and November 2025 county election ballots and candidate lists (Genesee, Jackson, Macomb, Muskegon, Oakland)
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_city_odd_biennial
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-city-odd-2023-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166729 # Fraser (Macomb County, 2023 ballot: 4 Year Term)
+            - census:166733 # St. Clair Shores (Macomb County, 2023 ballot: 4 Year Term)
+            - census:166754 # Muskegon Heights (Muskegon County, 2023 ballot only: 4 Year Term)
+            - census:185903 # Mount Clemens (Macomb County, 2023 ballot: 4 Year Term)
+            - census:208291 # Grand Blanc (Genesee County, 2023 ballot only: 4 Year Term)
+            - census:208292 # Burton (Genesee County, 2023 ballot only: 4 Year Term)
+            - census:208307 # Eastpointe (Macomb County, 2023 ballot: 4 Year Term)
+            - census:208310 # Montague (Muskegon County, 2023 ballot only: 4 Year Term)
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
+            quote: 'Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary.'
+            citation: MCL 117.3(a); official November 7, 2023 county election results (Genesee, Macomb, Muskegon)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
+          quote: 'Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary.'
+          citation: MCL 117.3(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.michigan.gov/sos/elections/election-results-and-data/candidate-listings-and-election-results-by-county
+          quote: 'Mayor — 4 Year Term, Vote for not more than 1 (elected at the November 7, 2023 odd-year general election)'
+          citation: Official November 7, 2023 county election results (Genesee, Macomb, Muskegon); MCL 168.642(1)(a)
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_city_odd_2023
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: mi-city-odd-2025-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106386 # Walled Lake (Oakland County, 2025 ballot: 4 Year Term)
+            - census:128328 # Pontiac (Oakland County, 2025 ballot: 4 Year Term)
+            - census:166756 # Norton Shores (Muskegon County, 2025 ballot only: 4 Year Term)
+            - census:166760 # Hazel Park (Oakland County, 2025 ballot: 4 Year Term)
+            - census:166773 # Southfield (Oakland County, 2025 ballot: 4 Year Term)
+            - census:166815 # Chelsea (Washtenaw County, 2025 ballot: 4 Year Term)
+            - census:193496 # Manchester (Washtenaw County, 2025 ballot: 4 Year Term)
+            - census:194783 # Muskegon (Muskegon County, 2025 ballot only: 4 Year Term)
+            - census:194785 # Pleasant Ridge (Oakland County, 2025 ballot: 4 Year Term)
+            - census:208314 # Clawson (Oakland County, 2025 ballot: 4 Year Term)
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
+            quote: 'Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary.'
+            citation: MCL 117.3(a); official November 4, 2025 county election ballots and results (Muskegon, Oakland, Washtenaw)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.legislature.mi.gov/Laws/MCL?objectName=mcl-117-3
+          quote: 'Each city charter shall provide for all of the following: (a) The election of a mayor, who shall be the chief executive officer of the city, and of a body vested with legislative power, and for the election or appointment of a clerk, a treasurer, an assessor or board of assessors, a board of review, and other officers considered necessary.'
+          citation: MCL 117.3(a)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://results.enr.clarityelections.com/MI/Oakland/124349/
+          quote: 'Mayor — 4 Year Term, Vote for not more than 1'
+          citation: Official November 4, 2025 county election ballots and results (Muskegon, Oakland, Washtenaw); MCL 168.642(1)(a)
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_city_odd_2025
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Companion city council placeholder for the 33 ballot-verified mayor cities so each city
+      # retains its governing-body slot alongside its mayor; cities with two-ballot or full-board
+      # proof graduate to exact seats via verified board size rules, while single-ballot cities
+      # stay unsized rather than guessing by doubling one election's seats.
+      - key: mi-city-odd-ballot-council-placeholder
+        office_type: city-council
+        applies_to:
+          name_pattern: ' city$'
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106378
+            - census:106386
+            - census:106387
+            - census:128328
+            - census:128352
+            - census:166729
+            - census:166730
+            - census:166733
+            - census:166754
+            - census:166756
+            - census:166758
+            - census:166760
+            - census:166764
+            - census:166767
+            - census:166768
+            - census:166773
+            - census:166775
+            - census:166815
+            - census:185903
+            - census:193496
+            - census:194783
+            - census:194785
+            - census:194792
+            - census:204665
+            - census:204666
+            - census:208290
+            - census:208291
+            - census:208292
+            - census:208299
+            - census:208307
+            - census:208310
+            - census:208311
+            - census:208314
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start: null
+        schedule: mi_muni_city_odd_biennial
+        track_set: mi_muni_city_odd_nonpartisan
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true
