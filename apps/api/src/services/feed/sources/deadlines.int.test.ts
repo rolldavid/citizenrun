@@ -4,6 +4,7 @@ import {
   insertDeclaration,
   insertDistrict,
   insertElection,
+  insertFilingTrack,
   insertFollow,
   insertJurisdiction,
   insertOffice,
@@ -308,6 +309,17 @@ describe('deadlineCards', () => {
     const closes = plusDays(TODAY, 10);
     const sure = await officeWithWindow(home, { closes });
     const disputed = await officeWithWindow(home, { closes });
+    // As most elections have it: the write-in track closes on the same day.
+    for (const track of ['nonpartisan', 'write_in'] as const) {
+      await insertFilingTrack(db, {
+        electionId: disputed.electionId,
+        track,
+        opensOn: null,
+        closesOn: closes,
+        closesTime: null,
+        petitionDue: null,
+      });
+    }
     const dispute = (track: string) =>
       db.execute(
         sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(

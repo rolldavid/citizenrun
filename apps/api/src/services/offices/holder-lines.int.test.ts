@@ -265,7 +265,7 @@ describe('the seats nobody is known to hold', () => {
         vacant: page.includes('Open seat: it is vacant.'),
       };
     };
-    const notKnown = { count: 1, said: undefined, vacant: false };
+    const notKnown = { count: 1, said: 'Holder not listed', vacant: false };
     const { db } = testApp.deps;
     const place = await city();
     const division = { seats: 1, bodySize: 5 };

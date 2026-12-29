@@ -274,7 +274,7 @@ describe('buildCalendarBody', () => {
     expect(sequenceOf(after)).toBe(sequenceOf(before));
   });
 
-  it('source and caution', async () => {
+  it('source, and no caution', async () => {
     const { declaration, slug } = await nonpartisanDeclaration();
     const { declaration: noTime } = await nonpartisanDeclaration({ closesTime: null });
     const officePage = `${testApp.deps.env.PUBLIC_URL}/office/${slug}`;
@@ -283,18 +283,18 @@ describe('buildCalendarBody', () => {
       const deadline = eventOf(body, declaration.id, 'deadline');
       expect(lineOf(deadline, 'URL')).toMatch(/[;:]https:\/\/example\.test\/fixture-source$/);
       expect(lineOf(deadline, 'DESCRIPTION')).toBe(
-        `DESCRIPTION:Closes at 12:00 noon Eastern.\\n${SOURCE}\\n${confirmLine}`,
+        `DESCRIPTION:Closes at 12:00 noon Eastern.\\n${SOURCE}`,
       );
       // The election date has no proof of its own: the office page stands in for the source.
       const election = eventOf(body, declaration.id, 'election');
       expect(lineOf(election, 'URL').endsWith(officePage)).toBe(true);
       expect(lineOf(election, 'DESCRIPTION')).toContain(officePage);
       expect(lineOf(eventOf(body, noTime.id, 'deadline'), 'DESCRIPTION')).toBe(
-        `DESCRIPTION:Closing time not known yet.\\n${SOURCE}\\n${confirmLine}`,
+        `DESCRIPTION:Closing time not known yet.\\n${SOURCE}`,
       );
       for (const kind of ['opens', 'deadline', 'petition', 'election']) {
         const description = lineOf(eventOf(body, declaration.id, kind), 'DESCRIPTION');
-        expect(description).toContain(confirmLine);
+        expect(description).not.toContain(confirmLine);
         expect(description).toContain(kind === 'election' ? officePage : SOURCE);
       }
     });

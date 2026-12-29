@@ -189,7 +189,8 @@ const CASES: ReadonlyArray<[string, Case]> = [
 ];
 
 describe('a day that is not settled', () => {
-  const NOON = '2027-01-02T17:00:00.000Z';
+  // Nine in the morning in the westernmost zone a reader can be in: nobody's quiet hours.
+  const DAYTIME = '2027-01-02T19:00:00.000Z';
   const conflict = (s: Scene, scraped: string | null) =>
     getTestDb().execute(
       scraped === null
@@ -205,14 +206,14 @@ describe('a day that is not settled', () => {
     const s = await scene();
     const id = await waitingUnsettled(s, '2027-01-03');
     await conflict(s, '2027-01-03');
-    const [body] = await pushes(id, NOON);
+    const [body] = await pushes(id, DAYTIME);
     expect(body).toMatch(/^The filing day for .+ is not settled\. Ask the election office/u);
     expect(body).not.toMatch(/2027|Jan|\bdays?\b \w+ left|today/u);
-    expect((await mails(id, NOON))[0]).toMatch(/^The filing day for .+ is not settled$/u);
+    expect((await mails(id, DAYTIME))[0]).toMatch(/^The filing day for .+ is not settled$/u);
     const later = await scene();
     const settled = await waitingUnsettled(later, '2027-01-03');
-    expect(await pushes(settled, NOON)).toEqual([]);
-    expect(await mails(settled, NOON)).toEqual([]);
+    expect(await pushes(settled, DAYTIME)).toEqual([]);
+    expect(await mails(settled, DAYTIME)).toEqual([]);
   });
 });
 
