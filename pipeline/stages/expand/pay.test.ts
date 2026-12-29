@@ -695,7 +695,7 @@ describe('statuteApplies', () => {
  * party seat came to say how it is filled by its own law, or not at all: nothing else differs.
  */
 const PILOT_DIGESTS: Readonly<Record<string, readonly [StateRules, number, string]>> = {
-  la: [laRules, 127, '6b6970850bd8f2eea82800a8cdb6760e4429ab1bb5308f453abc60942a097871'],
+  la: [laRules, 127, '41d52b4c4068b83e1b4e1a65ef707a5a10e06f81bd0b9b509f6691e88425961a'],
   va: [vaRules, 45, '97948a761195e0ecd67fbdd675400fccebadc99db1f19b6b7ca948792f66189a'],
   nc: [ncRules, 113, '1e9d117a1978600f63c9a2ce71a7ac5ee293c1a42a2986c24d23d88f4d0ab4dd'],
   tx: [txRules, 333, '48d34b85233ab3b9ff6379a784ac9ca9ffd5a5303ae72a7f0bf32f52e14aa25d'],

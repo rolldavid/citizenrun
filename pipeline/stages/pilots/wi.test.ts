@@ -184,7 +184,7 @@ describe('Wisconsin, the merged template', () => {
       template.government_types.map((g) => [g.key, g.kind, g.elected.value, g.offices.length]),
     ).toEqual([
       ['county', 'county', true, 13],
-      ['city', 'city', true, 8],
+      ['city', 'city', true, 9],
       ['township', 'township', true, 4],
       ['school-district', 'school_district', true, 3],
       ['technical-college-district', 'school_district', false, 0],

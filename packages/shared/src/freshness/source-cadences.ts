@@ -177,7 +177,6 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://efilingapps.fec.gov/rss/generate?preDefinedFilingType=ALL',
     'https://elect.hamiltontn.gov/',
     'https://elect.ky.gov/Candidates/Pages/Qualifications-and-Filing-Fees.aspx',
-    'https://electionhistory.gloucestercountynj.gov/search',
     'https://elections.countyofdane.com/Run-For-Office',
     'https://elections.delaware.gov/candidates/candidatelist/',
     'https://elections.delaware.gov/public/calendar/pdfs/2025CampaignFinanceReportingPeriods.pdf',

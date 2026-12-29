@@ -6137,6 +6137,7 @@
   robots_checked_on: 2026-12-14
   ci_status: unknown
   hosts: [www.elections.alaska.gov]
+  certified_label: 'Results Status: Official'
   results_host: true
   state: AK
   robots_decisions:
@@ -78717,8 +78718,10 @@
       }
   fetch_class: adapter
   notes: 'Public ElectionStats v2 CSV results export covering Gloucester County primary county committee contests (229 districts) and municipal/local general elections. Uses vote counts and seat counts rather than raw winner flags.'
-  cadence: daily
-  schedule: { workflow: pipeline-results.yml, job: state-results, cron: '13 6 * * *' }
+  cadence: on_publication
+  schedule: { workflow: pipeline-results.yml, job: results, cron: '37 * * * *' }
+  publication:
+    { name: 'Election-night returns and the certified canvass of each election', every_days: 365 }
 
 - id: nj-salem-democratic-committee
   kind: crawl_host

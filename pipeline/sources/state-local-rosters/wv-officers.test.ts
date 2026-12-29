@@ -248,12 +248,20 @@ it('joins all five roles to exact single-seat offices without date, contact or p
     ).toBeUndefined();
     const wrongSourceUrl =
       s === circuitClerk || s === surveyor ? WV_REGISTER : registerUrl(s.register);
+    // A failed fetch with a prior retained check carries the verified holder forward rather than dropping it.
+    const carriedFetchError = placeDirectoryRows({
+      ...input,
+      outcomes: { [s.key]: 'fetch_error' },
+      retainedChecks: { [s.key]: at },
+    }).holdings;
+    expect(carriedFetchError).toHaveLength(1);
+    expect(carriedFetchError[0]?.carried).toBe(true);
     for (const change of [
       { outcomes: {} },
       { units: [u, u] },
       { refs: [ref, ref] },
       { rows: [row, row] },
-      { outcomes: { [s.key]: 'fetch_error' }, retainedChecks: { [s.key]: at } },
+      { outcomes: { [s.key]: 'fetch_error' } },
       ...[{ seats: 2 }, { county_geoid: '54003' }, { template_key: 'county-clerk' }].map((r) => ({
         refs: [{ ...ref, ...r }],
       })),
