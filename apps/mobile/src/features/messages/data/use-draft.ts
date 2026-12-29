@@ -11,7 +11,7 @@ function keyOf(chatId: string): `draft:message:${string}` {
 }
 
 /** What was typed and not sent. Before it is known who is here, nothing is. */
-export function readDraft(chatId: string): string {
+function readDraft(chatId: string): string {
   return storage.get(keyOf(chatId))?.text ?? '';
 }
 
@@ -20,34 +20,43 @@ function writeDraft(chatId: string, text: string): void {
   else storage.set(keyOf(chatId), { text, savedAt: new Date().toISOString() });
 }
 
+// What is typed and not written yet, by chat, with the session it was typed in: it is never kept for the
+// next person.
+const waiting = new Map<string, { text: string; isSameSession: () => boolean }>();
+
+/** Nothing typed in this chat is kept: it was sent, or the person is not in the chat any more. */
+export function dropDraft(chatId: string): void {
+  waiting.delete(chatId);
+  storage.remove(keyOf(chatId));
+}
+
 /** Keeps what is typed in a chat and not sent: half a second after the last key, and as it closes. */
 export function useDraftWriter(chatId: string): {
   onDraftChange: (text: string) => void;
-  /** Nothing is kept: the text was sent, or the person has left the chat. */
-  drop: () => void;
+  /** What is typed and not sent, also what is not written yet. A bar asks for it as it is drawn. */
+  readDraft: () => string;
 } {
-  // The text, and the session it was typed in: it is never kept for the next person.
-  const waiting = useRef<{ text: string; isSameSession: () => boolean } | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const write = useCallback(() => {
     if (timer.current !== null) clearTimeout(timer.current);
     timer.current = null;
-    if (waiting.current?.isSameSession() === true) writeDraft(chatId, waiting.current.text);
-    waiting.current = null;
+    const typed = waiting.get(chatId);
+    waiting.delete(chatId);
+    if (typed?.isSameSession() === true) writeDraft(chatId, typed.text);
   }, [chatId]);
   useEffect(() => write, [write]);
 
   const onDraftChange = useCallback(
     (text: string) => {
-      waiting.current = { text, isSameSession: holdSession() };
+      waiting.set(chatId, { text, isSameSession: holdSession() });
       if (timer.current !== null) clearTimeout(timer.current);
       timer.current = setTimeout(write, DRAFT_WRITE_DELAY_MS);
     },
-    [write],
+    [chatId, write],
   );
-  const drop = useCallback(() => {
-    waiting.current = { text: '', isSameSession: holdSession() };
-    write();
-  }, [write]);
-  return { onDraftChange, drop };
+  const read = useCallback((): string => {
+    const now = waiting.get(chatId);
+    return now?.isSameSession() === true ? now.text : readDraft(chatId);
+  }, [chatId]);
+  return { onDraftChange, readDraft: read };
 }

@@ -575,6 +575,7 @@ describe('InboxScreenView and RequestsScreenView', () => {
     const [first] = screen.getAllByTestId('messages.invitation');
     expect(first?.textContent).toContain('Neighbors for Cedar Bend');
     expect(first?.textContent).toContain('Invited by Rivera Fixture');
+    expect(first?.textContent).toContain('Only the people in this group can read it.');
     expect(first?.textContent).not.toMatch(/member/iu);
     const [id] = vm.data.invitations.items.map((item) => item.id);
     fireEvent.click(

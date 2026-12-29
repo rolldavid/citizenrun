@@ -35,6 +35,13 @@ type Handed = {
   ItemSeparatorComponent?: ComponentType | null;
   ListHeaderComponent?: ReactNode;
   ListFooterComponent?: ReactNode;
+  viewabilityConfigCallbackPairs?: {
+    viewabilityConfig: { viewAreaCoveragePercentThreshold?: number };
+    onViewableItemsChanged: (info: {
+      viewableItems: { item: unknown; index: number }[];
+      changed: never[];
+    }) => void;
+  }[];
   onViewableItemsChanged?:
     | ((info: { viewableItems: { item: unknown; index: number }[]; changed: never[] }) => void)
     | null;
@@ -237,7 +244,10 @@ describe('a room', () => {
       '/office/zz-cedar-bend-school-board-3',
     );
     await draw(fixtures.roomGroup);
-    expect(screen.queryByTestId('messages.audience')).toBeNull();
+    const strip = screen.getByTestId('messages.audience');
+    expect(strip.textContent).toBe('Only the people in this group can read it.');
+    expect(strip.textContent).not.toMatch(/\d/u);
+    expect(screen.queryByTestId('messages.record')).toBeNull();
   });
 
   it('draws red on nothing but what is destructive, and no word Send', async () => {
@@ -416,6 +426,45 @@ describe('a room', () => {
     expect(onNewest).toHaveBeenCalledTimes(1);
     await draw(room({ onNewest, atEnd: false, hasUnseen: true }));
     expect(screen.getByRole('button', { name: 'New messages' })).toBeTruthy();
+  });
+
+  it('counts a message as seen that is longer than twice the list, once it fills half of it', async () => {
+    const onVisible = vi.fn();
+    const vm = room({ onVisible });
+    await draw(vm);
+    const handed = flash.state.handed as Handed;
+    const { data } = handed;
+    const last = (data?.length ?? 0) - 1;
+    const tokens = [{ item: data?.[last], index: last }];
+    act(() => {
+      // Never half of it at once, so the library's first measure names nothing.
+      handed.onViewableItemsChanged?.({ viewableItems: [], changed: [] });
+      const covering = handed.viewabilityConfigCallbackPairs?.find(
+        ({ viewabilityConfig }) => viewabilityConfig.viewAreaCoveragePercentThreshold === 50,
+      );
+      covering?.onViewableItemsChanged({ viewableItems: tokens, changed: [] });
+    });
+    expect(onVisible).toHaveBeenLastCalledWith([vm.data.entries.at(-1)?.key]);
+  });
+
+  it('begins a new bar with what is typed by then, after a rest of the room', async () => {
+    const { composer } = room({}).data as RoomMember;
+    const open = (text: string) => room({ composer: { ...composer, readDraft: () => text } });
+    const drawn = await draw(open('Old words'));
+    const field = () => screen.getByRole<HTMLTextAreaElement>('textbox');
+    expect(field().value).toBe('Old words');
+    drawn.rerender(
+      under(
+        <RoomScreenView
+          vm={room({ composer: { ...composer, closed: { reason: 'paused', until: null } } })}
+        />,
+      ),
+    );
+    await settle();
+    expect(screen.queryByRole('textbox')).toBeNull();
+    drawn.rerender(under(<RoomScreenView vm={open('New words')} />));
+    await settle();
+    expect(field().value).toBe('New words');
   });
 
   it('opens at the line over what is new, and shows a message that is asked for', async () => {

@@ -735,13 +735,13 @@ describe('ThreadScreenView', () => {
 
   it('the draft is read once, when the thread opens', async () => {
     const view = await drawView(
-      <ThreadScreenView vm={withComposer('threadActive', { draft: 'A kept line.' })} />,
+      <ThreadScreenView vm={withComposer('threadActive', { readDraft: () => 'A kept line.' })} />,
     );
     const input = await field();
     expect(input.value).toBe('A kept line.');
     fireEvent.change(input, { target: { value: 'A kept line. And more.' } });
     // A later draft from the view-model does not replace what is being typed.
-    view.rerender(at(withComposer('threadActive', { draft: 'Something else.' })));
+    view.rerender(at(withComposer('threadActive', { readDraft: () => 'Something else.' })));
     expect(input.value).toBe('A kept line. And more.');
   });
 

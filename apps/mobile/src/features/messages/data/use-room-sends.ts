@@ -50,6 +50,8 @@ export type RoomSendState = {
   status: 'pending' | 'error';
   /** Null where no answer came. */
   errorCode: ErrorCode | null;
+  /** Refused because what it answers is gone: the next try is no answer any more. */
+  isReplyRefused: boolean;
 };
 
 const SEND_KEY = ['roomSend'] as const;
@@ -93,6 +95,11 @@ type AnyMutation = ReturnType<MutationCache['getAll']>[number];
 
 function sendOf(mutation: AnyMutation): RoomSend {
   return mutation.state.variables as RoomSend; // only useRoomSends makes mutations of this key
+}
+
+/** The server knows no such message to answer, for this person. */
+function isReplyRefused(error: unknown): boolean {
+  return error instanceof ApiError && error.fields['replyToId'] !== undefined;
 }
 
 function failedSends(client: QueryClient, sendKey: string): AnyMutation[] {
@@ -164,7 +171,12 @@ export function useRoomSends(roomId: string): RoomSends {
     (sendKey: string): RoomSend | null => {
       const failed = failedSends(client, sendKey);
       for (const mutation of failed) client.getMutationCache().remove(mutation);
-      return failed[0] === undefined ? null : sendOf(failed[0]);
+      const [first] = failed;
+      if (first === undefined) return null;
+      const send = sendOf(first);
+      if (!isReplyRefused(first.state.error)) return send;
+      const { replyToId: _, ...input } = send.input;
+      return { ...send, input, local: { ...send.local, replyTo: null } };
     },
     [client],
   );
@@ -198,6 +210,7 @@ export function useSendsOf(roomId: string): readonly RoomSendState[] {
         send: sendOf(mutation),
         status,
         errorCode: status === 'error' && error instanceof ApiError ? error.code : null,
+        isReplyRefused: status === 'error' && isReplyRefused(error),
       };
     },
   });

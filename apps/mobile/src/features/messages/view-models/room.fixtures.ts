@@ -201,7 +201,7 @@ const COMPOSER: RoomComposer = {
   closed: null,
   attach: ['photo', 'video', 'file'],
   nextAt: null,
-  draft: '',
+  readDraft: () => '',
   onDraftChange: noop,
   replyTo: null,
   onReply: noop,
@@ -231,6 +231,7 @@ const roomMember: RoomMember = {
   links: LINKS,
   onNewest: noop,
   onQuote: noop,
+  onOpenAuthor: noop,
   onVisible: noop,
   onAtEnd: noop,
   composer: COMPOSER,
@@ -306,10 +307,10 @@ export const roomMessages = member({
       }),
     ),
     entry(own(null, '15:54', 'I will be there at seven.'), {
-      local: { status: 'pending', errorCode: null },
+      local: { status: 'pending', errorCode: null, isReplyRefused: false },
     }),
     entry(own(null, '15:55', 'Can somebody bring chairs?'), {
-      local: { status: 'failed', errorCode: null },
+      local: { status: 'failed', errorCode: null, isReplyRefused: false },
     }),
   ],
 });
@@ -347,7 +348,11 @@ export const roomOlderLoading = member({ older: 'loading' });
 export const roomOlderFailed = member({ older: 'failed' });
 export const roomNewerFailed = member({ newer: 'failed', atEnd: false });
 export const roomSlow = member({
-  composer: { ...COMPOSER, draft: 'A second thought.', nextAt: '2026-11-16T17:00:14.000Z' },
+  composer: {
+    ...COMPOSER,
+    readDraft: () => 'A second thought.',
+    nextAt: '2026-11-16T17:00:14.000Z',
+  },
 });
 export const roomPaused = closed('paused');
 export const roomReadOnly = closed('read_only');

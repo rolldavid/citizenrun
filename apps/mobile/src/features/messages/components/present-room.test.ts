@@ -123,6 +123,7 @@ function context(more: Partial<RoomBubbleCtx> = {}): RoomBubbleCtx {
     linksAllowed: true,
     links: {},
     onOpenMenu: vi.fn(),
+    onOpenAuthor: vi.fn(),
     onQuote: vi.fn(),
     onRetry: vi.fn(),
     onDiscard: vi.fn(),
@@ -178,19 +179,73 @@ describe('one message of a room', () => {
     );
     expect(held).toMatchObject({ state: 'sent', statusText: 'held', text: 'words' });
     const failed = presentRoomMessage(
-      entry(null, 0, { own: true }, { local: { status: 'failed', errorCode: null } }),
+      entry(
+        null,
+        0,
+        { own: true },
+        { local: { status: 'failed', errorCode: null, isReplyRefused: false } },
+      ),
       false,
       context(),
     );
     expect(failed).toMatchObject({ state: 'failed', statusText: 'failed' });
     expect(failed.onRetry).toBeDefined();
-    expect(failed.onOpenMenu).toBeUndefined();
+    // Its words can still be copied.
+    expect(failed.onOpenMenu).toBeDefined();
+    const refused = presentRoomMessage(
+      entry(
+        null,
+        0,
+        { own: true },
+        { local: { status: 'failed', errorCode: 'invalid_request', isReplyRefused: true } },
+      ),
+      false,
+      context(),
+    );
+    expect(refused.statusText).toBe('replyRefused');
     const pending = presentRoomMessage(
-      entry(null, 0, { own: true }, { local: { status: 'pending', errorCode: null } }),
+      entry(
+        null,
+        0,
+        { own: true },
+        { local: { status: 'pending', errorCode: null, isReplyRefused: false } },
+      ),
       false,
       context(),
     );
     expect(pending.accessibilityLabel).toMatch(/sending$/);
+    expect(pending.onOpenMenu).toBeUndefined();
+  });
+
+  it('is read aloud with whom it answers, and with nobody where it is gone', () => {
+    const reply = { messageId: 'x', position: 4, author: MORGAN, text: 'Is it at seven?' };
+    const label = (message: Partial<RoomMessageView>): string =>
+      presentRoomMessage(entry(9, 0, message), true, context()).accessibilityLabel;
+    expect(label({ replyTo: reply })).toBe(
+      'labelTheirs|Lee Fixture|10:00 AM|answers|morgan.vale words',
+    );
+    expect(label({ replyTo: { ...reply, position: null, author: null, text: null } })).toBe(
+      'labelTheirs|Lee Fixture|10:00 AM|answersGone words',
+    );
+    expect(label({ status: 'removed', author: null, body: null })).toBe(
+      'labelRemoved|10:00 AM|removed',
+    );
+  });
+
+  it('hands a screen reader its author and what it answers, where they lead somewhere', () => {
+    const onQuote = vi.fn();
+    const onOpenAuthor = vi.fn();
+    const reply = { messageId: 'x', position: 4, author: MORGAN, text: 'Is it at seven?' };
+    const inside = (message: Partial<RoomMessageView>, showsAuthor = true) =>
+      presentRoomMessage(entry(9, 0, message), showsAuthor, context({ onQuote, onOpenAuthor }))
+        .inside ?? [];
+    const all = inside({ replyTo: reply });
+    expect(all.map(({ name }) => name)).toEqual(['quote', 'author']);
+    for (const { run } of all) run();
+    expect(onQuote).toHaveBeenCalledWith(reply);
+    expect(onOpenAuthor).toHaveBeenCalledWith(LEE);
+    expect(inside({}, false)).toEqual([]);
+    expect(inside({ author: null })).toEqual([]);
   });
 
   it('draws a photo by the address that was given for it', () => {

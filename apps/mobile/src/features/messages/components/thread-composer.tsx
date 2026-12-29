@@ -56,10 +56,11 @@ function OpenBar({
   const { t, locale } = useInboxT();
   const now = useNow();
   const [takesFocus] = useState(readyFor !== null);
+  const [draft] = useState(composer.readDraft);
   const { attachment, sharing } = composer;
   return (
     <MessageBar
-      draft={composer.draft}
+      draft={draft}
       onDraftChange={composer.onDraftChange}
       placeholder={
         readyFor === null

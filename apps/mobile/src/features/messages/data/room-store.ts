@@ -4,10 +4,13 @@ import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
 import type { ChatsList } from './chats-list';
 import type { RoomWindow } from './room-window';
+import { dropDraft } from './use-draft';
 import { chatsKeys, dropChat } from './use-chats';
 
 export const roomKeys = {
   access: (id: string): QueryKey => getGetRoomQueryKey(id),
+  /** Everything read inside of a room: its messages, its members, who was invited. */
+  inside: (id: string): QueryKey => ['/v1/rooms', id],
   messages: (id: string): QueryKey => ['/v1/rooms', id, 'messages'],
 };
 
@@ -32,10 +35,17 @@ export function changeWindow(
   );
 }
 
-/** The messages of a room are gone for this person: nothing of them stays on the device. */
+/** Takes from the device what only a member may hold: messages, members, invitations, unsent words. */
+export function forgetRoom(client: QueryClient, roomId: string): void {
+  const queryKey = roomKeys.inside(roomId);
+  void client.cancelQueries({ queryKey });
+  client.removeQueries({ queryKey });
+  dropDraft(roomId);
+}
+
+/** A room is closed to this person: nothing of it stays on the device. */
 export function loseRoom(client: QueryClient, roomId: string): void {
-  void client.cancelQueries({ queryKey: roomKeys.messages(roomId) });
-  client.removeQueries({ queryKey: roomKeys.messages(roomId) });
+  forgetRoom(client, roomId);
   dropChat(client, 'discussion', roomId);
   dropChat(client, 'group', roomId);
   void client.invalidateQueries({ queryKey: roomKeys.access(roomId) });

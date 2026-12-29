@@ -52,6 +52,11 @@ export type MessageBubbleProps = {
   author?: { name: string; href: string | null } | null;
   /** The message this one answers, in short. `onPress` shows it; null where it cannot be seen. */
   quote?: { author: string | null; text: string; onPress: (() => void) | null } | null;
+  /**
+   * What can be pressed inside of the bubble, by name: a phone's screen reader takes the bubble as one
+   * element, and offers these as its actions.
+   */
+  inside?: readonly { name: string; label: string; run: () => void }[];
   /** False inside a request: nothing in the text can be pressed. */
   linksClickable: boolean;
   /** The sentence of a failed, a blocked, a removed and a collapsed message. */
@@ -165,6 +170,7 @@ export function MessageBubble({
   attachment = null,
   author = null,
   quote = null,
+  inside = [],
   linksClickable,
   statusText,
   onRetry,
@@ -566,6 +572,7 @@ export function MessageBubble({
     ...(state === 'collapsed' && onReport !== undefined
       ? [{ name: 'report', label: t('ui.message.report'), run: onReport }]
       : []),
+    ...inside,
     ...(onOpenMenu === undefined ? [] : [{ name: 'menu', label: t('ui.more'), run: onOpenMenu }]),
   ];
   const group = {

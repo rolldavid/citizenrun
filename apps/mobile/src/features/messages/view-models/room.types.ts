@@ -1,4 +1,5 @@
 import type {
+  UserSummary,
   DiscussionState,
   ErrorCode,
   RoomSubject,
@@ -28,7 +29,12 @@ export type RoomEntry = {
   key: string;
   message: RoomMessageView;
   /** What the device sends and the server has not answered yet. */
-  local: { status: 'pending' | 'failed'; errorCode: ErrorCode | null } | null;
+  local: {
+    status: 'pending' | 'failed';
+    errorCode: ErrorCode | null;
+    /** It was refused because the message it answers is gone. */
+    isReplyRefused: boolean;
+  } | null;
   /** The photo or the file as the device holds it, while it is on its way. */
   localAttachment: LocalAttachment | null;
   /** It came while the room was open: it rises into place once. */
@@ -47,7 +53,8 @@ export type RoomComposer = {
   attach: readonly ChatAttachmentKind[];
   /** In a room with a pause between messages: when the next one may be sent. */
   nextAt: string | null;
-  draft: string; // read once as the room opens
+  /** What is typed and not sent. A bar asks once, as it is drawn: also after a pause of the room. */
+  readDraft: () => string;
   onDraftChange: (text: string) => void;
   /** The message that is being answered. */
   replyTo: RoomMessageView | null;
@@ -101,6 +108,8 @@ export type RoomMember = {
   /** The addresses of photos on screen, by `<attachment id>:<variant>`. */
   links: Readonly<Record<string, string>>;
   onNewest: () => void;
+  /** The profile of somebody who wrote here. */
+  onOpenAuthor: (author: UserSummary) => void;
   onQuote: (reply: RoomReply) => void;
   onVisible: (keys: readonly string[]) => void;
   onAtEnd: (atEnd: boolean) => void;

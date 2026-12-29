@@ -31,6 +31,11 @@ import {
   roomServer,
 } from '../data/__fixtures__/room-server';
 import type { RoomServer } from '../data/__fixtures__/room-server';
+import type { ChatThread } from '../data/chat-types';
+import { firstPage } from '../data/chats-list';
+import type { ChatsList } from '../data/chats-list';
+import { chatsKeys } from '../data/use-chats';
+import { groupKeys } from '../data/use-groups';
 
 import type { RoomEntry, RoomMember, RoomOutside, RoomViewModel } from './room.types';
 import { useRoomViewModel } from './use-room-view-model';
@@ -105,6 +110,29 @@ async function run(action: () => void): Promise<void> {
   await advance();
 }
 
+/** A list of chats that holds this one row. */
+function listOf(row: Pick<ChatThread, 'id' | 'unread'>): ChatsList {
+  const thread: ChatThread = {
+    kind: 'discussion',
+    title: SUBJECT.name,
+    subtitle: null,
+    photo: null,
+    activityAt: '2026-12-29T10:00:00.000Z',
+    preview: null,
+    muted: false,
+    subject: null,
+    ...row,
+  };
+  return firstPage({
+    threads: [thread],
+    nextCursor: null,
+    asOf: '2026-12-29T10:00:00.000Z',
+    headChanged: false,
+    addedByFollowsAt: null,
+    refreshSeconds: 30,
+  });
+}
+
 const places = (entries: readonly RoomEntry[]) => entries.map(({ message }) => message.position);
 const range = (from: number, to: number) =>
   Array.from({ length: to - from + 1 }, (_, at) => from + at);
@@ -130,6 +158,7 @@ afterEach(() => {
   storageFake.reset();
   shareFake.reset();
   queryClientFake.setOnline(true);
+  queryClientFake.setFocused(true);
   setScreenFocused(true);
   liveThread.set(null);
 });
@@ -330,6 +359,24 @@ describe('a room as it is read', () => {
     expect(queryClient.get().getQueryData(['/v1/rooms', ROOM_ID, 'messages'])).toBeUndefined();
   });
 
+  it('keeps no unsent words, members or invitations of a group that is closed to the person', async () => {
+    start(20, { kind: 'group', subject: null, memberCount: 3 });
+    const { member, vm } = await open('group');
+    const client = queryClient.get();
+    client.setQueryData(groupKeys.members(ROOM_ID), 'members');
+    client.setQueryData(groupKeys.sent(ROOM_ID), 'invitations');
+    await run(() => {
+      member().composer.onDraftChange('Half a line');
+    });
+    server.member = false;
+    server.instead[`GET ${PATH}`] = apiError(404, 'not_found');
+    await advance(10_000);
+    expect(vm()).toMatchObject({ status: 'error', code: 'not_found' });
+    expect(client.getQueryData(groupKeys.members(ROOM_ID))).toBeUndefined();
+    expect(client.getQueryData(groupKeys.sent(ROOM_ID))).toBeUndefined();
+    expect(storage.get(DRAFT)).toBeNull();
+  });
+
   it('tells how far it was read at once, then every ten seconds, and what is left as it closes', async () => {
     start(100, { lastReadPosition: 40 });
     const { member, unmount } = await open();
@@ -350,6 +397,59 @@ describe('a room as it is read', () => {
     await see(47);
     unmount();
     expect(told().at(-1)).toEqual({ epoch: 1, position: 47 });
+  });
+
+  it('takes a mark back that the server did not hear of, and tells it again after growing pauses', async () => {
+    start(42, { lastReadPosition: 40 });
+    const lists = [...chatsKeys.lists(), { filter: 'all' }];
+    const unread = () =>
+      queryClient
+        .get()
+        .getQueryData<ChatsList>(lists)
+        ?.threads.map((thread) => thread.unread);
+    const { member } = await open();
+    queryClient.get().setQueryData(lists, listOf({ id: ROOM_ID, unread: true }));
+    server.instead[`POST ${PATH}/read`] = apiError(500, 'internal');
+    const tries = () => asked('POST', `${PATH}/read`).length;
+    await run(() => {
+      member().onVisible([roomMessage(42).id]);
+    });
+    expect(tries()).toBe(1);
+    expect(member().room.lastReadPosition).toBe(40);
+    expect(unread()).toEqual([true]);
+    // Three quarters of ten seconds, then of twenty.
+    await advance(7_400);
+    expect(tries()).toBe(1);
+    await advance(200);
+    expect(tries()).toBe(2);
+    await advance(14_800);
+    expect(tries()).toBe(2);
+    server.instead[`POST ${PATH}/read`] = null;
+    await advance(300);
+    expect(tries()).toBe(3);
+    expect(member().room.lastReadPosition).toBe(42);
+    expect(unread()).toEqual([false]);
+    await advance(60_000);
+    expect(tries()).toBe(3);
+  });
+
+  it('tells nothing as read while the app is in the background', async () => {
+    start(42, { lastReadPosition: 40 });
+    const { member } = await open();
+    act(() => {
+      queryClientFake.setFocused(false);
+    });
+    await advance();
+    await run(() => {
+      member().onVisible([roomMessage(42).id]);
+    });
+    await advance(20_000);
+    expect(asked('POST', `${PATH}/read`)).toHaveLength(0);
+    act(() => {
+      queryClientFake.setFocused(true);
+    });
+    await advance();
+    expect(asked('POST', `${PATH}/read`)).toHaveLength(1);
   });
 
   it('leads to a message that is answered, held or not, and to the newest', async () => {
@@ -430,7 +530,7 @@ describe('a message that is written', () => {
     });
     await advance(10_000);
     const failed = member().entries.at(-1);
-    expect(failed?.local).toEqual({ status: 'failed', errorCode: null });
+    expect(failed?.local).toEqual({ status: 'failed', errorCode: null, isReplyRefused: false });
     server.instead[`POST ${PATH}/messages`] = null;
     await run(() => {
       member().onRetry(failed?.key ?? '');
@@ -452,7 +552,11 @@ describe('a message that is written', () => {
       member().composer.onSend('Hello');
     });
     const failed = member().entries.at(-1);
-    expect(failed?.local).toEqual({ status: 'failed', errorCode: 'invalid_request' });
+    expect(failed?.local).toEqual({
+      status: 'failed',
+      errorCode: 'invalid_request',
+      isReplyRefused: false,
+    });
     await run(() => {
       member().onDiscard(failed?.key ?? '');
     });
@@ -497,6 +601,55 @@ describe('a message that is written', () => {
     );
   });
 
+  it('drops what is answered as its message is taken back or its author is hidden', async () => {
+    start(20);
+    const { member } = await open();
+    const quoted = async (place: number): Promise<void> => {
+      await run(() => {
+        member().composer.onReply(roomMessage(place).id);
+      });
+      expect(member().composer.replyTo?.position).toBe(place);
+    };
+    await quoted(19);
+    server.put(roomMessage(19, { status: 'removed', author: null, body: null }));
+    await advance(10_000);
+    expect(member().composer.replyTo).toBeNull();
+    await quoted(18);
+    server.take(roomMessage(18).id);
+    await advance(10_000);
+    expect(member().composer.replyTo).toBeNull();
+  });
+
+  it('sends one again without the answer that was refused, and shows nothing of it', async () => {
+    start(20);
+    const { member } = await open();
+    await run(() => {
+      member().composer.onReply(roomMessage(19).id);
+    });
+    server.instead[`POST ${PATH}/messages`] = apiError(422, 'invalid_request', {
+      fields: { replyToId: 'invalid_value' },
+    });
+    await run(() => {
+      member().composer.onSend('Yes');
+    });
+    const failed = member().entries.at(-1);
+    expect(failed?.local).toMatchObject({ status: 'failed', isReplyRefused: true });
+    expect(failed?.message.replyTo).toMatchObject({ position: null, author: null, text: null });
+    // The words can be kept elsewhere meanwhile.
+    await run(() => {
+      member().onCopy(failed?.message.id ?? '');
+    });
+    expect(shareFake.copied()).toEqual(['Yes']);
+    server.instead[`POST ${PATH}/messages`] = null;
+    await run(() => {
+      member().onRetry(failed?.key ?? '');
+    });
+    const last = asked('POST', `${PATH}/messages`).at(-1)?.body;
+    expect(last).toMatchObject({ body: 'Yes', sendKey: failed?.key });
+    expect(last).not.toHaveProperty('replyToId');
+    expect(member().entries.at(-1)).toMatchObject({ key: failed?.key, local: null });
+  });
+
   it('holds back the next one in a room with a pause between two', async () => {
     start(20);
     server.room = {
@@ -528,13 +681,31 @@ describe('a message that is written', () => {
     start(20);
     storage.set(DRAFT, { text: 'Half a', savedAt: '2026-12-29T11:00:00.000Z' });
     const { member } = await open();
-    expect(member().composer.draft).toBe('Half a');
+    expect(member().composer.readDraft()).toBe('Half a');
     await run(() => {
       member().composer.onDraftChange('Half a line');
     });
     await advance(500);
     expect(storage.get(DRAFT)?.text).toBe('Half a line');
     await run(member().onLeave);
+    expect(storage.get(DRAFT)).toBeNull();
+  });
+
+  it('has the text as it is now for a bar that is drawn anew, and none that was sent', async () => {
+    start(20);
+    storage.set(DRAFT, { text: 'Half a', savedAt: '2026-12-29T11:00:00.000Z' });
+    const { member } = await open();
+    await run(() => {
+      member().composer.onDraftChange('A whole line');
+    });
+    // Not written yet, and already what a new bar begins with.
+    expect(storage.get(DRAFT)?.text).toBe('Half a');
+    expect(member().composer.readDraft()).toBe('A whole line');
+    await run(() => {
+      member().composer.onSend('A whole line');
+    });
+    expect(member().composer.readDraft()).toBe('');
+    await advance(500);
     expect(storage.get(DRAFT)).toBeNull();
   });
 
@@ -663,7 +834,7 @@ describe('a room and the end of its session', () => {
     });
     const vm = hook.result.current;
     if (vm.status !== 'ready' || vm.data.access !== 'member') throw new Error('not ready');
-    expect(vm.data.composer.draft).toBe('Half a');
+    expect(vm.data.composer.readDraft()).toBe('Half a');
   });
 
   it('writes no words of the last session into the next', async () => {

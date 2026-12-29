@@ -90,6 +90,18 @@ export function quoteText(reply: RoomReply, t: TFunction): string {
   return reply.position === null ? t('messages:room.quoteGone') : t('messages:room.quoteWordless');
 }
 
+/** What a screen reader says of a message that answers another one: whom it answers. */
+function answersText(reply: RoomReply | null, t: TFunction): string | null {
+  if (reply === null) return null;
+  return reply.position === null
+    ? t('messages:bubble.answersGone')
+    : t('messages:bubble.answers', { name: authorName(reply.author, t) });
+}
+
+function isSaid(part: string | null): part is string {
+  return part !== null && part !== '';
+}
+
 export type RoomBubbleCtx = {
   t: TFunction;
   locale: string;
@@ -100,6 +112,7 @@ export type RoomBubbleCtx = {
   links: Readonly<Record<string, string>>;
   onOpenMenu: (key: string) => void;
   onQuote: (reply: RoomReply) => void;
+  onOpenAuthor: (author: UserSummary) => void;
   onRetry: (key: string) => void;
   onDiscard: (key: string) => void;
   drawAttachment: (entry: RoomEntry) => ReactElement;
@@ -127,14 +140,20 @@ function sentenceOf(
   state: MessageBubbleProps['state'],
   t: TFunction,
 ): string | null {
-  if (state === 'failed') return failedText(entry.local?.errorCode ?? null, t);
+  if (state === 'failed') {
+    return entry.local?.isReplyRefused === true
+      ? t('messages:room.replyRefused')
+      : failedText(entry.local?.errorCode ?? null, t);
+  }
   if (state === 'removed') return t('common:ui.message.removed');
   if (state === 'blocked') return t('messages:room.blocked');
   return entry.message.status === 'held' ? t('messages:room.held') : null;
 }
 
 function hasMenu({ local, message }: RoomEntry): boolean {
-  return local === null && message.status !== 'removed';
+  return local === null
+    ? message.status !== 'removed'
+    : local.status === 'failed' && message.body !== null;
 }
 
 /** C-MessageBubble's props for one message of a room. */
@@ -163,18 +182,29 @@ export function presentRoomMessage(
   const sent = attachment === null ? (card?.title ?? '') : attachmentWord(message, t);
   const content =
     whole || state === 'processing'
-      ? [text, sent].filter((part) => part !== null && part !== '').join('. ')
+      ? [answersText(reply, t), [text, sent].filter(isSaid).join('. ')].filter(isSaid).join(' ')
       : (statusText ?? '');
   const time = formatInstant(message.sentAt, ctx.zone, ctx.locale, 'time');
   const said = message.own
     ? t('messages:bubble.labelYours', { time, content })
-    : t('messages:bubble.labelTheirs', { name, time, content });
+    : state === 'removed'
+      ? // Nobody stands over it, and nobody is told to have written it.
+        t('messages:bubble.labelRemoved', { time, content })
+      : t('messages:bubble.labelTheirs', { name, time, content });
   const standing =
     state === 'pending'
       ? t('common:ui.message.sending')
       : state === 'failed' || message.status === 'held'
         ? statusText
         : null;
+
+  const { author } = message;
+  const quoted =
+    reply === null || reply.position === null
+      ? null
+      : (): void => {
+          ctx.onQuote(reply);
+        };
 
   return {
     side: message.own ? 'yours' : 'theirs',
@@ -196,7 +226,7 @@ export function presentRoomMessage(
       attachment === null || attachment.kind === 'photo' ? null : ctx.drawAttachment(entry),
     author:
       showsAuthor && !message.own
-        ? { name, href: message.author === null ? null : userHref(message.author) }
+        ? { name, href: author === null ? null : userHref(author) }
         : null,
     quote:
       reply === null
@@ -204,13 +234,24 @@ export function presentRoomMessage(
         : {
             author: reply.author === null ? null : authorName(reply.author, t),
             text: quoteText(reply, t),
-            onPress:
-              reply.position === null
-                ? null
-                : (): void => {
-                    ctx.onQuote(reply);
-                  },
+            onPress: quoted,
           },
+    inside: [
+      ...(quoted === null
+        ? []
+        : [{ name: 'quote', label: t('messages:bubble.showAnswered'), run: quoted }]),
+      ...(showsAuthor && !message.own && author !== null
+        ? [
+            {
+              name: 'author',
+              label: t('messages:members.profile'),
+              run: (): void => {
+                ctx.onOpenAuthor(author);
+              },
+            },
+          ]
+        : []),
+    ],
     linksClickable: ctx.linksAllowed,
     statusText,
     ...(state === 'failed'

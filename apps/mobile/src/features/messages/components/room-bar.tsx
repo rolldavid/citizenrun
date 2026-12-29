@@ -82,12 +82,13 @@ export function roomAppBarProps(input: {
   };
 }
 
-/** Under the bar of a discussion, always in sight: who reads it, and the way to its record. */
+/** Under the bar of a room, always in sight: who reads it, and the way to the record of a discussion. */
 export function AudienceStrip({
   recordHref,
   gutter,
 }: {
-  recordHref: Href;
+  /** Null in a group, which is about no record. */
+  recordHref: Href | null;
   gutter: number;
 }): JSX.Element {
   const { t } = useInboxT();
@@ -105,20 +106,22 @@ export function AudienceStrip({
       <View style={[STRIP, { paddingHorizontal: gutter }]}>
         <View style={SENTENCE}>
           <Text role="caption" tone="secondary">
-            {t('messages:room.audience')}
+            {recordHref === null ? t('messages:room.audienceGroup') : t('messages:room.audience')}
           </Text>
         </View>
-        <Link
-          href={recordHref}
-          variant="bare"
-          drawn={RECORD}
-          label={t('messages:room.record')}
-          testID="messages.record"
-        >
-          <Text role="label" tone="brand">
-            {t('messages:room.record')}
-          </Text>
-        </Link>
+        {recordHref === null ? null : (
+          <Link
+            href={recordHref}
+            variant="bare"
+            drawn={RECORD}
+            label={t('messages:room.record')}
+            testID="messages.record"
+          >
+            <Text role="label" tone="brand">
+              {t('messages:room.record')}
+            </Text>
+          </Link>
+        )}
       </View>
     </View>
   );

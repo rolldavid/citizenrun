@@ -8,6 +8,7 @@ import type {
   RoomMessageView,
   RoomReply,
 } from '../data/chat-types';
+import { isGone, unseen } from '../data/room-window';
 import type { RoomWindow } from '../data/room-window';
 import type { RoomSendState } from '../data/use-room-sends';
 
@@ -41,8 +42,16 @@ function localAttachmentView(send: RoomSendState['send']): ChatAttachment | null
   };
 }
 
-function localEntry({ send, status, errorCode }: RoomSendState): RoomEntry {
+function localEntry(
+  { send, status, errorCode, isReplyRefused }: RoomSendState,
+  window: RoomWindow,
+): RoomEntry {
   const { input, local } = send;
+  const { replyTo } = local;
+  // What it answers may have gone while it waits: nothing of it stays on screen.
+  const isLost =
+    replyTo !== null &&
+    (isReplyRefused || isGone(window, { id: replyTo.messageId, position: replyTo.position }));
   return {
     key: input.sendKey,
     message: {
@@ -54,12 +63,12 @@ function localEntry({ send, status, errorCode }: RoomSendState): RoomEntry {
       sentAt: local.sentAt,
       status: 'sent',
       body: input.body ?? null,
-      replyTo: local.replyTo,
+      replyTo: isLost ? unseen(replyTo) : replyTo,
       attachment: localAttachmentView(send),
       shared: local.shared,
       canRemove: false,
     },
-    local: { status: status === 'error' ? 'failed' : 'pending', errorCode },
+    local: { status: status === 'error' ? 'failed' : 'pending', errorCode, isReplyRefused },
     localAttachment: local.attachment,
     enter: status === 'error' ? null : 'sent',
   };
@@ -97,7 +106,7 @@ export function roomEntries(input: {
     entries.push({ key, message, local: null, localAttachment: null, enter: null });
   }
   for (const send of sends) {
-    if (!known.has(send.send.input.sendKey)) entries.push(localEntry(send));
+    if (!known.has(send.send.input.sendKey)) entries.push(localEntry(send, window));
   }
   return entries;
 }

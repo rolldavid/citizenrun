@@ -575,6 +575,18 @@ describe('MessageBubble', () => {
     });
     expect(onOpenMenu).toHaveBeenCalledTimes(1);
 
+    // What can be pressed inside of it is one of its actions too.
+    const run = vi.fn();
+    draw({ ...STATES.theirsSent, inside: [{ name: 'author', label: 'View profile', run }] });
+    const inner = viewOf(STATES.theirsSent.testID);
+    const press = inner.onAccessibilityAction;
+    if (typeof press !== 'function') throw new Error('the bubble takes no action');
+    expect(inner.accessibilityActions).toEqual([{ name: 'author', label: 'View profile' }]);
+    act(() => {
+      press({ nativeEvent: { actionName: 'author' } });
+    });
+    expect(run).toHaveBeenCalledTimes(1);
+
     // Only what the bubble can do.
     draw(STATES.collapsed);
     expect(viewOf(STATES.collapsed.testID).accessibilityActions).toEqual([

@@ -212,7 +212,7 @@ const OPEN_COMPOSER: ThreadReady['composer'] = {
   closedReason: null,
   canAttachPhoto: true,
   linksAllowed: true,
-  draft: '',
+  readDraft: () => '',
   attachment: null,
   dragging: false,
   sharing: null,
@@ -652,7 +652,7 @@ export const threadAttachment: ThreadViewModel = ready({
 // A photo with words: the arrow sends both.
 export const threadAttachmentWords: ThreadViewModel = ready({
   ...ACTIVE_DATA,
-  composer: { ...OPEN_COMPOSER, draft: 'The sign-up sheet.', attachment: PICKED },
+  composer: { ...OPEN_COMPOSER, readDraft: () => 'The sign-up sheet.', attachment: PICKED },
 });
 
 export const threadAttachmentUploading: ThreadViewModel = ready({
@@ -672,7 +672,7 @@ export const threadAttachmentFailed: ThreadViewModel = ready({
 // Words that wait to be sent: the arrow is there.
 export const threadDraft: ThreadViewModel = ready({
   ...ACTIVE_DATA,
-  composer: { ...OPEN_COMPOSER, draft: 'I can share the agenda.' },
+  composer: { ...OPEN_COMPOSER, readDraft: () => 'I can share the agenda.' },
 });
 
 // More lines than the field grows to: the rest scrolls inside it.
@@ -680,15 +680,16 @@ export const threadLongDraft: ThreadViewModel = ready({
   ...ACTIVE_DATA,
   composer: {
     ...OPEN_COMPOSER,
-    draft: [
-      'Mill Road, tomorrow:',
-      '5:30 pm at the door',
-      '6:00 pm sign-up closes',
-      '6:15 pm the board sits',
-      '7:00 pm public comment',
-      '3 minutes each',
-      'Bring photos of the water.',
-    ].join('\n'),
+    readDraft: () =>
+      [
+        'Mill Road, tomorrow:',
+        '5:30 pm at the door',
+        '6:00 pm sign-up closes',
+        '6:15 pm the board sits',
+        '7:00 pm public comment',
+        '3 minutes each',
+        'Bring photos of the water.',
+      ].join('\n'),
   },
 });
 

@@ -35,8 +35,8 @@ const ANSWERS: ViewStyle = { flexDirection: 'row', flexWrap: 'wrap', gap: space.
 const AT = '@';
 
 /**
- * One invitation: the group's name and who invites, and the two answers. It tells nothing else of the
- * group, and says so by what it leaves out: no message and no number of members.
+ * One invitation: the group's name, who invites, who can read the group, and the two answers. It shows
+ * no message of the group and no number of members.
  */
 function Invitation({
   invitation: { id, groupName, inviter, createdAt },
@@ -75,6 +75,9 @@ function Invitation({
           </Link>
         </View>
       </View>
+      <Text role="caption" tone="secondary">
+        {t('messages:invitation.audience')}
+      </Text>
       <View style={ANSWERS}>
         <Button
           variant="primary"

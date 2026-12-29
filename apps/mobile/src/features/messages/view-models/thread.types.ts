@@ -47,7 +47,7 @@ export type ThreadViewModel = ViewState<{
     closedReason: 'awaiting_reply' | 'not_allowed' | 'dms_paused' | 'suspended' | null;
     canAttachPhoto: boolean; // false in a request and when Me.flags.uploadsOpen is off
     linksAllowed: boolean; // conversation.linksClickable; a typed link in a request is refused by the API (links_not_allowed)
-    draft: string; // read once on mount; '' while conversation is null (no draft is stored for a pair with no conversation)
+    readDraft: () => string; // what is typed and not sent, asked for as a bar is drawn; '' while conversation is null (no draft is stored for a pair with no conversation)
     attachment: {
       previewUri: string;
       status: 'ready' | 'uploading' | 'failed';

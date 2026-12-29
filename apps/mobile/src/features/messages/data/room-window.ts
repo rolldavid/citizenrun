@@ -98,7 +98,25 @@ function put(window: RoomWindow, message: RoomMessageView): RoomWindow {
   };
 }
 
-const unseen = (reply: RoomReply): RoomReply => ({
+/**
+ * Whether a message is gone for this person: taken back, or of somebody who is hidden from them. One
+ * that lies outside of the part held is not known to be.
+ */
+export function isGone(
+  window: RoomWindow,
+  { id, position }: { id: string; position: number | null },
+): boolean {
+  const held = window.messages.find((message) => message.id === id);
+  if (held !== undefined) return held.status === 'removed';
+  if (position === null) return !window.pending.some((message) => message.id === id);
+  const oldest = oldestOf(window);
+  const newest = newestOf(window);
+  const isBefore = window.hasBefore && (oldest === null || position < oldest);
+  const isAfter = window.hasAfter && (newest === null || position > newest);
+  return !isBefore && !isAfter;
+}
+
+export const unseen = (reply: RoomReply): RoomReply => ({
   messageId: reply.messageId,
   position: null,
   author: null,

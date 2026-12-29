@@ -284,7 +284,6 @@ describe('useThreadViewModel', () => {
       closedReason: null,
       canAttachPhoto: true,
       linksAllowed: true,
-      draft: '',
       attachment: null,
       sharing: null,
       answering: null,
@@ -373,12 +372,12 @@ describe('useThreadViewModel', () => {
     expect(storageFake.calls).toEqual([]);
   });
 
-  it('draft read once and written after 500 ms', async () => {
+  it('draft read for each bar as it is drawn, and written after 500 ms', async () => {
     const key = `draft:message:${ID}` as const;
     storageFake.seed({ [key]: { text: 'fixture draft', savedAt: new Date().toISOString() } });
     answer();
     const hook = await render();
-    expect(data(hook.result.current).composer.draft).toBe('fixture draft');
+    expect(data(hook.result.current).composer.readDraft()).toBe('fixture draft');
     storageFake.reset();
 
     await run(() => {
@@ -393,8 +392,8 @@ describe('useThreadViewModel', () => {
     await advance(1);
     expect(storageFake.calls).toEqual([{ op: 'set', key }]);
     expect(storage.get(key)?.text).toBe('fi');
-    // Read once: the composer's draft does not follow the writes.
-    expect(data(hook.result.current).composer.draft).toBe('fixture draft');
+    // A bar that is drawn anew begins with what is typed now.
+    expect(data(hook.result.current).composer.readDraft()).toBe('fi');
 
     await run(() => {
       data(hook.result.current).composer.onDraftChange('');
@@ -413,7 +412,7 @@ describe('useThreadViewModel', () => {
     storageFake.reset();
     rememberRecipient(OTHER);
     const pair = await render(`to-${OTHER_ID}`);
-    expect(data(pair.result.current).composer.draft).toBe('');
+    expect(data(pair.result.current).composer.readDraft()).toBe('');
     await run(() => {
       data(pair.result.current).composer.onDraftChange('not kept');
     });

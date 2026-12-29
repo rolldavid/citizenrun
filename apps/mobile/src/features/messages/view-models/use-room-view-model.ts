@@ -1,5 +1,5 @@
 import { ApiError, MESSAGE_BODY_MAX_CODE_POINTS, newId } from '@citizenrun/shared';
-import type { DiscussionDoor, RoomView, SharedItem } from '@citizenrun/shared';
+import type { DiscussionDoor, RoomView, SharedItem, UserSummary } from '@citizenrun/shared';
 import { useFocusEffect, useIsFocused, useRouter } from 'expo-router';
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 
@@ -17,6 +17,7 @@ import {
   useIsOnline,
   viewStateOf,
 } from '@/lib/view-models/query';
+import { userHref } from '@/lib/view-models/user-href';
 import { links as deviceLinks } from '@/platform/links';
 import { push } from '@/platform/push';
 import { share } from '@/platform/share';
@@ -29,7 +30,8 @@ import type {
   RoomReply,
 } from '../data/chat-types';
 import { linkOf, useAttachmentLinks } from '../data/use-attachment-links';
-import { readDraft, useDraftWriter } from '../data/use-draft';
+import { dropDraft, useDraftWriter } from '../data/use-draft';
+import { isGone } from '../data/room-window';
 import { useRoomAccess, useRoomMessages } from '../data/use-room';
 import { useDiscussionDoor, useRoomActions } from '../data/use-room-actions';
 import { useRoomRead } from '../data/use-room-read';
@@ -100,17 +102,16 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   const actions = useRoomActions(roomId);
   const { seen, leave: tellRead } = useRoomRead(room);
   const door = useDiscussionDoor(outside);
-  const { onDraftChange, drop: dropDraft } = useDraftWriter(roomId);
+  const { onDraftChange, readDraft } = useDraftWriter(roomId);
   const report = useReportFlow();
   const block = useBlockFlow();
 
   const [zone] = useState(() => push.deviceTimezone());
-  // Before Me has come it is not known whose an unsent text is.
-  const [kept, setKept] = useState<string | null>(null);
-  const draft = kept ?? (isRoute && me !== null ? readDraft(roomId) : '');
-  if (kept === null && me !== null) setKept(draft);
   const [toast, setToast] = useState<RoomToast | null>(null);
-  const [replyTo, setReplyTo] = useState<RoomMessageView | null>(null);
+  const [quoted, setQuoted] = useState<RoomMessageView | null>(null);
+  // What is answered may be taken back, or its author blocked: its words go from the bar too.
+  const replyTo = quoted === null || window === null || isGone(window, quoted) ? null : quoted;
+  if (quoted !== null && window !== null && replyTo === null) setQuoted(null);
   const [sharing, setSharing] = useState<SharedItem | null>(null);
   const [show, setShow] = useState<RoomMember['show']>({ seq: 0, key: null });
   const [toEnd, setToEnd] = useState(0);
@@ -227,6 +228,15 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     [live, showToast],
   );
 
+  const onOpenAuthor = useCallback(
+    (author: UserSummary) => {
+      const path = userHref(author);
+      assertRouterPath(path);
+      router.push(path);
+    },
+    [router],
+  );
+
   const onSend = useCallback(
     (text: string) => {
       const now = latest.current;
@@ -252,17 +262,17 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
           attachment: null,
         },
       });
-      dropDraft();
+      dropDraft(roomId);
       setLastSentAt(Date.now());
-      setReplyTo(null);
+      setQuoted(null);
       setSharing(null);
       goToNewest();
     },
-    [dropDraft, goToNewest, roomId, sender],
+    [goToNewest, roomId, sender],
   );
 
   const onReply = useCallback((messageId: string | null) => {
-    setReplyTo(
+    setQuoted(
       messageId === null
         ? null
         : (latest.current.window?.messages.find(({ id }) => id === messageId) ?? null),
@@ -276,7 +286,9 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   }, [setMuted, showFailure]);
   const onCopy = useCallback(
     (messageId: string) => {
-      const text = latest.current.window?.messages.find(({ id }) => id === messageId)?.body ?? null;
+      const text =
+        latest.current.entries.find(({ message }) => message.id === messageId)?.message.body ??
+        null;
       if (text === null) return;
       void share.copyText(text).then((copied) => {
         showToast(copied ? { kind: 'copied' } : { kind: 'error', code: 'internal' });
@@ -298,7 +310,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
   );
   const onRemove = useCallback(
     (messageId: string) => {
-      setReplyTo((held) => (held?.id === messageId ? null : held));
+      setQuoted((held) => (held?.id === messageId ? null : held));
       removeMessage(messageId).catch(showFailure);
     },
     [removeMessage, showFailure],
@@ -321,7 +333,6 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
     setBusy('leaving');
     leave(now.epoch)
       .then(() => {
-        dropDraft();
         setJustLeft(true);
         // A group shows nothing to somebody who left it: the list of chats takes its place.
         if (kind === 'group') router.replace(CHATS_PATH);
@@ -334,7 +345,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       .finally(() => {
         setBusy(null);
       });
-  }, [dropDraft, kind, leave, onHandOver, router, showFailure]);
+  }, [kind, leave, onHandOver, router, showFailure]);
 
   /** After a way in was taken: the room itself, which may be another one than this address names. */
   const enter = useCallback(
@@ -416,7 +427,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       // No upload serves a room yet, so the bar offers none, whatever the server would take.
       attach: NO_KINDS,
       nextAt: nextAtOf(room, lastSentAt),
-      draft,
+      readDraft,
       onDraftChange,
       replyTo,
       onReply,
@@ -447,6 +458,7 @@ export function useRoomViewModel(kind: 'group' | 'discussion', routeId: string):
       links,
       onNewest: goToNewest,
       onQuote,
+      onOpenAuthor,
       onVisible,
       onAtEnd: setAtEnd,
       composer,

@@ -76,7 +76,18 @@ function MemberRoom({
   const theme = useTheme();
   const now = useNow();
   const inPane = useMessagePanes() !== null;
-  const { room, entries, composer, links, newFrom, onQuote, onRetry, onDiscard, onOpenFile } = vm;
+  const {
+    room,
+    entries,
+    composer,
+    links,
+    newFrom,
+    onQuote,
+    onOpenAuthor,
+    onRetry,
+    onDiscard,
+    onOpenFile,
+  } = vm;
 
   const menuAnchor = useRef<HostInstance | null>(null);
   const noAnchor = useRef<HostInstance | null>(null);
@@ -116,6 +127,7 @@ function MemberRoom({
       links,
       onOpenMenu: openBubbleMenu,
       onQuote,
+      onOpenAuthor,
       onRetry,
       onDiscard,
       drawAttachment: ({ message: { attachment }, local }) =>
@@ -134,6 +146,7 @@ function MemberRoom({
       links,
       openBubbleMenu,
       onQuote,
+      onOpenAuthor,
       onRetry,
       onDiscard,
       onOpenFile,
@@ -183,9 +196,7 @@ function MemberRoom({
         onRetry={onRefresh}
         testID="messages.thread-screen"
       >
-        {vm.recordHref === null ? null : (
-          <AudienceStrip recordHref={vm.recordHref} gutter={layout.gutter} />
-        )}
+        <AudienceStrip recordHref={vm.recordHref} gutter={layout.gutter} />
         {/* The list runs the whole width of the pane, and each line of it keeps the gutter. */}
         <View style={[FILL, { marginHorizontal: -layout.gutter }]}>
           <RoomList

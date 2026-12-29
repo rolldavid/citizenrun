@@ -83,10 +83,8 @@ export function RoomComposerBar({
   focusRequest: number;
 }): JSX.Element {
   const { t, locale } = useInboxT();
-  const now = useNow();
   const { composer, room } = vm;
-  const wait = useSecondsUntil(composer.nextAt);
-  const { closed, replyTo, sharing } = composer;
+  const { closed } = composer;
   if (closed !== null) {
     return (
       <ClosedBar
@@ -105,12 +103,33 @@ export function RoomComposerBar({
       />
     );
   }
+  return <OpenBar composer={composer} readyFor={readyFor} focusRequest={focusRequest} />;
+}
+
+/**
+ * The bar of a room one may write in. It begins with what was typed and not sent, as that stands when
+ * it is drawn: a room that rests and opens again draws another one.
+ */
+function OpenBar({
+  composer,
+  readyFor,
+  focusRequest,
+}: {
+  composer: RoomMember['composer'];
+  readyFor: string | null;
+  focusRequest: number;
+}): JSX.Element {
+  const { t, locale } = useInboxT();
+  const now = useNow();
+  const wait = useSecondsUntil(composer.nextAt);
+  const [draft] = useState(composer.readDraft);
+  const { replyTo, sharing } = composer;
   const endReply = (): void => {
     composer.onReply(null);
   };
   return (
     <MessageBar
-      draft={composer.draft}
+      draft={draft}
       onDraftChange={composer.onDraftChange}
       placeholder={t('messages:composer.placeholder')}
       takesFocus={readyFor !== null}

@@ -79,7 +79,6 @@ type ThreadLocal = {
   answering: 'accept' | 'decline' | null;
   sharing: SharedItem | null;
   initialNewestId: string | null; // null until the first ready render of this thread
-  draft: string; // read once per thread
   toastSeq: number; // the last toast's seq; it keeps rising across threads, so a toast is never taken for one already shown
 };
 
@@ -108,11 +107,7 @@ function writeDraft({ conversationId, text, isSameSession }: PendingDraft): void
   storage.set(draftKey(conversationId), { text, savedAt: new Date().toISOString() });
 }
 
-function freshThread(
-  routeId: string,
-  conversationId: string | null,
-  toastSeq: number,
-): ThreadLocal {
+function freshThread(routeId: string, toastSeq: number): ThreadLocal {
   return {
     routeId,
     revealed: NO_IDS,
@@ -120,7 +115,6 @@ function freshThread(
     answering: null,
     sharing: null,
     initialNewestId: null,
-    draft: readDraft(conversationId),
     toastSeq,
   };
 }
@@ -186,7 +180,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
   const block = useBlockFlow();
 
   // Per-thread state, started again when the route's id changes.
-  const [stored, setStored] = useState<ThreadLocal>(() => freshThread(routeId, conversationId, 0));
+  const [stored, setStored] = useState<ThreadLocal>(() => freshThread(routeId, 0));
   const updateThread = useCallback(
     (change: (current: ThreadLocal) => ThreadLocal) => {
       setStored((current) => (current.routeId === routeId ? change(current) : current));
@@ -258,15 +252,10 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
         other !== null);
 
   // The thread's state: started again for a new route id; at its first ready render, what is already
-  // there is history, which never animates. The draft is read again there: before Me has come it is not
-  // known whose it is.
-  const base =
-    stored.routeId === routeId ? stored : freshThread(routeId, conversationId, stored.toastSeq);
+  // there is history, which never animates.
+  const base = stored.routeId === routeId ? stored : freshThread(routeId, stored.toastSeq);
   const initialNewestId = base.initialNewestId ?? newestConfirmedId ?? '';
-  const thread =
-    hasData && base.initialNewestId === null
-      ? { ...base, initialNewestId, draft: readDraft(conversationId) }
-      : base;
+  const thread = hasData && base.initialNewestId === null ? { ...base, initialNewestId } : base;
   if (thread !== stored) setStored(thread);
 
   // The values the callbacks read; written after each render.
@@ -408,6 +397,14 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     },
     [conversationId, writePending],
   );
+
+  // What is typed and not sent, also what is not written yet, for each bar as it is drawn.
+  const readUnsent = useCallback((): string => {
+    const pending = pendingDraft.current;
+    return pending !== null && pending.conversationId === conversationId && pending.isSameSession()
+      ? pending.text
+      : readDraft(conversationId);
+  }, [conversationId]);
 
   const handOff = photo.handOff;
   const pick = photo.pick;
@@ -616,7 +613,7 @@ export function useThreadViewModel(routeId: string): ThreadViewModel {
     seenMessageId: seenMessageIdFor(conversation, confirmed),
     composer: {
       ...composer,
-      draft: thread.draft,
+      readDraft: readUnsent,
       attachment,
       dragging,
       sharing: thread.sharing,

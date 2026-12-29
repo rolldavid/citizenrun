@@ -92,6 +92,18 @@ export function RoomBubbleMenu({
   const { t } = useInboxT();
   const items: Item[] = [];
   const message = entry?.local === null ? entry.message : null;
+  // One that was not sent can be kept elsewhere: its words are all there is to do with it here.
+  const unsent = entry?.local?.status === 'failed' ? entry.message : null;
+  if (unsent !== null && unsent.body !== null) {
+    items.push({
+      id: 'copy',
+      label: t('messages:room.copy'),
+      icon: 'doc',
+      onSelect: () => {
+        vm.onCopy(unsent.id);
+      },
+    });
+  }
   if (message !== null) {
     const { id, own, author, body, status, position, canRemove } = message;
     if (status === 'sent' && position !== null && vm.composer.closed === null) {

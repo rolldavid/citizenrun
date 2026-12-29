@@ -12,7 +12,7 @@ import { roomRequests } from './room-requests';
 import type { SubjectRef } from './room-requests';
 import { withRemoved } from './room-window';
 import { ASK_RULES, changeChat, chatsKeys, dropChat } from './use-chats';
-import { changeRoom, changeWindow, roomKeys } from './room-store';
+import { changeRoom, changeWindow, forgetRoom, roomKeys } from './room-store';
 
 function doorKey({ kind, id }: SubjectRef): QueryKey {
   return getGetDiscussionQueryKey(kind, id);
@@ -74,7 +74,7 @@ export function useRoomActions(roomId: string): RoomActions {
         await press(() => roomRequests.leave(roomId, epoch));
         const held = client.getQueryData<RoomAccess>(roomKeys.access(roomId));
         const room = held?.access === 'member' ? held.room : null;
-        client.removeQueries({ queryKey: roomKeys.messages(roomId) });
+        forgetRoom(client, roomId);
         dropChat(client, room?.kind ?? 'discussion', roomId);
         // Of a group nothing is left to show to somebody who is not in it.
         if (room?.subject != null) {
