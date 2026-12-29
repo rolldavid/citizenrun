@@ -5,7 +5,9 @@ import type { Tx } from '../client.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
 import {
   adminActions,
+  legalHolds,
   moderationFlags,
+  reports,
   roomInvitations,
   roomMembers,
   roomMessages,
@@ -15,6 +17,7 @@ import {
 } from '../schema/index.ts';
 import {
   getTestDb,
+  insertLegalHold,
   insertOffice,
   insertReport,
   insertRoom,
@@ -200,6 +203,48 @@ describe('the messages that wait to be looked at', () => {
     expect(jobs).toEqual([]);
   });
 
+  it('a release dismisses the open reports on it, so that only a later one counts', async () => {
+    const { roomId, held } = await heldMessage();
+    const about = { targetType: 'room_message' as const, targetId: held.id };
+    const open = [
+      await insertReport(db(), { ...about, reporterAddrHash: 'fixture-hash' }),
+      await insertReport(db(), about),
+    ];
+    const actioned = await insertReport(db(), { ...about, status: 'actioned', decidedAt: NOW });
+    const other = await insertRoomMessageRow(db(), { roomId, senderId: await user() });
+    const elsewhere = await insertReport(db(), { ...about, targetId: other.id });
+
+    expect(await tx((t) => releaseRoomMessage(t, admin(), held.id))).toBe('released');
+    const later = await insertReport(db(), about);
+
+    const rows = new Map((await db().select().from(reports)).map((row) => [row.id, row] as const));
+    for (const { id } of open) {
+      expect(rows.get(id)).toMatchObject({
+        status: 'dismissed',
+        decidedBy: adminId,
+        decidedAt: NOW,
+        reporterAddrHash: null,
+      });
+    }
+    expect(rows.get(actioned.id)?.status).toBe('actioned');
+    expect(rows.get(elsewhere.id)?.status).toBe('open');
+    expect(rows.get(later.id)?.status).toBe('open');
+    const ids = open.map(({ id }) => id).sort();
+    // Each reporter hears of it, as of any report that is dismissed.
+    expect(jobs.filter(({ payload }) => payload['event'] === 'report_decided')).toEqual(
+      ids.map((reportId) => ({
+        name: 'notify.event',
+        payload: { event: 'report_decided', reportId },
+      })),
+    );
+    expect((await actions())[0]?.target).toMatchObject({ report_ids: ids });
+
+    // What is not held any more is not decided by a second release.
+    expect(await tx((t) => releaseRoomMessage(t, admin(), held.id))).toBe('not_held');
+    const [still] = await db().select().from(reports).where(eq(reports.id, later.id));
+    expect(still?.status).toBe('open');
+  });
+
   it('none is left after its author took it back', async () => {
     const { roomId, held } = await heldMessage();
     await tx((t) => takeAwayRoomMessage(t, { messageId: held.id, roomId, by: 'author', now: NOW }));
@@ -262,6 +307,25 @@ describe('a removal by the platform', () => {
       ).toBe('already_removed');
       expect((await messageRow(message.id)).removedBy).toBe(by);
     }
+  });
+
+  it('stays while a legal hold keeps it, as a post does', async () => {
+    const author = await user();
+    const { id: roomId } = await insertRoom(db(), { members: [author] });
+    const message = await insertRoomMessageRow(db(), { roomId, senderId: author });
+    await tx((t) => removeRoomMessage(t, admin(), { messageId: message.id, reason: 'other' }));
+    const hold = await insertLegalHold(db(), {
+      targetType: 'room_message',
+      targetId: message.id,
+      userId: author,
+    });
+    expect(await tx((t) => restoreRoomMessage(t, admin(), message.id))).toBe('gone');
+    expect((await messageRow(message.id)).removedBy).toBe('platform');
+    await db()
+      .update(legalHolds)
+      .set({ status: 'destroyed', destroyedAt: NOW })
+      .where(eq(legalHolds.id, hold.id));
+    expect(await tx((t) => restoreRoomMessage(t, admin(), message.id))).toBe('restored');
   });
 
   it('has nothing to bring back once the text is gone', async () => {
@@ -511,6 +575,31 @@ describe('a room for its review', () => {
     expect(await actions()).toEqual([
       { action: 'room.view', target: { type: 'room', id: room.id } },
     ]);
+  });
+
+  it('closes a group again 30 days after the last report on it was decided', async () => {
+    const DAY_MS = 24 * HOUR_MS;
+    const owner = await user();
+    const room = await insertRoom(db(), { kind: 'group', name: CANARY, members: [owner] });
+    const message = await insertRoomMessageRow(db(), { roomId: room.id, senderId: owner });
+    const opened = async () =>
+      (await tx((t) => roomForReview(t, admin(), room.id)))?.group?.name ?? null;
+    for (const target of [
+      { targetType: 'room', targetId: room.id },
+      { targetType: 'room_message', targetId: message.id },
+    ] as const) {
+      const report = await insertReport(db(), target);
+      const decide = (daysAgo: number) =>
+        db()
+          .update(reports)
+          .set({ status: 'dismissed', decidedAt: new Date(NOW.getTime() - daysAgo * DAY_MS) })
+          .where(eq(reports.id, report.id));
+      expect(await opened()).toBe(CANARY);
+      await decide(29);
+      expect(await opened()).toBe(CANARY);
+      await decide(31);
+      expect(await opened()).toBeNull();
+    }
   });
 
   it('a report without a copy opens nothing', async () => {
