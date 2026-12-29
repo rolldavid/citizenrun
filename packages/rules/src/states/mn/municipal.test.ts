@@ -708,4 +708,44 @@ describe('Minnesota municipal family', () => {
     expect(at(MINNEAPOLIS, 'general', '2025-11-04')).toBe('2025-11-14');
     expect(at(MINNEAPOLIS, 'general', '2026-11-03')).toBe('2026-11-17');
   });
+
+  it('covers Canosia, Ellsburg, Pokegama, and Shafer Dec 29 - Jan 12 March-township filing windows cleanly', () => {
+    const marchTownships = [
+      { name: 'Canosia', jurisdictionKey: 'census:168380' },
+      { name: 'Ellsburg', jurisdictionKey: 'census:129070' },
+      { name: 'Pokegama', jurisdictionKey: 'census:129022' },
+      { name: 'Shafer', jurisdictionKey: 'census:128850' },
+    ] as const;
+
+    for (const town of marchTownships) {
+      const supervisors = office({
+        templateKey: 'town-supervisors',
+        officeTypeId: 'township-board',
+        jurisdictionKind: 'township',
+        jurisdictionKey: town.jurisdictionKey,
+        schedule: MN_MUNI_TOWN_MARCH,
+        trackSet: MN_MUNI_TOWN,
+      });
+      expect(contestsOf(supervisors, 2027), `${town.name} 2027 contest`).toEqual([
+        ['2027-03-09', 'general', null],
+      ]);
+      const track = trackOf(supervisors, { date: '2027-03-09', kind: 'general', party: null });
+      expect(
+        [
+          track.opensOn?.value,
+          track.closesOn.value,
+          track.closesTime?.value,
+          track.withdrawalDeadline?.value,
+        ],
+        `${town.name} filing window`,
+      ).toEqual(['2026-12-29', '2027-01-12', '17:00', '2027-01-14']);
+      expect(
+        rules.certificationDate({
+          office: supervisors,
+          contest: { date: '2027-03-09', kind: 'general', party: null },
+        })?.value,
+        `${town.name} canvass cutoff`,
+      ).toBe('2027-03-11');
+    }
+  });
 });

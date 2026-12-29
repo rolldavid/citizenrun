@@ -12,9 +12,9 @@ import {
 } from './special-elections.ts';
 
 describe('verified 2027 special elections and dated city votes', () => {
-  it('loads all 104 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
+  it('loads all 105 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(104);
+    expect(entries).toHaveLength(105);
 
     const byState = new Map<string, number>();
     const byKind = new Map<string, number>();
@@ -41,7 +41,7 @@ describe('verified 2027 special elections and dated city votes', () => {
       MA: 1,
       ME: 1,
       MN: 1,
-      MO: 4,
+      MO: 5,
       MS: 4,
       ND: 1,
       RI: 1,
@@ -52,7 +52,7 @@ describe('verified 2027 special elections and dated city votes', () => {
     });
     expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
       general: 20,
-      primary: 2,
+      primary: 3,
       special: 82,
     });
   });
@@ -1150,5 +1150,52 @@ describe('verified 2027 special elections and dated city votes', () => {
       [vernon.slug, '2027-04-13'],
       [industry.slug, '2027-06-08'],
     ]);
+  });
+
+  it('emits the St. Louis Alderperson Ward 3 March 2, 2027 unexpired-term primary alongside its April 2029 regular election', async () => {
+    const entries = await loadSpecialElections();
+    const stlWard3 = officeRef('mo-st-louis-city-st-louis-alderperson-ward-3', {
+      office_type_id: 'city-council',
+      template_key: 'st-louis-alderperson-ward-3',
+      jurisdiction_key: 'census:169159',
+      jurisdiction_kind: 'city',
+      district_key: 'parent_fallback:census:169159:ward-3',
+    });
+    const regular2029: BElection = BElectionSchema.parse({
+      source_key: 'mo-st-louis-city-st-louis-alderperson-ward-3|2029-04-03|general|',
+      office_key: stlWard3.slug,
+      election_date: '2029-04-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'standalone_local',
+      deadline_conflict: null,
+      elects_outright: true,
+      field_meta: {},
+    });
+
+    const stlEntries = entries.filter(
+      (e) => e.id === 'mo-2027-st-louis-alderperson-ward-3-primary',
+    );
+    expect(stlEntries).toHaveLength(1);
+
+    const built = buildSpecialElections({
+      state: 'MO',
+      entries: stlEntries,
+      refs: [stlWard3],
+      offices: [{ slug: stlWard3.slug, title: 'St. Louis Alderperson, Ward 3' }],
+      units: [{ key: 'census:169159', name: 'St. Louis city', kind: 'city' }],
+      existingElections: [regular2029],
+    });
+    expect(built.matched).toBe(1);
+    expect(built.unmatched).toBe(0);
+    expect(built.elections).toHaveLength(1);
+    expect(built.elections[0]).toMatchObject({
+      source_key: 'mo-st-louis-city-st-louis-alderperson-ward-3|2027-03-02|primary|',
+      office_key: stlWard3.slug,
+      election_date: '2027-03-02',
+      kind: 'primary',
+      party: null,
+      elects_outright: false,
+    });
   });
 });
