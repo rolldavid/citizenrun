@@ -58,12 +58,15 @@ const ON_DEMAND_FOLDER = 'on-demand';
 const ON_DEMAND_READERS = [
   // The browser tests read the full catalogs.
   'apps/mobile/e2e/',
+  'apps/mobile/src/features/office/components/field-report-sheet.tsx',
   'apps/mobile/src/features/office/components/office-filing.tsx',
   'apps/mobile/src/features/office/components/office-missing.tsx',
   'apps/mobile/src/features/office/components/office-past-holders.tsx',
   'apps/mobile/src/features/office/components/office-past-list.tsx',
   'apps/mobile/src/features/office/components/office-pay-years.tsx',
   'apps/mobile/src/features/office/components/office-pay.tsx',
+  'apps/mobile/src/features/office/components/office-sheets.tsx',
+  'apps/mobile/src/features/office/components/office-sources.tsx',
   'apps/mobile/src/features/office/components/present-office-next-states.ts',
   'apps/mobile/src/features/office/components/present-office-scores.ts',
   'apps/mobile/src/features/office/components/present-office-states.ts',
