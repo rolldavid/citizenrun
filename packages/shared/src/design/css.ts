@@ -565,7 +565,7 @@ function exploreHeroRules(): string[] {
     // The topics under their heading, in a line that runs out at the edge of a phone.
     `.os-explore__issues{display:grid;flex:none;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:${px(space.x3)};padding:0 var(--side)}`,
     `.os-explore__issues-name{${cssRole('label')}}`,
-    `.os-explore__issues-all{display:flex;align-items:center;min-height:${px(size.target)};color:var(--text-secondary);font:${cssFont('bodyStrong')}}`,
+    `.os-explore__issues-all{display:flex;grid-area:1/2;align-items:center;min-height:${px(size.target)};color:var(--text-secondary);font:${cssFont('bodyStrong')}}`,
     `.os-explore__topics{display:flex;grid-column:1/-1;gap:${px(gap)};height:${px(size.chip)};margin-right:calc(-1*var(--side));overflow:hidden}`,
     `.os-explore__hint{grid-column:1/-1;padding-top:${px(space.x2)};color:var(--text-secondary);${cssRole('caption')}}`,
     `.os-explore__topics i{flex:none;width:${px(2 * size.target)};height:${px(size.chip)};border-radius:${px(radius.small)};background:var(--well)}`,

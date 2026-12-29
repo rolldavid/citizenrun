@@ -470,6 +470,13 @@ describe('server CSS from tokens', () => {
     }
   });
 
+  it('EXPLORE_HERO_CSS has the heading of the topics and All topics on one row, as the app does', () => {
+    const rules = EXPLORE_HERO_CSS.slice(tokensCss().length + 1);
+    // Its place in the text is after the topics: without one of its own it would take a third row.
+    expect(rules).toMatch(/\.os-explore__issues-all\{[^}]*grid-area:1\/2[;}]/);
+    expect(rules).toMatch(/\.os-explore__topics\{[^}]*grid-column:1\/-1/);
+  });
+
   it('EXPLORE_HERO_CSS declares what it uses in both themes and hands over as the other heroes do', () => {
     expect(EXPLORE_HERO_CSS.startsWith(tokensCss())).toBe(true);
     const rules = EXPLORE_HERO_CSS.slice(tokensCss().length + 1);
