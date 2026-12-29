@@ -61,7 +61,7 @@ export function personParts(input: {
   const asked = openedBy(data, section);
   const parts: PersonPart[] = [];
   const votesPart = hasVotes(data);
-  if (record !== null && (votesPart || record.section === null)) {
+  if (record !== null && (record.section === null ? data.soliciting : votesPart)) {
     const title = votesPart ? t('profile:person.votes') : t('profile:person.onRecord');
     const id = votesPart ? ('votes' as const) : ('record' as const);
     parts.push(
@@ -75,7 +75,11 @@ export function personParts(input: {
           },
     );
   }
-  if (funding !== null && (hasMoney(data) || asked.includes('money'))) {
+  if (
+    funding !== null &&
+    (hasMoney(data) || asked.includes('money')) &&
+    (funding.section !== null || data.soliciting)
+  ) {
     const title = t('profile:person.money');
     parts.push(
       funding.section === null
