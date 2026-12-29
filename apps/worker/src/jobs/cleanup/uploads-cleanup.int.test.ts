@@ -13,6 +13,7 @@ import {
   insertUpload,
   insertUser,
   listTestKeys,
+  noJobs,
   putTestObject,
   resetStorage,
   sha256Hex,
@@ -131,7 +132,7 @@ describe('J-uploads.cleanup', () => {
     const clock = new FakeClock();
     const { a, b } = await twoAvatars(clock);
     await setAvatarColumns(a.user.id, { avatarKey: a.keys.small, avatarPendingKey: b.keys.small });
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, a.user.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, a.user.id, noJobs));
 
     const result = await runJob(uploadsCleanup, payloadOf(b), { clock });
 

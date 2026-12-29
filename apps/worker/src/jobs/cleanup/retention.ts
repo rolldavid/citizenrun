@@ -496,7 +496,7 @@ const H7: RetentionRule = {
 
 async function finishUnfinishedSignup(ctx: JobContext, userId: string): Promise<boolean> {
   return ctx.db.transaction(async (tx) => {
-    const { marked } = await markAccountDeleting(tx, userId);
+    const { marked } = await markAccountDeleting(tx, userId, ctx.enqueue);
     if (marked) {
       await ctx.enqueue('account.delete', { userId, skipDeferral: false }, { tx });
     }

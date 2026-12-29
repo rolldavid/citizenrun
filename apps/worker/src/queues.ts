@@ -55,6 +55,7 @@ import { recordsLoad } from './jobs/records/records-load.ts';
 import { recordsPoll } from './jobs/records/records-poll.ts';
 import { reportsSla } from './jobs/reports/sla.ts';
 import { roomsReconcile } from './jobs/rooms/reconcile.ts';
+import { roomsRefreshAuthor } from './jobs/rooms/refresh-author.ts';
 import { roomsSweepJoins } from './jobs/rooms/sweep-joins.ts';
 import { scoreIssues } from './jobs/score/issues.ts';
 import { scoreOffices } from './jobs/score/offices.ts';
@@ -100,6 +101,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   placesOverlapsJob,
   roomsSweepJoins,
   roomsReconcile,
+  roomsRefreshAuthor,
   notifyEvent,
   notifyPush,
   notifyPushReceipts,

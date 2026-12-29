@@ -26,6 +26,7 @@ import {
   insertRecordReport,
   insertUser,
   listTestKeys,
+  noJobs,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { BRAND, EXPORT_FILE_TTL_MS, ExportFileSchema, newId } from '@citizenrun/shared';
@@ -871,7 +872,7 @@ describe('J-account.export', () => {
     const clock = new FakeClock();
     const kind = await scenario(clock);
     const exportId = await queuedExport(kind.user.id);
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id, noJobs));
 
     const result = await runJob(accountExport, { exportId }, { clock });
 
@@ -894,7 +895,7 @@ describe('J-account.export', () => {
         }
         return async (command: unknown, options?: unknown): Promise<unknown> => {
           if (command instanceof PutObjectCommand) {
-            await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id));
+            await getTestDb().transaction((tx) => markAccountDeleting(tx, kind.user.id, noJobs));
           }
           return send(command, options);
         };

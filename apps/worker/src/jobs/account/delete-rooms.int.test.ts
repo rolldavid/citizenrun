@@ -19,6 +19,7 @@ import {
   insertRoom,
   insertRoomMessageRow,
   insertUser,
+  noJobs,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
@@ -43,7 +44,7 @@ async function user(): Promise<string> {
 }
 
 async function markDeleting(userId: string): Promise<void> {
-  await db().transaction((tx) => markAccountDeleting(tx, userId));
+  await db().transaction((tx) => markAccountDeleting(tx, userId, noJobs));
 }
 
 async function run(userId: string, clock = new FakeClock(), outcome = 'completed'): Promise<void> {

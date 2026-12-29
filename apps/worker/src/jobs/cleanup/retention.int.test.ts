@@ -42,6 +42,7 @@ import {
 import {
   captureLogs,
   createTestBoss,
+  ensureMonthPartition,
   getTestBucket,
   getTestDb,
   getTestObject,
@@ -54,7 +55,6 @@ import {
   insertConversation,
   insertDataBundle,
   insertDataExport,
-  ensureMonthPartition,
   insertFeedEvent,
   insertFeedFeature,
   insertFeedSeen,
@@ -83,6 +83,7 @@ import {
   insertUser,
   listTestKeys,
   monthPartitionName,
+  noJobs,
   putTestObject,
   resetStorage,
 } from '@citizenrun/db/testing';
@@ -3674,7 +3675,7 @@ describe('J-cleanup.retention', () => {
       targetId: post.id,
     });
     const report = await insertReport(getTestDb(), { targetType: 'post', targetId: post.id });
-    await getTestDb().transaction((tx) => markAccountDeleting(tx, author.id));
+    await getTestDb().transaction((tx) => markAccountDeleting(tx, author.id, noJobs));
     const payload = { userId: author.id, skipDeferral: false };
     expect((await runJob(accountDelete, payload, { clock })).outcome).toBe('completed');
     const state = async (): Promise<unknown> => ({

@@ -17,7 +17,7 @@ export async function startAccountDeletion(
   input: { userId: string; skipDeferral: boolean },
 ): Promise<AccountDeletionView> {
   const { userId, skipDeferral } = input;
-  await markAccountDeleting(tx, userId);
+  await markAccountDeleting(tx, userId, enqueue);
   await enqueue('account.delete', { userId, skipDeferral }, { tx });
   const [row] = await tx
     .select({ deletionRequestedAt: users.deletionRequestedAt })
