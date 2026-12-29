@@ -27,9 +27,9 @@ export type RecordRoom = {
   activeCount: number;
 };
 
-/** The key of a subject in the maps of this module. */
+/** The key of a subject in the maps of this module, however its id is written. */
 export function subjectKey(subject: DiscussionSubjectRef): string {
-  return `${subject.kind}:${subject.id}`;
+  return `${subject.kind}:${subject.id.toLowerCase()}`;
 }
 
 export function uuidArray(ids: readonly string[]): SQL {
@@ -134,12 +134,56 @@ export async function readDiscussionRecords(
   return records;
 }
 
+/**
+ * SQL: the table `family` of the persons `ids` with everybody joined to each: `record_id`, `id`, and
+ * whether a takedown of anybody on the way keeps that one's room shut. A record counts as joined only
+ * while the row of the join is there and the person still points at the other one; a pair that was
+ * parted never does.
+ */
+function familyOf(ids: readonly string[]): SQL {
+  // index: person_merges_to, people_pkey
+  return sql`family (record_id, id, hops, withheld) as (
+          select w.id, w.id, 0, false from unnest(${uuidArray(ids)}) as w (id)
+          union
+          select f.record_id, pm.from_person_id, f.hops + 1,
+                 f.withheld or ${withheld(sql`joined.source_key`)}
+          from family f
+          join person_merges pm on pm.to_person_id = f.id and pm.kind = 'merge'
+          join people joined on joined.id = pm.from_person_id and joined.merged_into = f.id
+          where f.hops < ${MAX_MERGE_HOPS}
+        )`;
+}
+
+/**
+ * The ids each record goes by, by the record's key: its own and those of the records joined to it, also
+ * of one that was taken down. What a person decided about any of them, or a ban, holds for the record.
+ */
+export async function readRecordIds(
+  db: Db | Tx,
+  records: readonly DiscussionSubjectRef[],
+): Promise<Map<string, string[]>> {
+  const ids = new Map(records.map((record) => [subjectKey(record), [record.id]]));
+  const people = records.filter((record) => record.kind === 'person').map(({ id }) => id);
+  if (people.length > 0) {
+    // index: person_merges_to, people_pkey
+    const rows = await db.execute<{ recordId: string; id: string }>(
+      sql`with recursive ${familyOf(people)}
+          select distinct record_id as "recordId", id from family where hops > 0`,
+      'objects',
+    );
+    for (const { recordId, id } of rows) {
+      ids.get(subjectKey({ kind: 'person', id: recordId }))?.push(id);
+    }
+  }
+  return ids;
+}
+
 type RecordRoomRow = RecordRoom & { kind: 'office' | 'person'; recordId: string };
 
 /**
  * The rooms of each record, by the record's key, the one that stands for it first: its own, or else the
- * oldest among those of the records joined to it. A record counts as joined only while the row of the
- * join is there and the person still points at the other one; a pair that was parted never does.
+ * oldest among those of the records joined to it. The room of a joined record that was taken down is
+ * shut for everybody, so it stands for nobody and is left out.
  */
 export async function readRecordRooms(
   db: Db | Tx,
@@ -153,16 +197,8 @@ export async function readRecordRooms(
   }
   // index: person_merges_to, people_pkey, rooms_subject, room_seats_pkey
   const rows = await db.execute<RecordRoomRow>(
-    sql`with recursive family (record_id, id, hops) as (
-          select w.id, w.id, 0 from unnest(${uuidArray(people)}) as w (id)
-          union
-          select f.record_id, pm.from_person_id, f.hops + 1
-          from family f
-          join person_merges pm on pm.to_person_id = f.id and pm.kind = 'merge'
-          join people joined on joined.id = pm.from_person_id and joined.merged_into = f.id
-          where f.hops < ${MAX_MERGE_HOPS}
-        ), wanted (kind, record_id, subject_id) as (
-          select distinct 'person', f.record_id, f.id from family f
+    sql`with recursive ${familyOf(people)}, wanted (kind, record_id, subject_id) as (
+          select distinct 'person', f.record_id, f.id from family f where not f.withheld
           union all
           select 'office', w.id, w.id from unnest(${uuidArray(offices)}) as w (id)
         )

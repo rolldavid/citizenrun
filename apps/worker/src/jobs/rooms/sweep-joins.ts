@@ -1,4 +1,4 @@
-import { expireJoinIntents, sweepJoinIntents } from '@citizenrun/db';
+import { expireJoinIntents, sweepJoinIntents, tellAdded } from '@citizenrun/db';
 import type { SweepCounts } from '@citizenrun/db';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import type { JobDefinition } from '../types.ts';
@@ -19,7 +19,8 @@ export const roomsSweepJoins: JobDefinition<'rooms.sweep-joins'> = {
     const until = ctx.now().getTime() + SWEEP_MAX_MS;
     const total: SweepCounts = { joined: 0, settled: 0, waiting: 0, expired: 0 };
     total.expired = await expireJoinIntents(ctx.db, ctx.now());
-    const open = await ctx.flags.isOn('room_joins_open');
+    // Asked before each subject, so a run that has begun ends too when joining is paused.
+    let open = await ctx.flags.isOn('room_joins_open');
     while (open && !ctx.signal.aborted && ctx.now().getTime() < until) {
       const counts = await sweepJoinIntents(ctx.db, ctx.now());
       if (counts === null) {
@@ -28,7 +29,12 @@ export const roomsSweepJoins: JobDefinition<'rooms.sweep-joins'> = {
       total.joined += counts.joined;
       total.settled += counts.settled;
       total.waiting += counts.waiting;
+      // After the join: hundreds of notices inside it would keep everybody else at the door.
+      for (const one of counts.added) {
+        await tellAdded(ctx.enqueue, one);
+      }
       await ctx.touch();
+      open = await ctx.flags.isOn('room_joins_open');
     }
     if (Object.values(total).some((count) => count > 0)) {
       ctx.log.info('rooms.sweep_joins.done', { ...total, open });

@@ -99,6 +99,7 @@ CREATE TABLE "rooms" (
       then "subject_kind" is not null and "subject_id" is not null and "name" is null
       else "subject_kind" is null and "subject_id" is null and "name" is not null end),
 	CONSTRAINT "rooms_name_check" CHECK (char_length("name") between 1 and 320),
+	CONSTRAINT "rooms_reset_check" CHECK ("reset_revision" between 0 and "revision"),
 	CONSTRAINT "rooms_state_check" CHECK ("state" in ('open', 'read_only', 'archived', 'hidden')),
 	CONSTRAINT "rooms_slow_check" CHECK ("slow_mode_seconds" between 0 and 3600),
 	CONSTRAINT "rooms_numbers_check" CHECK ("head_position" >= 0 and "revision" >= "head_position")

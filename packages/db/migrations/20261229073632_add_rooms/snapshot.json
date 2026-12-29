@@ -2661,6 +2661,16 @@
       "row": {
         "schema": "public",
         "table": "rooms",
+        "name": "rooms_reset_check",
+        "value": "\"reset_revision\" between 0 and \"revision\"",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "rooms",
         "name": "rooms_state_check",
         "value": "\"state\" in ('open', 'read_only', 'archived', 'hidden')",
         "entityType": "checks"

@@ -76,7 +76,13 @@ async function putOff(
 export async function sweepJoinIntents(
   db: Db,
   now: Date,
-): Promise<Pick<SweepCounts, 'joined' | 'settled' | 'waiting'> | null> {
+): Promise<
+  | (Pick<SweepCounts, 'joined' | 'settled' | 'waiting'> & {
+      /** Whom a follow of theirs brought in; the fill-in's are never told. */
+      added: { userId: string; roomId: string }[];
+    })
+  | null
+> {
   const at = sql`${now.toISOString()}::timestamptz`;
   const taken = await db.transaction(async (tx) => {
     // index: room_join_intents_next
@@ -103,6 +109,7 @@ export async function sweepJoinIntents(
     return null;
   }
   const counts = { joined: 0, settled: 0, waiting: 0 };
+  const added: { userId: string; roomId: string }[] = [];
   for (const source of ['follow', 'fill_in'] as const) {
     const userIds = taken.rows.filter((row) => row.source === source).map((row) => row.userId);
     if (userIds.length === 0) {
@@ -114,6 +121,13 @@ export async function sweepJoinIntents(
         enterDiscussion(tx, { subject: taken.subject, userIds, source, joinsOpen: true, now }),
       );
       states = result === null ? null : [...result.values()].map(({ state }) => state);
+      if (source === 'follow') {
+        for (const [userId, { entered, roomId }] of result ?? []) {
+          if (entered && roomId !== null) {
+            added.push({ userId, roomId });
+          }
+        }
+      }
     } catch (error) {
       if (!(error instanceof RoomMovedError)) {
         throw error;
@@ -141,7 +155,7 @@ export async function sweepJoinIntents(
       }
     }
   }
-  return counts;
+  return { ...counts, added };
 }
 
 /** Drops the joins that have waited for longer than JOIN_INTENT_KEEP_DAYS and returns their number. */

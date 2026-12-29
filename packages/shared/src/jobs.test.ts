@@ -1266,7 +1266,29 @@ describe('the notification vocabularies', () => {
       'government_ends',
       'office_news',
       'candidacy_changed',
+      'chat_started',
+      'discussion_added',
+      'group_invited',
+      'room_reply',
+      'group_active',
     ]);
+  });
+
+  it('the chat events hold ids and nothing else', () => {
+    for (const event of [
+      { event: 'chat_started', conversationId: SAMPLE_ID, userId: SAMPLE_ID },
+      { event: 'discussion_added', userId: SAMPLE_ID, roomId: SAMPLE_ID },
+      { event: 'group_invited', invitationId: SAMPLE_ID },
+      { event: 'room_reply', messageId: SAMPLE_ID },
+      { event: 'group_active', roomId: SAMPLE_ID },
+    ]) {
+      expect(NotifyEventSchema.parse(event), event.event).toEqual(event);
+      for (const extra of [{ body: 'text' }, { name: 'A group' }, { count: 1 }]) {
+        expect(NotifyEventSchema.safeParse({ ...event, ...extra }).success, event.event).toBe(
+          false,
+        );
+      }
+    }
   });
 
   it('a push names a notification or a group of one type, for up to ten sessions', () => {

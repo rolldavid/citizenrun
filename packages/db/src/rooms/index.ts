@@ -6,7 +6,7 @@ export { expireJoinIntents, noteJoinIntent, sweepJoinIntents } from './intents.t
 export type { SweepCounts } from './intents.ts';
 export { leaveDiscussion, reconcileSeats, releaseMemberships } from './leave.ts';
 export type { LeaveOutcome } from './leave.ts';
-export { readDiscussionRecords, readRecordRooms, subjectKey } from './subjects.ts';
+export { readDiscussionRecords, readRecordIds, readRecordRooms, subjectKey } from './subjects.ts';
 export type { DiscussionRecord, DiscussionSubjectRef, RecordRoom } from './subjects.ts';
 export {
   readDiscussionCards,
@@ -16,3 +16,4 @@ export {
   readViewerDiscussions,
 } from './state.ts';
 export type { RoomAtDoor, RoomForMember, ViewerChatState, ViewerDiscussion } from './state.ts';
+export { tellAdded } from './events.ts';

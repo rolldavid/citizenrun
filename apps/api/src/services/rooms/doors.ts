@@ -98,7 +98,8 @@ export async function rejoinRoom(
     throw new ApiError('not_found');
   }
   const { member } = room;
-  const subject = { kind: room.subject.kind, id: member.viaSubjectId ?? room.subject.id };
+  // The room's own record, whatever the person came for: that one may have been parted from it since.
+  const { subject } = room;
   const before = await openDoor(deps, { viewerId: viewer.userId, subject, now });
   if (before.state === 'unavailable') {
     throw new ApiError('not_found');

@@ -1,5 +1,10 @@
 import type { Db } from '@citizenrun/db';
-import { ROOM_DB_SLOTS, ROOM_DB_WAITING_MAX, ROOM_DB_WAIT_MS } from '@citizenrun/shared';
+import {
+  ROOM_DB_SLOTS,
+  ROOM_DB_WAITING_MAX,
+  ROOM_DB_WAITING_PER_ROOM,
+  ROOM_DB_WAIT_MS,
+} from '@citizenrun/shared';
 
 // One popular discussion must not take the service's database connections: whoever waits for a room's
 // row holds one while waiting. So the changes of one room go one after another inside this process,
@@ -21,11 +26,15 @@ export type RoomGate = {
   run<T>(key: string, work: () => Promise<T>): Promise<T>;
 };
 
-/** A gate of `slots` at one time, one per key, with at most `waiting` in line for `waitMs`. */
+/**
+ * A gate of `slots` at one time, one per key, with at most `waiting` in line for `waitMs`, and of those
+ * `waitingPerKey` for one key.
+ */
 export function createRoomGate(
-  options: { slots: number; waiting: number; waitMs: number } = {
+  options: { slots: number; waiting: number; waitingPerKey: number; waitMs: number } = {
     slots: ROOM_DB_SLOTS,
     waiting: ROOM_DB_WAITING_MAX,
+    waitingPerKey: ROOM_DB_WAITING_PER_ROOM,
     waitMs: ROOM_DB_WAIT_MS,
   },
 ): RoomGate {
@@ -47,11 +56,15 @@ export function createRoomGate(
   }
 
   function enter(key: string): Promise<void> {
-    if (queue.length === 0 && running.size < options.slots && !running.has(key)) {
+    // While a slot is free everybody in line waits for a key that is not, so nobody is overtaken.
+    if (running.size < options.slots && !running.has(key)) {
       running.add(key);
       return Promise.resolve();
     }
-    if (queue.length >= options.waiting) {
+    if (
+      queue.length >= options.waiting ||
+      queue.filter((waiter) => waiter.key === key).length >= options.waitingPerKey
+    ) {
       return Promise.reject(new RoomBusyError());
     }
     return new Promise<void>((resolve, reject) => {

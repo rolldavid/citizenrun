@@ -13,8 +13,8 @@ export const DISCUSS_JOINS_PER_DAY = { newAccount: 50, established: 200 } as con
 
 /** How long a follow waits for the room's seat before the join is left to the sweep. */
 export const FOLLOW_JOIN_LOCK_MS = 300;
-/** How long Discuss, Rejoin and Leave wait for it. */
-export const DISCUSS_LOCK_MS = 2_000;
+/** How long everybody else waits for it: less than a statement may take, so the wait ends first. */
+export const DISCUSS_LOCK_MS = 1_500;
 
 /** A waiting join is given up after this many days. */
 export const JOIN_INTENT_KEEP_DAYS = 7;
@@ -35,4 +35,6 @@ export const ROOM_HISTORY_KEEP_DAYS = 365;
 export const ROOM_DB_SLOTS = 4;
 /** Requests that may wait for one of them, and for how long. */
 export const ROOM_DB_WAITING_MAX = 200;
+/** Those of them that may wait for one room, so a crowded one leaves places in line for the others. */
+export const ROOM_DB_WAITING_PER_ROOM = 50;
 export const ROOM_DB_WAIT_MS = 1_000;

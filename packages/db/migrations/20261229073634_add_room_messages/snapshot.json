@@ -1513,6 +1513,16 @@
         "value": "\"removed_by\" in ('author', 'group_admin', 'platform') and (\"removed_by\" is null) = (\"deleted_at\" is null)",
         "entityType": "checks"
       }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "room_messages",
+        "name": "room_messages_sent_check",
+        "value": "\"status\" <> 'sent' or \"sent_revision\" is not null",
+        "entityType": "checks"
+      }
     }
   ]
 }

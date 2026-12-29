@@ -39,7 +39,10 @@ afterEach(() => {
 describe('the gate of the rooms', () => {
   it('runs one key at a time and passes others by', async () => {
     const started: string[] = [];
-    const hold = holder(createRoomGate({ slots: 2, waiting: 10, waitMs: 1000 }), started);
+    const hold = holder(
+      createRoomGate({ slots: 2, waiting: 10, waitingPerKey: 10, waitMs: 1000 }),
+      started,
+    );
     const first = hold('a', 'a1');
     const second = hold('a', 'a2');
     const other = hold('b');
@@ -56,7 +59,10 @@ describe('the gate of the rooms', () => {
 
   it('uses no more slots than it has', async () => {
     const started: string[] = [];
-    const hold = holder(createRoomGate({ slots: 2, waiting: 10, waitMs: 1000 }), started);
+    const hold = holder(
+      createRoomGate({ slots: 2, waiting: 10, waitingPerKey: 10, waitMs: 1000 }),
+      started,
+    );
     const held = [hold('a'), hold('b'), hold('c')];
     await settle();
     expect(started).toEqual(['a', 'b']);
@@ -71,7 +77,10 @@ describe('the gate of the rooms', () => {
 
   it('refuses who waited too long and who finds the line full, and lets the rest go on', async () => {
     const started: string[] = [];
-    const hold = holder(createRoomGate({ slots: 1, waiting: 1, waitMs: 1000 }), started);
+    const hold = holder(
+      createRoomGate({ slots: 1, waiting: 1, waitingPerKey: 1, waitMs: 1000 }),
+      started,
+    );
     const first = hold('a', 'a1');
     const late = hold('a', 'a2');
     const lateRefused = expect(late.done).rejects.toThrow(RoomBusyError);
@@ -88,10 +97,30 @@ describe('the gate of the rooms', () => {
   });
 
   it('is free again after work that failed', async () => {
-    const gate = createRoomGate({ slots: 1, waiting: 1, waitMs: 1000 });
+    const gate = createRoomGate({ slots: 1, waiting: 1, waitingPerKey: 1, waitMs: 1000 });
     await expect(gate.run('a', () => Promise.reject(new Error('fixture failure')))).rejects.toThrow(
       'fixture failure',
     );
     expect(await gate.run('a', () => Promise.resolve('next'))).toBe('next');
+  });
+
+  it('a crowded room leaves the free slots and places in line to the others', async () => {
+    const started: string[] = [];
+    const hold = holder(createRoomGate(), started);
+    const crowd = Array.from({ length: 51 }, () => hold('busy'));
+    await expect(hold('busy').done).rejects.toThrow(RoomBusyError);
+    const others = ['a', 'b', 'c'].map((key) => hold(key));
+    await settle();
+    expect(started).toEqual(['busy', 'a', 'b', 'c']);
+    // No slot is free now, and there is still a place in line.
+    const next = hold('d');
+    others[0]?.release();
+    await settle();
+    expect(started.at(-1)).toBe('d');
+    for (const { release } of [...crowd, ...others, next]) {
+      release();
+    }
+    await vi.advanceTimersByTimeAsync(0);
+    await Promise.all([...crowd, ...others, next].map(({ done }) => done));
   });
 });

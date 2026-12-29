@@ -1166,6 +1166,14 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
         return helpOffer(payload, ctx, now);
       case 'claim_decided':
         return claimDecided(payload, ctx);
+      case 'chat_started':
+      case 'discussion_added':
+      case 'group_invited':
+      case 'room_reply':
+      case 'group_active':
+        // Activity does not list chats yet.
+        drop(ctx, payload.event, 'not_listed');
+        return;
       default:
         return assertNever(payload);
     }

@@ -41,6 +41,7 @@ export type DropReason =
   | 'not_removed'
   | 'not_failed'
   | 'not_notifiable'
+  | 'not_listed'
   | 'reported'
   | 'switch_off'
   | 'withdrawn'
