@@ -1,5 +1,6 @@
-import { createDb, createPool, shareOfDb } from '@citizenrun/db';
+import { createDb, createPool, shareOfDb, withoutJit } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
+import type { JobName } from '@citizenrun/shared';
 import type { WorkerEnv } from '../env.ts';
 
 /** The `pg` pool type, as `@citizenrun/db` makes it. */
@@ -35,4 +36,20 @@ export function dbForPushes(db: Db): Db {
   const share = pushShares.get(db) ?? shareOfDb(db, PUSH_CONNECTIONS);
   pushShares.set(db, share);
   return share;
+}
+
+const noticeViews = new WeakMap<Db, Db>();
+
+/**
+ * The database as a job uses it. The jobs that write, count and send notices have many short statements
+ * over long conditions, which take longer to compile than to run: they run without just-in-time
+ * compilation, as the API does. Scoring and loading keep it.
+ */
+export function dbForJob(db: Db, name: JobName): Db {
+  if (!name.startsWith('notify.') && name !== 'activity.read') {
+    return db;
+  }
+  const view = noticeViews.get(db) ?? withoutJit(db);
+  noticeViews.set(db, view);
+  return view;
 }

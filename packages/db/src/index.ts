@@ -4,6 +4,7 @@ export {
   DatabaseUnavailableError,
   shareOfDb,
   waitForDatabase,
+  withoutJit,
 } from './client.ts';
 export type { Db, Tx } from './client.ts';
 export { MigrationConnectError, runMigrations } from './migrator.ts';
