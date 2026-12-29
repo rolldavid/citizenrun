@@ -13,7 +13,9 @@ import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   cityCousubs,
   featureId,
+  iowaTownshipCousubs,
   joinUnits,
+  kansasTownshipCousubs,
   refusedPlaceOverrides,
   unjoinedConnecticutTowns,
 } from './joins.ts';
@@ -357,6 +359,29 @@ describe('the four joins match on each pilot state fixture', () => {
     ]);
     expect(unjoinedConnecticutTowns('MA', cousubs, owners)).toEqual([]);
     expect(unjoinedConnecticutTowns('NH', cousubs, owners)).toEqual([]);
+  });
+
+  it('supplements unjoined Kansas civil townships from TIGER COUSUB while excluding cities and undefined subdivisions', () => {
+    const cousubs = [
+      { geoid: '2010504550', namelsad: 'Battle Creek township' },
+      { geoid: '2011511625', namelsad: 'Center township' },
+      { geoid: '2012969925', namelsad: 'Taloga township' },
+      { geoid: '2014942875', namelsad: 'Louisville township' },
+      { geoid: '2009153775', namelsad: 'Overland Park city' },
+      { geoid: '2017700000', namelsad: 'County subdivisions not defined' },
+      { geoid: '1910900001', namelsad: 'Algona township' },
+    ];
+    const owners = new Map([['cousub:2014942875', '127001']]);
+
+    expect(kansasTownshipCousubs('KS', cousubs, owners)).toEqual([
+      { geoid: '2010504550', namelsad: 'Battle Creek township' },
+      { geoid: '2011511625', namelsad: 'Center township' },
+      { geoid: '2012969925', namelsad: 'Taloga township' },
+    ]);
+    expect(kansasTownshipCousubs('IA', cousubs, owners)).toEqual([]);
+    expect(iowaTownshipCousubs('IA', cousubs, owners)).toEqual([
+      { geoid: '1910900001', namelsad: 'Algona township' },
+    ]);
   });
 
   it('an override fips_place replaces the listing code', () => {

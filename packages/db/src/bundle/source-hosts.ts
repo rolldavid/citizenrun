@@ -196,6 +196,7 @@ export const SOURCE_HOSTS: ReadonlySet<string> = new Set([
   'belmontcountyengineer.com',
   'beltramicountymn.gov',
   'bennett.co.us',
+  'bentoncountyia.gov',
   'bentoncountymn.gov',
   'berkeleycountysc.gov',
   'berkeleywv.org',

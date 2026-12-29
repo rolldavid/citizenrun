@@ -78500,3 +78500,48 @@
   notes: 'Verified 2026-12-27: robots.txt on legislature.maine.gov allows both /house/house/MemberProfiles/List and /senate/district-listing/9526 (only bill search and LawMakerWeb paths are disallowed). Streams both chamber rosters in memory, excludes tribal rows by district/party/nation, drops email columns at read time, and confirms sitting Maine legislators so they are not marked term-ended on January 5, 2027.'
   cadence: daily
   schedule: { workflow: pipeline-base.yml, job: known, cron: '41 5 * * *' }
+
+- id: ks-township-clerks-2026
+  kind: crawl_host
+  name: 'Kansas November 2026 Township Clerks (County Canvass Papers and IKE Lab Weekly Check)'
+  publisher: 'Kansas County Election Offices and Insight Kansas Election Lab (Wichita State University)'
+  url: https://www.ike-lab.com/
+  terms_url: https://www.ike-lab.com/about_ike.html
+  terms_read_on: 2026-12-29
+  basis: 'Official November 3, 2026 Kansas county election canvass papers and Wichita State University Insight Kansas Election Lab (CC BY 4.0) statewide township general election results.'
+  licence_spdx: CC-BY-4.0
+  attribution: 'Kansas County Election Offices; Insight Kansas Election Lab (IKE Lab), Wichita State University, CC BY 4.0'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: KS
+  hosts: [www.ike-lab.com]
+  robots_decisions:
+    - {
+        url: 'https://www.ike-lab.com/',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Registry of 49 verified November 3, 2026 Kansas county canvass papers (42 official, 7 non-final held) for township clerks taking office January 11, 2027 under K.S.A. 25-1601 and 25-313(a), plus weekly discovery on ike-lab.com to switch automatically to statewide coverage once published.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ia-supervisor-minutes
+  kind: crawl_host
+  name: 'Iowa County Boards of Supervisors Canvass Minutes (17 Counties)'
+  publisher: 'Iowa County Boards of Supervisors'
+  url: https://www.bentoncountyia.gov/files/meetings/2025-11-12_minutes_2293.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Public Iowa county Board of Supervisors official canvass minutes declaring odd-year municipal and school write-in winners or explicit vacancies under Iowa Code ch. 50 and ch. 376.'
+  licence_spdx: null
+  attribution: 'Iowa County Boards of Supervisors'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: IA
+  hosts: [www.bentoncountyia.gov]
+  fetch_class: adapter
+  notes: 'Reads official Tier 1 (second week of November) and Tier 2 (November 18-21) county board of supervisors canvass minutes across 17 verified Iowa counties that declare write-in winners or explicit no-person-elected vacancies, holding the seven results-only counties that print tallies without declaring winners.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

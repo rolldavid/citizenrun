@@ -2269,6 +2269,14 @@
     {
       "finder": "line",
       "day": "2027-01-11",
+      "target": "pipeline/sources/state-local-rosters/ks-township-clerks-2026.ts",
+      "state": "KS",
+      "status": "law",
+      "notes": "Kansas November 3, 2026 township clerk statutory term start date on second Monday in January 2027 (K.S.A. 25-1601, 25-313(a))."
+    },
+    {
+      "finder": "line",
+      "day": "2027-01-11",
       "target": "pipeline/sources/state-local-rosters/ks-ike-lab-county-officers.ts",
       "state": "KS",
       "status": "law",

@@ -461,6 +461,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ia-democratic-county-chairs',
     'ia-clarity-school-boards',
     'ia-clarity-townships',
+    'ia-supervisor-minutes',
   ],
   ID: [
     'id-twin-falls-committee',
@@ -592,6 +593,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'ks-ikelab-precinct-committee',
     'ks-ksde-school-boards',
     'ks-even-year-cities',
+    'ks-township-clerks-2026',
     'us-county-office-pages',
     'ks-ike-lab-county-officers',
     ...countyLocalDirectoryReaders('KS').map(([key]) => key),

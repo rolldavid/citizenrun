@@ -38,7 +38,7 @@ export function ksSeats(input: {
   if (!input.refs || !input.records || !ksHoldPeriod(input.today)) return out;
   const units = new Map(
     input.units
-      .filter((u) => u.kind === 'township' && u.state === 'KS' && u.census_active === true)
+      .filter((u) => u.kind === 'township' && u.state === 'KS' && u.census_active !== false)
       .map((u) => [u.source_key, u]),
   );
   const targets = new Map<string, Target | null>();

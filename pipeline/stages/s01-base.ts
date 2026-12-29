@@ -181,6 +181,7 @@ import {
   iowaTownshipCousubs,
   joinRateCheck,
   joinUnits,
+  kansasTownshipCousubs,
   refusedPlaceOverrides,
   schoolJoinPermille,
   unjoinedConnecticutTowns,
@@ -1032,7 +1033,13 @@ export async function runState(
     layers.features.get('cousub') ?? [],
     joined.owners,
   );
-  for (const township of iaTownships) {
+  const ksTownships = kansasTownshipCousubs(
+    state,
+    layers.features.get('cousub') ?? [],
+    joined.owners,
+  );
+  const extraTownships = [...iaTownships, ...ksTownships];
+  for (const township of extraTownships) {
     const key = districtKey('cousub', township.geoid);
     if (exact.has(key)) continue;
     exact.set(key, {
@@ -1046,6 +1053,10 @@ export async function runState(
   if (iaTownships.length > 0) {
     coverage.set('units:ia_township_cousub', iaTownships.length);
     ctx.log.info('districts.ia_townships', { state, count: iaTownships.length });
+  }
+  if (ksTownships.length > 0) {
+    coverage.set('units:ks_township_cousub', ksTownships.length);
+    ctx.log.info('districts.ks_townships', { state, count: ksTownships.length });
   }
 
   // Approximate and fallback districts, and the county districts they stand in through.
@@ -1435,7 +1446,7 @@ export async function runState(
     );
   }
   coverage.set('parent_unmatched', parentUnmatched);
-  if (iaTownships.length > 0) {
+  if (extraTownships.length > 0) {
     const countyKeyByGeoid = new Map<string, string>();
     for (const unit of units) {
       if (unit.kind === 'county' && unit.row.fips_county !== null) {
@@ -1445,7 +1456,7 @@ export async function runState(
         );
       }
     }
-    for (const township of iaTownships) {
+    for (const township of extraTownships) {
       const key = districtKey('cousub', township.geoid);
       const district = districtByKey.get(key);
       const popMeta = district?.field_meta['population'];
