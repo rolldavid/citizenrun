@@ -14,6 +14,7 @@ import {
   requiresCityRunoffMajority,
   requiresMajorityWinner,
   resolveContestMagnitude,
+  resultSourceKey,
   runoffThresholdRule,
   tallyToResult,
 } from './aggregate.ts';
@@ -1730,5 +1731,61 @@ describe('majority winner requirement (runoff hold)', () => {
       'Loser Tied B',
     ]);
     expect(flagRes.margin_votes).toBe(378);
+  });
+});
+
+describe('resultSourceKey and seat-level magnitude handling', () => {
+  it('keeps the 4-part key format when no seat discriminator applies and appends the 5th part when present', () => {
+    expect(resultSourceKey('zz-mayor', '2025-11-04', 'general', null)).toBe(
+      'zz-mayor|2025-11-04|general|',
+    );
+    expect(resultSourceKey('zz-mayor', '2025-11-04', 'primary', 'democratic')).toBe(
+      'zz-mayor|2025-11-04|primary|democratic',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'seat-3')).toBe(
+      'zz-board|2025-11-04|general||seat-3',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'district-2')).toBe(
+      'zz-board|2025-11-04|general||district-2',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'ward-4')).toBe(
+      'zz-board|2025-11-04|general||ward-4',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'at-large')).toBe(
+      'zz-board|2025-11-04|general||at-large',
+    );
+    expect(resultSourceKey('zz-board', '2025-11-04', 'general', null, 'short-term')).toBe(
+      'zz-board|2025-11-04|general||short-term',
+    );
+    const built = row(build(tally([['Alice Sample', 50]]), 1, { seatKey: 'district-2' }));
+    expect(built.source_key).toBe('nc-fixture-office|2025-11-04|general||district-2');
+  });
+
+  it('does not apply whole-board seatsUpNext across a single seat-labelled sub-contest', () => {
+    const bare = { contestName: 'Board of Supervisors', magnitude: null };
+    expect(
+      resolveContestMagnitude({
+        tally: bare,
+        seatsUpNext: 4,
+        officeSeats: 7,
+        seatKey: 'seat-3',
+      }),
+    ).toBe(1);
+    expect(
+      resolveContestMagnitude({
+        tally: bare,
+        seatsUpNext: 4,
+        officeSeats: 7,
+        seatKey: 'chancellor',
+      }),
+    ).toBeNull();
+    expect(
+      resolveContestMagnitude({
+        tally: bare,
+        seatsUpNext: 4,
+        officeSeats: 7,
+        seatKey: null,
+      }),
+    ).toBe(4);
   });
 });

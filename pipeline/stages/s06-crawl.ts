@@ -9,6 +9,8 @@ import type { ExtractionField } from '@citizenrun/ai';
 import { BFilingTrackSchema, effectiveOpeningDate } from '@citizenrun/shared';
 import type { BJurisdiction } from '@citizenrun/shared';
 import { recentFailures, registeredRotation, saveFailures } from '../crawlers/body-rotation.ts';
+import { handoverRefreshThresholds, loadHandoverMeetings } from '../crawlers/handover-queue.ts';
+import type { HandoverMeeting } from '../crawlers/handover-queue.ts';
 import {
   discoverSite,
   fetchPage,
@@ -73,6 +75,8 @@ export type S06CrawlDeps = {
   readonly parsers?: ReadonlyMap<string, HostParser>;
   /** The state's governing bodies; `loadStateBodies` unless a test gives them. */
   readonly bodies?: (ctx: RunContext, state: string) => Promise<readonly GoverningBodyRow[]>;
+  /** Printed handover meetings; `loadHandoverMeetings` unless a test gives them. */
+  readonly handoverMeetings?: () => Promise<readonly HandoverMeeting[]>;
 };
 
 function byString(a: string, b: string): number {
@@ -1191,6 +1195,19 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
             }
           }
         }
+        let handoverRefreshSince: ReadonlyMap<string, number> = new Map();
+        if (bodies.length) {
+          try {
+            const meetings = await (deps.handoverMeetings ?? loadHandoverMeetings)();
+            handoverRefreshSince = handoverRefreshThresholds(
+              meetings,
+              ctx.today,
+              state,
+            ).refreshSince;
+          } catch {
+            ctx.log.warn('crawl.handover_meetings_unavailable', { state });
+          }
+        }
         const { due, fresh, cooling } = registeredRotation({
           render,
           scheduled,
@@ -1199,6 +1216,7 @@ export function makeS06Crawl(deps: S06CrawlDeps): StageModule {
           eligible,
           index: inputs.previousIndex,
           failures,
+          handoverRefreshSince,
           now: ctx.now.getTime(),
         });
         run.counts.body_recent = fresh;

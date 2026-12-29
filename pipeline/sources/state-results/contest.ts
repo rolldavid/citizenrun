@@ -45,7 +45,10 @@ import { resolveOffice as resolveMa } from './contest-maps/ma.ts';
 import { resolveOffice as resolveMd } from './contest-maps/md.ts';
 import { resolveOffice as resolveMe } from './contest-maps/me.ts';
 import { resolveOffice as resolveMi } from './contest-maps/mi.ts';
-import { resolveOffice as resolveMn } from './contest-maps/mn.ts';
+import {
+  resolveOffice as resolveMn,
+  resolveOfficeWithSeat as resolveMnWithSeat,
+} from './contest-maps/mn.ts';
 import { resolveOffice as resolveMo } from './contest-maps/mo.ts';
 import { resolveOffice as resolveMs } from './contest-maps/ms.ts';
 import { resolveOffice as resolveMt } from './contest-maps/mt.ts';
@@ -93,6 +96,8 @@ export type ResolvedResultContest = {
   readonly kind: ElectionKind;
   readonly party: string | null;
   readonly electionKey: string | null;
+  /** Optional seat or term discriminator (e.g. `seat-3`, `district-2`, `ward-4`, `at-large`, `short-term`). */
+  readonly seatKey?: string | null;
 };
 
 /** What the inventory resolver reads: the state's placing rules, units and offices (stage 2 and stage 4 refs). */
@@ -240,6 +245,33 @@ const NC_RUNOFF = /\b(?:runoff|second primary)\b/iu;
 /** True when a contest title explicitly names a short, unexpired, partial, or vacancy term. */
 function isShortTermContestTitle(contestName: string, electionDate: string): boolean {
   return parseContestTerm(contestName, { electionDate })?.kind === 'short';
+}
+
+const SHORT_OR_VACANCY_TITLE =
+  /\b(?:unexpired(?:\s+(?:\d{1,2}|one|two|three|four|five|six)[- ]?(?:year|yr)s?)?\s+term|(?:partial|short)[- ]+term|to\s+fill\s+(?:a\s+|the\s+)?vacancy|unexpired|ute\s*\d|tfv)\b/iu;
+
+/** True when a contest title explicitly names an unexpired, partial, short, or vacancy term. */
+export function isShortOrVacancyContestTitle(contestName: string, electionDate?: string): boolean {
+  if (electionDate !== undefined && isShortTermContestTitle(contestName, electionDate)) {
+    return true;
+  }
+  return SHORT_OR_VACANCY_TITLE.test(contestName);
+}
+
+function combineSeatKey(seatLabel: string | null | undefined, shortTerm: boolean): string | null {
+  const base = seatLabel !== undefined && seatLabel !== null && seatLabel !== '' ? seatLabel : null;
+  if (!shortTerm) return base;
+  if (base === null) return 'short-term';
+  return base.endsWith('short-term') ? base : `${base}-short-term`;
+}
+
+function withSeatKey(
+  contest: Omit<ResolvedResultContest, 'seatKey'>,
+  seatKey: string | null | undefined,
+): ResolvedResultContest {
+  return seatKey !== undefined && seatKey !== null && seatKey !== ''
+    ? { ...contest, seatKey }
+    : contest;
 }
 
 function isPrimaryElectionLabel(label: string | null): boolean {
@@ -840,7 +872,33 @@ export function officeInCounty(
   return unit === undefined || unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county);
 }
 
-/** The office slug of a tally through the source's resolver; null when it places none. */
+function resolveMnWithHeadingVariants(
+  tally: ContestTally,
+  electionDate: string,
+  sourceUrl: string,
+  parse: ParseContext,
+): { readonly officeSlug: string; readonly seatLabel: string | null } | null {
+  const direct = resolveMnWithSeat(contestRow('MN', tally, electionDate, sourceUrl), parse);
+  if (direct !== null) return direct;
+  const variants = contestHeadingVariants(tally.contestName);
+  if (variants.length === 0) return null;
+  let agreed: { readonly officeSlug: string; readonly seatLabel: string | null } | null = null;
+  for (const variant of variants) {
+    const placed = resolveMnWithSeat(
+      contestRow('MN', { ...tally, contestName: variant }, electionDate, sourceUrl),
+      parse,
+    );
+    if (placed === null) continue;
+    if (agreed === null) {
+      agreed = placed;
+    } else if (agreed.officeSlug !== placed.officeSlug || agreed.seatLabel !== placed.seatLabel) {
+      return null;
+    }
+  }
+  return agreed;
+}
+
+/** The office slug (and optional board seat label) of a tally through the source's resolver; null when it places none. */
 function officeOf(
   state: ResultsState,
   tally: ContestTally,
@@ -849,23 +907,32 @@ function officeOf(
   parse: ParseContext,
   source: ResultContestSource | undefined,
   inventory: InventoryResolveContext | null,
-): string | null {
+): { readonly officeSlug: string; readonly seatLabel: string | null } | null {
   // A sole reporting county is not the jurisdiction of a legislative district.
   // These two state files have their own district and seat grammar.
   if (source?.id === 'mi-sos-results' || source?.id === 'ok-sos-results') {
     if (source.severalPerDate === true || parse.state !== state) return null;
     const row = contestRow(state, tally, electionDate, sourceUrl);
-    if (state === 'MI' && source.id === 'mi-sos-results') return resolveMi(row, parse);
-    if (state === 'OK' && source.id === 'ok-sos-results') return resolveOk(row, parse);
+    if (state === 'MI' && source.id === 'mi-sos-results') {
+      const slug = resolveMi(row, parse);
+      return slug === null ? null : { officeSlug: slug, seatLabel: null };
+    }
+    if (state === 'OK' && source.id === 'ok-sos-results') {
+      const slug = resolveOk(row, parse);
+      return slug === null ? null : { officeSlug: slug, seatLabel: null };
+    }
     return null;
   }
   const resolver = source?.resolver ?? 'filing_map';
   switch (resolver) {
     case 'filing_map': {
+      if (state === 'MN') {
+        return resolveMnWithHeadingVariants(tally, electionDate, sourceUrl, parse);
+      }
       const map = CONTEST_MAPS[state];
-      return map === undefined
-        ? null
-        : resolveWithHeadingVariants(state, tally, electionDate, sourceUrl, parse, map);
+      if (map === undefined) return null;
+      const slug = resolveWithHeadingVariants(state, tally, electionDate, sourceUrl, parse, map);
+      return slug === null ? null : { officeSlug: slug, seatLabel: null };
     }
     case 'inventory': {
       if (source === undefined) return null;
@@ -883,7 +950,7 @@ function officeOf(
           // another county while admitting units that include this county (including multi-county
           // districts, which are subsequently summed across all participating counties).
           return county === null || inCounty(found.key, county, inventory.units)
-            ? found.officeSlug
+            ? { officeSlug: found.officeSlug, seatLabel: found.seatLabel ?? null }
             : null;
         }
         // Illinois county-scoped local sources (ElectionStats CSV, county canvass PDFs, Platinum)
@@ -918,7 +985,7 @@ function officeOf(
                 unit !== undefined &&
                 (unit.countyGeoids.length === 0 || unit.countyGeoids.includes(county))
               ) {
-                return office.slug;
+                return { officeSlug: office.slug, seatLabel: null };
               }
             }
           }
@@ -943,6 +1010,9 @@ function officeOf(
       if (isCountyScopedSource(source) || CONTEST_MAP_EXCLUDED_SOURCES.has(source.id)) {
         return null;
       }
+      if (state === 'MN') {
+        return resolveMnWithHeadingVariants(tally, electionDate, sourceUrl, parse);
+      }
       const map = CONTEST_MAPS[state];
       if (map === undefined) return null;
       const mapped = resolveWithHeadingVariants(state, tally, electionDate, sourceUrl, parse, map);
@@ -955,7 +1025,7 @@ function officeOf(
         const office = parse.offices.find((o) => o.slug === mapped);
         if (office?.jurisdictionKey === 'state:KY') return null;
       }
-      return mapped;
+      return { officeSlug: mapped, seatLabel: null };
     }
     default:
       return assertNever(resolver);
@@ -1133,6 +1203,7 @@ function resolveMtCountyContest(
       kind: 'special',
       party: null,
       electionKey: special?.key ?? null,
+      seatKey: 'short-term',
     };
   }
   const [only] = elections;
@@ -1223,6 +1294,7 @@ function resolveMoCountyContest(
       kind: 'special',
       party: null,
       electionKey: special?.key ?? null,
+      seatKey: 'short-term',
     };
   }
   const [only] = elections;
@@ -1352,7 +1424,9 @@ function resolveResultContestUnchecked(
         : resolveRiGeneral(tally, electionDate, parse);
     if (resolved) return resolved;
   }
-  const officeSlug = officeOf(state, tally, electionDate, sourceUrl, parse, source, inventory);
+  const resolvedOffice = officeOf(state, tally, electionDate, sourceUrl, parse, source, inventory);
+  const officeSlug = resolvedOffice?.officeSlug ?? null;
+  const seatLabel = resolvedOffice?.seatLabel ?? null;
   if (
     officeSlug === null &&
     state === 'NC' &&
@@ -1406,6 +1480,7 @@ function resolveResultContestUnchecked(
     return null;
   }
   const party = contestPartyOf(state, tally.partyText);
+  const shortOrVacancy = isShortOrVacancyContestTitle(tally.contestName, electionDate);
   const elections = parse.elections.filter(
     (election) => election.officeSlug === officeSlug && election.date === electionDate,
   );
@@ -1423,7 +1498,10 @@ function resolveResultContestUnchecked(
     const kind = partial ? 'special' : 'general';
     const compatible = elections.filter((e) => e.kind === kind && e.party === null);
     if ((partial || elections.length > 0) && compatible.length !== 1) return null;
-    return { officeSlug, kind, party: null, electionKey: compatible[0]?.key ?? null };
+    return withSeatKey(
+      { officeSlug, kind, party: null, electionKey: compatible[0]?.key ?? null },
+      combineSeatKey(seatLabel, partial),
+    );
   }
   // Maryland publishes the general election and each primary ballot as separate
   // exports. Older returns predate the calendar window. The ballot still identifies
@@ -1436,7 +1514,10 @@ function resolveResultContestUnchecked(
         (e) => e.kind === ballot.kind && e.party === ballot.party,
       );
       if (elections.length > 0 && compatible.length !== 1) return null;
-      return { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null };
+      return withSeatKey(
+        { officeSlug, ...ballot, electionKey: compatible[0]?.key ?? null },
+        combineSeatKey(seatLabel, shortOrVacancy),
+      );
     }
   }
   const isMnSpecialPrimary =
@@ -1450,9 +1531,7 @@ function resolveResultContestUnchecked(
   // Keep a vacancy/unexpired/short-term contest distinct from the regular general on the same
   // ballot date so neither collides on the general result key or inherits a full-term election key.
   if (
-    ((isShortTermContestTitle(tally.contestName, electionDate) &&
-      !isPrimaryElectionLabel(tally.electionLabel)) ||
-      isGaSpecialContest) &&
+    ((shortOrVacancy && !isPrimaryElectionLabel(tally.electionLabel)) || isGaSpecialContest) &&
     party === null &&
     !isMnSpecialPrimary
   ) {
@@ -1460,18 +1539,30 @@ function resolveResultContestUnchecked(
       (election) => election.kind === 'special' && election.party === null,
     );
     const chosenSpecial = specialElections.length === 1 ? specialElections[0] : undefined;
-    return {
-      officeSlug,
-      kind: 'special',
-      party: null,
-      electionKey: chosenSpecial?.key ?? null,
-    };
+    return withSeatKey(
+      {
+        officeSlug,
+        kind: 'special',
+        party: null,
+        electionKey: chosenSpecial?.key ?? null,
+      },
+      combineSeatKey(seatLabel, shortOrVacancy),
+    );
   }
   const [only] = elections;
   const chosen =
     elections.length === 1 ? only : elections.find((election) => election.party === party);
   if (chosen !== undefined) {
-    return { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key };
+    if (chosen.kind === 'primary' || chosen.kind === 'primary_runoff') {
+      return withSeatKey(
+        { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key },
+        combineSeatKey(seatLabel, shortOrVacancy),
+      );
+    }
+    return withSeatKey(
+      { officeSlug, kind: chosen.kind, party: chosen.party, electionKey: chosen.key },
+      seatLabel,
+    );
   }
   // A date outside the expand window, or a special election: the source says what it was.
   const kind = kindFromSource(state, tally, electionDate, parse, source?.id);
@@ -1479,10 +1570,13 @@ function resolveResultContestUnchecked(
     return null;
   }
   const partyKind = kind === 'primary' || kind === 'primary_runoff';
-  return {
-    officeSlug,
-    kind,
-    party: partyKind && state !== 'WA' ? party : null,
-    electionKey: null,
-  };
+  return withSeatKey(
+    {
+      officeSlug,
+      kind,
+      party: partyKind && state !== 'WA' ? party : null,
+      electionKey: null,
+    },
+    combineSeatKey(seatLabel, shortOrVacancy),
+  );
 }

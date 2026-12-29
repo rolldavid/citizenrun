@@ -764,6 +764,7 @@ export function repeatedResults(date: string, rows: readonly { contest: Resolved
       date,
       r.kind,
       r.kind === 'primary' || r.kind === 'primary_runoff' ? r.party : null,
+      r.seatKey,
     );
   for (const { contest } of rows) {
     const k = key(contest);
@@ -771,6 +772,64 @@ export function repeatedResults(date: string, rows: readonly { contest: Resolved
     seen.add(k);
   }
   return (contest: ResolvedResultContest) => repeated.has(key(contest));
+}
+
+/**
+ * When multiple contests on the same office and election date share a key and print different
+ * term lengths (e.g. `(4 Year Term)` beside `(2 Year Term)`), marks the strictly shorter term(s)
+ * with `short-term` so the regular and short-term contests do not collide. A bare 2- or 3-year
+ * term standing alone is never marked short because many local boards use 2- or 3-year full terms.
+ */
+export function disambiguateComparativeShortTerms(
+  date: string,
+  entries: {
+    readonly tally: Pick<ReadExport['tallies'][number], 'contestName'>;
+    contest: ResolvedResultContest;
+  }[],
+): void {
+  const byKey = new Map<string, typeof entries>();
+  for (const entry of entries) {
+    const party =
+      entry.contest.kind === 'primary' || entry.contest.kind === 'primary_runoff'
+        ? entry.contest.party
+        : null;
+    const k = resultSourceKey(
+      entry.contest.officeSlug,
+      date,
+      entry.contest.kind,
+      party,
+      entry.contest.seatKey,
+    );
+    const list = byKey.get(k) ?? [];
+    list.push(entry);
+    byKey.set(k, list);
+  }
+  for (const group of byKey.values()) {
+    if (group.length < 2) continue;
+    const parsed = group.map((entry) => ({
+      entry,
+      term: parseContestTerm(entry.tally.contestName, { electionDate: date }),
+    }));
+    let maxYears = 0;
+    for (const { term } of parsed) {
+      if (term?.years !== null && term?.years !== undefined && term.years > maxYears) {
+        maxYears = term.years;
+      }
+    }
+    if (maxYears <= 0) continue;
+    for (const { entry, term } of parsed) {
+      if (term?.years !== null && term?.years !== undefined && term.years < maxYears) {
+        const prev = entry.contest.seatKey ?? null;
+        const nextSeatKey =
+          prev !== null && prev !== ''
+            ? prev.endsWith('short-term')
+              ? prev
+              : `${prev}-short-term`
+            : 'short-term';
+        entry.contest = { ...entry.contest, seatKey: nextSeatKey };
+      }
+    }
+  }
 }
 
 /** Maps normalized multi-county city names to their expected county names from the unit inventory. */
@@ -947,6 +1006,7 @@ function rowsOfDate(input: {
       noteOffice(seen, input.offices.get(contest.officeSlug), state);
     }
   }
+  disambiguateComparativeShortTerms(date, resolved);
   if (unplacedMnMayors.length > 0) {
     ctx.log.info('results_export.mn_unplaced_mayors', {
       state,
@@ -1057,6 +1117,7 @@ function rowsOfDate(input: {
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
       officeSeats: office.seats,
+      seatKey: contest.seatKey,
       electionDate: date,
       stagger: input.facts.stagger.get(contest.officeSlug),
       seatCountKnown: input.facts.seatCountKnown.get(contest.officeSlug),
@@ -1100,6 +1161,7 @@ function rowsOfDate(input: {
       tally,
       seatsUpNext: input.facts.seatsUpNext.get(contest.officeSlug),
       officeSeats: office?.seats,
+      seatKey: contest.seatKey,
       electionDate: date,
       stagger: input.facts.stagger.get(contest.officeSlug),
       seatCountKnown: input.facts.seatCountKnown.get(contest.officeSlug),
@@ -1137,7 +1199,13 @@ function rowsOfDate(input: {
         tally.retentionCandidate?.trim() ||
         (state === 'ID' ? (parseIdRetainMagistrateTitle(tally.contestName) ?? '') : '');
       if (yesNo.hasYes && yesNo.hasNo && (judgeName !== '' || contest.kind === 'retention')) {
-        const retentionKey = resultSourceKey(contest.officeSlug, date, 'retention', null);
+        const retentionKey = resultSourceKey(
+          contest.officeSlug,
+          date,
+          'retention',
+          null,
+          contest.seatKey,
+        );
         const retentionElectionKey =
           parse.elections.find((e) => e.key === retentionKey)?.key ??
           (contest.kind === 'retention' ? contest.electionKey : null);
@@ -1198,6 +1266,7 @@ function rowsOfDate(input: {
       electionDate: date,
       kind: contest.kind,
       party: contest.party,
+      seatKey: contest.seatKey,
       magnitude,
       officeSeats: office?.seats,
       electionKey: contest.electionKey,
@@ -1243,6 +1312,7 @@ function rowsOfDate(input: {
       date,
       contest.kind,
       contest.kind === 'primary' || contest.kind === 'primary_runoff' ? contest.party : null,
+      contest.seatKey,
     );
 
   // Indiana counties elect staggered districts of one whole-board Board of Commissioners
@@ -2005,6 +2075,7 @@ export async function runStateResults(
         tally: group.tally,
         seatsUpNext: shared.facts.seatsUpNext.get(group.contest.officeSlug),
         officeSeats: office?.seats,
+        seatKey: group.contest.seatKey,
         allowOfficeSizeFallback: group.entries.some((e) => e.allowOfficeSizeFallback),
       });
       let turnoutClass: TurnoutClass | null =
@@ -2031,6 +2102,7 @@ export async function runStateResults(
         electionDate: group.date,
         kind: group.contest.kind,
         party: group.contest.party,
+        seatKey: group.contest.seatKey,
         magnitude,
         officeSeats: office?.seats,
         electionKey: group.contest.electionKey,
