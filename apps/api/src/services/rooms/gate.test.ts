@@ -1,0 +1,97 @@
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { RoomBusyError, createRoomGate } from './gate.ts';
+
+type Held = { release: () => void; done: Promise<string> };
+
+// Work that goes on until it is told to end, with the order in which it started.
+function holder(gate: ReturnType<typeof createRoomGate>, started: string[]) {
+  return (key: string, name = key): Held => {
+    let release: () => void = () => undefined;
+    const until = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const done = gate.run(key, async () => {
+      started.push(name);
+      await until;
+      return name;
+    });
+    return {
+      release: () => {
+        release();
+      },
+      done,
+    };
+  };
+}
+
+const settle = async (): Promise<void> => {
+  await vi.advanceTimersByTimeAsync(0);
+};
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+
+afterEach(() => {
+  vi.useRealTimers();
+});
+
+describe('the gate of the rooms', () => {
+  it('runs one key at a time and passes others by', async () => {
+    const started: string[] = [];
+    const hold = holder(createRoomGate({ slots: 2, waiting: 10, waitMs: 1000 }), started);
+    const first = hold('a', 'a1');
+    const second = hold('a', 'a2');
+    const other = hold('b');
+    await settle();
+    expect(started).toEqual(['a1', 'b']);
+
+    first.release();
+    await settle();
+    expect(started).toEqual(['a1', 'b', 'a2']);
+    second.release();
+    other.release();
+    expect(await Promise.all([first.done, second.done, other.done])).toEqual(['a1', 'a2', 'b']);
+  });
+
+  it('uses no more slots than it has', async () => {
+    const started: string[] = [];
+    const hold = holder(createRoomGate({ slots: 2, waiting: 10, waitMs: 1000 }), started);
+    const held = [hold('a'), hold('b'), hold('c')];
+    await settle();
+    expect(started).toEqual(['a', 'b']);
+    held[1]?.release();
+    await settle();
+    expect(started).toEqual(['a', 'b', 'c']);
+    held.forEach(({ release }) => {
+      release();
+    });
+    await Promise.all(held.map(({ done }) => done));
+  });
+
+  it('refuses who waited too long and who finds the line full, and lets the rest go on', async () => {
+    const started: string[] = [];
+    const hold = holder(createRoomGate({ slots: 1, waiting: 1, waitMs: 1000 }), started);
+    const first = hold('a', 'a1');
+    const late = hold('a', 'a2');
+    const lateRefused = expect(late.done).rejects.toThrow(RoomBusyError);
+    await expect(hold('b').done).rejects.toThrow(RoomBusyError);
+    await vi.advanceTimersByTimeAsync(1000);
+    await lateRefused;
+
+    const third = hold('a', 'a3');
+    first.release();
+    await settle();
+    expect(started).toEqual(['a1', 'a3']);
+    third.release();
+    expect(await third.done).toBe('a3');
+  });
+
+  it('is free again after work that failed', async () => {
+    const gate = createRoomGate({ slots: 1, waiting: 1, waitMs: 1000 });
+    await expect(gate.run('a', () => Promise.reject(new Error('fixture failure')))).rejects.toThrow(
+      'fixture failure',
+    );
+    expect(await gate.run('a', () => Promise.resolve('next'))).toBe('next');
+  });
+});

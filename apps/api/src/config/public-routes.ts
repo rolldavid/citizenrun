@@ -41,6 +41,7 @@ export const PUBLIC_ROUTES = [
   'GET /v1/posts/:id',
   'GET /v1/posts/:id/comments',
   'GET /v1/records/coverage',
+  'GET /v1/rooms/:id',
   'GET /v1/rubric',
   'GET /v1/search',
   'GET /v1/shares/preview',

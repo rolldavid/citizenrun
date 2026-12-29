@@ -10,6 +10,7 @@ import { respond } from '../../respond.ts';
 import { defineRoute } from '../../router.ts';
 import type { ApiEnv as RouterEnv } from '../../router.ts';
 import { followOffice } from '../../services/offices/office-toggles.ts';
+import { chatAfterFollow } from '../../services/rooms/states.ts';
 
 const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 
@@ -72,6 +73,11 @@ export function followOfficeHandler(deps: Deps): Handler<RouterEnv, string, Offi
       officeId: id,
       now,
     });
-    return respond(c, OfficeFollowStateSchema, state);
+    const chat = await chatAfterFollow(deps, {
+      userId: viewer.userId,
+      subject: { kind: 'office', id },
+      now,
+    });
+    return respond(c, OfficeFollowStateSchema, { ...state, chat });
   };
 }

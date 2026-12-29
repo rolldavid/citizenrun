@@ -78,7 +78,10 @@ describe('DELETE /v1/offices/:id/follow', () => {
     const { userId, auth } = await follower(target.id);
     const response = await unfollow(target.id, { auth });
     expect(response.status).toBe(200);
-    expect(await response.json()).toEqual({ following: false });
+    expect(await response.json()).toEqual({
+      following: false,
+      chat: { state: 'none', roomId: null },
+    });
     expect(await rows(userId)).toHaveLength(0);
   });
 
@@ -156,7 +159,10 @@ describe('DELETE /v1/offices/:id/follow', () => {
     for (let call = 0; call < 3; call += 1) {
       const response = await unfollow(target.id, { auth });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ following: false });
+      expect(await response.json()).toEqual({
+        following: false,
+        chat: { state: 'none', roomId: null },
+      });
     }
     expect(await rows(userId)).toHaveLength(0);
   });

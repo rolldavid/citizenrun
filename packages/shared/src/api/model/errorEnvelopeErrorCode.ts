@@ -118,6 +118,7 @@ export const ErrorEnvelopeErrorCode = {
   not_a_request: 'not_a_request',
   request_text_only: 'request_text_only',
   shared_item_unavailable: 'shared_item_unavailable',
+  membership_changed: 'membership_changed',
   snapshot_expired: 'snapshot_expired',
   outcome_not_allowed: 'outcome_not_allowed',
   target_gone: 'target_gone',

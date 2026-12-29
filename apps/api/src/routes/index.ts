@@ -39,6 +39,7 @@ import { registerPeopleRoutes } from './people/index.ts';
 import { registerPostRoutes } from './posts/index.ts';
 import { registerRecordRoutes } from './records/index.ts';
 import { registerReferenceRoutes } from './reference/index.ts';
+import { registerRoomRoutes } from './rooms/index.ts';
 import { registerRunRoutes } from './run/index.ts';
 import { registerSafetyRoutes } from './safety/index.ts';
 import { registerSearchRoutes } from './search/index.ts';
@@ -116,6 +117,7 @@ export function registerRoutes(
   registerFeedRoutes(v1, deps, ctx);
   registerHelpRoutes(v1, deps, ctx);
   registerMessageRoutes(v1, deps, ctx);
+  registerRoomRoutes(v1, deps, ctx);
   if (options.devMailbox) {
     registerDevRoutes(v1, deps, ctx);
   }

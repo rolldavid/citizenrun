@@ -75,7 +75,10 @@ describe('POST /v1/people/:id/follow', () => {
     const response = await follow(person.id, { auth });
     expect(response.status).toBe(200);
     expect(response.headers.get('cache-control')).toBe('no-store');
-    expect(await response.json()).toEqual({ following: true });
+    expect(await response.json()).toEqual({
+      following: true,
+      chat: { state: 'joined', roomId: expect.any(String) as string },
+    });
     const rows = await followRows(user.id, person.id);
     expect(rows).toHaveLength(1);
     expect(rows[0]?.targetType).toBe('person');
@@ -174,7 +177,10 @@ describe('POST /v1/people/:id/follow', () => {
     for (let call = 0; call < 3; call += 1) {
       const response = await follow(person.id, { auth });
       expect(response.status).toBe(200);
-      expect(await response.json()).toEqual({ following: true });
+      expect(await response.json()).toEqual({
+        following: true,
+        chat: { state: 'joined', roomId: expect.any(String) as string },
+      });
     }
     expect(await followRows(user.id, person.id)).toHaveLength(1);
   });
