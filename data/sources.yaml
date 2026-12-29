@@ -67484,8 +67484,8 @@
   hosts:
     - www.mctotx.org
   fetch_class: adapter
-  notes: Reads AcroForm annotation fields (Member NameRow1..Row5) via unpdf for open Montgomery County water districts and strips all contact fields.
-  cadence: monthly
+  notes: Discovers Governing Body Information PDF forms dynamically each week from the Montgomery County Tax Office index page (including 2025/2026 folders), keeps the newest form per taxing body by timestamp, holds inactive state-register districts, reads AcroForm Taxing Unit Name and Member NameRow1..Row5 fields via unpdf, and discards all contact fields.
+  cadence: weekly
   schedule:
     workflow: pipeline-local.yml
     job: local-bodies
@@ -77795,7 +77795,7 @@
   robots_checked_on: 2026-12-26
   ci_status: unknown
   state: MO
-  hosts: [www.livevoterturnout.com, extcontent.stlouisco.com]
+  hosts: [www.livevoterturnout.com, extcontent.stlouisco.com, raw.githubusercontent.com]
   results_host: true
   fetch_class: adapter
   notes: 'Reads direct official county election exports for Missouri charter and general-law counties alongside the pinned county-archive-official manifest; enforces county containment, strips personal contact data, and keeps election-night exports unofficial until post-canvass certification.'
@@ -79796,4 +79796,83 @@
   fetch_class: adapter
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
   cadence: weekly
+
+- id: mt-dawson-local-directory
+  kind: crawl_host
+  name: 'Dawson County 2026 Board Listing'
+  publisher: 'Dawson County'
+  url: https://www.dawsonmt.gov/2026%20Board%20Listing%20for%20website%20COPY.pdf?t=202604151222190
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county PDF board listing showing district board members and term end dates; excludes appointed boards and dissolved districts; public record facts only.'
+  licence_spdx: null
+  attribution: 'Dawson County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30021'
+  hosts: [www.dawsonmt.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-beaverhead-local-directory
+  kind: crawl_host
+  name: 'Beaverhead County Commissioners Acclamation Minutes'
+  publisher: 'Beaverhead County Board of County Commissioners'
+  url: https://beaverheadcountymt.gov/wp-content/uploads/2026/06/CommMinutes_20260526.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county commissioners minutes seating elected special-district trustees by acclamation; public record facts only.'
+  licence_spdx: null
+  attribution: 'Beaverhead County Board of County Commissioners'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30001'
+  hosts: [beaverheadcountymt.gov]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; handles both acclamation and acclimation spellings and skips unmatched Wise River Fire District, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-gardiner-resort-directory
+  kind: crawl_host
+  name: 'Gardiner Resort Area District Board of Directors'
+  publisher: 'Gardiner Resort Area District'
+  url: https://www.gardinerresorttax.com/about
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official special district board page listing elected directors and term end dates; excludes paid manager and administrative staff; public record facts only.'
+  licence_spdx: null
+  attribution: 'Gardiner Resort Area District'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30067'
+  hosts: [www.gardinerresorttax.com]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mt-petroleum-winnett-directory
+  kind: crawl_host
+  name: 'Petroleum County Letter on Town of Winnett Officials'
+  publisher: 'Petroleum County'
+  url: https://petroleumcountymt.org/wp-content/uploads/2025/11/Meeting001.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Montana county letter recording elected Town of Winnett officials; public record facts only.'
+  licence_spdx: null
+  attribution: 'Petroleum County'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MT
+  county_geoid: '30069'
+  hosts: [petroleumcountymt.org]
+  fetch_class: adapter
+  notes: 'Table-driven county local directory reader; checked daily and refreshed on change, streamed transiently in memory.'
+  cadence: daily
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

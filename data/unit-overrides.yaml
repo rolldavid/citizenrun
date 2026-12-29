@@ -1027,3 +1027,30 @@
 - pid6: '185532'
   active: true
   reason: Center Township (Wilson County, KS) is marked inactive in the Census listing, but Wilson County held a November 3, 2026 township clerk contest in addition to its 2024 township vote.
+# Montana county-assignment corrections: four Madison County districts misassigned to McCone County
+# (FIPS 055 -> 057) in the Census Government Units Listing.
+- pid6: '219204'
+  fips_county: '057'
+  county_area_name: Madison
+  source_url: https://madisoncountymt.gov/491/Alder-Water-Sewer
+  reason: Alder (Madison County) Water and Sewer District sits in Madison County, Montana (FIPS 30057), not McCone County (30055).
+- pid6: '219203'
+  fips_county: '057'
+  county_area_name: Madison
+  source_url: https://madisoncountymt.gov/492/Harrison-Water-Sewer
+  reason: Harrison (Madison County) Water and Sewer District sits in Madison County, Montana (FIPS 30057), not McCone County (30055).
+- pid6: '219202'
+  fips_county: '057'
+  county_area_name: Madison
+  reason: Sheridan Cemetery District 3 serves Sheridan in Madison County, Montana (FIPS 30057), not McCone County (30055).
+- pid6: '219205'
+  fips_county: '057'
+  county_area_name: Madison
+  reason: Twin Bridges Park District serves Twin Bridges in Madison County, Montana (FIPS 30057), not McCone County (30055).
+
+# Idaho fire district consolidation: Wood River Fire Protection District merged with Ketchum Fire
+# District into Blaine County Fire District effective October 1, 2026.
+- pid6: '124706'
+  ended_on: 2026-10-01
+  source_url: https://idahonews.com/newsletter-daily/blaine-county-fire-rescue-to-launch-oct-1-2026-after-district-consolidation
+  reason: Wood River Fire Protection District consolidated with Ketchum Fire District into the Blaine County Fire District effective October 1, 2026.

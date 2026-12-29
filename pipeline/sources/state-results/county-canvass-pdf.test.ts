@@ -5,14 +5,18 @@ import {
   cleanCanvassContestTitle,
   contestCandidateSignature,
   detectCanvassVendor,
+  detectColumnStarts,
   evaluateCanvassCertification,
   extractContestFlags,
   extractTermYears,
   normalizePartyCode,
+  pageHeaderBottom,
   parseCountyCanvassLines,
   parseCountyCanvassPdf,
+  parseSovcHorizontalPageGlyphs,
   parseVoteFor,
 } from './county-canvass-pdf.ts';
+import type { PdfGlyph } from './county-canvass-pdf.ts';
 import { ResultsFormatError } from './types.ts';
 
 async function buildSyntheticPdf(pages: readonly (readonly string[])[]): Promise<Uint8Array> {
@@ -685,6 +689,140 @@ describe('county-canvass-pdf', () => {
       expect(parsed.tallies[0]).toMatchObject({
         contestName: 'County Executive',
         jurisdictionText: 'St. Louis County',
+      });
+    });
+
+    it('detects multi-column layouts, preserves full-width headers, and avoids splitting single-column tables', () => {
+      const twoColGlyphs: readonly PdfGlyph[] = [
+        { x: 40, y: 740, width: 280, text: 'Registered Voters 12,400 - Total Ballots 8,100' },
+        { x: 36, y: 690, width: 48, text: 'Vote For 1' },
+        { x: 36, y: 610, width: 55, text: 'Total Votes' },
+        { x: 312, y: 690, width: 48, text: 'Vote For 1' },
+        { x: 312, y: 610, width: 55, text: 'Total Votes' },
+      ];
+      expect(detectColumnStarts(twoColGlyphs)).toEqual([0, 304]);
+      expect(pageHeaderBottom(twoColGlyphs)).toBe(740);
+
+      // Single-column Electionware table with `Total Votes` column header on the right must NOT split.
+      const singleColTableGlyphs: readonly PdfGlyph[] = [
+        { x: 36, y: 700, width: 48, text: 'Vote For 1' },
+        { x: 36, y: 684, width: 45, text: 'Candidate' },
+        { x: 180, y: 684, width: 28, text: 'Party' },
+        { x: 380, y: 684, width: 52, text: 'Total Votes' },
+      ];
+      expect(detectColumnStarts(singleColTableGlyphs)).toEqual([0]);
+    });
+
+    it('enforces self-proving rules K, P, H, N, R, W, and D on Missouri and Montana layouts', () => {
+      const lines = [
+        'OFFICIAL GENERAL ELECTION RESULTS',
+        'November 3, 2026',
+        'County Canvass Header Line That Must Not Stick',
+        'Registered Voters 18,450 - Total Ballots 12,100',
+        'Presiding Commissioner',
+        'Vote For 1',
+        'Candidate Party Votes Percent',
+        'Avery Sample 6,400 64.00%',
+        '(REP)',
+        'Blake Rival (DEM)3,600 36.00%',
+        'Total Votes 10,000',
+        'Summary For Jurisdiction Wide, All Counters, All Races',
+        'County Clerk',
+        'Vote For 1',
+        'Casey Sample (REP) 8,200 100.00%',
+        'Total Votes 8,200',
+        'Write-In 45',
+        'County Coroner',
+        'Vote For 1',
+        'Devon Weak (REP) 120 100.00%',
+        'Total Votes 120',
+        'Write-In 250',
+        'County Recorder',
+        'Vote For 1',
+        'Ellis Rowsum (REP) 100 150 250 500 62.50%',
+        'Jordan Writein (WI) 120 180 300 37.50%',
+      ];
+      // Verify wrapped party + glued `)\d` + Percent header + PAGE_HEAD_END_RE + write-in-apart guard + rowAddsUp!
+      const parsed = parseCountyCanvassLines(lines, {
+        jurisdictionText: 'Fixture County',
+        requirePrintedTotal: true,
+      });
+
+      // County Clerk passes write-in apart because 45 < 8200.
+      // County Coroner is WITHHELD because write-in 250 >= top ballot candidate 120!
+      // County Recorder passes via rowAddsUp (100+150+250=500 and 120+180=300) and recognizes `(WI)`.
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'County Clerk',
+        'County Recorder',
+        'Presiding Commissioner',
+      ]);
+      const presiding = parsed.tallies.find((t) => t.contestName === 'Presiding Commissioner');
+      expect(presiding?.candidates).toEqual([
+        { name: 'Avery Sample', partyText: 'REP', votes: 6400, writeIn: false },
+        { name: 'Blake Rival', partyText: 'DEM', votes: 3600, writeIn: false },
+      ]);
+      const recorder = parsed.tallies.find((t) => t.contestName === 'County Recorder');
+      expect(recorder?.candidates).toEqual([
+        { name: 'Ellis Rowsum', partyText: 'REP', votes: 500, writeIn: false },
+        { name: 'Jordan Writein', partyText: null, votes: 300, writeIn: true },
+      ]);
+      expect(parsed.withheld.map((w) => [w.contestName, w.verification])).toEqual([
+        ['County Coroner', 'withheld_arithmetic_mismatch'],
+      ]);
+    });
+
+    it('decodes multi-contest horizontal Statement of Votes Cast pages (Rule S) with strict sum proof', () => {
+      // Top-down layout converted to PDF bottom-up y (maxY = 600):
+      // Title row around topY=50 (y=550), Candidate row around topY=80 (y=520),
+      // `Reg.` row around topY=90 (y=510), `Total` row around topY=500 (y=100).
+      const glyphs: readonly PdfGlyph[] = [
+        // Turnout block (first Reg. at x=80 -> dropped)
+        { x: 80, y: 510, width: 20, text: 'Reg.' },
+        // Contest 1 block starting at x=200
+        { x: 200, y: 550, width: 120, text: 'County Clerk' },
+        { x: 200, y: 510, width: 20, text: 'Reg.' },
+        { x: 235, y: 510, width: 24, text: 'Total' },
+        { x: 275, y: 520, width: 50, text: 'Morgan' },
+        { x: 275, y: 512, width: 50, text: 'Sample' },
+        { x: 355, y: 520, width: 50, text: 'Taylor' },
+        { x: 355, y: 512, width: 50, text: 'Rival' },
+        // Contest 2 block starting at x=460 (with intentional sum mismatch -> proved: false)
+        { x: 460, y: 550, width: 120, text: 'County Assessor' },
+        { x: 460, y: 510, width: 20, text: 'Reg.' },
+        { x: 495, y: 510, width: 24, text: 'Total' },
+        { x: 535, y: 520, width: 50, text: 'Quinn' },
+        { x: 535, y: 512, width: 50, text: 'Badsum' },
+        // Bottom Total row at y=100
+        { x: 20, y: 100, width: 30, text: 'Total' },
+        { x: 80, y: 100, width: 28, text: '10000' },
+        // Contest 1 values: reg=10000, total=5000, Morgan=3200 (64.00%), Taylor=1800 (36.00%)
+        { x: 200, y: 100, width: 24, text: '10000' },
+        { x: 235, y: 100, width: 24, text: '5000' },
+        { x: 275, y: 100, width: 65, text: '3200 64.00%' },
+        { x: 355, y: 100, width: 65, text: '1800 36.00%' },
+        // Contest 2 values: reg=10000, total=4000, Quinn=3900 (97.50%) -> mismatch!
+        { x: 460, y: 100, width: 24, text: '10000' },
+        { x: 495, y: 100, width: 24, text: '4000' },
+        { x: 535, y: 100, width: 65, text: '3900 97.50%' },
+      ];
+
+      const blocks = parseSovcHorizontalPageGlyphs(glyphs);
+      expect(blocks).toHaveLength(2);
+      expect(blocks[0]).toEqual({
+        title: 'County Clerk',
+        printedTotal: 5000,
+        candidates: [
+          { name: 'Morgan Sample', votes: 3200, pct: 64 },
+          { name: 'Taylor Rival', votes: 1800, pct: 36 },
+        ],
+        sum: 5000,
+        proved: true,
+      });
+      expect(blocks[1]).toMatchObject({
+        title: 'County Assessor',
+        printedTotal: 4000,
+        sum: 3900,
+        proved: false,
       });
     });
   });
