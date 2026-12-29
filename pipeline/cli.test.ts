@@ -299,6 +299,7 @@ describe('the command line', () => {
         'housekeeping',
         'daily-plan',
         'adapter-health',
+        'daily-exception-report',
         'results-rekey',
         'home-copy',
         'law-watch',
@@ -4743,5 +4744,158 @@ describe('daily-plan and adapter-health commands', () => {
     });
     expect(fetchCount).toBe(2);
     expect(await preset.head('pipeline-state/notices/mo-filing-notices.json')).not.toBeNull();
+  });
+
+  it('runs daily-exception-report locally without env, persists zero-count history, and emits 2-night work orders and immediate safety stops', async () => {
+    const historyPath = join(dir, 'nightly-history.json');
+    const night1InputPath = join(dir, 'night1-input.json');
+    const night2InputPath = join(dir, 'night2-input.json');
+    const night3InputPath = join(dir, 'night3-zero-input.json');
+
+    await writeFile(
+      night1InputPath,
+      JSON.stringify({
+        day: '2026-12-28',
+        baselineEditionId: '20261227T120000Z-full',
+        candidateEditionId: '20261228T120000Z-full',
+        tonightObservations: [
+          {
+            directory: 'il-county-alpha',
+            state: 'IL',
+            reader: 'county-civic-reader',
+            names: 100,
+            placed: 60,
+            held: 0,
+            waitingForFirstDay: 0,
+            expectedLost: 0,
+            unexpectedLost: 40,
+            losses: [{ reason: 'table_header_changed', title: 'Township Trustee', count: 40 }],
+          },
+        ],
+      }),
+      'utf8',
+    );
+
+    const { deps } = fixtureDeps({
+      loadEnv: () => {
+        throw new Error('daily-exception-report reads no environment');
+      },
+    });
+
+    // Night 1: records streak=1 and writes history file.
+    expect(
+      await main(
+        ['daily-exception-report', '--input', night1InputPath, '--history-out', historyPath],
+        deps,
+      ),
+    ).toBe(0);
+    const night1Report = JSON.parse(printed.join('\n')) as {
+      repairWorkOrders: unknown[];
+      immediateSafetyStops: unknown[];
+    };
+    expect(night1Report.repairWorkOrders).toHaveLength(0);
+    expect(night1Report.immediateSafetyStops).toHaveLength(0);
+
+    // Night 2: second consecutive qualifying night opens 1 work order AND triggers 0-night safety stop.
+    await writeFile(
+      night2InputPath,
+      JSON.stringify({
+        day: '2026-12-29',
+        baselineEditionId: '20261228T120000Z-full',
+        candidateEditionId: '20261229T120000Z-full',
+        loadedEditionId: '20261229T120000Z-full',
+        tonightObservations: [
+          {
+            directory: 'il-county-alpha',
+            state: 'IL',
+            reader: 'county-civic-reader',
+            names: 100,
+            placed: 64,
+            held: 0,
+            waitingForFirstDay: 0,
+            expectedLost: 0,
+            unexpectedLost: 36,
+            losses: [{ reason: 'table_header_changed', title: 'Township Trustee', count: 36 }],
+          },
+        ],
+        safetySignals: [
+          {
+            signalId: 'sig-declined-seat',
+            reader: 'pa-writein-reader',
+            directory: 'pa-dauphin',
+            state: 'PA',
+            reason: 'declined_award_seated',
+            affectedSeats: 2,
+            detectedOn: '2026-12-29',
+            evidenceDigest: '0123456789abcdef0123456789abcdef',
+          },
+        ],
+      }),
+      'utf8',
+    );
+
+    printed.length = 0;
+    expect(
+      await main(
+        [
+          'daily-exception-report',
+          '--input',
+          night2InputPath,
+          '--history',
+          historyPath,
+          '--history-out',
+          historyPath,
+          '--summary',
+        ],
+        deps,
+      ),
+    ).toBe(0);
+    const md = printed.join('\n');
+    expect(md).toContain('### Daily exception report (2026-12-29)');
+    expect(md).toContain('#### Immediate safety stops (0-night wait)');
+    expect(md).toContain('#### Two-night shared-cause directory work orders');
+    expect(md).toContain('county-civic-reader:table_header_changed');
+
+    // Night 3: successful zero-count night persists cleanly and clears the alarm.
+    await writeFile(
+      night3InputPath,
+      JSON.stringify({
+        day: '2026-12-30',
+        baselineEditionId: '20261229T120000Z-full',
+        candidateEditionId: '20261230T120000Z-full',
+        tonightStatus: 'ok',
+        tonightObservations: [],
+      }),
+      'utf8',
+    );
+    printed.length = 0;
+    expect(
+      await main(
+        [
+          'daily-exception-report',
+          '--input',
+          night3InputPath,
+          '--history',
+          historyPath,
+          '--history-out',
+          historyPath,
+        ],
+        deps,
+      ),
+    ).toBe(0);
+    const night3Report = JSON.parse(printed.join('\n')) as {
+      repairWorkOrders: unknown[];
+      clearedDirectories: string[];
+    };
+    expect(night3Report.repairWorkOrders).toHaveLength(0);
+    expect(night3Report.clearedDirectories).toEqual(['il-county-alpha']);
+    const savedHistory = JSON.parse(await readFile(historyPath, 'utf8')) as {
+      nights: { day: string; unexpectedLostTotal: number }[];
+    };
+    expect(savedHistory.nights.map((n) => [n.day, n.unexpectedLostTotal])).toEqual([
+      ['2026-12-28', 40],
+      ['2026-12-29', 36],
+      ['2026-12-30', 0],
+    ]);
   });
 });
