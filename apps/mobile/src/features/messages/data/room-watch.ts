@@ -1,5 +1,4 @@
 import { WS_CLOSE, WS_PING_ID_MAX } from '@citizenrun/shared';
-import { WsRoomFrameSchema } from '@citizenrun/shared/rooms';
 import type { WsRoomFrame, WsWatch } from '@citizenrun/shared/rooms';
 import type { QueryClient } from '@tanstack/react-query';
 
@@ -9,6 +8,7 @@ import { liveSocket } from '@/lib/realtime/live-thread';
 import { refreshChats } from '@/lib/realtime/refresh';
 import { onSessionEnd } from '@/lib/session-generation';
 
+import { roomFrameOf } from './room-frame';
 import { loseRoom, roomKeys } from './room-store';
 import { chatsKeys } from './use-chats';
 
@@ -234,8 +234,8 @@ const reader = {
     holds += 1;
   },
   frame: (raw: unknown): void => {
-    const read = WsRoomFrameSchema.safeParse(raw);
-    if (read.success && client !== null) take(read.data, client);
+    const read = roomFrameOf(raw);
+    if (read !== null && client !== null) take(read, client);
   },
 };
 

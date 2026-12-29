@@ -8,7 +8,7 @@ import { refreshChats } from './refresh';
 /** Between two reads that a crowded group asks for. */
 const EVERY_MS = 5_000;
 /** A server spreads its readers over this much time at most. */
-const SPREAD_MOST_MS = 10_000;
+const SPREAD_MOST_MS = 60_000;
 
 /**
  * The reader of rooms while no page of Chats is open. It tells the server that this app knows the

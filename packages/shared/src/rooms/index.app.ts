@@ -3,4 +3,5 @@
 export * from './file-types.ts';
 export * from './group-name.ts';
 export * from './limits.ts';
-export * from '../schemas/realtime-rooms.ts';
+// The frames by their types alone: the app checks them without the schemas.
+export type * from '../schemas/realtime-rooms.ts';
