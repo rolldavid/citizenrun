@@ -72,18 +72,18 @@ export class ExportFileWriter {
   ): Promise<void> {
     const schema = ExportFileSchema.shape.conversations.element;
     this.#begin('conversations');
-    let open: string | null = null;
+    let open = ''; // the id of the conversation being written
     await fill(async ({ id, otherHandle }, message) => {
       const { messages, ...head } = schema.parse({ id, otherHandle, messages: [message] });
       let before = ',';
       if (open !== id) {
         // `messages` is the last key of a conversation.
-        before = `${open === null ? '[' : ']},'}${JSON.stringify(head).slice(0, -1)},"messages":[`;
+        before = `${open === '' ? '[' : ']},'}${JSON.stringify(head).slice(0, -1)},"messages":[`;
         open = id;
       }
       await this.#write(before + JSON.stringify(messages).slice(1, -1));
     });
-    await this.#write(open === null ? '[]' : ']}]');
+    await this.#write(open === '' ? '[]' : ']}]');
   }
 
   /** Ends the file and returns its size in bytes; throws when a section is missing. */

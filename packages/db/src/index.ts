@@ -77,7 +77,7 @@ export type {
   ReportContext,
   StoredMessageStatus,
 } from './message-body.ts';
-export { READ_PAGE_ROWS, readInPages } from './read-in-pages.ts';
+export { READ_PAGE_ROWS, readInPages } from './sql/read-in-pages.ts';
 export { emitEvent, notifyCounterparts } from './realtime.ts';
 export {
   BLOCKERS_CLEARED_RECENT_DAYS,

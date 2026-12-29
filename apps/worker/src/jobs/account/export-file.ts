@@ -55,7 +55,7 @@ function iso(value: PgInstant): string {
 // deletion asked for while the file is being written stops it at the next page.
 async function pagesOf<T extends Record<string, unknown>>(
   source: ExportSource,
-  query: SQL,
+  query: SQL<T>,
   onRows: (rows: T[], tx: Tx) => Promise<void>,
 ): Promise<void> {
   await readInPages<T>(source.db, query, async (rows, tx) => {

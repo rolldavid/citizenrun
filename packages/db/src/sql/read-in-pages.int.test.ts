@@ -1,13 +1,13 @@
 import { sql } from 'drizzle-orm';
 import { describe, expect, it } from 'vitest';
 import { READ_PAGE_ROWS, readInPages } from './read-in-pages.ts';
-import { getTestDb } from './testing/index.ts';
+import { getTestDb } from '../testing/index.ts';
 
 async function pages(rows: number): Promise<number[][]> {
   const seen: number[][] = [];
-  await readInPages<{ n: number }>(
+  await readInPages(
     getTestDb(),
-    sql`select n from generate_series(${1}::int, ${rows}::int) n order by n desc`,
+    sql<{ n: number }>`select n from generate_series(${1}::int, ${rows}::int) n order by n desc`,
     (page) => {
       seen.push(page.map((row) => row.n));
       return Promise.resolve();
@@ -27,7 +27,7 @@ describe('readInPages', () => {
   });
 
   it('ends the read with what a page throws, and frees the connection', async () => {
-    const query = sql`select n from generate_series(1, 2000) n`;
+    const query = sql<{ n: number }>`select n from generate_series(1, 2000) n`;
     let calls = 0;
     const read = readInPages(getTestDb(), query, () => {
       calls += 1;
@@ -39,7 +39,7 @@ describe('readInPages', () => {
   });
 
   it('reads only', async () => {
-    const read = readInPages(getTestDb(), sql`select 1 as n`, async (_rows, tx) => {
+    const read = readInPages(getTestDb(), sql<{ n: number }>`select 1 as n`, async (_rows, tx) => {
       await tx.execute(sql`create table never_made (id int)`);
     });
     await expect(read).rejects.toThrow();

@@ -1,6 +1,6 @@
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
-import type { Db, Tx } from './client.ts';
+import type { Db, Tx } from '../client.ts';
 
 /** How many rows one page of `readInPages` holds. */
 export const READ_PAGE_ROWS = 500;
@@ -10,11 +10,11 @@ export const READ_PAGE_ROWS = 500;
  * answer is never held whole. All pages are of the one moment the query began, and the server runs
  * it once. `onPage` gets the read-only transaction the rows come from: what it reads through it is
  * current, and it needs no second connection. A query with no rows calls it never. What `onPage`
- * throws ends the read. Row types are the caller's, as with `execute`.
+ * throws ends the read. The row type is the query's.
  */
 export async function readInPages<T extends Record<string, unknown>>(
   db: Db,
-  query: SQL,
+  query: SQL<T>,
   onPage: (rows: T[], tx: Tx) => Promise<void>,
 ): Promise<void> {
   await db.transaction(

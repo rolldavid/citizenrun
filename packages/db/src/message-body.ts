@@ -13,7 +13,7 @@ import type { MessageMediaJson, ReportContext } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { Db, Tx } from './client.ts';
-import { readInPages } from './read-in-pages.ts';
+import { readInPages } from './sql/read-in-pages.ts';
 
 // L-message-body: the only code that reads or writes messages.body, conversations.last_preview and
 // reports.context (INV-44, D-488). Every statement is a parameterised template; nothing here logs.
