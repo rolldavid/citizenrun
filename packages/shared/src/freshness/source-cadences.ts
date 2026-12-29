@@ -1810,6 +1810,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.beckercountymn.gov/dept/auditor_treasurer/twp_city_info.aspx?Entity=00&Info=OFF',
     'https://www.beltramicountymn.gov/media/e4vfs1jr/town-officers.pdf',
     'https://www.bentoncountymn.gov/DocumentCenter/View/7294/2026-Township-Contact-Information-PDF',
+    'https://www.bergencountyclerk.gov/Services/34',
     'https://www.berkspa.gov/getmedia/3b6ee6f8-7498-47d9-bf3c-ab7203d0517e/Summary-Report-5-19-2026.pdf',
     'https://www.berthoudfire.org/board-of-directors',
     'https://www.bexardemocrat.org/become-precinct-chair.html',

@@ -103,10 +103,12 @@ import {
   LOCAL_ROSTERS,
   LOCAL_TERM_END_HOLD_DAYS,
   PARTY_PRECINCT_MAX_PER_DISTRICT,
+  PARTY_PRECINCT_MAX_PER_DISTRICT_BY_STATE,
   ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
   buildRecentTermStarts,
   collectPartyPrecinctOffices,
+  partyPrecinctMaxPerDistrict,
   directoryHolderOf,
   directoryRole,
   directoryUnit,
@@ -9218,7 +9220,9 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     expect(ilMerged.officeholders).toHaveLength(60);
     expect(ilMerged.counts['roster_over_seats']).toBe(0);
 
-    // 3. Reject when any single precinct has > 2 names (including zero-padded label equivalents).
+    // 3. When one precinct exceeds the state's limit (including zero-padded label equivalents),
+    // hold ONLY that offending precinct while seating the valid precincts and emitting a zero-PII
+    // diagnostic naming the office and cause.
     const crowdedHoldings = [
       ...oceanHoldings.slice(0, 50),
       mkHolding({
@@ -9237,10 +9241,19 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
       partyPrecinctOffices: collected,
       derived: [],
     });
-    expect(crowdedMerged.officeholders).toHaveLength(0);
-    expect(crowdedMerged.counts['roster_over_seats']).toBe(51);
+    expect(crowdedMerged.officeholders).toHaveLength(48);
+    expect(crowdedMerged.counts['roster_over_seats']).toBe(3);
+    expect(crowdedMerged.listed).toHaveLength(3);
+    expect(crowdedMerged.overfullHolds).toHaveLength(1);
+    expect(crowdedMerged.overfullHolds[0]).toMatchObject({
+      officeKey: oceanSlug,
+      listedCount: 51,
+      heldCount: 3,
+      cause: 'party_precinct_over_limit',
+      detail: 'limit=2 max_precinct=3 offending_precincts=1',
+    });
 
-    // 4. Reject > 45 rows when any row lacks a printed precinct/district label.
+    // 4. Reject > 45 rows when any row lacks a printed precinct/district label (with explicit cause).
     const unlabeledHoldings = Array.from({ length: 50 }, (_, i) =>
       mkHolding({
         officeKey: oceanSlug,
@@ -9260,6 +9273,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     });
     expect(unlabeledMerged.officeholders).toHaveLength(0);
     expect(unlabeledMerged.counts['roster_over_seats']).toBe(50);
+    expect(unlabeledMerged.overfullHolds[0]?.cause).toBe('party_precinct_unlabeled');
 
     // 5. Reject when two different directory lists report on the same party precinct office.
     const twoListHoldings = [
@@ -9284,6 +9298,7 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     });
     expect(twoListMerged.officeholders).toHaveLength(0);
     expect(twoListMerged.counts['roster_over_seats']).toBe(60);
+    expect(twoListMerged.overfullHolds[0]?.cause).toBe('party_precinct_multi_source');
 
     // 6. Non-party placeholder board with > 45 labeled rows stays rejected.
     const councilHoldings = Array.from({ length: 50 }, (_, i) =>
@@ -9305,6 +9320,187 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     });
     expect(councilMerged.officeholders).toHaveLength(0);
     expect(councilMerged.counts['roster_over_seats']).toBe(50);
+  });
+
+  it('applies per-state statutory precinct limits for Michigan and Oregon and holds only offending precincts', () => {
+    expect(PARTY_PRECINCT_MAX_PER_DISTRICT_BY_STATE).toMatchObject({ MI: 25, OR: 30 });
+    const miSlug = 'mi-oakland-county-democratic-party-precinct-delegate';
+    const orSlug = 'or-clackamas-county-democratic-party-precinct-committeeperson';
+    const njBergenSlug = 'nj-bergen-county-democratic-party-county-committee-member';
+
+    expect(partyPrecinctMaxPerDistrict(miSlug)).toBe(25);
+    expect(partyPrecinctMaxPerDistrict(orSlug)).toBe(30);
+    expect(partyPrecinctMaxPerDistrict(njBergenSlug)).toBe(2);
+
+    const officeRows = [
+      rowOffice(miSlug, {
+        jurisdiction_key: 'party:MI:26125:democratic',
+        district_key: 'county_approx:party:MI:26125:democratic',
+        office_type_id: 'party-precinct-committee',
+        title: 'Oakland County Democratic Party Precinct Delegate',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(orSlug, {
+        jurisdiction_key: 'party:OR:41005:democratic',
+        district_key: 'county_approx:party:OR:41005:democratic',
+        office_type_id: 'party-precinct-committee',
+        title: 'Clackamas County Democratic Party Precinct Committeeperson',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+      rowOffice(njBergenSlug, {
+        jurisdiction_key: 'party:NJ:34003:democratic',
+        district_key: 'county_approx:party:NJ:34003:democratic',
+        office_type_id: 'party-precinct-committee',
+        title: 'Bergen County Democratic Party County Committee Member',
+        seats: 1,
+        body_size: null,
+        placeholder: true,
+        partisan: true,
+      }),
+    ];
+    const collected = collectPartyPrecinctOffices({
+      offices: officeRows.map(bodyOfficeOf),
+      records: new Map(officeRows.map((o) => [o.slug, o])),
+    });
+    expect([...collected].sort()).toEqual([miSlug, njBergenSlug, orSlug].sort());
+
+    const mkPartyHolding = (
+      officeKey: string,
+      directory: string,
+      index: number,
+      seatLabel: string,
+    ): RosterHolding => {
+      const first = `Delegate${String(index)}`;
+      const last = `Sample${String(index)}`;
+      const name = `${first} ${last}`;
+      return {
+        officeKey,
+        name,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel,
+        since: null,
+        sinceProof: null,
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        kind: 'directory',
+        directory,
+        proof: {
+          source_url: 'https://www.example.gov/precinct-roster.pdf',
+          quote: `${name} — ${seatLabel}`,
+          confidence: 'medium',
+          checked_at: DAY_1,
+        },
+      };
+    };
+
+    // Michigan: precinct with 5 delegates + 25 precincts with 2 delegates = 55 delegates seated cleanly.
+    const miHoldings = [
+      ...Array.from({ length: 5 }, (_, i) =>
+        mkPartyHolding(miSlug, 'mi-oakland-delegates', i + 1, 'Troy Precinct 1'),
+      ),
+      ...Array.from({ length: 50 }, (_, i) =>
+        mkPartyHolding(
+          miSlug,
+          'mi-oakland-delegates',
+          i + 10,
+          `Royal Oak Precinct ${String(Math.floor(i / 2) + 1)}`,
+        ),
+      ),
+    ];
+    const miMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: miHoldings,
+      seats: new Map([[miSlug, 1]]),
+      placeholderBodies: new Set([miSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(miMerged.officeholders).toHaveLength(55);
+    expect(miMerged.counts['roster_over_seats']).toBe(0);
+    expect(miMerged.overfullHolds).toEqual([]);
+
+    // Oregon: precinct with 8 committeepersons + 20 precincts with 3 each = 68 seated cleanly;
+    // adding one offending precinct with 31 names holds ONLY those 31 and seats all 68 valid ones.
+    const orValid = [
+      ...Array.from({ length: 8 }, (_, i) =>
+        mkPartyHolding(orSlug, 'or-clackamas-pcp', i + 1, 'Precinct 101'),
+      ),
+      ...Array.from({ length: 60 }, (_, i) =>
+        mkPartyHolding(
+          orSlug,
+          'or-clackamas-pcp',
+          i + 20,
+          `Precinct ${String(200 + Math.floor(i / 3))}`,
+        ),
+      ),
+    ];
+    const orOver = Array.from({ length: 31 }, (_, i) =>
+      mkPartyHolding(orSlug, 'or-clackamas-pcp', i + 500, 'Precinct 999'),
+    );
+    const orMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...orValid, ...orOver],
+      seats: new Map([[orSlug, 1]]),
+      placeholderBodies: new Set([orSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(orMerged.officeholders).toHaveLength(68);
+    expect(orMerged.counts['roster_over_seats']).toBe(31);
+    expect(orMerged.overfullHolds).toHaveLength(1);
+    expect(orMerged.overfullHolds[0]).toMatchObject({
+      officeKey: orSlug,
+      listedCount: 99,
+      heldCount: 31,
+      cause: 'party_precinct_over_limit',
+      detail: 'limit=30 max_precinct=31 offending_precincts=1',
+    });
+
+    // When every precinct breaks the limit, the entire office is held with cause party_precinct_all_over_limit.
+    const allOverMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: orOver,
+      seats: new Map([[orSlug, 1]]),
+      placeholderBodies: new Set([orSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(allOverMerged.officeholders).toHaveLength(0);
+    expect(allOverMerged.overfullHolds[0]?.cause).toBe('party_precinct_all_over_limit');
+
+    // Bergen NJ: 60 unopposed members across 30 districts (2 per district) seat cleanly on the county office.
+    const bergenHoldings = Array.from({ length: 60 }, (_, i) =>
+      mkPartyHolding(
+        njBergenSlug,
+        'nj-bergen-democratic-committee',
+        i + 700,
+        `Dumont District ${String(Math.floor(i / 2) + 1)}`,
+      ),
+    );
+    const bergenMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: bergenHoldings,
+      seats: new Map([[njBergenSlug, 1]]),
+      placeholderBodies: new Set([njBergenSlug]),
+      partyPrecinctOffices: collected,
+      derived: [],
+    });
+    expect(bergenMerged.officeholders).toHaveLength(60);
+    expect(bergenMerged.counts['roster_over_seats']).toBe(0);
   });
 
   it('seats up to 15 unsized TX constables and 16 unsized TX justices of the peace from one directory while keeping unsized non-constable offices single-seat, and seats NY town/county/city judges without acting justices', () => {

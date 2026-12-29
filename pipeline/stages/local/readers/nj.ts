@@ -20,6 +20,12 @@ import {
   readNjOceanRepublicanCommittee,
 } from '../../../sources/state-local-rosters/nj-party-batch17.ts';
 import {
+  NJ_BERGEN_DEMOCRATIC_COMMITTEE,
+  readNjBergenDemocraticCommittee,
+  NJ_BERGEN_REPUBLICAN_COMMITTEE,
+  readNjBergenRepublicanCommittee,
+} from '../../../sources/state-local-rosters/nj-bergen-ballots.ts';
+import {
   NJ_ESSEX_DEMOCRATIC_COMMITTEE,
   readNjEssexDemocraticCommittee,
   NJ_CUMBERLAND_REPUBLICAN_COMMITTEE,
@@ -113,6 +119,8 @@ export const READERS: readonly DirectoryReader[] = [
   [NJ_COANJ_OFFICERS.key, readNjCoanjOfficers],
   [NJ_OCEAN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjOceanDemocraticCommittee(ctx)],
   [NJ_OCEAN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjOceanRepublicanCommittee(ctx)],
+  [NJ_BERGEN_DEMOCRATIC_COMMITTEE.key, (ctx) => readNjBergenDemocraticCommittee(ctx)],
+  [NJ_BERGEN_REPUBLICAN_COMMITTEE.key, (ctx) => readNjBergenRepublicanCommittee(ctx)],
   [NJ_DOE_SCHOOL_ETHICS.key, (ctx) => readNjDoeSchoolEthics(ctx)],
   [NJ_FIRE_DISTRICTS.key, (ctx) => readNjFireDistricts(ctx)],
 ];
@@ -135,4 +143,6 @@ export const GATED_READERS: readonly string[] = [
   NJ_CUMBERLAND_REPUBLICAN_COMMITTEE.key,
   NJ_OCEAN_DEMOCRATIC_COMMITTEE.key,
   NJ_OCEAN_REPUBLICAN_COMMITTEE.key,
+  NJ_BERGEN_DEMOCRATIC_COMMITTEE.key,
+  NJ_BERGEN_REPUBLICAN_COMMITTEE.key,
 ];

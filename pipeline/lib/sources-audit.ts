@@ -77,6 +77,10 @@ export const SHARED_CRAWL_ADAPTER_URLS: Readonly<Record<string, readonly string[
     'nj-hunterdon-democratic-committee',
     'nj-hunterdon-republican-committee',
   ],
+  'https://www.bergencountyclerk.gov/Services/34': [
+    'nj-bergen-democratic-committee',
+    'nj-bergen-republican-committee',
+  ],
   'https://results.enr.clarityelections.com/MI/Macomb/126774/': [
     'mi-macomb-democratic-delegates',
     'mi-macomb-republican-delegates',
