@@ -260,6 +260,37 @@ describe('presentPersonHeader', () => {
     }
   });
 
+  it('a race that was won stays, as won, until its term begins', () => {
+    const [held] = OFFICEHOLDER.seats;
+    const race = newestOf(CLAIMED);
+    if (held === undefined) throw new Error('the fixture holds a seat');
+    const day = '2027-11-02';
+    const at = (over: Partial<typeof race>, seat: Partial<typeof held.seat> = {}, now = AFTER) =>
+      headerOf(
+        withSeats(
+          withPerson(CLAIMED, {
+            candidacies: [{ ...race, status: 'won', electionDate: day, ...over }],
+          }),
+          [{ ...held, seat: { ...held.seat, current: true, termEnd: null, ...seat } }],
+        ),
+        now,
+      ).lines.map((each) => [each.id, each.i18nKey, each.under]);
+    const AFTER = new Date('2027-11-20T17:00:00.000Z');
+    const won = 'Won · Election on Tue, Nov 2, 2027';
+    expect(at({})[1]).toEqual(['race', 'profile:person.electedLine', won]);
+    // The office they hold already: chosen again.
+    const same = { office: held.seat.office };
+    expect(at(same)[1]).toEqual(['race', 'profile:person.electedAgain', won]);
+    // The term has begun: they hold the seat since after the vote, or the old term ran out.
+    expect(at(same, { since: '2027-11-15' })).toHaveLength(1);
+    expect(at(same, { termEnd: '2027-11-10' })).toHaveLength(1);
+    // Nothing known of it: not longer than a hundred days.
+    expect(at({}, {}, new Date('2028-02-20T17:00:00.000Z'))).toHaveLength(1);
+    // A primary gives nobody an office, and one who lost has no second line.
+    expect(at({ electionKind: 'primary' })).toHaveLength(1);
+    expect(at({ status: 'lost' })).toHaveLength(1);
+  });
+
   it('the next election of a seat stands beside the term, and a day the sources differ on does not', () => {
     const data = dataOf(fixtures.personTermEnds);
     const said = { ...data, person: { ...data.person, candidacies: [] } };

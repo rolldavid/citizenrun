@@ -88,6 +88,8 @@ export const profile = {
     ranLinePlain: 'Ran for <office>{{office}}</office>\u00a0· {{place}}',
     // For whoever holds the office they run for: the line over it names it.
     runningAgain: 'Running to stay in office',
+    electedLine: 'Elected to <office>{{office}}</office>\u00a0· {{place}}',
+    electedAgain: 'Elected again',
     nextElection: 'Next election {{date}}',
     leaves: "This opens the campaign's own page",
     leavesOpen: 'Open',

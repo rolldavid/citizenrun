@@ -3,6 +3,7 @@ import {
   candidacyTimeline,
   electionOver,
   formatDate,
+  incomingRace,
   licenseInCredit,
   parseSafeUrl,
   termEndOf,
@@ -154,6 +155,8 @@ export type PersonLine = {
     | 'profile:person.runningLine'
     | 'profile:person.runningLinePlain'
     | 'profile:person.runningAgain'
+    | 'profile:person.electedLine'
+    | 'profile:person.electedAgain'
     | 'profile:person.ranLine'
     | 'profile:person.ranLinePlain'
     | 'profile:person.officeLine'
@@ -219,8 +222,8 @@ function raceWords(race: PersonCandidacyView, t: TFunction, ctx: PresentCtx): st
 /**
  * What stands under a person's name: the office they hold with the time they hold it, then the race
  * they are in with how far it got and its day. A holder with no race has the seat's next election
- * beside their term, so the day to come stands once. For someone with neither, the last race they
- * were in.
+ * beside their term, so the day to come stands once. A race they won stays, as won, until its term
+ * begins. For someone with neither, the last race they were in.
  */
 export function presentPersonLines(
   data: PersonReadyData,
@@ -280,6 +283,17 @@ export function presentPersonLines(
         race.office.id === seat?.office.id,
       ),
     );
+  }
+  const won = race === null && seat !== undefined ? incomingRace(data.person, ctx.now) : null;
+  if (won !== null) {
+    const elected = line('race', won.office, null, raceWords(won, t, ctx));
+    lines.push({
+      ...elected,
+      i18nKey:
+        won.office.id === seat?.office.id
+          ? 'profile:person.electedAgain'
+          : 'profile:person.electedLine',
+    });
   }
   const [last] = data.person.candidacies;
   if (lines.length === 0 && last !== undefined) {

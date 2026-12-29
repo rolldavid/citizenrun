@@ -72,6 +72,8 @@ export const DYNAMIC_KEYS: readonly { key: string; reason: string }[] = [
   { key: 'profile:person.runningLine', reason: PERSON_LINE },
   { key: 'profile:person.runningLinePlain', reason: PERSON_LINE },
   { key: 'profile:person.runningAgain', reason: PERSON_LINE },
+  { key: 'profile:person.electedLine', reason: PERSON_LINE },
+  { key: 'profile:person.electedAgain', reason: PERSON_LINE },
   { key: 'profile:person.ranLine', reason: PERSON_LINE },
   { key: 'profile:person.ranLinePlain', reason: PERSON_LINE },
   { key: 'profile:person.officeLine', reason: PERSON_LINE },

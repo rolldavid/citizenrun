@@ -1,8 +1,10 @@
 // Which race or seat a person is named by, on their page in the app and on their public page: its
 // head, its description, its hero and its preview image (D-1144).
 import { assertNever } from '../errors.ts';
+import type { ElectionKind } from '../scoring/turnout-class.ts';
 import type { CandidacyStatus } from '../schemas/civic.ts';
 import { sentOrNull } from '../text/sent-or-null.ts';
+import { daysUntil } from '../time/days-until.ts';
 import { termRunOut } from '../time/term.ts';
 import type { SeatTerm } from '../time/term.ts';
 
@@ -68,6 +70,46 @@ export function currentRace<C extends { status: CandidacyStatus; electionDate: s
       (next === null || race.electionDate < next.electionDate)
         ? race
         : next,
+    null,
+  );
+}
+
+/**
+ * How long somebody an election chose, or may have, stands for the office they do not hold yet: after the
+ * first day in it, or after the election with none known (L-incoming-winners, T-person_facts).
+ */
+export const INCOMING_WINNER_DAYS = 100;
+
+const PRIMARIES: ReadonlySet<ElectionKind> = new Set(['primary', 'primary_runoff']);
+
+/**
+ * The race a person won whose term has not begun: the newest one, after its election day, until they
+ * hold the seat by a term that began after it or the term they were in has run out. With neither
+ * known it ends `INCOMING_WINNER_DAYS` after the election. A primary gives nobody an office.
+ */
+export function incomingRace<C extends Race<{ id: string }> & { electionKind: ElectionKind }>(
+  person: { candidacies: readonly C[]; seats: ReadonlyArray<Seat<{ id: string }>> },
+  now: Date,
+): C | null {
+  const begun = (race: C): boolean =>
+    person.seats.some(
+      (seat) =>
+        seat.current &&
+        seat.office.id === race.office.id &&
+        ((sentOrNull(seat.since) ?? '') > race.electionDate ||
+          sentOrNull(seat.termEndedOn) !== null ||
+          termRunOut(seat, sentOrNull(seat.timezone), now) !== null),
+    );
+  const won = person.candidacies.filter(
+    (race) =>
+      race.status === 'won' &&
+      !PRIMARIES.has(race.electionKind) &&
+      electionOver(race.electionDate, now) &&
+      -daysUntil(race.electionDate, null, now) <= INCOMING_WINNER_DAYS &&
+      !begun(race),
+  );
+  return won.reduce<C | null>(
+    (newest, race) => (newest === null || race.electionDate > newest.electionDate ? race : newest),
     null,
   );
 }
