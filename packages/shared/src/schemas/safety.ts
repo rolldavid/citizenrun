@@ -1,24 +1,9 @@
 import { z } from 'zod';
+import { REPORT_REASONS } from '../constants/form-choices.ts';
 import { LIMITS } from '../policy/limits.ts';
 import { optionalText } from './text-input.ts';
 
-/** The reasons a report gives, in the order the report sheet lists them (D-352, D-404). */
-export const REPORT_REASONS = [
-  'harassment',
-  'threat',
-  'doxxing',
-  'impersonation',
-  'sexual',
-  'violence',
-  'voting_misinfo',
-  'spam',
-  'copyright',
-  'intimate_image',
-  'under_18',
-  'child_safety',
-  'manipulated_media',
-  'other',
-] as const;
+export { REPORT_REASONS };
 
 export const ReportReasonSchema = z.enum(REPORT_REASONS).meta({ id: 'ReportReason' });
 

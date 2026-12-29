@@ -2,10 +2,13 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import entry from '../../index.ts?raw';
 
-/** Loads zod fresh, with a `Function` that counts the times it is called as a constructor. */
+const settings: typeof globalThis & { __zod_globalConfig?: { jitless?: boolean } } = globalThis;
+
+/** Uses zod without its settings, with a `Function` that counts the times it is called as a constructor. */
 async function probes(before: () => Promise<unknown>): Promise<number> {
   vi.resetModules();
-  Reflect.deleteProperty(globalThis, '__zod_globalConfig');
+  // zod is loaded once for this file and holds this object, so it is emptied and not replaced.
+  delete settings.__zod_globalConfig?.jitless;
   const compile = vi.fn();
   vi.stubGlobal(
     'Function',
@@ -32,9 +35,13 @@ describe('zod-config', () => {
     expect(await probes(() => import('./zod-config'))).toBe(0);
   });
 
-  it('the entry loads it before the router', () => {
+  it('the entry loads it before the router, and the root layout after both', () => {
     const imports = [...entry.matchAll(/^import '([^']+)';$/gm)].map((match) => match[1]);
-    expect(imports).toContain('./src/lib/zod-config');
-    expect(imports.at(-1)).toBe('expo-router/entry');
+    // The root layout is read after the router, whose start-up it relies on.
+    expect(imports.slice(-3)).toEqual([
+      './src/lib/zod-config',
+      'expo-router/entry',
+      './app/_layout',
+    ]);
   });
 });

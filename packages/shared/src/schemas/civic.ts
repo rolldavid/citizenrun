@@ -13,6 +13,7 @@ import {
   CONTACT_OWNER_KINDS,
   ELECTION_OFFICE_DESKS,
 } from '../constants/contact-points.ts';
+import { FIELD_REPORT_FIELDS } from '../constants/form-choices.ts';
 import {
   FACT_STATED_BY,
   HOLDER_ROLES,
@@ -2256,38 +2257,7 @@ export const PERSON_RECORD_KEYS = ['record', 'funding', 'trackRecord'] as const;
 // ---------------------------------------------------------------------------------------------------
 // Field reports
 
-/**
- * What a field report may name (L-field-report-fields): two things that can be wrong about who holds
- * the office, then the office and election columns.
- */
-export const FIELD_REPORT_FIELDS = [
-  'wrong_person',
-  'no_longer_in_office',
-  'title',
-  'seats',
-  'body_size',
-  'seats_up_next',
-  'term_years',
-  'term_limit_terms',
-  'partisan',
-  'pay_annual_cents',
-  'pay_kind',
-  'pay_amount_cents',
-  'pay_period',
-  'pay_change_note',
-  'benefits',
-  'hours_per_week',
-  'full_time',
-  'meeting_times',
-  'filing_fee_cents',
-  'signatures_required',
-  'where_to_file',
-  'eligibility',
-  'election_date',
-  'filing_opens',
-  'filing_deadline',
-  'petition_due',
-] as const;
+export { FIELD_REPORT_FIELDS };
 
 export const FieldReportFieldSchema = z.enum(FIELD_REPORT_FIELDS).meta({ id: 'FieldReportField' });
 
