@@ -48,7 +48,15 @@ const JPEG = 'image/jpeg';
 type Upload = NonNullable<AttachmentTarget['upload']>;
 /** The word list the words or the name of the file are on. */
 type HeldBy = 'slurs' | 'threats' | null;
-type Outcome = 'sent' | 'held' | 'blocked' | 'discarded' | 'kept' | 'unchanged';
+type Outcome =
+  | 'sent'
+  | 'held'
+  | 'blocked'
+  | 'discarded'
+  | 'kept'
+  /** Refused by something else, or gone with its message, while it was looked at. */
+  | 'gone'
+  | 'unchanged';
 
 /** What a screen found: it may be shown, with what is stored about it once its objects are written. */
 type Screened = 'blocked' | 'known' | ReadyAttachment;
@@ -150,8 +158,8 @@ async function deleteOriginal(ctx: JobContext, upload: Upload): Promise<void> {
   await markOriginalDeleted(ctx, upload.id);
 }
 
-/** Its author took it away while it was looked at: everything goes, and nobody is told. */
-async function discard(ctx: JobContext, target: AttachmentTarget): Promise<'discarded'> {
+/** Deletes what this run has written, where nobody is shown it. */
+async function deleteWritten(ctx: JobContext, target: AttachmentTarget): Promise<void> {
   const { object, thumb, poster } = target.keys;
   const keys = [object, thumb, poster].filter((key): key is string => key !== null);
   await deleteMediaObjects(ctx.storage.media, keys, NO_COPY, {
@@ -159,6 +167,11 @@ async function discard(ctx: JobContext, target: AttachmentTarget): Promise<'disc
     log: ctx.log,
     signal: ctx.signal,
   });
+}
+
+/** Its author took it away while it was looked at: everything goes, and nobody is told. */
+async function discard(ctx: JobContext, target: AttachmentTarget): Promise<'discarded'> {
+  await deleteWritten(ctx, target);
   if (target.upload !== null) {
     await deleteOriginal(ctx, target.upload);
   }
@@ -181,7 +194,10 @@ async function deliver(
   const now = ctx.now();
   return ctx.db.transaction(async (tx): Promise<Outcome> => {
     const present = await lockAttachment(tx, target.id);
-    if (present === null || present.state !== 'processing') {
+    if (present === null || present.state === 'blocked') {
+      return 'gone';
+    }
+    if (present.state !== 'processing') {
       return 'unchanged';
     }
     if (present.removed) {
@@ -397,6 +413,8 @@ async function settle(
     await deleteOriginal(ctx, upload);
   } else if (outcome === 'discarded') {
     await discard(ctx, target);
+  } else if (outcome !== 'unchanged') {
+    await deleteWritten(ctx, target);
   }
   return outcome;
 }

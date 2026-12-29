@@ -1,16 +1,21 @@
 import {
   CLIENT_ERRORS_RETENTION_DAYS,
   clearBlockedMessageMedia,
+  clearRefusedAttachments,
   clearRemovedMessageContent,
   clearReportContexts,
   earlyMediaKeys,
   endGroupMessages,
   markAccountDeleting,
+  markAttachmentObjectsDeleted,
   purgeRoomMessages,
   selectEndedGroups,
   selectGroupMessages,
+  readMessageOriginals,
+  selectOrphanedChatKeys,
   selectPurgeableRemovedMessages,
   selectPurgeableRoomMessages,
+  selectUnsettledAttachments,
 } from '@citizenrun/db';
 import {
   BLOCKED_PHOTO_KEEP_HOURS,
@@ -24,7 +29,7 @@ import {
 } from '@citizenrun/shared';
 import { HOLD_TODAY_ZONE } from '@citizenrun/db/bundle';
 import { NoticeRunIdSchema } from '@citizenrun/shared/kinds';
-import { postPrefix } from '@citizenrun/shared/storage';
+import { CHAT_OBJECTS_PREFIX, postPrefix } from '@citizenrun/shared/storage';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
@@ -38,6 +43,8 @@ import {
 } from '../../lib/bucket-ops.ts';
 import { deleteMediaObjects, purgeExpiredMediaTrash } from '../../lib/media-delete.ts';
 import type { MediaDeleteOptions } from '../../lib/media-delete.ts';
+import { lockAttachment, refuseAttachment } from '../../lib/media/chat-attachment.ts';
+import { markOriginalsDeleted } from '../../lib/media/originals.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
 import { RetryableJobError } from '../types.ts';
 import type { JobDefinition } from '../types.ts';
@@ -52,6 +59,10 @@ export const RATE_LIMIT_KEEP_MS = DAY_MS; // J-cleanup.retention H1
 export const CHALLENGE_KEEP_MS = DAY_MS; // J-cleanup.retention H2
 /** Email sign-in codes are kept a day. */
 export const EMAIL_CODE_KEEP_MS = DAY_MS; // J-cleanup.retention H3
+/** A refused photo, video or file of a chat, or one whose job was lost, is kept 24 hours. */
+export const UNSETTLED_ATTACHMENT_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H11
+/** An object of a chat on no row is deleted once it is two days old. */
+export const ORPHANED_CHAT_OBJECT_MS = 48 * HOUR_MS; // J-cleanup.retention W1
 /** An upload nobody consumed loses its object after 24 hours. */
 export const UNCONSUMED_UPLOAD_KEEP_MS = 24 * HOUR_MS; // J-cleanup.retention H4
 /** A push ticket is kept 48 hours: the push service keeps a receipt for 24. */
@@ -169,6 +180,7 @@ export type RetentionRuleId =
   | 'H8'
   | 'H9'
   | 'H10'
+  | 'H11'
   | 'N1'
   | 'N2'
   | 'N3'
@@ -209,12 +221,14 @@ export type RetentionRuleId =
   | 'N39'
   | 'N40'
   | 'N41'
-  | 'N42';
+  | 'N42'
+  | 'N43'
+  | 'W1';
 
 /** One retention rule: the tables whose rows it ages, and its run, which returns the rows it changed. */
 export type RetentionRule = {
   id: RetentionRuleId;
-  scope: 'hourly' | 'nightly';
+  scope: 'hourly' | 'nightly' | 'weekly';
   tables: readonly string[];
   run(ctx: JobContext, now: Date): Promise<number>;
 };
@@ -322,12 +336,13 @@ const H4: RetentionRule = {
         id: string;
         key: string;
         kind: 'photo' | 'video';
-        listed: boolean;
+        no_copy: boolean;
         early_post: string | null;
         early_media: string | null;
       }>(
         sql`select u.id::text as id, u.key, u.kind,
-              exists (select 1 from media_hash_blocklist b where b.sha256 = u.sha256) as listed,
+              u.purpose = 'chat' or exists (
+                select 1 from media_hash_blocklist b where b.sha256 = u.sha256) as no_copy,
               e.post_id::text as early_post, e.media_id::text as early_media
             from uploads u left join early_media e on e.upload_id = u.id
             where u.consumed_at is null and u.object_deleted_at is null and u.created_at < ${cutoff}
@@ -338,10 +353,11 @@ const H4: RetentionRule = {
         return 0;
       }
       // The originals, and the early files of a post that never came. They pass through the media
-      // trash, but for a block-listed one (D-491); a throw leaves the rows for the retry.
-      for (const listed of [true, false]) {
+      // trash, but for a block-listed one (D-491) and one meant for a chat; a throw leaves the rows
+      // for the retry.
+      for (const noCopy of [true, false]) {
         const keys = rows
-          .filter((row) => row.listed === listed)
+          .filter((row) => row.no_copy === noCopy)
           .flatMap(({ key, kind, early_post: postId, early_media: mediaId }) => [
             key,
             ...(postId === null || mediaId === null
@@ -351,7 +367,7 @@ const H4: RetentionRule = {
         await deleteMediaObjects(
           ctx.storage.media,
           keys,
-          listed ? 'restricted' : 'cleanup',
+          noCopy ? 'restricted' : 'cleanup',
           mediaOptions(ctx, now),
         );
       }
@@ -1270,11 +1286,29 @@ const N28: RetentionRule = {
       if (rows.length === 0) {
         return 0;
       }
+      const keys = rows.flatMap((row) => row.objectKeys);
+      const ofChats = (key: string): boolean => key.startsWith(CHAT_OBJECTS_PREFIX);
+      // An original is left only where deleting it failed when the message was shown.
+      const originals = await readMessageOriginals(
+        ctx.db,
+        rows.map((row) => row.id),
+      );
       await deleteMediaObjects(
         ctx.storage.media,
-        rows.flatMap((row) => row.objectKeys),
+        keys.filter((key) => !ofChats(key)),
         'moderation',
         mediaOptions(ctx, now),
+      );
+      await deleteMediaObjects(
+        ctx.storage.media,
+        [...keys.filter(ofChats), ...originals.map(({ key }) => key)],
+        'restricted',
+        mediaOptions(ctx, now),
+      );
+      await markOriginalsDeleted(
+        ctx.db,
+        originals.map(({ uploadId }) => uploadId),
+        now,
       );
       return ctx.db.transaction((tx) =>
         clearRemovedMessageContent(
@@ -1809,6 +1843,113 @@ const N40: RetentionRule = {
   },
 };
 
+// T-chat_attachments: what was refused a day ago, or still waits, loses its objects and its original,
+// unless a legal hold keeps it. The sweep refuses after two hours what waits; one it missed is
+// refused here first, so that no job shows it once its objects are gone.
+const H11: RetentionRule = {
+  id: 'H11',
+  scope: 'hourly',
+  tables: ['chat_attachments'],
+  run: (ctx, now) =>
+    runBatches(async () => {
+      const found = await selectUnsettledAttachments(ctx.db, {
+        createdBefore: new Date(now.getTime() - UNSETTLED_ATTACHMENT_KEEP_MS),
+        held: await idsBeingHeld(ctx),
+        limit: RETENTION_BATCH_MAX,
+      });
+      const settled: typeof found = [];
+      for (const attachment of found) {
+        const shown = attachment.waiting && !(await refuseLeftWaiting(ctx, attachment.id, now));
+        if (!shown) {
+          settled.push(attachment);
+        }
+      }
+      // At once, with no trash copy: a refused one can be a block-list match (D-491).
+      await deleteMediaObjects(
+        ctx.storage.media,
+        settled.flatMap((attachment) => attachment.objectKeys),
+        'restricted',
+        mediaOptions(ctx, now),
+      );
+      await markOriginalsDeleted(
+        ctx.db,
+        settled.flatMap(({ uploadId }) => (uploadId === null ? [] : [uploadId])),
+        now,
+      );
+      return ctx.db.transaction((tx) =>
+        markAttachmentObjectsDeleted(tx, { ids: settled.map(({ id }) => id), now }),
+      );
+    }, ctx),
+};
+
+// Refuses one that still waits; false when it was shown since it was read.
+async function refuseLeftWaiting(ctx: JobContext, id: string, now: Date): Promise<boolean> {
+  return ctx.db.transaction(async (tx) => {
+    const target = await lockAttachment(tx, id);
+    if (target?.state === 'processing') {
+      await refuseAttachment(tx, target, now);
+    }
+    return target?.state !== 'ready';
+  });
+}
+
+// T-chat_attachments: the row of a refused attachment of a direct message that was removed fourteen
+// days ago and holds nothing else, which N28 does not find.
+const N43: RetentionRule = {
+  id: 'N43',
+  scope: 'nightly',
+  tables: ['chat_attachments'],
+  run: (ctx, now) => {
+    const removedBefore = new Date(now.getTime() - REMOVED_CONTENT_KEEP_DAYS * DAY_MS);
+    return runBatches(async () => {
+      const held = await idsBeingHeld(ctx);
+      return ctx.db.transaction((tx) =>
+        clearRefusedAttachments(tx, { removedBefore, held, limit: RETENTION_BATCH_MAX }),
+      );
+    }, ctx);
+  },
+};
+
+/** Keys of objects compared with the rows at once. */
+const ORPHAN_BATCH = 20_000;
+
+// The objects of chats that no attachment has: a job was cut off after it had written them, or a row
+// went without them. An attachment has its row before its first object is written.
+const W1: RetentionRule = {
+  id: 'W1',
+  scope: 'weekly',
+  tables: [],
+  run: async (ctx, now) => {
+    const olderThan = now.getTime() - ORPHANED_CHAT_OBJECT_MS;
+    let deleted = 0;
+    let keys: string[] = [];
+    const compare = async (): Promise<void> => {
+      const orphans = await selectOrphanedChatKeys(ctx.db, keys);
+      const result = await deleteMediaObjects(
+        ctx.storage.media,
+        orphans,
+        'restricted',
+        mediaOptions(ctx, now),
+      );
+      deleted += result.deleted;
+      keys = [];
+      await ctx.touch();
+    };
+    for await (const item of listKeys(ctx.storage.media, CHAT_OBJECTS_PREFIX, ctx.signal)) {
+      if (item.lastModified.getTime() < olderThan) {
+        keys.push(item.key);
+      }
+      if (keys.length >= ORPHAN_BATCH) {
+        await compare();
+      }
+    }
+    if (keys.length > 0) {
+      await compare();
+    }
+    return deleted;
+  },
+};
+
 /** Closed groups read at once, and messages of rooms cleared or deleted in one transaction. */
 const ROOM_BATCH = 100;
 const ROOM_MESSAGE_BATCH = 500;
@@ -1840,8 +1981,13 @@ async function endGroup(
     await deleteMediaObjects(
       ctx.storage.media,
       messages.flatMap((message) => message.objectKeys),
-      'cleanup',
+      'restricted',
       mediaOptions(ctx, now),
+    );
+    await markOriginalsDeleted(
+      ctx.db,
+      messages.flatMap((message) => message.uploadIds),
+      now,
     );
     const messageIds = messages.map((message) => message.id);
     const left = await ctx.db.transaction((tx) =>
@@ -1898,8 +2044,13 @@ const N42: RetentionRule = {
         await deleteMediaObjects(
           ctx.storage.media,
           messages.flatMap((message) => message.objectKeys),
-          'moderation',
+          'restricted',
           mediaOptions(ctx, now),
+        );
+        await markOriginalsDeleted(
+          ctx.db,
+          messages.flatMap((message) => message.uploadIds),
+          now,
         );
         const messageIds = messages.map((message) => message.id);
         purged += await ctx.db.transaction((tx) =>
@@ -1923,6 +2074,7 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   H8,
   H9,
   H10,
+  H11,
   N1,
   N2,
   N3,
@@ -1963,6 +2115,8 @@ export const RETENTION_RULES: readonly RetentionRule[] = [
   N40,
   N41,
   N42,
+  N43,
+  W1,
   // Last: it never sees a copy this run made, which is dated today.
   N30,
 ];

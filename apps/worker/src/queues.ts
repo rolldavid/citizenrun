@@ -192,6 +192,15 @@ export const SCHEDULE_REGISTRY: readonly ScheduleEntry[] = [
     key: 'nightly',
     missed: 'once',
   },
+  // Weekly, for what lists a whole part of the bucket.
+  {
+    id: 'S-cleanup.retention.weekly',
+    queue: 'cleanup.retention',
+    cron: '45 8 * * 0',
+    data: { scope: 'weekly' },
+    key: 'weekly',
+    missed: 'once',
+  },
   // Every 5 minutes (D-1135); the next tick comes soon, so a missed one is skipped.
   {
     id: 'S-bundle.poll',

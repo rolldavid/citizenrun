@@ -29,7 +29,7 @@ import type { JobPayload } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { eq } from 'drizzle-orm';
 import sharp from 'sharp';
-import { afterEach, beforeEach, describe, expect, it } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { OFFICE_TYPES, officeFile } from '../../lib/media/chat-file.fixtures.ts';
 import { rotatedJpegWithGps, solidJpeg } from '../../lib/media/images.fixtures.ts';
 import { sha256Of } from '../../lib/media/photo.ts';
@@ -391,6 +391,33 @@ describe('J-media.process for the attachment of a chat', () => {
       expect((await run(fixture)).outcome).toBe('completed');
       expect((await messageOf(fixture))?.status, String(change)).toBe('blocked');
       expect((await rowOf(fixture)).state).toBe('blocked');
+      expect(await listTestKeys('media', 'chats/')).toEqual([]);
+    }
+  });
+
+  it('leaves no object when its message goes, or is refused, while it is looked at', async () => {
+    const db = getTestDb();
+    const bytes = await solidJpeg(600, 400);
+    const meanwhile: readonly ((fixture: ChatFixture) => Promise<unknown>)[] = [
+      ({ attachmentId }) => db.delete(chatAttachments).where(eq(chatAttachments.id, attachmentId)),
+      ({ attachmentId }) =>
+        db
+          .update(chatAttachments)
+          .set({ state: 'blocked' })
+          .where(eq(chatAttachments.id, attachmentId)),
+    ];
+    for (const change of meanwhile) {
+      const fixture = await chatAttachment(clock, bytes, { in: 'discussion', ...photo });
+      const classifier = new FakeClassifier();
+      const score = classifier.score.bind(classifier);
+      vi.spyOn(classifier, 'score').mockImplementation(async (...args) => {
+        await change(fixture);
+        return score(...args);
+      });
+      expect((await run(fixture, { classifier })).outcome).toBe('completed');
+      expect(await listTestKeys('media', 'chats/')).toEqual([]);
+      expect((await messageOf(fixture))?.status).toBe('processing');
+      expect(await peekQueue('notify.push')).toEqual([]);
     }
   });
 

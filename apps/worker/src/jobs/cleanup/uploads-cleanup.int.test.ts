@@ -674,6 +674,22 @@ describe('J-uploads.cleanup and the media trash', () => {
     expect(reasons()).toEqual(['restricted']);
   });
 
+  it('a file thrown away in a chat before it was sent leaves nothing in the trash', async () => {
+    const clock = new FakeClock();
+    const file = async (purpose: 'chat' | 'post'): Promise<string> => {
+      const upload = await insertUpload(getTestDb(), { purpose, discardedAt: clock.now() });
+      await putTestObject('media', upload.key, new Uint8Array([1, 2, 3]), 'image/jpeg');
+      const payload = { scope: 'upload', uploadId: upload.id } as const;
+      expect((await runJob(uploadsCleanup, payload, { clock })).outcome).toBe('completed');
+      expect(await getTestObject('media', upload.key)).toBeNull();
+      return upload.key;
+    };
+    await file('chat');
+    expect(await listTestKeys('media', '')).toEqual([]);
+    const posted = await file('post');
+    expect(await listTestKeys('media', '')).toEqual([trashed(posted, clock)]);
+  });
+
   it('a replaced avatar moves to the trash', async () => {
     const clock = new FakeClock();
     const { a, b } = await twoAvatars(clock);
