@@ -3393,4 +3393,53 @@ describe('verified board sizes', () => {
     expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
     expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
+
+  it('loads midsize city board-size corrections and board-chosen mayor removals without duplicates', async () => {
+    const file = await loadVerifiedBoardSizes();
+
+    const tx = verifiedBoardSizesForState(file, 'TX');
+    expect(tx.sizes.get('census:176259|city-council')?.seats).toBe(7); // Paris
+    expect(tx.sizes.get('census:135084|city-council')?.seats).toBe(7); // Belton
+    expect(tx.sizes.get('census:209627|city-council')?.seats).toBe(6); // Hurst
+    expect(tx.sizes.get('census:176377|city-council')?.seats).toBe(6); // Mansfield
+    expect(tx.sizes.get('census:212234|city-council')?.seats).toBe(6); // Richardson
+    expect(tx.sizes.get('census:205455|city-council')?.seats).toBe(8); // Pasadena
+    expect(tx.sizes.get('census:176142|city-council')?.seats).toBe(7); // League City
+    expect(tx.removals.get('census:176259|mayor')?.reason).toBe('chosen_by_the_board');
+    expect(tx.removals.get('census:135084|mayor')?.reason).toBe('chosen_by_the_board');
+
+    const ok = verifiedBoardSizesForState(file, 'OK');
+    expect(ok.sizes.get('census:173525|city-council')?.seats).toBe(4); // Edmond
+    expect(ok.sizes.get('census:111309|city-council')?.seats).toBe(6); // Moore
+    expect(ok.sizes.get('census:194958|city-council')?.seats).toBe(6); // Midwest City
+    expect(ok.sizes.get('census:209157|city-council')?.seats).toBe(6); // Enid
+    expect(ok.sizes.get('census:193934|city-council')?.seats).toBe(5); // Yukon
+    expect(ok.sizes.get('census:173511|city-council')?.seats).toBe(8); // Muskogee
+
+    const ny = verifiedBoardSizesForState(file, 'NY');
+    expect(ny.sizes.get('census:194800|city-council')?.seats).toBe(9); // Utica
+    expect(ny.sizes.get('census:212227|city-council')?.seats).toBe(4); // Saratoga Springs
+
+    const md = verifiedBoardSizesForState(file, 'MD');
+    expect(md.sizes.get('census:166390|city-council')?.seats).toBe(7); // Frederick
+    expect(md.sizes.get('census:166390|city-council')?.replacesDefault).toBe(true);
+
+    const tn = verifiedBoardSizesForState(file, 'TN');
+    expect(tn.sizes.get('census:175828|city-council')?.seats).toBe(6); // Kingsport
+    expect(tn.sizes.get('census:175759|city-council')?.seats).toBe(6); // Morristown
+
+    const wa = verifiedBoardSizesForState(file, 'WA');
+    for (const uk of ['census:176902', 'census:205600', 'census:136102', 'census:209730']) {
+      expect(wa.sizes.get(`${uk}|city-council`)?.seats, uk).toBe(7);
+    }
+
+    const wi = verifiedBoardSizesForState(file, 'WI');
+    for (const uk of ['census:177137', 'census:177141', 'census:177224', 'census:194229']) {
+      expect(wi.removals.get(`${uk}|mayor`)?.reason, uk).toBe('chosen_by_the_board');
+    }
+
+    const ne = verifiedBoardSizesForState(file, 'NE');
+    expect(ne.removals.get('census:186394|mayor')?.reason).toBe('chosen_by_the_board');
+    expect(ne.sizes.get('census:169656|city-council')?.seats).toBe(8); // Norfolk
+  });
 });

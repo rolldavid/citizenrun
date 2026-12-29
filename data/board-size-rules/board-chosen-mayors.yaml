@@ -339,3 +339,45 @@ removals:
     office_type_id: mayor
     reason: chosen_by_the_board
     source_url: https://mrsc.org/research-tools/washington-city-and-town-profiles
+  - state: WI
+    unit_key: census:177137
+    office_type_id: mayor
+    reason: chosen_by_the_board
+    source_url: https://docs.legis.wisconsin.gov/statutes/statutes/64/i/07
+    remove_sized: true
+  - state: WI
+    unit_key: census:177141
+    office_type_id: mayor
+    reason: chosen_by_the_board
+    source_url: https://www.fdl.wi.gov/city-council/
+    remove_sized: true
+  - state: WI
+    unit_key: census:177224
+    office_type_id: mayor
+    reason: chosen_by_the_board
+    source_url: https://docs.legis.wisconsin.gov/statutes/statutes/64/i/07
+    remove_sized: true
+  - state: WI
+    unit_key: census:194229
+    office_type_id: mayor
+    reason: chosen_by_the_board
+    source_url: https://www.beloitwi.gov/citymanager
+    remove_sized: true
+  - state: NE
+    unit_key: census:186394
+    office_type_id: mayor
+    reason: chosen_by_the_board
+    source_url: https://cityofkearney.org/711/Form-of-Government
+    remove_sized: true
+  - state: TX
+    unit_key: census:135084
+    office_type_id: mayor
+    reason: chosen_by_the_board
+    source_url: https://www.beltontexas.gov/
+    remove_sized: true
+  - state: TX
+    unit_key: census:176259
+    office_type_id: mayor
+    reason: chosen_by_the_board
+    source_url: https://www.paristexas.gov/27/City-Council
+    remove_sized: true

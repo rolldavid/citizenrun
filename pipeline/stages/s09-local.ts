@@ -4251,7 +4251,7 @@ export function placeDirectoryRows(input: {
         }
       }
     }
-    if (arkansas?.has(row) === true) {
+    if (arkansas?.has(row) === true || row.directory === AR_AAC_COUNTY_OFFICERS.key) {
       const arHold = turnoverForTermEnd(AR_COUNTY_TERM_END);
       if (arHold.status === 'expired') {
         noteDrop(row, 'not_current');
