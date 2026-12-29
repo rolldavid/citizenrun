@@ -106,3 +106,29 @@ test('a label filters, a heart saves, and neither does the work of the other', a
   expect(await pressHeart(page)).toEqual(liked.filter((id) => id !== TOPIC));
   await expect(again.heart).toHaveAccessibleName(/^Like /);
 });
+
+test('the heading on top names the part of the list that is being read', async ({ page }) => {
+  await freezeClock(page);
+  await page.goto('/explore');
+  const topics = await openTopics(page);
+  await topics.label.click();
+  await expect(topics.panel).toBeHidden();
+  const list = page.getByTestId(explore.gridList);
+  await list.locator('a[href]').first().waitFor();
+  const top = page.getByTestId(explore.resultsSentence);
+  const first = (await top.textContent()) ?? '';
+  const later = list.getByRole('heading', { level: 2, name: /^(More offices in|Offices across)/ });
+  await list.hover();
+  await expect(async () => {
+    await page.mouse.wheel(0, 300);
+    await expect(later.first()).toBeInViewport({ timeout: 300 });
+  }).toPass();
+  const words = (await later.first().textContent()) ?? '';
+  expect(first).not.toContain(words);
+  await expect(async () => {
+    await page.mouse.wheel(0, 200);
+    await expect(top).toHaveText(words, { timeout: 300 });
+  }).toPass();
+  await page.mouse.wheel(0, -20_000);
+  await expect(top).toHaveText(first);
+});
