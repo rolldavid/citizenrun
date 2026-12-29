@@ -107,15 +107,17 @@ export function ReadyThread({
   );
   useUnsentFelt(other.user.id, failed);
 
+  const hasOlder = messages.status !== 'end';
   const rows = useMemo(
     () =>
-      threadRows(messages.items, data.seenMessageId, conversation?.state === 'request_outgoing', {
-        t,
-        locale,
-        now,
-        zone,
-      }),
-    [messages.items, data.seenMessageId, conversation?.state, t, locale, now, zone],
+      threadRows(
+        messages.items,
+        data.seenMessageId,
+        conversation?.state === 'request_outgoing',
+        { t, locale, now, zone },
+        hasOlder,
+      ),
+    [messages.items, hasOlder, data.seenMessageId, conversation?.state, t, locale, now, zone],
   );
 
   const openBubbleMenu = useCallback((messageId: string): void => {

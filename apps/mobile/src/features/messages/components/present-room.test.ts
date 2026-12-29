@@ -66,8 +66,8 @@ function entry(
   };
 }
 
-const shape = (entries: RoomEntry[], newFrom: number | null = null) =>
-  roomRows(entries, newFrom, STAMPS).map((row) =>
+const shape = (entries: RoomEntry[], newFrom: number | null = null, hasOlder = false) =>
+  roomRows(entries, newFrom, STAMPS, hasOlder).map((row) =>
     row.kind === 'bubble' ? `${row.showsAuthor ? 'named ' : ''}${row.key}` : row.kind,
   );
 
@@ -94,6 +94,17 @@ describe('the lines of a room', () => {
       'stamp',
       'named m7-40',
     ]);
+  });
+
+  it('does not draw the oldest one held while older ones are to come, so that nothing over it changes', () => {
+    const held = [entry(41, 0), entry(42, 1), entry(43, 2, { author: MORGAN })];
+    expect(shape(held, null, true)).toEqual(['m42-1', 'named m43-2']);
+    // The page before it arrives: what was in view is drawn as it was.
+    const all = [entry(39, -2), entry(40, -1), ...held];
+    expect(shape(all, null, true).slice(-2)).toEqual(['m42-1', 'named m43-2']);
+    // One alone is drawn, and so is the first that is new.
+    expect(shape([entry(41, 0)], null, true)).toEqual(['stamp', 'named m41-0']);
+    expect(shape(held, 40, true).slice(0, 3)).toEqual(['stamp', 'new', 'named m41-0']);
   });
 
   it('draws one line over the first new message of somebody else', () => {

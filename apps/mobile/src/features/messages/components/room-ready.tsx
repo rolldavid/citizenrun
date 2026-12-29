@@ -110,9 +110,10 @@ function MemberRoom({
   );
   useUnsentFelt(room.id, failed);
 
+  const hasOlder = vm.older !== 'end';
   const rows = useMemo(
-    () => roomRows(entries, newFrom, { t, locale, now, zone }),
-    [entries, newFrom, t, locale, now, zone],
+    () => roomRows(entries, newFrom, { t, locale, now, zone }, hasOlder),
+    [entries, newFrom, hasOlder, t, locale, now, zone],
   );
   const openBubbleMenu = useCallback((key: string): void => {
     setMenuKey(key);

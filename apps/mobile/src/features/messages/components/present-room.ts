@@ -31,17 +31,21 @@ export type RoomRow =
  * The lines of a room, oldest first. A time stands over the first message, over the first of each day
  * and wherever half an hour has passed. The line over what is new stands once, over the first message
  * of somebody else after `newFrom`. Several messages of one person in a row name them once.
+ *
+ * While older messages are still to be read, the oldest one held is not drawn: only what came before
+ * it says whether a time or a name stands over it, and nothing in view may change as that arrives.
  */
 export function roomRows(
   entries: readonly RoomEntry[],
   newFrom: number | null,
   ctx: StampCtx,
+  hasOlder = false,
 ): RoomRow[] {
   const rows: RoomRow[] = [];
   let before: { day: string; at: number } | null = null;
   let lastAuthor: string | null = null;
   let waitsForNew = newFrom !== null;
-  for (const entry of entries) {
+  for (const [index, entry] of entries.entries()) {
     const { message, key } = entry;
     const day = localDay(message.sentAt, ctx.zone);
     const at = Date.parse(message.sentAt);
@@ -60,6 +64,9 @@ export function roomRows(
     rows.push({ kind: 'bubble', key, entry, showsAuthor });
     lastAuthor = message.status === 'removed' ? null : author;
     before = { day, at };
+    if (index === 0 && hasOlder && entries.length > 1 && !rows.some(({ kind }) => kind === 'new')) {
+      rows.length = 0;
+    }
   }
   return rows;
 }

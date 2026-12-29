@@ -42,6 +42,7 @@ import { createListVideoTracker } from './list-video';
 import type { ListVideo, ListVideoTracker } from './list-video';
 import { Notice } from './notice';
 import { isElement } from './focus-rest';
+import { useKeptPlace } from './kept-place';
 import { loadGestureParts, useGestureParts } from './gesture-parts-loader';
 import { useScreenTop } from './screen';
 import { scrollAreaRing, useScrollAreaFocus } from './scroll-area-focus';
@@ -925,6 +926,8 @@ export function List<T>({
   });
   const reader = useRef({ near: openIndex === -1, resting: openIndex === -1 });
   const endsEarly = later?.endsEarly ?? false;
+  // What is in view stays where it is while items come and go before it.
+  const kept = useKeptPlace(listRef, items, keyOf, bottom && drawn, () => !reader.current.near);
   const wasAtEnd = useRef(true);
   const awaitsItem = useRef(false);
   const onAtEndChange = later?.onAtEndChange;
@@ -1128,6 +1131,8 @@ export function List<T>({
             ...(endsEarly && later?.onReached !== undefined
               ? { onEndReached: later.onReached }
               : {}),
+            // Asked for a view ahead: who reads on seldom sees that something loads.
+            onStartReachedThreshold: 1,
             onStartReached: (): void => {
               if (canLoadMore(status)) onEndReached?.();
             },
@@ -1172,6 +1177,7 @@ export function List<T>({
             });
           }
           shown.current.offset = contentOffset.y;
+          kept.look();
           const atTop = isAtTop(contentOffset.y);
           if (atTop !== wasAtTop.current) {
             wasAtTop.current = atTop;
@@ -1193,7 +1199,10 @@ export function List<T>({
       onCommitLayoutEffect={() => {
         // Before the first paint of the items, so the list opens where it was left.
         const offset = restore.current;
-        if (offset === null) return;
+        if (offset === null) {
+          if (!shown.current.hidden) kept.settle();
+          return;
+        }
         restore.current = null;
         if (offset > 0) listRef.current?.scrollToOffset({ offset, animated: false });
       }}

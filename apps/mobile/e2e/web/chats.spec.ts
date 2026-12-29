@@ -191,6 +191,8 @@ type Server = {
   /** Every socket the page opened, and the rooms it asked to hear of. */
   sockets: WebSocketRoute[];
   watched: (string | null)[];
+  /** How far the page said that the room was read. */
+  reads: number[];
   /** Tells the page's newest socket that the room has changed. */
   tell: () => void;
   /** Somebody else writes. */
@@ -228,7 +230,7 @@ function roomPage(server: Server, query: URLSearchParams): Json {
   };
 }
 
-async function serve(page: Page, room: Json = {}): Promise<Server> {
+async function serve(page: Page, room: Json = {}, count = HISTORY): Promise<Server> {
   const server: Server = {
     asked: [],
     room: {
@@ -245,17 +247,18 @@ async function serve(page: Page, room: Json = {}): Promise<Server> {
       send: { can: true, attachments: [], links: true, slowModeSeconds: 0, nextAt: null },
       memberCount: null,
       ...room,
-      revision: HISTORY,
-      latestPosition: HISTORY,
-      lastReadPosition: (room['lastReadPosition'] as number | undefined) ?? HISTORY,
+      revision: count,
+      latestPosition: count,
+      lastReadPosition: (room['lastReadPosition'] as number | undefined) ?? count,
     },
-    history: Array.from({ length: HISTORY }, (_, at) => message(at + 1)),
+    history: Array.from({ length: count }, (_, at) => message(at + 1)),
     changed: [],
     member: true,
     members: members(),
     invited: true,
     sockets: [],
     watched: [],
+    reads: [],
     tell: () => {
       server.sockets.at(-1)?.send(
         JSON.stringify({
@@ -349,8 +352,11 @@ async function serve(page: Page, room: Json = {}): Promise<Server> {
         server.room = { ...server.room, revision: position, latestPosition: position };
         return reply(stored, 201);
       }
-      case `POST ${own}/read`:
-        return reply({ position: (request.postDataJSON() as { position: number }).position });
+      case `POST ${own}/read`: {
+        const { position } = request.postDataJSON() as { position: number };
+        server.reads.push(position);
+        return reply({ position });
+      }
       case `POST ${own}/leave`:
         server.member = false;
         return reply({ epoch: 1 });
@@ -696,4 +702,58 @@ test('a group is made from New chat: people first, then its name', async ({ page
   await expect(page).toHaveURL(new RegExp(`/chats/group/${ROOM}$`, 'u'));
   await expect(page.getByRole('heading', { level: 1, name: 'Library hours' })).toBeVisible();
   expect(server.asked.filter((one) => one === 'POST /v1/groups')).toHaveLength(1);
+});
+
+/** The messages whose words are in view, by their place, with where each stands. */
+async function inView(page: Page): Promise<{ position: number; top: number }[]> {
+  return page.evaluate(
+    ({ bubble, thread }) => {
+      const pane = document.querySelector(`[data-testid="${thread}"]`)?.getBoundingClientRect();
+      if (pane === undefined) return [];
+      return [...document.querySelectorAll(`[data-testid="${bubble}-text"]`)]
+        .map((one) => ({
+          position: Number(/^Message (\d+)/u.exec(one.textContent)?.[1]),
+          top: one.getBoundingClientRect().top,
+        }))
+        .filter(({ top }) => top > pane.top && top < pane.bottom)
+        .sort((a, b) => a.top - b.top);
+    },
+    { bubble: messages.bubble, thread: messages.thread },
+  );
+}
+
+test('a very long read keeps the reader in place, and tells only what was on screen', async ({
+  page,
+}) => {
+  test.setTimeout(240_000);
+  const server = await serve(page, { ...GROUP, lastReadPosition: 21 }, 900);
+  await page.goto(`/chats/group/${ROOM}`);
+  await expect(page.getByText('Message 22', { exact: true })).toBeInViewport();
+  await rest(page);
+  let furthest = 0;
+  const moves: string[] = [];
+  /** One step, and whether what was in view is where the step alone has put it. */
+  const step = async (by: number): Promise<number[]> => {
+    await scrollBy(page, messages.thread, by);
+    const first = await inView(page);
+    await rest(page);
+    const then = await inView(page);
+    const held = first[Math.floor(first.length / 2)];
+    const now = then.find(({ position }) => position === held?.position);
+    if (held === undefined || now === undefined || Math.abs(now.top - held.top) >= STILL) {
+      moves.push(`${String(held?.position)} from ${String(held?.top)} to ${String(now?.top)}`);
+    }
+    const seen = then.map(({ position }) => position);
+    furthest = Math.max(furthest, ...seen, ...first.map(({ position }) => position));
+    // Of the read marks none runs ahead of the reader; the row at the edge may show its first line alone.
+    expect(Math.max(0, ...server.reads)).toBeLessThanOrEqual(furthest + 1);
+    return seen;
+  };
+  let seen: number[] = [];
+  for (let turn = 0; turn < 150 && Math.max(0, ...seen) < 700; turn += 1) seen = await step(560);
+  expect(Math.max(...seen)).toBeGreaterThanOrEqual(700);
+  // Up again, past where the oldest had been let go of.
+  for (let turn = 0; turn < 150 && Math.min(...seen) > 180; turn += 1) seen = await step(-560);
+  expect(Math.min(...seen)).toBeLessThanOrEqual(180);
+  expect(moves).toEqual([]);
 });

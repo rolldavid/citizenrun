@@ -38,16 +38,20 @@ export function stampText(iso: string, ctx: StampCtx): string {
  * message of each local day, and wherever half an hour passed since the message before (PC6B-30).
  * "Seen" stands under the message it names. The waiting line closes a thread that has messages,
  * where it is asked for.
+ *
+ * While older messages are still to be read, the oldest one held is not drawn: only what came before
+ * it says whether a stamp stands over it, and nothing in view may change as that arrives.
  */
 export function threadRows(
   messages: readonly ThreadMessage[],
   seenMessageId: string | null,
   showWaiting: boolean,
   ctx: StampCtx,
+  hasOlder = false,
 ): ThreadRow[] {
   const rows: ThreadRow[] = [];
   let previous: { day: string; at: number } | null = null;
-  for (const entry of messages) {
+  for (const [index, entry] of messages.entries()) {
     const { id, createdAt } = entry.message;
     const day = localDay(createdAt, ctx.zone);
     const at = Date.parse(createdAt);
@@ -59,6 +63,7 @@ export function threadRows(
       rows.push({ kind: 'seen', key: 'seen' });
     }
     previous = { day, at };
+    if (index === 0 && hasOlder && messages.length > 1) rows.length = 0;
   }
   if (showWaiting && messages.length > 0) {
     rows.push({ kind: 'waiting', key: 'waiting' });

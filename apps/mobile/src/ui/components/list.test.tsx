@@ -59,6 +59,13 @@ const flash = vi.hoisted(() => ({
   scrollToIndex: vi.fn(),
   /** Where the list stands. */
   offset: 0,
+  /** How high the library takes each item for, by its number, and what stands over the first. */
+  heights: [] as number[],
+  /** The number of the item in the middle of what is in view. */
+  middle: 0,
+  over: 0,
+  /** The library tells of its layout after a later drawing than the one that brought the items. */
+  late: false,
   /** The library's own layout call, as it hands it to what is drawn inside its list. */
   layout: vi.fn(),
 }));
@@ -80,7 +87,7 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
       ListFooterComponent: footer,
       onCommitLayoutEffect,
     } = props;
-    // The list calls these six methods of the library's list. The stand-in draws no scroll element.
+    // The list calls these nine methods of the library's list. The stand-in draws no scroll element.
     useImperativeHandle(
       ref,
       () =>
@@ -91,13 +98,22 @@ vi.mock('@shopify/flash-list', async (importOriginal) => {
           recomputeViewableItems: flash.recomputeViewableItems,
           getAbsoluteLastScrollOffset: () => flash.offset,
           getScrollableNode: () => null,
-        }) as unknown as Handle, // six methods stand in
+          getFirstItemOffset: () => flash.over,
+          getLayout: (index: number) =>
+            index < flash.heights.length
+              ? { y: flash.heights.slice(0, index).reduce((sum, height) => sum + height, 0) }
+              : undefined,
+          computeVisibleIndices: () => ({
+            startIndex: flash.middle - 1,
+            endIndex: flash.middle + 1,
+          }),
+        }) as unknown as Handle, // nine methods stand in
       [],
     );
     // The library tells the list when its items are laid out, before they are painted.
     useLayoutEffect(() => {
       flash.props.push(props);
-      onCommitLayoutEffect?.();
+      if (!flash.late) onCommitLayoutEffect?.();
     });
     const items = data ?? [];
     return createElement(
@@ -222,6 +238,10 @@ function draw(element: ReactElement, options: RenderWithProvidersOptions = {}): 
   flash.scrollToEnd.mockClear();
   flash.scrollToIndex.mockClear();
   flash.layout.mockClear();
+  flash.heights = [];
+  flash.over = 0;
+  flash.late = false;
+  flash.middle = 0;
   return renderWithProviders(element, options).container;
 }
 
@@ -1399,6 +1419,73 @@ describe('List', () => {
     view.rerender(thread(22));
     contentGrows(1300);
     expect(flash.scrollToEnd).toHaveBeenCalledTimes(2);
+  });
+
+  it('a thread puts the item in the middle of the view back where it was, however the library moved it', () => {
+    setViewport(...COMPACT);
+    flash.standIn = true;
+    const rows = STATES.anchoredBottom.items;
+    const held = { 0: rows.slice(0, 20), 5: rows.slice(5, 20) };
+    const thread = (from: 0 | 5): JSX.Element => (
+      <List<Row> {...STATES.anchoredBottom} items={held[from]} />
+    );
+    cleanup();
+    const view = renderWithProviders(thread(5));
+    act(() => {
+      handed().onLoad?.({ elapsedTimeInMs: 1 });
+    });
+    const now = vi.spyOn(performance, 'now').mockReturnValue(1_000);
+    // The sixth of fifteen, which starts 40 under the top of the list.
+    flash.heights = Array.from({ length: 15 }, () => 50);
+    flash.offset = 210;
+    flash.middle = 5;
+    scrollThread(600, 200, 1_000);
+    scrollThread(210, 200, 1_000);
+    now.mockReturnValue(2_000);
+
+    // Five older ones arrive. The library has gone down by what it took them for, 66 too little.
+    flash.heights = [116, ...Array.from({ length: 19 }, () => 50)];
+    flash.offset = 460;
+    view.rerender(thread(0));
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 526, animated: false });
+    // Once it stands there, nothing moves it again.
+    flash.offset = 526;
+    flash.scrollToOffset.mockClear();
+    view.rerender(thread(0));
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+
+    // Older ones go again, and only the next layout measures what is left: it is held until then.
+    flash.middle = 10;
+    scrollThread(526, 200, 1_300);
+    now.mockReturnValue(2_500);
+    flash.heights = Array.from({ length: 15 }, () => 50);
+    flash.offset = 210;
+    flash.late = true;
+    view.rerender(thread(5));
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+    flash.late = false;
+    flash.heights = [116, ...Array.from({ length: 14 }, () => 50)];
+    view.rerender(thread(5));
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 276, animated: false });
+
+    // What stands over the first item goes away: the library does not reckon with it.
+    flash.heights = [116, ...Array.from({ length: 19 }, () => 50)];
+    flash.offset = 526;
+    view.rerender(thread(0));
+    scrollThread(526, 200, 1_300);
+    now.mockReturnValue(3_000);
+    flash.over = 40;
+    view.rerender(thread(0));
+    expect(flash.scrollToOffset).toHaveBeenLastCalledWith({ offset: 566, animated: false });
+
+    // A phone's list that still moves is left to its own way.
+    flash.offset = 566;
+    scrollThread(566, 200, 1_300);
+    flash.scrollToOffset.mockClear();
+    flash.over = 0;
+    view.rerender(thread(0));
+    expect(flash.scrollToOffset).not.toHaveBeenCalled();
+    now.mockRestore();
   });
 
   it('a reader far up who asks for the last item is at the end again', () => {

@@ -352,10 +352,12 @@ describe('ThreadScreenView', () => {
           viewport === COMPACT ? 1 : 0,
         );
         if (vm.status === 'ready') {
-          // One bubble for each message, in the thread's list, and the other member as the heading.
+          // One bubble for each message, in the thread's list, and the other member as the heading. The
+          // oldest one waits for what came before it.
+          const { items, status } = vm.data.messages;
           const list = screen.getByTestId('messages.thread');
           expect(within(list).queryAllByTestId('messages.bubble'), said).toHaveLength(
-            vm.data.messages.items.length,
+            status !== 'end' && items.length > 1 ? items.length - 1 : items.length,
           );
           const { user } = vm.data.other;
           expect(
