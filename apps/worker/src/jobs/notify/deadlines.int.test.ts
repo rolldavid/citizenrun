@@ -727,6 +727,76 @@ describe('J-notify.deadlines', () => {
     }
   });
 
+  const PARTISAN = {
+    partisan: true,
+    elections: [
+      {
+        kind: 'primary',
+        party: 'democratic',
+        tracks: [
+          { track: 'party_primary', closesOn: CLOSES_ON, closesTime: '17:00' },
+          { track: 'write_in', closesOn: CLOSES_ON, closesTime: '17:00' },
+        ],
+      },
+    ],
+  };
+
+  it('a write-in track that is sure of a disputed day names it to nobody', async () => {
+    const fixture = await fixtureOffice(PARTISAN);
+    const [electionId = ''] = fixture.electionIds;
+    const { userId } = await declarer(fixture, { ballotLine: null });
+    const { userId: partyId } = await declarer(fixture, { ballotLine: 'party:democratic' });
+    const followerId = await follower(fixture);
+    await dispute(electionId, {
+      track: 'party_primary',
+      computed: CLOSES_ON,
+      scraped: addDays(CLOSES_ON, 5),
+    });
+    for (const d of [30, 14, 7, 3, 1]) {
+      await run(at(d));
+    }
+    for (const id of [userId, partyId]) {
+      expect((await remindersOf(id)).map((row) => row.target)).toEqual([
+        expect.objectContaining({ closes_on: CLOSES_ON, closes_time: null, unsettled: true }),
+      ]);
+    }
+    expect(await remindersOf(followerId)).toEqual([]);
+    // A follower's reminder written before the sources differed names the day no more.
+    const now = (await loadReminderElections(getTestDb(), [electionId])).get(electionId);
+    const stored = { closesOn: CLOSES_ON, closesTime: '17:00' };
+    expect(currentDeadline(now, stored, null, addDays(CLOSES_ON, -7))).toBeNull();
+  });
+
+  it('a dispute about the write-in day is not told to a run that has another track', async () => {
+    const fixture = await fixtureOffice(PARTISAN);
+    const { userId } = await declarer(fixture, { ballotLine: null });
+    await dispute(fixture.electionIds[0], {
+      track: 'write_in',
+      computed: CLOSES_ON,
+      scraped: addDays(CLOSES_ON, 5),
+    });
+    await run(at(7));
+    const [target, ...more] = (await remindersOf(userId)).map((row) => row.target);
+    expect(target).toMatchObject({ closes_on: CLOSES_ON, closes_time: '17:00', threshold: 7 });
+    expect(target).not.toHaveProperty('unsettled');
+    expect(more).toEqual([]);
+  });
+
+  it('an office with the write-in track alone is reminded of by it', async () => {
+    const fixture = await fixtureOffice({
+      partisan: true,
+      elections: [{ tracks: [{ track: 'write_in', closesOn: CLOSES_ON, closesTime: '17:00' }] }],
+    });
+    const { userId } = await declarer(fixture, { ballotLine: null });
+    const followerId = await follower(fixture);
+    await run(at(7));
+    for (const id of [userId, followerId]) {
+      expect((await remindersOf(id)).map((row) => row.target)).toMatchObject([
+        { closes_on: CLOSES_ON, closes_time: '17:00', threshold: 7 },
+      ]);
+    }
+  });
+
   it('a later track keeps its own date', async () => {
     const fixture = await fixtureOffice({
       elections: [
