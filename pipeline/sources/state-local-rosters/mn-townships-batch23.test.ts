@@ -46,7 +46,7 @@ describe('Minnesota batch 23 county township and municipal adapters', () => {
         item(92, 211, 'Casey Bennett, Ch., 200 Oak Rd, Example MN 55001'),
       ],
       [
-        item(101, 159, '2022-2025'),
+        item(101, 159, '2021-2024'),
         item(101, 211, 'Expired Holder, 300 Pine St, Example MN 55001'),
       ],
       [item(110, 211, 'Undated Holder, 350 Oak St, Example MN 55001')],

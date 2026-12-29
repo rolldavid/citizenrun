@@ -34,6 +34,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
@@ -579,7 +580,7 @@ export function mergeKsIkeLabCountyHolders(
     const key = ksIkeLabCohortKey(row.unit.name, row.officeTitle ?? '', row.seat);
     if (seenCohorts.has(key)) continue;
     if (reElectedIn2026.has(key)) continue;
-    if (row.termEnd !== null && row.termEnd <= today) continue;
+    if (isTermEndBeyondReaderFloor(row.termEnd, today)) continue;
     seenCohorts.add(key);
     out.push(row);
   }

@@ -1,4 +1,6 @@
 import { Readable } from 'node:stream';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { expect, it } from 'vitest';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { loadSources } from '../../lib/data-files.ts';
@@ -6,6 +8,7 @@ import type { Fetcher } from '../../lib/fetch/types.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import {
+  municipalCouncilTargets,
   municipalMayorTargets,
   leagueFallback,
   retainLeague,
@@ -13,6 +16,8 @@ import {
 } from '../../stages/local/municipal-mayors.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
+import { iowaDirectories } from './ia.ts';
 import {
   IA_LEAGUE,
   leagueProfiles,
@@ -23,6 +28,8 @@ import {
   leagueGroup,
   readIaGroups,
 } from './ia-league.ts';
+
+const FIXTURES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '__fixtures__');
 
 const today = '2026-12-20',
   checkedAt = today + 'T18:00:00Z',
@@ -95,12 +102,19 @@ function model(code = '19007') {
   };
 }
 
-it('requires a unique link in the public index with one exact organization and county', () => {
+it('requires a unique link in the public index with matching organization and listed county', () => {
   expect(leagueProfiles(index, [target])).toEqual([{ target, url }]);
+  expect(leagueProfiles(index.replace('Sample', 'Sample, Neighbor'), [target])).toEqual([
+    { target, url },
+  ]);
+  expect(leagueProfiles(index.replace('Sample', 'Neighbor, Sample'), [target])).toEqual([
+    { target, url },
+  ]);
   for (const changed of [
     index.replace('/cities/555', '//elsewhere.example.org/cities/555'),
     index.replace('/555', '/555?ref=other'),
-    index.replace('Sample', 'Sample, Neighbor'),
+    index.replace('Sample', 'Other, Neighbor'),
+    index.replace('Sample', 'Sampleton'),
     index.replace('Organization', 'County'),
     index.replace('>Example</td>', '>Another</td>'),
     index.replace(line, line + line.replace('555', '556')),
@@ -153,7 +167,8 @@ it('requires a single named mayor in the correct government form and ignores con
 it('checks government evidence, dates, exact city, county and single active office again on replay', () => {
   const f = model();
   expect(municipalMayorTargets(f, 'IA')).toMatchObject([target]);
-  expect(municipalMayorTargets(model('19001'), 'IA')).toEqual([]);
+  // Cities in counties with their own county election directory are also queried on the League.
+  expect(municipalMayorTargets(model('19001'), 'IA')).toMatchObject([target]);
   expect(placeDirectoryRows(f).holdings).toHaveLength(1);
   for (const change of [
     { refs: f.refs.slice(1) },
@@ -468,4 +483,98 @@ it('reads mayors in non-Mayor-council forms only for cities with a 2023 or 2025 
       ['Council Member', 'Charlie Example'],
     ]);
   }
+});
+
+it('matches multi-county cities from saved Iowa League fixtures and lets the fuller fallback win for covered counties', async () => {
+  const indexSample = await readSavedSample(
+    path.join(FIXTURES_DIR, 'ia-league', 'index-sample.html'),
+  );
+  const indexHtml = new TextDecoder().decode(indexSample.bytes);
+  const targets = [
+    { city: 'Urbandale', county: 'Polk', place: '1979950' },
+    { city: 'Nashua', county: 'Chickasaw', place: '1955425' },
+    { city: 'West Des Moines', county: 'Dallas', place: '1983910' },
+    { city: 'Alexander', county: 'Franklin', place: '1901180' },
+  ];
+  expect(leagueProfiles(indexHtml, targets)).toEqual([
+    { target: targets[3], url: 'https://iowaleague.org/cities/112/' },
+    { target: targets[1], url: 'https://iowaleague.org/cities/699/' },
+    { target: targets[0], url: 'https://iowaleague.org/cities/964/' },
+    { target: targets[2], url: 'https://iowaleague.org/cities/1009/' },
+  ]);
+
+  const profileSample = await readSavedSample(
+    path.join(FIXTURES_DIR, 'ia-league', 'urbandale-profile.html'),
+  );
+  const profileHtml = new TextDecoder().decode(profileSample.bytes);
+  const polkTarget = { city: 'Urbandale', county: 'Polk', place: '1979950' };
+  const dallasTarget = { city: 'Urbandale', county: 'Dallas', place: '1979950' };
+  const wrongCountyTarget = { city: 'Urbandale', county: 'Warren', place: '1979950' };
+
+  const parsedPolk = leagueOfficials(profileHtml, polkTarget, profileSample.meta.url, today);
+  const parsedDallas = leagueOfficials(profileHtml, dallasTarget, profileSample.meta.url, today);
+  expect(parsedPolk).toHaveLength(6);
+  expect(parsedDallas).toHaveLength(6);
+  expect(leagueOfficials(profileHtml, wrongCountyTarget, profileSample.meta.url, today)).toEqual(
+    [],
+  );
+
+  // Verify covered county cities are included in municipalCouncilTargets and compete via leagueFallback.
+  const f = model('19069');
+  const cityUnit = f.units.find((u) => u.kind === 'city');
+  if (!cityUnit) throw Error('missing city unit');
+  const councilOffice = office('ia-example-council', {
+    title: cityUnit.name + ' Council',
+    jurisdiction_key: cityUnit.source_key,
+    office_type_id: 'city-council',
+    district_key: 'tiger:place:' + target.place,
+    seats: 5,
+    body_size: 5,
+  });
+  const councilRef = officeRef(councilOffice.slug, {
+    jurisdiction_kind: 'city',
+    jurisdiction_key: cityUnit.source_key,
+    district_key: councilOffice.district_key,
+    template_key: 'city-council',
+    office_type_id: 'city-council',
+    county_geoid: '19069',
+    seats: 5,
+    body_size: 5,
+    partisan: false,
+  });
+  expect(
+    municipalCouncilTargets(
+      {
+        units: f.units,
+        refs: [...f.refs, councilRef],
+        records: new Map([...f.records, [councilOffice.slug, councilOffice]]),
+      },
+      'IA',
+    ),
+  ).toMatchObject([{ city: 'Example', county: 'Sample', seats: 5 }]);
+
+  const iaCityFallbackKeys = new Set(
+    iowaDirectories.filter((s) => s.kind === 'city').map((s) => s.key),
+  );
+  const leagueHoldings = Array.from({ length: 5 }, (_, i) => ({
+    kind: 'directory',
+    officeKey: 'ia-nashua-council',
+    directory: 'ia-league-2',
+    name: `League Member ${String(i + 1)}`,
+    proof: { source_url: 'https://iowaleague.org/cities/699/' },
+  }));
+  const countyShortHoldings = Array.from({ length: 4 }, (_, i) => ({
+    kind: 'directory',
+    officeKey: 'ia-nashua-council',
+    directory: 'ia-19037-city-officials',
+    name: `County Member ${String(i + 1)}`,
+    proof: { source_url: 'https://chickasawcountyelections.iowa.gov/elected_officials/city/' },
+  }));
+  const chosen = leagueFallback(
+    [...countyShortHoldings, ...leagueHoldings],
+    [],
+    [],
+    iaCityFallbackKeys,
+  );
+  expect(chosen).toEqual(leagueHoldings);
 });

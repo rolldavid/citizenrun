@@ -1,0 +1,22 @@
+# Verified municipal and local election cycles for IL.
+- state: IL
+  unit_key: census:162474
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.shawlocal.com/northwest-herald/2024/12/10/here-are-the-candidates-who-have-filed-so-far-in-mchenry-county-for-2025-spring-election/
+  quote: is not up for reelection next year. His term expires in 2027.
+  citation: 10 ILCS 5/2A-27
+  read_on: 2026-12-27
+- state: IL
+  unit_key: census:162491
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-04-06
+  seats_up: 3
+  source_url: https://mcleancountyil.gov/DocumentCenter/View/28841/2025-Consolidated-Election-Abstract-Canvass
+  quote: For Commissioner Full 4-Year Term
+  read_on: 2026-12-28

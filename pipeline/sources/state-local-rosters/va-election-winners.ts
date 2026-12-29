@@ -528,6 +528,8 @@ export type NormalizedUnitTarget = {
   readonly seat: string | null;
   readonly role: string | null;
   readonly termYearsHint: number | null;
+  /** Canonical sorted partner signature for joint county/city constitutional contests, else null. */
+  readonly jointContestKey?: string | null;
 };
 
 function parseJointLocalityEntry(part: string): {
@@ -592,7 +594,18 @@ export function normalizeVirginiaUnit(
       .replace(/\s+District$/iu, '')
       .trim();
     const swcdName = `${titleCase(rawDistrict)} Soil and Water Conservation District`;
-    const seatPlace = countyName ?? cityName ?? (paren !== null ? titleCase(paren) : null);
+    const seatPlace =
+      countyName !== null
+        ? countyName === 'Roanoke'
+          ? 'Roanoke County'
+          : countyName
+        : cityName !== null
+          ? cityName === 'Roanoke'
+            ? 'Roanoke City'
+            : cityName
+          : paren !== null
+            ? titleCase(paren)
+            : null;
     return [
       {
         state: 'VA',
@@ -787,7 +800,7 @@ export function normalizeVirginiaUnit(
       return [
         {
           state: 'VA',
-          name: `${townSchool} Public Schools`,
+          name: `${townSchool} Town Public Schools`,
           kind: 'school_district',
           county: countyName,
           officeTitle: 'School Board',
@@ -884,23 +897,29 @@ export function normalizeVirginiaUnit(
     if (locality === '') {
       const listSource = district.includes(',') ? district : (paren ?? '');
       if (!listSource.includes(',')) return [];
-      const targets: NormalizedUnitTarget[] = [];
+      const participants: { readonly name: string; readonly kind: 'county' | 'city' }[] = [];
       for (const piece of listSource.split(',')) {
         const parsed = parseJointLocalityEntry(piece);
-        if (parsed === null) continue;
-        targets.push({
-          state: 'VA',
-          name: parsed.name,
-          kind: parsed.kind,
-          county: null,
-          officeTitle: canonicalOfficer.title,
-          bodyName: null,
-          seat: null,
-          role: null,
-          termYearsHint: canonicalOfficer.termYears,
-        });
+        if (parsed !== null) participants.push(parsed);
       }
-      return targets;
+      if (participants.length === 0) return [];
+      const jointContestKey = [
+        ...new Set(participants.map((p) => `${p.kind}:${p.name.toLowerCase()}`)),
+      ]
+        .sort()
+        .join('|');
+      return participants.map((parsed) => ({
+        state: 'VA',
+        name: parsed.name,
+        kind: parsed.kind,
+        county: null,
+        officeTitle: canonicalOfficer.title,
+        bodyName: null,
+        seat: null,
+        role: null,
+        termYearsHint: canonicalOfficer.termYears,
+        jointContestKey,
+      }));
     }
 
     if (countyName !== null) {
@@ -1172,7 +1191,9 @@ export function indexScheduleMultiClass(scheduleRows: readonly DirectoryRow[]): 
           : `${row.unit.name} County Public Schools`
         : row.unit.kind === 'city'
           ? `${row.unit.name} City Public Schools`
-          : `${row.unit.name} Public Schools`
+          : row.unit.kind === 'town'
+            ? `${row.unit.name} Town Public Schools`
+            : `${row.unit.name} Public Schools`
       : row.unit.name;
     const bKey = bodyKeyOf({
       kind: unitKind,
@@ -1487,13 +1508,21 @@ export function buildVirginiaWinnersRoster(input: {
     }
   }
 
-  // Group records by normalized (unit, office, seat) label.
+  // Group records by normalized (unit, office, seat) label, and track distinct joint contest
+  // partnerships per independent city role so a city appearing in two distinct joint contests
+  // (such as Galax with both Carroll County and Grayson County) is held regardless of row order.
   const groups = new Map<string, ParsedWinnerRecord[]>();
+  const cityJointContests = new Map<string, Set<string>>();
   for (const rec of records) {
     const key = labelKeyOf(rec.target);
     const list = groups.get(key) ?? [];
     list.push(rec);
     groups.set(key, list);
+    if (rec.target.kind === 'city' && rec.target.jointContestKey) {
+      const partnerships = cityJointContests.get(key) ?? new Set<string>();
+      partnerships.add(rec.target.jointContestKey);
+      cityJointContests.set(key, partnerships);
+    }
   }
 
   const rawRows: DirectoryRow[] = [];
@@ -1502,6 +1531,13 @@ export function buildVirginiaWinnersRoster(input: {
   for (const [key, group] of groups) {
     const sampleTarget = group[0]?.target;
     if (sampleTarget === undefined) continue;
+    const jointPartners = cityJointContests.get(key);
+    if (jointPartners !== undefined && jointPartners.size >= 2) {
+      unread.push(
+        `Held ambiguous dual joint contest for ${sampleTarget.name} ${sampleTarget.officeTitle}`,
+      );
+      continue;
+    }
     const bKey = bodyKeyOf(sampleTarget);
     const knownBodySeats = knownSeats.get(bKey);
     const isTwoYear = twoYearTermKeys.has(key);
@@ -1560,30 +1596,45 @@ export function buildVirginiaWinnersRoster(input: {
       activeRegulars.length <= 1;
 
     // Rest-of-term (unexpired term) detection for single-seat odd-year Virginia offices:
-    // When a one-seat county board, county school board, or county/city constitutional officer
-    // had its full-term election in an odd year (e.g. 2023 or 2025) and votes again in an even
-    // year (e.g. 2024 or 2026) without "Special" in the contest heading while that full term is
-    // still running, the winner fills ONLY the remainder of the running full term.
-    // Norfolk, Newport News, and multi-seat/multi-class labels are excluded.
+    // - When a one-seat county board, county school board, or county/city constitutional officer
+    //   had its full-term election in an odd year (e.g. 2023 or 2025) and votes again in an even
+    //   year (e.g. 2024 or 2026) without "Special" in the contest heading while that full term is
+    //   still running, the winner fills ONLY the remainder of the running full term.
+    // - For counties, county school boards, and shared (joint) constitutional contests (where the
+    //   regular cycle follows county years, e.g. 2023 -> 2027), a vote in an intervening odd year
+    //   (such as 2025 for a 2023-2027 shared sheriff term in Rockbridge and Lexington) likewise
+    //   fills only the remainder of the running full term. Independent cities voting alone (such
+    //   as Emporia, Falls Church, and Norton sheriffs in 2025) keep their regular city cycle.
+    // - Norfolk, Newport News, and multi-seat/multi-class labels are excluded.
     let runningFullTermYear: number | null = null;
+    const isSharedContest = group.some((r) => Boolean(r.target.jointContestKey));
+    const eligibleEvenRestOfTerm =
+      newestRegularYear !== null &&
+      newestRegularYear % 2 === 0 &&
+      (sampleTarget.kind === 'county' ||
+        (sampleTarget.kind === 'school_district' && sampleTarget.county !== null) ||
+        (sampleTarget.kind === 'city' &&
+          CONSTITUTIONAL_OFFICER_TITLES.has(sampleTarget.officeTitle)));
+    const eligibleOddRestOfTerm =
+      newestRegularYear !== null &&
+      newestRegularYear % 2 === 1 &&
+      (sampleTarget.kind === 'county' ||
+        (sampleTarget.kind === 'school_district' && sampleTarget.county !== null) ||
+        isSharedContest);
     if (
       isSingleSeatNewest &&
       activeRegulars.length === 1 &&
       regulars.every((r) => r.seats === 1) &&
       newestRegularYear !== null &&
-      newestRegularYear % 2 === 0 &&
       !REST_OF_TERM_EXCLUDED_UNITS.has(sampleTarget.name.toLowerCase()) &&
-      (sampleTarget.kind === 'county' ||
-        (sampleTarget.kind === 'school_district' && sampleTarget.county !== null) ||
-        (sampleTarget.kind === 'city' &&
-          CONSTITUTIONAL_OFFICER_TITLES.has(sampleTarget.officeTitle)))
+      (eligibleEvenRestOfTerm || eligibleOddRestOfTerm)
     ) {
       const contestYears = [
         ...new Set([...regularYears, ...(regularSingleSeatContestYears.get(key) ?? [])]),
       ].sort((a, b) => a - b);
-      const prevOdd = [...contestYears]
-        .reverse()
-        .find((y) => y < newestRegularYear && y % 2 === 1 && newestRegularYear < y + termYears);
+      const prevOdd = contestYears.find(
+        (y) => y < newestRegularYear && y % 2 === 1 && newestRegularYear < y + termYears,
+      );
       if (prevOdd !== undefined) {
         runningFullTermYear = prevOdd;
       }

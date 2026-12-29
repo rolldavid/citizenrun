@@ -785,17 +785,6 @@ export function reconcileMtOpiTrusteesWithJuneAudits(input: {
   let newReplacementCount = 0;
   let skippedStaleAuditCount = 0;
 
-  const activeBySystem = new Map<string, Map<string, DirectoryRow>>();
-  for (const row of input.activeOpiRows) {
-    if (row.holder === null) continue;
-    const sysKey = normalizeMtSchoolSystemName(row.unit.name).toLowerCase();
-    const pKey =
-      nameKey(row.holder.first ?? '', row.holder.last ?? '') ?? row.holder.full.toLowerCase();
-    const bucket = activeBySystem.get(sysKey) ?? new Map<string, DirectoryRow>();
-    bucket.set(pKey, row);
-    activeBySystem.set(sysKey, bucket);
-  }
-
   const expiredBySystem = new Map<string, Map<string, MtOpiExpiredTrustee>>();
   for (const exp of input.expiredOpiTrustees) {
     const sysKey = normalizeMtSchoolSystemName(exp.systemName).toLowerCase();
@@ -804,6 +793,18 @@ export function reconcileMtOpiTrusteesWithJuneAudits(input: {
     const bucket = expiredBySystem.get(sysKey) ?? new Map<string, MtOpiExpiredTrustee>();
     bucket.set(pKey, exp);
     expiredBySystem.set(sysKey, bucket);
+  }
+
+  const activeBySystem = new Map<string, Map<string, DirectoryRow>>();
+  for (const row of input.activeOpiRows) {
+    if (row.holder === null) continue;
+    const sysKey = normalizeMtSchoolSystemName(row.unit.name).toLowerCase();
+    const pKey =
+      nameKey(row.holder.first ?? '', row.holder.last ?? '') ?? row.holder.full.toLowerCase();
+    if (expiredBySystem.get(sysKey)?.has(pKey) === true) continue;
+    const bucket = activeBySystem.get(sysKey) ?? new Map<string, DirectoryRow>();
+    bucket.set(pKey, row);
+    activeBySystem.set(sysKey, bucket);
   }
 
   const keptActiveOpiCount = [...activeBySystem.values()].reduce((sum, b) => sum + b.size, 0);

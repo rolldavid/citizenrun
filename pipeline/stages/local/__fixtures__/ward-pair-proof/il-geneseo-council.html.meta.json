@@ -1,0 +1,10 @@
+{
+  "url": "https://www.cityofgeneseo.com/government/city-council-members/",
+  "fetchedAt": "2026-12-27T12:49:00.000Z",
+  "sha256": "bc5f47b8bbbe500a17084c85d2fa5c4500da4a49ea1638a3544a80af5c6c0a4e",
+  "contentType": "text/html",
+  "originalSha256": "c10381ed2ca0b639d9fb3df639f955dba10f566476bd09a92991d005be7ea03e",
+  "transformations": [
+    "Removed scripts, styles, and embedded assets; redacted emails, phone numbers, and street addresses."
+  ]
+}

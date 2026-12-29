@@ -16,6 +16,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   withoutContact,
   words,
@@ -123,6 +124,25 @@ export function parseFairfaxSupervisorsHtml(
     if (seenSeats.has(seatKey)) return null;
     seenSeats.add(seatKey);
 
+    if (isExplicitVacancyText(rawName)) {
+      rows.push(
+        directoryRow({
+          directory: VA_FAIRFAX_SUPERVISORS.key,
+          unit: { state: 'VA', name: 'Fairfax County', kind: 'county', county: null },
+          officeTitle: 'Board of Supervisors',
+          bodyName: 'Board of Supervisors',
+          seat,
+          holder: null,
+          vacant: true,
+          role,
+          selection: 'elected',
+          sourceUrl: source.sourceUrl,
+          quote: heading,
+          readOn: source.readOn,
+        }),
+      );
+      continue;
+    }
     if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) {
       unread.push(`${seat} | ${heading}`);
       continue;

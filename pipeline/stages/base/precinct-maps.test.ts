@@ -1,7 +1,10 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { district, geometry } from '../../bundle/testing/rows.ts';
 import type { PrecinctMapEntry } from '../../lib/data-files-precinct-maps.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import type { VotingDistrictLayer } from '../s01-base.ts';
+import { featuresFromGeoJson, lookupProducts } from './geometry.ts';
 import {
   arcgisPrecinctQueryUrl,
   extractPrecinctIdentifier,
@@ -61,6 +64,27 @@ const FL_BROWARD_ENTRY: PrecinctMapEntry = {
   state: 'FL',
   state_fips: '12',
   dataset: 'fl-broward-precincts',
+  edition: '2026-08-14',
+  map_year: 2024,
+  format: 'arcgis_geojson',
+  url: 'https://bcgishub.broward.org/hbm/rest/services/OpenData2/BrowardCountyVoterPrecincts_2024/FeatureServer/12',
+  source_url: 'https://www.arcgis.com/home/item.html?id=f39bdcc5156049948571772350760a3c',
+  key_field: 'NAME',
+  county_fips_mode: 'fixed',
+  label_field: 'NAME',
+  expected_count: 358,
+  expected_counties: 1,
+  counties: ['12011'],
+  replaces_2020_vtd: true,
+  max_record_count: 2000,
+  last_edit_ms: 1786696841000,
+  checked_on: '2026-12-27',
+};
+
+const FL_PREFIX5_ENTRY: PrecinctMapEntry = {
+  state: 'FL',
+  state_fips: '12',
+  dataset: 'fl-prefix5-test',
   edition: '2024-11-05',
   map_year: 2024,
   format: 'geojson_gz',
@@ -108,6 +132,10 @@ describe('precinct-maps base reader helpers', () => {
       'p26',
       'p26county',
     ]);
+
+    // Broward single-county ArcGIS layer omits county_field and queries only OBJECTID + NAME.
+    const flUrl = new URL(arcgisPrecinctQueryUrl(FL_BROWARD_ENTRY, 0, 2000));
+    expect((flUrl.searchParams.get('outFields') ?? '').split(',')).toEqual(['OBJECTID', 'NAME']);
   });
 
   it('keys Indiana 2026 precincts by county so repeated precinct names never collide across counties', () => {
@@ -168,11 +196,11 @@ describe('precinct-maps base reader helpers', () => {
       }),
     ).toBeNull();
 
-    // County-scoped map accepts Broward (12011) and rejects Miami-Dade (12086).
-    expect(resolvePrecinctCountyGeoid(FL_BROWARD_ENTRY, '12011-A003')).toBe('12011');
-    expect(resolvePrecinctCountyGeoid(FL_BROWARD_ENTRY, '12086-0001')).toBeNull();
+    // County-scoped prefix5 map accepts Broward (12011) and rejects Miami-Dade (12086).
+    expect(resolvePrecinctCountyGeoid(FL_PREFIX5_ENTRY, '12011-A003')).toBe('12011');
+    expect(resolvePrecinctCountyGeoid(FL_PREFIX5_ENTRY, '12086-0001')).toBeNull();
     expect(
-      extractPrecinctIdentifier(FL_BROWARD_ENTRY, {
+      extractPrecinctIdentifier(FL_PREFIX5_ENTRY, {
         GEOID: '12011-A003',
         PRECINCT: 'A003',
       }),
@@ -182,6 +210,40 @@ describe('precinct-maps base reader helpers', () => {
       code: 'A003',
       label: 'A003',
     });
+
+    // Fixed single-county Broward GIS layer resolves 12011 without a county_field attribute.
+    expect(resolvePrecinctCountyGeoid(FL_BROWARD_ENTRY, null)).toBe('12011');
+    expect(extractPrecinctIdentifier(FL_BROWARD_ENTRY, { NAME: 'A003' })).toEqual({
+      key: 'precinct:FL:12011:A003',
+      county: '12011',
+      code: 'A003',
+      label: 'A003',
+    });
+    expect(extractPrecinctIdentifier(FL_BROWARD_ENTRY, { NAME: '998' })).toBeNull();
+  });
+
+  it('parses the saved official Broward County 2024 GIS GeoJSON fixture into exact precinct:FL:12011 keys', async () => {
+    const sample = await readSavedSample(
+      join(import.meta.dirname, '__fixtures__', 'fl-broward-precincts-2024.geojson'),
+    );
+    const parsed = featuresFromGeoJson(JSON.parse(Buffer.from(sample.bytes).toString('utf8')), {
+      layer: 'FL Broward precincts',
+      fields: { id: FL_BROWARD_ENTRY.key_field, name: FL_BROWARD_ENTRY.label_field },
+    });
+    expect(parsed.invalid).toEqual([]);
+    expect(parsed.features).toHaveLength(3);
+    const ids = parsed.features.map((f) => {
+      const id = extractPrecinctIdentifier(FL_BROWARD_ENTRY, f.properties);
+      const geom = lookupProducts(f);
+      expect(geom.lookup_wkb.length).toBeGreaterThan(20);
+      expect(geom.geom_hash).toMatch(/^[0-9a-f]{64}$/u);
+      return id;
+    });
+    expect(ids).toEqual([
+      { key: 'precinct:FL:12011:A001', county: '12011', code: 'A001', label: 'A001' },
+      { key: 'precinct:FL:12011:A003', county: '12011', code: 'A003', label: 'A003' },
+      { key: 'precinct:FL:12011:X018', county: '12011', code: 'X018', label: 'X018' },
+    ]);
   });
 
   it('replaceCountyVtds drops legacy 2020 VTDs for every replaced county in the same run', () => {

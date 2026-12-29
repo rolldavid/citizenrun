@@ -11,6 +11,8 @@
 # precinct:MT: keys. Idaho and Ohio use their 2024 precinct compilations in data/precinct-maps.yaml
 # with precinct:ID: and precinct:OH: keys. Kansas uses Sedgwick County's official 2026 precinct layer
 # (precinct:KS:20173:) in data/precinct-maps.yaml alongside 2020 Census VTDs for the other counties.
+# Florida Broward County (12011) uses its official 2024 county GIS precinct layer configured in
+# data/precinct-maps.yaml (358 precincts, precinct:FL:12011: keys), replacing 2020 VTDs in Broward.
 - state: OR
 - state: SD
 - state: MT

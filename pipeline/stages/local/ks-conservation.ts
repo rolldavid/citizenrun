@@ -7,8 +7,12 @@ import {
   currentKsConservation,
   ksConservation,
   KsConservationLineSchema,
+  resolveKsConservationTermEnd,
 } from '../../sources/state-local-rosters/ks-conservation.ts';
-import type { KsConservationReport } from '../../sources/state-local-rosters/ks-conservation.ts';
+import type {
+  KsConservationNotice,
+  KsConservationReport,
+} from '../../sources/state-local-rosters/ks-conservation.ts';
 import { holderName } from '../../sources/state-local-rosters/types.ts';
 import type { RosterHolding } from '../s09-local.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
@@ -46,6 +50,7 @@ export function ksConservationSeats(input: {
   readonly duplicates: ReadonlySet<string>;
   readonly today: string;
   readonly now: Date;
+  readonly notices?: readonly KsConservationNotice[];
 }): RosterHolding[] {
   const { report } = input;
   if (!currentKsConservation(report.captured_at, input.today, input.now)) return [];
@@ -137,6 +142,15 @@ export function ksConservationSeats(input: {
         break;
       }
       seenNames.add(key);
+      const resolvedTerm =
+        input.notices && input.notices.length > 0
+          ? resolveKsConservationTermEnd({
+              district: districtName,
+              supervisorName: full,
+              reportCapturedAt: report.captured_at,
+              notices: input.notices,
+            })
+          : null;
       group.push({
         kind: 'directory',
         officeKey: ref.slug,
@@ -147,9 +161,17 @@ export function ksConservationSeats(input: {
         suffix: holder.suffix,
         seatLabel: null,
         since: null,
-        termEnd: null,
+        termEnd: resolvedTerm?.termEnd ?? null,
         sinceProof: null,
-        termEndProof: null,
+        termEndProof: resolvedTerm
+          ? {
+              source_url: resolvedTerm.notice.sourceUrl,
+              confidence: 'medium',
+              checked_at: `${resolvedTerm.notice.paperDate}T00:00:00.000Z`,
+              quote: resolvedTerm.notice.quote,
+              rule_citation: ksConservation.statute,
+            }
+          : null,
         website: null,
         proof: {
           source_url: ksConservation.url,

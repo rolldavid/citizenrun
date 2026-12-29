@@ -418,10 +418,18 @@ describe('the four joins match on each pilot state fixture', () => {
     const meRows = out.filter((r) => r.fips_state === '23');
 
     // Five dissolved units are dropped; Barnwell (182724) stays active; Clarendon (994527) is added.
-    expect(scRows.map((r) => [r.pid6, r.unit_name, r.active])).toEqual([
+    const scSchoolRows = scRows.filter((r) => r.tab === 'School District');
+    expect(scSchoolRows.map((r) => [r.pid6, r.unit_name, r.active])).toEqual([
       ['182724', 'BARNWELL COUNTY SCHOOL DISTRICT', true],
       ['994527', 'Clarendon County School District', true],
     ]);
+    // Watershed conservation districts added under S.C. Code § 48-11-100 appear as active special districts.
+    const scWatershedRows = scRows.filter(
+      (r) =>
+        r.tab === 'Special District' && r.unit_name.includes('Watershed Conservation District'),
+    );
+    expect(scWatershedRows).toHaveLength(28);
+    expect(scWatershedRows.every((r) => r.active)).toBe(true);
     // South Freeport Water District (185785) moved out of SC into Maine (FIPS 23).
     expect(meRows.map((r) => [r.pid6, r.state, r.fips_state])).toEqual([['185785', 'ME', '23']]);
   });

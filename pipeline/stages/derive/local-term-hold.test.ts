@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { AZ_LAPAZ_DISTRICT_BOARDS } from '../../sources/state-local-rosters/az-lapaz-district-boards.ts';
 import { AZ_MARICOPA_SCHOOL_BOARDS } from '../../sources/state-local-rosters/az-maricopa-school-boards.ts';
 import { AZ_MOHAVE_SCHOOL_BOARDS } from '../../sources/state-local-rosters/az-mohave-school-boards.ts';
+import { IL_COOK_CLERK_OFFICIALS } from '../../sources/state-local-rosters/il-cook-clerk.ts';
 import { AZ_PRECINCT_OFFICERS } from '../../sources/state-local-rosters/az-precinct-officers.ts';
 import { AZ_UNOPPOSED_BOARDS } from '../../sources/state-local-rosters/az-unopposed-boards.ts';
 import { KS_IKE_LAB_COUNTY_OFFICERS } from '../../sources/state-local-rosters/ks-ike-lab-county-officers.ts';
@@ -18,6 +19,7 @@ describe('how long a holder is kept past the end of the term', () => {
       AZ_LAPAZ_DISTRICT_BOARDS,
       AZ_MARICOPA_SCHOOL_BOARDS,
       AZ_MOHAVE_SCHOOL_BOARDS,
+      IL_COOK_CLERK_OFFICIALS,
       AZ_UNOPPOSED_BOARDS,
       AZ_PRECINCT_OFFICERS,
       KS_IKE_LAB_COUNTY_OFFICERS,

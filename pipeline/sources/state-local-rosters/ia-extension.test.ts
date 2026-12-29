@@ -95,8 +95,14 @@ it('accepts only an intact current roster with one exact county and an explicit 
     original.replace('</ul>', ''),
   ])
     expect(extensionRows(altered, source, today)?.length ?? 0).toBe(0);
-  expect(extensionRows(original, source, '2027-01-08')).toEqual([]);
-  expect(extensionRows(original.replaceAll('2026', '2030'), source, '2027-01-08')).toHaveLength(9);
+  expect(extensionRows(original, source, '2027-01-01')).toHaveLength(9);
+  expect(extensionRows(original, source, '2027-01-02')).toHaveLength(9);
+  expect(extensionRows(original, source, '2027-01-05')).toHaveLength(9);
+  expect(extensionRows(original, source, '2027-03-01')).toHaveLength(9);
+  expect(extensionRows(original, source, '2027-03-02')).toEqual([]);
+  expect(extensionRows(original.replaceAll('2026', '2030'), source, '2027-01-01')).toEqual([]);
+  expect(extensionRows(original.replaceAll('2026', '2030'), source, '2027-01-02')).toHaveLength(9);
+  expect(extensionRows(original.replaceAll('2026', '2030'), source, '2027-01-05')).toHaveLength(9);
   for (const pos of ['Vice-Chair', 'Chairman', 'Chairperson', 'Secretary/Treasurer', 'Member'])
     expect(extensionRows(original.replace('Chair', pos), source, today), pos).toHaveLength(9);
   expect(extensionDay('2028-11-01')).toBeUndefined();
@@ -171,8 +177,10 @@ it('requires exact group, page, period, title, and matching current unoccupied c
   const kept = failed('2026-12-28');
   expect(kept).toHaveLength(9);
   expect(kept.every((h) => h.carried === true && h.proof.checked_at === checkedAt)).toBe(true);
-  // In the new year a council with members whose year is over is no longer whole.
-  expect(failed('2027-01-15')).toEqual([]);
+  // Iowa retains just-ended 2026 terms through March 1 so seats stay visible while updated pages publish,
+  // then drops the incomplete council on March 2.
+  expect(failed('2027-01-15')).toHaveLength(9);
+  expect(failed('2027-03-02')).toEqual([]);
 });
 it('skips fresh groups and stops the shared host on a refusal', async () => {
   const bucket = createMemoryBucket(),

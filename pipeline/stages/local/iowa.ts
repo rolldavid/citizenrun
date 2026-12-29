@@ -216,12 +216,17 @@ export function iowaSeats(input: {
   }
   for (const [slug, group] of groups) {
     const names = new Set(group.rows.map((r) => nameKey(r.first, r.last)));
+    const first = group.rows[0];
+    const isSchoolBoard =
+      first?.unit_kind === 'school_district' && first.office_title === 'Board of Directors';
+    const countOk = isSchoolBoard
+      ? group.rows.length >= 1 && group.rows.length <= group.size
+      : group.rows.length === group.size;
     if (
-      new Set(group.rows.map((r) => r.seat)).size !== 1 ||
-      group.rows.length !== group.size ||
+      !countOk ||
       names.has(null) ||
-      names.size !== group.size ||
-      ((group.size === 9 || group.rows[0]?.unit_kind === 'special_district') &&
+      names.size !== group.rows.length ||
+      ((group.size === 9 || first?.unit_kind === 'special_district') &&
         (!countyBalance(
           group.rows.map((r) => r.term_end),
           group.size,

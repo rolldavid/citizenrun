@@ -1,0 +1,11 @@
+{
+  "url": "https://enr.electionsfl.org/ALA/3617/Summary/",
+  "fetchedAt": "2026-12-27T12:44:07.352Z",
+  "sha256": "9b83e23c3025caab69f5c81e21074c8d158d1b2468eaf02a0c2bca7c747379c7",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "5cf6ba60240b1ab1bd275a358e61b289bfc28f18e719a9f48e06d59041eb6e8a",
+  "transformations": [
+    "Extracted Alachua County August 2024 precinct committee ResultsRow blocks (layout 2) with navigation and scripts omitted.",
+    "Normalized CRLF line endings to LF."
+  ]
+}

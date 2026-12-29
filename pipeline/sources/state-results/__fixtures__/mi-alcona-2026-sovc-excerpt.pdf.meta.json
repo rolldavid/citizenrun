@@ -1,0 +1,11 @@
+{
+  "url": "https://alconacountymi.com/wp-content/uploads/2026/11/StatementOfVotesCastRPT-2.pdf",
+  "fetchedAt": "2026-12-27T12:33:00.000Z",
+  "sha256": "3f8599a6385acb8e48e9f0e52f34ee9e715539def6790d2a1f913ea5c8b0040c",
+  "contentType": "application/pdf",
+  "originalSha256": "6aa29f16e19452e2b4116191bd2205ccb32249a70cc7a5960e0ba0a7490f8cc1",
+  "transformations": [
+    "Subset to cover and local contest pages (1,64,85,90,91,92,93) from official county PDF.",
+    "Public ballot totals only; contains no personal contact details."
+  ]
+}

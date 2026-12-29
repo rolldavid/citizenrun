@@ -104,16 +104,25 @@ describe('Minnesota county township registers', () => {
       quote: 'Fixture Township … Treasurer … Jordan Fiction … 2025-2027',
     });
   });
-  it('rejects incomplete boards, combined roles, duplicate officers, stale and appointed rows', () => {
+  it('keeps clear rows per role while rejecting merged roles, duplicate officers, over-capacity boards, stale and appointed rows', () => {
     const change = (a: string, b: string) =>
       read(table().map((it) => (it.str === a ? { ...it, str: b } : it)));
+    // Dropping one invalid/vacant supervisor keeps the other 2 supervisors + Clerk + Treasurer.
     for (const replacement of ['Vacant Seat', 'Private Seat 123', 'Acting Supervisor'])
-      expect(change('Terry Fixture', replacement)).toHaveLength(2);
+      expect(change('Terry Fixture', replacement)).toHaveLength(4);
     expect(change('Terry Fixture', 'Terry Fixture, Jr.')).toHaveLength(5);
-    expect(change('Terry Fixture', 'Fixture, Terry')).toHaveLength(2);
+    expect(change('Terry Fixture', 'Fixture, Terry')).toHaveLength(4);
+    // Duplicate person across roles still drops the whole town.
     expect(change('Terry Fixture', 'River Example')).toHaveLength(0);
-    expect(change('Clerk', 'Clerk-Treasurer')).toHaveLength(0);
-    expect(change('2024-2027', '2023-2026')).toHaveLength(2);
+    // Merged Clerk-Treasurer is never split, while the 3 clear supervisors + separate Treasurer stay.
+    expect(change('Clerk', 'Clerk-Treasurer').map((r) => r.office_title)).toEqual([
+      'Chairperson',
+      'Supervisor',
+      'Supervisor',
+      'Treasurer',
+    ]);
+    // Ended term drops only that supervisor, keeping the 2 active supervisors + Clerk + Treasurer.
+    expect(change('2024-2027', '2023-2026')).toHaveLength(4);
     expect(change('2026-2028', 'Appointed')).toHaveLength(4);
     expect(change('March', 'November')).toHaveLength(0);
     expect(
@@ -127,8 +136,13 @@ describe('Minnesota county township registers', () => {
       kind: 'ok',
       counts: { holders: 5 },
     });
+    // On March 9, 2027, only the 2027 chair and 2027 treasurer expire; 2028/2029 supervisors + 2028 clerk stay.
     const mar9 = parseTownshipPages([table()], morrison, '2027-03-09');
-    expect(mar9.kind === 'ok' && mar9.rows.map((r) => r.officeTitle)).toEqual(['Clerk']);
+    expect(mar9.kind === 'ok' && mar9.rows.map((r) => r.officeTitle)).toEqual([
+      'Supervisor',
+      'Supervisor',
+      'Clerk',
+    ]);
     expect(parseTownshipPages([table()], morrison, '2029-01-01').kind).toBe('format');
   });
   it('tolerates Morrison table column shifts up to 3 points without bleeding into adjacent columns', () => {
@@ -181,7 +195,8 @@ describe('Minnesota county township registers', () => {
     const board = f.rows.filter(
       (r) => r.office_title !== 'Clerk' && r.office_title !== 'Treasurer',
     );
-    expect(placeDirectoryRows({ ...f, rows: board.slice(1) }).holdings).toHaveLength(0);
+    // Partial clear board (2 of 3 supervisors) stays seated; over-capacity (>3) is rejected.
+    expect(placeDirectoryRows({ ...f, rows: board.slice(1) }).holdings).toHaveLength(2);
     const jan2Read = parseTownshipPages([table()], morrison, '2027-01-02');
     if (jan2Read.kind !== 'ok') throw Error(jan2Read.kind);
     const jan2Rows = jan2Read.rows.map(directoryHolderOf).filter((r) => r !== null);
@@ -196,22 +211,26 @@ describe('Minnesota county township registers', () => {
     const mar8Read = parseTownshipPages([table()], morrison, '2027-03-08');
     if (mar8Read.kind !== 'ok') throw Error(mar8Read.kind);
     const mar8Rows = mar8Read.rows.map(directoryHolderOf).filter((r) => r !== null);
+    // On March 9, 2027, the 2028 and 2029 supervisors stay seated alongside the 2028 clerk.
     expect(
       placeDirectoryRows({
         ...f,
         rows: mar8Rows,
         today: '2027-03-09',
         checkedAt: '2027-03-09T03:00:00.000Z',
-      }).holdings.map((h) => h.officeKey),
-    ).toEqual(['mn-sample-1']);
+      })
+        .holdings.map((h) => h.officeKey)
+        .sort(),
+    ).toEqual(['mn-sample-0', 'mn-sample-0', 'mn-sample-1']);
+    // On March 14, 2028, only the 2029 supervisor remains active; on March 13, 2029 all end.
     expect(
       placeDirectoryRows({
         ...f,
         rows: mar8Rows.map((r) => ({ ...r, read_on: '2028-03-13' })),
         today: '2028-03-14',
         checkedAt: '2028-03-14T03:00:00.000Z',
-      }).holdings,
-    ).toHaveLength(0);
+      }).holdings.map((h) => h.officeKey),
+    ).toEqual(['mn-sample-0']);
   });
   it('stops at the Stevens city section and preserves township identity over a page break', () => {
     const head = [
@@ -371,20 +390,33 @@ describe('Becker County officials table', () => {
     ).toHaveLength(5);
   });
   it('holds stale and nonstandard seats without inferring a vacancy or replacing separate offices', () => {
+    // Expired or vacant chair drops only that row; active supervisors + clerk + treasurer stay.
     for (const text of [
       table.replace('2024-2027', '2023-2026'),
-      table.replace('2024-2027', '2025-2028'),
       table.replace('Taylor Sample', 'Vacant Seat'),
     ]) {
-      expect(readTable(text).map((r) => r.office_title)).toEqual(['Clerk', 'Treasurer']);
+      expect(readTable(text).map((r) => r.office_title)).toEqual([
+        'Supervisor',
+        'Supervisor',
+        'Clerk',
+        'Treasurer',
+      ]);
     }
+    // Over-capacity 4-member board drops the board while keeping Clerk and Treasurer.
+    expect(
+      readTable(
+        table.replace('</table>', row('Supervisor', 'Drew Test', '2025-2028') + '</table>'),
+      ).map((r) => r.office_title),
+    ).toEqual(['Clerk', 'Treasurer']);
+    // Merged Clerk/Treasurer is never split while keeping clear supervisors + separate Treasurer.
+    expect(
+      readTable(table.replace('>Clerk<', '>Clerk/Treasurer<')).map((r) => r.office_title),
+    ).toEqual(['Chairperson', 'Supervisor', 'Supervisor', 'Treasurer']);
     for (const text of [
       table.replace('Term', 'Term Start'),
       table.replace('OFF', 'OTHER'),
       table.replaceAll('Fixture Twp', 'Fixture City'),
       table.replace('Taylor Sample', 'Terry Fixture'),
-      table.replace('>Clerk<', '>Clerk/Treasurer<'),
-      table.replace('</table>', row('Supervisor', 'Drew Test', '2025-2028') + '</table>'),
     ])
       expect(readTable(text)).toEqual([]);
     expect(beckerOfficers(table, '2027-01-02')).toMatchObject({
@@ -393,9 +425,15 @@ describe('Becker County officials table', () => {
     });
     const beckerMar9 = beckerOfficers(table, '2027-03-09');
     expect(beckerMar9.kind === 'ok' && beckerMar9.rows.map((r) => r.officeTitle)).toEqual([
+      'Supervisor',
+      'Supervisor',
       'Clerk',
     ]);
-    expect(beckerOfficers(table, '2028-03-14').kind).toBe('format');
+    const beckerMar14 = beckerOfficers(table, '2028-03-14');
+    expect(beckerMar14.kind === 'ok' && beckerMar14.rows.map((r) => r.officeTitle)).toEqual([
+      'Supervisor',
+    ]);
+    expect(beckerOfficers(table, '2029-01-01').kind).toBe('format');
   });
   it('streams the approved URL only without keeping the page', async () => {
     const bucket = createMemoryBucket();

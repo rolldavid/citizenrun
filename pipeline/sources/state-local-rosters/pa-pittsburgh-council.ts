@@ -15,6 +15,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   withoutContact,
   words,
@@ -90,6 +91,24 @@ export function parsePittsburghCouncilHtml(
     seenDistricts.add(distNum);
 
     const seat = `District ${distNum}`;
+    if (isExplicitVacancyText(rawName)) {
+      rows.push(
+        directoryRow({
+          directory: PA_PITTSBURGH_COUNCIL.key,
+          unit: { state: 'PA', name: 'Pittsburgh', kind: 'city', county: null },
+          officeTitle: 'Council Member',
+          bodyName: 'City Council',
+          seat,
+          holder: null,
+          vacant: true,
+          selection: 'elected',
+          sourceUrl: source.sourceUrl,
+          quote: text,
+          readOn: source.readOn,
+        }),
+      );
+      continue;
+    }
     if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) {
       unread.push(`${seat} | ${text}`);
       continue;

@@ -1,0 +1,11 @@
+{
+  "url": "https://ossininglibrary.org/about-opl/trustees/about-board/",
+  "fetchedAt": "2026-12-27T12:55:17.687Z",
+  "sha256": "15932e17cea67a2d51a2d75e0f1439ed1251ca9a075d4fd94779edd21fe8e231",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "037ec498e16c613dc15b12688e037fbfcb695333ea8754ca1415cbb1ce6947ab",
+  "transformations": [
+    "Kept the main Board of Trustees overview sentence and sitting trustee list from the live official page.",
+    "Removed navigation, header, footer, scripts, styles, images, and any contact details."
+  ]
+}

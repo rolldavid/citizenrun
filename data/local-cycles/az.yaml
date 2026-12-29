@@ -1,0 +1,154 @@
+# Verified municipal and local election cycles for AZ.
+- state: AZ
+  unit_key: census:100250
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2024
+  every: 4
+  source_url: https://mesanow.org/news/public/article/3266
+  quote: to elect a Mayor and District 1, 2, and 3 Councilmembers, whose terms will expire in January 2029
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:100250
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2024
+  every: 4
+  source_url: https://mesanow.org/news/public/article/3266
+  quote: to elect a Mayor and District 1, 2, and 3 Councilmembers, whose terms will expire in January 2029
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:100250
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2024
+  every: 4
+  source_url: https://mesanow.org/news/public/article/3266
+  quote: to elect a Mayor and District 1, 2, and 3 Councilmembers, whose terms will expire in January 2029
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:100250
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2026
+  every: 4
+  source_url: https://mesanow.org/news/public/article/3620
+  quote: for the purpose of electing Councilmembers in Districts 4, 5 and 6, whose terms will expire in January 2031.
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:100250
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2026
+  every: 4
+  source_url: https://mesanow.org/news/public/article/3620
+  quote: for the purpose of electing Councilmembers in Districts 4, 5 and 6, whose terms will expire in January 2031.
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:100250
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2026
+  every: 4
+  source_url: https://mesanow.org/news/public/article/3620
+  quote: for the purpose of electing Councilmembers in Districts 4, 5 and 6, whose terms will expire in January 2031.
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:100250
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  source_url: https://mesanow.org/news/public/article/3266
+  quote: to elect a Mayor and District 1, 2, and 3 Councilmembers, whose terms will expire in January 2029
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Mayor and Council Districts 1, 3, 5, and 7 → November 7, 2028
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2026
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Council Districts 2, 4, 6, and 8 → November 3, 2026
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Mayor and Council Districts 1, 3, 5, and 7 → November 7, 2028
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2026
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Council Districts 2, 4, 6, and 8 → November 3, 2026
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Mayor and Council Districts 1, 3, 5, and 7 → November 7, 2028
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Council Districts 2, 4, 6, and 8 → November 3, 2026
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Mayor and Council Districts 1, 3, 5, and 7 → November 7, 2028
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Council Districts 2, 4, 6, and 8 → November 3, 2026
+  read_on: 2026-12-27
+- state: AZ
+  unit_key: census:207536
+  office_type_id: mayor
+  seat_label: null
+  first: 2024
+  every: 4
+  election_date: 2028-11-07
+  source_url: https://www.phoenix.gov/content/dam/phoenix/cityclerksite/documents/elections/2026_Candidate_Information_Packet.pdf
+  quote: Mayor and Council Districts 1, 3, 5, and 7 → November 7, 2028
+  read_on: 2026-12-27

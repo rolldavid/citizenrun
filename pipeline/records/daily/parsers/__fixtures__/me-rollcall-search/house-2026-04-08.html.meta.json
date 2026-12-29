@@ -1,0 +1,10 @@
+{
+  "url": "https://legislature.maine.gov/LawMakerWeb/searchresults.asp?StartWith=1",
+  "fetchedAt": "2026-12-27T08:28:00.000Z",
+  "sha256": "ffd888ddb1bd9fc090313218399ed9a2cc856bde998a39ddac097f7e6202eb5b",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "46c02dd13af75871f0e71f3f8aad30fe711d0022fb18b54c14148d4a88d6fba8",
+  "transformations": [
+    "Normalized CRLF line endings to LF"
+  ]
+}

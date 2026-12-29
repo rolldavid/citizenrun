@@ -368,7 +368,12 @@ special_districts:
     offices:
       - key: cemetery-district-directors
         office_type: special-district-other
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:148704
         title: '{jurisdiction} Director'
         seats:
           arrangement: at_large
@@ -416,6 +421,60 @@ special_districts:
             source_url: https://www.ksrevisor.gov/statutes/chapters/ch17/017_013_0037.html
             quote: Directors shall reside either (1) in the county or counties in which such cemetery district is located or (2) within 25 miles of the cemetery district boundaries.
             citation: K.S.A. 17-1337
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: clearwater-cemetery-district-trustee
+        office_type: special-district-other
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:148704
+        title: '{jurisdiction} At-Large Trustee'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.sos.ks.gov/publications/sessionlaws/2026/Chapter-23-SB-396.html
+            quote: 'The reorganized cemetery district shall have three members as follows: The member from the city of Clearwater shall be the mayor, the member from Ninnescah township shall be the township trustee and one member shall be elected at-large.'
+            citation: L. 2026, ch. 23, § 1(b)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.sos.ks.gov/publications/sessionlaws/2026/Chapter-23-SB-396.html
+          quote: 'The reorganized cemetery district shall have three members as follows: The member from the city of Clearwater shall be the mayor, the member from Ninnescah township shall be the township trustee and one member shall be elected at-large.'
+          citation: L. 2026, ch. 23, § 1(b)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.sos.ks.gov/publications/sessionlaws/2026/Chapter-23-SB-396.html
+          quote: The at-large member shall stand for election by voters of the district on a nonpartisan basis at the 2026 general election and every four years thereafter.
+          citation: L. 2026, ch. 23, § 1(b)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ks_district_clearwater_cemetery
+        track_set: ks_district_meeting
+        partisan:
+          value: false
+          source_url: https://www.sos.ks.gov/publications/sessionlaws/2026/Chapter-23-SB-396.html
+          quote: The at-large member shall stand for election by voters of the district on a nonpartisan basis at the 2026 general election and every four years thereafter.
+          citation: L. 2026, ch. 23, § 1(b)
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resides in the city of Clearwater or Ninnescah township
+            source_url: https://www.sos.ks.gov/publications/sessionlaws/2026/Chapter-23-SB-396.html
+            quote: The at-large member shall reside in either the city of Clearwater or Ninnescah township and shall represent the entire district.
+            citation: L. 2026, ch. 23, § 1(b)
         job_restrictions: []
         district: null
         wikidata_position: null

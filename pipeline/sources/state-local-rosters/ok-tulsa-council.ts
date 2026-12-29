@@ -14,6 +14,7 @@ import {
   fetchBody,
   hasUnsafeComma,
   holderName,
+  isExplicitVacancyText,
   readFailure,
   withoutContact,
   words,
@@ -86,6 +87,25 @@ export function parseTulsaCouncilHtml(
 
     const rawName = paragraphs[i - 1] ?? '';
     const seat = `District ${distNum}`;
+    if (isExplicitVacancyText(rawName)) {
+      seenDistricts.add(distNum);
+      rows.push(
+        directoryRow({
+          directory: OK_TULSA_COUNCIL.key,
+          unit: { state: 'OK', name: 'Tulsa', kind: 'city', county: null },
+          officeTitle: 'City Councilor',
+          bodyName: 'City Council',
+          seat,
+          holder: null,
+          vacant: true,
+          selection: 'elected',
+          sourceUrl: source.sourceUrl,
+          quote: `${rawName} | ${seat}`,
+          readOn: source.readOn,
+        }),
+      );
+      continue;
+    }
     if (rawName === '' || BLOCKED_NAME_RE.test(rawName)) {
       unread.push(`${seat} | ${rawName}`);
       continue;

@@ -191,12 +191,12 @@ describe('NE school and education boards', () => {
       ),
     );
     // An educational service unit's board is elected by election districts each unit sets
-    // (79-1217(1), 79-1217.01): the type's placeholder entry gives the unit one placeholder office
-    // that keeps the board's schedule and track set (PIPE-expand step 2).
+    // (79-1217(1), 79-1217.01): unsized statutory board (5 to 12 districts) with four-year terms.
     expect(own(ESU_3)).toEqual([
-      ['school-board', 'Educational Serv Unit 3 Board', 1, true, `county_approx:${ESU_3}`],
+      ['school-board', 'Educational Serv Unit 3 Board', 1, false, `county_approx:${ESU_3}`],
     ]);
     expect(officeTitled('Educational Serv Unit 3 Board').partisan).toBe(false);
+    expect(officeTitled('Educational Serv Unit 3 Board').term_years).toBe(4);
     // A unit with one member school district is governed by that district's board (79-1217(1)):
     // no entry applies, so it gets PIPE-expand step 3's placeholder, with no elections.
     expect(own(ESU_19)).toEqual([
@@ -266,7 +266,20 @@ describe('NE school and education boards', () => {
           ] as const,
       ),
     );
-    expect(own(STATE)).toHaveLength(16);
+    // Learning Community of Douglas and Sarpy Counties: 12 elected members, 2 per 6 subcouncils (32-546.01).
+    expect(own(STATE).filter(([type]) => type === 'school-board')).toEqual(
+      [1, 2, 3, 4, 5, 6].map(
+        (n) =>
+          [
+            'school-board',
+            `Learning Community of Douglas and Sarpy Counties Coordinating Council, Subcouncil ${String(n)}`,
+            2,
+            false,
+            `parent_fallback:${STATE}:subcouncil-${String(n)}`,
+          ] as const,
+      ),
+    );
+    expect(own(STATE)).toHaveLength(22);
     const member = officeTitled('Member of the State Board of Education, District 5');
     expect([member.partisan, member.term_years, member.body_size]).toEqual([false, 4, 8]);
     // No compensation (Neb. Const. art. VII, sec. 3).
@@ -551,16 +564,20 @@ describe('Nebraska statute pass, school', () => {
       ).toEqual(['property-tax-levy', 'public-employee-bargaining', 'school-governance']);
       expect(rows.every((r) => r[2] !== null)).toBe(true);
     }
-    // A service unit's board keeps its statute powers on its entry, but its office is the
-    // placeholder of PIPE-expand step 2, which carries no powers.
+    // A service unit's board is an unsized statutory board carrying its cited statute powers.
     expect(entries.get('esu-board')?.powers.map((p) => p.power)).toEqual([
       'school-governance',
       'property-tax-levy',
       'public-employee-bargaining',
     ]);
     const esu = mergedOffice('Educational Serv Unit 3 Board');
-    expect(esu.placeholder).toBe(true);
-    expect(merged.expand.officePowers.filter((p) => p.office_key === esu.slug)).toEqual([]);
+    expect(esu.placeholder).toBe(false);
+    expect(
+      merged.expand.officePowers
+        .filter((p) => p.office_key === esu.slug)
+        .map((p) => p.power_id)
+        .sort(),
+    ).toEqual(['property-tax-levy', 'public-employee-bargaining', 'school-governance']);
   });
 
   it('terms start as the law says', () => {
@@ -600,6 +617,8 @@ describe('Nebraska statute pass, school', () => {
     };
     for (const key of [
       'board-of-education',
+      'esu-board',
+      'learning-community-subcouncil',
       'community-college-at-large',
       'community-college-district-members',
     ]) {
@@ -610,8 +629,8 @@ describe('Nebraska statute pass, school', () => {
       expect(entries.get(key)?.term_start?.value, key).toEqual(firstThuAfterFirstTue);
       expect(entries.get(key)?.term_start?.citation, key).toBe('Neb. Const. art. XVII, sec. 5');
     }
-    // Lincoln's Class IV board follows its charter; ESU stays null.
-    for (const key of ['lincoln-board-district-1', 'esu-board']) {
+    // Lincoln's Class IV board follows its charter.
+    for (const key of ['lincoln-board-district-1']) {
       expect(entries.get(key)?.term_start, key).toBeNull();
     }
   });
@@ -659,7 +678,12 @@ describe('Nebraska statute pass, school', () => {
       ]);
     }
     const esu = mergedOffice('Educational Serv Unit 3 Board');
-    expect([esu.pay_kind, esu.pay_max_cents, esu.pay_max_period]).toEqual([null, null, null]);
+    expect([esu.pay_kind, esu.pay_amount_cents, esu.pay_max_cents, esu.pay_max_period]).toEqual([
+      'none',
+      0,
+      null,
+      null,
+    ]);
     expect(entries.get('esu-board')?.pay).toMatchObject({ kind: 'none', amount_cents: 0 });
   });
 

@@ -731,6 +731,99 @@ describe('wikidataLocalHolders', () => {
     expect(fetched[0]?.label).toBe('Jordan Example');
   });
 
+  it('a position with multiple un-ended holders keeps the single newest starter within one term at low confidence', () => {
+    const rescued = parseLocalHolders(
+      answer([
+        {
+          code: '5399001',
+          position: 'Q999000101',
+          person: 'Q999000201',
+          label: 'Historical Mayor One',
+          start: '1895-01-01T00:00:00Z',
+          precision: '11',
+        },
+        {
+          code: '5399001',
+          position: 'Q999000101',
+          person: 'Q999000202',
+          label: 'Historical Mayor Two',
+        },
+        {
+          code: '5399001',
+          position: 'Q999000101',
+          person: 'Q999000203',
+          label: 'Current Mayor Fixture',
+          start: '2026-12-14T00:00:00Z',
+          precision: '11',
+        },
+      ]),
+      '2026-12-28',
+    );
+    expect(rescued).toEqual([
+      {
+        unitFips: '5399001',
+        unitKind: 'place',
+        positionQid: 'Q999000101',
+        role: 'mayor',
+        personQid: 'Q999000203',
+        label: 'Current Mayor Fixture',
+        start: '2026-12-14',
+        end: null,
+        reference: null,
+        photoFile: null,
+        lowConfidence: true,
+      },
+    ]);
+
+    // Two recent starters within one term remain ambiguous and both are dropped.
+    const twoRecent = parseLocalHolders(
+      answer([
+        {
+          code: '5399001',
+          position: 'Q999000101',
+          person: 'Q999000204',
+          label: 'Recent Mayor One',
+          start: '2022-12-20T00:00:00Z',
+          precision: '11',
+        },
+        {
+          code: '5399001',
+          position: 'Q999000101',
+          person: 'Q999000205',
+          label: 'Recent Mayor Two',
+          start: '2026-12-14T00:00:00Z',
+          precision: '11',
+        },
+      ]),
+      '2026-12-28',
+    );
+    expect(twoRecent).toEqual([]);
+
+    // Multiple holders all older than one term window are dropped.
+    const allOld = parseLocalHolders(
+      answer([
+        {
+          code: '5399001',
+          position: 'Q999000101',
+          person: 'Q999000206',
+          label: 'Old Mayor One',
+          start: '2015-01-01T00:00:00Z',
+          precision: '11',
+        },
+        {
+          code: '5399001',
+          position: 'Q999000101',
+          person: 'Q999000207',
+          label: 'Old Mayor Two',
+          start: '2019-01-01T00:00:00Z',
+          precision: '11',
+        },
+      ]),
+      '2026-12-28',
+    );
+    expect(allOld).toEqual([]);
+  });
+
   it('a refused query throws WikidataQueryError', async () => {
     const bucket = createMemoryBucket();
     const refused = scriptFetcher(bucket, () => ({ kind: 'disallowed', reason: 'blocked_host' }));

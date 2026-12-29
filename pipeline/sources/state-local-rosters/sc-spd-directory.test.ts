@@ -64,7 +64,7 @@ const SAMPLE_PAGES: readonly (readonly PdfItem[])[] = [
     ]),
     ...line(460, [
       [80, 'Jerry Cromer'],
-      [300, '06/30/2026'],
+      [300, '06/30/2024'],
       [420, 'Commissioner'],
     ]),
     ...line(440, [[80, 'Address and Contact Information:']]),

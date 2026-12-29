@@ -38,10 +38,17 @@ import {
   directoryRow,
   fetchBody,
   holderName,
+  isTermEndBeyondReaderFloor,
   readFailure,
   words,
 } from './types.ts';
-import type { DirectoryRead, DirectoryRow, DirectorySource, DirectoryUnitKind } from './types.ts';
+import type {
+  DirectoryRead,
+  DirectoryRow,
+  DirectorySource,
+  DirectoryUnitKind,
+  PersonKeyChange,
+} from './types.ts';
 
 export const WA_PDC_F1_DATASET = 'ehbc-shxw';
 export const WA_PDC_F1_RESOURCE_URL = `https://data.wa.gov/resource/${WA_PDC_F1_DATASET}.json`;
@@ -639,12 +646,14 @@ function stripNicknames(text: string): string {
 /**
  * Extracts a multi-word ballot name (`First Last`) from the trailing parenthesized group of a
  * WA PDC `3h9x-7bvm` `filer_name`, stripping nested parenthesized or quoted nicknames.
- * Returns null for single-word nicknames or when no trailing ballot name exists.
+ * Returns null for single-word nicknames, legacy ALL-CAPS reversed sort keys like `(PAULSEN ERIK)`,
+ * or when no trailing ballot name exists.
  */
 export function extractBallotName(filerName: string): string | null {
   const { paren } = splitTrailingParen(filerName);
   if (paren === null) return null;
   const cleaned = stripNicknames(paren);
+  if (isAllCapsText(cleaned)) return null;
   const tokens = cleaned === '' ? [] : cleaned.split(' ');
   return tokens.length >= 2 ? cleaned : null;
 }
@@ -741,7 +750,17 @@ function surnameProofFromRegister(
 }
 
 function formatNameCase(name: string): string {
-  return isAllCapsText(name) ? displayPersonName(name) : name;
+  if (isAllCapsText(name)) return displayPersonName(name);
+  return name
+    .split(' ')
+    .map((token) => {
+      const letters = token.replace(/[^\p{L}]/gu, '');
+      if (letters.length < 2 || !isAllCapsText(token) || SUFFIX_TOKEN.test(token)) {
+        return token;
+      }
+      return displayPersonName(token);
+    })
+    .join(' ');
 }
 
 function nameKeyOfFirstLast(name: string): string | null {
@@ -777,8 +796,43 @@ export function normalizeWaPdcName(
   const legalNoNick = stripNicknames(legal);
   const cleanedLegal = legalNoNick === '' ? legal : legalNoNick;
 
+  const candidateProofs = paren !== null ? [...registerNames, trimmed] : registerNames;
+
   // Case 1: explicit comma `LAST, FIRST [MIDDLE] [SUFFIX]` (excluding suffix commas like `, Jr.`).
+  // Guard against stray typo commas inside an already First-Last name (e.g. `Paul F, Weber`)
+  // when the campaign register ballot name proves the surname is already at the end.
   if (cleanedLegal.includes(',') && !SUFFIX_COMMA.test(cleanedLegal)) {
+    const commaStripped = words(cleanedLegal.replace(/,/gu, ' '));
+    const strippedCore = splitCoreAndSuffix(commaStripped.split(' ').filter(Boolean)).core;
+    const provenAlreadyNormal =
+      strippedCore.length >= 2 &&
+      candidateProofs.some((regName) => {
+        const ballot = extractBallotName(regName);
+        if (ballot === null) return false;
+        const ballotCore = splitCoreAndSuffix(ballot.split(' ')).core;
+        if (ballotCore.length < 2) return false;
+        const maxK = Math.min(ballotCore.length - 1, strippedCore.length - 1);
+        for (let k = maxK; k >= 1; k -= 1) {
+          const ballotSurname = ballotCore.slice(-k);
+          if (
+            tokensEqual(strippedCore.slice(-k), ballotSurname) &&
+            !tokensEqual(strippedCore.slice(0, k), ballotSurname)
+          ) {
+            return true;
+          }
+        }
+        return false;
+      });
+    if (provenAlreadyNormal) {
+      const formatted = formatNameCase(commaStripped);
+      return {
+        name: formatted,
+        turned: false,
+        oldNameKey,
+        newNameKey: nameKeyOfFirstLast(formatted),
+      };
+    }
+
     const parts = parseName(cleanedLegal, 'last_first');
     if (parts.first !== null && parts.last !== null) {
       const suffixPart = parts.suffix === null ? null : parts.suffix.toUpperCase();
@@ -797,7 +851,6 @@ export function normalizeWaPdcName(
   }
 
   // Case 2: comma-less surname-first name proven by campaign register names (or self ballot name).
-  const candidateProofs = paren !== null ? [...registerNames, trimmed] : registerNames;
   const tokens = cleanedLegal.split(' ').filter(Boolean);
   const { core, suffixes } = splitCoreAndSuffix(tokens);
 
@@ -839,13 +892,7 @@ export function normalizeWaPdcName(
 }
 
 /** Recorded name-order key transition for a person whose WA PDC name was turned to First-Last. */
-export type WaPdcPersonKeyChange = {
-  readonly personId: string;
-  readonly oldName: string;
-  readonly newName: string;
-  readonly oldNameKey: string;
-  readonly newNameKey: string;
-};
+export type WaPdcPersonKeyChange = PersonKeyChange;
 
 /** Joined old-to-new roster person keys for one office slug so renamed people keep a single page. */
 export type WaPdcPersonKeyJoin = WaPdcPersonKeyChange & {
@@ -945,6 +992,22 @@ function singleSeatKeyOf(spec: LocalOfficeSpec, officeKey: string, seatKey: stri
   return spec.singleSeat || seatKey !== '' ? `${officeKey}|${seatKey}` : null;
 }
 
+const EQUIVALENT_DISTRICT_KINDS = ['district', 'ward', 'division', 'zone'] as const;
+
+function equivalentSeatKeys(officeKey: string, seatKey: string): string[] {
+  const match = /^position:([a-z0-9]+)$/u.exec(seatKey);
+  if (match?.[1] === undefined) return [];
+  const id = match[1];
+  return EQUIVALENT_DISTRICT_KINDS.map((kind) => `${officeKey}|${kind}:${id}`);
+}
+
+function seatsEquivalent(f1SeatKey: string, summarySeatKey: string): boolean {
+  if (f1SeatKey === summarySeatKey) return true;
+  const f1Match = /^(district|ward|division|zone):([a-z0-9]+)$/u.exec(f1SeatKey);
+  const sumMatch = /^position:([a-z0-9]+)$/u.exec(summarySeatKey);
+  return f1Match !== null && sumMatch !== null && f1Match[2] === sumMatch[1];
+}
+
 function personIdString(value: string | number | undefined): string {
   if (typeof value === 'number' && Number.isFinite(value)) return String(value);
   return typeof value === 'string' ? words(value) : '';
@@ -984,8 +1047,9 @@ function extractSummaryIndexes(
 
     const termStart = `${String(candidate.electionYear + 1)}-01-01`;
     const activeThrough = `${String(candidate.electionYear + activeWindowYears)}-12-31`;
-    // Keep only winners guaranteed to be within their statutory term on `readOn`.
-    if (termStart > readOn || activeThrough < readOn) continue;
+    // Keep winners within their statutory term or the one-year reader floor so stage 9 decides
+    // past-term holds when no successor is yet certified.
+    if (termStart > readOn || isTermEndBeyondReaderFloor(activeThrough, readOn)) continue;
     const termEnd =
       termYears === null ? null : `${String(candidate.electionYear + termYears)}-12-31`;
 
@@ -1051,6 +1115,26 @@ function extractSummaryIndexes(
       continue;
     }
     latestWinnerBySeat.set(seatKey, top);
+  }
+
+  // A person cannot simultaneously hold two seats on the same board: when one person won two
+  // different seats of the same office in different years, keep only their newest election win.
+  const newestSeatByPersonOffice = new Map<
+    string,
+    { readonly seatKey: string; readonly winner: ParsedWinner }
+  >();
+  for (const [seatKey, winner] of latestWinnerBySeat) {
+    if (winner.personId === null) continue;
+    const poKey = `${winner.personId}|${winner.officeKey}`;
+    const existing = newestSeatByPersonOffice.get(poKey);
+    if (existing === undefined) {
+      newestSeatByPersonOffice.set(poKey, { seatKey, winner });
+    } else if (compareWinnersDesc(winner, existing.winner) < 0) {
+      latestWinnerBySeat.delete(existing.seatKey);
+      newestSeatByPersonOffice.set(poKey, { seatKey, winner });
+    } else {
+      latestWinnerBySeat.delete(seatKey);
+    }
   }
 
   const winnersByPersonOffice = new Map<string, ParsedWinner[]>();
@@ -1269,10 +1353,13 @@ export function parseWaPdcOfficials(
       // Join to matching in-term campaign summary win by exact person_id to enrich election year,
       // canonical position, term length, and term end.
       const personWinners = winnersByPersonOffice.get(`${filing.personId}|${officeKey}`) ?? [];
+      const distinctWinnerSeats = new Set(personWinners.map((w) => w.seatKey).filter(Boolean));
       const matchedWinner =
         rawSeatKey !== ''
-          ? (personWinners.find((w) => w.seatKey === rawSeatKey) ?? null)
-          : personWinners.length === 1
+          ? (personWinners.find((w) => w.seatKey === rawSeatKey) ??
+            personWinners.find((w) => seatsEquivalent(rawSeatKey, w.seatKey)) ??
+            null)
+          : distinctWinnerSeats.size === 1 || personWinners.length === 1
             ? (personWinners[0] ?? null)
             : null;
 
@@ -1448,11 +1535,47 @@ export function parseWaPdcOfficials(
   const emittedPersonOffices = new Set<string>();
   const emittedNameOffices = new Set<string>();
 
+  // Index kept F-1 claims by `(personId, officeKey)` so a person already sitting on F-1 is never
+  // emitted twice under an alternate seat spelling or a seat-switch handover.
+  const f1SeatedByPersonOffice = new Map<
+    string,
+    { readonly seatKey: string; readonly claim: CandidateClaim }
+  >();
+  for (const [f1SeatKey, claim] of keptBySingleSeat) {
+    f1SeatedByPersonOffice.set(`${claim.personId}|${claim.officeKey}`, {
+      seatKey: f1SeatKey,
+      claim,
+    });
+  }
+  const f1UnseatedByPersonOffice = new Map<string, CandidateClaim>();
+  for (const claim of keptUnseated) {
+    f1UnseatedByPersonOffice.set(`${claim.personId}|${claim.officeKey}`, claim);
+  }
+  const suppressedUnseated = new Set<CandidateClaim>();
+
   for (const [seatKey, winner] of latestWinnerBySeat) {
     if (ambiguousSeatKeys.has(seatKey) || conflictedSingleSeats.has(seatKey)) continue;
     if (winnerResignedOrLeft(winner)) continue;
 
-    const existingF1 = keptBySingleSeat.get(seatKey);
+    let existingF1Key = seatKey;
+    let existingF1 = keptBySingleSeat.get(seatKey);
+    if (existingF1 === undefined) {
+      for (const altKey of equivalentSeatKeys(winner.officeKey, winner.seatKey)) {
+        if (conflictedSingleSeats.has(altKey)) {
+          existingF1 = undefined;
+          existingF1Key = '';
+          break;
+        }
+        const altClaim = keptBySingleSeat.get(altKey);
+        if (altClaim !== undefined) {
+          existingF1 = altClaim;
+          existingF1Key = altKey;
+          break;
+        }
+      }
+      if (existingF1Key === '') continue;
+    }
+
     const winnerNameKey = normalizeWaPdcName(
       winner.filerName,
       winner.personId === null ? [] : (registerNamesByPersonId.get(winner.personId) ?? []),
@@ -1474,7 +1597,7 @@ export function parseWaPdcOfficials(
       }
       const winnerRow = buildWinnerRow(winner);
       if (winnerRow !== null) {
-        keptBySingleSeat.delete(seatKey);
+        keptBySingleSeat.delete(existingF1Key);
         emittedRows.push(winnerRow);
         if (winner.personId !== null) {
           emittedPersonOffices.add(`${winner.personId}|${winner.officeKey}`);
@@ -1484,6 +1607,25 @@ export function parseWaPdcOfficials(
         }
       }
       continue;
+    }
+
+    // Guard against emitting a second row for a person already sitting on this office via F-1
+    // (e.g. under a different seat label, an unseated F-1 entry, or a seat change on the board).
+    if (winner.personId !== null) {
+      const poKey = `${winner.personId}|${winner.officeKey}`;
+      const existingSamePersonSeated = f1SeatedByPersonOffice.get(poKey);
+      if (existingSamePersonSeated !== undefined) {
+        const handover =
+          existingSamePersonSeated.claim.filingPeriodEnd < winner.termStart &&
+          (existingSamePersonSeated.claim.startDate === null ||
+            existingSamePersonSeated.claim.startDate < winner.termStart);
+        if (!handover) continue;
+        keptBySingleSeat.delete(existingSamePersonSeated.seatKey);
+      }
+      const existingSamePersonUnseated = f1UnseatedByPersonOffice.get(poKey);
+      if (existingSamePersonUnseated !== undefined) {
+        suppressedUnseated.add(existingSamePersonUnseated);
+      }
     }
 
     const winnerRow = buildWinnerRow(winner);
@@ -1504,6 +1646,7 @@ export function parseWaPdcOfficials(
     for (const nk of claim.nameKeys) emittedNameOffices.add(`${nk}|${claim.officeKey}`);
   }
   for (const claim of keptUnseated) {
+    if (suppressedUnseated.has(claim)) continue;
     emittedRows.push(claim.row);
     emittedPersonOffices.add(`${claim.personId}|${claim.officeKey}`);
     for (const nk of claim.nameKeys) emittedNameOffices.add(`${nk}|${claim.officeKey}`);

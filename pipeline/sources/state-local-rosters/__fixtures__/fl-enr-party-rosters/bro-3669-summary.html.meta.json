@@ -1,0 +1,11 @@
+{
+  "url": "https://enr.electionsfl.org/BRO/3669/Summary/",
+  "fetchedAt": "2026-12-27T12:44:07.352Z",
+  "sha256": "7e163c216d8205df0ec7eaa2ad550df7a2afa59e2348e4fc2f252bfac7de049d",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "c0912093ee70e8d4147f2700ed5ac75d5534e22cfad9ade63929008160c62b08",
+  "transformations": [
+    "Extracted Broward County August 2024 committee contest blocks (layout 1) with navigation and scripts omitted.",
+    "Normalized CRLF line endings to LF."
+  ]
+}

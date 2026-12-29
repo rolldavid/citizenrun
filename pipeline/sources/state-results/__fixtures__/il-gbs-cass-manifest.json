@@ -1,0 +1,65 @@
+{
+  "tenant": {
+    "name": "Cass County",
+    "slug": "cass",
+    "sealUrl": "https://cass.results.gbsvote.com/results/cass/branding/seal-3128a39b479e.png",
+    "clerk": {
+      "name": "Shelly Wessel",
+      "title": "County Clerk & Recorder",
+      "phone": "(555) 010-0000",
+      "addressLines": [
+        "100 Main St",
+        "Virginia, IL 62691"
+      ]
+    }
+  },
+  "elections": [
+    {
+      "id": "931de16e-9fc2-4f4a-8e4b-adfcd719631b",
+      "slug": "2026-general",
+      "title": "November 3, 2026 - General Election",
+      "date": "2026-11-03",
+      "type": "general",
+      "status": "official",
+      "documents": []
+    }
+  ],
+  "legacy": [
+    {
+      "title": "MARCH 17, 2026 - GENERAL PRIMARY ELECTION - ** OFFICIAL RESULTS **",
+      "date": "2026-03-17",
+      "status": "official",
+      "type": "primary",
+      "originalKey": "cass/legacy/original/7073_march-17-2026-general-primary-election-official-results.html",
+      "pdfKey": "cass/legacy/pdf/7073_march-17-2026-general-primary-election-official-results.pdf",
+      "sourceUrl": "https://results.gbsvote.com/locations/county_results.asp?id=7073"
+    },
+    {
+      "title": "April 1, 2025-CONSOLIDATED ELECTION - ** OFFICIAL RESULTS **",
+      "date": "2025-04-01",
+      "status": "official",
+      "type": "consolidated",
+      "originalKey": "cass/legacy/original/7035_april-1-2025-consolidated-election-official-results.html",
+      "pdfKey": "cass/legacy/pdf/7035_april-1-2025-consolidated-election-official-results.pdf",
+      "sourceUrl": "https://results.gbsvote.com/locations/county_results.asp?id=7035"
+    },
+    {
+      "title": "Final Results April 4, 2023 Consolidated",
+      "date": "2023-04-04",
+      "status": "",
+      "type": "consolidated",
+      "originalKey": "cass/legacy/original/5957_final-results-april-4-2023-consolidated.html",
+      "pdfKey": "cass/legacy/pdf/5957_final-results-april-4-2023-consolidated.pdf",
+      "sourceUrl": "https://results.gbsvote.com/locations/results/5957.HTM"
+    },
+    {
+      "title": "APRIL 04, 2023 GENERAL ELECTION ** UNOFFICIAL RESULTS **",
+      "date": "2023-04-04",
+      "status": "unofficial",
+      "type": "general",
+      "originalKey": "cass/legacy/original/5910_april-04-2023-general-election-unofficial-results.html",
+      "pdfKey": "cass/legacy/pdf/5910_april-04-2023-general-election-unofficial-results.pdf",
+      "sourceUrl": "https://results.gbsvote.com/locations/results/5910.HTM"
+    }
+  ]
+}

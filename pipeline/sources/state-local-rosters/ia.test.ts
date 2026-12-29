@@ -1,13 +1,18 @@
 import { Readable } from 'node:stream';
+import path from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import { loadSources } from '../../lib/data-files.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { jurisdiction, office, officeRef } from '../../bundle/testing/rows.ts';
 import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { directoryHolderOf, placeDirectoryRows } from '../../stages/s09-local.ts';
 import { iowaDirectories, iowaTerm, parseIowaOfficials, readIowaOfficials } from './ia.ts';
+
+const FIXTURES_DIR = path.join(path.dirname(fileURLToPath(import.meta.url)), '__fixtures__');
 
 const day = '2026-12-20',
   checkedAt = day + 'T03:17:00.000Z';
@@ -122,12 +127,26 @@ describe('Iowa county elected official directories', () => {
     const options = { ...model(school), rows };
     expect(placeDirectoryRows(options).holdings.map((x) => x.name)).toEqual(named);
     expect(placeDirectoryRows({ ...model(), rows }).holdings).toHaveLength(0);
-    expect(placeDirectoryRows({ ...options, rows: rows.slice(1) }).holdings).toHaveLength(0);
+    // Short (< 5 card) school boards are accepted up to seat capacity, while over-capacity is rejected.
+    expect(placeDirectoryRows({ ...options, rows: rows.slice(1) }).holdings).toHaveLength(4);
+    expect(
+      read(
+        page(
+          heading('Board of Directors') +
+            named
+              .slice(0, 4)
+              .map((n) => row(n))
+              .join(''),
+          school,
+        ),
+        school,
+      ),
+    ).toHaveLength(4);
     expect(
       read(page(body.replace('Alex First', 'Alex First<br>District 1'), school), school),
     ).toHaveLength(0);
   });
-  it('requires every member to agree on an explicit at-large board or council and keeps the given proof', () => {
+  it('allows At Large and blank seat labels together while rejecting mismatched proof or ward labels', () => {
     const marked = named.map((name) => row(name + '<br>At Large')).join('');
     for (const source of [school, city]) {
       const role = source.kind === 'school' ? 'Board of Directors' : 'City Council';
@@ -149,15 +168,22 @@ describe('Iowa county elected official directories', () => {
         since: null,
         termEnd: null,
       });
+      // Mixing explicit At Large cards with blank-seat cards in one group is accepted.
+      const mixedHtml = marked.replace('<br>At Large', '');
+      const mixedParsed = read(page(scope + mixedHtml, source), source);
+      expect(mixedParsed).toHaveLength(5);
+      expect(placeDirectoryRows({ ...options, rows: mixedParsed }).holdings).toHaveLength(5);
       const plain = read(page(scope + panel, source), source);
-      for (const mixed of [
-        plain.slice(0, 1).concat(rows.slice(1)),
+      expect(
+        placeDirectoryRows({ ...options, rows: plain.slice(0, 1).concat(rows.slice(1)) }).holdings,
+      ).toHaveLength(5);
+      // Mismatched seat vs quote still fails proof verification.
+      for (const badProof of [
         rows.map((r) => ({ ...r, seat: null })),
         rows.map((r) => ({ ...r, quote: r.quote.replace('At Large … ', '') })),
       ])
-        expect(placeDirectoryRows({ ...options, rows: mixed }).holdings).toHaveLength(0);
+        expect(placeDirectoryRows({ ...options, rows: badProof }).holdings).toHaveLength(0);
       for (const bad of [
-        marked.replace('<br>At Large', ''),
         marked.replace('At Large', 'District 3'),
         marked + heading('Director District 2') + row('Casey Other'),
         marked + row('Casey Other', 'Ward 3'),
@@ -306,5 +332,74 @@ describe('Iowa county elected official directories', () => {
         headingName,
       ).toHaveLength(s.kind === 'city' ? 1 : 5);
     }
+  });
+  it('strips vacancy-fill card notes cleanly and restricts short-group acceptance to school boards', async () => {
+    const withPopoverNotes = panel
+      .replace(
+        'Alex First',
+        'Alex First <a class="officialInfoDescriptionInfo"><i class="fad fa-info-circle"></i></a><div class="officialInfoDescription">Elected to Fill Vacancy for Term Remainder</div>',
+      )
+      .replace(
+        'Casey Second',
+        'Casey Second <a class="officialInfoDescriptionInfo"><i class="fad fa-info-circle"></i></a><div class="officialInfoDescription">Appointed to Fill Vacancy until Election</div>',
+      );
+    const popoverRows = read(page(heading('City Council') + withPopoverNotes));
+    expect(popoverRows.map((r) => r.name)).toEqual(named);
+    expect(placeDirectoryRows({ ...model(), rows: popoverRows }).holdings).toHaveLength(5);
+
+    const withInlineNotes = panel
+      .replace('Alex First', 'Alex First (Elected to Fill Vacancy)')
+      .replace('Casey Second', 'Casey Second (Appointed to Fill Vacancy)');
+    const inlineRows = read(page(heading('City Council') + withInlineNotes));
+    expect(inlineRows.map((r) => r.name)).toEqual(named);
+    expect(placeDirectoryRows({ ...model(), rows: inlineRows }).holdings).toHaveLength(5);
+
+    // Unexpected info-box text must still be rejected.
+    const unexpectedNote = panel.replace(
+      'Alex First',
+      'Alex First <div class="officialInfoDescription">Resigned</div>',
+    );
+    expect(read(page(heading('City Council') + unexpectedNote))).toHaveLength(0);
+
+    // Short (< 5 card) city council is withheld so a partial county list never shuts out the League.
+    const shortCouncilHtml =
+      heading('City Council') +
+      named
+        .slice(0, 4)
+        .map((n) => row(n))
+        .join('');
+    expect(read(page(mayor + shortCouncilHtml))).toHaveLength(1);
+    expect(placeDirectoryRows({ ...model(), rows: popoverRows.slice(1) }).holdings).toHaveLength(0);
+
+    // Saved real PII-redacted fixtures from Franklin and Chickasaw counties.
+    const franklinDir = iowaDirectories.find((d) => d.fips === '19069' && d.kind === 'city');
+    const chickasawDir = iowaDirectories.find((d) => d.fips === '19037' && d.kind === 'city');
+    if (!franklinDir || !chickasawDir) throw Error('missing IA county directories');
+
+    const franklinSample = await readSavedSample(
+      path.join(FIXTURES_DIR, 'ia-county-officials', 'franklin-city-sample.html'),
+    );
+    const franklinRows = read(new TextDecoder().decode(franklinSample.bytes), franklinDir);
+    const alexanderCouncil = franklinRows.filter(
+      (r) => r.unit_name === 'Alexander' && r.office_title === 'City Council',
+    );
+    const coulterCouncil = franklinRows.filter(
+      (r) => r.unit_name === 'Coulter' && r.office_title === 'City Council',
+    );
+    expect(alexanderCouncil).toHaveLength(5);
+    expect(coulterCouncil).toHaveLength(5);
+    expect(alexanderCouncil.map((r) => r.name)).toContain('Monica Pals');
+    expect(coulterCouncil.map((r) => r.name)).toContain('Ann Schulz');
+
+    const chickasawSample = await readSavedSample(
+      path.join(FIXTURES_DIR, 'ia-county-officials', 'chickasaw-city-sample.html'),
+    );
+    const chickasawRows = read(new TextDecoder().decode(chickasawSample.bytes), chickasawDir);
+    expect(
+      chickasawRows.filter((r) => r.unit_name === 'Nashua' && r.office_title === 'Mayor'),
+    ).toHaveLength(1);
+    expect(
+      chickasawRows.filter((r) => r.unit_name === 'Nashua' && r.office_title === 'City Council'),
+    ).toHaveLength(0);
   });
 });

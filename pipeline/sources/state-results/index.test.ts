@@ -521,6 +521,10 @@ describe('year counts', () => {
 
 describe('the registered sources', () => {
   it('statewide sources first, then county adapters, county Clarity and Enhanced Voting sites', () => {
+    expect(STATE_RESULTS_SOURCES.AK?.map((s) => s.id)).toEqual([
+      'ak-doe-results',
+      'ak-county-results',
+    ]);
     expect(STATE_RESULTS_SOURCES.CA?.map((s) => s.id)).toEqual([
       'ca-sos-results',
       'ca-ceda-city-results',
@@ -539,6 +543,7 @@ describe('the registered sources', () => {
       'il-sbe-results',
       'il-regional-enr',
       'il-electionstats-results',
+      'il-liberty-txt',
       'il-county-results',
       'il-platinum-results',
       'clarity-enr',
@@ -549,6 +554,15 @@ describe('the registered sources', () => {
       'md-sbe-results-dem',
       'md-sbe-results-rep',
       'md-sbe-results-np',
+    ]);
+    expect(STATE_RESULTS_SOURCES.NE?.map((s) => s.id)).toEqual([
+      'ne-sos-results',
+      'ne-county-results',
+      'county-archive-official',
+    ]);
+    expect(STATE_RESULTS_SOURCES.WY?.map((s) => s.id)).toEqual([
+      'wy-sos-results',
+      'wy-county-results',
     ]);
     expect(STATE_RESULTS_SOURCES.PA?.map((s) => s.id)).toEqual(['pa-dos-results', 'clarity-enr']);
     for (const state of COUNTY_TABLE_STATES) {
@@ -581,6 +595,7 @@ describe('the registered sources', () => {
           s.id === 'il-regional-enr' ||
           s.id === 'co-sos-results' ||
           s.id === 'il-electionstats-results' ||
+          s.id === 'il-liberty-txt' ||
           s.id === 'il-platinum-results' ||
           s.id === 'ks-local-results' ||
           s.id === 'ky-sbe-results' ||
@@ -597,6 +612,7 @@ describe('the registered sources', () => {
           s.id === 'clarity-enr' ||
           s.id === 'enhanced-voting' ||
           s.id === 'county-archive-official' ||
+          s.id === 'mi-county-pdfs' ||
           s.id === 'wi-county-canvass' ||
           s.id === 'oh-county-canvass' ||
           s.id.endsWith('-county-results');

@@ -1,0 +1,3238 @@
+[
+  [
+    [
+      {
+        "str": "2026-2027",
+        "x": 271,
+        "y": 746,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "DIRECTORY",
+        "x": 265,
+        "y": 734,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "of County, City, Village",
+        "x": 245,
+        "y": 721,
+        "width": 100
+      }
+    ],
+    [
+      {
+        "str": "and Town Officers of",
+        "x": 249,
+        "y": 709,
+        "width": 92
+      }
+    ],
+    [
+      {
+        "str": "Price County",
+        "x": 240,
+        "y": 689,
+        "width": 111
+      }
+    ],
+    [
+      {
+        "str": "Wisconsin",
+        "x": 250,
+        "y": 666,
+        "width": 90
+      }
+    ],
+    [
+      {
+        "str": "http://www.pricecounty.wi.gov/",
+        "x": 228,
+        "y": 639,
+        "width": 133
+      }
+    ],
+    [
+      {
+        "str": "Courthouse",
+        "x": 269,
+        "y": 615,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Courthouse Annex / Normal Building",
+        "x": 214,
+        "y": 565,
+        "width": 161
+      }
+    ],
+    [
+      {
+        "str": "Compiled by",
+        "x": 267,
+        "y": 516,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Meredith Hueckman",
+        "x": 247,
+        "y": 503,
+        "width": 95
+      }
+    ],
+    [
+      {
+        "str": "County Clerk",
+        "x": 264,
+        "y": 491,
+        "width": 62
+      }
+    ],
+    [
+      {
+        "str": "INDEX",
+        "x": 280,
+        "y": 466,
+        "width": 30
+      }
+    ],
+    [
+      {
+        "str": "Population & Equalized Values......................................",
+        "x": 3,
+        "y": 437,
+        "width": 240
+      }
+    ],
+    [
+      {
+        "str": "Congressional & State Offices......................................",
+        "x": 3,
+        "y": 424,
+        "width": 238
+      }
+    ],
+    [
+      {
+        "str": "State Constitutional Officers......................................",
+        "x": 3,
+        "y": 412,
+        "width": 228
+      }
+    ],
+    [
+      {
+        "str": "Price County Court Structure.......................................",
+        "x": 3,
+        "y": 399,
+        "width": 235
+      }
+    ],
+    [
+      {
+        "str": "County Offices - Courthouse........................................",
+        "x": 3,
+        "y": 387,
+        "width": 236
+      }
+    ],
+    [
+      {
+        "str": "County Offices – Sheriff's Department...............................",
+        "x": 3,
+        "y": 375,
+        "width": 253
+      }
+    ],
+    [
+      {
+        "str": "County Offices – Highway Building..................................",
+        "x": 3,
+        "y": 362,
+        "width": 246
+      }
+    ],
+    [
+      {
+        "str": "County Offices – Annex/Normal Building........................",
+        "x": 3,
+        "y": 350,
+        "width": 244
+      }
+    ],
+    [
+      {
+        "str": "Other County Offices...............................................",
+        "x": 3,
+        "y": 338,
+        "width": 223
+      }
+    ],
+    [
+      {
+        "str": "County Board of Supervisors........................................",
+        "x": 3,
+        "y": 325,
+        "width": 237
+      }
+    ],
+    [
+      {
+        "str": "County Committees..................................................",
+        "x": 3,
+        "y": 313,
+        "width": 225
+      }
+    ],
+    [
+      {
+        "str": "Boards and Commissions.............................................",
+        "x": 3,
+        "y": 301,
+        "width": 238
+      }
+    ],
+    [
+      {
+        "str": "Town, Village & City Officials.....................................",
+        "x": 3,
+        "y": 288,
+        "width": 229
+      }
+    ],
+    [
+      {
+        "str": "Other Taxing Authorities",
+        "x": 3,
+        "y": 276,
+        "width": 107
+      }
+    ],
+    [
+      {
+        "str": "Price County Area Zip Codes........................................",
+        "x": 3,
+        "y": 264,
+        "width": 239
+      }
+    ],
+    [
+      {
+        "str": "Legal Holidays.....................................................",
+        "x": 3,
+        "y": 251,
+        "width": 211
+      }
+    ],
+    [
+      {
+        "str": "Price County Telephone Directory...................................",
+        "x": 3,
+        "y": 239,
+        "width": 245
+      }
+    ],
+    [
+      {
+        "str": "POPULATION OF PRICE COUNTY",
+        "x": 215,
+        "y": 214,
+        "width": 160
+      }
+    ],
+    [
+      {
+        "str": "2010",
+        "x": 104,
+        "y": 189,
+        "width": 22
+      },
+      {
+        "str": "2020",
+        "x": 194,
+        "y": 189,
+        "width": 22
+      },
+      {
+        "str": "2025",
+        "x": 255,
+        "y": 189,
+        "width": 22
+      },
+      {
+        "str": "2025",
+        "x": 471,
+        "y": 189,
+        "width": 22
+      }
+    ],
+    [
+      {
+        "str": "Census",
+        "x": 93,
+        "y": 177,
+        "width": 34
+      },
+      {
+        "str": "Census",
+        "x": 182,
+        "y": 177,
+        "width": 34
+      },
+      {
+        "str": "Estimate",
+        "x": 238,
+        "y": 177,
+        "width": 39
+      },
+      {
+        "str": "Equalized Value",
+        "x": 422,
+        "y": 177,
+        "width": 71
+      }
+    ],
+    [
+      {
+        "str": "TOWNS",
+        "x": 3,
+        "y": 165,
+        "width": 37
+      }
+    ],
+    [
+      {
+        "str": "Catawba",
+        "x": 3,
+        "y": 152,
+        "width": 39
+      },
+      {
+        "str": "269",
+        "x": 110,
+        "y": 152,
+        "width": 17
+      },
+      {
+        "str": "247",
+        "x": 199,
+        "y": 152,
+        "width": 17
+      },
+      {
+        "str": "250",
+        "x": 261,
+        "y": 152,
+        "width": 17
+      },
+      {
+        "str": "43,135,000",
+        "x": 444,
+        "y": 152,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "Eisenstein",
+        "x": 3,
+        "y": 140,
+        "width": 46
+      },
+      {
+        "str": "630",
+        "x": 110,
+        "y": 140,
+        "width": 17
+      },
+      {
+        "str": "625",
+        "x": 199,
+        "y": 140,
+        "width": 17
+      },
+      {
+        "str": "622",
+        "x": 261,
+        "y": 140,
+        "width": 17
+      },
+      {
+        "str": "123,788,900",
+        "x": 438,
+        "y": 140,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Elk",
+        "x": 3,
+        "y": 128,
+        "width": 14
+      },
+      {
+        "str": "988",
+        "x": 110,
+        "y": 128,
+        "width": 17
+      },
+      {
+        "str": "960",
+        "x": 199,
+        "y": 128,
+        "width": 17
+      },
+      {
+        "str": "977",
+        "x": 261,
+        "y": 128,
+        "width": 17
+      },
+      {
+        "str": "303,676,400",
+        "x": 438,
+        "y": 128,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Emery",
+        "x": 3,
+        "y": 115,
+        "width": 29
+      },
+      {
+        "str": "297",
+        "x": 110,
+        "y": 115,
+        "width": 17
+      },
+      {
+        "str": "308",
+        "x": 199,
+        "y": 115,
+        "width": 17
+      },
+      {
+        "str": "312",
+        "x": 261,
+        "y": 115,
+        "width": 17
+      },
+      {
+        "str": "55,571,200",
+        "x": 444,
+        "y": 115,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "Fifield",
+        "x": 3,
+        "y": 103,
+        "width": 27
+      },
+      {
+        "str": "901",
+        "x": 110,
+        "y": 103,
+        "width": 17
+      },
+      {
+        "str": "905",
+        "x": 199,
+        "y": 103,
+        "width": 17
+      },
+      {
+        "str": "901",
+        "x": 261,
+        "y": 103,
+        "width": 17
+      },
+      {
+        "str": "300,649,800",
+        "x": 438,
+        "y": 103,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Flambeau",
+        "x": 3,
+        "y": 90,
+        "width": 44
+      },
+      {
+        "str": "489",
+        "x": 110,
+        "y": 90,
+        "width": 17
+      },
+      {
+        "str": "488",
+        "x": 199,
+        "y": 90,
+        "width": 17
+      },
+      {
+        "str": "485",
+        "x": 261,
+        "y": 90,
+        "width": 17
+      },
+      {
+        "str": "132,381,100",
+        "x": 438,
+        "y": 90,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Georgetown",
+        "x": 3,
+        "y": 78,
+        "width": 54
+      },
+      {
+        "str": "171",
+        "x": 110,
+        "y": 78,
+        "width": 17
+      },
+      {
+        "str": "172",
+        "x": 199,
+        "y": 78,
+        "width": 17
+      },
+      {
+        "str": "171",
+        "x": 261,
+        "y": 78,
+        "width": 17
+      },
+      {
+        "str": "28,624,400",
+        "x": 444,
+        "y": 78,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "Hackett",
+        "x": 3,
+        "y": 66,
+        "width": 34
+      },
+      {
+        "str": "169",
+        "x": 110,
+        "y": 66,
+        "width": 17
+      },
+      {
+        "str": "189",
+        "x": 199,
+        "y": 66,
+        "width": 17
+      },
+      {
+        "str": "183",
+        "x": 261,
+        "y": 66,
+        "width": 17
+      },
+      {
+        "str": "44,623,500",
+        "x": 444,
+        "y": 66,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "Harmony",
+        "x": 3,
+        "y": 53,
+        "width": 41
+      },
+      {
+        "str": "222",
+        "x": 110,
+        "y": 53,
+        "width": 17
+      },
+      {
+        "str": "220",
+        "x": 199,
+        "y": 53,
+        "width": 17
+      },
+      {
+        "str": "222",
+        "x": 261,
+        "y": 53,
+        "width": 17
+      },
+      {
+        "str": "40,725,600",
+        "x": 444,
+        "y": 53,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "Hill",
+        "x": 3,
+        "y": 41,
+        "width": 14
+      },
+      {
+        "str": "333",
+        "x": 110,
+        "y": 41,
+        "width": 17
+      },
+      {
+        "str": "366",
+        "x": 199,
+        "y": 41,
+        "width": 17
+      },
+      {
+        "str": "371",
+        "x": 261,
+        "y": 41,
+        "width": 17
+      },
+      {
+        "str": "70,128,600",
+        "x": 444,
+        "y": 41,
+        "width": 50
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Deputy Sheriff",
+        "x": 3,
+        "y": 746,
+        "width": 63
+      },
+      {
+        "str": "Josephine Fohr",
+        "x": 281,
+        "y": 746,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff",
+        "x": 3,
+        "y": 734,
+        "width": 63
+      },
+      {
+        "str": "Dakota Haberman",
+        "x": 281,
+        "y": 734,
+        "width": 81
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff..........................................",
+        "x": 3,
+        "y": 721,
+        "width": 179
+      },
+      {
+        "str": "Dawson Hauschild",
+        "x": 281,
+        "y": 721,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff",
+        "x": 3,
+        "y": 709,
+        "width": 63
+      },
+      {
+        "str": "Aaron Hickerson",
+        "x": 281,
+        "y": 709,
+        "width": 74
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff",
+        "x": 3,
+        "y": 697,
+        "width": 63
+      },
+      {
+        "str": "Drew Hohensee",
+        "x": 281,
+        "y": 697,
+        "width": 71
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff..........................................",
+        "x": 3,
+        "y": 684,
+        "width": 179
+      },
+      {
+        "str": "Sean Peterson",
+        "x": 281,
+        "y": 684,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff",
+        "x": 3,
+        "y": 672,
+        "width": 63
+      },
+      {
+        "str": "Logan Schmoeger",
+        "x": 281,
+        "y": 672,
+        "width": 81
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff",
+        "x": 3,
+        "y": 660,
+        "width": 63
+      },
+      {
+        "str": "Alexander Schmidt",
+        "x": 281,
+        "y": 660,
+        "width": 84
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff (Part Time)..........................................",
+        "x": 3,
+        "y": 647,
+        "width": 232
+      },
+      {
+        "str": "Larry Bogle",
+        "x": 281,
+        "y": 647,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff (Part Time)",
+        "x": 3,
+        "y": 635,
+        "width": 116
+      },
+      {
+        "str": "Al Cummings",
+        "x": 281,
+        "y": 635,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff (Part Time)",
+        "x": 3,
+        "y": 622,
+        "width": 116
+      },
+      {
+        "str": "Chris Jarosinski",
+        "x": 281,
+        "y": 622,
+        "width": 71
+      }
+    ],
+    [
+      {
+        "str": "Deputy Sheriff (Part Time)",
+        "x": 3,
+        "y": 610,
+        "width": 116
+      },
+      {
+        "str": "Jay Thums",
+        "x": 281,
+        "y": 610,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "City of Park Falls and City of Phillips police officers are sworn Price County Deputies.",
+        "x": 3,
+        "y": 598,
+        "width": 374
+      }
+    ],
+    [
+      {
+        "str": "CORONER",
+        "x": 269,
+        "y": 573,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "(Telephone [phone redacted])",
+        "x": 234,
+        "y": 561,
+        "width": 121
+      }
+    ],
+    [
+      {
+        "str": "County Coroner....................................",
+        "x": 3,
+        "y": 536,
+        "width": 169
+      },
+      {
+        "str": "Amy Casey",
+        "x": 281,
+        "y": 536,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "COUNTY OFFICES – HIGHWAY BUILDING",
+        "x": 196,
+        "y": 511,
+        "width": 198
+      }
+    ],
+    [
+      {
+        "str": "HIGHWAY DEPARTMENT",
+        "x": 235,
+        "y": 474,
+        "width": 120
+      }
+    ],
+    [
+      {
+        "str": "(Telephone [phone redacted])",
+        "x": 234,
+        "y": 462,
+        "width": 121
+      }
+    ],
+    [
+      {
+        "str": "(Shop [phone redacted]) (Fax [phone redacted])",
+        "x": 202,
+        "y": 449,
+        "width": 185
+      }
+    ],
+    [
+      {
+        "str": "Highway Commissioner.....................................",
+        "x": 3,
+        "y": 425,
+        "width": 207
+      },
+      {
+        "str": "Roger Petrick",
+        "x": 281,
+        "y": 425,
+        "width": 60
+      }
+    ],
+    [
+      {
+        "str": "Patrol Superintendent",
+        "x": 3,
+        "y": 412,
+        "width": 96
+      },
+      {
+        "str": "Vance Pollitt",
+        "x": 281,
+        "y": 412,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Fleet and Facilities Superintendent",
+        "x": 3,
+        "y": 400,
+        "width": 153
+      },
+      {
+        "str": "Michael Ball",
+        "x": 281,
+        "y": 400,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Office Manager..........................................",
+        "x": 3,
+        "y": 388,
+        "width": 184
+      },
+      {
+        "str": "Sarah Soul",
+        "x": 281,
+        "y": 388,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Fiscal Assistant..............................",
+        "x": 3,
+        "y": 375,
+        "width": 152
+      },
+      {
+        "str": "Jenny Voda",
+        "x": 281,
+        "y": 375,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "Dams Keeper...............................................",
+        "x": 3,
+        "y": 363,
+        "width": 191
+      },
+      {
+        "str": "David Kempen",
+        "x": 281,
+        "y": 363,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "PRICE COUNTY AIRPORT",
+        "x": 234,
+        "y": 326,
+        "width": 123
+      }
+    ],
+    [
+      {
+        "str": "(Telephone [phone redacted])",
+        "x": 234,
+        "y": 301,
+        "width": 121
+      }
+    ],
+    [
+      {
+        "str": "Airport Manager .................................",
+        "x": 3,
+        "y": 276,
+        "width": 168
+      },
+      {
+        "str": "Michael Brill",
+        "x": 281,
+        "y": 276,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Airport Operations Technician",
+        "x": 3,
+        "y": 264,
+        "width": 132
+      },
+      {
+        "str": "Kenneth Leiting",
+        "x": 281,
+        "y": 264,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "COUNTY OFFICES – COURTHOUSE ANNEX / NORMAL BUILDING",
+        "x": 140,
+        "y": 239,
+        "width": 311
+      }
+    ],
+    [
+      {
+        "str": "CORPORATION COUNSEL",
+        "x": 232,
+        "y": 202,
+        "width": 126
+      }
+    ],
+    [
+      {
+        "str": "Room 246",
+        "x": 271,
+        "y": 190,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "(Interim Telephone [phone redacted];",
+        "x": 150,
+        "y": 177,
+        "width": 157
+      },
+      {
+        "str": "County Office [phone redacted]",
+        "x": 310,
+        "y": 177,
+        "width": 125
+      },
+      {
+        "str": ")",
+        "x": 437,
+        "y": 177,
+        "width": 3
+      }
+    ],
+    [
+      {
+        "str": "Corporation Counsel (Interim)",
+        "x": 3,
+        "y": 153,
+        "width": 131
+      },
+      {
+        "str": "Bryce Schoenborn",
+        "x": 281,
+        "y": 153,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "EMERGENCY MANAGEMENT",
+        "x": 225,
+        "y": 128,
+        "width": 139
+      }
+    ],
+    [
+      {
+        "str": "Room 224",
+        "x": 271,
+        "y": 116,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "(Telephone [phone redacted])",
+        "x": 234,
+        "y": 103,
+        "width": 121
+      }
+    ],
+    [
+      {
+        "str": "Emergency Management Coordinator.........",
+        "x": 3,
+        "y": 79,
+        "width": 191
+      },
+      {
+        "str": "Roxanne I. Kahan",
+        "x": 281,
+        "y": 79,
+        "width": 80
+      }
+    ],
+    [
+      {
+        "str": "FORESTRY and PARKS DEPARTMENT",
+        "x": 203,
+        "y": 54,
+        "width": 184
+      }
+    ],
+    [
+      {
+        "str": "Room 217",
+        "x": 271,
+        "y": 42,
+        "width": 48
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Area Extension Director........................",
+        "x": 3,
+        "y": 746,
+        "width": 171
+      },
+      {
+        "str": "Amber Rehberg",
+        "x": 281,
+        "y": 746,
+        "width": 70
+      }
+    ],
+    [
+      {
+        "str": "4-H Youth Development Educator",
+        "x": 3,
+        "y": 734,
+        "width": 149
+      },
+      {
+        "str": "Julie Diepenbrock",
+        "x": 281,
+        "y": 734,
+        "width": 79
+      }
+    ],
+    [
+      {
+        "str": "Program Assistant......................................",
+        "x": 3,
+        "y": 721,
+        "width": 186
+      },
+      {
+        "str": "Nancy Olson",
+        "x": 281,
+        "y": 721,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "VETERANS SERVICE OFFICE",
+        "x": 225,
+        "y": 697,
+        "width": 140
+      }
+    ],
+    [
+      {
+        "str": "Room 210",
+        "x": 271,
+        "y": 684,
+        "width": 48
+      }
+    ],
+    [
+      {
+        "str": "(Telephone [phone redacted])",
+        "x": 234,
+        "y": 672,
+        "width": 121
+      }
+    ],
+    [
+      {
+        "str": "Veteran's Services Officer.................................",
+        "x": 3,
+        "y": 647,
+        "width": 206
+      },
+      {
+        "str": "Elden Shier Sr.",
+        "x": 281,
+        "y": 647,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "Benefit Technician....................................",
+        "x": 3,
+        "y": 635,
+        "width": 181
+      },
+      {
+        "str": "Debra Metzker",
+        "x": 281,
+        "y": 635,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "OTHER COUNTY OFFICES",
+        "x": 232,
+        "y": 610,
+        "width": 126
+      }
+    ],
+    [
+      {
+        "str": "BUILDING MAINTENANCE",
+        "x": 233,
+        "y": 585,
+        "width": 124
+      }
+    ],
+    [
+      {
+        "str": "Courthouse Room 4",
+        "x": 247,
+        "y": 573,
+        "width": 95
+      }
+    ],
+    [
+      {
+        "str": "(Telephone [phone redacted])",
+        "x": 234,
+        "y": 561,
+        "width": 121
+      }
+    ],
+    [
+      {
+        "str": "(Cell [phone redacted])",
+        "x": 251,
+        "y": 548,
+        "width": 88
+      }
+    ],
+    [
+      {
+        "str": "Building and Grounds Superintendent.........",
+        "x": 3,
+        "y": 536,
+        "width": 190
+      },
+      {
+        "str": "Joshua Isaacson",
+        "x": 281,
+        "y": 536,
+        "width": 75
+      }
+    ],
+    [
+      {
+        "str": "Building Maintenance Technician ........",
+        "x": 3,
+        "y": 511,
+        "width": 171
+      },
+      {
+        "str": "Todd Timmers",
+        "x": 281,
+        "y": 511,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "Family Court Commissioner",
+        "x": 3,
+        "y": 487,
+        "width": 133
+      },
+      {
+        "str": ".............................",
+        "x": 136,
+        "y": 487,
+        "width": 80
+      },
+      {
+        "str": "Courtney Graff",
+        "x": 281,
+        "y": 486,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "(Telephone [phone redacted])",
+        "x": 281,
+        "y": 449,
+        "width": 118
+      }
+    ],
+    [
+      {
+        "str": "COUNTY BOARD OF SUPERVISORS",
+        "x": 209,
+        "y": 425,
+        "width": 173
+      }
+    ],
+    [
+      {
+        "str": "* County Board Chair",
+        "x": 3,
+        "y": 400,
+        "width": 96
+      },
+      {
+        "str": "** County Board Vice Chair",
+        "x": 219,
+        "y": 400,
+        "width": 119
+      }
+    ],
+    [
+      {
+        "str": "DISTRICT",
+        "x": 3,
+        "y": 375,
+        "width": 46
+      }
+    ],
+    [
+      {
+        "str": "1. Larry Palecek",
+        "x": 3,
+        "y": 351,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "(City of Park Falls, Wards 5 & 6)",
+        "x": 281,
+        "y": 313,
+        "width": 143
+      }
+    ],
+    [
+      {
+        "str": "2. Michelle Drobnik",
+        "x": 3,
+        "y": 301,
+        "width": 84
+      }
+    ],
+    [
+      {
+        "str": "(Village of Catawba, Village of Kennan, Town of Catawba, Town of",
+        "x": 281,
+        "y": 264,
+        "width": 293
+      }
+    ],
+    [
+      {
+        "str": "Kennan, Town of Georgetown)",
+        "x": 281,
+        "y": 252,
+        "width": 135
+      }
+    ],
+    [
+      {
+        "str": "3. Joe Baratka",
+        "x": 3,
+        "y": 239,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "(Town of Flambeau; Town of Lake, Ward 1; City of Park Falls, Ward 3",
+        "x": 281,
+        "y": 202,
+        "width": 308
+      }
+    ],
+    [
+      {
+        "str": "4. Jeff Ulrich",
+        "x": 3,
+        "y": 190,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "(Town of Ogema, Ward 1; Town of Hill)",
+        "x": 281,
+        "y": 153,
+        "width": 173
+      }
+    ],
+    [
+      {
+        "str": "5. Preston Scheuermann",
+        "x": 3,
+        "y": 140,
+        "width": 110
+      }
+    ],
+    [
+      {
+        "str": "(Town of Fifield; Town of Eisenstein, Ward 1)",
+        "x": 281,
+        "y": 103,
+        "width": 199
+      }
+    ],
+    [
+      {
+        "str": "6. Paula Houdek**",
+        "x": 3,
+        "y": 91,
+        "width": 81
+      }
+    ],
+    [
+      {
+        "str": "(Town of Emery, Town of Hackett, Town of Knox, Town of Spirit)",
+        "x": 281,
+        "y": 54,
+        "width": 284
+      }
+    ],
+    [
+      {
+        "str": "7. Dennis Wartgow",
+        "x": 3,
+        "y": 42,
+        "width": 85
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "(City of Park Falls, Wards 1, 2, 4 & 7)",
+        "x": 281,
+        "y": 721,
+        "width": 165
+      }
+    ],
+    [
+      {
+        "str": "8. Brian Ernst*",
+        "x": 3,
+        "y": 709,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "(Town of Elk, Ward 1; Town of Harmony)",
+        "x": 281,
+        "y": 672,
+        "width": 181
+      }
+    ],
+    [
+      {
+        "str": "9. Jordan Spacek",
+        "x": 3,
+        "y": 660,
+        "width": 77
+      }
+    ],
+    [
+      {
+        "str": "(Town of Worcester, Ward 1 & 3)",
+        "x": 281,
+        "y": 622,
+        "width": 147
+      }
+    ],
+    [
+      {
+        "str": "10. Robert Kopisch",
+        "x": 3,
+        "y": 610,
+        "width": 85
+      }
+    ],
+    [
+      {
+        "str": "(Town of Lake, Ward 2; Town of Eisenstein, Ward 1)",
+        "x": 281,
+        "y": 573,
+        "width": 233
+      }
+    ],
+    [
+      {
+        "str": "11. Patricia Stephan",
+        "x": 3,
+        "y": 561,
+        "width": 89
+      }
+    ],
+    [
+      {
+        "str": "(City of Phillips, Wards 2, 3 & 4)",
+        "x": 281,
+        "y": 524,
+        "width": 141
+      }
+    ],
+    [
+      {
+        "str": "12. Doug Erickson",
+        "x": 3,
+        "y": 511,
+        "width": 81
+      }
+    ],
+    [
+      {
+        "str": "(Village of Prentice, Town of Prentice)",
+        "x": 281,
+        "y": 474,
+        "width": 167
+      }
+    ],
+    [
+      {
+        "str": "13. Jenifer Baratka",
+        "x": 3,
+        "y": 462,
+        "width": 84
+      }
+    ],
+    [
+      {
+        "str": "E-mail",
+        "x": 219,
+        "y": 449,
+        "width": 28
+      }
+    ],
+    [
+      {
+        "str": "(Town of Elk, Ward 2; City of Phillips Ward 1; Town of Worcester, Ward 2)",
+        "x": 281,
+        "y": 425,
+        "width": 298
+      }
+    ],
+    [
+      {
+        "str": "COUNTY BOARD MEMBERSHIP ON COMMITTEES, COMMISSIONS AND BOARDS",
+        "x": 101,
+        "y": 400,
+        "width": 387
+      }
+    ],
+    [
+      {
+        "str": "(In Alphabetical Order)",
+        "x": 245,
+        "y": 388,
+        "width": 100
+      }
+    ],
+    [
+      {
+        "str": "* Designates Committee Chair",
+        "x": 3,
+        "y": 375,
+        "width": 134
+      }
+    ],
+    [
+      {
+        "str": "Baratka, Jenifer",
+        "x": 3,
+        "y": 351,
+        "width": 75
+      }
+    ],
+    [
+      {
+        "str": "Land Use / UW-Extension Committee",
+        "x": 78,
+        "y": 338,
+        "width": 166
+      }
+    ],
+    [
+      {
+        "str": "Law Enforcement Committee",
+        "x": 78,
+        "y": 326,
+        "width": 129
+      }
+    ],
+    [
+      {
+        "str": "Baratka, Joe",
+        "x": 3,
+        "y": 313,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "Administration Committee",
+        "x": 78,
+        "y": 301,
+        "width": 114
+      }
+    ],
+    [
+      {
+        "str": "Health and Human Services Board",
+        "x": 78,
+        "y": 289,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "Highway and Transportation Committee",
+        "x": 78,
+        "y": 276,
+        "width": 175
+      }
+    ],
+    [
+      {
+        "str": "Drobnik, Michelle",
+        "x": 3,
+        "y": 264,
+        "width": 83
+      }
+    ],
+    [
+      {
+        "str": "Executive Committee",
+        "x": 78,
+        "y": 252,
+        "width": 94
+      }
+    ],
+    [
+      {
+        "str": "Forestry & Parks / Buildings & Grounds Committee",
+        "x": 78,
+        "y": 239,
+        "width": 224
+      }
+    ],
+    [
+      {
+        "str": "Land Use / UW-Extension Committee",
+        "x": 78,
+        "y": 227,
+        "width": 166
+      }
+    ],
+    [
+      {
+        "str": "Erickson, Doug",
+        "x": 3,
+        "y": 215,
+        "width": 73
+      }
+    ],
+    [
+      {
+        "str": "Forestry & Parks / Buildings & Grounds Committee*",
+        "x": 78,
+        "y": 202,
+        "width": 228
+      }
+    ],
+    [
+      {
+        "str": "Highway and Transportation Committee",
+        "x": 78,
+        "y": 190,
+        "width": 175
+      }
+    ],
+    [
+      {
+        "str": "Land Use / UW-Extension Committee",
+        "x": 78,
+        "y": 177,
+        "width": 166
+      }
+    ],
+    [
+      {
+        "str": "Ernst, Brian",
+        "x": 3,
+        "y": 165,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Executive Committee*",
+        "x": 78,
+        "y": 153,
+        "width": 98
+      }
+    ],
+    [
+      {
+        "str": "Ex Officio - all standing committees",
+        "x": 78,
+        "y": 140,
+        "width": 156
+      }
+    ],
+    [
+      {
+        "str": "Houdek, Paula",
+        "x": 3,
+        "y": 128,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "Administration Committee",
+        "x": 78,
+        "y": 116,
+        "width": 114
+      }
+    ],
+    [
+      {
+        "str": "Executive Committee",
+        "x": 78,
+        "y": 103,
+        "width": 94
+      }
+    ],
+    [
+      {
+        "str": "Health and Human Services Board*",
+        "x": 78,
+        "y": 91,
+        "width": 157
+      }
+    ],
+    [
+      {
+        "str": "Kopisch, Robert",
+        "x": 3,
+        "y": 79,
+        "width": 77
+      }
+    ],
+    [
+      {
+        "str": "Health and Human Services Board",
+        "x": 78,
+        "y": 66,
+        "width": 153
+      }
+    ],
+    [
+      {
+        "str": "Land Use / UW-Extension Committee*",
+        "x": 78,
+        "y": 54,
+        "width": 170
+      }
+    ],
+    [
+      {
+        "str": "Law Enforcement Committee",
+        "x": 78,
+        "y": 42,
+        "width": 129
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Other County Representation:",
+        "x": 3,
+        "y": 734,
+        "width": 142
+      }
+    ],
+    [
+      {
+        "str": "ADRC-N Governing Board",
+        "x": 3,
+        "y": 709,
+        "width": 123
+      },
+      {
+        "str": "Paula Houdek, Kathryn Shimkets",
+        "x": 281,
+        "y": 709,
+        "width": 146
+      }
+    ],
+    [
+      {
+        "str": "Friends of Fred Smith",
+        "x": 3,
+        "y": 697,
+        "width": 103
+      },
+      {
+        "str": "Brian Ernst",
+        "x": 281,
+        "y": 697,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "Indianhead Federated Library Board",
+        "x": 3,
+        "y": 684,
+        "width": 171
+      },
+      {
+        "str": "Susan Marshall",
+        "x": 281,
+        "y": 684,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "NTC District Board",
+        "x": 3,
+        "y": 672,
+        "width": 89
+      },
+      {
+        "str": "Brian Ernst",
+        "x": 281,
+        "y": 672,
+        "width": 49
+      }
+    ],
+    [
+      {
+        "str": "NW Regional CDBG Housing Committee",
+        "x": 3,
+        "y": 660,
+        "width": 191
+      },
+      {
+        "str": "Elyn Schloer",
+        "x": 281,
+        "y": 660,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "NWR Economic Development Fund Adm. Com.",
+        "x": 3,
+        "y": 647,
+        "width": 222
+      },
+      {
+        "str": "Jeff Klaver",
+        "x": 281,
+        "y": 647,
+        "width": 47
+      }
+    ],
+    [
+      {
+        "str": "NW Regional Planning",
+        "x": 3,
+        "y": 635,
+        "width": 106
+      },
+      {
+        "str": "Brian Ernst/Robert Kopisch (alt.)",
+        "x": 281,
+        "y": 635,
+        "width": 143
+      }
+    ],
+    [
+      {
+        "str": "NWW Concentrated Employment Program (CEP)",
+        "x": 3,
+        "y": 622,
+        "width": 229
+      },
+      {
+        "str": "Jeff Ulrich",
+        "x": 281,
+        "y": 622,
+        "width": 45
+      }
+    ],
+    [
+      {
+        "str": "Ogema Public Library Board",
+        "x": 3,
+        "y": 610,
+        "width": 134
+      },
+      {
+        "str": "Lynn Granberg, Al Schnepf",
+        "x": 281,
+        "y": 610,
+        "width": 120
+      }
+    ],
+    [
+      {
+        "str": "Park Falls Library Board",
+        "x": 3,
+        "y": 598,
+        "width": 115
+      },
+      {
+        "str": "Robert Kopisch, Kathleen Rose",
+        "x": 281,
+        "y": 598,
+        "width": 139
+      }
+    ],
+    [
+      {
+        "str": "Park Falls TIF District Board",
+        "x": 3,
+        "y": 585,
+        "width": 133
+      },
+      {
+        "str": "Nick Trimner",
+        "x": 281,
+        "y": 585,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Phillips Library Board",
+        "x": 3,
+        "y": 573,
+        "width": 103
+      },
+      {
+        "str": "Jeffrey Fahl, Paula Houdek, Bruce Marshall, Kristi Speer",
+        "x": 281,
+        "y": 573,
+        "width": 249
+      }
+    ],
+    [
+      {
+        "str": "Phillips TIF District Board",
+        "x": 3,
+        "y": 561,
+        "width": 122
+      },
+      {
+        "str": "Nick Trimner",
+        "x": 281,
+        "y": 561,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Prentice TIF District Board",
+        "x": 3,
+        "y": 548,
+        "width": 126
+      },
+      {
+        "str": "Nick Trimner",
+        "x": 281,
+        "y": 548,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Travel Northwest Wisconsin Board",
+        "x": 3,
+        "y": 536,
+        "width": 165
+      },
+      {
+        "str": "Nick Trimner",
+        "x": 281,
+        "y": 536,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Travel Northwest Wisconsin Tourism Committee",
+        "x": 3,
+        "y": 524,
+        "width": 231
+      },
+      {
+        "str": "Johnathan McArthur",
+        "x": 281,
+        "y": 524,
+        "width": 90
+      }
+    ],
+    [
+      {
+        "str": "Visions Northwest Regional Economic Development",
+        "x": 3,
+        "y": 511,
+        "width": 248
+      },
+      {
+        "str": "Dale Heikkinen",
+        "x": 281,
+        "y": 511,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "Wisc PACE Commission - Official Repetitive",
+        "x": 3,
+        "y": 499,
+        "width": 209
+      },
+      {
+        "str": "Nick Trimner",
+        "x": 281,
+        "y": 499,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Wisc PACE Commission Board of Directors",
+        "x": 3,
+        "y": 486,
+        "width": 206
+      },
+      {
+        "str": "Nick Trimner",
+        "x": 281,
+        "y": 486,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Woodland Enhanced Health Services Comm.",
+        "x": 3,
+        "y": 474,
+        "width": 212
+      },
+      {
+        "str": "Paula Houdek",
+        "x": 281,
+        "y": 474,
+        "width": 62
+      }
+    ],
+    [
+      {
+        "str": "CITY, VILLAGE AND TOWN OFFICIALS",
+        "x": 3,
+        "y": 449,
+        "width": 184
+      }
+    ],
+    [
+      {
+        "str": "CITY OF PARK FALLS",
+        "x": 3,
+        "y": 425,
+        "width": 105
+      }
+    ],
+    [
+      {
+        "str": "Mayor................................................",
+        "x": 3,
+        "y": 375,
+        "width": 160
+      },
+      {
+        "str": "Tara Tervort",
+        "x": 281,
+        "y": 375,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "1st District Alderman.......................................",
+        "x": 3,
+        "y": 338,
+        "width": 200
+      },
+      {
+        "str": "Dan Greenwood",
+        "x": 281,
+        "y": 338,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "1st District Alderman.....................................",
+        "x": 3,
+        "y": 313,
+        "width": 194
+      },
+      {
+        "str": "Dennis Wartgow",
+        "x": 281,
+        "y": 313,
+        "width": 74
+      }
+    ],
+    [
+      {
+        "str": "2nd District Alderman....................................",
+        "x": 3,
+        "y": 289,
+        "width": 195
+      },
+      {
+        "str": "Gary Wollerman",
+        "x": 281,
+        "y": 289,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "2nd District Alderman.........................................",
+        "x": 3,
+        "y": 264,
+        "width": 208
+      },
+      {
+        "str": "Terry Wilson",
+        "x": 281,
+        "y": 264,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "3rd District Alderman.....................................",
+        "x": 3,
+        "y": 239,
+        "width": 195
+      },
+      {
+        "str": "Amy Benedict",
+        "x": 281,
+        "y": 239,
+        "width": 61
+      }
+    ],
+    [
+      {
+        "str": "3rd District Alderman.....................................",
+        "x": 3,
+        "y": 215,
+        "width": 195
+      },
+      {
+        "str": "Dixie Weidman",
+        "x": 281,
+        "y": 215,
+        "width": 68
+      }
+    ],
+    [
+      {
+        "str": "4th District Alderman......................................",
+        "x": 3,
+        "y": 190,
+        "width": 197
+      },
+      {
+        "str": "Dina Bukachek",
+        "x": 281,
+        "y": 190,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "4th District Alderman.......................................",
+        "x": 3,
+        "y": 165,
+        "width": 200
+      },
+      {
+        "str": "Michael Mader",
+        "x": 281,
+        "y": 165,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "City Administrator",
+        "x": 3,
+        "y": 140,
+        "width": 78
+      },
+      {
+        "str": "Scott Kluver",
+        "x": 281,
+        "y": 140,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "Clerk",
+        "x": 3,
+        "y": 116,
+        "width": 23
+      },
+      {
+        "str": "Shannon Greenwood",
+        "x": 281,
+        "y": 116,
+        "width": 94
+      }
+    ],
+    [
+      {
+        "str": "Treasurer",
+        "x": 3,
+        "y": 91,
+        "width": 43
+      },
+      {
+        "str": "Becky Michels",
+        "x": 281,
+        "y": 91,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "Deputy Clerk / Deputy Treasurer",
+        "x": 3,
+        "y": 66,
+        "width": 143
+      },
+      {
+        "str": "Andrea Little",
+        "x": 281,
+        "y": 66,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Assessor",
+        "x": 3,
+        "y": 42,
+        "width": 41
+      },
+      {
+        "str": "Bowmar Appraisal",
+        "x": 281,
+        "y": 42,
+        "width": 81
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "City Attorney.........................................",
+        "x": 3,
+        "y": 734,
+        "width": 169
+      },
+      {
+        "str": "Bryce Schoenborn",
+        "x": 281,
+        "y": 734,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "CITY OF PHILLIPS",
+        "x": 3,
+        "y": 697,
+        "width": 87
+      }
+    ],
+    [
+      {
+        "str": "Mayor....................................................",
+        "x": 3,
+        "y": 647,
+        "width": 171
+      },
+      {
+        "str": "Charles Peterson",
+        "x": 281,
+        "y": 647,
+        "width": 77
+      }
+    ],
+    [
+      {
+        "str": "Ward 1&2 Alderman..........................................",
+        "x": 3,
+        "y": 610,
+        "width": 206
+      },
+      {
+        "str": "Richard Heitkemper",
+        "x": 281,
+        "y": 610,
+        "width": 88
+      }
+    ],
+    [
+      {
+        "str": "Ward 3 Alderman...... .............................",
+        "x": 3,
+        "y": 585,
+        "width": 177
+      },
+      {
+        "str": "Mark Brzeskiewicz",
+        "x": 281,
+        "y": 585,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "Ward 3 Alderman.......................................",
+        "x": 3,
+        "y": 561,
+        "width": 186
+      },
+      {
+        "str": "Bill Elliott",
+        "x": 281,
+        "y": 561,
+        "width": 40
+      }
+    ],
+    [
+      {
+        "str": "At-large Alderman.......................................",
+        "x": 3,
+        "y": 536,
+        "width": 188
+      },
+      {
+        "str": "Jeana Clark",
+        "x": 281,
+        "y": 536,
+        "width": 53
+      }
+    ],
+    [
+      {
+        "str": "At-large Alderman.......................................",
+        "x": 3,
+        "y": 511,
+        "width": 188
+      },
+      {
+        "str": "John Klimowski",
+        "x": 281,
+        "y": 511,
+        "width": 69
+      }
+    ],
+    [
+      {
+        "str": "At-large Alderman.......................................",
+        "x": 3,
+        "y": 486,
+        "width": 188
+      },
+      {
+        "str": "Johnathan McArthur",
+        "x": 281,
+        "y": 486,
+        "width": 90
+      }
+    ],
+    [
+      {
+        "str": "Clerk/Treasurer........................................",
+        "x": 3,
+        "y": 462,
+        "width": 180
+      },
+      {
+        "str": "Shelby Kosmer",
+        "x": 281,
+        "y": 462,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "Deputy Clerk/Treasurer………………………",
+        "x": 3,
+        "y": 437,
+        "width": 193
+      },
+      {
+        "str": "Marcie Bogdanovic",
+        "x": 281,
+        "y": 437,
+        "width": 84
+      }
+    ],
+    [
+      {
+        "str": "Assessor...............................................",
+        "x": 3,
+        "y": 412,
+        "width": 171
+      },
+      {
+        "str": "Associated Appraisal Consultants, Inc.",
+        "x": 281,
+        "y": 412,
+        "width": 170
+      }
+    ],
+    [
+      {
+        "str": "Zoning Administrator………………………..",
+        "x": 3,
+        "y": 388,
+        "width": 187
+      },
+      {
+        "str": "City Clerk",
+        "x": 281,
+        "y": 388,
+        "width": 43
+      }
+    ],
+    [
+      {
+        "str": "City Attorney.........................................",
+        "x": 3,
+        "y": 375,
+        "width": 169
+      },
+      {
+        "str": "Bryce Schoenborn",
+        "x": 281,
+        "y": 375,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "VILLAGE OF CATAWBA",
+        "x": 3,
+        "y": 338,
+        "width": 113
+      }
+    ],
+    [
+      {
+        "str": "Municipal Building [phone redacted])",
+        "x": 3,
+        "y": 313,
+        "width": 160
+      }
+    ],
+    [
+      {
+        "str": "President................................................",
+        "x": 3,
+        "y": 289,
+        "width": 174
+      },
+      {
+        "str": "Cheryl Moore",
+        "x": 281,
+        "y": 289,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "Trustee..................................................",
+        "x": 3,
+        "y": 252,
+        "width": 172
+      },
+      {
+        "str": "Cali Handel",
+        "x": 281,
+        "y": 252,
+        "width": 51
+      }
+    ],
+    [
+      {
+        "str": "Trustee..................................................",
+        "x": 3,
+        "y": 227,
+        "width": 172
+      },
+      {
+        "str": "Gary Halmstad",
+        "x": 281,
+        "y": 227,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "Clerk..................................................",
+        "x": 3,
+        "y": 202,
+        "width": 161
+      },
+      {
+        "str": "Shirley Kempen",
+        "x": 281,
+        "y": 202,
+        "width": 70
+      }
+    ],
+    [
+      {
+        "str": "Treasurer..............................................",
+        "x": 3,
+        "y": 177,
+        "width": 170
+      },
+      {
+        "str": "Arlene Birdeau",
+        "x": 281,
+        "y": 177,
+        "width": 66
+      }
+    ],
+    [
+      {
+        "str": "Assessor.................................. .......",
+        "x": 3,
+        "y": 153,
+        "width": 157
+      },
+      {
+        "str": "Elk River Appraisal",
+        "x": 281,
+        "y": 153,
+        "width": 84
+      }
+    ],
+    [
+      {
+        "str": "Zoning Administrator ……………………………",
+        "x": 3,
+        "y": 116,
+        "width": 204
+      },
+      {
+        "str": "Village President",
+        "x": 281,
+        "y": 116,
+        "width": 74
+      }
+    ],
+    [
+      {
+        "str": "VILLAGE OF KENNAN",
+        "x": 3,
+        "y": 91,
+        "width": 105
+      }
+    ],
+    [
+      {
+        "str": "Municipal Building [phone redacted])",
+        "x": 3,
+        "y": 66,
+        "width": 160
+      }
+    ],
+    [
+      {
+        "str": "President................................................",
+        "x": 3,
+        "y": 42,
+        "width": 174
+      },
+      {
+        "str": "Jill Arndt",
+        "x": 281,
+        "y": 42,
+        "width": 38
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Trustee..............................................",
+        "x": 3,
+        "y": 734,
+        "width": 161
+      },
+      {
+        "str": "Bret Dunlap",
+        "x": 281,
+        "y": 734,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "Trustee.................................................",
+        "x": 3,
+        "y": 709,
+        "width": 169
+      },
+      {
+        "str": "Max Ericson",
+        "x": 281,
+        "y": 709,
+        "width": 55
+      }
+    ],
+    [
+      {
+        "str": "Clerk....................................................",
+        "x": 3,
+        "y": 684,
+        "width": 167
+      },
+      {
+        "str": "Brenda Jones",
+        "x": 281,
+        "y": 684,
+        "width": 61
+      }
+    ],
+    [
+      {
+        "str": "Treasurer.............................................",
+        "x": 3,
+        "y": 660,
+        "width": 168
+      },
+      {
+        "str": "Shirley Arndt",
+        "x": 281,
+        "y": 660,
+        "width": 57
+      }
+    ],
+    [
+      {
+        "str": "Assessor...........................................",
+        "x": 3,
+        "y": 635,
+        "width": 160
+      },
+      {
+        "str": "Bridget Jeske Assessments",
+        "x": 281,
+        "y": 635,
+        "width": 123
+      }
+    ],
+    [
+      {
+        "str": "Zoning Administrator…………………………..",
+        "x": 3,
+        "y": 611,
+        "width": 197
+      },
+      {
+        "str": "Village President",
+        "x": 281,
+        "y": 611,
+        "width": 74
+      }
+    ],
+    [
+      {
+        "str": "VILLAGE OF PRENTICE",
+        "x": 3,
+        "y": 586,
+        "width": 113
+      }
+    ],
+    [
+      {
+        "str": "Village Hall [phone redacted])",
+        "x": 3,
+        "y": 561,
+        "width": 124
+      }
+    ],
+    [
+      {
+        "str": "President................................................",
+        "x": 3,
+        "y": 536,
+        "width": 174
+      },
+      {
+        "str": "Brad Swenson",
+        "x": 281,
+        "y": 536,
+        "width": 65
+      }
+    ],
+    [
+      {
+        "str": "Trustee...............................................",
+        "x": 3,
+        "y": 512,
+        "width": 164
+      },
+      {
+        "str": "Denae Walcisak",
+        "x": 281,
+        "y": 512,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "Trustee................................................",
+        "x": 3,
+        "y": 487,
+        "width": 166
+      },
+      {
+        "str": "Doug Hagen",
+        "x": 281,
+        "y": 487,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Trustee..................................................",
+        "x": 3,
+        "y": 462,
+        "width": 172
+      },
+      {
+        "str": "Brody Hartmann",
+        "x": 281,
+        "y": 462,
+        "width": 72
+      }
+    ],
+    [
+      {
+        "str": "Trustee...................................................",
+        "x": 3,
+        "y": 438,
+        "width": 175
+      },
+      {
+        "str": "Bob Orlandi",
+        "x": 281,
+        "y": 438,
+        "width": 52
+      }
+    ],
+    [
+      {
+        "str": "Trustee...................................................",
+        "x": 3,
+        "y": 413,
+        "width": 175
+      },
+      {
+        "str": "Rebeca Schantner",
+        "x": 281,
+        "y": 413,
+        "width": 82
+      }
+    ],
+    [
+      {
+        "str": "Clerk/Treasurer.........................................",
+        "x": 3,
+        "y": 388,
+        "width": 183
+      },
+      {
+        "str": "Laurie Andreae",
+        "x": 281,
+        "y": 388,
+        "width": 68
+      }
+    ],
+    [
+      {
+        "str": "Assessor...................................................",
+        "x": 3,
+        "y": 363,
+        "width": 182
+      },
+      {
+        "str": "Elk River Appraisal",
+        "x": 281,
+        "y": 363,
+        "width": 84
+      }
+    ],
+    [
+      {
+        "str": "Zoning Administrator…………………………",
+        "x": 3,
+        "y": 339,
+        "width": 192
+      },
+      {
+        "str": "Village President",
+        "x": 281,
+        "y": 339,
+        "width": 74
+      }
+    ],
+    [
+      {
+        "str": "TOWN OF CATAWBA",
+        "x": 3,
+        "y": 314,
+        "width": 101
+      }
+    ],
+    [
+      {
+        "str": "Municipal Building [phone redacted])",
+        "x": 3,
+        "y": 277,
+        "width": 160
+      }
+    ],
+    [
+      {
+        "str": "Chairperson................................................",
+        "x": 3,
+        "y": 252,
+        "width": 187
+      },
+      {
+        "str": "Jeff Hoogland",
+        "x": 281,
+        "y": 252,
+        "width": 62
+      }
+    ],
+    [
+      {
+        "str": "Supervisor...............................................",
+        "x": 3,
+        "y": 227,
+        "width": 177
+      },
+      {
+        "str": "Mark Smugala",
+        "x": 281,
+        "y": 227,
+        "width": 64
+      }
+    ],
+    [
+      {
+        "str": "Supervisor..............................................",
+        "x": 3,
+        "y": 203,
+        "width": 174
+      },
+      {
+        "str": "Robert Strobl",
+        "x": 281,
+        "y": 203,
+        "width": 59
+      }
+    ],
+    [
+      {
+        "str": "Clerk....................................................",
+        "x": 3,
+        "y": 176,
+        "width": 167
+      },
+      {
+        "str": "Marissa Raab",
+        "x": 281,
+        "y": 176,
+        "width": 61
+      }
+    ],
+    [
+      {
+        "str": "Treasurer.................................................",
+        "x": 3,
+        "y": 151,
+        "width": 179
+      },
+      {
+        "str": "Darenda Hlasny",
+        "x": 281,
+        "y": 151,
+        "width": 71
+      }
+    ],
+    [
+      {
+        "str": "Assessor...................................................",
+        "x": 3,
+        "y": 126,
+        "width": 182
+      },
+      {
+        "str": "Bridget Jeske Assessments",
+        "x": 281,
+        "y": 126,
+        "width": 123
+      }
+    ],
+    [
+      {
+        "str": "Zoning Administrator…………………………..",
+        "x": 3,
+        "y": 102,
+        "width": 197
+      },
+      {
+        "str": "Town Clerk",
+        "x": 281,
+        "y": 102,
+        "width": 50
+      }
+    ],
+    [
+      {
+        "str": "TOWN OF EISENSTEIN",
+        "x": 3,
+        "y": 77,
+        "width": 109
+      }
+    ],
+    [
+      {
+        "str": "Town Hall [phone redacted])",
+        "x": 3,
+        "y": 52,
+        "width": 119
+      }
+    ]
+  ],
+  [
+    [
+      {
+        "str": "Supervisor.................................................",
+        "x": 3,
+        "y": 746,
+        "width": 183
+      },
+      {
+        "str": "Jeremy Pesko",
+        "x": 281,
+        "y": 746,
+        "width": 63
+      }
+    ],
+    [
+      {
+        "str": "Clerk/Treasurer........................................",
+        "x": 3,
+        "y": 721,
+        "width": 180
+      },
+      {
+        "str": "Regina Damjanovic",
+        "x": 281,
+        "y": 721,
+        "width": 86
+      }
+    ],
+    [
+      {
+        "str": "Assessor...............................................",
+        "x": 3,
+        "y": 697,
+        "width": 171
+      },
+      {
+        "str": "Timber Sky Assessing LLC",
+        "x": 281,
+        "y": 697,
+        "width": 120
+      }
+    ],
+    [
+      {
+        "str": "Zoning Administrator……………………………",
+        "x": 3,
+        "y": 672,
+        "width": 201
+      },
+      {
+        "str": "Price County Zoning Department",
+        "x": 281,
+        "y": 672,
+        "width": 145
+      }
+    ],
+    [
+      {
+        "str": "OTHER TAXING AUTHORITIES",
+        "x": 3,
+        "y": 635,
+        "width": 145
+      }
+    ],
+    [
+      {
+        "str": "Northcentral Technical College",
+        "x": 3,
+        "y": 610,
+        "width": 147
+      }
+    ],
+    [
+      {
+        "str": "Wausau [zip redacted]",
+        "x": 3,
+        "y": 585,
+        "width": 86
+      }
+    ],
+    [
+      {
+        "str": "Troy Brown",
+        "x": 3,
+        "y": 524,
+        "width": 51
+      },
+      {
+        "str": "Sherry Bunten",
+        "x": 130,
+        "y": 524,
+        "width": 63
+      },
+      {
+        "str": "Tom Felch",
+        "x": 281,
+        "y": 524,
+        "width": 47
+      }
+    ],
+    [
+      {
+        "str": "Renae Krings",
+        "x": 3,
+        "y": 511,
+        "width": 60
+      },
+      {
+        "str": "Dr. Nathan Lehman",
+        "x": 130,
+        "y": 511,
+        "width": 87
+      },
+      {
+        "str": "Charlie Paulson",
+        "x": 281,
+        "y": 511,
+        "width": 70
+      }
+    ],
+    [
+      {
+        "str": "Paul C. Proulx",
+        "x": 3,
+        "y": 499,
+        "width": 63
+      },
+      {
+        "str": "Heather Renzelmann",
+        "x": 130,
+        "y": 499,
+        "width": 94
+      },
+      {
+        "str": "Rainer Shooter",
+        "x": 281,
+        "y": 499,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "Butternut School District",
+        "x": 3,
+        "y": 474,
+        "width": 118
+      }
+    ],
+    [
+      {
+        "str": "George Faltinosky",
+        "x": 3,
+        "y": 412,
+        "width": 81
+      },
+      {
+        "str": "Orv Smudde",
+        "x": 281,
+        "y": 412,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Randol Smart",
+        "x": 3,
+        "y": 375,
+        "width": 61
+      },
+      {
+        "str": "Katie Wilson",
+        "x": 281,
+        "y": 375,
+        "width": 56
+      }
+    ],
+    [
+      {
+        "str": "Katie Weinberger",
+        "x": 3,
+        "y": 326,
+        "width": 77
+      }
+    ],
+    [
+      {
+        "str": "Chequamegon School District",
+        "x": 3,
+        "y": 289,
+        "width": 142
+      }
+    ],
+    [
+      {
+        "str": "Victor Ambrose",
+        "x": 3,
+        "y": 227,
+        "width": 68
+      },
+      {
+        "str": "Robert Hennes",
+        "x": 281,
+        "y": 227,
+        "width": 67
+      }
+    ],
+    [
+      {
+        "str": "Ryan Kovarik",
+        "x": 3,
+        "y": 177,
+        "width": 59
+      },
+      {
+        "str": "Ashley Nabak",
+        "x": 281,
+        "y": 177,
+        "width": 61
+      }
+    ],
+    [
+      {
+        "str": "Dave Schmidt",
+        "x": 3,
+        "y": 128,
+        "width": 62
+      },
+      {
+        "str": "Kathy Schraufnagel",
+        "x": 281,
+        "y": 128,
+        "width": 87
+      }
+    ],
+    [
+      {
+        "str": "Michelle Schmidt",
+        "x": 3,
+        "y": 79,
+        "width": 75
+      },
+      {
+        "str": "Roger Strand",
+        "x": 281,
+        "y": 79,
+        "width": 59
+      }
+    ]
+  ]
+]

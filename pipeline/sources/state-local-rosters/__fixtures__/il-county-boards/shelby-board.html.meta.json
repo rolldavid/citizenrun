@@ -1,0 +1,11 @@
+{
+  "url": "https://www.shelbycounty-il.gov/coboard.aspx",
+  "fetchedAt": "2026-12-27T12:19:28.159Z",
+  "sha256": "d62e577112d044be1d8a10ed2ffad09fbc8e333fed1a95e14544bbaf81431cc3",
+  "contentType": "text/html",
+  "originalSha256": "1ac960a08d7fa8ad12f9ca62715b12d2a53ce7768208216f2feb15b2979111b2",
+  "transformations": [
+    "Redacted all email addresses, phone numbers, street addresses, and ZIP codes to zero-PII placeholders.",
+    "Normalized CRLF line endings to LF."
+  ]
+}

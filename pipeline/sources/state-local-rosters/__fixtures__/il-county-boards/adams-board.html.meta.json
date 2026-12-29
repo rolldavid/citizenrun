@@ -1,0 +1,11 @@
+{
+  "url": "https://www.adamscountyil.gov/county-board/adams-county-board/members/",
+  "fetchedAt": "2026-12-27T12:19:26.733Z",
+  "sha256": "d8e1eeb5ef613efe3d220450110c6b5cfb79378f1821b88dde68dd258823ab93",
+  "contentType": "text/html",
+  "originalSha256": "aea5aebf7ba0e74b4696c1102f9de24a0fa2cf4818d156dd88d96f9cbad91f1d",
+  "transformations": [
+    "Redacted all email addresses, phone numbers, street addresses, and ZIP codes to zero-PII placeholders.",
+    "Normalized CRLF line endings to LF."
+  ]
+}

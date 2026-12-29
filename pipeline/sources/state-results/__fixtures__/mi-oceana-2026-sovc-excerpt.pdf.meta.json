@@ -1,0 +1,11 @@
+{
+  "url": "https://oceana.mi.us/wp-content/uploads/2026/11/OFFICIAL-Statement-of-Votes-Cast-Nov-3-2026-Oceana-County.pdf",
+  "fetchedAt": "2026-12-27T12:33:00.000Z",
+  "sha256": "fcc871332114433faa36a29cce878e4a63b807fc2b60b2b8afd01d6686cdc1af",
+  "contentType": "application/pdf",
+  "originalSha256": "733430bbeabfa235dcdc9132dce75063753308ab534e67d3951b18c39adc46d4",
+  "transformations": [
+    "Subset to cover and sample local contest pages (1,61,62,80,81) from official county PDF.",
+    "Public ballot totals only; contains no personal contact details."
+  ]
+}

@@ -26,6 +26,7 @@ import {
   directoryRow,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   officialUrl,
   withoutContact,
   words,
@@ -414,7 +415,6 @@ export function parseTxTeaSchoolBoardsCsv(
   if (records.length < minRows) return null;
 
   const sourceUrl = opts.sourceUrl ?? TX_ASKTED_PERSONNEL_URL;
-  const readMonth = opts.readOn.slice(0, 7);
   const districtMeta = parseDistrictMeta(opts.districtsCsv);
 
   let skippedCharter = 0;
@@ -539,8 +539,8 @@ export function parseTxTeaSchoolBoardsCsv(
         }
       }
 
-      // Hold expired trustees whose reported term ended before the read month.
-      if (termEnd !== null && termEnd < readMonth) {
+      // Drop trustees whose reported term ended more than one year ago; stage 9 decides recent holds.
+      if (isTermEndBeyondReaderFloor(termEnd, opts.readOn)) {
         skippedExpired += 1;
         continue;
       }

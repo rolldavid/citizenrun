@@ -332,9 +332,10 @@ describe('Nebraska, the merged template', () => {
       ['Wymore city City Council', 'city-council', 1, false, 'tiger:place:3153835'],
       ['Wymore city Mayor', 'mayor', 1, false, 'tiger:place:3153835'],
     ]);
-    // Lincoln's charter, which sets its council and election days, was not read: no contest.
+    // Lincoln: four council districts plus three at-large seats, charter election days not read.
     expect(rows(r, LINCOLN_CITY)).toEqual([
-      ['Lincoln city City Council', 'city-council', 1, false, 'tiger:place:3128000'],
+      ['Lincoln city City Council, At Large', 'city-council', 3, false, 'tiger:place:3128000'],
+      ...districtRows('Lincoln city City Council', 'city-council', 4, 1, LINCOLN_CITY),
       ['Lincoln city Mayor', 'mayor', 1, false, 'tiger:place:3128000'],
     ]);
     expect(datesOf(r, LINCOLN_CITY, 'Lincoln city Mayor')).toEqual([]);

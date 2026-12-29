@@ -17,6 +17,7 @@ import {
   holderName,
   readFailure,
   words,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
@@ -202,7 +203,7 @@ export async function readLaEbrSchoolBoards(
     return { kind: 'format', directory, url: LA_EBR_SCHOOL_BOARDS_URL };
   }
 
-  const active = parsed.rows.filter((row) => row.termEnd === null || row.termEnd >= ctx.today);
+  const active = parsed.rows.filter((row) => !isTermEndBeyondReaderFloor(row.termEnd, ctx.today));
   const { rows, droppedContact } = cleanRows(active);
 
   return {
