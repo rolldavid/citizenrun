@@ -1,5 +1,4 @@
 import { z } from 'zod';
-import { ISSUES_MAX, ISSUES_MIN, STARRED_MAX } from '../constants/accounts.ts';
 import { NUDGE_IDS } from '../constants/form-choices.ts';
 import { isValidTimeZone } from '../time/zone.ts';
 import { DistrictRefSchema } from './civic.ts';
@@ -621,46 +620,6 @@ export const SetHandleBodySchema = z
   .meta({ id: 'SetHandleBody' });
 
 export type SetHandleBody = z.infer<typeof SetHandleBodySchema>;
-
-/** The body of `PUT /v1/me/issues` (E-ME-09): the whole set of picks, each issue once, with a few starred. */
-export const SetIssuesBodySchema = z
-  .object({
-    issues: z
-      .array(
-        z.object({
-          issueId: z
-            .string()
-            .min(1)
-            .max(64)
-            .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/),
-          starred: z.boolean(),
-        }),
-      )
-      .min(ISSUES_MIN)
-      .max(ISSUES_MAX),
-  })
-  .superRefine((body, ctx) => {
-    const ids = new Set(body.issues.map((pick) => pick.issueId));
-    if (ids.size !== body.issues.length) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['issues'],
-        params: { code: 'invalid_value' },
-        message: 'An issue is picked twice.',
-      });
-    }
-    if (body.issues.filter((pick) => pick.starred).length > STARRED_MAX) {
-      ctx.addIssue({
-        code: 'custom',
-        path: ['issues'],
-        params: { code: 'too_many' },
-        message: 'Too many issues are starred.',
-      });
-    }
-  })
-  .meta({ id: 'SetIssuesBody' });
-
-export type SetIssuesBody = z.infer<typeof SetIssuesBodySchema>;
 
 /** The body of `POST /v1/me/onboarding/skip` (E-ME-10): one of the two optional steps. */
 export const SkipOnboardingStepBodySchema = z

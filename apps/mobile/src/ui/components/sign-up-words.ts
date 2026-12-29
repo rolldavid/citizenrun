@@ -11,7 +11,8 @@ export type AccountActionKind =
   | 'discuss_person'
   | 'follow_user'
   | 'message'
-  | 'help';
+  | 'help'
+  | 'like_issue';
 
 /** What the sign-up prompt says of an action: its heading, and what happens after. */
 export function signUpWords(
@@ -37,6 +38,8 @@ export function signUpWords(
       return { title: t('ui.signUp.message', { name }), body: t('ui.signUp.messageBody') };
     case 'help':
       return { title: t('ui.signUp.help', { name }), body: t('ui.signUp.helpBody') };
+    case 'like_issue':
+      return { title: t('ui.signUp.saveIssue'), body: t('ui.signUp.saveBody') };
     default:
       return assertNever(kind);
   }
@@ -67,6 +70,8 @@ export function pendingWords(t: TFunction, kind: AccountActionKind, name: string
       return name === null ? t('ui.pending.messagePlain') : t('ui.pending.message', { name });
     case 'help':
       return name === null ? t('ui.pending.helpPlain') : t('ui.pending.help', { name });
+    case 'like_issue':
+      return t('ui.pending.saveIssue');
     default:
       return assertNever(kind);
   }

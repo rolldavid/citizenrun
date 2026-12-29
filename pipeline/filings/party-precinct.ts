@@ -128,15 +128,28 @@ export function precinctContest(
   const name = u.name + ' ' + party.charAt(0).toUpperCase() + party.slice(1) + ' Party';
   if (authority?.kind !== 'party' || authority.name !== name) return null;
   let district;
+  let texasCode: string | null = null;
   if (texas) {
-    if (!/^\d{1,4}$/u.test(precinct) || date !== (kind === 'primary' ? '2026-03-03' : '2026-05-26'))
-      return null;
-    const code = precinct.padStart(4, '0'),
-      key = texasKey(fips, code);
-    if (!key) return null;
+    if (date !== (kind === 'primary' ? '2026-03-03' : '2026-05-26')) return null;
+    const upper = precinct.toUpperCase();
+    const hyph = /^0*([1-9]\d?)-([0-9A-Z])$/u.exec(upper);
+    if (hyph?.[1] && hyph[2]) {
+      texasCode = hyph[1].padStart(2, '0') + '-' + hyph[2];
+    } else if (/^\d{1,4}$/u.test(upper)) {
+      texasCode = upper.padStart(4, '0');
+    } else if (
+      /^0*[1-9A-Z][0-9A-Z]{0,3}$/u.test(upper) &&
+      /[A-Z]/u.test(upper) &&
+      /[0-9]/u.test(upper.replace(/^0+/u, ''))
+    ) {
+      const stripped = upper.replace(/^0+/u, '');
+      texasCode = stripped.length <= 4 ? stripped.padStart(4, '0') : null;
+    }
+    const key = texasCode ? texasKey(fips, texasCode) : null;
+    if (!key || !texasCode) return null;
     district = index.districts.get(key);
     if (
-      district?.name !== texasTitle(code) ||
+      district?.name !== texasTitle(texasCode) ||
       index.texasLabels.get(TX_26P.prefix + fips + '|' + district.name) !== district
     )
       return null;
@@ -147,7 +160,8 @@ export function precinctContest(
     index.districts.get(district.key) !== district
   )
     return null;
-  if (state === 'TX' && /[a-z]/iu.test(precinct)) {
+  if (!texas && state === 'TX' && /[a-z]/iu.test(precinct)) {
+    if (/^0/u.test(precinct)) return null;
     const code = precinct.toUpperCase().padStart(6, '0');
     if (district.key !== prefix + code || district.name !== 'Precinct ' + code + ' (2020 map)')
       return null;
@@ -157,9 +171,7 @@ export function precinctContest(
   const title =
     name +
     (state === 'ID' ? ' Precinct Committeeman, ' : ' Precinct Chair, ') +
-    (texas
-      ? 'Precinct ' + precinct.padStart(4, '0')
-      : district.name.replace(/ \(2020 map\)$/u, ''));
+    (texas && texasCode ? 'Precinct ' + texasCode : district.name.replace(/ \(2020 map\)$/u, ''));
   if (
     matches.length !== 1 ||
     !office?.slug ||
@@ -210,7 +222,11 @@ export function filingPrecinct(
       (!m || m[1] !== county || m[3] !== row.party.slice(0, 3) || row.district_text !== null)
     )
       return null;
-    if (m?.[2] && /^(?:\d{1,6}|[1-9][a-z0-9]{0,2}[a-z])$/u.test(m[2]) && !/^0+$/u.test(m[2]))
+    if (
+      m?.[2] &&
+      /^(?:\d{1,6}|[0-9a-z]{1,4}|[0-9]{1,2}-[0-9a-z])$/u.test(m[2]) &&
+      !/^0+$/u.test(m[2])
+    )
       precinct = m[2];
   }
   const result = precinctContest(parse, {

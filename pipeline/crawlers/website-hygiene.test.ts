@@ -41,6 +41,27 @@ describe('website-hygiene', () => {
     }
   });
 
+  it('clears the eight sold and hijacked municipal domains for same-run discovery', () => {
+    for (const host of [
+      'beaveroklahoma.net',
+      'belhavennc.us',
+      'cityofbristow.org',
+      'cityofkindrednd.com',
+      'cityofwaynoka.com',
+      'tecumsehok.com',
+      'texhoma.us',
+      'townofgatecity.com',
+    ]) {
+      expect(isKnownParkedHost(host), host).toBe(true);
+      expect(resolveWebsiteHygiene({ webAddress: `https://${host}/` }), host).toEqual({
+        action: 'clear_parked',
+        previousHost: host,
+        reason: 'parked_sale_page',
+        needsDiscovery: true,
+      });
+    }
+  });
+
   it('identifies known parked and hijacked hosts with or without www/scheme', () => {
     expect(isKnownParkedHost('springsgov.com')).toBe(true);
     expect(isKnownParkedHost('https://www.springsgov.com/index.html')).toBe(true);

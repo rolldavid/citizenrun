@@ -1082,7 +1082,7 @@ describe('GET /v1/offices score filters', () => {
 });
 
 describe('GET /v1/offices openSeat', () => {
-  it('keeps the offices whose own answer says why the seat is open, in a list and a search', async () => {
+  it('keeps the offices whose seat a source says is vacant, in a list and a search', async () => {
     const { db } = testApp.deps;
     const district = await insertDistrict(db);
     const office = (title: string, more: Parameters<typeof insertOffice>[1] = {}) =>
@@ -1107,11 +1107,14 @@ describe('GET /v1/offices openSeat', () => {
       termEnd,
     });
     const unknown = await office('Fixture Harbor Seat 5');
-    const open = [vacant.id, limited.id, leaving.id].sort();
+    // The other two are likely open: a count of our own, and a name missing from a list.
+    const open = [vacant.id];
     const { auth } = await viewer([district.id]);
 
     const all = await pageOf(auth);
-    expect(idsOf(all).sort()).toEqual([...open, stays.id, unknown.id].sort());
+    expect(idsOf(all).sort()).toEqual(
+      [vacant.id, limited.id, leaving.id, stays.id, unknown.id].sort(),
+    );
     expect(new Map(all.items.map((item) => [item.id, item.openSeat]))).toEqual(
       new Map([
         [vacant.id, 'vacant'],
@@ -1131,7 +1134,7 @@ describe('GET /v1/offices openSeat', () => {
     for (const query of queries) {
       const page = await pageOf(auth, { ...query, openSeat: 'true' });
       expect(idsOf(page).sort(), JSON.stringify(query)).toEqual(open);
-      expect(page.items.every((item) => item.openSeat !== null)).toBe(true);
+      expect(page.items.every((item) => item.openSeat === 'vacant')).toBe(true);
     }
     // Typed words keep to the open seats that hold them, for a viewer with issues of their own too.
     const [issue] = await db.execute<{ id: string }>(
@@ -1142,7 +1145,7 @@ describe('GET /v1/offices openSeat', () => {
     await setUserIssues(db, personal.userId, [{ issueId: issue?.id ?? '', starred: true }]);
     // False asks for nothing: it never means the seats that are not open.
     expect(idsOf(await pageOf(auth, { openSeat: 'false' }))).toHaveLength(5);
-    expect((await pageOf(auth, { scope: 'mine', openSeat: 'true' })).total).toBe(3);
+    expect((await pageOf(auth, { scope: 'mine', openSeat: 'true' })).total).toBe(1);
     const posted = await testApp.request.post('/v1/offices/query', {
       auth,
       body: { openSeat: true },

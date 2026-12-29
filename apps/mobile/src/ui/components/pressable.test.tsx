@@ -1276,6 +1276,15 @@ describe('Pressable', () => {
     }
   });
 
+  it('hands an iPhone what its screen reader does with a double tap, and only where it is asked to', () => {
+    const onAccessibilityTap = vi.fn();
+    draw({ role: 'button', onAccessibilityTap });
+    expect(nativeProps().onAccessibilityTap).toBe(onAccessibilityTap);
+    // Without it the double tap is a touch, as everywhere else.
+    draw({ role: 'button' });
+    expect(nativeProps().onAccessibilityTap).toBeUndefined();
+  });
+
   it('ref focuses', () => {
     const ref = createRef<ReactNative.ViewInstance>();
     const element = draw({ role: 'option', focusable: false, ref });

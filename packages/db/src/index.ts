@@ -228,7 +228,15 @@ export {
   type PowerScoreRow,
   type SearchRerankFact,
 } from './sql/search.ts';
-export { LICENCE_WORDS, refreshOfficeOpeningOrder } from './sql/office-opening.ts';
+export {
+  COMPLETE_BUCKET,
+  issueBucket,
+  LICENCE_WORDS,
+  pageRepeats,
+  refreshOfficeOpeningOrder,
+} from './sql/office-opening.ts';
+export { bucketOffices, openingHead, poolOffices } from './sql/explore-window.ts';
+export type { PoolOffice, PoolScope, WindowOffice } from './sql/explore-window.ts';
 export { dropRetiredNextVotes, writeNextVotes } from './sql/next-votes.ts';
 export type { NextVoteDay } from './sql/next-votes.ts';
 export { namedPlaces, type OfficeOfBody } from './sql/search-places.ts';

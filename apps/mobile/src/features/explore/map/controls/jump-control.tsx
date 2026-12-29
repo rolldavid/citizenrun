@@ -1,5 +1,5 @@
 // MAP-jump: the region in view, and a menu of the covered regions. Choosing one is a cut to that
-// region; nobody is flown across open ocean.
+// region; nobody is flown across open ocean. The region in view is shown whole again.
 import { REGION_ORDER } from '@citizenrun/shared';
 import type { MapArea, TFunction } from '@citizenrun/shared';
 import { useRef, useState } from 'react';
@@ -131,7 +131,7 @@ export function JumpControl({
               testID={`explore.map-jump-${each}`}
               onPress={() => {
                 setOpen(false);
-                if (each !== area) onJump(each);
+                onJump(each);
               }}
             >
               <View style={ROW}>

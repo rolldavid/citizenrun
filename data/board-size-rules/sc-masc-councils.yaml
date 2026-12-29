@@ -1,0 +1,392 @@
+# Verified South Carolina municipal council seat counts from the Municipal Association of South
+# Carolina (MASC) public municipal directory profiles (`https://www.masc.sc/municipality/<slug>`).
+# Each entry excludes the separately elected mayor (S.C. Code § 5-15-20) and carries a council size
+# authorized by S.C. Code §§ 5-9-20, 5-11-20, and 5-13-20 (4, 6, or 8 councilmembers).
+schema_version: 1
+sources:
+  - url: https://www.masc.sc/municipality/donalds
+    quote: 'Municipal Association of South Carolina directory profile for Donalds: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/nichols
+    quote: 'Municipal Association of South Carolina directory profile for Nichols: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/campobello
+    quote: 'Municipal Association of South Carolina directory profile for Campobello: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/jonesville
+    quote: 'Municipal Association of South Carolina directory profile for Jonesville: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/seabrook-island
+    quote: 'Municipal Association of South Carolina directory profile for Seabrook Island: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/paxville
+    quote: 'Municipal Association of South Carolina directory profile for Paxville: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/brunson
+    quote: 'Municipal Association of South Carolina directory profile for Brunson: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/yemassee
+    quote: 'Municipal Association of South Carolina directory profile for Yemassee: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/blenheim
+    quote: 'Municipal Association of South Carolina directory profile for Blenheim: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/west-union
+    quote: 'Municipal Association of South Carolina directory profile for West Union: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/norway
+    quote: 'Municipal Association of South Carolina directory profile for Norway: 4 Councilmembers (Single member), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/sycamore
+    quote: 'Municipal Association of South Carolina directory profile for Sycamore: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/jamestown
+    quote: 'Municipal Association of South Carolina directory profile for Jamestown: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/ridgeville
+    quote: 'Municipal Association of South Carolina directory profile for Ridgeville: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/bishopville
+    quote: 'Municipal Association of South Carolina directory profile for Bishopville: 6 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/pelion
+    quote: 'Municipal Association of South Carolina directory profile for Pelion: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/gaston
+    quote: 'Municipal Association of South Carolina directory profile for Gaston: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/little-mountain
+    quote: 'Municipal Association of South Carolina directory profile for Little Mountain: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/santee
+    quote: 'Municipal Association of South Carolina directory profile for Santee: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/cowpens
+    quote: 'Municipal Association of South Carolina directory profile for Cowpens: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/pacolet
+    quote: 'Municipal Association of South Carolina directory profile for Pacolet: 6 Councilmembers (Single member), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/sharon
+    quote: 'Municipal Association of South Carolina directory profile for Sharon: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/batesburg-leesville
+    quote: 'Municipal Association of South Carolina directory profile for Batesburg-Leesville: 8 Councilmembers (Single member), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/elloree
+    quote: 'Municipal Association of South Carolina directory profile for Elloree: 4 Councilmembers (Combination single member and at large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/pickens
+    quote: 'Municipal Association of South Carolina directory profile for Pickens: 6 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/lowndesville
+    quote: 'Municipal Association of South Carolina directory profile for Lowndesville: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/kline
+    quote: 'Municipal Association of South Carolina directory profile for Kline: 4 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/mauldin
+    quote: 'Municipal Association of South Carolina directory profile for Mauldin: 6 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/ravenel
+    quote: 'Municipal Association of South Carolina directory profile for Ravenel: 6 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/pamplico
+    quote: 'Municipal Association of South Carolina directory profile for Pamplico: 6 Councilmembers (At large), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/mccormick
+    quote: 'Municipal Association of South Carolina directory profile for McCormick: 6 Councilmembers (Single member), separate from Mayor.'
+  - url: https://www.masc.sc/municipality/bowman
+    quote: 'Municipal Association of South Carolina directory profile for Bowman: 4 Councilmembers (At large), separate from Mayor.'
+sizes:
+  - state: SC
+    unit_key: census:112855
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Donalds town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:112882
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 1
+    derived_from: 'Nichols town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:112891
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 2
+    derived_from: 'Campobello town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:112894
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 3
+    derived_from: 'Jonesville town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:134430
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 4
+    derived_from: 'Seabrook Island town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:134433
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 5
+    derived_from: 'Paxville town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:134446
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 6
+    derived_from: 'Brunson town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:134448
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 7
+    derived_from: 'Yemassee town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:134454
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 8
+    derived_from: 'Blenheim town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:134458
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 9
+    derived_from: 'West Union town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:134460
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 10
+    derived_from: 'Norway town: 4 single-member councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174874
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 11
+    derived_from: 'Sycamore town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174888
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 12
+    derived_from: 'Jamestown town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174909
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 13
+    derived_from: 'Ridgeville town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174930
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 14
+    derived_from: 'Bishopville city: 6 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174933
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 15
+    derived_from: 'Pelion town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174937
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 16
+    derived_from: 'Gaston town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174944
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 17
+    derived_from: 'Little Mountain town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174954
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 18
+    derived_from: 'Santee town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174964
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 19
+    derived_from: 'Cowpens town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174967
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 20
+    derived_from: 'Pacolet town: 6 single-member councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:174979
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 21
+    derived_from: 'Sharon town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:184058
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 22
+    derived_from: 'Batesburg-Leesville town: 8 single-member councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-13-20, 5-15-20).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:184061
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 23
+    derived_from: 'Elloree town: 4 combination single-member and at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: mixed
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:187460
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 24
+    derived_from: 'Pickens city: 6 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:194037
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 25
+    derived_from: 'Lowndesville town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:194038
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 26
+    derived_from: 'Kline town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:202550
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 27
+    derived_from: 'Mauldin city: 6 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:205354
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 28
+    derived_from: 'Ravenel town: 6 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:209444
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 29
+    derived_from: 'Pamplico town: 6 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:212110
+    office_type_id: city-council
+    seats: 6
+    basis: official_source
+    source: 30
+    derived_from: 'McCormick town: 6 single-member councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+  - state: SC
+    unit_key: census:225091
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 31
+    derived_from: 'Bowman town: 4 at-large councilmembers listed on MASC municipal profile, separate from elected mayor (S.C. Code §§ 5-9-20, 5-15-20).'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+removals: []

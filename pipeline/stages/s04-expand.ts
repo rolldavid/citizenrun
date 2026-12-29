@@ -451,6 +451,8 @@ async function applyInventory(
   readonly payCounts: Readonly<Record<string, number>>;
   readonly checks: readonly ExpandCheck[];
   readonly electedMayorUnits: ReadonlySet<string>;
+  /** True when at least one inventory-created office replaced a template office with a schedule. */
+  readonly hasScheduledReplacements: boolean;
   /** The inventory offices that got no slug, by identity. */
   readonly unassigned: readonly string[];
 }> {
@@ -468,6 +470,7 @@ async function applyInventory(
       payCounts: {},
       checks: [],
       electedMayorUnits: new Set(),
+      hasScheduledReplacements: false,
       unassigned: [],
     };
   }
@@ -490,6 +493,7 @@ async function applyInventory(
       payCounts: {},
       checks: [],
       electedMayorUnits: new Set(),
+      hasScheduledReplacements: false,
       unassigned: [],
     };
   }
@@ -509,6 +513,9 @@ async function applyInventory(
       slug: office.slug,
       title: office.title,
       ...(ref?.identity === undefined ? {} : { identity: ref.identity }),
+      districtKey: office.district_key,
+      seats: office.seats,
+      bodySize: office.body_size,
       templateKey: ref?.template_key ?? null,
       termYears: office.term_years,
       termLimitTerms: office.term_limit_terms,
@@ -643,6 +650,8 @@ async function applyInventory(
       },
     ],
     electedMayorUnits,
+    hasScheduledReplacements:
+      replaced.size > 0 && paid.refs.some((ref) => ref.schedule !== null && ref.schedule !== ''),
     unassigned: plan.unassigned,
   };
 }
@@ -1336,6 +1345,7 @@ export function makeS04Expand(deps: S04Deps): StageModule {
           termLengths.termed > 0 ||
           termLengths.scheduled > 0 ||
           mnTermsApplied > 0 ||
+          inventory.hasScheduledReplacements ||
           boardSized.updatedSlugs.size > 0,
         recomputeSeatsUpSlugs: boardSized.updatedSlugs,
       });

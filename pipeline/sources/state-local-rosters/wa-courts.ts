@@ -6,11 +6,13 @@
 // first-column `<Name>, Judge` cells; phone numbers, street addresses, and email links in sibling
 // cells are never read or retained. Appointed Commissioners and Pro Tem judges are excluded.
 import { load } from 'cheerio';
+import { nameKey, parseName } from '@citizenrun/shared';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
 import { byteOrder, isBlockedJudgeText, parseJudgeName } from './judicial-helpers-batch2.ts';
 import { cleanRows, countsOf, directoryRow, fetchBody, words } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
+import { loadWaSuperiorCourtPositions, sameReconciledPerson } from './wa-race-list.ts';
 
 export const SOURCE_IDS = ['wa-courts-directory'] as const;
 
@@ -349,6 +351,19 @@ export function parseWaSuperiorBenchWithPositions(
   const seenNames = new Set<string>();
   const seenPositions = new Set<number>();
 
+  // Build an unambiguous first+last fallback index so middle-initial differences between the AOC
+  // court directory and the state race list ("Maureen McKee" vs "Maureen A. McKee") resolve
+  // cleanly without risking collisions between judges who share a first and last name.
+  const positionByFirstLast = new Map<string, number | null>();
+  for (const [rawJudgeName, pos] of options.positionByJudgeName) {
+    const parsedName = parseName(rawJudgeName);
+    const fl = nameKey(parsedName.first, parsedName.last);
+    if (fl === null || fl === '') continue;
+    const prev = positionByFirstLast.get(fl);
+    if (prev === undefined) positionByFirstLast.set(fl, pos);
+    else if (prev !== pos) positionByFirstLast.set(fl, null);
+  }
+
   for (const item of extracted) {
     if (isBlockedJudgeText(item.name) || isBlockedJudgeText(item.role)) continue;
     const holder = parseJudgeName(item.name);
@@ -357,7 +372,22 @@ export function parseWaSuperiorBenchWithPositions(
     if (seenNames.has(normKey)) continue;
     seenNames.add(normKey);
 
-    const position = options.positionByJudgeName.get(normKey);
+    const flKey = nameKey(holder.first, holder.last);
+    const fallbackPos = flKey !== null && flKey !== '' ? positionByFirstLast.get(flKey) : undefined;
+    let position =
+      options.positionByJudgeName.get(normKey) ??
+      (fallbackPos !== null && fallbackPos !== undefined ? fallbackPos : undefined);
+    if (position === undefined) {
+      const matchedPositions = new Set<number>();
+      for (const [rawJudgeName, pos] of options.positionByJudgeName) {
+        if (sameReconciledPerson(holder.full, rawJudgeName)) {
+          matchedPositions.add(pos);
+        }
+      }
+      if (matchedPositions.size === 1) {
+        position = [...matchedPositions][0];
+      }
+    }
     const labelBase = districtName.includes(' and ')
       ? `${districtName} Counties`
       : `${districtName} County`;
@@ -409,14 +439,29 @@ export function parseWaSuperiorBenchWithPositions(
   return rows;
 }
 
-/** Reads all 39 Washington county court directory pages through the fetcher. */
-export async function readWaCourts(ctx: RunContext): Promise<DirectoryRead> {
+/**
+ * Reads all 39 Washington county court directory pages through the fetcher, emitting single-seat
+ * Superior Court judges, county District Court judges, and position-joined multi-seat Superior
+ * Court benches (including King County's main courthouse, Maleng Regional Justice Center, and
+ * Juvenile/Family annex sections) whenever position numbers are available from stored
+ * `wa-scheduled-races` exports.
+ */
+export async function readWaCourts(
+  ctx: RunContext,
+  options?: {
+    readonly positionsByDistrict?: ReadonlyMap<string, ReadonlyMap<string, number>> | undefined;
+  },
+): Promise<DirectoryRead> {
   const directory = WA_COURTS.key;
   const allRows: DirectoryRow[] = [];
   const unread: string[] = [];
   const refused: string[] = [];
   const failed: string[] = [];
   let documents = 0;
+
+  const positionsByDistrict =
+    options?.positionsByDistrict ?? (await loadWaSuperiorCourtPositions(ctx));
+  const parsedMultiSeatDistricts = new Set<string>();
 
   for (const page of WA_COUNTY_PAGES) {
     const url = `https://www.courts.wa.gov/court_dir/orgs/${String(page.orgId)}.html`;
@@ -435,13 +480,34 @@ export async function readWaCourts(ctx: RunContext): Promise<DirectoryRead> {
       continue;
     }
     documents += 1;
-    const parsed = parseWaCountyCourtHtml(new TextDecoder('utf-8').decode(file.bytes), page, {
+    const html = new TextDecoder('utf-8').decode(file.bytes);
+    const parsed = parseWaCountyCourtHtml(html, page, {
       sourceUrl: file.finalUrl,
       readOn: ctx.today,
     });
     if (parsed !== null) {
       allRows.push(...parsed.rows);
       unread.push(...parsed.unread);
+    }
+
+    if (page.singleSeatSuperiorTitle === null) {
+      const districtName = canonicalSuperiorDistrictName(page.county);
+      const positionByJudgeName = positionsByDistrict.get(districtName);
+      if (
+        positionByJudgeName !== undefined &&
+        positionByJudgeName.size > 0 &&
+        !parsedMultiSeatDistricts.has(districtName)
+      ) {
+        const benchRows = parseWaSuperiorBenchWithPositions(html, page.county, {
+          sourceUrl: file.finalUrl,
+          readOn: ctx.today,
+          positionByJudgeName,
+        });
+        if (benchRows.length > 0) {
+          parsedMultiSeatDistricts.add(districtName);
+          allRows.push(...benchRows);
+        }
+      }
     }
   }
 

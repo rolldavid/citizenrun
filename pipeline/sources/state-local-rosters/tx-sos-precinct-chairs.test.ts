@@ -13,15 +13,21 @@ import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { TX_DENTON_CFG } from './tx-county-party.ts';
 import { parseDentonParty } from './tx-denton-party.ts';
 import {
+  TX_ALL_COUNTIES,
   TX_LOADED_COUNTIES,
+  TX_SOS_CC_MIN_TOTAL_ROWS,
   TX_SOS_CPC_MIN_TOTAL_ROWS,
   TX_SOS_CPC_URL,
   TX_SOS_PRECINCT_CHAIRS,
+  TX_SOS_REPUBLICAN_COUNTY_CHAIRS,
   extractTxSosCpcForm,
+  lookupTxCounty,
   lookupTxLoadedCounty,
   normalizeTxSosPrecinctCode,
   parseTxSosPrecinctChairsHtml,
+  parseTxSosRepublicanCountyChairsHtml,
   readTxSosPrecinctChairs,
+  readTxSosRepublicanCountyChairs,
   resolveTexasPrecinctChairHoldings,
   selectTxPrecinctChairRows,
   txSosPrecinctChairsFallback,
@@ -42,6 +48,7 @@ function landingHtml(extra = ''): string {
       <input type="radio" name="rblParty" value="1" />
       <input type="radio" name="rblParty" value="2" />
       <input type="submit" name="btnPC" value="+" />
+      <input type="submit" name="btnCC" value="+" />
       ${extra}
     </form>
   </body>
@@ -63,6 +70,26 @@ function reportTableHtml(
   <head><title>County and Precinct Chairs</title></head>
   <body>
     <table id="grdPC">
+      <tr>${ths}</tr>
+      ${trs}
+    </table>
+  </body>
+</html>`;
+}
+
+function countyChairTableHtml(
+  rows: readonly (readonly [string, string, string, ...string[]])[],
+  extraHeaders: readonly string[] = [],
+): string {
+  const ths = ['County', 'Party', 'Name', ...extraHeaders].map((h) => `<th>${h}</th>`).join('');
+  const trs = rows
+    .map((cols) => `<tr>${cols.map((c) => `<td>${c}</td>`).join('')}</tr>`)
+    .join('\n');
+  return `<!DOCTYPE html>
+<html>
+  <head><title>County and Precinct Chairs</title></head>
+  <body>
+    <table id="grdCC">
       <tr>${ths}</tr>
       ${trs}
     </table>
@@ -117,20 +144,36 @@ function dentonOfficeFixture(seat: string, party: 'democratic' | 'republican' = 
 }
 
 describe('Texas Secretary of State precinct chairs report', () => {
-  it('aligns TX_LOADED_COUNTIES 1-to-1 with the 151 reviewed counties in texasCounties', () => {
-    expect(TX_LOADED_COUNTIES).toHaveLength(151);
+  it('aligns TX_LOADED_COUNTIES 1-to-1 with the 180 reviewed counties and TX_ALL_COUNTIES with all 254', () => {
+    expect(TX_ALL_COUNTIES).toHaveLength(254);
+    expect(TX_LOADED_COUNTIES).toHaveLength(180);
     expect(new Set(TX_LOADED_COUNTIES.map(([fips]) => fips))).toEqual(texasCounties);
     expect(lookupTxLoadedCounty('DEWITT')).toEqual({ fips: '48123', name: 'DeWitt' });
     expect(lookupTxLoadedCounty('De Witt County')).toEqual({ fips: '48123', name: 'DeWitt' });
     expect(lookupTxLoadedCounty('MCLENNAN')).toEqual({ fips: '48309', name: 'McLennan' });
     expect(lookupTxLoadedCounty('El Paso')).toEqual({ fips: '48141', name: 'El Paso' });
+    expect(lookupTxLoadedCounty('Tarrant')).toEqual({ fips: '48439', name: 'Tarrant' });
+    expect(lookupTxLoadedCounty('Travis')).toEqual({ fips: '48453', name: 'Travis' });
+    expect(lookupTxLoadedCounty('Williamson')).toEqual({ fips: '48491', name: 'Williamson' });
+    expect(lookupTxLoadedCounty('Fort Bend')).toEqual({ fips: '48157', name: 'Fort Bend' });
+    expect(lookupTxLoadedCounty('Hays')).toEqual({ fips: '48209', name: 'Hays' });
+    expect(lookupTxLoadedCounty('Galveston')).toEqual({ fips: '48167', name: 'Galveston' });
+    expect(lookupTxLoadedCounty('Rockwall')).toEqual({ fips: '48397', name: 'Rockwall' });
+    expect(lookupTxLoadedCounty('Upton')).toEqual({ fips: '48461', name: 'Upton' });
     expect(lookupTxLoadedCounty('TEST')).toBeNull();
     expect(lookupTxLoadedCounty('STATE PARTY')).toBeNull();
     expect(lookupTxLoadedCounty('Dallas')).toBeNull();
-    expect(lookupTxLoadedCounty('Tarrant')).toBeNull();
+    expect(lookupTxLoadedCounty('Somervell')).toBeNull();
+    expect(lookupTxLoadedCounty('Coryell')).toBeNull();
+    // County chairs lookup covers all 254 counties including Dallas and Zavala.
+    expect(lookupTxCounty('Dallas')).toEqual({ fips: '48113', name: 'Dallas' });
+    expect(lookupTxCounty('LaSalle')).toEqual({ fips: '48283', name: 'La Salle' });
+    expect(lookupTxCounty('Zavala')).toEqual({ fips: '48507', name: 'Zavala' });
+    expect(lookupTxCounty('TEST')).toBeNull();
+    expect(lookupTxCounty('STATE PARTY')).toBeNull();
   });
 
-  it('extracts the WebForms postback fields and refuses challenges or foreign actions', () => {
+  it('extracts WebForms postback fields for btnPC and btnCC and refuses challenges or foreign actions', () => {
     const form = extractTxSosCpcForm(landingHtml());
     expect(form).not.toBeNull();
     if (!form || 'kind' in form) throw new Error('expected valid form');
@@ -141,6 +184,14 @@ describe('Texas Secretary of State precinct chairs report', () => {
     expect(params.get('__EVENTVALIDATION')).toBe('EV456');
     expect(params.get('rblParty')).toBe('0');
     expect(params.get('btnPC')).toBe('+');
+
+    const ccForm = extractTxSosCpcForm(landingHtml(), TX_SOS_CPC_URL, 'btnCC');
+    expect(ccForm).not.toBeNull();
+    if (!ccForm || 'kind' in ccForm) throw new Error('expected valid btnCC form');
+    const ccParams = new URLSearchParams(ccForm.body);
+    expect(ccParams.get('rblParty')).toBe('0');
+    expect(ccParams.get('btnCC')).toBe('+');
+    expect(ccParams.get('btnPC')).toBeNull();
 
     expect(
       extractTxSosCpcForm('<title>Just a moment...</title><div id="challenge-error-text"></div>'),
@@ -159,9 +210,16 @@ describe('Texas Secretary of State precinct chairs report', () => {
     expect(
       extractTxSosCpcForm(landingHtml().replace('name="btnPC"', 'name="btnOther"')),
     ).toBeNull();
+    expect(
+      extractTxSosCpcForm(
+        landingHtml().replace('name="btnCC"', 'name="btnOther"'),
+        TX_SOS_CPC_URL,
+        'btnCC',
+      ),
+    ).toBeNull();
   });
 
-  it('normalizes SOS precinct labels while preserving letter suffixes and rejecting party mismatches', () => {
+  it('normalizes numeric, alphanumeric, and hyphenated SOS precinct labels without collapsing letters onto digits', () => {
     expect(normalizeTxSosPrecinctCode('1', 'democratic')).toBe('0001');
     expect(normalizeTxSosPrecinctCode('001', 'republican')).toBe('0001');
     expect(normalizeTxSosPrecinctCode('1002', 'democratic')).toBe('1002');
@@ -170,22 +228,31 @@ describe('Texas Secretary of State precinct chairs report', () => {
     );
     expect(normalizeTxSosPrecinctCode('PRECINCT CHAIR FOR PCHR_22_DEM', 'democratic')).toBe('0022');
     expect(normalizeTxSosPrecinctCode('Precinct 45', 'democratic')).toBe('0045');
-    // Party suffix mismatch rejected.
+    // Alphanumeric and hyphenated labels preserve letters/hyphens and never collapse onto plain numbers.
+    expect(normalizeTxSosPrecinctCode('1A', 'republican')).toBe('001A');
+    expect(normalizeTxSosPrecinctCode('001A', 'republican')).toBe('001A');
+    expect(normalizeTxSosPrecinctCode('PRECINCT CHAIR FOR PCHR_P 1A_REP', 'republican')).toBe(
+      '001A',
+    );
+    expect(normalizeTxSosPrecinctCode('214b', 'democratic')).toBe('214B');
+    expect(normalizeTxSosPrecinctCode('1SW', 'republican')).toBe('01SW');
+    expect(normalizeTxSosPrecinctCode('2GBN', 'republican')).toBe('2GBN');
+    expect(normalizeTxSosPrecinctCode('1-1', 'republican')).toBe('01-1');
+    expect(normalizeTxSosPrecinctCode('04-4', 'republican')).toBe('04-4');
+    // Party suffix mismatch and malformed codes rejected.
     expect(
       normalizeTxSosPrecinctCode('PRECINCT CHAIR FOR PCHR_P 101_REP', 'democratic'),
     ).toBeNull();
-    // Letter suffixes never collapse onto numeric codes (`1A` != `0001`).
-    expect(normalizeTxSosPrecinctCode('1A', 'republican')).toBeNull();
-    expect(normalizeTxSosPrecinctCode('001A', 'republican')).toBeNull();
-    expect(normalizeTxSosPrecinctCode('PRECINCT CHAIR FOR PCHR_P 1A_REP', 'republican')).toBeNull();
     expect(normalizeTxSosPrecinctCode('0000', 'democratic')).toBeNull();
+    expect(normalizeTxSosPrecinctCode('000A', 'democratic')).toBeNull();
+    expect(normalizeTxSosPrecinctCode('ABCD', 'democratic')).toBeNull();
     expect(normalizeTxSosPrecinctCode('10001', 'democratic')).toBeNull();
   });
 
-  it('parses grdPC, drops non-151 counties, TEST, blank party, letter labels, conflicts, and PII', () => {
+  it('parses grdPC across numeric and alphanumeric counties, drops Dallas/TEST/blank-party/conflicts/PII, and leaves unmatched precincts blank', () => {
     const html = reportTableHtml(
       [
-        // Valid loaded counties with various formatting.
+        // Valid loaded counties with numeric, alphanumeric, and hyphenated codes.
         ['Anderson', 'Democratic', '2', 'Avery Example', 'private@example.test', '555-010-9999'],
         [
           'DE WITT',
@@ -196,6 +263,9 @@ describe('Texas Secretary of State precinct chairs report', () => {
           '',
         ],
         ['Harris', 'Democratic', '0105', 'Taylor Example', '', ''],
+        ['Tarrant', 'Republican', '1001', 'Jordan Tarrant', '', ''],
+        ['Rockwall', 'Republican', '1A', 'Riley Letter', '', ''],
+        ['Upton', 'Republican', '1-1', 'Casey Upton', '', ''],
         // Exact duplicate of the same person on the same precinct -> deduplicated to 1 row.
         ['Harris', 'Democratic', '105', 'Taylor Example', '', ''],
         // Two different names on the same precinct -> BOTH withheld.
@@ -204,11 +274,8 @@ describe('Texas Secretary of State precinct chairs report', () => {
         // Same person on two different precincts in the same county+party -> BOTH withheld.
         ['Collin', 'Democratic', '10', 'Sam Repeat', '', ''],
         ['Collin', 'Democratic', '11', 'Sam Repeat', '', ''],
-        // Letter suffix must never collapse onto precinct 0002.
-        ['Anderson', 'Democratic', '2A', 'Riley Letter', '', ''],
-        // Non-151 counties dropped.
+        // Unverified county (Dallas) dropped.
         ['Dallas', 'Democratic', '1001', 'Jordan Dallas', '', ''],
-        ['Tarrant', 'Republican', '1001', 'Jordan Tarrant', '', ''],
         // TEST, STATE PARTY, blank party, vacant, and PII-bearing names dropped.
         ['TEST', 'Democratic', '1', 'Test Person', '', ''],
         ['STATE PARTY', 'Republican', '1', 'State Person', '', ''],
@@ -226,11 +293,14 @@ describe('Texas Secretary of State precinct chairs report', () => {
     expect(read.kind).toBe('ok');
     if (read.kind !== 'ok') return;
 
-    expect(read.rows).toHaveLength(3);
+    expect(read.rows).toHaveLength(6);
     expect(read.rows.map((r) => [r.unit.name, r.seat, r.holder?.full, r.party])).toEqual([
       ['Anderson County Democratic Party', '0002', 'Avery Example', 'democratic'],
       ['DeWitt County Republican Party', '0101', 'Morgan Sample, Jr.', 'republican'],
       ['Harris County Democratic Party', '0105', 'Taylor Example', 'democratic'],
+      ['Tarrant County Republican Party', '1001', 'Jordan Tarrant', 'republican'],
+      ['Rockwall County Republican Party', '001A', 'Riley Letter', 'republican'],
+      ['Upton County Republican Party', '01-1', 'Casey Upton', 'republican'],
     ]);
     // Zero PII anywhere in emitted rows or quotes.
     expect(JSON.stringify(read.rows)).not.toMatch(/@|555-010-9999/);
@@ -244,6 +314,235 @@ describe('Texas Secretary of State precinct chairs report', () => {
       termStart: null,
       termEnd: null,
     });
+  });
+
+  it('places alphanumeric precinct chairs and leaves one unmatched precinct blank without dropping the county', () => {
+    const sosRead = parseTxSosPrecinctChairsHtml(
+      reportTableHtml([
+        ['Rockwall', 'Republican', '1A', 'Riley Letter'],
+        // Unmatched precinct 999Z in Rockwall stays blank without rejecting 001A.
+        ['Rockwall', 'Republican', '999Z', 'Unmatched Person'],
+      ]),
+      TODAY,
+      { minTotalRows: 1 },
+    );
+    if (sosRead.kind !== 'ok') throw new Error('expected sos read');
+    const saved = sosRead.rows
+      .map((r) => directoryHolderOf(r))
+      .filter((r): r is NonNullable<typeof r> => r !== null);
+    expect(saved).toHaveLength(2);
+
+    const unitKey = 'party:TX:48397:republican';
+    const unitName = 'Rockwall County Republican Party';
+    const district = 'precinct:TX:48397:397001A';
+    const slug = 'tx-rockwall-republican-precinct-001a';
+    const placed = placeDirectoryRows({
+      rows: saved,
+      units: [jurisdiction(unitKey, { kind: 'party', state: 'TX', name: unitName })],
+      offices: [
+        {
+          slug,
+          jurisdictionKey: unitKey,
+          officeTypeId: 'party-precinct-committee',
+          seats: 1,
+          label: null,
+        },
+      ],
+      refs: [
+        officeRef(slug, {
+          jurisdiction_kind: 'party',
+          jurisdiction_key: unitKey,
+          county_geoid: '48397',
+          district_key: district,
+          office_type_id: 'party-precinct-committee',
+          ramp: 'precinct',
+          template_key: 'precinct-chair',
+          party: 'republican',
+          party_selection: 'primary_ballot',
+          seats: 1,
+          template_seats: 1,
+          partisan: true,
+          schedule: 'tx_party_primary',
+          track_set: 'tx_party_office',
+        }),
+      ],
+      records: new Map([
+        [
+          slug,
+          {
+            title: `${unitName} Precinct Chair, Precinct 001A`,
+            partisan: true,
+            placeholder: false,
+            district_key: district,
+          },
+        ],
+      ]),
+      today: TODAY,
+      checkedAt: TODAY + 'T06:00:00.000Z',
+      outcomes: { [TX_SOS_PRECINCT_CHAIRS.key]: 'ok' },
+    });
+    expect(placed.holdings.map((h) => [h.officeKey, h.name, h.seatLabel])).toEqual([
+      [slug, 'Riley Letter', '001A'],
+    ]);
+  });
+
+  it('parses grdCC Republican county chairs across all 254 counties, ignores Democratic rows, strips PII, and places on County Chair', () => {
+    const html = countyChairTableHtml(
+      [
+        [
+          'Dallas',
+          'Republican',
+          'Avery Dallas',
+          '123 Home St',
+          'chair@example.test',
+          '555-010-1234',
+        ],
+        ['Zavala', 'Republican', 'Morgan Zavala', '', '', ''],
+        // Exact duplicate deduplicates to 1 row.
+        ['Zavala', 'Republican', 'Morgan Zavala', '', '', ''],
+        // Democratic rows ignored (read separately from tx-democratic-county-chairs).
+        ['Dallas', 'Democratic', 'Taylor Democrat', '', '', ''],
+        // Conflicting Republican names for one county -> withheld.
+        ['Harris', 'Republican', 'Alex Alpha', '', '', ''],
+        ['Harris', 'Republican', 'Casey Beta', '', '', ''],
+        // TEST, STATE PARTY, blank party (never guess!), VACANT, and PII-bearing names dropped.
+        ['TEST', 'Republican', 'Test Chair', '', '', ''],
+        ['STATE PARTY', 'Republican', 'State Chair', '', '', ''],
+        ['Travis', '', 'Blank Party Chair', '', '', ''],
+        ['Bexar', 'Republican', 'VACANT', '', '', ''],
+        ['Collin', 'Republican', 'Pat chair@example.test', '', '', ''],
+      ],
+      ['Address', 'Email', 'Phone'],
+    );
+
+    // Default minimum row floor rejects truncated grdCC table.
+    expect(parseTxSosRepublicanCountyChairsHtml(html, TODAY).kind).toBe('format');
+
+    const read = parseTxSosRepublicanCountyChairsHtml(html, TODAY, { minTotalRows: 1 });
+    expect(read.kind).toBe('ok');
+    if (read.kind !== 'ok') return;
+
+    expect(read.rows).toHaveLength(2);
+    expect(read.rows.map((r) => [r.unit.name, r.officeTitle, r.holder?.full, r.party])).toEqual([
+      ['Dallas County Republican Party', 'County Chair', 'Avery Dallas', 'republican'],
+      ['Zavala County Republican Party', 'County Chair', 'Morgan Zavala', 'republican'],
+    ]);
+    expect(JSON.stringify(read.rows)).not.toMatch(/@|555-010-1234|123 Home St/);
+
+    const firstRow = read.rows[0];
+    if (!firstRow) throw new Error('expected county chair row');
+    const savedDallas = directoryHolderOf(firstRow);
+    if (!savedDallas) throw new Error('expected saved county chair');
+    const unitKey = 'party:TX:48113:republican';
+    const unitName = 'Dallas County Republican Party';
+    const slug = 'tx-dallas-county-republican-party-county-chair';
+    const placed = placeDirectoryRows({
+      rows: [savedDallas],
+      units: [
+        jurisdiction(unitKey, { kind: 'party', state: 'TX', name: unitName }),
+        jurisdiction('party:TX:48113:democratic', {
+          kind: 'party',
+          state: 'TX',
+          name: 'Dallas County Democratic Party',
+        }),
+      ],
+      offices: [
+        {
+          slug,
+          jurisdictionKey: unitKey,
+          officeTypeId: 'party-committee',
+          seats: 1,
+          label: null,
+        },
+      ],
+      records: new Map([
+        [
+          slug,
+          {
+            title: `${unitName} County Chair`,
+            partisan: true,
+            placeholder: false,
+            district_key: 'county_approx:' + unitKey,
+          },
+        ],
+      ]),
+      today: TODAY,
+      checkedAt: TODAY + 'T06:00:00.000Z',
+      outcomes: { [TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key]: 'ok' },
+    });
+    expect(placed.holdings).toHaveLength(1);
+    expect(placed.holdings[0]).toMatchObject({
+      directory: TX_SOS_REPUBLICAN_COUNTY_CHAIRS.key,
+      officeKey: slug,
+      name: 'Avery Dallas',
+      rosterParty: 'republican',
+    });
+  });
+
+  it('reads Republican county chairs via GET + POST (btnCC=+) and stops on challenge refusal', async () => {
+    const bigRows: [string, string, string][] = [];
+    for (let i = 0; i < TX_SOS_CC_MIN_TOTAL_ROWS; i++) {
+      const county = TX_ALL_COUNTIES[i % TX_ALL_COUNTIES.length]?.[1] ?? 'Anderson';
+      const party = i < TX_ALL_COUNTIES.length ? 'Republican' : 'Democratic';
+      bigRows.push([county, party, i % 10 === 0 ? 'VACANT' : syntheticName(i)]);
+    }
+    const reportHtml = countyChairTableHtml(bigRows);
+    const seen: { method: string; url: string; body: string }[] = [];
+
+    const bucket = createMemoryBucket();
+    const fetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      stream: async (req, consume) => {
+        const method = req.method ?? 'GET';
+        const bodyText = req.body ? Buffer.from(req.body).toString('utf8') : '';
+        seen.push({ method, url: req.url, body: bodyText });
+        const payload = method === 'POST' ? reportHtml : landingHtml();
+        const stream = Readable.from([Buffer.from(payload, 'utf8')]);
+        const decision = await consume(stream, {
+          status: 200,
+          contentType: 'text/html; charset=utf-8',
+          etag: null,
+          lastModified: null,
+          contentRange: null,
+          contentLength: Buffer.byteLength(payload),
+        });
+        return {
+          kind: 'streamed',
+          finalUrl: req.url,
+          status: 200,
+          bytes: Buffer.byteLength(payload),
+          aborted: decision === 'abort',
+        };
+      },
+    };
+
+    const ctx = fixtureContext({ bucket, fetcher, now: new Date(TODAY + 'T12:00:00Z') });
+    const read = await readTxSosRepublicanCountyChairs(ctx);
+    expect(read.kind).toBe('ok');
+    if (read.kind === 'ok') expect(read.rows.length).toBeGreaterThan(200);
+    expect(seen).toHaveLength(2);
+    expect(seen[0]?.method).toBe('GET');
+    expect(seen[1]?.method).toBe('POST');
+    expect(seen[1]?.body).toContain('rblParty=0');
+    expect(seen[1]?.body).toContain('btnCC=%2B');
+    expect(bucket.keys()).toEqual([]);
+
+    let challengeCalls = 0;
+    const challengeFetcher: Fetcher = {
+      ...fakeFetcher(bucket, {}),
+      stream: () => {
+        challengeCalls++;
+        return Promise.resolve({ kind: 'challenge' as const, status: 403 });
+      },
+    };
+    const ctx2 = fixtureContext({
+      bucket,
+      fetcher: challengeFetcher,
+      now: new Date(TODAY + 'T12:00:00Z'),
+    });
+    expect((await readTxSosRepublicanCountyChairs(ctx2)).kind).toBe('refused');
+    expect(challengeCalls).toBe(1);
+    expect(bucket.keys()).toEqual([]);
   });
 
   it('performs one GET and one POST through the fetcher and stops on refusal without writing to bucket', async () => {

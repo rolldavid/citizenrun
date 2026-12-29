@@ -190,7 +190,7 @@ describe('CA expansion', () => {
         o.seats,
       ]),
     ).toEqual([['special-district-other', 'Cortina Community Services District Director', 5]]);
-    // A one-county public utility district: three directors at large (Public Utilities Code § 15951).
+    // A one-county public utility district: unsized default (3 or 5 directors, Public Utilities Code §§ 15951, 15972).
     expect(
       byName('Arbuckle Public Utility Dist').map((o) => [
         o.office_type_id,
@@ -198,7 +198,7 @@ describe('CA expansion', () => {
         o.seats,
         o.placeholder,
       ]),
-    ).toEqual([['public-power-board', 'Arbuckle Public Utility Dist Director', 3, false]]);
+    ).toEqual([['public-power-board', 'Arbuckle Public Utility Dist Director', 1, false]]);
   });
 
   it('a landowner-voter district gets no office', () => {
@@ -511,7 +511,7 @@ describe('California, every family', () => {
       ['water-district-board', 'Alameda County Water District Director', 5, false],
     ]);
     expect(board('Mojave Public Utility District')).toEqual([
-      ['public-power-board', 'Mojave Public Utility District Director', 3, false],
+      ['public-power-board', 'Mojave Public Utility District Director', 1, false],
     ]);
     expect(board('San Francisco Bay Area Rapid Transit District')).toHaveLength(9);
   });

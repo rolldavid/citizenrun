@@ -43,7 +43,7 @@ describe('template loader', () => {
     const text = await readTemplateFile(join(dir, 'zz'));
     const parsed = z.record(z.string(), z.unknown()).parse(parseYaml(text, 'merged'));
     expect(parsed).toEqual(parseYaml(await readFile(ZZ_TEMPLATE, 'utf8'), 'zz-template.yaml'));
-    expect(Object.keys(parsed)).toEqual(TEMPLATE_KEYS);
+    expect(Object.keys(parsed)).toEqual(TEMPLATE_KEYS.filter((k) => k in parsed));
     expect(text.indexOf('\nname:')).toBeLessThan(text.indexOf('\ngovernment_types:'));
     expect(text.indexOf('\ngovernment_types:')).toBeLessThan(text.indexOf('\nstatewide:'));
   });

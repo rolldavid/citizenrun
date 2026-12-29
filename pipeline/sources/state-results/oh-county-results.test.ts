@@ -306,6 +306,7 @@ describe('oh-county-results registry and source registration', () => {
     expect(STATE_RESULTS_SOURCES.OH?.map((s) => s.id)).toEqual([
       'oh-sos-results',
       'oh-county-results',
+      'oh-county-canvass',
       'enhanced-voting',
     ]);
 

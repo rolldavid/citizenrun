@@ -57,7 +57,7 @@ describe('county-primary-party-batch20', () => {
     }
   });
 
-  it('parses Franklin County OH Republican Central Committee PDF lines', () => {
+  it('parses Franklin County OH Republican Central Committee PDF lines including named write-ins while dropping unnamed/invalid write-ins', () => {
     const lines = [
       'OFFICIAL RESULTS Summary Results - Franklin County Only - Group',
       '2026 Primary Election May 5, 2026',
@@ -66,6 +66,36 @@ describe('county-primary-party-batch20', () => {
       'TOTAL VOTE % Mail In Office Election Provisional',
       'Jordan A. Mercer 90 100.00% 1 7 81 1',
       'Overvotes 0 0 0 0 0',
+      'Rep For Member of County Central Committee (write-ins) Columbus Ward 11',
+      'Vote For 1',
+      'TOTAL VOTE % Mail In Office Election Provisional',
+      'Write-In Totals 12 100.00% 1 2 9 0',
+      'Write-In: -Invalid- 9 75.00% 1 2 6 0',
+      'Write-In: Casey R. Lane 3 25.00% 0 0 3 0',
+      'Not Assigned 0 0.00% 0 0 0 0',
+      'Rep For Member of County Central Committee (write-ins) Upper Arlington Ward 6',
+      'Vote For 1',
+      'Write-In Totals 65 100.00% 11 0 54 0',
+      'Write-In: Taylor Brooks 50 76.92% 11 0 39 0',
+      'Write-In: -Invalid- 11 16.92% 0 0 11 0',
+      'Write-In: Avery Hollis 4 6.15% 0 0 4 0',
+      'Not Assigned 0 0.00% 0 0 0 0',
+      'Rep For Member of County Central Committee (write-ins) Columbus Ward 12',
+      'Vote For 1',
+      'Write-In Totals 5 100.00% 0 0 5 0',
+      'Write-In: -Invalid- 5 100.00% 0 0 5 0',
+      'Write-In: Quinn Rivera 0 0.00% 0 0 0 0',
+      'Not Assigned 0 0.00% 0 0 0 0',
+      'Rep For Member of County Central Committee (write-ins) Columbus Ward 20',
+      'Vote For 1',
+      'Write-In Totals 8 100.00% 0 0 8 0',
+      'Write-In: Morgan Ellis 2 25.00% 0 0 2 0',
+      'Not Assigned 6 75.00% 0 0 6 0',
+      'Rep For Member of County Central Committee Columbus Ward 25',
+      'Vote For 1',
+      'Write-In 4 50.00% 0 0 4 0',
+      'Scattered 3 37.50% 0 0 3 0',
+      'No Candidate 0 0.00% 0 0 0 0',
       'Summary Franklin County Only WITH GROUPS Report - 05/21/2026 01:46PM Page 17 of 46',
     ];
     const res = parseFranklinOhCentralCommitteeLines(
@@ -75,10 +105,15 @@ describe('county-primary-party-batch20', () => {
     );
     expect(res.kind).toBe('ok');
     if (res.kind === 'ok') {
-      expect(res.rows).toHaveLength(1);
-      expect(res.rows[0]?.holder?.full).toBe('Jordan A. Mercer');
-      expect(res.rows[0]?.seat).toBe('Bexley Ward 1');
+      expect(res.rows.map((r) => [r.seat, r.holder?.full])).toEqual([
+        ['Bexley Ward 1', 'Jordan A. Mercer'],
+        ['Columbus Ward 11', 'Casey R. Lane'],
+        ['Upper Arlington Ward 6', 'Taylor Brooks'],
+      ]);
       expect(res.rows[0]?.asOf).toBe('2026-05-21');
+      // 0-vote write-in, unassigned-outvoted write-in, and generic Write-In/Scattered/No Candidate are all dropped.
+      expect(res.counts.unread).toBe(1);
+      expect(res.unreadLines).toEqual(['3 contests had no deterministic ballot winner']);
     }
   });
 

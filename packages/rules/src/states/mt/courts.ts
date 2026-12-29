@@ -19,6 +19,7 @@ import {
   isBusinessDay,
   nthWeekdayOfMonth,
   novemberElectionDay,
+  roll,
   selectVersion,
 } from '../../dates.ts';
 import type { HolidayCalendar, Versioned } from '../../dates.ts';
@@ -323,6 +324,11 @@ const WRITE_IN_FEE = cite(
   HB_207_FROM,
 );
 const WRITE_IN_BEFORE = 90;
+const CANVASS = cite(
+  'MCA 13-15-401(1)',
+  `${MCA}/title_0130/chapter_0150/part_0040/section_0010/0130-0150-0040-0010.html`,
+  '(1) The governing body of a county or consolidated local government is ex officio a board of county canvassers and shall meet as the board of county canvassers at the usual meeting place of the governing body at a time determined by the board and within 14 days after each election to complete the canvass of returns.',
+);
 const FIVE_PM = '17:00';
 const SECRETARY_OF_STATE = 'the Secretary of State';
 const ELECTION_ADMINISTRATOR = 'the county election administrator';
@@ -568,6 +574,12 @@ function runPlan(
   return null;
 }
 
+/** Fourteen days after the election, moved past a holiday or Saturday (MCA 13-15-401(1), 1-1-307). */
+function certificationDate(contestRef: ContestRef, holidays: StateHolidays): Computed<IsoDate> {
+  const due = addDays(contestRef.date, 14);
+  return computed(roll(due, 'next_business_day', calendarAround(due, holidays)), CANVASS);
+}
+
 export const mtCourtsPart: StateRulesPart = {
   family: 'courts',
   schedules: [MT_COURT_SUPREME, MT_COURT_DISTRICT, MT_COURT_JP],
@@ -576,7 +588,6 @@ export const mtCourtsPart: StateRulesPart = {
   contests: ({ office, year }) => contests(office, year),
   filingTracks: ({ office, contest: contestRef }, holidays) =>
     filingTracks(office, contestRef, holidays),
-  // No canvass section was read that fixes the day the judicial results are certified (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest: contestRef }, holidays) => certificationDate(contestRef, holidays),
   runPlan,
 };

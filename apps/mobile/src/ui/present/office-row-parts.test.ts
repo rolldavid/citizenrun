@@ -182,19 +182,17 @@ describe('officeRowLine', () => {
       }),
     ).toBe('Fixture Wren County, ZZ · pays about $120 per day of service');
 
-    // Unpaid wins over any amount; nothing known is said plainly.
+    // Unpaid wins over any amount; nothing known is left out.
     expect(line({ payKind: 'none' })).toBe('Fixture Wren County, ZZ · unpaid');
     expect(line({ ...none, payKind: 'none' })).toBe('Fixture Wren County, ZZ · unpaid');
-    expect(line(none)).toBe('Fixture Wren County, ZZ · pay not known yet');
+    expect(line(none)).toBe('Fixture Wren County, ZZ');
     expect(line({ ...none, payKind: 'salary', payAmountCents: 7500 })).toBe(
-      'Fixture Wren County, ZZ · pay not known yet',
+      'Fixture Wren County, ZZ',
     );
-    expect(officeRowLine(OFFICE_FIXTURES.estimate, t, ctx)).toBe(
-      'Fixture Pike Landing, ZZ · pay not known yet',
-    );
+    expect(officeRowLine(OFFICE_FIXTURES.estimate, t, ctx)).toBe('Fixture Pike Landing, ZZ');
     // A proof at low confidence with no amount says nothing about an amount.
     expect(line({ ...none, fieldMeta: { payAnnualCents: proof('low') } })).toBe(
-      'Fixture Wren County, ZZ · pay not known yet',
+      'Fixture Wren County, ZZ',
     );
   });
 });
@@ -236,15 +234,13 @@ describe('a pay known only as its maximum', () => {
     expect(says({ payKind: 'none' })).toContain('unpaid');
   });
 
-  it('an answer without the minimum’s fields says the pay is not known', () => {
+  it('an answer without the minimum’s fields says no pay', () => {
     const {
       payMinCents: _cents,
       payMinPeriod: _period,
       ...older
     } = OFFICE_DEPTH_FIXTURES.payAtLeast;
-    expect(officeRowLine(older as OfficeSummary, t, ctx)).toBe(
-      'Fixture Wren County, ZZ · pay not known yet',
-    );
+    expect(officeRowLine(older as OfficeSummary, t, ctx)).toBe('Fixture Wren County, ZZ');
   });
 
   it('the maximum keeps the period its source gives', () => {
@@ -255,7 +251,7 @@ describe('a pay known only as its maximum', () => {
     expect(line('meeting')).toBe('Fixture Wren County, ZZ · pays up to $150 per meeting');
     expect(line('day')).toBe('Fixture Wren County, ZZ · pays up to $150 per day of service');
     // A maximum with no period is not said.
-    expect(line(null)).toBe('Fixture Wren County, ZZ · pay not known yet');
+    expect(line(null)).toBe('Fixture Wren County, ZZ');
   });
 
   it('a pay that is known beats its maximum', () => {
@@ -276,8 +272,8 @@ describe('a pay known only as its maximum', () => {
       'Fixture Wren County, ZZ · unpaid',
     );
     expect(officePayMaximum(office({ ...none, ...max, payKind: 'none' }))).toBeNull();
-    // With no maximum the pay is not known, as before.
-    expect(officeRowLine(office(none), t, ctx)).toBe('Fixture Wren County, ZZ · pay not known yet');
+    // With no maximum no pay is said, as before.
+    expect(officeRowLine(office(none), t, ctx)).toBe('Fixture Wren County, ZZ');
   });
 });
 

@@ -369,7 +369,10 @@ describe('Explore for a visitor', () => {
     expect(visitorOf(hook).zip.place).toEqual(PLACE);
     expect(dataOf(hook).hasLocation).toBe(true);
     expect(requests('POST', '/v1/geo/zip').map((request) => request.body)).toEqual([{ zip: ZIP }]);
-    expect(requests('POST', '/v1/explore/query')[0]?.body).toEqual({ zip: ZIP });
+    expect(requests('POST', '/v1/explore/query')[0]?.body).toEqual({
+      zip: ZIP,
+      allIssues: true,
+    });
     expect(dataOf(hook).map.props?.filter.level).toBeNull();
     expect(dataOf(hook).map.props?.cameraRequest).toMatchObject({
       kind: 'bounds',
@@ -645,7 +648,14 @@ describe('Explore for a visitor', () => {
   it('tells the end of the list from the most a visitor reads', async () => {
     useRoutes({
       'GET /v1/explore': (_request, index) =>
-        json(200, mixPage(TREASURER, index < 19 ? `c${String(index)}` : null)),
+        json(
+          200,
+          mixPage(
+            // Another office on each page.
+            { ...TREASURER, id: TREASURER.id.slice(0, -2) + String(index + 10) },
+            index < 19 ? `c${String(index)}` : null,
+          ),
+        ),
     });
     const hook = await loaded();
     expect(visitorOf(hook).reachedLimit).toBe(false);

@@ -19,6 +19,7 @@ import type {
 
 import type {
   AccountDeletionView,
+  ChangeIssuesBody,
   CheckHandleParams,
   ConsentState,
   DataExportStatus,
@@ -27,6 +28,7 @@ import type {
   ExportDownload,
   GetMyDistrictsResponse,
   HandleCheck,
+  IssuePicks,
   LocationResult,
   Me,
   NotificationSettings,
@@ -1244,6 +1246,84 @@ export const useSetIssues = <TError = ErrorType<ErrorEnvelope>, TContext = unkno
   TContext
 > => {
   return useMutation(getSetIssuesMutationOptions(options), queryClient);
+};
+export const getChangeIssuesUrl = () => {
+  return `/v1/me/issues`;
+};
+
+export const changeIssues = async (
+  changeIssuesBody: ChangeIssuesBody,
+  options?: Parameters<typeof apiFetch>[1],
+): Promise<IssuePicks> => {
+  return apiFetch<IssuePicks>(getChangeIssuesUrl(), {
+    ...options,
+    method: 'PATCH',
+    headers: getHeaders({ 'Content-Type': 'application/json' }, options?.headers),
+    body: JSON.stringify(changeIssuesBody),
+  });
+};
+
+export const getChangeIssuesMutationKey = () => ['changeIssues'] as const;
+
+export const getChangeIssuesMutationOptions = <
+  TError = ErrorType<ErrorEnvelope>,
+  TContext = unknown,
+>(options?: {
+  mutation?: UseMutationOptions<
+    Awaited<ReturnType<typeof changeIssues>>,
+    TError,
+    ChangeIssuesMutationVariables,
+    TContext
+  >;
+  request?: SecondParameter<typeof apiFetch>;
+}): UseMutationOptions<
+  Awaited<ReturnType<typeof changeIssues>>,
+  TError,
+  ChangeIssuesMutationVariables,
+  TContext
+> => {
+  const mutationKey = getChangeIssuesMutationKey();
+  const { mutation: mutationOptions, request: requestOptions } = options
+    ? options.mutation && 'mutationKey' in options.mutation && options.mutation.mutationKey
+      ? options
+      : { ...options, mutation: { ...options.mutation, mutationKey } }
+    : { mutation: { mutationKey }, request: undefined };
+
+  const mutationFn: MutationFunction<
+    Awaited<ReturnType<typeof changeIssues>>,
+    ChangeIssuesMutationVariables
+  > = (props) => {
+    const { data } = props ?? {};
+
+    return changeIssues(data, requestOptions);
+  };
+
+  return { mutationFn, ...mutationOptions };
+};
+
+export type ChangeIssuesMutationResult = NonNullable<Awaited<ReturnType<typeof changeIssues>>>;
+export type ChangeIssuesMutationBody = ChangeIssuesBody;
+export type ChangeIssuesMutationError = ErrorType<ErrorEnvelope>;
+export type ChangeIssuesMutationVariables = { data: ChangeIssuesBody };
+
+export const useChangeIssues = <TError = ErrorType<ErrorEnvelope>, TContext = unknown>(
+  options?: {
+    mutation?: UseMutationOptions<
+      Awaited<ReturnType<typeof changeIssues>>,
+      TError,
+      ChangeIssuesMutationVariables,
+      TContext
+    >;
+    request?: SecondParameter<typeof apiFetch>;
+  },
+  queryClient?: QueryClient,
+): UseMutationResult<
+  Awaited<ReturnType<typeof changeIssues>>,
+  TError,
+  ChangeIssuesMutationVariables,
+  TContext
+> => {
+  return useMutation(getChangeIssuesMutationOptions(options), queryClient);
 };
 export const getSetLocationUrl = () => {
   return `/v1/me/location`;

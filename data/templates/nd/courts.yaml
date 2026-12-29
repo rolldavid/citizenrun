@@ -64,6 +64,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -142,6 +143,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -225,6 +227,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -308,6 +311,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -391,6 +395,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -474,6 +479,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -557,6 +563,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -640,6 +647,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -723,6 +731,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -806,6 +815,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -889,6 +899,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -972,6 +983,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1055,6 +1067,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1138,6 +1151,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1221,6 +1235,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1304,6 +1319,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1387,6 +1403,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1470,6 +1487,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1553,6 +1571,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1636,6 +1655,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1719,6 +1739,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1802,6 +1823,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1885,6 +1907,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -1968,6 +1991,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2051,6 +2075,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2134,6 +2159,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2217,6 +2243,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2300,6 +2327,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2383,6 +2411,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2466,6 +2495,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2549,6 +2579,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2632,6 +2663,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2715,6 +2747,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2798,6 +2831,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2881,6 +2915,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -2964,6 +2999,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3047,6 +3083,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3130,6 +3167,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3213,6 +3251,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3296,6 +3335,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3379,6 +3419,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3462,6 +3503,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3545,6 +3587,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3628,6 +3671,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3711,6 +3755,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3794,6 +3839,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3877,6 +3923,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -3960,6 +4007,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -4043,6 +4091,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -4126,6 +4175,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -4209,6 +4259,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -4292,6 +4343,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -4375,6 +4427,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -4458,6 +4511,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -4541,6 +4595,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
@@ -4624,6 +4679,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a06.pdf'
         quote: 'Supreme court justices and district court judges shall be citizens of the United States and residents of this state, shall be learned in the law, and shall possess any additional qualifications prescribed by law.'
         citation: 'N.D. Const. art. VI, § 10'
+        replaces_common: ['N.D. Const. art. II, § 1']
       - kind: 'residency'
         value: 'resident of North Dakota'
         source_url: 'https://ndlegis.gov/constit/a06.pdf'

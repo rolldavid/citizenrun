@@ -1,0 +1,5342 @@
+# Verified Pennsylvania municipal governing-body sizes derived from the Pennsylvania Department
+# of Community and Economic Development (DCED) statewide Local Government Official Information
+# report:
+# - 233 listed Second Class Townships with 5 elected supervisors (53 P.S. § 65402(b))
+# - 69 verified First Class Townships (67 township boards of 5 or 7 commissioners, plus Mount
+#   Lebanon and Penn Hills on their existing municipality council offices with no duplicate board)
+# - 287 Boroughs with verified non-7 council sizes (3, 5, 8, 9, 10, or 12 seats)
+# Grade-B First Class Townships needing charter or ward review (including Upper Darby) and
+# home-rule 7-seat Second Class Townships remain excluded pending verification.
+schema_version: 1
+sources:
+  - url: https://apps.dced.pa.gov/munstats-public/ReportInformation2.aspx?report=LocalOfficial_Excel
+    quote: Pennsylvania Department of Community and Economic Development statewide Local Government Official Information report.
+sizes:
+  - state: PA
+    unit_key: census:112086
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CONEWAGO TWP, ADAMS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112112
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CAERNARVON TWP, BERKS County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112113
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EXETER TWP, BERKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112116
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOGAN TWP, BLAIR County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112127
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW BRITAIN TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112129
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SPRINGFIELD TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112130
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WARRINGTON TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112141
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RICHLAND TWP, CAMBRIA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112143
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST PENN TWP, CARBON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112147
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (POTTER TWP, CENTRE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112156
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MILLCREEK TWP, CLARION County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112176
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DERRY TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112197
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DUBLIN TWP, HUNTINGDON County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112199
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENN TWP, HUNTINGDON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112209
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LACK TWP, JUNIATA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112212
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SPRING BROOK TWP, LACKAWANNA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112216
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENN TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112256
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER PROVIDENCE TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112258
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FORKS TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112282
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LINCOLN  TWP, SOMERSET County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112314
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CARROLL TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112316
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HELLAM TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112320
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WARRINGTON TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133649
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HAMILTONBAN TWP, ADAMS County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133651
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MT PLEASANT TWP, ADAMS County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133653
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HARMAR TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133657
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RICHLAND TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133664
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WAYNE TWP, ARMSTRONG County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133672
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PAVIA TWP, BEDFORD County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133674
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BERN TWP, BERKS County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133680
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SPRING TWP, BERKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133692
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NOCKAMIXON TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133693
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER SOUTHAMPTON TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133700
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ADAMS TWP, CAMBRIA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133705
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (KIDDER TWP, CARBON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133706
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MAHONING TWP, CARBON County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133708
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FERGUSON TWP, CENTRE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133709
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HARRIS TOWNSHIP, CENTRE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133714
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST MARLBOROUGH TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133716
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LONDON GROVE TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133717
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENN TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133719
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (VALLEY TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133736
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BRIAR CREEK TWP, COLUMBIA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133738
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HEMLOCK TWP, COLUMBIA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133740
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MT PLEASANT TWP, COLUMBIA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133750
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST HANOVER TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133753
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BETHEL TWP, DELAWARE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133787
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH MAHONING TWP, INDIANA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133799
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RANSOM TWP, LACKAWANNA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133801
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CONOY TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133805
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PARADISE TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133807
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST HEMPFIELD TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133824
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JACKSON TWP, LYCOMING County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133834
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FRENCH CREEK TWP, MERCER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133846
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER SALFORD TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133847
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PERKIOMEN TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133848
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SKIPPACK TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133851
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ALLEN TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133852
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER SAUCON TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133854
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JACKSON TWP, NORTHUMBERLAND County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133856
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (POINT TWP, NORTHUMBERLAND County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133866
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HEGINS TWP, SCHUYLKILL County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133876
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ELK LICK TWP, SOMERSET County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133901
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH STRABANE TWP, WASHINGTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133918
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MANCHESTER TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174180
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BERWICK TWP, ADAMS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174187
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MT JOY TWP, ADAMS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174194
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FAWN TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174196
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (INDIANA TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174204
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUTH PARK TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174208
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST DEER TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174211
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GILPIN TWP, ARMSTRONG County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174216
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CENTER TWP, BEAVER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174221
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW SEWICKLEY TWP, BEAVER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174230
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MANN TWP, BEDFORD County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174243
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HEIDELBERG TWP, BERKS County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174280
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FALLS TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174281
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER SOUTHAMPTON TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174283
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PLUMSTEAD TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174286
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WARMINSTER TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174291
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CRANBERRY TWP, BUTLER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174306
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DEAN TWP, CAMBRIA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174307
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST TAYLOR TWP, CAMBRIA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174311
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PORTAGE TWP, CAMBRIA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174321
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENN FOREST TWP, CARBON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174322
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COLLEGE TWP, CENTRE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174326
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PATTON TWP, CENTRE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174332
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHARLESTOWN TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174335
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST FALLOWFIELD TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174336
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST GOSHEN TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174337
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST NOTTINGHAM TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174343
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW GARDEN TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174344
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH COVENTRY TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174354
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CLARION TWP, CLARION County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174362
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TOBY TWP, CLARION County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174377
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DUNNSTABLE TWP, CLINTON County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174406
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SUMMIT TWP, CRAWFORD County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174407
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (VERNON TWP, CRAWFORD County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174412
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH MIDDLETON TWP, CUMBERLAND County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174414
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SILVER SPRING TWP, CUMBERLAND County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174415
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUTH MIDDLETON TWP, CUMBERLAND County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174420
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HALIFAX TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174423
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LONDONDERRY TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174425
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MIDDLE PAXTON TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174427
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUTH HANOVER TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174446
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WASHINGTON TWP, ERIE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174454
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LUZERNE TWP, FAYETTE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174455
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH UNION TWP, FAYETTE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174459
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (STEWART TWP, FAYETTE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174465
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ANTRIM TWP, FRANKLIN County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174483
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CROMWELL TWP, HUNTINGDON County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174504
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (YOUNG TWP, INDIANA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174529
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CAERNARVON TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174534
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST LAMPETER TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174537
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LITTLE BRITAIN TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174538
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PEQUEA TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174541
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST DONEGAL TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174542
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST EARL TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174543
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST LAMPETER TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174559
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HANOVER TWP, LEHIGH County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174563
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER SAUCON TWP, LEHIGH County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174564
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BEAR CREEK TWP, LUZERNE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174565
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BUTLER TWP, LUZERNE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174578
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WRIGHT TWP, LUZERNE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174582
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CLINTON TWP, LYCOMING County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174588
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOYALSOCK TWP, LYCOMING County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174590
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MCNETT TWP, LYCOMING County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174594
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (OLD LYCOMING TWP, LYCOMING County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174602
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (OTTO TWP, MCKEAN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174607
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LACKAWANNOCK TWP, MERCER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174613
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SHENANGO TWP, MERCER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174622
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BARRETT TWP, MONROE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174623
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COOLBAUGH TWP, MONROE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174628
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FRANCONIA TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174629
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HORSHAM TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174631
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MONTGOMERY TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174633
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TOWAMENCIN TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174635
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER MERION TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174639
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WHITPAIN TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174647
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BUSHKILL TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174648
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HANOVER TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174649
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LEHIGH TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174651
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PALMER TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174652
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER NAZARETH TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174672
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WESTFALL TWP, PIKE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174673
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ABBOTT TWP, POTTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174703
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WASHINGTON TWP, SNYDER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174718
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHERRY TWP, SULLIVAN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174733
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MIDDLETOWN TWP, SUSQUEHANNA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174734
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RUSH TWP, SUSQUEHANNA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174774
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CECIL TWP, WASHINGTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174785
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOMERSET TWP, WASHINGTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174786
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UNION TWP, WASHINGTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174801
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HEMPFIELD TWP, WESTMORELAND County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174802
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LIGONIER TWP, WESTMORELAND County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174821
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FRANKLIN  TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174827
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SHREWSBURY TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:184049
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST COVENTRY TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:184050
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST HEMPFIELD TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:184051
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EASTTOWN TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:184054
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TOBYHANNA TWP, MONROE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:184055
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST HANOVER TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187293
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LINCOLN TWP, BEDFORD County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187302
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HALFMOON TWP, CENTRE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187304
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FRANKLIN TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187309
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TROY TWP, CRAWFORD County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187335
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER PROVIDENCE TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187349
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FAIRVIEW TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191364
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (AMITY TWP, BERKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191379
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHESTER TWP, DELAWARE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191392
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PLAINFIELD TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191402
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUTH STRABANE TWP, WASHINGTON County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:191406
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST MANHEIM TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:193997
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWTOWN TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:193998
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ADAMS TWP, BUTLER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:194008
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWTOWN TWP, DELAWARE County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:194011
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WASHINGTON TWP, JEFFERSON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:194017
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LIMERICK TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:194029
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DOVER TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:194869
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BENSALEM TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:194871
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SCOTT TWP, COLUMBIA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:194876
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MOON TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:194886
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST PIKELAND TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:202481
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SUMMERHILL TWP, CAMBRIA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:202484
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (THORNBURY TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:202491
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER PROVIDENCE TWP, DELAWARE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:202496
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MANOR TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:202501
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER FREDERICK TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:202503
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER NAZARETH TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:202509
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FRENCHCREEK TWP, VENANGO County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205282
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CUMBERLAND TWP, ADAMS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205290
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DOYLESTOWN TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205291
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOLEBURY TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205292
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BUFFALO TWP, BUTLER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205296
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ELK TWP, CLARION County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205306
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WHITE TWP, INDIANA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205320
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MAHONING TWP, MONTOUR County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205321
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST ALLEN TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205326
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SUMMIT TWP, SOMERSET County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205335
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWBERRY TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205336
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SPRINGETTSBURY TWP, YORK County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205766
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WHITEMARSH TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209290
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HAMPTON TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209291
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MARSHALL TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209294
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PINE TWP, ALLEGHENY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209295
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (KISKIMINETAS TWP, ARMSTRONG County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209310
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ANTIS TWP, BLAIR County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209313
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ATHENS TWP, BRADFORD County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209316
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MIDDLETOWN TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209317
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER MAKEFIELD TWP, BUCKS County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209319
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CENTER TWP, BUTLER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209322
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER YODER TWP, CAMBRIA County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209331
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SCHUYLKILL TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209334
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST GOSHEN TWP, CHESTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209349
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WASHINGTON TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209359
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WASHINGTON TWP, FRANKLIN County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209375
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LEACOCK TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209376
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MARTIC TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209377
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MT JOY TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209379
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WARWICK TWP, LANCASTER County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209385
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EXETER TWP, LUZERNE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209387
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (KINGSTON TWP, LUZERNE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209392
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DEER CREEK TWP, MERCER County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209398
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST NORRITON TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209399
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER GWYNEDD TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209402
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW HANOVER TWP, MONTGOMERY County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209404
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER MT BETHEL TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209405
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER MT BETHEL TWP, NORTHAMPTON County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209406
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RALPHO TWP, NORTHUMBERLAND County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:211235
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER PAXTON TWP, DAUPHIN County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:211845
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROSS TWP, LUZERNE County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:212100
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HORTON TWP, ELK County): 5-member Second Class Township board of supervisors'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:212240
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COVINGTON TWP, LACKAWANNA County): 5-member Second Class Township board of supervisors'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112106
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HOPEWELL TWP, BEAVER County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112175
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER ALLEN TWP, CUMBERLAND County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112178
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ASTON TWP, DELAWARE County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112222
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER MACUNGIE TWP, LEHIGH County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112254
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER GWYNEDD TWP, MONTGOMERY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133652
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ALEPPO TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133654
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (KENNEDY TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133655
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MT LEBANON TWP, ALLEGHENY County): Mount Lebanon municipality five-member commission stands on city-council'
+    grade: A
+  - state: PA
+    unit_key: census:133656
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH VERSAILLES TWP, ALLEGHENY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133755
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TINICUM TWP, DELAWARE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133804
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MANHEIM TWP, LANCASTER County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133849
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST POTTSGROVE TWP, MONTGOMERY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133912
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH HUNTINGDON TWP, WESTMORELAND County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174192
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COLLIER TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174193
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ELIZABETH TWP, ALLEGHENY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174195
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HARRISON TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174197
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LEET TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174198
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MCCANDLESS TWP, ALLEGHENY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174199
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEVILLE TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174200
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENN HILLS TWP, ALLEGHENY County): Penn Hills municipality five-member council includes separately elected mayor'
+    grade: A
+    mayor_in_number: true
+  - state: PA
+    unit_key: census:174201
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RESERVE TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174202
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROBINSON TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174203
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SHALER TWP, ALLEGHENY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174206
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (STOWE TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174207
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER ST CLAIR TWP, ALLEGHENY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174220
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HARMONY TWP, BEAVER County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174223
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROCHESTER TWP, BEAVER County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174238
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COLEBROOKDALE TWP, BERKS County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174239
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CUMRU TWP, BERKS County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174248
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MUHLENBERG TWP, BERKS County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174278
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BRISTOL TWP, BUCKS County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174289
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BUTLER TWP, BUTLER County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174410
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST PENNSBORO TWP, CUMBERLAND County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174411
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER ALLEN TWP, CUMBERLAND County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174428
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SWATARA TWP, DAUPHIN County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174432
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DARBY TWP, DELAWARE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174435
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NETHER PROVIDENCE TWP, DELAWARE County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174436
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER CHICHESTER TWP, DELAWARE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174551
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ANNVILLE TWP, LEBANON County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174572
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWPORT TWP, LUZERNE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174574
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PLAINS TWP, LUZERNE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174577
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WILKES BARRE TWP, LUZERNE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174625
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (POCONO TWP, MONROE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174630
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER POTTSGROVE TWP, MONTGOMERY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174632
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SPRINGFIELD TWP, MONTGOMERY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174634
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER DUBLIN TWP, MONTGOMERY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174636
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER MORELAND TWP, MONTGOMERY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174638
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST NORRITON TWP, MONTGOMERY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174653
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COAL TWP, NORTHUMBERLAND County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174804
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENN TWP, WESTMORELAND County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174805
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROSTRAVER TWP, WESTMORELAND County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174828
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SPRING GARDEN TWP, YORK County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174829
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (YORK TWP, YORK County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191390
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHELTENHAM TWP, MONTGOMERY County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191391
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UPPER POTTSGROVE TWP, MONTGOMERY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205284
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WILKINS TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205300
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER SWATARA TWP, DAUPHIN County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205318
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HATFIELD TWP, MONTGOMERY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209288
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BALDWIN TWP, ALLEGHENY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209299
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (VANPORT TWP, BEAVER County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209302
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PATTERSON TWP, BEAVER County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209346
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HAMPDEN TWP, CUMBERLAND County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209350
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LOWER CHICHESTER TWP, DELAWARE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209351
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SPRINGFIELD TWP, DELAWARE County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209355
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LAWRENCE PARK TWP, ERIE County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209380
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST LEBANON TWP, LEBANON County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209382
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUTH WHITEHALL TWP, LEHIGH County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209384
+    office_type_id: township-board
+    seats: 7
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WHITEHALL TWP, LEHIGH County): 7-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:212245
+    office_type_id: township-board
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PLYMOUTH TWP, MONTGOMERY County): 5-member First Class Township board of commissioners'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:111880
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH BRADDOCK BORO, ALLEGHENY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111889
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SEWICKLEY HILLS BORO, ALLEGHENY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:111897
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW BRIGHTON BORO, BEAVER County): 10-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111899
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ST CLAIRSVILLE BORO, BEDFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111910
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TOWANDA BORO, BRADFORD County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111915
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RIEGELSVILLE BORO, BUCKS County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111918
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST BUTLER BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:111930
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TUNNELHILL BORO, CAMBRIA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111931
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EHRENFELD BORO, CAMBRIA County): 3-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111945
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WOODCOCK BORO, CRAWFORD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:111949
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROYALTON BORO, DAUPHIN County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111962
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ELGIN BORO, ERIE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111967
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FAYETTE CITY BORO, FAYETTE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111969
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (OHIOPYLE BORO, FAYETTE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111971
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CARMICHAELS  BORO, GREENE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111972
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RICES LANDING BORO, GREENE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:111973
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DUDLEY BORO, HUNTINGDON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111976
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SHELOCTA BORO, INDIANA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:111977
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ERNEST BORO, INDIANA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:111979
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MIFFLINTOWN BORO, JUNIATA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112016
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JUNIATA TERRACE BORO, MIFFLIN County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112018
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GREEN LANE BORO, MONTGOMERY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112020
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH WALES BORO, MONTGOMERY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112022
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SCHWENKSVILLE BORO, MONTGOMERY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112025
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHAPMAN BORO, NORTHAMPTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112028
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WILSON BORO, NORTHAMPTON County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112039
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (AUBURN BORO, SCHUYLKILL County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112040
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GIRARDVILLE BORO, SCHUYLKILL County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112044
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TREMONT BORO, SCHUYLKILL County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112046
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CASSELMAN  BORO, SOMERSET County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112048
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WELLERSBURG BORO, SOMERSET County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:112050
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LITTLE MEADOWS BORO, SUSQUEHANNA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112051
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (THOMPSON BORO, SUSQUEHANNA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112053
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LEWISBURG BORO, UNION County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:112061
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH CHARLEROI BORO, WASHINGTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133466
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ETNA BORO, ALLEGHENY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133469
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (OAKDALE BORO, ALLEGHENY County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133478
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FORD CLIFF BORO, ARMSTRONG County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133479
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH APOLLO BORO, ARMSTRONG County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133481
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BEAVER BORO, BEAVER County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133482
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FALLSTON BORO, BEAVER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133484
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HOOKSTOWN BORO, BEAVER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133485
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MONACA BORO, BEAVER County): 10-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133486
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW GALILEE BORO, BEAVER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133488
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COALDALE BORO, BEDFORD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133489
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HOPEWELL BORO, BEDFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133490
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RAINSBURG BORO, BEDFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133491
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WOODBURY BORO, BEDFORD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133494
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW MORGAN BORO, BERKS County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133496
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROME BORO, BRADFORD County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133498
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SYLVANIA BORO, BRADFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133499
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MORRISVILLE BORO, BUCKS County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133502
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CONNOQUENESSING BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133504
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (KARNS CITY BORO, BUTLER County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133508
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FRANKLIN BORO, CAMBRIA County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133513
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WILMORE BORO, CAMBRIA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133525
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (IRVONA BORO, CLEARFIELD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133526
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (OSCEOLA MILLS BOROUGH, CLEARFIELD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133535
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENBROOK BORO, DAUPHIN County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133536
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PILLOW BORO, DAUPHIN County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133537
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CLIFTON HEIGHTS BORO, DELAWARE County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133538
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DARBY BORO, DELAWARE County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133540
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MILLBOURNE BORO, DELAWARE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133548
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MARKLEYSBURG BORO, FAYETTE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133553
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JEFFERSON BORO, GREENE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133554
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WAYNESBURG BORO, GREENE County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133555
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COALMONT BORO, HUNTINGDON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133556
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MILL CREEK BORO, HUNTINGDON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133557
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ORBISONIA BORO, HUNTINGDON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133558
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SHADE GAP BORO, HUNTINGDON County): 3-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133559
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ARMAGH BORO, INDIANA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133560
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CREEKSIDE BORO, INDIANA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133571
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MOUNT JOY BORO, LANCASTER County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133574
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (S.N.P.J. BORO, LAWRENCE County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133578
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (AVOCA BORO, LUZERNE County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133579
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DALLAS BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133581
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JEDDO BORO, LUZERNE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133584
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BEAR CREEK VILLAGE BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133594
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NAZARETH BORO, NORTHAMPTON County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133595
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PORTLAND BORO, NORTHAMPTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133606
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GORDON BORO, SCHUYLKILL County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133607
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MIDDLEPORT BORO, SCHUYLKILL County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133609
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TOWER CITY BORO, SCHUYLKILL County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133610
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MIDDLEBURG BORO, SNYDER County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133617
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LIBERTY BORO, TIOGA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133620
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CLARENDON BORO, WARREN County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133624
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FINLEYVILLE BORO, WASHINGTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133628
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GREEN HILLS BORO, WASHINGTON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133632
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BOLIVAR BORO, WESTMORELAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133636
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW ALEXANDRIA BORO, WESTMORELAND County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133637
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (OKLAHOMA BORO, WESTMORELAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133638
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENN BORO, WESTMORELAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133641
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LACEYVILLE  BORO, WYOMING County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:133645
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JEFFERSON BORO, YORK County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:133647
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RAILROAD BORO, YORK County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:139777
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LENHARTSVILLE BORO, BERKS County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:139780
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BRUIN BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:139781
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EVANS CITY BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:139793
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MARION CENTER BORO, INDIANA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:139798
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MT GRETNA BORO, LEBANON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:139800
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST WYOMING BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:139802
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HERNDON BORO, NORTHUMBERLAND County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:139810
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HANOVER BORO, YORK County): 10-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173748
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (YORK SPRINGS BORO, ADAMS County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173750
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (AVALON BORO, ALLEGHENY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173761
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST PITTSBURGH BORO, ALLEGHENY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173766
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HEIDELBERG BORO, ALLEGHENY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173776
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WALL BORO, ALLEGHENY County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173781
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LINCOLN BORO, ALLEGHENY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173787
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ELDERTON BORO, ARMSTRONG County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173788
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FREEPORT BORO, ARMSTRONG County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173789
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (KITTANNING BORO, ARMSTRONG County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173797
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BRIDGEWATER BORO, BEAVER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173798
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST ROCHESTER BORO, BEAVER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173802
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PATTERSON HEIGHTS BORO, BEAVER County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173803
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROCHESTER BORO, BEAVER County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173807
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MANNS CHOICE BORO, BEDFORD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173808
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PLEASANTVILLE BORO, BEDFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173815
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LYONS BORO, BERKS County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173826
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BELLWOOD BORO, BLAIR County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173828
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWRY BORO, BLAIR County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173831
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BURLINGTON BORO, BRADFORD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173832
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MONROE BORO, BRADFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173834
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WYALUSING BORO, BRADFORD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173835
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DOYLESTOWN BORO, BUCKS County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173839
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PERKASIE BORO, BUCKS County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173843
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHERRY VALLEY BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173844
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAU CLAIRE BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173845
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FAIRVIEW BORO, BUTLER County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173848
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PORTERSVILLE BORO, BUTLER County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173850
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (VALENCIA BORO, BUTLER County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173851
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHICORA BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173852
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SEVEN FIELDS BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173853
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CASSANDRA BORO, CAMBRIA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173854
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHEST SPRINGS BORO, CAMBRIA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173855
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DALE BORO, CAMBRIA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173861
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LORAIN BORO, CAMBRIA County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173862
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LORETTO BORO, CAMBRIA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173868
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DRIFTWOOD BORO, CAMERON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173870
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PARRYVILLE BORO, CARBON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173871
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEISSPORT BORO, CARBON County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173873
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BELLEFONTE BORO, CENTRE County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173876
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ATGLEN BORO, CHESTER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173877
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (AVONDALE BORO, CHESTER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173887
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HAWTHORN BORO, CLARION County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173891
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHESTER HILL BORO, CLEARFIELD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173894
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GRAMPIAN BORO, CLEARFIELD County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173897
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWBURG BORO, CLEARFIELD County): 3-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173899
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WALLACETON BORO, CLEARFIELD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173903
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUTH RENOVO BORO, CLINTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173912
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SPARTANSBURG BORO, CRAWFORD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173917
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWBURG BORO, CUMBERLAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173932
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST LANSDOWNE BORO, DELAWARE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173947
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MCKEAN BORO, ERIE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173950
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WATTSBURG BORO, ERIE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173957
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWELL BORO, FAYETTE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173961
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHAMBERSBURG BORO, FRANKLIN County): 10-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173963
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ORRSTOWN BORO, FRANKLIN County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173965
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (VALLEY-HI  BORO, FULTON County): 3-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173966
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CLARKSVILLE BORO, GREENE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173967
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GREENSBORO BORO, GREENE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173968
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BIRMINGHAM BORO, HUNTINGDON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173969
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BROAD TOP CITY BORO, HUNTINGDON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173970
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CASSVILLE BORO, HUNTINGDON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173972
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MAPLETON BORO, HUNTINGDON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173973
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PETERSBURG  BORO, HUNTINGDON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173974
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROCKHILL BORO, HUNTINGDON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173977
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CLYMER BORO, INDIANA County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173978
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GLEN CAMPBELL BORO, INDIANA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173979
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (INDIANA BORO, INDIANA County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:173980
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PLUMVILLE BORO, INDIANA County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173982
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BIG RUN BORO, JEFFERSON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173987
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TIMBLIN BORO, JEFFERSON County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173988
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WORTHVILLE BORO, JEFFERSON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:173997
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (VANDLING BORO, LACKAWANNA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174000
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EPHRATA BORO, LANCASTER County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174006
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ELLPORT BORO, LAWRENCE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174009
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (VOLANT BORO, LAWRENCE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174026
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HUGHESTOWN BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174028
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LAFLIN BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174029
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LUZERNE BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174030
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW COLUMBUS BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174035
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (YATESVILLE BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174036
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PENN LAKE PARK BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174038
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SALLADASBURG BORO, LYCOMING County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174043
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GROVE CITY BORO, MERCER County): 10-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174044
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JACKSON CENTER BORO, MERCER County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174045
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JAMESTOWN BORO, MERCER County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174048
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SHEAKLEYVILLE BORO, MERCER County): 3-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174050
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST MIDDLESEX BORO, MERCER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174051
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BURNHAM BORO, MIFFLIN County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174053
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEWTON HAMILTON BORO, MIFFLIN County): 3-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174060
+    office_type_id: city-council
+    seats: 12
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JENKINTOWN BORO, MONTGOMERY County): 12-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174064
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST CONSHOHOCKEN BORO, MONTGOMERY County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174067
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GLENDON BORO, NORTHAMPTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174068
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTHAMPTON BORO, NORTHAMPTON County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174072
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MARION HEIGHTS BORO, NORTHUMBERLAND County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174073
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MILTON BORO, NORTHUMBERLAND County): 10-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174076
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SNYDERTOWN BORO, NORTHUMBERLAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174078
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BLOOMFIELD BORO, PERRY County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174080
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LANDISBURG BORO, PERRY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174087
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (OSWAYO BORO, POTTER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174090
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GILBERTON BORO, SCHUYLKILL County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174091
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MAHANOY CITY BORO, SCHUYLKILL County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174092
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MT CARBON BORO, SCHUYLKILL County): 3-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174094
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PORT CLINTON BORO, SCHUYLKILL County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174103
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW BALTIMORE BORO, SOMERSET County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174109
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SEVEN SPRINGS BORO, SOMERSET County): 3-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174110
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (FORKSVILLE BORO, SULLIVAN County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174113
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HOP BOTTOM BORO, SUSQUEHANNA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174123
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COOPERSTOWN BORO, VENANGO County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174126
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (UTICA BORO, VENANGO County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174127
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SUGARCREEK  BORO, VENANGO County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174129
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BURGETTSTOWN BORO, WASHINGTON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174132
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DUNLEVY BORO, WASHINGTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174134
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LONG BRANCH BORO, WASHINGTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174135
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MARIANNA BORO, WASHINGTON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174141
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST MIDDLETOWN BORO, WASHINGTON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174145
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (AVONMORE BORO, WESTMORELAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174146
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DONEGAL BORO, WESTMORELAND County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174149
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HUNKER BORO, WESTMORELAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174153
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MT PLEASANT BORO, WESTMORELAND County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174157
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NORTH IRWIN BORO, WESTMORELAND County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174159
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SUTERSVILLE BORO, WESTMORELAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174163
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LAUREL MOUNTAIN BORO, WESTMORELAND County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174167
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EAST PROSPECT BORO, YORK County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:174174
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RED LION BORO, YORK County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:174177
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WELLSVILLE BORO, YORK County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187201
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW OXFORD BORO, ADAMS County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187202
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DRAVOSBURG BORO, ALLEGHENY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187213
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (APPLEWOLD BORO, ARMSTRONG County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187219
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DUNCANSVILLE BORO, BLAIR County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187222
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WEST LIBERTY BORO, BUTLER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187229
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (GLEN HOPE BORO, CLEARFIELD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187237
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROSE VALLEY BORO, DELAWARE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187240
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BELLE VERNON BORO, FAYETTE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187242
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MOUNT UNION BORO, HUNTINGDON County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187257
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WARRIOR RUN BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187260
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW LEBANON BORO, MERCER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187262
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (HATFIELD BORO, MONTGOMERY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:187281
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SCOTTDALE BORO, WESTMORELAND County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:187283
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TUNKHANNOCK BORO, WYOMING County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:191332
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DARLINGTON BORO, BEAVER County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191346
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CHERRY TREE BORO, INDIANA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191350
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (AMBLER BORO, MONTGOMERY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:191351
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MILLERSTOWN BORO, PERRY County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:191352
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW RINGGOLD BORO, SCHUYLKILL County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:191354
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LANESBORO BORO, SUSQUEHANNA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:191357
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MADISON BORO, WESTMORELAND County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:192214
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ABBOTTSTOWN BORO, ADAMS County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:192217
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (TROUTVILLE BORO, CLEARFIELD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:193973
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (EASTVALE BORO, BEAVER County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:193981
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WASHINGTONVILLE BORO, MONTOUR County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:193983
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BENSON BORO, SOMERSET County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:193984
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROCKWOOD  BORO, SOMERSET County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:194868
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BELLEVUE BORO, ALLEGHENY County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:194872
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DUPONT BORO, LUZERNE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:194879
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PEN ARGYL BORO, NORTHAMPTON County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:194881
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUDERTON BORO, MONTGOMERY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:194893
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (DANVILLE BORO, MONTOUR County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:194897
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUTH WILLIAMSPORT BORO, LYCOMING County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:194898
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (WILKINSBURG BORO, ALLEGHENY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:202470
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BRISBIN BORO, CLEARFIELD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205255
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CORAOPOLIS BORO, ALLEGHENY County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205260
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BRISTOL BORO, BUCKS County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205264
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW WASHINGTON BORO, CLEARFIELD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205266
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CENTERVILLE BORO, CRAWFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205270
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LEWIS RUN BORO, MCKEAN County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205275
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (RINGTOWN  BORO, SCHUYLKILL County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205276
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BOSWELL BORO, SOMERSET County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205279
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ROUSEVILLE BORO, VENANGO County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205760
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SCALP LEVEL BORO, CAMBRIA County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:205761
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ORANGEVILLE BORO, COLUMBIA County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:205763
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CLINTONVILLE BORO, VENANGO County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209220
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MCKEES ROCKS BORO, ALLEGHENY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209223
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SEWICKLEY BORO, ALLEGHENY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209230
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW PARIS BORO, BEDFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209232
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SOUTH WAVERLY BORO, BRADFORD County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209239
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (MILLHEIM BORO, CENTRE County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209254
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LAUREL RUN BORO, LUZERNE County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209255
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (SHICKSHINNY BORO, LUZERNE County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209257
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (JERSEY SHORE BORO, LYCOMING County): 8-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209259
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (ELDRED BORO, MCKEAN County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209261
+    office_type_id: city-council
+    seats: 9
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (LANSDALE BORO, MONTGOMERY County): 9-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:209268
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (CRESSONA BORO, SCHUYLKILL County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209277
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (PLEASANTVILLE BORO, VENANGO County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209280
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (BEALLSVILLE BORO, WASHINGTON County): 5-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:209282
+    office_type_id: city-council
+    seats: 3
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (COAL CENTER BORO, WASHINGTON County): 3-member borough council'
+    grade: A
+    replaces_default: true
+  - state: PA
+    unit_key: census:211840
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW EAGLE BORO, WASHINGTON County): 5-member borough council'
+    grade: B
+    replaces_default: true
+  - state: PA
+    unit_key: census:212244
+    office_type_id: city-council
+    seats: 5
+    basis: official_source
+    source: 0
+    derived_from: 'PA DCED statewide officials report (NEW ALBANY BORO, BRADFORD County): 5-member borough council'
+    grade: B
+    replaces_default: true
+removals: []

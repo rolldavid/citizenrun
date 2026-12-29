@@ -1,7 +1,8 @@
 // MAP-camera, MAP-clusters, MAP-pins, MAP-pulse: the numbers the map's behaviour names. They are
 // behaviour, not visual values; every color, width and duration comes from the token module.
 
-export const MIN_ZOOM = 3; // D-201
+/** The first zoom of the tiles, and the least of the map wherever the whole region in view fits at it. */
+export const MIN_ZOOM = 3; // D-201, D-1171
 export const MAX_ZOOM = 16; // D-201
 /** The still map of one district: the whole nation has to fit in a phone's card. */
 export const DISTRICT_MIN_ZOOM = 0;

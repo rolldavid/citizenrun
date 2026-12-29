@@ -113,6 +113,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '30'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -193,6 +194,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '30'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -288,6 +290,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '25'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -383,6 +386,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '25'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -473,6 +477,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '25'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -573,6 +578,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '25'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -658,6 +664,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '25'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -738,6 +745,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '25'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -833,6 +841,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '25'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -926,6 +935,7 @@ statewide:
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
         quote: 'To be eligible to hold an elective office established by this article, a person must be a qualified elector of this state, must be at least twenty-five years of age on the day of the election, and must have been a resident of this state for the five years preceding election to office.'
         citation: 'N.D. Const. art. V, § 4'
+        replaces_common: true
       - kind: 'min_age'
         value: '25'
         source_url: 'https://ndlegis.gov/constit/a05.pdf'
@@ -1052,6 +1062,7 @@ legislature:
         source_url: 'https://ndlegis.gov/constit/a04.pdf'
         quote: 'Each individual elected or appointed to the legislative assembly must be, on the day of the election or appointment, a qualified elector in the district from which the member was selected and must have been a resident of the state for one year immediately prior to that election.'
         citation: 'N.D. Const. art. IV, § 5'
+        replaces_common: true
       - kind: 'residency'
         value: 'resident of North Dakota for the year before the election'
         source_url: 'https://ndlegis.gov/constit/a04.pdf'
@@ -1163,6 +1174,7 @@ legislature:
         source_url: 'https://ndlegis.gov/constit/a04.pdf'
         quote: 'Each individual elected or appointed to the legislative assembly must be, on the day of the election or appointment, a qualified elector in the district from which the member was selected and must have been a resident of the state for one year immediately prior to that election.'
         citation: 'N.D. Const. art. IV, § 5'
+        replaces_common: true
       - kind: 'residency'
         value: 'resident of North Dakota for the year before the election'
         source_url: 'https://ndlegis.gov/constit/a04.pdf'

@@ -490,6 +490,8 @@ legislature:
     eligibility:
       - kind: 'other'
         value: 'United States citizen at the time of election'
+        replaces_common:
+          - 'United States citizen'
         source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
         quote: 'a citizen of the United States;'
         citation: 'Utah Const. art. VI, sec. 5(1)(a)(i)'
@@ -571,6 +573,8 @@ legislature:
     eligibility:
       - kind: 'other'
         value: 'United States citizen at the time of election'
+        replaces_common:
+          - 'United States citizen'
         source_url: 'https://le.utah.gov/xcode/ArticleVI/UC_AVI_S5_2020051220210101.html'
         quote: 'a citizen of the United States;'
         citation: 'Utah Const. art. VI, sec. 5(1)(a)(i)'

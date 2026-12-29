@@ -291,12 +291,20 @@ const COUNTY_ROLES: Readonly<Record<string, { readonly type: string; readonly su
 
 type TownRoleKind = 'supervisor' | 'clerk' | 'highway' | 'council' | 'justice';
 
-const TOWN_ROLE_RX = String.raw`(?:town )?(?:supervisor|clerk(?:/tax collector| tax collector)?|highway superintendent|superinten?dent of highways|council(?: ?member|person|man|woman)?|justice)`;
+const TOWN_ROLE_RX = String.raw`(?:town )?(?:supervisor|clerk(?:/(?:tax )?collector| (?:tax )?collector)?|highway superintendent|superinten?dent of highways|council(?: ?member|person|man|woman)?|justice)`;
 
 function canonicalTownRole(raw: string): TownRoleKind | null {
   const r = raw.replace(/^town /u, '');
   if (r === 'supervisor') return 'supervisor';
-  if (r === 'clerk' || r === 'clerk/tax collector' || r === 'clerk tax collector') return 'clerk';
+  if (
+    r === 'clerk' ||
+    r === 'clerk/collector' ||
+    r === 'clerk collector' ||
+    r === 'clerk/tax collector' ||
+    r === 'clerk tax collector'
+  ) {
+    return 'clerk';
+  }
   if (
     r === 'highway superintendent' ||
     r === 'superintendent of highways' ||

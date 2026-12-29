@@ -1,0 +1,10 @@
+{
+  "url": "https://www.mmuusd.org/school_board/board_members",
+  "fetchedAt": "2026-12-27T12:11:30.000Z",
+  "sha256": "966e3e59ce09f8adb3fb4dacebd2852985a5d3f80270bec952edaff49255c3c5",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "2c7cfea92e97e6e5ed219adb54c45e574e790b5bfb8c0a1c222748816e05e142",
+  "transformations": [
+    "redacted emails, mailto/tel links, phone numbers, and street addresses; removed script, style, svg, and non-board chrome; normalized CRLF to LF"
+  ]
+}

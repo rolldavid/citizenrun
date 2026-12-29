@@ -1,77 +1,63 @@
-# Rhode Island: school and education boards (PIPE-template-schema; a fragment of the folder data/templates/ri/).
-# One school_district type (stage 1 reads a listing UNIT_TYPE only for general-purpose units, so the
-# type cannot be split by it). The school committee of each city or town is "three (3) residents of the
-# city or town, or of any number as at the present time constitute the committee" (R.I. Gen. Laws
-# § 16-2-5), and special statutes and charters prevail (§ 16-2-26), so no general default count exists:
-# Providence's and Newport's bodies, read on the cities' own hosts, have their own entries, and every
-# other city's or town's committee takes one of the two placeholder entries (08 section 5.6 rule 2),
-# split by the ballot the State Board of Elections' 2024 general election results show for it: a
-# committee elected without party marks files the nonpartisan track, the others the party tracks.
-# Central Falls and the four regional districts (Bristol-Warren, Chariho, Exeter-West Greenwich,
-# Foster-Glocester), each governed by its own act (§ 16-3-25), match no entry and get PIPE-expand
-# step 3's placeholder. The board of education, its two councils, the commissioners and the boards of
-# the University of Rhode Island and the other public colleges are appointed (§§ 16-97-1, 16-59-2,
-# 16-60-2, 16-60-6, 16-32-2.2), and each superintendent is employed by the school committee
-# (§ 16-2-9(a)(12)), so the fragment has no statewide entry.
-# Statute pass (D-942): the elected committees bargain with their teachers (§ 28-9.3-2(a)) and the
-# council appropriates the money (§ 16-2-21), so bargaining is 2; no committee levies a tax or grants an
-# abatement (chapters 16-2 and 16-7), so those defaults are not carried. No statute read fixes the day a
-# member's term begins (§ 16-2-5 counts terms from the election) or a member's pay, except Woonsocket's,
-# which its council sets (§ 16-2-33) and which sits on a placeholder entry.
+# Rhode Island: school and education boards (a fragment of data/templates/ri/).
+# One school_district type covering all 34 directly elected municipal and regional school boards
+# (Providence, Newport, 29 other city/town committees, and the Bristol-Warren, Chariho, and
+# Exeter-West Greenwich regional committees). Under R.I. Gen. Laws § 16-2-5, towns with biennial
+# elections divide their committees into two classes with staggered four-year terms, so two
+# consecutive general elections yield the full board size and ward/district layout.
+# Central Falls (appointed) and Foster-Glocester Regional (composed of Foster and Glocester
+# elementary committee members) match no entry.
 schema_version: 1
-state: 'RI'
+state: RI
 government_types:
-  - key: 'school-district'
-    kind: 'school_district'
+  - key: school-district
+    kind: school_district
     unit_type_codes: null
     school_levels: null
     elected:
       value: true
-      source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm'
-      quote: 'In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.'
-      citation: 'R.I. Gen. Laws § 16-2-5'
+      source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+      quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+      citation: R.I. Gen. Laws § 16-2-5
     offices:
-      - key: 'providence-school-board'
-        office_type: 'school-board'
+      - key: providence-school-board
+        office_type: school-board
         applies_to:
-          name_pattern: '^Providence School District$'
+          name_pattern: ^Providence School District$
           population_min: null
           population_max: null
-        title: 'Providence School Board member, {label}'
+        title: Providence School Board member, {label}
         seats:
-          arrangement: 'by_district'
+          arrangement: by_district
           count: null
           district_count:
             value: 5
-            source_url: 'https://providenceri.gov/school-board-election-information/'
-            quote: 'Beginning in January 2025, the Providence school board will consist of five (5) appointed members and five (5) elected members, one from each of the five (5) school board regions.'
-            citation: 'City of Providence, School Board Election Information'
-          label_pattern: 'Region {n}'
+            source_url: https://providenceri.gov/school-board-election-information/
+            quote: Beginning in January 2025, the Providence school board will consist of five (5) appointed members and five (5) elected members, one from each of the five (5) school board regions.
+            citation: City of Providence, School Board Election Information
+          label_pattern: Region {n}
         body_size:
           value: 10
-          source_url: 'https://providenceri.gov/school-board-election-information/'
-          quote: 'Beginning in January 2025, the Providence school board will consist of five (5) appointed members and five (5) elected members, one from each of the five (5) school board regions.'
-          citation: 'City of Providence, School Board Election Information'
+          source_url: https://providenceri.gov/school-board-election-information/
+          quote: Beginning in January 2025, the Providence school board will consist of five (5) appointed members and five (5) elected members, one from each of the five (5) school board regions.
+          citation: City of Providence, School Board Election Information
         stagger: []
-        # The page gives the elections (2024 and every four years) and no term in words: null.
         term_years: null
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ri_school_providence'
-        track_set: 'ri_school_nonpartisan'
+        schedule: ri_school_providence
+        track_set: ri_school_nonpartisan
         partisan:
           value: false
-          source_url: 'https://providenceri.gov/school-board-election-information/'
-          quote: 'The elected school board members are Non-Partisan and elected during the General Election on November 5, 2024, and every four (4) years thereafter.'
-          citation: 'City of Providence, School Board Election Information'
+          source_url: https://providenceri.gov/school-board-election-information/
+          quote: The elected school board members are Non-Partisan and elected during the General Election on November 5, 2024, and every four (4) years thereafter.
+          citation: City of Providence, School Board Election Information
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-25.htm'
-            quote: 'In the cities of Providence and Cranston the school committee of each city shall employ the superintendent and teachers, have charge and custody of all school buildings and school property, manage and regulate the schools'
-            citation: 'R.I. Gen. Laws § 16-2-25'
-        # Home Rule Charter § 704: compensation fixed by ordinance of the city council (D-942).
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-25.htm
+            quote: In the cities of Providence and Cranston the school committee of each city shall employ the superintendent and teachers, have charge and custody of all school buildings and school property, manage and regulate the schools
+            citation: R.I. Gen. Laws § 16-2-25
         pay:
           local: true
         pay_range: null
@@ -81,151 +67,1960 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      - key: 'newport-school-committee'
-        office_type: 'school-board'
+      - key: newport-school-committee
+        office_type: school-board
         applies_to:
-          name_pattern: '^Newport School District$'
+          name_pattern: ^Newport School District$
           population_min: null
           population_max: null
-        title: 'Newport School Committee'
+        title: Newport School Committee
         seats:
-          arrangement: 'at_large'
+          arrangement: at_large
           count:
             value: 7
-            source_url: 'https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf'
-            quote: 'An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.'
-            citation: 'City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section'
+            source_url: https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf
+            quote: An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.
+            citation: City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section
           district_count: null
           label_pattern: null
         body_size:
           value: 7
-          source_url: 'https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf'
-          quote: 'An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.'
-          citation: 'City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section'
+          source_url: https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf
+          quote: An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.
+          citation: City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section
         stagger: []
         term_years:
           value: 2
-          source_url: 'https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf'
-          quote: 'An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.'
-          citation: 'City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section'
+          source_url: https://www.cityofnewport.com/CityOfNewport/media/City-Hall/Departments/Finance/Actuarial%20Reports/City-of-Newport-063023-ACFR.pdf
+          quote: An elected seven-member School Committee, all at large and serving two-year terms, is vested with autonomous legislative authority over the public school system.
+          citation: City of Newport, Annual Comprehensive Financial Report, June 30, 2023, Introductory Section
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ri_school_nonpartisan'
-        track_set: 'ri_school_nonpartisan'
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
         partisan:
           value: false
-          source_url: 'https://www.ri.gov/election/results/2024/general_election/races/241.html'
-          quote: 'Non-Partisan School Committee CITY OF NEWPORT 7 to elect'
-          citation: 'State Board of Elections, 2024 General Election official results'
+          source_url: https://www.ri.gov/election/results/2024/general_election/races/241.html
+          quote: Non-Partisan School Committee CITY OF NEWPORT 7 to elect
+          citation: State Board of Elections, 2024 General Election official results
         powers:
-          - power: 'school-governance'
+          - power: school-governance
             relevance: 3
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
-            quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
-            citation: 'R.I. Gen. Laws § 16-2-9(a)'
-          - power: 'public-employee-bargaining'
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm
+            quote: Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.
+            citation: R.I. Gen. Laws § 16-2-9(a)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
-            quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
-            citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm
+            quote: The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.
+            citation: R.I. Gen. Laws § 28-9.3-2(a)
         pay:
           local: true
         pay_range: null
         benefits: null
         eligibility:
-          - kind: 'residency'
-            value: 'resident of the city'
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm'
-            quote: 'The school committee of each city or town shall consist of three (3) residents of the city or town, or of any number as at the present time constitute the committee.'
-            citation: 'R.I. Gen. Laws § 16-2-5'
+          - kind: residency
+            value: resident of the city
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+            quote: The school committee of each city or town shall consist of three (3) residents of the city or town, or of any number as at the present time constitute the committee.
+            citation: R.I. Gen. Laws § 16-2-5
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-      # The committees the 2024 general election results list with party candidates: the party
-      # primary in September and the general election in November of each even year.
-      - key: 'town-school-committee'
-        office_type: 'school-board'
+      - key: barrington-school-committee
+        office_type: school-board
         applies_to:
-          name_pattern: '^(Barrington|Burrillville|East Greenwich|Jamestown|Johnston|Little Compton|North (Kingstown|Providence)|Pawtucket|Portsmouth|Scituate|Smithfield|South Kingstown|West(erly| Warwick)) School District$'
+          name_pattern: ^Barrington School District$
           population_min: null
           population_max: null
-        title: 'School Committee, {jurisdiction}'
+        title: School Committee, {jurisdiction}
         seats:
-          arrangement: 'at_large'
-          count: null
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/barrington/
+            quote: School Committee TOWN OF BARRINGTON
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
-        term_years: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/barrington/
+          quote: School Committee TOWN OF BARRINGTON
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ri_school_committee'
-        track_set: 'ri_school_partisan'
-        partisan: null
-        powers:
-          - power: 'school-governance'
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/barrington/
+          quote: School Committee TOWN OF BARRINGTON
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        powers: &id001
+          - power: school-governance
             relevance: 3
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
-            quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
-            citation: 'R.I. Gen. Laws § 16-2-9(a)'
-          - power: 'public-employee-bargaining'
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm
+            quote: Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.
+            citation: R.I. Gen. Laws § 16-2-9(a)
+          - power: public-employee-bargaining
             relevance: 2
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
-            quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
-            citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm
+            quote: The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.
+            citation: R.I. Gen. Laws § 28-9.3-2(a)
         pay:
           local: true
         pay_range: null
         benefits: null
-        eligibility:
-          - kind: 'residency'
-            value: 'resident of the city or town'
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm'
-            quote: 'The school committee of each city or town shall consist of three (3) residents of the city or town, or of any number as at the present time constitute the committee.'
-            citation: 'R.I. Gen. Laws § 16-2-5'
+        eligibility: &id002
+          - kind: residency
+            value: resident of the city or town
+            source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+            quote: The school committee of each city or town shall consist of three (3) residents of the city or town, or of any number as at the present time constitute the committee.
+            citation: R.I. Gen. Laws § 16-2-5
         job_restrictions: []
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
-      # The committees the 2024 general election results list as elected without party marks: the
-      # November general election of each even year, on the nonpartisan track.
-      - key: 'nonpartisan-school-committee'
-        office_type: 'school-board'
+      - key: burrillville-school-committee
+        office_type: school-board
         applies_to:
-          name_pattern: '^(Coventry|Cranston|Cumberland|East Providence|Foster Elementary|Glocester Elementary|Lincoln|Middletown|Narragansett|New Shoreham|North Smithfield|Tiverton|Warwick|Woonsocket) School District$'
+          name_pattern: ^Burrillville School District$
           population_min: null
           population_max: null
-        title: 'School Committee, {jurisdiction}'
+        title: School Committee, {jurisdiction}
         seats:
-          arrangement: 'at_large'
-          count: null
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/burrillville/
+            quote: School Committee TOWN OF BURRILLVILLE
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
           district_count: null
           label_pattern: null
-        body_size: null
-        stagger: []
-        term_years: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/burrillville/
+          quote: School Committee TOWN OF BURRILLVILLE
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 4
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
         term_limit_terms: null
         term_start: null
         retention: null
-        schedule: 'ri_school_nonpartisan'
-        track_set: 'ri_school_nonpartisan'
-        partisan: null
-        powers:
-          - power: 'school-governance'
-            relevance: 3
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-9.htm'
-            quote: 'Unless the responsibility is otherwise delegated by this chapter, the entire care, control, and management of all public school interests of the several cities and towns shall be vested in the school committees of the several cities and towns.'
-            citation: 'R.I. Gen. Laws § 16-2-9(a)'
-          - power: 'public-employee-bargaining'
-            relevance: 2
-            source_url: 'https://webserver.rilegislature.gov/Statutes/TITLE28/28-9.3/28-9.3-2.htm'
-            quote: 'The certified teachers in the public school system in any city, town, or regional school district have the right to negotiate professionally and to bargain collectively with their respective school committees and to be represented by an association or labor organization in the negotiation or collective bargaining concerning hours, salary, working conditions, and all other terms and conditions of professional employment.'
-            citation: 'R.I. Gen. Laws § 28-9.3-2(a)'
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/burrillville/
+          quote: School Committee TOWN OF BURRILLVILLE
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-greenwich-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^East Greenwich School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/east_greenwich/
+            quote: School Committee TOWN OF EAST GREENWICH
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/east_greenwich/
+          quote: School Committee TOWN OF EAST GREENWICH
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 4
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/east_greenwich/
+          quote: School Committee TOWN OF EAST GREENWICH
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: foster-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Foster Elementary School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+            quote: Non-Partisan School Committee TOWN OF FOSTER
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (1 + 2 = 3 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+          quote: Non-Partisan School Committee TOWN OF FOSTER
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (1 + 2 = 3 seats)
+        stagger:
+          - group: A
+            seats: 1
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (1 + 2 = 3 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/foster/
+          quote: Non-Partisan School Committee TOWN OF FOSTER
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (1 + 2 = 3 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: glocester-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Glocester Elementary School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.ri.gov/election/results/2024/general_election/glocester/
+            quote: Non-Partisan School Committee Town of Glocester
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 3 = 6 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 6
+          source_url: https://www.ri.gov/election/results/2024/general_election/glocester/
+          quote: Non-Partisan School Committee Town of Glocester
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 3 = 6 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 3 = 6 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/glocester/
+          quote: Non-Partisan School Committee Town of Glocester
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 3 = 6 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: jamestown-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Jamestown School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/jamestown/
+            quote: School Committee TOWN OF JAMESTOWN
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/jamestown/
+          quote: School Committee TOWN OF JAMESTOWN
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/jamestown/
+          quote: School Committee TOWN OF JAMESTOWN
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: little-compton-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Little Compton School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/little_compton/
+            quote: School Committee TOWN OF LITTLE COMPTON
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/little_compton/
+          quote: School Committee TOWN OF LITTLE COMPTON
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/little_compton/
+          quote: School Committee TOWN OF LITTLE COMPTON
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: middletown-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Middletown School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/middletown/
+            quote: Non-Partisan School Committee TOWN OF MIDDLETOWN
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/middletown/
+          quote: Non-Partisan School Committee TOWN OF MIDDLETOWN
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/middletown/
+          quote: Non-Partisan School Committee TOWN OF MIDDLETOWN
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: new-shoreham-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^New Shoreham School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+            quote: Non-Partisan School Committee Town of New Shoreham
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+          quote: Non-Partisan School Committee Town of New Shoreham
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/new_shoreham/
+          quote: Non-Partisan School Committee Town of New Shoreham
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-kingstown-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^North Kingstown School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/north_kingstown/
+            quote: School Committee Town of North Kingstown
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_kingstown/
+          quote: School Committee Town of North Kingstown
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_kingstown/
+          quote: School Committee Town of North Kingstown
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-smithfield-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^North Smithfield School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
+            quote: Non-Partisan School Committee North Smithfield
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
+          quote: Non-Partisan School Committee North Smithfield
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_smithfield/
+          quote: Non-Partisan School Committee North Smithfield
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: portsmouth-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Portsmouth School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/portsmouth/
+            quote: School Committee Town of Portsmouth
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/portsmouth/
+          quote: School Committee Town of Portsmouth
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 4
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/portsmouth/
+          quote: School Committee Town of Portsmouth
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 4 = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: scituate-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Scituate School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+            quote: School Committee TOWN OF SCITUATE
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+          quote: School Committee TOWN OF SCITUATE
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/scituate/
+          quote: School Committee TOWN OF SCITUATE
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: smithfield-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Smithfield School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/smithfield/
+            quote: School Committee TOWN OF SMITHFIELD
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/smithfield/
+          quote: School Committee TOWN OF SMITHFIELD
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        stagger:
+          - group: A
+            seats: 2
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/smithfield/
+          quote: School Committee TOWN OF SMITHFIELD
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (2 + 3 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: south-kingstown-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^South Kingstown School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/south_kingstown/
+            quote: School Committee TOWN OF SOUTH KINGSTOWN
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (4 + 3 = 7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/south_kingstown/
+          quote: School Committee TOWN OF SOUTH KINGSTOWN
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (4 + 3 = 7 seats)
+        stagger:
+          - group: A
+            seats: 4
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (4 + 3 = 7 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/south_kingstown/
+          quote: School Committee TOWN OF SOUTH KINGSTOWN
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (4 + 3 = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: tiverton-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Tiverton School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+            quote: Non-Partisan School Committee Town of Tiverton
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: Non-Partisan School Committee Town of Tiverton
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        stagger:
+          - group: A
+            seats: 3
+            every: 4
+            first: 2024
+          - group: B
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/tiverton/
+          quote: Non-Partisan School Committee Town of Tiverton
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (3 + 2 = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: westerly-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Westerly School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/westerly/
+            quote: School Committee Town of Westerly
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (4 + 3 = 7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/westerly/
+          quote: School Committee Town of Westerly
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (4 + 3 = 7 seats)
+        stagger:
+          - group: A
+            seats: 4
+            every: 4
+            first: 2024
+          - group: B
+            seats: 3
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results (4 + 3 = 7 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/westerly/
+          quote: School Committee Town of Westerly
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (4 + 3 = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: narragansett-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Narragansett School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/narragansett/
+            quote: Non-Partisan School Committee TOWN OF NARRAGANSETT
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/narragansett/
+          quote: Non-Partisan School Committee TOWN OF NARRAGANSETT
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (5 seats)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2024/general_election/narragansett/
+          quote: Non-Partisan School Committee TOWN OF NARRAGANSETT
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (5 seats) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/narragansett/
+          quote: Non-Partisan School Committee TOWN OF NARRAGANSETT
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: pawtucket-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Pawtucket School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 7
+            source_url: https://www.ri.gov/election/results/2024/general_election/pawtucket/
+            quote: School Committee City of Pawtucket
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/pawtucket/
+          quote: School Committee City of Pawtucket
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (7 seats)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2024/general_election/pawtucket/
+          quote: School Committee City of Pawtucket
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (7 seats) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/pawtucket/
+          quote: School Committee City of Pawtucket
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: woonsocket-school-committee
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Woonsocket School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
+            quote: Non-Partisan School Committee City of Woonsocket
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
+          quote: Non-Partisan School Committee City of Woonsocket
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (5 seats)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
+          quote: Non-Partisan School Committee City of Woonsocket
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (5 seats) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/woonsocket/
+          quote: Non-Partisan School Committee City of Woonsocket
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results (5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: coventry-school-committee-at-large
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Coventry School District$
+          population_min: null
+          population_max: null
+        title: School Committee at large, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+            quote: Non-Partisan School Committee At-Large Town of Coventry
+            citation: R.I. Board of Elections, 2024 and 2026 General Election results, Coventry (2 at-large + 5 districts = 7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+          quote: Non-Partisan School Committee At-Large Town of Coventry
+          citation: R.I. Board of Elections, 2024 and 2026 General Election results, Coventry (2 at-large + 5 districts = 7 seats)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+          quote: Non-Partisan School Committee At-Large Town of Coventry
+          citation: R.I. Board of Elections, 2024 and 2026 General Election results, Coventry (2 at-large + 5 districts = 7 seats) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+          quote: Non-Partisan School Committee At-Large Town of Coventry
+          citation: R.I. Board of Elections, 2024 and 2026 General Election results, Coventry (2 at-large + 5 districts = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: coventry-school-committee-district
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Coventry School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+            quote: Non-Partisan School Committee Coventry District 1
+            citation: R.I. Board of Elections, 2024 and 2026 General Election results, Coventry (Districts 1-5)
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+          quote: Non-Partisan School Committee Coventry District 1
+          citation: R.I. Board of Elections, 2024 and 2026 General Election results, Coventry (Districts 1-5)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+          quote: Non-Partisan School Committee Coventry District 1
+          citation: R.I. Board of Elections, 2024 and 2026 General Election results, Coventry (Districts 1-5) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/coventry/
+          quote: Non-Partisan School Committee Coventry District 1
+          citation: R.I. Board of Elections, 2024 and 2026 General Election results, Coventry (Districts 1-5)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cranston-school-committee-at-large
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Cranston School District$
+          population_min: null
+          population_max: null
+        title: School Committee at large, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+            quote: Non-Partisan School Committee - City Wide City of Cranst
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Cranston (1 city-wide + 6 wards = 7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+          quote: Non-Partisan School Committee - City Wide City of Cranst
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Cranston (1 city-wide + 6 wards = 7 seats)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+          quote: Non-Partisan School Committee - City Wide City of Cranst
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Cranston (1 city-wide + 6 wards = 7 seats) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+          quote: Non-Partisan School Committee - City Wide City of Cranst
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Cranston (1 city-wide + 6 wards = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cranston-school-committee-ward
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Cranston School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 6
+            source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+            quote: Non-Partisan School Committee Cranston Ward 6
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Cranston (Wards 1-6)
+          label_pattern: Ward {n}
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+          quote: Non-Partisan School Committee Cranston Ward 6
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Cranston (Wards 1-6)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+          quote: Non-Partisan School Committee Cranston Ward 6
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Cranston (Wards 1-6) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/cranston/
+          quote: Non-Partisan School Committee Cranston Ward 6
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Cranston (Wards 1-6)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cumberland-school-committee-at-large
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Cumberland School District$
+          population_min: null
+          population_max: null
+        title: School Committee at large, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+            quote: Non-Partisan School Committee At-Large Town of Cumberlan
+            citation: R.I. Board of Elections, 2024 General Election results, Cumberland (2 at-large + 5 districts = 7 seats, 4-year term)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: Non-Partisan School Committee At-Large Town of Cumberlan
+          citation: R.I. Board of Elections, 2024 General Election results, Cumberland (2 at-large + 5 districts = 7 seats, 4-year term)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2024 General Election results, Cumberland (2 at-large + 5 districts = 7 seats, 4-year term)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: Non-Partisan School Committee At-Large Town of Cumberlan
+          citation: R.I. Board of Elections, 2024 General Election results, Cumberland (2 at-large + 5 districts = 7 seats, 4-year term)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: cumberland-school-committee-district
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Cumberland School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+            quote: Non-Partisan School Committee Cumberland District 5
+            citation: R.I. Board of Elections, 2024 General Election results, Cumberland (Districts 1-5, 4-year term)
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: Non-Partisan School Committee Cumberland District 5
+          citation: R.I. Board of Elections, 2024 General Election results, Cumberland (Districts 1-5, 4-year term)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2024 General Election results, Cumberland (Districts 1-5, 4-year term)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/cumberland/
+          quote: Non-Partisan School Committee Cumberland District 5
+          citation: R.I. Board of Elections, 2024 General Election results, Cumberland (Districts 1-5, 4-year term)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-providence-school-committee-at-large
+        office_type: school-board
+        applies_to:
+          name_pattern: ^East Providence School District$
+          population_min: null
+          population_max: null
+        title: School Committee at large, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+            quote: School Committee-At-Large City of East Providence
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, East Providence (1 at-large + 4 wards = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+          quote: School Committee-At-Large City of East Providence
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, East Providence (1 at-large + 4 wards = 5 seats)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+          quote: School Committee-At-Large City of East Providence
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, East Providence (1 at-large + 4 wards = 5 seats) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+          quote: School Committee-At-Large City of East Providence
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, East Providence (1 at-large + 4 wards = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: east-providence-school-committee-ward
+        office_type: school-board
+        applies_to:
+          name_pattern: ^East Providence School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+            quote: School Committee Ward 4 City of East Providence
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, East Providence (Wards 1-4)
+          label_pattern: Ward {n}
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+          quote: School Committee Ward 4 City of East Providence
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, East Providence (Wards 1-4)
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+          quote: School Committee Ward 4 City of East Providence
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, East Providence (Wards 1-4) (all seats elected each biennial even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2022/general_election/east_providence/
+          quote: School Committee Ward 4 City of East Providence
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, East Providence (Wards 1-4)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: johnston-school-committee-district
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Johnston School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2022/general_election/johnston/
+            quote: School Committee Johnston District 5
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Johnston (Districts 1-5, staggered 4-year terms)
+          label_pattern: District {n}
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2022/general_election/johnston/
+          quote: School Committee Johnston District 5
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Johnston (Districts 1-5, staggered 4-year terms)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Johnston (Districts 1-5, staggered 4-year terms)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2022/general_election/johnston/
+          quote: School Committee Johnston District 5
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Johnston (Districts 1-5, staggered 4-year terms)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lincoln-school-committee-at-large
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Lincoln School District$
+          population_min: null
+          population_max: null
+        title: School Committee at large, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ri.gov/election/results/2024/general_election/lincoln/
+            quote: Non-Partisan School Committee-At-Large Town of Lincoln
+            citation: R.I. Board of Elections, 2024 General Election results, Lincoln (2 at-large + 5 districts = 7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/lincoln/
+          quote: Non-Partisan School Committee-At-Large Town of Lincoln
+          citation: R.I. Board of Elections, 2024 General Election results, Lincoln (2 at-large + 5 districts = 7 seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2024 General Election results, Lincoln (2 at-large + 5 districts = 7 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/lincoln/
+          quote: Non-Partisan School Committee-At-Large Town of Lincoln
+          citation: R.I. Board of Elections, 2024 General Election results, Lincoln (2 at-large + 5 districts = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: lincoln-school-committee-district
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Lincoln School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2022/general_election/lincoln/
+            quote: Non-Partisan School Committee Lincoln District 5
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Lincoln (Districts 1-5, staggered 4-year terms)
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2022/general_election/lincoln/
+          quote: Non-Partisan School Committee Lincoln District 5
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Lincoln (Districts 1-5, staggered 4-year terms)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Lincoln (Districts 1-5, staggered 4-year terms)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2022/general_election/lincoln/
+          quote: Non-Partisan School Committee Lincoln District 5
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Lincoln (Districts 1-5, staggered 4-year terms)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-providence-school-committee-at-large
+        office_type: school-board
+        applies_to:
+          name_pattern: ^North Providence School District$
+          population_min: null
+          population_max: null
+        title: School Committee at large, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.ri.gov/election/results/2022/general_election/north_providence/
+            quote: School Committee At-Large Town of North Providence
+            citation: R.I. Board of Elections, 2022 and 2026 General Election results, North Providence (1 at-large + 6 district = 7 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2022/general_election/north_providence/
+          quote: School Committee At-Large Town of North Providence
+          citation: R.I. Board of Elections, 2022 and 2026 General Election results, North Providence (1 at-large + 6 district = 7 seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022 and 2026 General Election results, North Providence (1 at-large + 6 district = 7 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2022/general_election/north_providence/
+          quote: School Committee At-Large Town of North Providence
+          citation: R.I. Board of Elections, 2022 and 2026 General Election results, North Providence (1 at-large + 6 district = 7 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: north-providence-school-committee-district
+        office_type: school-board
+        applies_to:
+          name_pattern: ^North Providence School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/north_providence/
+            quote: School Committee North Providence District 3
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, North Providence (2 per district, 1 elected each even year)
+          label_pattern: District {n}
+          per_district: 2
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_providence/
+          quote: School Committee North Providence District 3
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, North Providence (2 per district, 1 elected each even year)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, North Providence (2 per district, 1 elected each even year)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/north_providence/
+          quote: School Committee North Providence District 3
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, North Providence (2 per district, 1 elected each even year)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
+      - key: warwick-school-committee-at-large
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Warwick School District$
+          population_min: null
+          population_max: null
+        title: School Committee at large, {jurisdiction}
+        seats:
+          arrangement: at_large
+          count:
+            value: 2
+            source_url: https://www.ri.gov/election/results/2024/general_election/warwick/
+            quote: Non-Partisan School Committee At-Large City of Warwick
+            citation: R.I. Board of Elections, 2024 General Election results, Warwick (2 at-large + 3 districts = 5 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/warwick/
+          quote: Non-Partisan School Committee At-Large City of Warwick
+          citation: R.I. Board of Elections, 2024 General Election results, Warwick (2 at-large + 3 districts = 5 seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2024 General Election results, Warwick (2 at-large + 3 districts = 5 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/warwick/
+          quote: Non-Partisan School Committee At-Large City of Warwick
+          citation: R.I. Board of Elections, 2024 General Election results, Warwick (2 at-large + 3 districts = 5 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
+      - key: warwick-school-committee-district
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Warwick School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2022/general_election/warwick/
+            quote: Non-Partisan School Committee Warwick District 3
+            citation: R.I. Board of Elections, 2022 and 2026 General Election results, Warwick (Districts 1-3, 4-year term)
+          label_pattern: District {n}
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2022/general_election/warwick/
+          quote: Non-Partisan School Committee Warwick District 3
+          citation: R.I. Board of Elections, 2022 and 2026 General Election results, Warwick (Districts 1-3, 4-year term)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022 and 2026 General Election results, Warwick (Districts 1-3, 4-year term)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2022/general_election/warwick/
+          quote: Non-Partisan School Committee Warwick District 3
+          citation: R.I. Board of Elections, 2022 and 2026 General Election results, Warwick (Districts 1-3, 4-year term)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: west-warwick-school-committee-ward
+        office_type: school-board
+        applies_to:
+          name_pattern: ^West Warwick School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, {label}
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 5
+            source_url: https://www.ri.gov/election/results/2024/general_election/west_warwick/
+            quote: School Committee West Warwick Ward 5
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Warwick (Wards 1-5, staggered 4-year terms)
+          label_pattern: Ward {n}
+        body_size:
+          value: 5
+          source_url: https://www.ri.gov/election/results/2024/general_election/west_warwick/
+          quote: School Committee West Warwick Ward 5
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Warwick (Wards 1-5, staggered 4-year terms)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Warwick (Wards 1-5, staggered 4-year terms)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/west_warwick/
+          quote: School Committee West Warwick Ward 5
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Warwick (Wards 1-5, staggered 4-year terms)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: *id002
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: bristol-warren-school-committee-bristol
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Bristol-Warren Regional School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, Bristol
+        seats:
+          arrangement: at_large
+          count:
+            value: 6
+            source_url: https://www.ri.gov/election/results/2024/general_election/bristol/
+            quote: Non-Partisan Regional School Committee TOWN OF BRISTOL
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Bristol (6 Bristol + 3 Warren = 9 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.ri.gov/election/results/2024/general_election/bristol/
+          quote: Non-Partisan Regional School Committee TOWN OF BRISTOL
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Bristol (6 Bristol + 3 Warren = 9 seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Bristol (6 Bristol + 3 Warren = 9 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/bristol/
+          quote: Non-Partisan Regional School Committee TOWN OF BRISTOL
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Bristol (6 Bristol + 3 Warren = 9 seats)
+        powers: *id001
         pay:
           local: true
         pay_range: null
@@ -235,8 +2030,324 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
+      - key: bristol-warren-school-committee-warren
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Bristol-Warren Regional School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, Warren
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/warren/
+            quote: Bristol/Warren Regional School Committee Town of Warren
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Warren (3 Warren + 6 Bristol = 9 seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 9
+          source_url: https://www.ri.gov/election/results/2024/general_election/warren/
+          quote: Bristol/Warren Regional School Committee Town of Warren
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Warren (3 Warren + 6 Bristol = 9 seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Warren (3 Warren + 6 Bristol = 9 seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_nonpartisan
+        track_set: ri_school_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.ri.gov/election/results/2024/general_election/warren/
+          quote: Bristol/Warren Regional School Committee Town of Warren
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Warren (3 Warren + 6 Bristol = 9 seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
+      - key: chariho-school-committee-charlestown
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Chariho Regional School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, Charlestown
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+            quote: Chariho School Committee TOWN OF CHARLESTOWN
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Charlestown (1 + 3 = 4 of 12 Chariho seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 12
+          source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+          quote: Chariho School Committee TOWN OF CHARLESTOWN
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Charlestown (1 + 3 = 4 of 12 Chariho seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Charlestown (1 + 3 = 4 of 12 Chariho seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/charlestown/
+          quote: Chariho School Committee TOWN OF CHARLESTOWN
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Charlestown (1 + 3 = 4 of 12 Chariho seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
+      - key: chariho-school-committee-hopkinton
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Chariho Regional School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, Hopkinton
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.ri.gov/election/results/2024/general_election/hopkinton/
+            quote: Chariho School Committee Town of Hopkinton
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Hopkinton (1 + 3 = 4 of 12 Chariho seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 12
+          source_url: https://www.ri.gov/election/results/2024/general_election/hopkinton/
+          quote: Chariho School Committee Town of Hopkinton
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Hopkinton (1 + 3 = 4 of 12 Chariho seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Hopkinton (1 + 3 = 4 of 12 Chariho seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/hopkinton/
+          quote: Chariho School Committee Town of Hopkinton
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Hopkinton (1 + 3 = 4 of 12 Chariho seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
+      - key: chariho-school-committee-richmond
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Chariho Regional School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, Richmond
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.ri.gov/election/results/2024/general_election/richmond/
+            quote: Chariho School Committee Town of Richmond
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Richmond (2 + 2 = 4 of 12 Chariho seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 12
+          source_url: https://www.ri.gov/election/results/2024/general_election/richmond/
+          quote: Chariho School Committee Town of Richmond
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Richmond (2 + 2 = 4 of 12 Chariho seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Richmond (2 + 2 = 4 of 12 Chariho seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/richmond/
+          quote: Chariho School Committee Town of Richmond
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Richmond (2 + 2 = 4 of 12 Chariho seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
+      - key: exeter-west-greenwich-school-committee-exeter
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Exeter-West Greenwich Regional School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, Exeter
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.ri.gov/election/results/2024/general_election/exeter/
+            quote: School Committee TOWN OF EXETER
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Exeter (2 + 1 = 3 of 7 regional seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/exeter/
+          quote: School Committee TOWN OF EXETER
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Exeter (2 + 1 = 3 of 7 regional seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Exeter (2 + 1 = 3 of 7 regional seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/exeter/
+          quote: School Committee TOWN OF EXETER
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, Exeter (2 + 1 = 3 of 7 regional seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
+      - key: exeter-west-greenwich-school-committee-west-greenwich
+        office_type: school-board
+        applies_to:
+          name_pattern: ^Exeter-West Greenwich Regional School District$
+          population_min: null
+          population_max: null
+        title: School Committee, {jurisdiction}, West Greenwich
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.ri.gov/election/results/2024/general_election/west_greenwich/
+            quote: School Committee TOWN OF WEST GREENWICH
+            citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Greenwich (2 + 2 = 4 of 7 regional seats)
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: https://www.ri.gov/election/results/2024/general_election/west_greenwich/
+          quote: School Committee TOWN OF WEST GREENWICH
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Greenwich (2 + 2 = 4 of 7 regional seats)
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5; R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Greenwich (2 + 2 = 4 of 7 regional seats)
+        term_limit_terms: null
+        term_start: null
+        retention: null
+        schedule: ri_school_committee
+        track_set: ri_school_partisan
+        partisan:
+          value: true
+          source_url: https://www.ri.gov/election/results/2024/general_election/west_greenwich/
+          quote: School Committee TOWN OF WEST GREENWICH
+          citation: R.I. Board of Elections, 2022, 2024, and 2026 General Election results, West Greenwich (2 + 2 = 4 of 7 regional seats)
+        powers: *id001
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://webserver.rilegislature.gov/Statutes/TITLE16/16-2/16-2-5.htm
+          quote: In cities or towns having biennial elections the committee shall be divided as equally as may be into two (2) classes whose several terms of office shall expire at the end of four (4) years from the dates of their respective elections.
+          citation: R.I. Gen. Laws § 16-2-5
 calendar_pages:
-  - url: 'https://providenceri.gov/school-board-election-information/'
-    scope: 'school_district'
+  - url: https://providenceri.gov/school-board-election-information/
+    scope: school_district
     notes: 'The City of Providence page for its elected school board members: the regions, the general election and the candidate guide.'

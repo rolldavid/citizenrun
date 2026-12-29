@@ -454,6 +454,35 @@ export const officeLevelOrder = pgTable(
 );
 
 /**
+ * The offices that the first page of Explore is drawn from, in the order they are preferred: a bucket of
+ * each issue (`issue:<id>`) and one of the offices with the most complete records (`complete`). The scoring
+ * job rewrites them with the opening orders. Nothing in them is of a person.
+ */
+export const officeBucketOrder = pgTable(
+  'office_bucket_order',
+  {
+    bucket: text('bucket').notNull(),
+    place: integer('place').notNull(),
+    officeId: uuid('office_id').notNull(),
+    createdAt: timestamp('created_at', { withTimezone: true, mode: 'date' }).notNull().defaultNow(),
+  },
+  (table) => [
+    primaryKey({ name: 'office_bucket_order_pkey', columns: [table.bucket, table.place] }),
+    foreignKey({
+      name: 'office_bucket_order_office_id_fkey',
+      columns: [table.officeId],
+      foreignColumns: [offices.id],
+    }).onDelete('cascade'),
+    check('office_bucket_order_place_check', sql`${table.place} > 0`),
+    check(
+      'office_bucket_order_bucket_check',
+      sql`${table.bucket} = 'complete' or ${table.bucket} ~ '^issue:[a-z0-9]+(-[a-z0-9]+)*$'`,
+    ),
+    index('office_bucket_order_office').on(table.officeId),
+  ],
+);
+
+/**
  * The day of the next vote on an office (the shared nextVoteOf), one row per live office that has one:
  * what a list and the map's tiles filter by. Each scoring run makes it again. The day may have passed
  * since the last run, so every reader compares it with the office's own day.

@@ -138,6 +138,7 @@ export const PENDING_ACTION_MAX_AGE_MS = 3_600_000; // D-1088
 /** A lower-case UUID, as the API writes ids. */
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 const SLUG = /^[a-z0-9-]{1,200}$/;
+const ISSUE_ID = /^[a-z0-9-]{1,64}$/;
 const HANDLE = /^[a-z0-9_.]{3,20}$/; // L-handle-rules
 
 function isMatch(value: unknown, pattern: RegExp): value is string {
@@ -171,6 +172,10 @@ function pendingActionOf(value: unknown): PendingAction | null {
       const userId = text('userId');
       const handle = text('handle');
       return isMatch(userId, UUID) && isMatch(handle, HANDLE) ? { kind, userId, handle } : null;
+    }
+    case 'like_issue': {
+      const issueId = text('issueId');
+      return isMatch(issueId, ISSUE_ID) ? { kind, issueId } : null;
     }
     default:
       return null;
@@ -271,6 +276,13 @@ export const STORAGE_KEY_RULES = {
     scope: 'persistent',
     userData: true,
     isValid: isRecentEmojis,
+    isExpired: neverExpires,
+    normalize: asIs,
+  },
+  'explore.topicsUsed': {
+    scope: 'persistent',
+    userData: true,
+    isValid: isTrue,
     isExpired: neverExpires,
     normalize: asIs,
   },

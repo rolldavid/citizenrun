@@ -1,6 +1,8 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import { tallyToResult } from './aggregate.ts';
 import {
   SOURCE_ID,
@@ -579,5 +581,85 @@ describe('vt-sos-open-results', () => {
     const parsed = await vtOpenResults.parse(raw, '2026-11-03');
     expect(parsed.some((t) => t.contestName === 'High Bailiff')).toBe(true);
     expect(parsed.some((t) => t.contestName === 'Justice of the Peace')).toBe(true);
+  });
+
+  it('seats only official marked winners on the saved 2026 Vermont general sample with zero false losers or dropped ties', async () => {
+    const samplePath = join(
+      import.meta.dirname,
+      '__fixtures__',
+      'vt-open-results',
+      'vt-2026-general-sample.json',
+    );
+    const { bytes } = await readSavedSample(samplePath);
+    expect(isVtOpenResultsOfficial(bytes)).toBe(true);
+    const tallies = parseVtOpenResultsBundle(bytes);
+
+    const countyTallies = tallies.filter((t) => t.jurisdictionText === 'Addison');
+    expect(countyTallies.map((t) => t.contestName).sort()).toEqual([
+      'Assistant Judge',
+      'High Bailiff',
+      'Probate Judge',
+      'Sheriff',
+      "State's Attorney",
+    ]);
+    let countyWinners = 0;
+    for (const tally of countyTallies) {
+      const res = tallyToResult({
+        tally,
+        officeSlug: `vt-addison-${tally.contestName.toLowerCase().replace(/[^a-z0-9]+/gu, '-')}`,
+        electionDate: '2026-11-03',
+        kind: 'general',
+        party: null,
+        magnitude: tally.magnitude,
+        electionKey: null,
+        turnoutClass: 'midterm_general',
+        certified: true,
+        sourceUrl: VT_OPEN_RESULTS_2026_GENERAL_URL,
+        checkedAt: '2026-12-27T00:00:00.000Z',
+      });
+      expect('skipped' in res).toBe(false);
+      if (!('skipped' in res)) {
+        countyWinners += res.candidates?.filter((c) => c.winner).length ?? 0;
+      }
+    }
+    expect(countyWinners).toBe(6);
+
+    const expectedJpCounts: Readonly<Record<string, number>> = {
+      'Barton town': 9,
+      'Cornwall town': 5,
+      'Hardwick town': 7,
+      'Orwell town': 4,
+      'Shoreham town': 3,
+      'Sunderland town': 3,
+      'Wallingford town': 10,
+    };
+    const jpTallies = tallies.filter((t) => t.contestName === 'Justice of the Peace');
+    expect(jpTallies).toHaveLength(7);
+    for (const tally of jpTallies) {
+      const town = tally.jurisdictionText ?? '';
+      const markedNames = new Set(tally.candidates.filter((c) => c.isWinner).map((c) => c.name));
+      const res = tallyToResult({
+        tally,
+        officeSlug: `vt-jp-${town.toLowerCase().replace(/[^a-z0-9]+/gu, '-')}`,
+        electionDate: '2026-11-03',
+        kind: 'general',
+        party: null,
+        magnitude: tally.magnitude,
+        electionKey: null,
+        turnoutClass: 'midterm_general',
+        certified: true,
+        sourceUrl: VT_OPEN_RESULTS_2026_GENERAL_URL,
+        checkedAt: '2026-12-27T00:00:00.000Z',
+      });
+      expect('skipped' in res, town).toBe(false);
+      if (!('skipped' in res)) {
+        const winners = res.candidates?.filter((c) => c.winner) ?? [];
+        expect(winners, town).toHaveLength(expectedJpCounts[town] ?? -1);
+        expect(
+          winners.every((w) => markedNames.has(w.name)),
+          town,
+        ).toBe(true);
+      }
+    }
   });
 });

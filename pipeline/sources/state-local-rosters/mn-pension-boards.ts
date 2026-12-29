@@ -30,7 +30,7 @@ export const SOURCE_IDS = ['mn-pension-boards'] as const;
 export const MN_PERA_BOARD_URL = 'https://www.mnpera.org/board-trustees/board-members';
 export const MN_PERA_ELECTION_URL = 'https://www.mnpera.org/about/board-election';
 export const MN_MSRS_BOARD_URL = 'https://www.mnretire.gov/board-of-directors';
-export const MN_TRA_BOARD_URL = 'https://minnesotatra.org/about/board';
+export const MN_TRA_BOARD_URL = 'https://minnesotatra.org/about/board/trustees';
 export const MN_TRA_ELECTION_URL = 'https://minnesotatra.org/about/board/election';
 
 export const MN_PENSION_BOARDS: DirectorySource = {
@@ -124,7 +124,7 @@ const MONTHS: Readonly<Record<string, number>> = {
 };
 
 const APPOINTED_OR_EXOFFICIO_RE =
-  /\b(?:appointed\s+by(?:\s+the)?\s+governor|governor['’]?s\s+appointee|gubernatorial|ex[\s-]?officio|state\s+auditor|commissioner\s+of\s+(?:education|management|finance)|metropolitan\s+council\s+appointee|appointed\s+member)\b/iu;
+  /\b(?:appointed|gubernatorial|ex[\s-]?officio|statutory\s+member|executive\s+director|designee|state\s+auditor|commissioner\s+of\s+(?:education|management|finance)|metropolitan\s+council|met\s+council)\b/iu;
 
 const ELECTED_RE = /\belected\b/iu;
 
@@ -138,15 +138,27 @@ function lastDayOfMonth(year: number, month: number): number {
   return new Date(Date.UTC(year, month, 0)).getUTCDate();
 }
 
-/** Parses a term-end string (`January 31, 2027`, `January 2027`, `2027-01-31`, `01/31/2027`). */
-export function parsePensionTermEnd(raw: string): string | null {
-  const cleaned = words(raw);
+function parseDateToken(cleaned: string): string | null {
   const iso = /\b(\d{4}-\d{2}-\d{2})\b/u.exec(cleaned);
   if (iso?.[1]) return iso[1];
 
   const mdy = /\b(\d{1,2})\/(\d{1,2})\/(\d{4})\b/u.exec(cleaned);
   if (mdy?.[1] && mdy[2] && mdy[3]) {
-    return `${mdy[3]}-${mdy[1].padStart(2, '0')}-${mdy[2].padStart(2, '0')}`;
+    const month = Number(mdy[1]);
+    const day = Number(mdy[2]);
+    if (month >= 1 && month <= 12 && day >= 1 && day <= 31) {
+      return `${mdy[3]}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
+  }
+
+  const slashMonthYear = /\b(\d{1,2})\/(\d{4})\b/u.exec(cleaned);
+  if (slashMonthYear?.[1] && slashMonthYear[2]) {
+    const month = Number(slashMonthYear[1]);
+    const year = Number(slashMonthYear[2]);
+    if (month >= 1 && month <= 12 && Number.isInteger(year)) {
+      const day = lastDayOfMonth(year, month);
+      return `${String(year)}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`;
+    }
   }
 
   const fullMonth =
@@ -176,17 +188,49 @@ export function parsePensionTermEnd(raw: string): string | null {
   return null;
 }
 
+/**
+ * Parses a term-end string (`January 31, 2027`, `Jan. 2027`, `5/2028`, `2027-01-31`, `01/31/2027`).
+ * Always prefers an explicit `Term ends` / `Term expires` clause over earlier start/since dates.
+ */
+export function parsePensionTermEnd(raw: string): string | null {
+  const cleaned = words(raw);
+  const explicitEnd = /\b(?:term\s+(?:ends|expires)|expires?)\s*:?\s*([^|]+?)(?:\||$)/iu.exec(
+    cleaned,
+  );
+  if (explicitEnd?.[1]) {
+    const parsed = parseDateToken(explicitEnd[1]);
+    if (parsed !== null) return parsed;
+  }
+  return parseDateToken(cleaned);
+}
+
 function cleanTrusteeName(raw: string): ReturnType<typeof holderName> {
-  const stripped = words(raw)
+  const cleaned = words(raw);
+  if (
+    /^(?:Elected|Appointed|President|Vice\s+President|Chair|Vice\s+Chair|Executive\s+Director|State\s+Auditor|Statutory\s+Member)\b/iu.test(
+      cleaned,
+    )
+  ) {
+    return null;
+  }
+  const stripped = cleaned
     .replace(HONORIFIC_RE, '')
+    .replace(/\s*\([^)]*\)\s*/gu, ' ')
     .replace(
-      /\s*(?:-|\u2013|\u2014|,)\s*(?:Chair|Vice\s+Chair|President|Secretary|Trustee|Director|Member|Elected|Appointed).*$/iu,
+      /\s*(?:-|\u2013|\u2014|,)\s*(?:Chair|Vice\s+Chair|President|Vice\s+President|Secretary|Trustee|Director|Member|Elected|Appointed).*$/iu,
       '',
     )
     .trim();
   const parsed = holderName(stripped);
   if (parsed === null || hasUnsafeComma(stripped, parsed)) return null;
   return parsed;
+}
+
+function plainTextWithoutContacts(rawHtml: string): string {
+  const $frag = load(`<div>${rawHtml}</div>`);
+  $frag('a[href^="mailto:"], a[href*="email-protection"], .__cf_email__').remove();
+  const spaced = ($frag('div').html() ?? '').replace(/<[^>]+>/gu, ' ');
+  return words(load(`<div>${spaced}</div>`)('div').text());
 }
 
 function extractEntriesFromHtml(
@@ -206,14 +250,51 @@ function extractEntriesFromHtml(
     entries.push({ name, context });
   };
 
-  // Structured cards / sections / articles / list items containing headings or strong labels.
+  // 1. Live PERA pattern: `<h3>Name</h3>` followed by sibling `<p>` blocks until next heading.
+  $('h3').each((_, el) => {
+    const $h = $(el);
+    const nameText = words($h.text());
+    if (nameText === '') return;
+    const parts: string[] = [nameText];
+    let sib = $h.next();
+    let count = 0;
+    while (sib.length > 0 && !sib.is('h1, h2, h3, h4') && count < 6) {
+      if (sib.is('p, div, ul')) {
+        const text = plainTextWithoutContacts(sib.html() ?? '');
+        if (text !== '') parts.push(text);
+      }
+      sib = sib.next();
+      count += 1;
+    }
+    if (parts.length > 1) {
+      const joined = parts.join(' | ');
+      if (joined.length <= 1200) pushCandidate(nameText, joined);
+    }
+  });
+
+  // 2. Live MSRS and TRA pattern: `<p><strong>Name</strong><br>Role...<br>Term ends...</p>`,
+  // tracking any preceding section heading (`<h3>Elected trustees</h3>` vs `<h3>Statutory members</h3>`).
+  $('p').each((_, el) => {
+    const $p = $(el);
+    if ($p.find('br').length === 0) return;
+    const strong = $p.find('strong').first();
+    const nameText = words(strong.text());
+    if (nameText === '') return;
+    const bodyText = plainTextWithoutContacts($p.html() ?? '');
+    if (bodyText.length === 0 || bodyText.length > 1200) return;
+    const prevHeading = words($p.prevAll('h2, h3, h4').first().text());
+    const context = prevHeading !== '' ? `${prevHeading} | ${bodyText}` : bodyText;
+    pushCandidate(nameText, context);
+  });
+
+  // 3. Structured cards / sections / articles / table rows / list items.
   $('article, section, tr, li, .board-member, .trustee, .member-card, .card, .views-row').each(
     (_, el) => {
       const $el = $(el);
       if ($el.is('tr')) {
         const cells = $el
           .find('td, th')
-          .map((__, td) => words($(td).text()))
+          .map((__, td) => plainTextWithoutContacts($(td).html() ?? ''))
           .get()
           .filter(Boolean);
         if (cells.length >= 2 && cells[0]) {
@@ -223,10 +304,7 @@ function extractEntriesFromHtml(
       }
       const heading = $el.find('h2, h3, h4, h5, strong, .name, .title').first();
       const nameText = words(heading.text());
-      const spacedHtml = ($el.html() ?? '').replace(/<[^>]+>/gu, ' ');
-      const fullText = words(
-        spacedHtml !== '' ? load(`<div>${spacedHtml}</div>`)('div').text() : $el.text(),
-      );
+      const fullText = plainTextWithoutContacts($el.html() ?? '');
       if (nameText !== '' && fullText.length <= 1200) {
         pushCandidate(nameText, fullText);
       }
@@ -316,6 +394,7 @@ export function parseMnPeraBoardHtml(
     readonly quote: string;
   }[] = [];
   const unread: string[] = [];
+  const expiredSeen = new Set<string>();
 
   for (const entry of entries) {
     if (APPOINTED_OR_EXOFFICIO_RE.test(entry.context)) continue;
@@ -326,9 +405,13 @@ export function parseMnPeraBoardHtml(
     const termEnd = parsePensionTermEnd(entry.context);
     // Minn. Stat. § 353.03: PERA elected seats become vacant once their term expires (e.g. after 2027-01-31).
     if (termEnd !== null && today > termEnd) {
-      unread.push(
-        `MN PERA trustee ${parsed.full}: term ended ${termEnd}; seat vacant under Minn. Stat. 353.03 until successor takes office`,
-      );
+      const pKey = nameKey(parsed.first, parsed.last) ?? parsed.full.toLowerCase();
+      if (!expiredSeen.has(pKey)) {
+        expiredSeen.add(pKey);
+        unread.push(
+          `MN PERA trustee ${parsed.full}: term ended ${termEnd}; seat vacant under Minn. Stat. 353.03 until successor takes office`,
+        );
+      }
       continue;
     }
 
@@ -349,7 +432,7 @@ export function parseMnPeraBoardHtml(
 function classifyMsrsOffice(context: string): string | null {
   if (/\bState\s+Patrol\b/iu.test(context)) return MN_PENSION_OFFICE_TITLES.msrsPatrol;
   if (/\bCorrectional\b/iu.test(context)) return MN_PENSION_OFFICE_TITLES.msrsCorrectional;
-  if (/\b(?:Retired|Retiree|Disabled)\b/iu.test(context))
+  if (/\b(?:Retired|Retirees?|Disabled)\b/iu.test(context))
     return MN_PENSION_OFFICE_TITLES.msrsRetired;
   if (/\b(?:General(?:\s+State)?\s+Employees?|State\s+Employees?|Unclassified)\b/iu.test(context)) {
     return MN_PENSION_OFFICE_TITLES.msrsGeneral;
@@ -421,6 +504,7 @@ export function parseMnTraBoardHtml(
   for (const entry of entries) {
     if (APPOINTED_OR_EXOFFICIO_RE.test(entry.context)) continue;
     if (!ELECTED_RE.test(entry.context)) continue;
+    if (!/\b(?:Active\s+member|Retiree|Retired|Trustee)\b/iu.test(entry.context)) continue;
     const parsed = cleanTrusteeName(entry.name);
     if (parsed === null) continue;
     const isRetiree = /\b(?:Retiree|Retired)\b/iu.test(entry.context);
@@ -574,8 +658,8 @@ export async function readMnPensionBoards(ctx: RunContext): Promise<DirectoryRea
     unread.push(...parsed.unread);
   }
 
-  if (pagesRead === 0) {
-    return { kind: 'fetch_error', directory, url: MN_PERA_BOARD_URL };
+  if (pagesRead === 0 || failed.length > 0) {
+    return { kind: 'fetch_error', directory, url: failed[0] ?? MN_PERA_BOARD_URL };
   }
 
   const cleaned = cleanRows(rows);

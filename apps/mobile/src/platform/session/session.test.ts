@@ -900,6 +900,64 @@ describe('the end of a session', () => {
     expect(sessionGeneration()).toBe(signedIn + 2);
   });
 
+  it('a reinstalled app ends the session that survived in the keychain, once there is a network', async () => {
+    fs.files = new Set();
+    secure.values.set(TOKEN_KEY, TOKEN);
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+    const removed: { key: string; isMarked: boolean; isKept: boolean }[] = [];
+    secure.deleteItemAsync.mockImplementationOnce((key) => {
+      const isKept = secure.values.get(ENDING_KEY) === TOKEN;
+      removed.push({ key, isMarked: fs.files.has(ENDED), isKept });
+      secure.values.delete(key);
+      return Promise.resolve();
+    });
+    const phone = await load('native');
+    const getAuthorization = authorizationOf(phone);
+    expect(await phone.session.hydrate()).toBe('absent');
+    expect(getAuthorization()).toBeNull();
+    // Marked as ended and kept for the server before the keychain is asked to delete it.
+    expect(removed).toEqual([{ key: TOKEN_KEY, isMarked: true, isKept: true }]);
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
+    expect(fetchMock).not.toHaveBeenCalled();
+    expect(await tokensLeft(phone.session)).toEqual(['Bearer ' + TOKEN]);
+
+    // Nobody is taken up at the next start, and the server is still to be told.
+    const later = await load('native');
+    expect(await later.session.hydrate()).toBe('absent');
+    const [end] = await later.session.unconfirmedEnds();
+    expect(end).toMatchObject({ signedInAt: null, personId: null });
+    await end?.settle();
+    expect(await tokensLeft(later.session)).toEqual([]);
+    expect(secure.values.size).toBe(0);
+  });
+
+  it('a reinstalled app whose keychain refuses keeps the session to end, once', async () => {
+    fs.files = new Set();
+    secure.values.set(TOKEN_KEY, TOKEN);
+    secure.failures.delete = 9;
+    const phone = await load('native');
+    expect(await phone.session.hydrate()).toBe('absent');
+    expect(await tokensLeft(phone.session)).toEqual(['Bearer ' + TOKEN]);
+    secure.failures.delete = 0;
+    const later = await load('native');
+    expect(await later.session.hydrate()).toBe('absent');
+    expect(await tokensLeft(later.session)).toEqual(['Bearer ' + TOKEN]);
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
+
+    // A keychain that cannot be read yet: the token waits, marked, for a start that can.
+    fs.files = new Set();
+    secure.values.clear();
+    secure.values.set(TOKEN_KEY, TOKEN);
+    secure.failures.get = 2;
+    expect(await (await load('native')).session.hydrate()).toBe('absent');
+    secure.failures.get = 0;
+    const third = await load('native');
+    expect(await third.session.hydrate()).toBe('absent');
+    expect(await tokensLeft(third.session)).toEqual(['Bearer ' + TOKEN]);
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
+  });
+
   it('two failed deletions and a restart: the token is not taken up again', async () => {
     const phone = await load('native');
     await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });

@@ -636,15 +636,8 @@ const PILOT_EXPECT: Readonly<
     ],
     pensionBoard: false,
     // The state canvass is held within 27 days after the election or sooner (MCA 13-15-502), with
-    // no fixed day.
-    certificationNotFixed: [
-      'mt_executive',
-      'mt_psc',
-      'mt_school_partisan',
-      'mt_court_supreme',
-      'mt_court_district',
-      'mt_federal',
-    ],
+    // no fixed day (judicial races use the 14-day county canvass under MCA 13-15-401(1)).
+    certificationNotFixed: ['mt_executive', 'mt_psc', 'mt_school_partisan', 'mt_federal'],
   },
   CO: {
     name: 'Colorado',
@@ -1423,6 +1416,14 @@ const PILOT_EXPECT: Readonly<
       { officeType: 'state-house', highest: 125 },
     ],
     pensionBoard: true,
+    // Elected district magistrate judge contests are canvassed by the county board, which the
+    // county election officer may set on any business day up to the thirteenth after the election
+    // (K.S.A. 20-336, 25-3104): no fixed day.
+    certificationNotFixed: [
+      'district-magistrate-judge-district-18-position-1',
+      'district-magistrate-judge-district-19-position-1',
+      'district-magistrate-judge-district-27',
+    ],
   },
   AK: {
     name: 'Alaska',

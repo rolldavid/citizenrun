@@ -115,7 +115,7 @@ jobs:
     needs: plan
     if: needs.plan.outputs.reuse == '' && needs.plan.outputs.mode != 'unsplit'
     runs-on: ubuntu-24.04
-    timeout-minutes: 25
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:

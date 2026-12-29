@@ -1,0 +1,11 @@
+{
+  "url": "https://www.4milefire.com/board-members",
+  "fetchedAt": "2026-12-27T11:54:03.708Z",
+  "sha256": "4961bcb056fc9541f09a9d558e492022b10ba24f3f893d3a97e6129459f05ee1",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "56134e9e1b1c0130517330b990e55870b29589d9cc8583bc0f2af6a5b8ee60f7",
+  "transformations": [
+    "Removed script, style, noscript, svg, iframe, meta, link, and comment elements while preserving real page HTML structure.",
+    "Redacted all email addresses, phone numbers, and street or mailing addresses to ensure zero PII in the saved fixture."
+  ]
+}

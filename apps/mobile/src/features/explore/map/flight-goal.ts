@@ -2,7 +2,8 @@
 // clock and no surface. The map says when it has sent the camera and when the camera is at rest.
 import type { LngLat, MapPadding } from '@/platform/map';
 
-import { clampZoom } from './camera';
+import { steppedZoom } from './country';
+import { MIN_ZOOM } from './map-constants';
 
 export type FlightGoal = {
   center: LngLat;
@@ -17,8 +18,8 @@ export type FlightGoalKeeper = {
   /** The flight has ended, was stopped by the person, or lost its map. */
   over(): void;
   current(): FlightGoal | null;
-  /** The goal one level closer (1) or further (-1), within the map's limits; null with nothing on its way. */
-  stepped(step: 1 | -1): FlightGoal | null;
+  /** The goal one level closer (1) or further (-1), within the map's limits (`least`); null with nothing on its way. */
+  stepped(step: 1 | -1, least?: number): FlightGoal | null;
 };
 
 export function createFlightGoal(): FlightGoalKeeper {
@@ -31,6 +32,7 @@ export function createFlightGoal(): FlightGoalKeeper {
       goal = null;
     },
     current: () => goal,
-    stepped: (step) => (goal === null ? null : { ...goal, zoom: clampZoom(goal.zoom + step) }),
+    stepped: (step, least = MIN_ZOOM) =>
+      goal === null ? null : { ...goal, zoom: steppedZoom(goal.zoom, step, least) },
   };
 }

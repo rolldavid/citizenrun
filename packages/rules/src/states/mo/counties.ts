@@ -41,6 +41,7 @@ import type {
 
 export const MO_COUNTY_MIDTERM = 'mo_county_midterm';
 export const MO_COUNTY_PRESIDENTIAL = 'mo_county_presidential';
+export const MO_COUNTY_YEARS_UNSTATED = 'mo_county_years_unstated';
 /** County emergency services boards elected on even-year April municipal election days (RSMo 115.121.3, 190.327.2). */
 export const MO_COUNTY_APRIL_EVEN = 'mo_county_april_even';
 /** County emergency services boards elected on odd-year April municipal election days (RSMo 115.121.3, 190.327.2). */
@@ -257,6 +258,7 @@ function electedIn(schedule: string, year: number): boolean {
 const ALL_COUNTY_SCHEDULES = [
   MO_COUNTY_MIDTERM,
   MO_COUNTY_PRESIDENTIAL,
+  MO_COUNTY_YEARS_UNSTATED,
   MO_COUNTY_APRIL_EVEN,
   MO_COUNTY_APRIL_ODD,
 ] as const;
@@ -309,10 +311,28 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
         ]
       : [];
   }
-  if (!electedIn(office.schedule, year)) {
+  if (office.schedule === MO_COUNTY_YEARS_UNSTATED || !electedIn(office.schedule, year)) {
     return [];
   }
   const primary = moPrimaryDay(year);
+  if (office.partisan === false) {
+    return [
+      {
+        date: primary,
+        kind: 'primary',
+        party: null,
+        dateCitation: PRIMARY_DAY,
+        electsOutright: true,
+      },
+      {
+        date: novemberElectionDay(year),
+        kind: 'general',
+        party: null,
+        dateCitation: GENERAL_DAY,
+        electsOutright: false,
+      },
+    ];
+  }
   return [
     ...primaryParties(year).map((party): ContestOut => ({
       date: primary,
@@ -428,6 +448,12 @@ function filingTracks(
   assertServed(year);
   if (office.trackSet === MO_COUNTY_NONPARTISAN) {
     return nonpartisanAprilTrack(contest, holidays);
+  }
+  if (office.partisan === false) {
+    if (contest.kind === 'general') {
+      return [writeInTrack(novemberElectionDay(year))];
+    }
+    return [];
   }
   if (contest.kind === 'primary') {
     return [partyPrimaryTrack(year)];

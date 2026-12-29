@@ -29,7 +29,7 @@ vi.mock('react-native-svg/lib/module/lib/resolveAssetUri', () => ({
 const FIXTURES: Readonly<Record<string, SettingsIssuesViewModel>> = fixtures;
 type Ready = Extract<SettingsIssuesViewModel, { status: 'ready' }>;
 
-const SAVED = 'Issues saved. Explore updates the next time it refreshes.';
+const SAVED = 'Issues saved.';
 
 function Framed({ vm }: { vm: SettingsIssuesViewModel }): React.JSX.Element {
   return (
@@ -95,7 +95,9 @@ describe('SettingsIssuesScreenView', () => {
     const root = draw(withData(fixtures.settingsIssuesFive, { onContinue }));
     // The step's grid, under its own ids; the helper line; and Save in place of Continue.
     expect(root.querySelectorAll('[data-testid^="onboarding.issue-"]').length).toBeGreaterThan(0);
-    expect(root.textContent).toContain('Pick 3 to 10. Star up to three to rank them first.');
+    expect(root.textContent).toContain(
+      'Like as many as you want, or none. Star up to three to rank them first.',
+    );
     const save = screen.getByTestId('settings.issues-save');
     expect(save.textContent).toBe('Save');
     // Sign-up's step bar is not part of this screen.

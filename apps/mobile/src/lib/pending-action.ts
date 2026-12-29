@@ -32,6 +32,8 @@ export function pageOfAction(action: PendingAction): Href {
     case 'message':
     case 'help':
       return `/u/${action.handle}`;
+    case 'like_issue':
+      return EXPLORE;
   }
 }
 

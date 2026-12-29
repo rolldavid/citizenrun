@@ -27,6 +27,7 @@ import {
 } from '../crawlers/discover.ts';
 import { routeContentPages } from '../crawlers/parsers/bodies/page-router.ts';
 import { decodeHtml } from '../crawlers/text-decode.ts';
+import { confirmSiteIdentity } from '../crawlers/website-confirm.ts';
 import { websiteRequestUrl } from '../crawlers/website-validate.ts';
 import { BucketKeyError } from '../lib/bucket.ts';
 import { loadLegistarDiscovery } from '../lib/data-files-local.ts';
@@ -191,6 +192,10 @@ export type BodyUnit = {
   readonly key: string;
   readonly kind: BodyUnitKind;
   readonly name: string;
+  readonly state?: string;
+  readonly city?: string | null;
+  readonly county?: string | null;
+  readonly zip?: string | null;
   readonly population: number | null;
   readonly officeTypeIds: readonly string[];
   readonly school?: SchoolSite;
@@ -207,6 +212,9 @@ export type ListingFacts = {
   readonly web_address: string | null;
   readonly function_name: string | null;
   readonly school_level_description: string | null;
+  readonly city?: string | null;
+  readonly county?: string | null;
+  readonly zip?: string | null;
   readonly school?: SchoolSite;
 };
 
@@ -523,6 +531,10 @@ export function planBodyUnits(
       key: unit.source_key,
       kind: unit.kind,
       name: unit.name,
+      state,
+      ...(facts?.city !== undefined ? { city: facts.city } : {}),
+      ...(facts?.county !== undefined ? { county: facts.county } : {}),
+      ...(facts?.zip !== undefined ? { zip: facts.zip } : {}),
       population: unit.population,
       officeTypeIds,
       ...(school ? { school } : {}),
@@ -1720,7 +1732,26 @@ export async function discoverUnit(
       !(fromDirectory && !agency) && namesUnit(answer.html, unit, agency, fromDirectory);
     const homeProved =
       !homeNamed && proofTarget !== null && matchesProofWords(answer.html, proofTarget.proofWords);
-    if (!homeNamed && !homeProved && proofTarget === null) {
+    const strictConfirmed =
+      !fromDirectory &&
+      !homeNamed &&
+      !homeProved &&
+      unit.state !== undefined &&
+      confirmSiteIdentity({
+        unit: {
+          id: unit.key,
+          name: unit.name,
+          kind: unit.kind,
+          state: unit.state,
+          city: unit.city ?? null,
+          county: unit.county ?? null,
+          zip: unit.zip ?? null,
+        },
+        finalUrl,
+        homeHtml: answer.html,
+        engineNameOk: false,
+      }).accept;
+    if (!homeNamed && !homeProved && !strictConfirmed && proofTarget === null) {
       note(candidate, 'not_unit');
       continue;
     }
@@ -2408,6 +2439,9 @@ export async function stateListing(
         web_address: row.web_address,
         function_name: row.function_name,
         school_level_description: row.school_level_description,
+        city: row.city,
+        county: row.county_area_name,
+        zip: row.zip,
       });
     }
     if (districts.size) {

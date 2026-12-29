@@ -27,6 +27,7 @@ describe('storage keys', () => {
       'draft:message:<uuid>',
       'draft:post',
       'emoji.recent',
+      'explore.topicsUsed',
       'nudge:dismissed:<nudge id>',
       'reload.chunkReloaded',
       'reload.upgradeReloaded',
@@ -40,6 +41,7 @@ describe('storage keys', () => {
       | 'reload.upgradeReloaded'
       | 'draft:post'
       | 'emoji.recent'
+      | 'explore.topicsUsed'
       | 'action.pending'
       | `draft:message:${string}`
       | `nudge:dismissed:${NudgeId}`
@@ -146,7 +148,15 @@ describe('storage keys', () => {
     const userData = Object.entries(STORAGE_KEY_RULES)
       .filter(([, rule]) => rule.userData)
       .map(([key]) => key);
-    expect(userData).toEqual(['draft:post', 'emoji.recent', 'action.pending']);
+    expect(userData).toEqual([
+      'draft:post',
+      'emoji.recent',
+      'explore.topicsUsed',
+      'action.pending',
+    ]);
+    // It says that a heart was pressed, and never which.
+    expect(STORAGE_KEY_RULES['explore.topicsUsed'].isValid(true)).toBe(true);
+    expect(STORAGE_KEY_RULES['explore.topicsUsed'].isValid('schools')).toBe(false);
     expect(STORAGE_KEY_RULES['action.pending'].scope).toBe('visit');
   });
 

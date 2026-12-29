@@ -59,7 +59,86 @@ const MEMBER_LABEL_RE = /^(.+?),\s*(Council\s+Chair|Chair|Vice[- ]Chair|Council\
 const BLOCKED_ENTRY_RE =
   /\b(?:in\s+memoriam|vacant|vacancy|unknown|unfilled|interim|acting|pending|none|tbd|open|deceased)\b/iu;
 
+/** Canonical ASCII Maui County Council residency seat labels matching `data/templates/hi/counties.yaml`. */
+const MAUI_RESIDENCY_SEATS: Readonly<Record<string, string>> = Object.freeze({
+  lanai: 'Lanai Residency Seat',
+  molokai: 'Molokai Residency Seat',
+  eastmaui: 'East Maui Residency Seat',
+  westmaui: 'West Maui Residency Seat',
+  makawaohaikupaia: 'Makawao-Haiku-Paia Residency Seat',
+  upcountry: 'Upcountry Residency Seat',
+  southmaui: 'South Maui Residency Seat',
+  kahului: 'Kahului Residency Seat',
+  wailukuwaiheewaikapu: 'Wailuku-Waihee-Waikapu Residency Seat',
+});
+
+const MAUI_RESIDENCY_SEAT_SET: ReadonlySet<string> = new Set(Object.values(MAUI_RESIDENCY_SEATS));
+
 const IsoDateSchema = z.iso.date();
+
+function normalizeResidencyKey(raw: string): string {
+  return raw
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/gu, '')
+    .replace(/\bresidency\s+(?:seat|area)\b/giu, '')
+    .replace(/[^a-z]/giu, '')
+    .toLowerCase();
+}
+
+/**
+ * Normalizes a Maui residency area name (with or without Hawaiian diacritics) to its canonical
+ * template seat label, or returns null when unrecognized.
+ */
+export function canonicalMauiResidencySeat(raw: string): string | null {
+  const trimmed = words(raw);
+  if (trimmed === '') return null;
+  if (MAUI_RESIDENCY_SEAT_SET.has(trimmed)) return trimmed;
+  return MAUI_RESIDENCY_SEATS[normalizeResidencyKey(trimmed)] ?? null;
+}
+
+/**
+ * Extracts the Maui County Council residency seat label from a councilmember's official
+ * `mauicounty.us` profile page. Drops all contact details and staff listings.
+ */
+export function parseHiMauiMemberResidencyHtml(html: string): string | null {
+  const $ = load(html);
+  $('script, style, noscript').remove();
+  const root = $('#content').first();
+  const container = root.length > 0 ? root : $('main, .entry-content, body').first();
+  const text = container
+    .text()
+    .replace(/\u00a0/gu, ' ')
+    .replace(/[ \t]+/gu, ' ');
+
+  const areaHeading = /Residency\s+Area\s*:\s*\n?\s*([^\n\r]+)/iu.exec(text);
+  if (areaHeading?.[1] !== undefined) {
+    const resolved = canonicalMauiResidencySeat(areaHeading[1]);
+    if (resolved !== null) return resolved;
+  }
+
+  const proseSeat = /seat\s+for\s+the\s+([^\n\r.]+?)\s+residency\s+area/iu.exec(text);
+  if (proseSeat?.[1] !== undefined) {
+    const resolved = canonicalMauiResidencySeat(proseSeat[1]);
+    if (resolved !== null) return resolved;
+  }
+
+  return null;
+}
+
+/**
+ * Exact office-title resolver for `s09-local` (`exactTitles`), mapping each Maui County Council
+ * residency seat label to its single-seat office title (`Maui County Council Member, <Area> Residency Seat`).
+ */
+export function hiMauiCouncilTitle(
+  unitName: string,
+  _role: string,
+  seat: string | null,
+): string | null {
+  if (seat === null) return null;
+  const canonical = canonicalMauiResidencySeat(seat);
+  if (canonical === null) return null;
+  return `${unitName} Council Member, ${canonical}`;
+}
 
 function byteOrder(a: string, b: string): number {
   return a < b ? -1 : a > b ? 1 : 0;
@@ -148,7 +227,7 @@ export function parseHiMauiCouncilHtml(
   return { rows, unread };
 }
 
-/** Reads the Maui County Council Councilmembers page through the fetcher. */
+/** Reads the Maui County Council Councilmembers page and each member's residency area through the fetcher. */
 export async function readHiMauiCouncil(ctx: RunContext): Promise<DirectoryRead> {
   const directory = HI_MAUI_COUNCIL.key;
   const file = await fetchBody(ctx, HI_MAUI_COUNCIL_URL, {
@@ -166,12 +245,39 @@ export async function readHiMauiCouncil(ctx: RunContext): Promise<DirectoryRead>
   if (parsed === null || parsed.rows.length === 0) {
     return { kind: 'format', directory, url: file.finalUrl };
   }
-  const clean = cleanRows(parsed.rows);
+
+  let pages = 1;
+  const enriched: DirectoryRow[] = [];
+  const seenSeats = new Set<string>();
+  for (const row of parsed.rows) {
+    let seat = row.seat;
+    let quote = row.quote;
+    if (seat === null && row.officePage !== null) {
+      const profile = await fetchBody(ctx, row.officePage, {
+        class: 'adapter',
+        maxBytes: MAX_BYTES,
+        state: 'HI',
+      });
+      if (profile.kind === 'ok') {
+        pages += 1;
+        const memberHtml = new TextDecoder('utf-8').decode(profile.bytes);
+        const residency = parseHiMauiMemberResidencyHtml(memberHtml);
+        if (residency !== null && !seenSeats.has(residency)) {
+          seenSeats.add(residency);
+          seat = residency;
+          quote = `${row.quote} | ${residency}`;
+        }
+      }
+    }
+    enriched.push(seat === row.seat ? row : { ...row, seat, quote });
+  }
+
+  const clean = cleanRows(enriched);
   return {
     kind: 'ok',
     directory,
     rows: clean.rows,
-    counts: countsOf(clean.rows, 1, clean.droppedContact, parsed.unread.length),
+    counts: countsOf(clean.rows, pages, clean.droppedContact, parsed.unread.length),
     refused: [],
     failed: [],
     unreadLines: [...parsed.unread],

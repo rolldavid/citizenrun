@@ -14,10 +14,10 @@ import { useAnnouncer } from '@/ui/use-announcer';
 import { isSearched } from '../view-models/explore.build';
 import type { ExploreReadyData } from '../view-models/explore.types';
 
-import { ExploreChipRow } from './explore-chip-row';
 import { ExploreFilters } from './explore-filters';
 import { ExploreSort } from './explore-sort';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
+import { ExploreTopics } from './explore-topics';
 import { firstResult, nameOfRow } from './search-rows';
 import { useEnterOpens } from './use-enter-opens';
 import { useExploreT } from './use-explore-t';
@@ -50,26 +50,17 @@ const ROW: ViewStyle = {
 };
 const FIELD: ViewStyle = { flex: 1, minWidth: 0 };
 
-// The one control row of a desktop: 76 high around the search field.
+// The first line of a desktop's controls: 76 high around the search field.
 const CONTROL_ROW: ViewStyle = {
   flexDirection: 'row',
   alignItems: 'center',
   gap: space.x3,
   paddingVertical: space.x3,
 };
-// The field and the chips give way together, the field down to its least; the buttons keep theirs.
-const ROW_FIELD: ViewStyle = {
-  flexGrow: 0,
-  flexShrink: 1,
-  flexBasis: size.explore.fieldMax,
-  minWidth: size.explore.fieldMin,
-};
-const ROW_CHIPS: ViewStyle = {
-  flexGrow: 1,
-  flexShrink: 1,
-  flexBasis: size.explore.fieldMin,
-  minWidth: size.target * 2,
-};
+// The buttons keep their width, and the field takes the rest.
+const ROW_FIELD: ViewStyle = { flex: 1, minWidth: size.explore.fieldMin };
+// The second line of a desktop's controls.
+const TOPICS: ViewStyle = { paddingBottom: space.x4 };
 const ROW_BUTTON: ViewStyle = { flexShrink: 0 };
 
 /** The search field of Explore, as every layout draws it. */
@@ -134,8 +125,8 @@ function ExploreSearchField({ data, field }: RowProps): JSX.Element {
 
 /**
  * The row of controls: the search field, then Sort and Filters. On a phone and a tablet the two are
- * icon buttons, and while search is in use Cancel stands in their place; a desktop has the issues
- * between them and the field. The field and the two buttons are the same elements at every width, so
+ * icon buttons, and while search is in use Cancel stands in their place; a desktop has the topics on
+ * the line under them. The field and the two buttons are the same elements at every width, so
  * a window that changes its width keeps the focus in the field, and the sheet of filters open.
  */
 export function ExploreControls({ data, field }: RowProps): JSX.Element {
@@ -144,34 +135,36 @@ export function ExploreControls({ data, field }: RowProps): JSX.Element {
   const form = expanded ? 'labeled' : 'icon';
   const button = expanded ? ROW_BUTTON : null;
   return (
-    <View style={expanded ? CONTROL_ROW : ROW}>
-      <View style={expanded ? ROW_FIELD : FIELD}>
-        <ExploreSearchField data={data} field={field} />
+    <>
+      <View style={expanded ? CONTROL_ROW : ROW}>
+        <View style={expanded ? ROW_FIELD : FIELD}>
+          <ExploreSearchField data={data} field={field} />
+        </View>
+        {data.search.active && !expanded ? (
+          <View>
+            <Button
+              variant="quiet"
+              label={t('common:cancel')}
+              onPress={field.onCancel}
+              testID={EXPLORE_TEST_IDS.searchCancel}
+            />
+          </View>
+        ) : (
+          <>
+            <View style={button}>
+              <ExploreSort data={data} form={form} />
+            </View>
+            <View style={button}>
+              <ExploreFilters data={data} form={form} />
+            </View>
+          </>
+        )}
       </View>
       {expanded ? (
-        <View style={ROW_CHIPS}>
-          <ExploreChipRow data={data} />
+        <View style={TOPICS}>
+          <ExploreTopics data={data} />
         </View>
       ) : null}
-      {data.search.active && !expanded ? (
-        <View>
-          <Button
-            variant="quiet"
-            label={t('common:cancel')}
-            onPress={field.onCancel}
-            testID={EXPLORE_TEST_IDS.searchCancel}
-          />
-        </View>
-      ) : (
-        <>
-          <View style={button}>
-            <ExploreSort data={data} form={form} />
-          </View>
-          <View style={button}>
-            <ExploreFilters data={data} form={form} />
-          </View>
-        </>
-      )}
-    </View>
+    </>
   );
 }

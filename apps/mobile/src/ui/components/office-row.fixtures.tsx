@@ -36,7 +36,7 @@ export const STATES = {
     ...KNOWN,
     illustration: 'school-board',
     title: 'School Board',
-    line: 'Fixture Alder, ZZ · pay not known yet',
+    line: 'Fixture Alder, ZZ',
     deadline: 'Filing deadline not known yet',
     href: '/office/fixture-school-board',
     testID: 'gallery.office-row-unknown',

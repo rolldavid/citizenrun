@@ -91,8 +91,8 @@ function payMinimumLine(place: string, min: PayMinimum, t: TFunction, ctx: CardC
  * One row line: the place and the pay, by office:row.line.*. The pay is written for the period its
  * source gives and is never turned into a yearly figure; "about" where its proof is at low
  * confidence; "up to" the most the law allows when that is all that is known, else "by law at
- * least" the least it allows; "pay not known yet" when no amount is known. The place alone once the
- * government has ended.
+ * least" the least it allows. The place alone when no amount is known, and once the government has
+ * ended.
  */
 export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardContext): string {
   const place = officeRowPlace(office, t);
@@ -115,9 +115,7 @@ export function officeRowLine(office: OfficeSummary, t: TFunction, ctx: CardCont
       return payMaximumLine(place, max, t, ctx);
     }
     const min = payMinimum(office);
-    return min === null
-      ? t('office:row.line.payUnknown', { place })
-      : payMinimumLine(place, min, t, ctx);
+    return min === null ? place : payMinimumLine(place, min, t, ctx);
   }
   const amount = formatWholeMoney(office.payAmountCents, ctx.locale);
   const about = isAbout(office.payAmountCents, office.fieldMeta.payAmountCents ?? null, null);

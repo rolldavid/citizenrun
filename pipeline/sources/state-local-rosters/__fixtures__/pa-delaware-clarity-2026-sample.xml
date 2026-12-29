@@ -1,0 +1,456 @@
+<?xml version="1.0"?>
+<!--Election result snapshot imported from Tabulation System
+-->
+<ElectionResult>
+    <Timestamp>6/8/2026 4:00:32 PM EDT</Timestamp>
+    <ElectionName>2026 General Primary</ElectionName>
+    <ElectionDate>4/13/2026</ElectionDate>
+    <Region>Delaware</Region>
+    <VoterTurnout totalVoters="410412" ballotsCast="82772" voterTurnout="20.17">
+        <Precincts>
+            <Precinct name="ALDAN BOR PRECINCT EASTERN" totalVoters="1689" ballotsCast="394" voterTurnout="23.33" percentReporting="4" />
+            <Precinct name="ALDAN BOR PRECINCT WESTERN" totalVoters="1390" ballotsCast="310" voterTurnout="22.30" percentReporting="4" />
+            <Precinct name="ASTON TWP WD 01" totalVoters="1599" ballotsCast="341" voterTurnout="21.33" percentReporting="4" />
+            <Precinct name="ASTON TWP WD 02" totalVoters="2403" ballotsCast="449" voterTurnout="18.68" percentReporting="4" />
+            <Precinct name="ASTON TWP WD 03" totalVoters="1677" ballotsCast="337" voterTurnout="20.10" percentReporting="4" />
+            <Precinct name="ASTON TWP WD 04" totalVoters="1528" ballotsCast="281" voterTurnout="18.39" percentReporting="4" />
+            <Precinct name="ASTON TWP WD 05" totalVoters="1542" ballotsCast="268" voterTurnout="17.38" percentReporting="4" />
+            <Precinct name="ASTON TWP WD 06" totalVoters="1864" ballotsCast="332" voterTurnout="17.81" percentReporting="4" />
+            <Precinct name="ASTON TWP WD 07" totalVoters="1603" ballotsCast="283" voterTurnout="17.65" percentReporting="4" />
+            <Precinct name="BETHEL TWP PRECINCT 01" totalVoters="1387" ballotsCast="224" voterTurnout="16.15" percentReporting="4" />
+            <Precinct name="BETHEL TWP PRECINCT 02" totalVoters="1310" ballotsCast="228" voterTurnout="17.40" percentReporting="4" />
+            <Precinct name="BETHEL TWP PRECINCT 03" totalVoters="1362" ballotsCast="212" voterTurnout="15.57" percentReporting="4" />
+            <Precinct name="BETHEL TWP PRECINCT 04" totalVoters="1286" ballotsCast="406" voterTurnout="31.57" percentReporting="4" />
+            <Precinct name="BETHEL TWP PRECINCT 05" totalVoters="1232" ballotsCast="282" voterTurnout="22.89" percentReporting="4" />
+            <Precinct name="BETHEL TWP PRECINCT 06" totalVoters="897" ballotsCast="130" voterTurnout="14.49" percentReporting="4" />
+            <Precinct name="CHADDS FORD TWP PRECINCT NORTHEAST" totalVoters="1534" ballotsCast="291" voterTurnout="18.97" percentReporting="4" />
+            <Precinct name="CHADDS FORD TWP PRECINCT SOUTHWEST" totalVoters="1545" ballotsCast="299" voterTurnout="19.35" percentReporting="4" />
+            <Precinct name="BROOKHAVEN BOR PRECINCT 01" totalVoters="1609" ballotsCast="368" voterTurnout="22.87" percentReporting="4" />
+            <Precinct name="BROOKHAVEN BOR PRECINCT 02" totalVoters="880" ballotsCast="156" voterTurnout="17.73" percentReporting="4" />
+            <Precinct name="BROOKHAVEN BOR PRECINCT 03" totalVoters="1049" ballotsCast="190" voterTurnout="18.11" percentReporting="4" />
+            <Precinct name="BROOKHAVEN BOR PRECINCT 04" totalVoters="979" ballotsCast="189" voterTurnout="19.31" percentReporting="4" />
+            <Precinct name="BROOKHAVEN BOR PRECINCT 05" totalVoters="783" ballotsCast="104" voterTurnout="13.28" percentReporting="4" />
+            <Precinct name="BROOKHAVEN BOR PRECINCT 06" totalVoters="1012" ballotsCast="162" voterTurnout="16.01" percentReporting="4" />
+            <Precinct name="CHESTER HEIGHTS BOR" totalVoters="2415" ballotsCast="472" voterTurnout="19.54" percentReporting="4" />
+            <Precinct name="CHESTER TWP PRECINCT 01" totalVoters="980" ballotsCast="148" voterTurnout="15.10" percentReporting="4" />
+            <Precinct name="CHESTER TWP PRECINCT 02" totalVoters="665" ballotsCast="107" voterTurnout="16.09" percentReporting="4" />
+            <Precinct name="CHESTER TWP PRECINCT 03" totalVoters="1246" ballotsCast="198" voterTurnout="15.89" percentReporting="4" />
+            <Precinct name="LOWER CHICHESTER TWP PRECINCT 01" totalVoters="1173" ballotsCast="134" voterTurnout="11.42" percentReporting="4" />
+            <Precinct name="LOWER CHICHESTER TWP PRECINCT 02" totalVoters="976" ballotsCast="118" voterTurnout="12.09" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 01 PRECINCT 01" totalVoters="866" ballotsCast="112" voterTurnout="12.93" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 01 PRECINCT 02" totalVoters="1269" ballotsCast="185" voterTurnout="14.58" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 02 PRECINCT 01" totalVoters="836" ballotsCast="141" voterTurnout="16.87" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 02 PRECINCT 02" totalVoters="1137" ballotsCast="197" voterTurnout="17.33" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 03 PRECINCT 01" totalVoters="1083" ballotsCast="198" voterTurnout="18.28" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 03 PRECINCT 02" totalVoters="1245" ballotsCast="246" voterTurnout="19.76" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 04 PRECINCT 01" totalVoters="2477" ballotsCast="595" voterTurnout="24.02" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 04 PRECINCT 02" totalVoters="1402" ballotsCast="230" voterTurnout="16.41" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 05 PRECINCT 01" totalVoters="1347" ballotsCast="224" voterTurnout="16.63" percentReporting="4" />
+            <Precinct name="UPPER CHICHESTER TWP WD 05 PRECINCT 02" totalVoters="1066" ballotsCast="148" voterTurnout="13.88" percentReporting="4" />
+            <Precinct name="CLIFTON HEIGHTS BOR WD 01" totalVoters="653" ballotsCast="97" voterTurnout="14.85" percentReporting="4" />
+            <Precinct name="CLIFTON HEIGHTS BOR WD 02" totalVoters="1172" ballotsCast="182" voterTurnout="15.53" percentReporting="4" />
+            <Precinct name="CLIFTON HEIGHTS BOR WD 03" totalVoters="1076" ballotsCast="139" voterTurnout="12.92" percentReporting="4" />
+            <Precinct name="CLIFTON HEIGHTS BOR WD 04" totalVoters="1358" ballotsCast="206" voterTurnout="15.17" percentReporting="4" />
+            <Precinct name="COLLINGDALE BOR PRECINCT 01" totalVoters="836" ballotsCast="118" voterTurnout="14.11" percentReporting="4" />
+            <Precinct name="COLLINGDALE BOR PRECINCT 02" totalVoters="1381" ballotsCast="239" voterTurnout="17.31" percentReporting="4" />
+            <Precinct name="COLLINGDALE BOR PRECINCT 03" totalVoters="945" ballotsCast="133" voterTurnout="14.07" percentReporting="4" />
+            <Precinct name="COLLINGDALE BOR PRECINCT 04" totalVoters="1440" ballotsCast="226" voterTurnout="15.69" percentReporting="4" />
+            <Precinct name="COLLINGDALE BOR PRECINCT 05" totalVoters="1088" ballotsCast="235" voterTurnout="21.60" percentReporting="4" />
+            <Precinct name="COLWYN BOR PRECINCT 01" totalVoters="841" ballotsCast="146" voterTurnout="17.36" percentReporting="4" />
+            <Precinct name="COLWYN BOR PRECINCT 02" totalVoters="773" ballotsCast="142" voterTurnout="18.37" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 01" totalVoters="1417" ballotsCast="182" voterTurnout="12.84" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 02" totalVoters="1854" ballotsCast="241" voterTurnout="13.00" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 03" totalVoters="755" ballotsCast="357" voterTurnout="47.28" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 04" totalVoters="1013" ballotsCast="466" voterTurnout="46.00" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 05" totalVoters="710" ballotsCast="339" voterTurnout="47.75" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 06" totalVoters="1782" ballotsCast="323" voterTurnout="18.13" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 07" totalVoters="1180" ballotsCast="246" voterTurnout="20.85" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 08" totalVoters="1114" ballotsCast="164" voterTurnout="14.72" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 09" totalVoters="1399" ballotsCast="316" voterTurnout="22.59" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 10" totalVoters="787" ballotsCast="149" voterTurnout="18.93" percentReporting="4" />
+            <Precinct name="CONCORD TWP PRECINCT 11" totalVoters="1499" ballotsCast="244" voterTurnout="16.28" percentReporting="4" />
+            <Precinct name="DARBY BOR WD 01 PRECINCT 01" totalVoters="787" ballotsCast="138" voterTurnout="17.53" percentReporting="4" />
+            <Precinct name="DARBY BOR WD 01 PRECINCT 02" totalVoters="1311" ballotsCast="228" voterTurnout="17.39" percentReporting="4" />
+            <Precinct name="DARBY BOR WD 02 PRECINCT 01" totalVoters="1323" ballotsCast="171" voterTurnout="12.93" percentReporting="4" />
+            <Precinct name="DARBY BOR WD 02 PRECINCT 02" totalVoters="964" ballotsCast="170" voterTurnout="17.63" percentReporting="4" />
+            <Precinct name="DARBY BOR WD 03 PRECINCT 01" totalVoters="1067" ballotsCast="161" voterTurnout="15.09" percentReporting="4" />
+            <Precinct name="DARBY BOR WD 03 PRECINCT 02" totalVoters="867" ballotsCast="116" voterTurnout="13.38" percentReporting="4" />
+            <Precinct name="DARBY TWP WD 01" totalVoters="1394" ballotsCast="302" voterTurnout="21.66" percentReporting="4" />
+            <Precinct name="DARBY TWP WD 02" totalVoters="971" ballotsCast="218" voterTurnout="22.45" percentReporting="4" />
+            <Precinct name="DARBY TWP WD 03" totalVoters="1220" ballotsCast="198" voterTurnout="16.23" percentReporting="4" />
+            <Precinct name="DARBY TWP WD 04" totalVoters="1383" ballotsCast="239" voterTurnout="17.28" percentReporting="4" />
+            <Precinct name="DARBY TWP WD 05" totalVoters="1511" ballotsCast="294" voterTurnout="19.46" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 01 PRECINCT 01" totalVoters="1706" ballotsCast="317" voterTurnout="18.58" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 01 PRECINCT 02" totalVoters="742" ballotsCast="142" voterTurnout="19.14" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 01 PRECINCT 03" totalVoters="1103" ballotsCast="263" voterTurnout="23.84" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 01 PRECINCT 04" totalVoters="1416" ballotsCast="273" voterTurnout="19.28" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 01 PRECINCT 05" totalVoters="1010" ballotsCast="193" voterTurnout="19.11" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 01 PRECINCT 06" totalVoters="716" ballotsCast="148" voterTurnout="20.67" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 01 PRECINCT 07" totalVoters="1535" ballotsCast="243" voterTurnout="15.83" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 02 PRECINCT 01" totalVoters="1340" ballotsCast="323" voterTurnout="24.10" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 02 PRECINCT 02" totalVoters="1307" ballotsCast="252" voterTurnout="19.28" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 02 PRECINCT 03" totalVoters="992" ballotsCast="144" voterTurnout="14.52" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 02 PRECINCT 04" totalVoters="862" ballotsCast="146" voterTurnout="16.94" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 02 PRECINCT 05" totalVoters="586" ballotsCast="97" voterTurnout="16.55" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 02 PRECINCT 06" totalVoters="1262" ballotsCast="245" voterTurnout="19.41" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 02 PRECINCT 07" totalVoters="1458" ballotsCast="247" voterTurnout="16.94" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 01" totalVoters="1055" ballotsCast="234" voterTurnout="22.18" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 02" totalVoters="487" ballotsCast="115" voterTurnout="23.61" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 03" totalVoters="1046" ballotsCast="264" voterTurnout="25.24" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 04" totalVoters="862" ballotsCast="144" voterTurnout="16.71" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 05" totalVoters="758" ballotsCast="145" voterTurnout="19.13" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 06" totalVoters="722" ballotsCast="105" voterTurnout="14.54" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 07" totalVoters="772" ballotsCast="150" voterTurnout="19.43" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 08" totalVoters="1316" ballotsCast="301" voterTurnout="22.87" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 09" totalVoters="925" ballotsCast="188" voterTurnout="20.32" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 03 PRECINCT 10" totalVoters="998" ballotsCast="175" voterTurnout="17.54" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 04 PRECINCT 01" totalVoters="1321" ballotsCast="215" voterTurnout="16.28" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 04 PRECINCT 02" totalVoters="902" ballotsCast="172" voterTurnout="19.07" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 04 PRECINCT 03" totalVoters="469" ballotsCast="62" voterTurnout="13.22" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 04 PRECINCT 04" totalVoters="625" ballotsCast="82" voterTurnout="13.12" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 04 PRECINCT 05" totalVoters="1064" ballotsCast="146" voterTurnout="13.72" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 04 PRECINCT 06" totalVoters="743" ballotsCast="137" voterTurnout="18.44" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 04 PRECINCT 07" totalVoters="886" ballotsCast="159" voterTurnout="17.95" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 04 PRECINCT 08" totalVoters="1263" ballotsCast="222" voterTurnout="17.58" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 01" totalVoters="906" ballotsCast="157" voterTurnout="17.33" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 02" totalVoters="913" ballotsCast="121" voterTurnout="13.25" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 03" totalVoters="790" ballotsCast="128" voterTurnout="16.20" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 04" totalVoters="530" ballotsCast="137" voterTurnout="25.85" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 05" totalVoters="996" ballotsCast="170" voterTurnout="17.07" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 06" totalVoters="1103" ballotsCast="199" voterTurnout="18.04" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 07" totalVoters="569" ballotsCast="88" voterTurnout="15.47" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 08" totalVoters="690" ballotsCast="176" voterTurnout="25.51" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 09" totalVoters="1002" ballotsCast="198" voterTurnout="19.76" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 05 PRECINCT 10" totalVoters="673" ballotsCast="82" voterTurnout="12.18" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 01" totalVoters="900" ballotsCast="137" voterTurnout="15.22" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 02" totalVoters="733" ballotsCast="76" voterTurnout="10.37" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 03" totalVoters="565" ballotsCast="88" voterTurnout="15.58" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 04" totalVoters="699" ballotsCast="98" voterTurnout="14.02" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 05" totalVoters="573" ballotsCast="76" voterTurnout="13.26" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 06" totalVoters="494" ballotsCast="56" voterTurnout="11.34" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 07" totalVoters="1102" ballotsCast="109" voterTurnout="9.89" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 08" totalVoters="544" ballotsCast="72" voterTurnout="13.24" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 06 PRECINCT 09" totalVoters="833" ballotsCast="112" voterTurnout="13.45" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 01" totalVoters="912" ballotsCast="132" voterTurnout="14.47" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 02" totalVoters="771" ballotsCast="113" voterTurnout="14.66" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 03" totalVoters="666" ballotsCast="87" voterTurnout="13.06" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 04" totalVoters="488" ballotsCast="74" voterTurnout="15.16" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 05" totalVoters="616" ballotsCast="67" voterTurnout="10.88" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 06" totalVoters="744" ballotsCast="111" voterTurnout="14.92" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 07" totalVoters="468" ballotsCast="60" voterTurnout="12.82" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 08" totalVoters="510" ballotsCast="56" voterTurnout="10.98" percentReporting="4" />
+            <Precinct name="UPPER DARBY TWP DISTRICT 07 PRECINCT 09" totalVoters="1000" ballotsCast="146" voterTurnout="14.60" percentReporting="4" />
+            <Precinct name="EAST LANSDOWNE BOR" totalVoters="1726" ballotsCast="322" voterTurnout="18.66" percentReporting="4" />
+            <Precinct name="EDDYSTONE BOR" totalVoters="1644" ballotsCast="191" voterTurnout="11.62" percentReporting="4" />
+            <Precinct name="EDGMONT TWP PRECINCT 01" totalVoters="2554" ballotsCast="541" voterTurnout="21.18" percentReporting="4" />
+            <Precinct name="EDGMONT TWP PRECINCT 02" totalVoters="1550" ballotsCast="509" voterTurnout="32.84" percentReporting="4" />
+            <Precinct name="FOLCROFT BOR PRECINCT 01" totalVoters="1648" ballotsCast="262" voterTurnout="15.90" percentReporting="4" />
+            <Precinct name="FOLCROFT BOR PRECINCT 02" totalVoters="918" ballotsCast="141" voterTurnout="15.36" percentReporting="4" />
+            <Precinct name="FOLCROFT BOR PRECINCT 03" totalVoters="1792" ballotsCast="253" voterTurnout="14.12" percentReporting="4" />
+            <Precinct name="GLENOLDEN BOR PRECINCT 01" totalVoters="801" ballotsCast="125" voterTurnout="15.61" percentReporting="4" />
+            <Precinct name="GLENOLDEN BOR PRECINCT 02" totalVoters="860" ballotsCast="127" voterTurnout="14.77" percentReporting="4" />
+            <Precinct name="GLENOLDEN BOR PRECINCT 03" totalVoters="883" ballotsCast="125" voterTurnout="14.16" percentReporting="4" />
+            <Precinct name="GLENOLDEN BOR PRECINCT 04" totalVoters="1479" ballotsCast="248" voterTurnout="16.77" percentReporting="4" />
+            <Precinct name="GLENOLDEN BOR PRECINCT 05" totalVoters="822" ballotsCast="128" voterTurnout="15.57" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 01 PRECINCT 01" totalVoters="953" ballotsCast="251" voterTurnout="26.34" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 01 PRECINCT 02" totalVoters="867" ballotsCast="241" voterTurnout="27.80" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 01 PRECINCT 03" totalVoters="1102" ballotsCast="259" voterTurnout="23.50" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 01 PRECINCT 04" totalVoters="1299" ballotsCast="307" voterTurnout="23.63" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 02 PRECINCT 01" totalVoters="831" ballotsCast="241" voterTurnout="29.00" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 02 PRECINCT 02" totalVoters="1019" ballotsCast="232" voterTurnout="22.77" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 02 PRECINCT 03" totalVoters="1373" ballotsCast="399" voterTurnout="29.06" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 02 PRECINCT 04" totalVoters="1008" ballotsCast="245" voterTurnout="24.31" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 03 PRECINCT 01" totalVoters="1140" ballotsCast="346" voterTurnout="30.35" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 03 PRECINCT 02" totalVoters="834" ballotsCast="246" voterTurnout="29.50" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 03 PRECINCT 03" totalVoters="1039" ballotsCast="324" voterTurnout="31.18" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 03 PRECINCT 04" totalVoters="1035" ballotsCast="290" voterTurnout="28.02" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 04 PRECINCT 01" totalVoters="1572" ballotsCast="604" voterTurnout="38.42" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 04 PRECINCT 02" totalVoters="1169" ballotsCast="354" voterTurnout="30.28" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 04 PRECINCT 03" totalVoters="1087" ballotsCast="297" voterTurnout="27.32" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 04 PRECINCT 04" totalVoters="1242" ballotsCast="348" voterTurnout="28.02" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 05 PRECINCT 01" totalVoters="1067" ballotsCast="306" voterTurnout="28.68" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 05 PRECINCT 02" totalVoters="805" ballotsCast="289" voterTurnout="35.90" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 05 PRECINCT 03" totalVoters="2128" ballotsCast="201" voterTurnout="9.45" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 05 PRECINCT 04" totalVoters="974" ballotsCast="260" voterTurnout="26.69" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 06 PRECINCT 01" totalVoters="1191" ballotsCast="469" voterTurnout="39.38" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 06 PRECINCT 02" totalVoters="811" ballotsCast="244" voterTurnout="30.09" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 06 PRECINCT 03" totalVoters="1088" ballotsCast="383" voterTurnout="35.20" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 06 PRECINCT 04" totalVoters="1178" ballotsCast="379" voterTurnout="32.17" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 07 PRECINCT 01" totalVoters="857" ballotsCast="266" voterTurnout="31.04" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 07 PRECINCT 02" totalVoters="1035" ballotsCast="324" voterTurnout="31.30" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 07 PRECINCT 03" totalVoters="1397" ballotsCast="367" voterTurnout="26.27" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 07 PRECINCT 04" totalVoters="925" ballotsCast="279" voterTurnout="30.16" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 08 PRECINCT 01" totalVoters="1295" ballotsCast="428" voterTurnout="33.05" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 08 PRECINCT 02" totalVoters="1250" ballotsCast="415" voterTurnout="33.20" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 08 PRECINCT 03" totalVoters="1217" ballotsCast="339" voterTurnout="27.86" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 08 PRECINCT 04" totalVoters="542" ballotsCast="199" voterTurnout="36.72" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 09 PRECINCT 01" totalVoters="1114" ballotsCast="245" voterTurnout="21.99" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 09 PRECINCT 02" totalVoters="1240" ballotsCast="279" voterTurnout="22.50" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 09 PRECINCT 03" totalVoters="830" ballotsCast="186" voterTurnout="22.41" percentReporting="4" />
+            <Precinct name="HAVERFORD TWP WD 09 PRECINCT 04" totalVoters="1031" ballotsCast="232" voterTurnout="22.50" percentReporting="4" />
+            <Precinct name="LANSDOWNE BOR PRECINCT 01" totalVoters="682" ballotsCast="153" voterTurnout="22.43" percentReporting="4" />
+            <Precinct name="LANSDOWNE BOR PRECINCT 02" totalVoters="1532" ballotsCast="365" voterTurnout="23.83" percentReporting="4" />
+            <Precinct name="LANSDOWNE BOR PRECINCT 03" totalVoters="820" ballotsCast="213" voterTurnout="25.98" percentReporting="4" />
+            <Precinct name="LANSDOWNE BOR PRECINCT 04" totalVoters="963" ballotsCast="273" voterTurnout="28.35" percentReporting="4" />
+            <Precinct name="LANSDOWNE BOR PRECINCT 05" totalVoters="957" ballotsCast="317" voterTurnout="33.12" percentReporting="4" />
+            <Precinct name="LANSDOWNE BOR PRECINCT 06" totalVoters="1632" ballotsCast="432" voterTurnout="26.47" percentReporting="4" />
+            <Precinct name="LANSDOWNE BOR PRECINCT 07" totalVoters="837" ballotsCast="217" voterTurnout="25.93" percentReporting="4" />
+            <Precinct name="LANSDOWNE BOR PRECINCT 08" totalVoters="544" ballotsCast="157" voterTurnout="28.86" percentReporting="4" />
+            <Precinct name="MARCUS HOOK BOR PRECINCT 01" totalVoters="447" ballotsCast="49" voterTurnout="10.96" percentReporting="4" />
+            <Precinct name="MARCUS HOOK BOR PRECINCT 02" totalVoters="1088" ballotsCast="104" voterTurnout="9.56" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 01 PRECINCT 01" totalVoters="893" ballotsCast="224" voterTurnout="25.08" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 01 PRECINCT 02" totalVoters="838" ballotsCast="182" voterTurnout="21.72" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 01 PRECINCT 03" totalVoters="848" ballotsCast="222" voterTurnout="26.18" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 02 PRECINCT 01" totalVoters="861" ballotsCast="159" voterTurnout="18.47" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 02 PRECINCT 02" totalVoters="748" ballotsCast="139" voterTurnout="18.58" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 02 PRECINCT 03" totalVoters="810" ballotsCast="157" voterTurnout="19.38" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 03 PRECINCT 01" totalVoters="858" ballotsCast="179" voterTurnout="20.86" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 03 PRECINCT 02" totalVoters="848" ballotsCast="147" voterTurnout="17.33" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 03 PRECINCT 03" totalVoters="958" ballotsCast="171" voterTurnout="17.85" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 04 PRECINCT 01" totalVoters="879" ballotsCast="184" voterTurnout="20.93" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 04 PRECINCT 02" totalVoters="592" ballotsCast="117" voterTurnout="19.76" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 04 PRECINCT 03" totalVoters="793" ballotsCast="177" voterTurnout="22.32" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 05 PRECINCT 01" totalVoters="946" ballotsCast="175" voterTurnout="18.50" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 05 PRECINCT 02" totalVoters="1119" ballotsCast="261" voterTurnout="23.32" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 05 PRECINCT 03" totalVoters="796" ballotsCast="193" voterTurnout="24.25" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 06 PRECINCT 01" totalVoters="853" ballotsCast="171" voterTurnout="20.05" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 06 PRECINCT 02" totalVoters="799" ballotsCast="168" voterTurnout="21.03" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 06 PRECINCT 03" totalVoters="924" ballotsCast="194" voterTurnout="21.00" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 07 PRECINCT 01" totalVoters="897" ballotsCast="208" voterTurnout="23.19" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 07 PRECINCT 02" totalVoters="1133" ballotsCast="226" voterTurnout="19.95" percentReporting="4" />
+            <Precinct name="MARPLE TWP WD 07 PRECINCT 03" totalVoters="815" ballotsCast="206" voterTurnout="25.28" percentReporting="4" />
+            <Precinct name="MEDIA BOR PRECINCT EASTERN" totalVoters="1264" ballotsCast="377" voterTurnout="29.83" percentReporting="4" />
+            <Precinct name="MEDIA BOR PRECINCT NORTHERN" totalVoters="779" ballotsCast="212" voterTurnout="27.21" percentReporting="4" />
+            <Precinct name="MEDIA BOR PRECINCT SOUTHERN" totalVoters="1123" ballotsCast="328" voterTurnout="29.21" percentReporting="4" />
+            <Precinct name="MEDIA BOR PRECINCT WESTERN" totalVoters="1501" ballotsCast="378" voterTurnout="25.18" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 01 PRECINCT 01" totalVoters="1020" ballotsCast="242" voterTurnout="23.73" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 01 PRECINCT 02" totalVoters="985" ballotsCast="272" voterTurnout="27.61" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 01 PRECINCT 03" totalVoters="957" ballotsCast="245" voterTurnout="25.60" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 02 PRECINCT 01" totalVoters="967" ballotsCast="260" voterTurnout="26.89" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 02 PRECINCT 02" totalVoters="805" ballotsCast="220" voterTurnout="27.33" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 02 PRECINCT 03" totalVoters="1219" ballotsCast="227" voterTurnout="18.62" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 03 PRECINCT 01" totalVoters="973" ballotsCast="430" voterTurnout="44.19" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 03 PRECINCT 02" totalVoters="1242" ballotsCast="327" voterTurnout="26.33" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 03 PRECINCT 03" totalVoters="1531" ballotsCast="450" voterTurnout="29.39" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 04 PRECINCT 01" totalVoters="710" ballotsCast="249" voterTurnout="35.07" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 04 PRECINCT 02" totalVoters="1079" ballotsCast="222" voterTurnout="20.57" percentReporting="4" />
+            <Precinct name="MIDDLETOWN TWP DISTRICT 04 PRECINCT 03" totalVoters="1214" ballotsCast="309" voterTurnout="25.45" percentReporting="4" />
+            <Precinct name="MILLBOURNE BOR" totalVoters="475" ballotsCast="47" voterTurnout="9.89" percentReporting="4" />
+            <Precinct name="MORTON BOR" totalVoters="1994" ballotsCast="419" voterTurnout="21.01" percentReporting="4" />
+            <Precinct name="NEWTOWN TWP PRECINCT 01" totalVoters="1814" ballotsCast="375" voterTurnout="20.67" percentReporting="4" />
+            <Precinct name="NEWTOWN TWP PRECINCT 02" totalVoters="2071" ballotsCast="544" voterTurnout="26.27" percentReporting="4" />
+            <Precinct name="NEWTOWN TWP PRECINCT 03" totalVoters="786" ballotsCast="195" voterTurnout="24.81" percentReporting="4" />
+            <Precinct name="NEWTOWN TWP PRECINCT 04" totalVoters="755" ballotsCast="116" voterTurnout="15.36" percentReporting="4" />
+            <Precinct name="NEWTOWN TWP PRECINCT 05" totalVoters="3460" ballotsCast="497" voterTurnout="14.36" percentReporting="4" />
+            <Precinct name="NEWTOWN TWP PRECINCT 06" totalVoters="1004" ballotsCast="200" voterTurnout="19.92" percentReporting="4" />
+            <Precinct name="NEWTOWN TWP PRECINCT 07" totalVoters="1137" ballotsCast="236" voterTurnout="20.76" percentReporting="4" />
+            <Precinct name="NEWTOWN TWP PRECINCT 08" totalVoters="1368" ballotsCast="242" voterTurnout="17.69" percentReporting="4" />
+            <Precinct name="NORWOOD BOR PRECINCT 01" totalVoters="879" ballotsCast="134" voterTurnout="15.24" percentReporting="4" />
+            <Precinct name="NORWOOD BOR PRECINCT 02" totalVoters="819" ballotsCast="125" voterTurnout="15.26" percentReporting="4" />
+            <Precinct name="NORWOOD BOR PRECINCT 03" totalVoters="790" ballotsCast="121" voterTurnout="15.32" percentReporting="4" />
+            <Precinct name="NORWOOD BOR PRECINCT 04" totalVoters="570" ballotsCast="98" voterTurnout="17.19" percentReporting="4" />
+            <Precinct name="NORWOOD BOR PRECINCT 05" totalVoters="1149" ballotsCast="195" voterTurnout="16.97" percentReporting="4" />
+            <Precinct name="PARKSIDE BOR" totalVoters="1653" ballotsCast="316" voterTurnout="19.12" percentReporting="4" />
+            <Precinct name="PROSPECT PARK BOR PRECINCT 01" totalVoters="1067" ballotsCast="180" voterTurnout="16.87" percentReporting="4" />
+            <Precinct name="PROSPECT PARK BOR PRECINCT 02" totalVoters="981" ballotsCast="141" voterTurnout="14.37" percentReporting="4" />
+            <Precinct name="PROSPECT PARK BOR PRECINCT 03" totalVoters="1286" ballotsCast="180" voterTurnout="14.00" percentReporting="4" />
+            <Precinct name="PROSPECT PARK BOR PRECINCT 04" totalVoters="1095" ballotsCast="152" voterTurnout="13.88" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 01 PRECINCT 01" totalVoters="594" ballotsCast="168" voterTurnout="28.28" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 01 PRECINCT 02" totalVoters="1005" ballotsCast="263" voterTurnout="26.17" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 02" totalVoters="1355" ballotsCast="355" voterTurnout="26.20" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 03" totalVoters="1643" ballotsCast="431" voterTurnout="26.23" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 04 PRECINCT 01" totalVoters="959" ballotsCast="249" voterTurnout="25.96" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 04 PRECINCT 02" totalVoters="741" ballotsCast="204" voterTurnout="27.53" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 05" totalVoters="1280" ballotsCast="270" voterTurnout="21.09" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 06 PRECINCT 01" totalVoters="163" ballotsCast="35" voterTurnout="21.47" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 06 PRECINCT 02" totalVoters="1496" ballotsCast="364" voterTurnout="24.33" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 07 PRECINCT 01" totalVoters="1025" ballotsCast="217" voterTurnout="21.17" percentReporting="4" />
+            <Precinct name="NETHER PROVIDENCE TWP WD 07 PRECINCT 02" totalVoters="449" ballotsCast="97" voterTurnout="21.60" percentReporting="4" />
+            <Precinct name="UPPER PROVIDENCE TWP DISTRICT 01" totalVoters="1787" ballotsCast="488" voterTurnout="27.31" percentReporting="4" />
+            <Precinct name="UPPER PROVIDENCE TWP DISTRICT 02" totalVoters="1847" ballotsCast="441" voterTurnout="23.88" percentReporting="4" />
+            <Precinct name="UPPER PROVIDENCE TWP DISTRICT 03" totalVoters="1728" ballotsCast="375" voterTurnout="21.70" percentReporting="4" />
+            <Precinct name="UPPER PROVIDENCE TWP DISTRICT 04" totalVoters="1379" ballotsCast="333" voterTurnout="24.15" percentReporting="4" />
+            <Precinct name="UPPER PROVIDENCE TWP DISTRICT 05" totalVoters="1725" ballotsCast="373" voterTurnout="21.62" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 01 PRECINCT 01" totalVoters="1355" ballotsCast="284" voterTurnout="20.96" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 01 PRECINCT 02" totalVoters="1076" ballotsCast="189" voterTurnout="17.57" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 02 PRECINCT 01" totalVoters="1531" ballotsCast="236" voterTurnout="15.41" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 02 PRECINCT 02" totalVoters="2144" ballotsCast="21" voterTurnout="0.98" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 03 PRECINCT 01" totalVoters="1414" ballotsCast="253" voterTurnout="17.89" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 03 PRECINCT 02" totalVoters="1497" ballotsCast="267" voterTurnout="17.84" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 04 PRECINCT 01" totalVoters="1610" ballotsCast="254" voterTurnout="15.78" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 04 PRECINCT 02" totalVoters="2201" ballotsCast="436" voterTurnout="19.81" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 05 PRECINCT 01" totalVoters="1317" ballotsCast="158" voterTurnout="12.00" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 05 PRECINCT 02" totalVoters="2226" ballotsCast="471" voterTurnout="21.16" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 06 PRECINCT 01" totalVoters="1830" ballotsCast="372" voterTurnout="20.33" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 06 PRECINCT 02" totalVoters="1655" ballotsCast="238" voterTurnout="14.38" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 07 PRECINCT 01" totalVoters="1199" ballotsCast="293" voterTurnout="24.44" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 07 PRECINCT 02" totalVoters="1349" ballotsCast="282" voterTurnout="20.90" percentReporting="4" />
+            <Precinct name="RADNOR TWP WD 07 PRECINCT 03" totalVoters="982" ballotsCast="2" voterTurnout="0.20" percentReporting="4" />
+            <Precinct name="RIDLEY PARK BOR PRECINCT 01" totalVoters="1394" ballotsCast="221" voterTurnout="15.85" percentReporting="4" />
+            <Precinct name="RIDLEY PARK BOR PRECINCT 02" totalVoters="1259" ballotsCast="204" voterTurnout="16.20" percentReporting="4" />
+            <Precinct name="RIDLEY PARK BOR PRECINCT 03" totalVoters="1414" ballotsCast="272" voterTurnout="19.24" percentReporting="4" />
+            <Precinct name="RIDLEY PARK BOR PRECINCT 04" totalVoters="1424" ballotsCast="264" voterTurnout="18.54" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 01 PRECINCT 01" totalVoters="1022" ballotsCast="179" voterTurnout="17.51" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 01 PRECINCT 02" totalVoters="676" ballotsCast="129" voterTurnout="19.08" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 02 PRECINCT 01" totalVoters="655" ballotsCast="122" voterTurnout="18.63" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 02 PRECINCT 02" totalVoters="425" ballotsCast="90" voterTurnout="21.18" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 02 PRECINCT 03" totalVoters="1024" ballotsCast="182" voterTurnout="17.77" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 03 PRECINCT 01" totalVoters="1214" ballotsCast="214" voterTurnout="17.63" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 03 PRECINCT 02" totalVoters="1459" ballotsCast="254" voterTurnout="17.41" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 04 PRECINCT 01" totalVoters="1294" ballotsCast="270" voterTurnout="20.87" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 04 PRECINCT 02" totalVoters="1574" ballotsCast="341" voterTurnout="21.66" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 05 PRECINCT 01" totalVoters="1492" ballotsCast="306" voterTurnout="20.51" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 05 PRECINCT 02" totalVoters="1362" ballotsCast="217" voterTurnout="15.93" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 06 PRECINCT 01" totalVoters="1664" ballotsCast="320" voterTurnout="19.23" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 06 PRECINCT 02" totalVoters="674" ballotsCast="120" voterTurnout="17.80" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 07 PRECINCT 01" totalVoters="2203" ballotsCast="470" voterTurnout="21.33" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 07 PRECINCT 02" totalVoters="527" ballotsCast="85" voterTurnout="16.13" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 08 PRECINCT 01" totalVoters="1368" ballotsCast="296" voterTurnout="21.64" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 08 PRECINCT 02" totalVoters="1213" ballotsCast="162" voterTurnout="13.36" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 09 PRECINCT 01" totalVoters="1410" ballotsCast="279" voterTurnout="19.79" percentReporting="4" />
+            <Precinct name="RIDLEY TWP WD 09 PRECINCT 02" totalVoters="1226" ballotsCast="218" voterTurnout="17.78" percentReporting="4" />
+            <Precinct name="ROSE VALLEY BOR" totalVoters="883" ballotsCast="286" voterTurnout="32.39" percentReporting="4" />
+            <Precinct name="RUTLEDGE BOR" totalVoters="658" ballotsCast="203" voterTurnout="30.85" percentReporting="4" />
+            <Precinct name="SHARON HILL BOR PRECINCT 01" totalVoters="1008" ballotsCast="168" voterTurnout="16.67" percentReporting="4" />
+            <Precinct name="SHARON HILL BOR PRECINCT 02" totalVoters="1729" ballotsCast="361" voterTurnout="20.88" percentReporting="4" />
+            <Precinct name="SHARON HILL BOR PRECINCT 03" totalVoters="1055" ballotsCast="202" voterTurnout="19.15" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 01 PRECINCT 01" totalVoters="869" ballotsCast="161" voterTurnout="18.53" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 01 PRECINCT 02" totalVoters="784" ballotsCast="157" voterTurnout="20.03" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 01 PRECINCT 03" totalVoters="979" ballotsCast="210" voterTurnout="21.45" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 02 PRECINCT 01" totalVoters="895" ballotsCast="180" voterTurnout="20.11" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 02 PRECINCT 02" totalVoters="877" ballotsCast="164" voterTurnout="18.70" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 02 PRECINCT 03" totalVoters="861" ballotsCast="186" voterTurnout="21.60" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 03 PRECINCT 01" totalVoters="942" ballotsCast="218" voterTurnout="23.14" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 03 PRECINCT 02" totalVoters="812" ballotsCast="229" voterTurnout="28.20" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 03 PRECINCT 03" totalVoters="884" ballotsCast="199" voterTurnout="22.51" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 04 PRECINCT 01" totalVoters="800" ballotsCast="193" voterTurnout="24.13" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 04 PRECINCT 02" totalVoters="1051" ballotsCast="222" voterTurnout="21.12" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 04 PRECINCT 03" totalVoters="848" ballotsCast="199" voterTurnout="23.47" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 05 PRECINCT 01" totalVoters="821" ballotsCast="171" voterTurnout="20.83" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 05 PRECINCT 02" totalVoters="1093" ballotsCast="188" voterTurnout="17.20" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 05 PRECINCT 03" totalVoters="749" ballotsCast="116" voterTurnout="15.49" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 06 PRECINCT 01" totalVoters="695" ballotsCast="157" voterTurnout="22.59" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 06 PRECINCT 02" totalVoters="592" ballotsCast="104" voterTurnout="17.57" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 06 PRECINCT 03" totalVoters="695" ballotsCast="148" voterTurnout="21.29" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 06 PRECINCT 04" totalVoters="641" ballotsCast="160" voterTurnout="24.96" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 07 PRECINCT 01" totalVoters="696" ballotsCast="151" voterTurnout="21.70" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 07 PRECINCT 02" totalVoters="1290" ballotsCast="325" voterTurnout="25.19" percentReporting="4" />
+            <Precinct name="SPRINGFIELD TWP WD 07 PRECINCT 03" totalVoters="1041" ballotsCast="215" voterTurnout="20.65" percentReporting="4" />
+            <Precinct name="SWARTHMORE BOR PRECINCT EASTERN" totalVoters="1267" ballotsCast="380" voterTurnout="29.99" percentReporting="4" />
+            <Precinct name="SWARTHMORE BOR PRECINCT NORTHERN" totalVoters="2502" ballotsCast="406" voterTurnout="16.23" percentReporting="4" />
+            <Precinct name="SWARTHMORE BOR PRECINCT WESTERN" totalVoters="1775" ballotsCast="570" voterTurnout="32.11" percentReporting="4" />
+            <Precinct name="THORNBURY TWP PRECINCT 01" totalVoters="1304" ballotsCast="212" voterTurnout="16.26" percentReporting="4" />
+            <Precinct name="THORNBURY TWP PRECINCT 02" totalVoters="994" ballotsCast="222" voterTurnout="22.33" percentReporting="4" />
+            <Precinct name="THORNBURY TWP PRECINCT 03" totalVoters="1330" ballotsCast="227" voterTurnout="17.07" percentReporting="4" />
+            <Precinct name="THORNBURY TWP PRECINCT 04" totalVoters="1045" ballotsCast="146" voterTurnout="13.97" percentReporting="4" />
+            <Precinct name="THORNBURY TWP PRECINCT 05" totalVoters="895" ballotsCast="108" voterTurnout="12.07" percentReporting="4" />
+            <Precinct name="TINICUM TWP WD 01" totalVoters="706" ballotsCast="128" voterTurnout="18.13" percentReporting="4" />
+            <Precinct name="TINICUM TWP WD 02" totalVoters="460" ballotsCast="78" voterTurnout="16.96" percentReporting="4" />
+            <Precinct name="TINICUM TWP WD 03" totalVoters="443" ballotsCast="87" voterTurnout="19.64" percentReporting="4" />
+            <Precinct name="TINICUM TWP WD 04" totalVoters="581" ballotsCast="92" voterTurnout="15.83" percentReporting="4" />
+            <Precinct name="TINICUM TWP WD 05" totalVoters="679" ballotsCast="120" voterTurnout="17.67" percentReporting="4" />
+            <Precinct name="TRAINER BOR" totalVoters="1264" ballotsCast="175" voterTurnout="13.84" percentReporting="4" />
+            <Precinct name="UPLAND BOR PRECINCT 01" totalVoters="1112" ballotsCast="175" voterTurnout="15.74" percentReporting="4" />
+            <Precinct name="UPLAND BOR PRECINCT 02" totalVoters="731" ballotsCast="132" voterTurnout="18.06" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 01" totalVoters="1286" ballotsCast="405" voterTurnout="31.49" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 02" totalVoters="603" ballotsCast="150" voterTurnout="24.88" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 03" totalVoters="1189" ballotsCast="326" voterTurnout="27.42" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 04" totalVoters="987" ballotsCast="274" voterTurnout="27.76" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 05" totalVoters="778" ballotsCast="226" voterTurnout="29.05" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 06" totalVoters="828" ballotsCast="211" voterTurnout="25.48" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 07" totalVoters="1199" ballotsCast="167" voterTurnout="13.93" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 08" totalVoters="705" ballotsCast="219" voterTurnout="31.06" percentReporting="4" />
+            <Precinct name="YEADON BOR PRECINCT 09" totalVoters="702" ballotsCast="162" voterTurnout="23.08" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 01 PRECINCT 01" totalVoters="1226" ballotsCast="158" voterTurnout="12.89" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 01 PRECINCT 02" totalVoters="1424" ballotsCast="248" voterTurnout="17.42" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 01 PRECINCT 03" totalVoters="1271" ballotsCast="200" voterTurnout="15.74" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 01 PRECINCT 04" totalVoters="1155" ballotsCast="186" voterTurnout="16.10" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 01 PRECINCT 05" totalVoters="712" ballotsCast="102" voterTurnout="14.33" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 01 PRECINCT 06" totalVoters="526" ballotsCast="127" voterTurnout="24.14" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 02 PRECINCT 01" totalVoters="532" ballotsCast="45" voterTurnout="8.46" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 02 PRECINCT 02" totalVoters="806" ballotsCast="61" voterTurnout="7.57" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 02 PRECINCT 03" totalVoters="381" ballotsCast="47" voterTurnout="12.34" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 02 PRECINCT 04" totalVoters="438" ballotsCast="32" voterTurnout="7.31" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 03" totalVoters="431" ballotsCast="60" voterTurnout="13.92" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 04" totalVoters="738" ballotsCast="97" voterTurnout="13.14" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 05" totalVoters="594" ballotsCast="64" voterTurnout="10.77" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 06 PRECINCT 01" totalVoters="254" ballotsCast="31" voterTurnout="12.20" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 06 PRECINCT 02" totalVoters="366" ballotsCast="52" voterTurnout="14.21" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 07 PRECINCT 01" totalVoters="1497" ballotsCast="290" voterTurnout="19.37" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 07 PRECINCT 02" totalVoters="527" ballotsCast="52" voterTurnout="9.87" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 08 PRECINCT 01" totalVoters="666" ballotsCast="84" voterTurnout="12.61" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 08 PRECINCT 02" totalVoters="649" ballotsCast="89" voterTurnout="13.71" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 09 PRECINCT 01" totalVoters="535" ballotsCast="120" voterTurnout="22.43" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 09 PRECINCT 02" totalVoters="328" ballotsCast="59" voterTurnout="17.99" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 09 PRECINCT 03" totalVoters="431" ballotsCast="80" voterTurnout="18.56" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 10 PRECINCT 01" totalVoters="568" ballotsCast="107" voterTurnout="18.84" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 10 PRECINCT 02" totalVoters="686" ballotsCast="118" voterTurnout="17.20" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 11 PRECINCT 01" totalVoters="562" ballotsCast="69" voterTurnout="12.28" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 11 PRECINCT 02" totalVoters="863" ballotsCast="144" voterTurnout="16.69" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 11 PRECINCT 03" totalVoters="390" ballotsCast="66" voterTurnout="16.92" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 11 PRECINCT 04" totalVoters="959" ballotsCast="89" voterTurnout="9.28" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 11 PRECINCT 05" totalVoters="681" ballotsCast="58" voterTurnout="8.52" percentReporting="4" />
+            <Precinct name="CHESTER CITY WD 11 PRECINCT 06" totalVoters="361" ballotsCast="96" voterTurnout="26.59" percentReporting="4" />
+        </Precincts>
+    </VoterTurnout>
+    <Contest key="41" text="Committee Member, Aldan Borough Precinct Eastern" voteFor="2" isQuestion="false" precinctsReporting="1" precinctsReported="1">
+        <VoteType name="Undervotes" votes="245">
+            <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="245" />
+        </VoteType>
+        <VoteType name="Overvotes" votes="0">
+            <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="0" />
+        </VoteType>
+        <Choice key="64" text="(81) Lana Vitale" party="DEM" totalVotes="208">
+            <VoteType name="Election Day Votes" votes="136">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="136" />
+            </VoteType>
+            <VoteType name="Mail Voting" votes="72">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="72" />
+            </VoteType>
+            <VoteType name="Provisional Voting" votes="0">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="65" text="(82) Paul Cheeseman" party="DEM" totalVotes="186">
+            <VoteType name="Election Day Votes" votes="115">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="115" />
+            </VoteType>
+            <VoteType name="Mail Voting" votes="71">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="71" />
+            </VoteType>
+            <VoteType name="Provisional Voting" votes="0">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="0" />
+            </VoteType>
+        </Choice>
+        <Choice key="99" text="Unassigned write-ins" party="DEM" totalVotes="3">
+            <VoteType name="Election Day Votes" votes="2">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="2" />
+            </VoteType>
+            <VoteType name="Mail Voting" votes="1">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="1" />
+            </VoteType>
+            <VoteType name="Provisional Voting" votes="0">
+                <Precinct name="ALDAN BOR PRECINCT EASTERN" votes="0" />
+            </VoteType>
+        </Choice>
+    </Contest>
+<Contest key="46" text="Committee Member, Aston Township Ward 4" voteFor="2" isQuestion="false" precinctsReporting="1" precinctsReported="1">
+        <VoteType name="Undervotes" votes="201">
+            <Precinct name="ASTON TWP WD 04" votes="201" />
+        </VoteType>
+        <VoteType name="Overvotes" votes="0">
+            <Precinct name="ASTON TWP WD 04" votes="0" />
+        </VoteType>
+        <Choice key="99" text="Unassigned write-ins" party="DEM" totalVotes="13">
+            <VoteType name="Election Day Votes" votes="7">
+                <Precinct name="ASTON TWP WD 04" votes="7" />
+            </VoteType>
+            <VoteType name="Mail Voting" votes="6">
+                <Precinct name="ASTON TWP WD 04" votes="6" />
+            </VoteType>
+            <VoteType name="Provisional Voting" votes="0">
+                <Precinct name="ASTON TWP WD 04" votes="0" />
+            </VoteType>
+        </Choice>
+    </Contest>
+</ElectionResult>

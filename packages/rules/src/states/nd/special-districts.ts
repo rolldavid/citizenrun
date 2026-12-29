@@ -128,6 +128,11 @@ const CANVASS = cite(
   '16.1-15-17',
   'On the thirteenth day following each election, the county canvassing board shall meet and, after taking the oath of office, shall proceed to open and publicly canvass the returns.',
 );
+const CITY_CANVASS = cite(
+  't40c21',
+  '40-21-13',
+  'Municipal election returns (including park districts under chapter 40-49) are canvassed by the county canvassing board on the thirteenth day following the election under N.D.C.C. § 16.1-15-17.',
+);
 
 const FOUR_PM = '16:00';
 
@@ -302,23 +307,31 @@ function filingTracks(
 }
 
 /**
- * The county canvass on the thirteenth day (16.1-15-17), moved past a holiday (1-03-05), for the
- * offices canvassed as county officers are (61-24.5-06, 4.1-20-18); the city canvass of 40-21-12
- * was not read for a day, so a city election's is null (D-322).
+ * The county canvass on the thirteenth day (16.1-15-17), moved past a holiday (1-03-05), for
+ * county-canvassed district offices (61-24.5-06, 4.1-20-18) and city/park-district elections
+ * canvassed by the county canvassing board under 40-21-13 (40-21-12 was repealed in 2005).
  */
 function certificationDate(
   office: OfficeRef,
   contest: ContestRef,
   holidays: StateHolidays,
 ): Computed<IsoDate> | null {
-  if (office.schedule !== ND_DISTRICT_PRIMARY && office.schedule !== ND_DISTRICT_GENERAL) {
+  if (
+    office.schedule !== ND_DISTRICT_PRIMARY &&
+    office.schedule !== ND_DISTRICT_CITY &&
+    office.schedule !== ND_DISTRICT_GENERAL
+  ) {
     return null;
   }
   const thirteenth = addDays(contest.date, 13);
-  return computed(
-    roll(thirteenth, 'next_business_day', holidays(Number(thirteenth.slice(0, 4)))),
-    CANVASS,
-  );
+  const rolled = roll(thirteenth, 'next_business_day', holidays(Number(thirteenth.slice(0, 4))));
+  const citation =
+    rolled !== thirteenth
+      ? NEXT_BUSINESS_DAY
+      : office.schedule === ND_DISTRICT_CITY
+        ? CITY_CANVASS
+        : CANVASS;
+  return computed(rolled, citation);
 }
 
 // The run plans (PIPE-runplan-format): the generic steps with their generic `when`, anchor and

@@ -1,0 +1,11 @@
+{
+  "url": "https://www.windsorhighlandsmetrodistrict.com/board-members",
+  "fetchedAt": "2026-12-27T11:54:03.378Z",
+  "sha256": "a7962a9634f7a87dae2fca8480f6e222ffed4ebde7c647d7298d344a58db579d",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "0ba1b98b775910ac5f1c713aa3bba1c658239b87e5adfd663d8a8cd5d6a0c5f9",
+  "transformations": [
+    "Removed script, style, noscript, svg, iframe, meta, link, and comment elements while preserving real page HTML structure.",
+    "Redacted all email addresses, phone numbers, and street or mailing addresses to ensure zero PII in the saved fixture."
+  ]
+}

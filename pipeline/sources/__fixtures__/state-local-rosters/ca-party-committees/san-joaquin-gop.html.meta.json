@@ -1,0 +1,10 @@
+{
+  "url": "https://www.sjgop.org/about",
+  "fetchedAt": "2026-12-27T11:23:00.000Z",
+  "sha256": "c92eb43196023d8cc0d57ff7db25e0422f8ddd92a8ff704a5166387f556ca3eb",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "a9a06fbf98d69ef50a5500e16cb569cc1def920bbc8012ba27421e5a92bd7984",
+  "transformations": [
+    "cut to the Supervisorial District 1-5 central committee roster section and scrubbed any contact strings"
+  ]
+}

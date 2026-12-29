@@ -1,0 +1,10 @@
+{
+  "url": "https://www.lapaz.gov/DocumentCenter/View/9835/26-28-ELECT-APPOINTED-PCs",
+  "fetchedAt": "2026-12-27T12:08:42.126Z",
+  "sha256": "59f9642b4daf3c7bcbbc7e2a5378573a432dfec431e0109d3cc7ddd44b2e7e5a",
+  "contentType": "application/json",
+  "originalSha256": "bd44f1892973e6b2d11e055f978fb260e76b689561a7980bcb87893ed1d41d02",
+  "transformations": [
+    "Extracted full 1-page unpdf positioned text items from La Paz County 2026-2028 Exhibit A PDF (8 DEM + 14 REP = 22 names, no PII)"
+  ]
+}

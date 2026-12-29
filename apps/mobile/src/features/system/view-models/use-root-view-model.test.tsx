@@ -44,7 +44,7 @@ import { resetRouterMock, routerCalls, setRoute } from '@/test/router-mock';
 import { FONT_FACES } from '@/ui/fonts';
 
 import { resetColdStartAgeCheck } from '../data/age-signal';
-import { readMeFromCache, writeMeToCache } from '../data/me';
+import { adoptMe, readMeFromCache, writeMeToCache } from '../data/me';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
 import { resetRestoreKeyAttempt } from '../data/session-restore';
 import { resetSystemState, setThemeChoice } from '../data/system-state';
@@ -993,6 +993,99 @@ describe('useRootViewModel', () => {
     });
     expect(routerCalls.at(-1)).toEqual({ op: 'dismissTo', path: '/explore' });
     expect(takeSearchFocusRequest()).toBe(true);
+  });
+
+  describe('Log out pressed by a person who is gone before its code is here', () => {
+    const SECOND = fixtureMe({ id: '0190a1b2-0000-7000-8000-0000000000b2', handle: 'second' });
+
+    /** The first person presses, their session runs out, and the second signs in before the code comes. */
+    async function pressedByTheFirst(code: 'comes' | 'fails') {
+      sessionFake.scriptPresence('present');
+      let me = fixtureMe();
+      stub.use([
+        { method: 'GET', path: '/v1/me', reply: () => json(200, me) },
+        { method: 'POST', path: '/v1/auth/logout', reply: { kind: 'empty', status: 204 } },
+      ]);
+      const failures: OptimisticFailure[] = [];
+      const stop = subscribeOptimisticFailures((failure) => {
+        failures.push(failure);
+      });
+      const { result } = await readyHook();
+      await waitFor(() => {
+        expect(result.current.shell.account).not.toBeNull();
+      });
+      let arrive: () => void = () => undefined;
+      const ready = new Promise<void>((resolve) => {
+        arrive = resolve;
+      });
+      vi.doMock('../data/end-session', async () => {
+        await ready;
+        if (code === 'fails') throw new Error('the code did not arrive');
+        return vi.importActual('../data/end-session');
+      });
+      act(() => {
+        result.current.onLogOut();
+      });
+      me = SECOND;
+      await act(async () => {
+        await session.endLocal('unauthorized');
+        await session.adopt({ token: 'fixture', expiresAt: '2028-01-01T00:00:00.000Z' });
+        queryClient.get().clear();
+        adoptMe(queryClient.get(), SECOND);
+      });
+      const letCodeCome = () =>
+        act(async () => {
+          arrive();
+          await vi.dynamicImportSettled();
+        });
+      return { result, failures, letCodeCome, stop };
+    }
+
+    function logoutsHere() {
+      return endLocalCalls().filter((call) => call.reason === 'logout');
+    }
+
+    afterEach(() => {
+      vi.doUnmock('../data/end-session');
+    });
+
+    it('logs out nobody else, who can still log out themselves', async () => {
+      const { result, letCodeCome, stop } = await pressedByTheFirst('comes');
+      await letCodeCome();
+      expect(logoutsHere()).toEqual([]);
+      expect(requestsTo('POST', '/v1/auth/logout')).toEqual([]);
+      expect(readMeFromCache(queryClient.get())?.id).toBe(SECOND.id);
+      expect(routerCalls).toEqual([]);
+
+      act(() => {
+        result.current.onLogOut();
+      });
+      await waitFor(() => {
+        expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
+      });
+      stop();
+    });
+
+    it("does not hold up the next person's own press", async () => {
+      const { result, letCodeCome, stop } = await pressedByTheFirst('comes');
+      act(() => {
+        result.current.onLogOut();
+      });
+      await letCodeCome();
+      await waitFor(() => {
+        expect(logoutsHere()).toHaveLength(1);
+      });
+      expect(getSessionPresence()).toBe('absent');
+      stop();
+    });
+
+    it('tells the next person nothing where the code does not come', async () => {
+      const { failures, letCodeCome, stop } = await pressedByTheFirst('fails');
+      await letCodeCome();
+      expect(failures).toEqual([]);
+      expect(logoutsHere()).toEqual([]);
+      stop();
+    });
   });
 
   it("dismisses to the item's root when it is chosen again", async () => {

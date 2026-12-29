@@ -48,7 +48,7 @@ export type ExploreMapPaneProps = {
 
 export type ExploreSheetProps = {
   sheet: ExploreMapSheet;
-  /** The issue the map is colored by; null is "My issues". */
+  /** The issue the map is colored by; null for every issue. */
   issueId: string | null;
   ctx: CardContext;
   /** True moves focus to the place's name when the panel opens. */

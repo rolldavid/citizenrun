@@ -24,6 +24,7 @@ import type {
   Computed,
   ContestOut,
   ContestRef,
+  DerivedCycle,
   IsoDate,
   OfficeRef,
   TrackKind,
@@ -91,6 +92,79 @@ const GENERAL = cite(
   'an election of officers for municipalities required by law to hold the election; and',
   TEXT_2017_FROM,
 );
+export const MT_MAYOR_TERM = cite(
+  'MCA 7-4-4302',
+  `${MCA}${sectionPath('7-4-4302')}`,
+  'The mayor shall hold office for a term of 4 years and until the qualification of a successor.',
+  TEXT_2017_FROM,
+);
+const CANVASS = cite(
+  'MCA 13-15-401(1)',
+  `${MCA}${sectionPath('13-15-401')}`,
+  '(1) The governing body of a county or consolidated local government is ex officio a board of county canvassers and shall meet as the board of county canvassers at the usual meeting place of the governing body at a time determined by the board and within 14 days after each election to complete the canvass of returns.',
+  TEXT_2017_FROM,
+);
+
+const UNEXPIRED_TERM_RE = /\b(?:unexpired\s+term|to\s+fill\s+(?:a\s+)?vacancy|remainder\s+of)\b/iu;
+
+function isOfficialMontanaSourceUrl(sourceUrl: string): boolean {
+  let parsed: URL;
+  try {
+    parsed = new URL(sourceUrl);
+  } catch {
+    return false;
+  }
+  if (parsed.protocol !== 'https:') return false;
+  const host = parsed.hostname.toLowerCase();
+  return (
+    host === 'electionresults.mt.gov' ||
+    host.endsWith('.mt.gov') ||
+    host.endsWith('.gov') ||
+    host.endsWith('.mt.us')
+  );
+}
+
+/**
+ * Derives the next regular odd-year four-year election cycle for a Montana mayor from an official
+ * odd-year municipal general election results page or official candidate list (MCA 7-4-4302,
+ * 13-1-104(3)(a)). A contest missing from election results cannot prove the opposite cycle because
+ * uncontested municipal races may be cancelled by acclamation (MCA 13-1-403(4)); use an official
+ * candidate list or filing notice when the ballot was cancelled.
+ */
+export function mtMayorNextCycle(input: {
+  readonly electionDate: IsoDate;
+  readonly contestTitle: string;
+  readonly sourceUrl: string;
+  readonly sourceKind?: 'results' | 'candidate_list';
+  readonly termYears?: number;
+}): DerivedCycle | null {
+  const termYears = input.termYears ?? 4;
+  if (termYears !== 4 || !isOfficialMontanaSourceUrl(input.sourceUrl)) return null;
+  const year = Number(input.electionDate.slice(0, 4));
+  if (!Number.isInteger(year) || year % 2 !== 1 || year < 2017 || year > 2100) {
+    return null;
+  }
+  if (input.electionDate !== novemberElectionDay(year)) return null;
+  const title = input.contestTitle.trim();
+  if (title === '') return null;
+  const isUnexpired = UNEXPIRED_TERM_RE.test(title);
+  const first = isUnexpired ? year + 2 : year;
+  const label =
+    input.sourceKind === 'candidate_list'
+      ? `Official ${String(year)} municipal candidate list`
+      : `Official ${String(year)} municipal general results`;
+  return {
+    first,
+    every: 4,
+    citation: {
+      citation: `${label}; ${MT_MAYOR_TERM.citation}`,
+      sourceUrl: input.sourceUrl,
+      quote: title,
+      validFrom: input.electionDate,
+      validTo: null,
+    },
+  };
+}
 
 /** The Tuesday following the second Monday in September (13-1-107(2)). */
 export function municipalPrimaryDate(year: number): IsoDate {
@@ -299,9 +373,13 @@ function filingTracks(
   }
 }
 
-/** No canvass section was read for municipal contests: no computable date (D-322). */
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+/** Fourteen days after the election, moved past a holiday or Saturday (MCA 13-15-401(1), 1-1-307). */
+function certificationDate(
+  input: { readonly contest: ContestRef },
+  holidays: StateHolidays,
+): Computed<IsoDate> {
+  const due = addDays(input.contest.date, 14);
+  return computed(roll(due, 'next_business_day', holidays(yearOf(due))), CANVASS);
 }
 
 // ---------------------------------------------------------------------------------------------

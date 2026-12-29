@@ -116,7 +116,13 @@ describe('Louisiana pilot expansion', () => {
         title: 'West Baton Rouge Parish Governing Authority',
         type: 'county-commission',
         district: 'tiger:county:22121',
-        placeholder: true,
+        placeholder: false,
+      },
+      {
+        title: 'West Baton Rouge Parish President',
+        type: 'county-executive',
+        district: 'tiger:county:22121',
+        placeholder: false,
       },
       {
         title: 'West Baton Rouge Parish Sheriff',
@@ -286,7 +292,11 @@ describe('Louisiana pilot expansion', () => {
         continue;
       }
       expect(offices.length, jurisdiction.name).toBeGreaterThan(0);
-      if (jurisdiction.kind === 'school_district' || jurisdiction.kind === 'special_district') {
+      if (jurisdiction.kind === 'school_district') {
+        expect(offices, jurisdiction.name).toHaveLength(1);
+        expect(offices[0]?.placeholder, jurisdiction.name).toBe(false);
+        expect(offices[0]?.seat_count_known, jurisdiction.name).toBe(false);
+      } else if (jurisdiction.kind === 'special_district') {
         expect(offices, jurisdiction.name).toHaveLength(1);
         expect(offices[0]?.placeholder, jurisdiction.name).toBe(true);
       } else if (
@@ -313,16 +323,14 @@ describe('Louisiana pilot expansion', () => {
     // Special districts (5): the remaining unclassified districts (11 crime prevention / security
     // districts and the recreation and park commission are now classified as appointed).
     expect(placeholderCount(run, 'special_district')).toBe(5);
-    // School districts (5): East Baton Rouge Parish, West Baton Rouge Parish, City of Baker,
-    // Zachary Community and Central Community: boards each unit sets, no general entry.
-    expect(placeholderCount(run, 'school_district')).toBe(5);
+    // School districts (5) and parish governing authority (1) now expand as unsized statutory
+    // boards (`seat_count_known: false`) carrying their 4-year terms and election cycles.
+    expect(placeholderCount(run, 'school_district')).toBe(0);
     // Municipalities (7): Baker, Central, St. George and Zachary cities, Port Allen city, Addis and
     // Brusly towns each get a mayor placeholder and a governing-authority placeholder.
     expect(placeholderCount(run, 'city')).toBe(14);
-    // Parishes (1): West Baton Rouge Parish gets a governing-authority placeholder beside its four
-    // constitutional officers.
-    expect(placeholderCount(run, 'county')).toBe(1);
-    expect(placeholderCount(run)).toBe(25);
+    expect(placeholderCount(run, 'county')).toBe(0);
+    expect(placeholderCount(run)).toBe(19);
   });
 
   it('the published 2026 qualifying dates', () => {
@@ -385,18 +393,12 @@ describe('Louisiana pilot expansion', () => {
       'district-court-19-division-b': 1,
       'district-attorney-18': 1,
       'district-attorney-19': 1,
-      'school-board-placeholder': 5,
-      'west-baton-rouge-justice-of-the-peace': 6,
-      'west-baton-rouge-constable': 5,
-      'east-baton-rouge-justice-of-the-peace': 6,
-      'east-baton-rouge-constable': 6,
       'east-baton-rouge-family-court-judge': 4,
       'east-baton-rouge-juvenile-court-judge': 2,
       'baton-rouge-city-judge': 5,
       'baton-rouge-city-constable': 1,
       'baker-city-judge': 1,
       'port-allen-city-judge': 1,
-      'port-allen-city-marshal': 1,
       'zachary-city-judge': 1,
     };
     const byKey: Record<string, number> = {};
@@ -409,16 +411,55 @@ describe('Louisiana pilot expansion', () => {
       }
     }
     expect(byKey).toEqual(unknown);
-    expect(run.expand.counts['election_years_unknown']).toBe(85);
-    // West Baton Rouge Parish governing body now votes on 9 October 2027 (general 20 November).
+    expect(run.expand.counts['election_years_unknown']).toBe(56);
+    // West Baton Rouge Parish governing body and Parish President vote on 9 October 2027 (general 20 November) with 4-year terms.
     const wbrBoard = byTitle(
       WEST_BATON_ROUGE_PARISH,
       'West Baton Rouge Parish Governing Authority',
     );
+    expect(wbrBoard.term_years).toBe(4);
     expect(electionsOf(run, wbrBoard.source_key).map((e) => [e.election_date, e.kind])).toEqual([
       ['2027-10-09', 'primary'],
       ['2027-11-20', 'general'],
     ]);
+    const wbrPresident = byTitle(WEST_BATON_ROUGE_PARISH, 'West Baton Rouge Parish President');
+    expect(wbrPresident.term_years).toBe(4);
+    expect(electionsOf(run, wbrPresident.source_key).map((e) => [e.election_date, e.kind])).toEqual(
+      [
+        ['2027-10-09', 'primary'],
+        ['2027-11-20', 'general'],
+      ],
+    );
+    // Justices of the peace, constables, and statutory city marshals carry 6-year terms from Jan 1 on the 2026/2032 cycle.
+    const wbrJp = byTitle(
+      WEST_BATON_ROUGE_PARISH,
+      'West Baton Rouge Parish Justice of the Peace, Ward 1',
+    );
+    expect(wbrJp.term_years).toBe(6);
+    expect(electionsOf(run, wbrJp.source_key).map((e) => [e.election_date, e.kind])).toEqual([
+      ['2026-11-03', 'primary'],
+      ['2026-12-12', 'general'],
+    ]);
+    const portAllen = units.jurisdictions.find((j) => j.name === 'Port Allen city');
+    expect(portAllen).toBeDefined();
+    const portAllenMarshal = byTitle(portAllen?.source_key ?? '', 'Port Allen City Marshal');
+    expect(portAllenMarshal.term_years).toBe(6);
+    expect(
+      electionsOf(run, portAllenMarshal.source_key).map((e) => [e.election_date, e.kind]),
+    ).toEqual([
+      ['2026-11-03', 'primary'],
+      ['2026-12-12', 'general'],
+    ]);
+    // School boards carry 4-year terms starting Jan 1 on the 2026/2030 congressional cycle.
+    const schoolOffices = run.expand.offices.filter((o) => o.office_type_id === 'school-board');
+    expect(schoolOffices.length).toBeGreaterThanOrEqual(5);
+    for (const board of schoolOffices) {
+      expect(board.term_years).toBe(4);
+      expect(electionsOf(run, board.source_key).map((e) => [e.election_date, e.kind])).toEqual([
+        ['2026-11-03', 'primary'],
+        ['2026-12-12', 'general'],
+      ]);
+    }
     // Register-verified municipalities get their verified dates (Baker spring 2028, Addis fall 2028).
     const bakerMayor = byTitle('census:166053', 'Baker city Mayor');
     expect(electionsOf(run, bakerMayor.source_key).map((e) => [e.election_date, e.kind])).toEqual([

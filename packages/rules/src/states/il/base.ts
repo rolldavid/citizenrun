@@ -23,7 +23,7 @@ import {
 } from '../../dates.ts';
 import type { Holiday, HolidayCalendar, Versioned } from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
-import { IL_MUNI_FIRST_YEAR } from './cycle-data.ts';
+import { IL_MUNI_FIRST_YEAR, IL_VERIFIED_ELECTED_CLERK_TREASURER } from './cycle-data.ts';
 import type {
   Citation,
   Computed,
@@ -283,6 +283,28 @@ function needsTreasurerReview(office: OfficeRef, year: number): boolean {
   );
 }
 
+// 10 ILCS 5/2A-27 and 2A-30: in cities (other than Chicago) and villages that elect a clerk or
+// treasurer on a regular 4-year cycle, those officers are elected at the same consolidated election
+// as the mayor or village president. Town of Cicero (census:162237) votes on the February primary
+// day and is excluded.
+const CITY_OFFICER_YEARS = code(
+  '2A-27',
+  'A mayor, a city clerk, and a city treasurer shall be elected in each city that elects those officers (except the City of Chicago) at the consolidated election in 1979 or 1981 (in whichever of those years the terms of those officers expire) and at the consolidated election every 4 years thereafter.',
+  '2022-01-01',
+);
+const VILLAGE_OFFICER_YEARS = code(
+  '2A-30',
+  'In villages and incorporated towns with a population of less than 50,000, a president shall be elected at the consolidated election in 1979 or 1981 (in whichever of those years the term of the president expires) and every 4 years thereafter, and a clerk shall be elected at the same consolidated election.',
+  '2022-01-01',
+);
+const IL_MAYOR_CYCLE_HEAD: Readonly<Record<string, string>> = {
+  'city-clerk': 'mayor',
+  'city-treasurer': 'mayor',
+  'village-clerk': 'village-president',
+  'town-clerk': 'town-president',
+};
+const IL_FEBRUARY_PRIMARY_UNITS: ReadonlySet<string> = new Set(['census:162237']);
+
 function contests(office: OfficeRef, year: number): readonly ContestOut[] {
   assertServed(year);
   if (needsTreasurerReview(office, year)) return [];
@@ -307,15 +329,30 @@ function contests(office: OfficeRef, year: number): readonly ContestOut[] {
         : [general(consolidatedDate(year), ODD_YEAR_DATES)];
     }
     if (office.jurisdictionKey != null) {
-      const first = IL_MUNI_FIRST_YEAR.get(`${office.jurisdictionKey}|${office.templateKey}`);
+      const mapKey = `${office.jurisdictionKey}|${office.templateKey}`;
+      let first = IL_MUNI_FIRST_YEAR.get(mapKey);
+      let yearCitation = ODD_YEAR_DATES;
+      if (
+        first === undefined &&
+        !IL_FEBRUARY_PRIMARY_UNITS.has(office.jurisdictionKey) &&
+        IL_VERIFIED_ELECTED_CLERK_TREASURER.has(mapKey)
+      ) {
+        const headKey = IL_MAYOR_CYCLE_HEAD[office.templateKey];
+        if (headKey !== undefined) {
+          first = IL_MUNI_FIRST_YEAR.get(`${office.jurisdictionKey}|${headKey}`);
+          if (first !== undefined) {
+            yearCitation = headKey === 'mayor' ? CITY_OFFICER_YEARS : VILLAGE_OFFICER_YEARS;
+          }
+        }
+      }
       if (first !== undefined) {
         if (isEven(year) || (year - first) % 4 !== 0) return [];
         return office.schedule === CONSOLIDATED_PRIMARY
           ? [
               ...primaries(consolidatedPrimaryDate(year), ODD_YEAR_DATES),
-              general(consolidatedDate(year), ODD_YEAR_DATES),
+              general(consolidatedDate(year), yearCitation),
             ]
-          : [general(consolidatedDate(year), ODD_YEAR_DATES)];
+          : [general(consolidatedDate(year), yearCitation)];
       }
     }
   }

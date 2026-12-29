@@ -933,6 +933,122 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: general-law-mayor-aldermanic-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:175741 # Allardt
+            - census:175718 # Atwood
+            - census:198886 # Bean Station
+            - census:175707 # Bell Buckle
+            - census:175754 # Blaine
+            - census:113340 # Bulls Gap
+            - census:175716 # Caryville
+            - census:175769 # Church Hill
+            - census:194094 # Clarksburg
+            - census:134915 # Coopertown
+            - census:134876 # Crab Orchard
+            - census:209510 # Crump
+            - census:194109 # Cumberland City
+            - census:202594 # Dover
+            - census:205416 # Doyle
+            - census:134902 # Eastview
+            - census:191558 # Estill Springs
+            - census:175781 # Farragut
+            - census:175792 # Finger
+            - census:209513 # Greenback
+            - census:175758 # Gruetli-Laager
+            - census:134901 # Guys
+            - census:175723 # Harrogate
+            - census:209525 # Hendersonville
+            - census:175823 # Huntsville
+            - census:134869 # Jacksboro
+            - census:113356 # Jasper
+            - census:175797 # Kimball
+            - census:134916 # La Vergne
+            - census:175811 # Lobelville
+            - census:113347 # Loretto
+            - census:191555 # Louisville
+            - census:175838 # McMinnville
+            - census:209515 # Michie
+            - census:134895 # Milledgeville
+            - census:175752 # Minor Hill
+            - census:134904 # Monteagle
+            - census:134889 # Mosheim
+            - census:175770 # Mount Carmel
+            - census:175798 # New Hope
+            - census:113345 # New Market
+            - census:134873 # New Tazewell
+            - census:184265 # Pegram
+            - census:175787 # Philadelphia
+            - census:209521 # Pittman Center
+            - census:175836 # Plainview
+            - census:209499 # Pleasant View
+            - census:175799 # Powells Crossroads
+            - census:175753 # Rutledge
+            - census:194099 # Sneedville
+            - census:134920 # South Carthage
+            - census:191563 # Spring Hill
+            - census:175791 # Stantonville
+            - census:134907 # Sunbright
+            - census:175768 # Surgoinsville
+            - census:113319 # Tazewell
+            - census:175845 # Thompson's Station
+            - census:196027 # Three Way
+            - census:211258 # Unicoi
+            - census:175804 # Vonore
+            - census:113360 # Wartburg
+            - census:175831 # White House
+            - census:175822 # Winfield
+            - census:175810 # Woodland Mills
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Any municipality having a population of less than five thousand (5,000) shall, upon incorporation, have one (1) ward, and its board shall consist of a mayor and two (2) aldermen elected at large. Any municipality having a population of more than five thousand (5,000) shall, upon incorporation, have two (2) wards, and its board shall consist of a mayor to be elected at large and two (2) aldermen elected from each ward.'
+            citation: 'Tenn. Code Ann. § 6-3-101 (UniCourt TN Code r76)'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+          quote: 'At each election thereafter the mayor and aldermen shall be elected to four-year terms, except in transitional elections prescribed by subsection (c).'
+          citation: 'Tenn. Code Ann. § 6-3-101 (UniCourt TN Code r76)'
+        term_limit_terms: null
+        schedule: tn_muni_charter
+        track_set: tn_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
+          quote: "Notwithstanding other provisions of this part, municipal elections shall be nonpartisan. Municipal elections shall not require candidates to be nominated by political parties unless the municipality's charter specifically permits partisan elections."
+          citation: 'T.C.A. § 2-13-208'
+        powers:
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
+            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
+            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: municipal-mayor
         office_type: mayor
         applies_to: null
@@ -1015,3 +1131,1386 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+# Form of government and official MTAS charter links for all 345 Tennessee municipalities
+# (University of Tennessee Municipal Technical Advisory Service charter index).
+municipal_charters:
+  - city: 'Adams'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/adams
+  - city: 'Adamsville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/adamsville
+  - city: 'Alamo'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/alamo
+  - city: 'Alcoa'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/alcoa
+  - city: 'Alexandria'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/alexandria
+  - city: 'Algood'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/algood
+  - city: 'Allardt'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/allardt
+  - city: 'Altamont'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/altamont
+  - city: 'Ardmore'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ardmore
+  - city: 'Arlington'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/arlington
+  - city: 'Ashland City'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ashland-city
+  - city: 'Athens'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/athens
+  - city: 'Atoka'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/atoka
+  - city: 'Atwood'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/atwood
+  - city: 'Auburntown'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/auburntown
+  - city: 'Baileyton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/baileyton
+  - city: 'Baneberry'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/baneberry
+  - city: 'Bartlett'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bartlett
+  - city: 'Baxter'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/baxter
+  - city: 'Bean Station'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bean-station
+  - city: 'Beersheba Springs'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/beersheba-springs
+  - city: 'Bell Buckle'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bell-buckle
+  - city: 'Belle Meade'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/belle-meade
+  - city: 'Bells'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bells
+  - city: 'Benton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/benton
+  - city: 'Berry Hill'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/berry-hill
+  - city: 'Bethel Springs'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bethel-springs
+  - city: 'Big Sandy'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/big-sandy
+  - city: 'Blaine'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/blaine
+  - city: 'Bluff City'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bluff-city
+  - city: 'Bolivar'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bolivar
+  - city: 'Braden'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/braden
+  - city: 'Bradford'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bradford
+  - city: 'Brentwood'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/brentwood
+  - city: 'Brighton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/brighton
+  - city: 'Bristol'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/bristol
+  - city: 'Brownsville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/brownsville
+  - city: 'Bruceton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bruceton
+  - city: 'Bulls Gap'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/bulls-gap
+  - city: 'Burlison'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/burlison
+  - city: 'Burns'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/burns
+  - city: 'Byrdstown'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/byrdstown
+  - city: 'Calhoun'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/calhoun
+  - city: 'Camden'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/camden
+  - city: 'Carthage'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/carthage
+  - city: 'Caryville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/caryville
+  - city: 'Cedar Hill'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/cedar-hill
+  - city: 'Celina'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/celina
+  - city: 'Centertown'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/centertown
+  - city: 'Centerville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/centerville
+  - city: 'Chapel Hill'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/chapel-hill
+  - city: 'Charleston'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/charleston
+  - city: 'Charlotte'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/charlotte
+  - city: 'Chattanooga'
+    charter_type: 'Home Rule'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/chattanooga
+  - city: 'Church Hill'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/church-hill
+  - city: 'Clarksburg'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/clarksburg
+  - city: 'Clarksville'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/clarksville
+  - city: 'Cleveland'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/cleveland
+  - city: 'Clifton'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/clifton
+  - city: 'Clinton'
+    charter_type: 'Home Rule'
+    updated_through: '2012-01-01'
+    charter_url: https://www.mtas.tennessee.edu/charter/clinton
+  - city: 'Coalmont'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/coalmont
+  - city: 'Collegedale'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/collegedale
+  - city: 'Collierville'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/collierville
+  - city: 'Collinwood'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/collinwood
+  - city: 'Columbia'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/columbia
+  - city: 'Cookeville'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/cookeville
+  - city: 'Coopertown'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/coopertown
+  - city: 'Copperhill'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/copperhill
+  - city: 'Cornersville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/cornersville
+  - city: 'Cottage Grove'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/cottage-grove
+  - city: 'Covington'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/covington
+  - city: 'Cowan'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/cowan
+  - city: 'Crab Orchard'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/crab-orchard
+  - city: 'Cross Plains'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/cross-plains
+  - city: 'Crossville'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/crossville
+  - city: 'Crump'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/crump
+  - city: 'Cumberland City'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/cumberland-city
+  - city: 'Cumberland Gap'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/cumberland-gap
+  - city: 'Dandridge'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/dandridge
+  - city: 'Dayton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/dayton
+  - city: 'Decatur'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/decatur
+  - city: 'Decaturville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/decaturville
+  - city: 'Decherd'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/decherd
+  - city: 'Dickson'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/dickson
+  - city: 'Dover'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/dover
+  - city: 'Dowelltown'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/dowelltown
+  - city: 'Doyle'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/doyle
+  - city: 'Dresden'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/dresden
+  - city: 'Ducktown'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ducktown
+  - city: 'Dunlap'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/dunlap
+  - city: 'Dyer'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/dyer
+  - city: 'Dyersburg'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/dyersburg
+  - city: 'Eagleville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/eagleville
+  - city: 'East Ridge'
+    charter_type: 'Home Rule'
+    updated_through: '2022-04-28'
+    charter_url: https://www.mtas.tennessee.edu/charter/east-ridge
+  - city: 'Eastview'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/eastview
+  - city: 'Elizabethton'
+    charter_type: 'General Law Modified Manager-Council'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/elizabethton
+  - city: 'Elkton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/elkton
+  - city: 'Englewood'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/englewood
+  - city: 'Enville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/enville
+  - city: 'Erin'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/erin
+  - city: 'Erwin'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/erwin
+  - city: 'Estill Springs'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/estill-springs
+  - city: 'Ethridge'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ethridge
+  - city: 'Etowah'
+    charter_type: 'Home Rule'
+    updated_through: '2014-08-07'
+    charter_url: https://www.mtas.tennessee.edu/charter/etowah
+  - city: 'Fairview'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/fairview
+  - city: 'Farragut'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/farragut
+  - city: 'Fayetteville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/fayetteville
+  - city: 'Finger'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/finger
+  - city: 'Forest Hills'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/forest-hills
+  - city: 'Franklin'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/franklin
+  - city: 'Friendship'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/friendship
+  - city: 'Friendsville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/friendsville
+  - city: 'Gadsden'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gadsden
+  - city: 'Gainesboro'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gainesboro
+  - city: 'Gallatin'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/gallatin
+  - city: 'Gallaway'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gallaway
+  - city: 'Garland'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/garland
+  - city: 'Gates'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gates
+  - city: 'Gatlinburg'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gatlinburg
+  - city: 'Germantown'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/germantown
+  - city: 'Gibson'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gibson
+  - city: 'Gilt Edge'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gilt-edge
+  - city: 'Gleason'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gleason
+  - city: 'Goodlettsville'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/goodlettsville
+  - city: 'Gordonsville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gordonsville
+  - city: 'Grand Junction'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/grand-junction
+  - city: 'Graysville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/graysville
+  - city: 'Greenback'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/greenback
+  - city: 'Greenbrier'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/greenbrier
+  - city: 'Greeneville'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/greeneville
+  - city: 'Greenfield'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/greenfield
+  - city: 'Gruetli-Laager'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/gruetli-laager
+  - city: 'Guys'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/guys
+  - city: 'Halls'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/halls
+  - city: 'Harriman'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/harriman
+  - city: 'Harrogate'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/harrogate
+  - city: 'Hartsville'
+    charter_type: 'Metropolitan Government'
+    updated_through: '2022-08-01'
+    charter_url: https://www.mtas.tennessee.edu/charter/hartsville
+  - city: 'Henderson'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/henderson
+  - city: 'Hendersonville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/hendersonville
+  - city: 'Henning'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/henning
+  - city: 'Henry'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/henry
+  - city: 'Hickory Valley'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/hickory-valley
+  - city: 'Hohenwald'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/hohenwald
+  - city: 'Hollow Rock'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/hollow-rock
+  - city: 'Hornbeak'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/hornbeak
+  - city: 'Hornsby'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/hornsby
+  - city: 'Humboldt'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/humboldt
+  - city: 'Huntingdon'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/huntingdon
+  - city: 'Huntland'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/huntland
+  - city: 'Huntsville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/huntsville
+  - city: 'Jacksboro'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/jacksboro
+  - city: 'Jackson'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/jackson
+  - city: 'Jamestown'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/jamestown
+  - city: 'Jasper'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/jasper
+  - city: 'Jefferson City'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/jefferson-city
+  - city: 'Jellico'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/jellico
+  - city: 'Johnson City'
+    charter_type: 'Home Rule'
+    updated_through: '2014-01-01'
+    charter_url: https://www.mtas.tennessee.edu/charter/johnson-city
+  - city: 'Jonesborough'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/jonesborough
+  - city: 'Kenton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/kenton
+  - city: 'Kimball'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/kimball
+  - city: 'Kingsport'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/kingsport
+  - city: 'Kingston'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/kingston
+  - city: 'Kingston Springs'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/kingston-springs
+  - city: 'Knoxville'
+    charter_type: 'Home Rule'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/knoxville
+  - city: 'La Grange'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/la-grange
+  - city: 'La Vergne'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/la-vergne
+  - city: 'Lafayette'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lafayette
+  - city: 'LaFollette'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lafollette
+  - city: 'Lakeland'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lakeland
+  - city: 'Lakesite'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lakesite
+  - city: 'Lawrenceburg'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lawrenceburg
+  - city: 'Lebanon'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/lebanon
+  - city: 'Lenoir City'
+    charter_type: 'Home Rule'
+    updated_through: '2012-01-01'
+    charter_url: https://www.mtas.tennessee.edu/charter/lenoir-city
+  - city: 'Lewisburg'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lewisburg
+  - city: 'Lexington'
+    charter_type: 'Private Act'
+    updated_through: '2025-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lexington
+  - city: 'Liberty'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/liberty
+  - city: 'Linden'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/linden
+  - city: 'Livingston'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/livingston
+  - city: 'Lobelville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lobelville
+  - city: 'Lookout Mountain'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lookout-mountain
+  - city: 'Loretto'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/loretto
+  - city: 'Loudon'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/loudon
+  - city: 'Louisville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/louisville
+  - city: 'Luttrell'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/luttrell
+  - city: 'Lynchburg'
+    charter_type: 'Metropolitan Government'
+    updated_through: '2012-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lynchburg
+  - city: 'Lynnville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/lynnville
+  - city: 'Madisonville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/madisonville
+  - city: 'Manchester'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/manchester
+  - city: 'Martin'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/martin
+  - city: 'Maryville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/maryville
+  - city: 'Mason'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mason
+  - city: 'Maury City'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/maury-city
+  - city: 'Maynardville'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/maynardville
+  - city: 'McEwen'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mcewen
+  - city: 'McKenzie'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mckenzie
+  - city: 'McLemoresville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mclemoresville
+  - city: 'McMinnville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mcminnville
+  - city: 'Medina'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/medina
+  - city: 'Medon'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/medon
+  - city: 'Memphis'
+    charter_type: 'Home Rule'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/memphis
+  - city: 'Michie'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/michie
+  - city: 'Middleton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/middleton
+  - city: 'Milan'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/milan
+  - city: 'Milledgeville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/milledgeville
+  - city: 'Millersville'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/millersville
+  - city: 'Millington'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/millington
+  - city: 'Minor Hill'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/minor-hill
+  - city: 'Mitchellville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mitchellville
+  - city: 'Monteagle'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/monteagle
+  - city: 'Monterey'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/monterey
+  - city: 'Morrison'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/morrison
+  - city: 'Morristown'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/morristown
+  - city: 'Moscow'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/moscow
+  - city: 'Mosheim'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mosheim
+  - city: 'Mount Carmel'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mount-carmel
+  - city: 'Mount Pleasant'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mount-pleasant
+  - city: 'Mountain City'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/mountain-city
+  - city: 'Mt. Juliet'
+    charter_type: 'Home Rule'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/mt-juliet
+  - city: 'Munford'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/munford
+  - city: 'Murfreesboro'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/murfreesboro
+  - city: 'Nashville'
+    charter_type: 'Metropolitan Government'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/nashville
+  - city: 'New Hope'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/new-hope
+  - city: 'New Johnsonville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/new-johnsonville
+  - city: 'New Market'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/new-market
+  - city: 'New Tazewell'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/new-tazewell
+  - city: 'Newbern'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/newbern
+  - city: 'Newport'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/newport
+  - city: 'Niota'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/niota
+  - city: 'Nolensville'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/nolensville
+  - city: 'Normandy'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/normandy
+  - city: 'Norris'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/norris
+  - city: 'Oak Hill'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/oak-hill
+  - city: 'Oak Ridge'
+    charter_type: 'Home Rule'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/oak-ridge
+  - city: 'Oakdale'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/oakdale
+  - city: 'Oakland'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/oakland
+  - city: 'Obion'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/obion
+  - city: 'Oliver Springs'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/oliver-springs
+  - city: 'Oneida'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/oneida
+  - city: 'Orlinda'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/orlinda
+  - city: 'Orme'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/orme
+  - city: 'Palmer'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/palmer
+  - city: 'Paris'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/paris
+  - city: "Parker's Crossroads"
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/parkers-crossroads
+  - city: 'Parrottsville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/parrottsville
+  - city: 'Parsons'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/parsons
+  - city: 'Pegram'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/pegram
+  - city: 'Petersburg'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/petersburg
+  - city: 'Philadelphia'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/philadelphia
+  - city: 'Pigeon Forge'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/pigeon-forge
+  - city: 'Pikeville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/pikeville
+  - city: 'Piperton'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/piperton
+  - city: 'Pittman Center'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/pittman-center
+  - city: 'Plainview'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/plainview
+  - city: 'Pleasant Hill'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/pleasant-hill
+  - city: 'Pleasant View'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/pleasant-view
+  - city: 'Portland'
+    charter_type: 'Private Act'
+    updated_through: '2024-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/portland
+  - city: 'Powells Crossroads'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/powells-crossroads
+  - city: 'Pulaski'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/pulaski
+  - city: 'Puryear'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/puryear
+  - city: 'Ramer'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ramer
+  - city: 'Red Bank'
+    charter_type: 'Home Rule'
+    updated_through: '2012-01-01'
+    charter_url: https://www.mtas.tennessee.edu/charter/red-bank
+  - city: 'Red Boiling Springs'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/red-boiling-springs
+  - city: 'Ridgely'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ridgely
+  - city: 'Ridgeside'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ridgeside
+  - city: 'Ridgetop'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ridgetop
+  - city: 'Ripley'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/ripley
+  - city: 'Rives'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/rives
+  - city: 'Rockford'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/rockford
+  - city: 'Rockwood'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/rockwood
+  - city: 'Rocky Top'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/rocky-top
+  - city: 'Rogersville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/rogersville
+  - city: 'Rossville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/rossville
+  - city: 'Rutherford'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/rutherford
+  - city: 'Rutledge'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/rutledge
+  - city: 'Saltillo'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/saltillo
+  - city: 'Samburg'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/samburg
+  - city: 'Sardis'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/sardis
+  - city: 'Saulsbury'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/saulsbury
+  - city: 'Savannah'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/savannah
+  - city: 'Scotts Hill'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/scotts-hill
+  - city: 'Selmer'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/selmer
+  - city: 'Sevierville'
+    charter_type: 'Home Rule'
+    updated_through: '2016-01-01'
+    charter_url: https://www.mtas.tennessee.edu/charter/sevierville
+  - city: 'Sharon'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/sharon
+  - city: 'Shelbyville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/shelbyville
+  - city: 'Signal Mountain'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/signal-mountain
+  - city: 'Silerton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/silerton
+  - city: 'Slayden'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/slayden
+  - city: 'Smithville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/smithville
+  - city: 'Smyrna'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/smyrna
+  - city: 'Sneedville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/sneedville
+  - city: 'Soddy-Daisy'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/soddy-daisy
+  - city: 'Somerville'
+    charter_type: 'Private Act'
+    updated_through: null
+    charter_url: https://www.mtas.tennessee.edu/charter/somerville
+  - city: 'South Carthage'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/south-carthage
+  - city: 'South Fulton'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/south-fulton
+  - city: 'South Pittsburg'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/south-pittsburg
+  - city: 'Sparta'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/sparta
+  - city: 'Spencer'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/spencer
+  - city: 'Spring City'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/spring-city
+  - city: 'Spring Hill'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/spring-hill
+  - city: 'Springfield'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/springfield
+  - city: 'St. Joseph'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/st-joseph
+  - city: 'Stanton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/stanton
+  - city: 'Stantonville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/stantonville
+  - city: 'Sunbright'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/sunbright
+  - city: 'Surgoinsville'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/surgoinsville
+  - city: 'Sweetwater'
+    charter_type: 'Home Rule'
+    updated_through: '2024-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/sweetwater
+  - city: 'Tazewell'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/tazewell
+  - city: 'Tellico Plains'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/tellico-plains
+  - city: 'Tennessee Ridge'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/tennessee-ridge
+  - city: "Thompson's Station"
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/thompsons-station
+  - city: 'Three Way'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/three-way
+  - city: 'Tiptonville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/tiptonville
+  - city: 'Toone'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/toone
+  - city: 'Townsend'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/townsend
+  - city: 'Tracy City'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/tracy-city
+  - city: 'Trenton'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/trenton
+  - city: 'Trezevant'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/trezevant
+  - city: 'Trimble'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/trimble
+  - city: 'Troy'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/troy
+  - city: 'Tullahoma'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/tullahoma
+  - city: 'Tusculum'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/tusculum
+  - city: 'Unicoi'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/unicoi
+  - city: 'Union City'
+    charter_type: 'General Law Modified Manager-Council'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/union-city
+  - city: 'Vanleer'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/vanleer
+  - city: 'Viola'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/viola
+  - city: 'Vonore'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/vonore
+  - city: 'Walden'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/walden
+  - city: 'Wartburg'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/wartburg
+  - city: 'Wartrace'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/wartrace
+  - city: 'Watauga'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/watauga
+  - city: 'Watertown'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/watertown
+  - city: 'Waverly'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/waverly
+  - city: 'Waynesboro'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/waynesboro
+  - city: 'Westmoreland'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/westmoreland
+  - city: 'White Bluff'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/white-bluff
+  - city: 'White House'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/white-house
+  - city: 'White Pine'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/white-pine
+  - city: 'Whiteville'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/whiteville
+  - city: 'Whitwell'
+    charter_type: 'Home Rule'
+    updated_through: '2012-01-01'
+    charter_url: https://www.mtas.tennessee.edu/charter/whitwell
+  - city: 'Williston'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/williston
+  - city: 'Winchester'
+    charter_type: 'Private Act'
+    updated_through: '2025-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/winchester
+  - city: 'Winfield'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/winfield
+  - city: 'Woodbury'
+    charter_type: 'Private Act'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/woodbury
+  - city: 'Woodland Mills'
+    charter_type: 'General Law Mayor-Alderman'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/woodland-mills
+  - city: 'Yorkville'
+    charter_type: 'General Law Manager-Commission'
+    updated_through: '2026-12-31'
+    charter_url: https://www.mtas.tennessee.edu/charter/yorkville

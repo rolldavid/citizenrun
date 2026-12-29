@@ -76,9 +76,9 @@ afterEach(() => {
   resetNavigationState();
 });
 
-function setIssuesRoute(reply: StubReply | ((index: number) => StubReply)): StubRoute {
+function changeIssuesRoute(reply: StubReply | ((index: number) => StubReply)): StubRoute {
   return {
-    method: 'PUT',
+    method: 'PATCH',
     path: '/v1/me/issues',
     reply: (_request, index) => (typeof reply === 'function' ? reply(index) : reply),
   };
@@ -98,8 +98,8 @@ async function loaded(me: Me = ME) {
   return hook;
 }
 
-function puts() {
-  return stub.requests.filter((request) => request.method === 'PUT');
+function saves() {
+  return stub.requests.filter((request) => request.method === 'PATCH');
 }
 
 describe('useSettingsIssuesViewModel', () => {
@@ -114,8 +114,7 @@ describe('useSettingsIssuesViewModel', () => {
   });
 
   it('saves, then reports saved', async () => {
-    const saved = fixtureMe({ issues: NEW_PICKS });
-    stub.use([ISSUES_ROUTE, setIssuesRoute(json(200, saved))]);
+    stub.use([ISSUES_ROUTE, changeIssuesRoute(json(200, { issues: NEW_PICKS }))]);
     const hook = await loaded();
 
     act(() => {
@@ -126,12 +125,13 @@ describe('useSettingsIssuesViewModel', () => {
     await waitFor(() => {
       expect(dataOf(hook.result.current).submit).toEqual({ status: 'saved', errorCode: null });
     });
-    expect(puts().map((request) => request.body)).toEqual([
+    expect(saves().map((request) => request.body)).toEqual([
       {
-        issues: [
-          { issueId: 'climate', starred: false },
-          { issueId: 'schools', starred: true },
-          { issueId: 'transit', starred: false },
+        // What changed and nothing else: "climate" is as it was, so it is not named.
+        changes: [
+          { issueId: 'rent-housing', liked: false },
+          { issueId: 'schools', liked: true, starred: true },
+          { issueId: 'transit', liked: true, starred: false },
         ],
       },
     ]);
@@ -139,8 +139,63 @@ describe('useSettingsIssuesViewModel', () => {
     expect(routerCalls).toEqual([]);
   });
 
+  it('takes no like at all and every one there is', async () => {
+    const all = ISSUES.map((issue) => ({ issueId: issue.id, starred: false }));
+    stub.use([
+      ISSUES_ROUTE,
+      changeIssuesRoute((index) => json(200, { issues: index === 0 ? [] : all })),
+    ]);
+    const hook = await loaded();
+    expect(dataOf(hook.result.current).limits).toEqual({
+      min: 0,
+      max: ISSUES.length,
+      maxStarred: 3,
+    });
+    for (const picks of [[], all]) {
+      act(() => {
+        dataOf(hook.result.current).onContinue(picks);
+      });
+      await waitFor(() => {
+        expect(dataOf(hook.result.current).submit.status).toBe('saved');
+      });
+      expect(readMeFromCache(hook.client)?.issues).toEqual(picks);
+    }
+    expect(saves()).toHaveLength(2);
+  });
+
+  it('a like made elsewhere stays: it is neither named nor lost', async () => {
+    const elsewhere = { issueId: 'transit', starred: false };
+    stub.use([
+      ISSUES_ROUTE,
+      changeIssuesRoute(json(200, { issues: [...SAVED_PICKS.slice(1), elsewhere] })),
+    ]);
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook.result.current).onContinue(SAVED_PICKS.slice(1));
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).submit.status).toBe('saved');
+    });
+    expect(saves().map((request) => request.body)).toEqual([
+      { changes: [{ issueId: 'rent-housing', liked: false }] },
+    ]);
+    expect(dataOf(hook.result.current).initial).toContainEqual(elsewhere);
+  });
+
+  it('a save with nothing changed is saved without a request', async () => {
+    stub.use([ISSUES_ROUTE]);
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook.result.current).onContinue(SAVED_PICKS);
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).submit.status).toBe('saved');
+    });
+    expect(saves()).toEqual([]);
+  });
+
   it('shows a refused save without saved', async () => {
-    stub.use([ISSUES_ROUTE, setIssuesRoute(apiError(429, 'rate_limited'))]);
+    stub.use([ISSUES_ROUTE, changeIssuesRoute(apiError(429, 'rate_limited'))]);
     const hook = await loaded();
 
     act(() => {
@@ -154,6 +209,24 @@ describe('useSettingsIssuesViewModel', () => {
       });
     });
     expect(routerCalls).toEqual([]);
+  });
+
+  it('reads the account again when another device has set stars that make too many', async () => {
+    const now = [...SAVED_PICKS, { issueId: 'transit', starred: true }];
+    stub.use([
+      ISSUES_ROUTE,
+      changeIssuesRoute(apiError(400, 'invalid_request', { fields: { changes: 'too_many' } })),
+      { method: 'GET', path: '/v1/me', reply: json(200, fixtureMe({ issues: now })) },
+    ]);
+    const hook = await loaded();
+    act(() => {
+      dataOf(hook.result.current).onContinue(NEW_PICKS);
+    });
+    await waitFor(() => {
+      expect(dataOf(hook.result.current).submit).toEqual({ status: 'idle', errorCode: null });
+    });
+    // The page now holds the other device's stars, and says how many there may be.
+    expect(dataOf(hook.result.current).initial).toEqual(now);
   });
 
   it('goes back to settings', async () => {
@@ -180,8 +253,8 @@ describe('useSettingsIssuesViewModel', () => {
   it('clears saved on the next change', async () => {
     stub.use([
       ISSUES_ROUTE,
-      setIssuesRoute((index) =>
-        index === 0 ? json(200, fixtureMe({ issues: NEW_PICKS })) : { kind: 'hang' },
+      changeIssuesRoute((index) =>
+        index === 0 ? json(200, { issues: NEW_PICKS }) : { kind: 'hang' },
       ),
     ]);
     const hook = await loaded();
@@ -197,6 +270,6 @@ describe('useSettingsIssuesViewModel', () => {
     });
 
     expect(dataOf(hook.result.current).submit.status).toBe('sending');
-    expect(puts()).toHaveLength(2);
+    expect(saves()).toHaveLength(2);
   });
 });

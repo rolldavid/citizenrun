@@ -1,0 +1,10 @@
+{
+  "url": "https://static.electionresults.vermont.gov/elections/68d61e96-1d28-4210-8c1d-8e90512ae105.json",
+  "fetchedAt": "2026-12-27T12:11:30.000Z",
+  "sha256": "b91e89344e0af73e10cfb263b5c99d382ef0f15ac3c27da3547e6a9639860d2c",
+  "contentType": "application/json",
+  "originalSha256": "f4f6a07a93c0765c14083284c64cfabec6c618854e5f875728ae3f40aa37c035",
+  "transformations": [
+    "combined electionDetails with Addison County contests and seven town JP contests (Barton, Cornwall, Hardwick, Orwell, Shoreham, Sunderland, Wallingford) from official shards"
+  ]
+}

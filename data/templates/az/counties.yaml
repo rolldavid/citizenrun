@@ -865,3 +865,58 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'constable-placeholder'
+        office_type: 'county-row-other'
+        applies_to: null
+        title: 'Constable, {jurisdiction}'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.azleg.gov/ars/22/00102.htm'
+          quote: 'The officers of justice precincts shall be a justice of the peace and a constable, who shall be elected by the qualified electors of the precinct at the general election for state and county officers for terms of four years each.'
+          citation: 'A.R.S. § 22-102'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.azleg.gov/ars/22/00111.htm'
+          quote: 'In each justice precinct there shall be elected by the qualified electors of the precinct, at the general election, one justice of the peace, who shall hold office for a term of four years from January 1 following his election, and who may continue in office during his candidacy for another judicial office of the state and, if elected, until he assumes the duties of the other judicial office.'
+          citation: 'A.R.S. §§ 22-102, 22-111'
+        retention: null
+        schedule: 'az_county_quadrennial'
+        track_set: 'az_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://www.azleg.gov/ars/16/00301.htm'
+          quote: 'At a primary election, each political party entitled and intending to make nominations for the ensuing general or special election, if it desires to have the names of its candidates printed on the official ballot at that general or special election, shall nominate its candidates for all elective, senatorial, congressional, state, judicial, county and precinct offices to be filled at such election except as provided in section 16-344.'
+          citation: 'A.R.S. § 16-301(A)'
+        powers:
+          - power: 'jail-and-patrol'
+            relevance: 1
+            source_url: 'https://www.azleg.gov/ars/22/00131.htm'
+            quote: 'Constables shall attend the courts of justices of the peace within their precincts when required, and within their counties shall execute, serve and return all processes, warrants and notices directed or delivered to them by a justice of the peace of the county or by competent authority.'
+            citation: 'A.R.S. § 22-131(A)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'min_age'
+            value: '18'
+            source_url: 'https://www.azleg.gov/ars/11/00402.htm'
+            quote: 'A person shall not be eligible for a county office, whether elective or appointive, nor shall a certificate of election or commission issue to any person, unless he is, at the time of his election or appointment, eighteen years of age or over, a resident of the state, an elector of the county or precinct in which the duties of the office are to be exercised and able to read and write the English language.'
+            citation: 'A.R.S. § 11-402'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        placeholder: true

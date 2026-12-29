@@ -22,6 +22,7 @@ import {
   cssLevelColor,
   issue,
   LEVEL_IDS,
+  openSeatCertainty,
   signInPath,
   size,
   START_PATH,
@@ -74,15 +75,15 @@ function tileOf(item: ExploreFirstItem, t: TFunction, ctx: CardContext): Tile {
       alt: newFilingAltText({ office, candidacy, filedCount: null }, t, ctx),
     };
   }
-  const data = { office, featuredPerson: office.featuredOfficeholder, lastResult: null };
-  const model = buildOfficeThumb(data, t, ctx);
-  const noFoot = model.figure === null && model.missing === null;
+  // The tile's name says facts alone, no seat that is only likely to be open.
+  const isGuess = office.openSeat !== null && openSeatCertainty(office.openSeat) !== 'certain';
+  const data = {
+    office: isGuess ? { ...office, openSeat: null } : office,
+    featuredPerson: office.featuredOfficeholder,
+    lastResult: null,
+  };
   return {
-    model: {
-      ...model,
-      missing: noFoot ? t('cards:thumb.payUnknown') : model.missing,
-      open: office.openSeat === 'not_running' ? t('explore:tile.likelyOpen') : model.open,
-    },
+    model: buildOfficeThumb(data, t, ctx),
     href: `/office/${office.slug}`,
     alt: runAgainstAltText(data, t, ctx),
   };

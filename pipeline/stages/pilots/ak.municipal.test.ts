@@ -282,13 +282,20 @@ describe('Alaska municipal fragment', () => {
     expect(electionDates(KETCHIKAN, 'Ketchikan city Mayor')).toEqual([
       ['2027-10-05', 'general', null],
     ]);
+    // Fairbanks City Council elects two of six seats every first Tuesday of October (elected_in_part).
+    expect(electionDates(FAIRBANKS, 'Fairbanks city City Council')).toEqual([
+      ['2026-10-06', 'general', null],
+      ['2027-10-05', 'general', null],
+      ['2028-10-03', 'general', null],
+      ['2029-10-02', 'general', null],
+    ]);
+    expect(officeByTitle(FAIRBANKS, 'Fairbanks city City Council').seats_up_next).toBeNull();
     // A general law city's regular election is annual (AS 29.26.040) and its three-year terms
     // name no year of their own: not known (D-923). A home rule charter's day is not read.
     for (const [key, title] of [
       [NOME, 'Nome city Mayor'],
       [NOME, 'Nome city City Council'],
       [FAIRBANKS, 'Fairbanks city Mayor'],
-      [FAIRBANKS, 'Fairbanks city City Council'],
       [SITKA, 'Sitka city and borough Mayor'],
       [SITKA, 'Sitka city and borough Assembly'],
       [NORTH_POLE, 'North Pole city Mayor'],
