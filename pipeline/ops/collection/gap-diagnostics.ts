@@ -7,6 +7,12 @@ import { z } from 'zod';
 import { CMS_FAMILIES, cmsFamilyFromToken } from '../../crawlers/parsers/bodies/cms.ts';
 import type { CmsFamily } from '../../crawlers/parsers/bodies/cms.ts';
 import type { ResultRoute } from './contest-feedback.ts';
+import { renderDailyExceptionReportMarkdown } from './daily-exception-report.ts';
+import type {
+  DailyExceptionReport,
+  ImmediateSafetyStop,
+  SharedCauseDirectoryWorkOrder,
+} from './daily-exception-report.ts';
 import type { Dispatch } from './dispatch.ts';
 import type { Plan } from './engine.ts';
 
@@ -215,6 +221,9 @@ export type GapDiagnostics = {
   readonly cmsFailures: CmsFailureSummary;
   readonly resultsBacklog: ResultsBacklogSummary;
   readonly crawlDiscovery: CrawlDiscoverySummary;
+  readonly directoryWorkOrders?: readonly SharedCauseDirectoryWorkOrder[];
+  readonly immediateSafetyStops?: readonly ImmediateSafetyStop[];
+  readonly dailyExceptionReport?: DailyExceptionReport;
 };
 
 export type StateGapInput = {
@@ -647,6 +656,27 @@ export function createGapDiagnosticsAccumulator() {
   const crawlByCms = new Map<string, CmsPlatformAccumulator>();
   const crawlFailureReasons = new Map<string, { count: number; byState: Map<string, number> }>();
   const crawlByState = new Map<string, StateCrawlAccumulator>();
+  const directoryWorkOrders = new Map<string, SharedCauseDirectoryWorkOrder>();
+  const immediateSafetyStops = new Map<string, ImmediateSafetyStop>();
+  let dailyExceptionReport: DailyExceptionReport | undefined;
+
+  function addDirectoryWorkOrders(orders: readonly SharedCauseDirectoryWorkOrder[]): void {
+    for (const order of orders) {
+      directoryWorkOrders.set(order.workOrderId, order);
+    }
+  }
+
+  function addImmediateSafetyStops(stops: readonly ImmediateSafetyStop[]): void {
+    for (const stop of stops) {
+      immediateSafetyStops.set(stop.stopId, stop);
+    }
+  }
+
+  function setDailyExceptionReport(report: DailyExceptionReport): void {
+    dailyExceptionReport = report;
+    addDirectoryWorkOrders(report.repairWorkOrders);
+    addImmediateSafetyStops(report.immediateSafetyStops);
+  }
 
   function bumpCms(platform: string): CmsPlatformAccumulator {
     const existing = crawlByCms.get(platform);
@@ -1348,6 +1378,26 @@ export function createGapDiagnosticsAccumulator() {
         failedCrawlReasons,
         topStates: topCrawlStates,
       },
+      ...(directoryWorkOrders.size > 0
+        ? {
+            directoryWorkOrders: [...directoryWorkOrders.values()].sort(
+              (a, b) =>
+                b.totalUnexpectedLost - a.totalUnexpectedLost ||
+                a.sharedCauseKey.localeCompare(b.sharedCauseKey),
+            ),
+          }
+        : {}),
+      ...(immediateSafetyStops.size > 0
+        ? {
+            immediateSafetyStops: [...immediateSafetyStops.values()].sort(
+              (a, b) =>
+                b.affectedSeats - a.affectedSeats ||
+                a.state.localeCompare(b.state) ||
+                a.reader.localeCompare(b.reader),
+            ),
+          }
+        : {}),
+      ...(dailyExceptionReport !== undefined ? { dailyExceptionReport } : {}),
     };
   }
 
@@ -1357,6 +1407,9 @@ export function createGapDiagnosticsAccumulator() {
     addCmsFailureDiagnostics,
     addResultRoutes,
     addBodyDiscovery,
+    addDirectoryWorkOrders,
+    addImmediateSafetyStops,
+    setDailyExceptionReport,
     finish,
   };
 }
@@ -1513,6 +1566,36 @@ export function renderGapDiagnosticsMarkdown(report: GapDiagnostics): string[] {
           `| ${c.platform} | ${String(c.sites)} | ${String(c.bodies)} | ${String(c.noBodyPages)} | ${String(c.withMembers)} | ${String(c.withoutMembers)} | ${c.topUnitKind ?? '—'} | ${c.topState || '—'} |`,
       ),
     );
+  }
+  if (report.dailyExceptionReport !== undefined) {
+    lines.push('', ...renderDailyExceptionReportMarkdown(report.dailyExceptionReport));
+  } else {
+    if (report.immediateSafetyStops && report.immediateSafetyStops.length > 0) {
+      lines.push(
+        '',
+        '#### Immediate safety stops (0-night wait)',
+        '',
+        '| State | Reader | Directory | Reason | Affected seats | Action |',
+        '|---|---|---|---|---:|---|',
+        ...report.immediateSafetyStops.map(
+          (stop) =>
+            `| ${stop.state} | ${stop.reader} | ${stop.directory} | ${stop.reason} | ${String(stop.affectedSeats)} | ${stop.action} |`,
+        ),
+      );
+    }
+    if (report.directoryWorkOrders && report.directoryWorkOrders.length > 0) {
+      lines.push(
+        '',
+        '#### Two-night shared-cause directory work orders',
+        '',
+        '| Shared cause | Reader | States | Directories | Nights | Unexpected lost | Classification |',
+        '|---|---|---|---:|---:|---:|---|',
+        ...report.directoryWorkOrders.map(
+          (wo) =>
+            `| ${wo.sharedCauseKey} | ${wo.reader} | ${wo.states.join(', ')} | ${String(wo.directories.length)} | ${String(wo.consecutiveNights)} | ${String(wo.totalUnexpectedLost)} | ${wo.causeClassification} |`,
+        ),
+      );
+    }
   }
   return lines;
 }

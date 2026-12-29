@@ -388,6 +388,12 @@ import {
   parseAdapterHealthInput,
   renderAdapterHealthMarkdown,
 } from './ops/adapter-health.ts';
+import {
+  NightlyDirectoryHistorySchema,
+  buildDailyExceptionReport,
+  parseDailyExceptionReportInput,
+  renderDailyExceptionReportMarkdown,
+} from './ops/collection/daily-exception-report.ts';
 import { CoverageReportMissing, coverageDiffLines, runCoverageDiff } from './ops/coverage-diff.ts';
 import {
   EditionIncompatible,
@@ -570,6 +576,8 @@ export type CliDeps = {
   readonly dailyPlan?: (opts: DailyPlanOptions) => Promise<DailyGapPlan>;
   /** `adapter-health`: default local metrics path when `--input` is omitted. */
   readonly adapterHealthDefaultPath?: () => string;
+  /** `daily-exception-report`: default local input path when `--input` is omitted. */
+  readonly dailyExceptionReportDefaultPath?: () => string;
   /** `mo-filing-notices`: Missouri Census unit table unless loaded from the Census listing. */
   readonly moCensusUnits?: (ctx: RunContext) => Promise<readonly MoCensusUnit[]>;
   /** `mn-filing-notices`: Minnesota township Census unit table unless loaded from the Census listing. */
@@ -2033,6 +2041,114 @@ function adapterHealthCommand(deps: CliDeps): Command {
         console.log(renderAdapterHealthMarkdown(report).trimEnd());
       } else {
         console.log(JSON.stringify(report, null, 2));
+      }
+      return Promise.resolve(0);
+    },
+  };
+}
+
+const DAILY_EXCEPTION_REPORT_USAGE =
+  'daily-exception-report [--input <path>] [--history <path>] [--history-out <path>] [--summary]';
+const DAILY_EXCEPTION_REPORT_FLAGS = new Set([SUMMARY_SWITCH, 'input', 'history', 'history-out']);
+
+/**
+ * `daily-exception-report`: evaluates nightly directory funnel history (including zero-count
+ * nights) for two-night shared-cause work orders, triggers immediate 0-night safety stops,
+ * builds the edition transition bridge, and prints one zero-PII daily exception report.
+ */
+function dailyExceptionReportCommand(deps: CliDeps): Command {
+  return {
+    name: 'daily-exception-report',
+    usage: DAILY_EXCEPTION_REPORT_USAGE,
+    description:
+      'Evaluate nightly directory work orders, immediate safety stops, and edition transition bridge.',
+    needsFetcher: () => false,
+    run() {
+      return Promise.reject(new Error('daily-exception-report runs without the environment'));
+    },
+    runWithoutEnv(args) {
+      const summaryFlag = args.flags.get(SUMMARY_SWITCH);
+      if (
+        args.states !== null ||
+        args.dryRun ||
+        [...args.flags.keys()].some((flag) => !DAILY_EXCEPTION_REPORT_FLAGS.has(flag)) ||
+        (summaryFlag !== undefined && summaryFlag !== SWITCH_ON)
+      ) {
+        console.error(`usage: pnpm run pipeline ${DAILY_EXCEPTION_REPORT_USAGE}`);
+        return Promise.resolve(2);
+      }
+
+      const explicitInput = args.flags.get('input');
+      const defaultPath =
+        deps.dailyExceptionReportDefaultPath?.() ??
+        join(repoRoot(), 'pipeline-state', 'daily-exception-input.json');
+      const targetPath = explicitInput ?? (existsSync(defaultPath) ? defaultPath : null);
+
+      const today = new Date().toISOString().slice(0, 10);
+      let inputPayload: ReturnType<typeof parseDailyExceptionReportInput> =
+        parseDailyExceptionReportInput({
+          day: today,
+          baselineEditionId: 'baseline-none',
+          candidateEditionId: 'candidate-none',
+        });
+
+      if (targetPath !== null) {
+        if (!existsSync(targetPath)) {
+          console.error(`daily-exception-report: input file not found: ${targetPath}`);
+          return Promise.resolve(2);
+        }
+        try {
+          const parsedJson: unknown = JSON.parse(readFileSync(targetPath, 'utf8'));
+          inputPayload = parseDailyExceptionReportInput(parsedJson);
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`daily-exception-report: invalid input (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      }
+
+      const historyPath = args.flags.get('history');
+      if (historyPath !== undefined) {
+        if (!existsSync(historyPath)) {
+          console.error(`daily-exception-report: history file not found: ${historyPath}`);
+          return Promise.resolve(2);
+        }
+        try {
+          const parsedHistory = NightlyDirectoryHistorySchema.parse(
+            JSON.parse(readFileSync(historyPath, 'utf8')),
+          );
+          inputPayload = { ...inputPayload, history: parsedHistory };
+        } catch (error) {
+          const errorCode = error instanceof Error ? error.name : 'Error';
+          console.error(`daily-exception-report: invalid history (${errorCode})`);
+          return Promise.resolve(2);
+        }
+      }
+
+      let built: ReturnType<typeof buildDailyExceptionReport>;
+      try {
+        built = buildDailyExceptionReport(inputPayload);
+      } catch (error) {
+        const errorCode = error instanceof Error ? error.name : 'Error';
+        console.error(`daily-exception-report: build failed (${errorCode})`);
+        return Promise.resolve(2);
+      }
+
+      const historyOut = args.flags.get('history-out');
+      if (historyOut !== undefined) {
+        const resolvedOut = isAbsolute(historyOut) ? historyOut : resolve(repoRoot(), historyOut);
+        mkdirSync(dirname(resolvedOut), { recursive: true });
+        writeFileSync(
+          resolvedOut,
+          `${JSON.stringify(built.evaluation.updatedHistory, null, 2)}\n`,
+          'utf8',
+        );
+      }
+
+      if (summaryFlag !== undefined) {
+        console.log(renderDailyExceptionReportMarkdown(built.report).join('\n'));
+      } else {
+        console.log(JSON.stringify(built.report, null, 2));
       }
       return Promise.resolve(0);
     },
@@ -6880,6 +6996,7 @@ function buildCommands(deps: CliDeps): readonly Command[] {
     },
     dailyPlanCommand(deps),
     adapterHealthCommand(deps),
+    dailyExceptionReportCommand(deps),
     {
       // One time: the shared results sources' stored exports move under their states' keys.
       name: 'results-rekey',
