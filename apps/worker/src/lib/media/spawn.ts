@@ -1,9 +1,9 @@
 import { spawn } from 'node:child_process';
 import type { ChildProcess } from 'node:child_process';
 
-// The one place the worker starts ffmpeg and ffprobe (CTL-06, D-065, D-251): an explicit
-// argument array and no shell, an empty environment so no secret reaches the child, standard input
-// closed, a timeout, and SIGKILL on the timeout and on the job's abort. A tool's output stays in
+// The one place the worker starts ffmpeg, ffprobe and the check of a file from a chat (CTL-06, D-065,
+// D-251): an explicit argument array and no shell, an empty environment so no secret reaches the child,
+// standard input closed unless it is given, a timeout, and SIGKILL on the timeout and on the job's abort. A tool's output stays in
 // memory and is never logged: standard error can echo file names and stream metadata.
 
 export type ToolResult = { code: number; stdout: string; stderr: string };
@@ -52,7 +52,7 @@ function keepTail(chunks: Buffer[], length: number, limit: number): number {
 
 /**
  * Runs `command` with `args` in `cwd`, with no environment and no shell. Resolves with the exit
- * code and the kept output on any exit; callers judge the code. Rejects with ToolTimeoutError at
+ * code and the kept output on any exit; callers judge the code. `input` is all the child reads. Rejects with ToolTimeoutError at
  * `timeoutMs`, ToolAbortedError when `signal` aborts, and ToolStartError when the binary cannot be
  * started or standard output passes `maxStdoutBytes` (default 4 MiB). Each rejection after a start
  * comes once the child has exited. A bare command name is looked up on the default path
@@ -61,7 +61,13 @@ function keepTail(chunks: Buffer[], length: number, limit: number): number {
 export function runTool(
   command: string,
   args: readonly string[],
-  options: { cwd: string; timeoutMs: number; signal: AbortSignal; maxStdoutBytes?: number },
+  options: {
+    cwd: string;
+    timeoutMs: number;
+    signal: AbortSignal;
+    maxStdoutBytes?: number;
+    input?: Uint8Array;
+  },
 ): Promise<ToolResult> {
   const maxStdoutBytes = options.maxStdoutBytes ?? DEFAULT_MAX_STDOUT_BYTES;
   return new Promise<ToolResult>((resolve, reject) => {
@@ -74,7 +80,7 @@ export function runTool(
       child = spawn(command, args, {
         cwd: options.cwd,
         env: {},
-        stdio: ['ignore', 'pipe', 'pipe'],
+        stdio: [options.input === undefined ? 'ignore' : 'pipe', 'pipe', 'pipe'],
         shell: false,
       });
     } catch {
@@ -112,6 +118,7 @@ export function runTool(
         return;
       }
       failure = error;
+      child.stdin?.destroy();
       child.stdout?.destroy();
       child.stderr?.destroy();
       if (child.exitCode === null && child.signalCode === null) {
@@ -128,6 +135,9 @@ export function runTool(
     }, options.timeoutMs);
     options.signal.addEventListener('abort', onAbort, { once: true });
 
+    // A child that ends before it has read everything breaks the pipe; its exit says what happened.
+    child.stdin?.on('error', () => undefined);
+    child.stdin?.end(options.input);
     child.stdout?.on('data', (chunk: Buffer) => {
       stdoutBytes += chunk.byteLength;
       if (stdoutBytes > maxStdoutBytes) {

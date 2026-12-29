@@ -72,7 +72,9 @@ function behind(xml: string, end: string, from: number): number {
   return at + end.length;
 }
 
-const TAG_NAME = /[^\s/>]*/uy;
+/** No element of a real document has nearly as many. */
+const ATTRIBUTES_MAX = 256;
+const TAG_NAME = /[^\s/<>]*/uy;
 const ATTRIBUTE = /\s+([^\s=/>"'<]+)\s*=\s*(?:"([^"<]*)"|'([^'<]*)')/uy;
 const TAG_END = /\s*(\/?)>/uy;
 
@@ -94,7 +96,7 @@ function readTag(
       break;
     }
     const [whole, key = '', double, single] = found;
-    if (attributes.has(key)) {
+    if (attributes.has(key) || attributes.size >= ATTRIBUTES_MAX) {
       throw new XmlError();
     }
     attributes.set(key, plain(double ?? single ?? ''));
@@ -107,24 +109,28 @@ function readTag(
   return { attributes, empty: end[1] === '/', end: from + end[0].length };
 }
 
+type Open = { name: string; attributes: Map<string, string>; words: string };
+
 /**
- * The elements of these names, with or without a prefix, in their order. One of `withWords` comes once it
- * is closed, with its words; any other as soon as it is opened.
+ * The elements of these names, or all of them, with or without a prefix, in their order. One of
+ * `withWords` comes once it is closed, with its words; any other as soon as it is opened. One of them may
+ * hold one other, as the rules of a table hold their formula; each comes with its own words.
  */
 export function* xmlElements(
   xml: string,
-  names: ReadonlySet<string>,
+  names: ReadonlySet<string> | null,
   withWords: ReadonlySet<string> = new Set(),
 ): Generator<XmlElement> {
-  let open: { name: string; attributes: Map<string, string>; words: string } | null = null;
+  const opened: Open[] = [];
   let at = 0;
   for (;;) {
+    const open = opened.at(-1);
     const next = xml.indexOf('<', at);
-    if (open !== null) {
+    if (open !== undefined) {
       open.words += plain(xml.slice(at, next < 0 ? xml.length : next));
     }
     if (next < 0) {
-      if (open !== null) {
+      if (open !== undefined) {
         throw new XmlError();
       }
       return;
@@ -133,28 +139,33 @@ export function* xmlElements(
       at = behind(xml, '-->', next + 4);
     } else if (xml.startsWith('<![CDATA[', next)) {
       at = behind(xml, ']]>', next + 9);
-      if (open !== null) {
+      if (open !== undefined) {
         open.words += xml.slice(next + 9, at - 3);
       }
     } else if (xml.startsWith('<?', next)) {
       at = behind(xml, '?>', next + 2);
     } else if (xml.startsWith('</', next)) {
-      if (open !== null) {
+      if (open !== undefined) {
         const name = localName(matchAt(TAG_NAME, xml, next + 2)?.[0] ?? '');
         if (open.name !== name) {
           throw new XmlError();
         }
         yield open;
-        open = null;
+        opened.pop();
       }
       at = next + 2;
-    } else if (open !== null) {
-      // What is read for its words holds nothing but words.
-      throw new XmlError();
     } else {
       const written = matchAt(TAG_NAME, xml, next + 1)?.[0] ?? '';
       const name = localName(written);
-      if (!names.has(name)) {
+      if (
+        opened.length > 1 ||
+        open?.name === name ||
+        (open !== undefined && !withWords.has(name))
+      ) {
+        // What is read for its words holds nothing else.
+        throw new XmlError();
+      }
+      if (names !== null && !names.has(name)) {
         at = next + 1;
         continue;
       }
@@ -163,7 +174,7 @@ export function* xmlElements(
       if (empty || !withWords.has(name)) {
         yield { name, attributes, words: '' };
       } else {
-        open = { name, attributes, words: '' };
+        opened.push({ name, attributes, words: '' });
       }
     }
   }

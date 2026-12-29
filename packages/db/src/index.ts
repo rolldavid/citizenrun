@@ -119,6 +119,7 @@ export type {
 } from './data-ops.ts';
 export type { MarkDeletingResult } from './accounts/index.ts';
 export { allowSweep } from './allow-sweep.ts';
+export { SLOW_FILES_PER_DAY, areFilesStopped, countSlowFile } from './slow-files.ts';
 export * from './notifications/index.ts';
 export * from './posts/index.ts';
 export * from './rooms/index.ts';

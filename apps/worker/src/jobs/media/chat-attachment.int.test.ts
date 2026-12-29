@@ -1,5 +1,6 @@
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import {
+  areFilesStopped,
   chatAttachments,
   legalHolds,
   messages,
@@ -45,6 +46,7 @@ import { peekQueue, runJob } from '../../testing/job.ts';
 import type { RunJobOverrides } from '../../testing/job.ts';
 import { legalHoldJob } from '../legal/hold.ts';
 import { moderateSweep } from '../moderate/sweep.ts';
+import { mediaProcessFile } from './process-file.ts';
 import { mediaProcessImage } from './process-image.ts';
 
 // J-media.process for the photo and the file of a chat message, against the test database and the test
@@ -54,6 +56,23 @@ const NAME = 'Fixture budget \u{1F4C4}.pdf';
 const PDF = 'application/pdf';
 const pdf = Buffer.from('%PDF-1.7\nfixture words of a file\n%%EOF');
 const FINAL_RETRY = QUEUE_OPTIONS['media.process.image'].queue.retryLimit;
+
+// The check as it is, which a test can call slow.
+const check = vi.hoisted(() => ({ slow: false, fails: false, asked: 0 }));
+vi.mock(import('../../lib/media/chat-file-check.ts'), async (original) => {
+  const actual = await original();
+  return {
+    ...actual,
+    checkChatFile: async (...given) => {
+      check.asked += 1;
+      if (check.fails) {
+        throw new actual.ChatFileCheckError('The check of a file failed.');
+      }
+      const found = await actual.checkChatFile(...given);
+      return { ...found, slow: found.slow || check.slow };
+    },
+  };
+});
 
 let capture: OsEventCapture;
 let clock: FakeClock;
@@ -78,7 +97,10 @@ async function headOf(key: string) {
 }
 
 const run = (fixture: ChatFixture, overrides: RunJobOverrides = {}) =>
-  runJob(mediaProcessImage, fixture.payload, { clock, ...overrides });
+  runJob(fixture.keys.thumb === null ? mediaProcessFile : mediaProcessImage, fixture.payload, {
+    clock,
+    ...overrides,
+  });
 
 async function rowOf(fixture: ChatFixture) {
   const [row] = await getTestDb()
@@ -222,6 +244,50 @@ describe('J-media.process for the attachment of a chat', () => {
     expect(await placeOf(fixture)).toBeNull();
     // The room moves on by one, so that the author's other devices read it; the others find nothing.
     expect(await events()).toMatchObject([{ t: 'room', v: 1 }]);
+  });
+
+  it('looks at no more files of an account for the day once three took long', async () => {
+    const db = getTestDb();
+    const [ann, ben] = [await insertUser(db), await insertUser(db)];
+    const send = async (sender: { id: string }, over = {}) => {
+      const fixture = await chatAttachment(clock, pdf, { ...inDiscussion, sender, ...over });
+      expect((await run(fixture)).outcome).toBe('completed');
+      return (await messageOf(fixture))?.status;
+    };
+    check.slow = true;
+    expect([await send(ann), await send(ann), await send(ann)]).toEqual(['sent', 'sent', 'sent']);
+    check.slow = false;
+    const before = check.asked;
+    expect(await send(ann)).toBe('blocked');
+    expect(check.asked).toBe(before);
+    // Her photos and the files of others go on, and hers too the next day.
+    const image = await chatAttachment(clock, await rotatedJpegWithGps(400, 300), {
+      in: 'discussion',
+      ...photo,
+      sender: ann,
+    });
+    await run(image);
+    expect((await messageOf(image))?.status).toBe('sent');
+    expect(await send(ben)).toBe('sent');
+    clock.advance(24 * 60 * 60 * 1000);
+    expect(await send(ann)).toBe('sent');
+  });
+
+  it('counts a file that ends its own check as one that took long, once', async () => {
+    const db = getTestDb();
+    const ann = await insertUser(db);
+    const more = { ...inDiscussion, sender: ann };
+    for (let n = 0; n < 3; n += 1) {
+      const fixture = await chatAttachment(clock, pdf, more);
+      check.fails = true;
+      for (let retryCount = 0; retryCount <= FINAL_RETRY; retryCount += 1) {
+        expect(await areFilesStopped(db, ann.id, clock.now())).toBe(false);
+        expect((await run(fixture, { retryCount })).outcome).not.toBe('completed');
+      }
+      check.fails = false;
+      await expectRefused(fixture);
+    }
+    expect(await areFilesStopped(db, ann.id, clock.now())).toBe(true);
   });
 
   it('refuses a file and a photo that are on the list of refused ones', async () => {

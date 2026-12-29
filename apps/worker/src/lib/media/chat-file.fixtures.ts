@@ -7,6 +7,8 @@ export type ZipPart = {
   text?: string;
   bytes?: Buffer;
   stored?: boolean;
+  /** Its packed bytes, where a test packs them itself. */
+  packed?: Buffer;
   /** What the zip says the part unpacks to, when that is not true. */
   claimedSize?: number;
   flags?: number;
@@ -19,7 +21,7 @@ export function zipOf(parts: readonly ZipPart[]): Buffer {
   let at = 0;
   for (const part of parts) {
     const content = part.bytes ?? Buffer.from(part.text ?? '', 'utf8');
-    const packed = part.stored === true ? content : deflateRawSync(content);
+    const packed = part.packed ?? (part.stored === true ? content : deflateRawSync(content));
     const name = Buffer.from(part.name, 'utf8');
     const localName = Buffer.from(part.localName ?? part.name, 'utf8');
     const common = Buffer.alloc(26);
@@ -104,6 +106,8 @@ export function pdfFile(
   options: {
     objects?: readonly (string | Buffer)[];
     packed?: readonly string[];
+    /** Where the last packed object is said to begin: this far into the text of it. */
+    into?: number;
     dictionary?: string;
     trailer?: string;
   } = {},
@@ -118,7 +122,8 @@ export function pdfFile(
   if (packed.length > 0) {
     let at = 0;
     const places = packed.map((text, n) => {
-      const place = `${String(n + 100)} ${String(at)}`;
+      const into = n === packed.length - 1 ? (options.into ?? 0) : 0;
+      const place = `${String(n + 100)} ${String(at + into)}`;
       at += text.length + 1;
       return place;
     });
@@ -128,7 +133,11 @@ export function pdfFile(
       options.dictionary ??
       `<</Type/ObjStm/N ${String(packed.length)}/First ${String(head.length)}/Filter/FlateDecode/Length ${String(data.length)}>>`;
     all.push(
-      Buffer.concat([Buffer.from(`${dictionary}stream\r\n`), data, Buffer.from('\nendstream')]),
+      Buffer.concat([
+        Buffer.from(`${dictionary}stream\r\n`, 'latin1'),
+        data,
+        Buffer.from('\nendstream'),
+      ]),
     );
   }
   for (const [n, object] of all.entries()) {

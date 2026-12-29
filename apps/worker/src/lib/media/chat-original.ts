@@ -13,7 +13,7 @@ export type ChatOriginal = { uploadId: string; key: string; maxBytes: number; co
 export async function readChatOriginal(
   ctx: JobContext,
   original: ChatOriginal,
-  fits: (bytes: Uint8Array) => boolean,
+  fits: (bytes: Uint8Array) => boolean | Promise<boolean>,
 ): Promise<Uint8Array | null> {
   const head = await headObject(ctx.storage.media, original.key, ctx.signal);
   if (head === null || head.size > original.maxBytes || head.contentType !== original.contentType) {
@@ -28,7 +28,7 @@ export async function readChatOriginal(
     }
     throw error;
   }
-  if (!fits(bytes)) {
+  if (!(await fits(bytes))) {
     return null;
   }
   await ctx.db.execute(

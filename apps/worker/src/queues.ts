@@ -25,6 +25,7 @@ import { affinityDecayJob } from './jobs/feed/affinity-decay.ts';
 import { suggestionsBuildJob } from './jobs/feed/suggestions-build.ts';
 import { legalDestroyJob } from './jobs/legal/destroy.ts';
 import { legalHoldJob } from './jobs/legal/hold.ts';
+import { mediaProcessFile } from './jobs/media/process-file.ts';
 import { mediaProcessImage } from './jobs/media/process-image.ts';
 import { mediaProcessVideo } from './jobs/media/process-video.ts';
 import { mlExportJob } from './jobs/ml/export.ts';
@@ -107,6 +108,7 @@ export const QUEUE_REGISTRY: readonly AnyJobDefinition[] = [
   activityRead,
   roomsRefreshAuthor,
   roomsFill,
+  mediaProcessFile,
   notifyEvent,
   notifyWalk,
   notifyPush,

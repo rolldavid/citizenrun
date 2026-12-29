@@ -1,5 +1,7 @@
 import {
+  areFilesStopped,
   blockRoomMessage,
+  countSlowFile,
   emitEvent,
   emitRoomChange,
   flagRoomMessage,
@@ -20,7 +22,7 @@ import type { JobContext } from '../../context.ts';
 import { RetryableJobError } from '../../jobs/types.ts';
 import { putObject } from '../bucket-ops.ts';
 import { deleteMediaObjects } from '../media-delete.ts';
-import { refusalOfChatFile } from './chat-file.ts';
+import { ChatFileCheckError, checkChatFile } from './chat-file-check.ts';
 import { readChatOriginal } from './chat-original.ts';
 import { readPhotoOriginal, screenChatPhoto, showDirectMessage } from './message-photo.ts';
 import { noteOutsideMedia } from './outside-media.ts';
@@ -313,11 +315,24 @@ async function screenFile(
   if (!FILE_CONTENT_TYPES.some((type) => type === contentType)) {
     return 'blocked';
   }
-  const bytes = await readChatOriginal(
-    ctx,
-    originalOf(upload),
-    (read) => refusalOfChatFile(read, contentType) === null,
-  );
+  if (await areFilesStopped(ctx.db, upload.userId, ctx.now())) {
+    return 'blocked';
+  }
+  const bytes = await readChatOriginal(ctx, originalOf(upload), async (read) => {
+    try {
+      const { refusal, slow } = await checkChatFile(read, contentType, ctx.signal);
+      if (slow) {
+        await countSlowFile(ctx.db, upload.userId, ctx.now());
+      }
+      return refusal === null;
+    } catch (error) {
+      // One that ends the check each time costs as much as a slow one.
+      if (error instanceof ChatFileCheckError && ctx.job.isFinalAttempt) {
+        await countSlowFile(ctx.db, upload.userId, ctx.now());
+      }
+      throw error;
+    }
+  });
   if (bytes === null) {
     return 'blocked';
   }
@@ -447,10 +462,10 @@ async function settle(
 }
 
 function wrongQueue(): never {
-  throw new Error('A video came to the queue of images.');
+  throw new Error('A video came to a queue without its bounds.');
 }
 
-/** J-media.process for a chat: `video` holds the bounds of the video queue, and is null on the other. */
+/** J-media.process for a chat: `video` holds the bounds of the video queue, and is null on the others. */
 export async function processChatAttachment(
   payload: { attachmentId: string; heldBy: HeldBy },
   ctx: JobContext,
