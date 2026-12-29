@@ -1,8 +1,9 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react';
+import { act, fireEvent, screen, waitFor } from '@testing-library/react';
 import { beforeEach, expect, it, vi } from 'vitest';
 
 import type * as OnDemand from '@/lib/on-demand';
 import { renderWithProviders, setViewport } from '@/test/render';
+import { resetRouterMock, setRoute } from '@/test/router-mock';
 
 import { AccountMenu } from './account-menu';
 import { STATES } from './account-menu.fixtures';
@@ -11,6 +12,7 @@ import { ToastHost } from './toast';
 
 const code = vi.hoisted(() => ({ asked: 0, fails: 0, gate: Promise.resolve() }));
 
+vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('react-native-safe-area-context', () =>
   vi.importActual('react-native-safe-area-context/lib/module/index.js'),
 );
@@ -37,6 +39,9 @@ vi.mock('./account-menu-loader', async () => {
 });
 
 beforeEach(() => {
+  resetRouterMock();
+  code.asked = 0;
+  code.gate = Promise.resolve();
   setViewport(1440, 900);
 });
 
@@ -50,6 +55,53 @@ function press(): HTMLElement {
   fireEvent.click(button);
   return button;
 }
+
+/** The menu's file on a slow line, and its arrival. */
+function slowLine(): () => Promise<void> {
+  let arrive = (): void => undefined;
+  code.gate = new Promise((resolve) => {
+    arrive = resolve;
+  });
+  return () =>
+    act(async () => {
+      arrive();
+      await code.gate;
+    });
+}
+
+// These two come first: once the file is here, no later press waits for it.
+it('a press on a page that was left opens nothing over the next one, nor on the way back', async () => {
+  const arrive = slowLine();
+  const button = press();
+  await waitFor(() => {
+    expect(code.asked).toBe(1);
+  });
+  act(() => {
+    setRoute('/explore');
+  });
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+  act(() => {
+    setRoute('/');
+  });
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+  code.fails = 1;
+  await arrive();
+  expect(screen.queryByRole('menu')).toBeNull();
+});
+
+it('a second press before the code is here takes the first one back', async () => {
+  const arrive = slowLine();
+  code.fails = 1;
+  const button = press();
+  await waitFor(() => {
+    expect(code.asked).toBe(1);
+  });
+  expect(button.getAttribute('aria-expanded')).toBe('true');
+  fireEvent.click(button);
+  expect(button.getAttribute('aria-expanded')).toBe('false');
+  await arrive();
+  expect(screen.queryByRole('menu')).toBeNull();
+});
 
 it('a press before the code is here opens the menu as it arrives, and one that never comes is offered again', async () => {
   code.fails = 1;
