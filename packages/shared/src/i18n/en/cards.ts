@@ -102,17 +102,7 @@ export const cards = {
     impact: 'Impact',
     ease: 'Ease',
     captionScore: 'of 100',
-    // Where the value an order goes by is not known.
-    payUnknown: 'Pay not known yet',
-    termPayUnknown: 'Term pay not known yet',
-    hourlyPayUnknown: 'Hourly pay not known yet',
-    scoreUnknown: 'Not scored yet',
-    open: 'Open: {{why}}',
-    likelyOpen: 'Likely open: {{why}}',
-    // Why, in the width of a picture's pill.
-    openVacant: 'seat is vacant',
-    openTermLimited: 'term limit',
-    openNotRunning: 'not on the list',
+    open: 'Open seat',
     candidate: 'Candidate',
     candidateLine: '{{office}} · {{place}}',
     daysDate_one: '{{count}} day · {{date}}',

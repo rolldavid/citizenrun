@@ -1,0 +1,10 @@
+{
+  "url": "https://cass.results.gbsvote.com/results/cass/2026-general/current/results.json",
+  "fetchedAt": "2026-12-27T12:34:00.000Z",
+  "sha256": "ccac920ffdfe528601f7564dedec090dfbcaf34a10147c895da38e3add60c799",
+  "contentType": "application/json",
+  "originalSha256": "ff65d60d514e5fdbc5d27c455af1e7cdd53b6ee60acb6a1519a1bf667b540af5",
+  "transformations": [
+    "truncated to election summary plus 8 federal and county races"
+  ]
+}

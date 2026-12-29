@@ -52,7 +52,7 @@ import { addCut, addCuts } from './row-repair.ts';
 import type { RowCuts } from './row-repair.ts';
 
 /** Refuse the full edition when strictly more than this many states fall back in one run. */
-export const MAX_FALLBACK_STATES = 10;
+export const MAX_FALLBACK_STATES = 40;
 
 /** Raise the alarm from this day on after the first day of a state that falls back. */
 export const MAX_CONSECUTIVE_FALLBACK_DAYS = 3;

@@ -1,0 +1,73 @@
+# Verified municipal and local election cycles for UT.
+- state: UT
+  unit_key: census:176492
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2025
+  every: 4
+  source_url: https://www.utah.gov/pmn/sitemap/notice/990358.html
+  quote: to elect Council Districts 1, 3, 5, and 7. These are four-year terms
+  read_on: 2026-12-27
+- state: UT
+  unit_key: census:176492
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2023
+  every: 4
+  source_url: https://www.utah.gov/pmn/sitemap/noticehistory/66583.html
+  quote: to elect Council Districts 2, 4, 6, and for the office of Mayor
+  read_on: 2026-12-27
+- state: UT
+  unit_key: census:176492
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2025
+  every: 4
+  source_url: https://www.utah.gov/pmn/sitemap/notice/990358.html
+  quote: to elect Council Districts 1, 3, 5, and 7. These are four-year terms
+  read_on: 2026-12-27
+- state: UT
+  unit_key: census:176492
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2023
+  every: 4
+  source_url: https://www.utah.gov/pmn/sitemap/noticehistory/66583.html
+  quote: to elect Council Districts 2, 4, 6, and for the office of Mayor
+  read_on: 2026-12-27
+- state: UT
+  unit_key: census:176492
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2025
+  every: 4
+  source_url: https://www.utah.gov/pmn/sitemap/notice/990358.html
+  quote: to elect Council Districts 1, 3, 5, and 7. These are four-year terms
+  read_on: 2026-12-27
+- state: UT
+  unit_key: census:176492
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2023
+  every: 4
+  source_url: https://www.utah.gov/pmn/sitemap/noticehistory/66583.html
+  quote: to elect Council Districts 2, 4, 6, and for the office of Mayor
+  read_on: 2026-12-27
+- state: UT
+  unit_key: census:176492
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2025
+  every: 4
+  source_url: https://www.utah.gov/pmn/sitemap/notice/990358.html
+  quote: to elect Council Districts 1, 3, 5, and 7. These are four-year terms
+  read_on: 2026-12-27
+- state: UT
+  unit_key: census:176492
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.utah.gov/pmn/sitemap/noticehistory/66583.html
+  quote: to elect Council Districts 2, 4, 6, and for the office of Mayor
+  read_on: 2026-12-27

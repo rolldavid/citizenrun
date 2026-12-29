@@ -1,5 +1,6 @@
-import type { HandleCheck, Me, UploadTicket } from '@citizenrun/shared';
+import type { HandleCheck, IssuePicks, Me, UploadTicket } from '@citizenrun/shared';
 import {
+  changeIssues as changeIssuesRequest,
   checkHandle as checkHandleRequest,
   createUpload,
   setHandle as setHandleRequest,
@@ -34,6 +35,13 @@ export function setIssues(
   return attempt(() =>
     setIssuesRequest({ issues: issues.map(({ issueId, starred }) => ({ issueId, starred })) }),
   );
+}
+
+// PATCH /v1/me/issues: only what changed, so a like made on another device stays
+export function changeIssues(
+  changes: readonly { issueId: string; liked: boolean; starred?: boolean }[],
+): Promise<Outcome<IssuePicks>> {
+  return attempt(() => changeIssuesRequest({ changes: [...changes] }));
 }
 
 // E-ME-02

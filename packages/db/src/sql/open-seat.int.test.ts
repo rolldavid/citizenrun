@@ -545,10 +545,12 @@ describe('the open-seat rule', () => {
     expect(await openSeat()).toBe('not_running');
   });
 
-  it('every read of the list holds the offices whose own answer says open, and no other', async () => {
+  it('every read of the list holds the offices whose own answer says vacant, and no other', async () => {
     const db = getTestDb();
     const { offices, districtId, state } = await world(db);
-    const open = byId(offices.filter((each) => each.reason !== null).map((each) => each.id));
+    // A source says that these are vacant; every other reason makes a seat likely open.
+    const open = byId(offices.filter((each) => each.reason === 'vacant').map((each) => each.id));
+    expect(open.length).toBeGreaterThan(1);
     const set = {
       mineUserId: null,
       districtId,
@@ -616,7 +618,7 @@ describe('the open-seat rule', () => {
       const rows = await db.execute<{ day: number }>(openMatchesSql(p, within), 'objects');
       return rows.length;
     };
-    const open = offices.filter((each) => each.reason !== null).length;
+    const open = offices.filter((each) => each.reason === 'vacant').length;
     expect(await counted(null)).toBe(open);
     expect(await counted(sql`select ${districtId}::uuid`)).toBe(open);
     expect(await counted(sql`select gen_random_uuid()`)).toBe(0);
@@ -628,9 +630,10 @@ describe('the open-seat rule', () => {
   it('goes with the other filters', async () => {
     const db = getTestDb();
     const { offices, state } = await world(db);
-    const [first] = offices.filter((each) => each.reason === 'term_limited');
+    const [first] = offices.filter((each) => each.reason === 'vacant');
+    const [likely] = offices.filter((each) => each.reason === 'term_limited');
     const [notOpen] = offices.filter((each) => each.reason === null);
-    for (const office of [first, notOpen]) {
+    for (const office of [first, likely, notOpen]) {
       await db.execute(
         sql`update offices set pay_annual_cents = 9000000 where id = ${office?.id ?? null}::uuid`,
       );

@@ -21,7 +21,7 @@ describe('officesBodyOf', () => {
       openSeat: true,
       voteWithin: 90,
     } as const;
-    expect(officesBodyOf(officeListParams(filters, 'climate', [], 20), ZIP)).toEqual({
+    expect(officesBodyOf(officeListParams(filters, 'climate', 20), ZIP)).toEqual({
       sort: 'opportunity',
       level: ['county'],
       minPay: 4000000,
@@ -36,7 +36,7 @@ describe('officesBodyOf', () => {
   });
 
   it('leaves out what is not set', () => {
-    const body = officesBodyOf(officeListParams(DEFAULT_EXPLORE_FILTERS, null, [], 20), ZIP);
+    const body = officesBodyOf(officeListParams(DEFAULT_EXPLORE_FILTERS, null, 20), ZIP);
     expect(body).toEqual({ sort: 'opportunity', limit: 20, zip: ZIP });
   });
 });

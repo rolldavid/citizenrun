@@ -94,6 +94,13 @@ export type ListProps<T> = {
   /** The list keeps its scroll offset under this key and takes it back when it mounts again. */
   restoreKey?: string;
   onVisibleChange?: (visibleKeys: readonly string[]) => void;
+  /** Whether an item begins a part of the list. */
+  isHead?: (item: T) => boolean;
+  /**
+   * Told the key of the last such item that has gone up out of view, under what lies over the list too, and
+   * null before any has: the part that is being read.
+   */
+  onHeadPassed?: (key: string | null) => void;
   onAtTopChange?: (atTop: boolean) => void;
   scrollToTopRequest?: number;
   /**
@@ -701,6 +708,8 @@ export function List<T>({
   anchor = 'top',
   scrollToEndRequest,
   onVisibleChange,
+  isHead,
+  onHeadPassed,
   keyboardItems = false,
   keyboardActive = true,
   videoOf,
@@ -724,6 +733,29 @@ export function List<T>({
     </>
   );
   const listRef = useRef<FlashListRef<T>>(null);
+  const heads = useMemo(
+    () =>
+      isHead === undefined ? [] : items.flatMap((item, index) => (isHead(item) ? [index] : [])),
+    [items, isHead],
+  );
+  // Not told yet: a list that mounts again says where it stands, whatever the one before it said.
+  const passed = useRef<string | null | undefined>(undefined);
+  const tellHead = (offset: number): void => {
+    const flash = listRef.current;
+    if (onHeadPassed === undefined || flash === null) return;
+    const edge = offset + covered - (under?.away ?? 0);
+    let key: string | null = null;
+    for (const index of heads) {
+      const item = items[index];
+      const box = flash.getLayout(index);
+      if (item === undefined || box === undefined) break;
+      if (flash.getFirstItemOffset() + box.y + box.height > edge) break;
+      key = keyOf(item);
+    }
+    if (key === passed.current) return;
+    passed.current = key;
+    onHeadPassed(key);
+  };
   const head = useRaisedLayer();
   const frame = useRef<HostInstance>(null);
   // The most room an item has asked for beside itself. A list cuts what leaves its scroller, so a
@@ -1063,6 +1095,7 @@ export function List<T>({
             rememberOffset(restoreKey, contentOffset.y);
           }
           under?.onScroll(contentOffset.y, contentSize.height - layoutMeasurement.height);
+          tellHead(contentOffset.y);
         }
         activation.scrolled();
       }}
@@ -1072,6 +1105,9 @@ export function List<T>({
         ...(focused ? { style: scrollAreaRing(theme, focused) } : {}),
       }}
       onCommitLayoutEffect={() => {
+        if (onHeadPassed !== undefined && restore.current === null) {
+          tellHead(listRef.current?.getAbsoluteLastScrollOffset() ?? 0);
+        }
         // Before the first paint of the items, so the list opens where it was left.
         const offset = restore.current;
         if (offset === null) return;

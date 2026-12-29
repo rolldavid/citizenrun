@@ -9,6 +9,8 @@ import type {
   MapLayerSpec,
   MapPadding,
   MapStatus,
+  MapGeoJsonFeature,
+  MapGeoJsonSource,
   MapSurfaceProps,
 } from './types';
 
@@ -786,6 +788,31 @@ describe('the web map surface', () => {
       error: { status: 503 },
     });
     expect(onStatus).toHaveBeenLastCalledWith({ kind: 'ready', styleErrors: 3, missing: 1 });
+  });
+
+  it('a source is drawn again only with other data', async () => {
+    const map = await load();
+    const overlay = (features: MapGeoJsonFeature[]): MapGeoJsonSource => ({
+      id: 'cr-overlay',
+      data: { type: 'FeatureCollection', features },
+    });
+    const first = overlay([]);
+    const props = surfaceProps({ geojsonSources: [first] });
+    const { glMap, rerender } = await mount(map, props);
+    fire(glMap, 'style.load');
+    const setData = vi.fn();
+    Object.assign(glMap, { getSource: () => ({ setData }) });
+    // The very collection in another list, and one that says the same.
+    rerender({ ...props, geojsonSources: [{ ...first }] });
+    rerender({ ...props, geojsonSources: [overlay([])] });
+    expect(setData).not.toHaveBeenCalled();
+    const point = { type: 'Point' as const, coordinates: [-78.64, 35.78] as const };
+    const feature = { type: 'Feature' as const, id: 1, geometry: point, properties: {} };
+    const next = overlay([feature]);
+    rerender({ ...props, geojsonSources: [next] });
+    expect(setData).toHaveBeenCalledTimes(1);
+    rerender({ ...props, geojsonSources: [first] });
+    expect(setData).toHaveBeenCalledTimes(2);
   });
 
   it("after the load step the container carries the state and the caller's layers", async () => {

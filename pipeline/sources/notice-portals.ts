@@ -24,6 +24,7 @@ import {
   extractPaTaxCollectorVacancyNotice,
   extractStatutoryNoticeOfficials,
   extractVacancyOrSpecialElectionNotice,
+  extractWisconsinNoncandidacyNotices,
   extractWisconsinTypeANotices,
   findStatutoryNoticePortalByUrl,
   matchMnTownshipFilingNotice,
@@ -43,6 +44,7 @@ import type {
   StatutoryNoticeInput,
   StatutoryNoticePortalId,
   VacancyOrSpecialElectionNotice,
+  WisconsinNoncandidacyNotice,
   WisconsinTypeANotice,
 } from './statutory-notices.ts';
 
@@ -1035,6 +1037,7 @@ export function parseAspxGridRows(html: string): {
 export type ProcessedNoticeBatch = {
   readonly officialExtractions: readonly ExtractStatutoryNoticeResult[];
   readonly wisconsinTypeA: readonly WisconsinTypeANotice[];
+  readonly wisconsinNoncandidacy: readonly WisconsinNoncandidacyNotice[];
   readonly mnTownshipFilings: readonly MnTownshipFilingNotice[];
   readonly countyElectionHolders: readonly CountyElectionNoticeHolder[];
   readonly countyElectionHeld: readonly CountyElectionNoticeHeld[];
@@ -1055,8 +1058,8 @@ export type ProcessedNoticeBatch = {
 
 /**
  * Processes a batch of portal notices through `extractStatutoryNoticeOfficials` and the checked
- * specialized structured extractors (WI Type A/caucus, MN township filings, MO/AR county
- * election notices, NY fire districts, NY villages, GA fees, PA tax collector appointment
+ * specialized structured extractors (WI Type A/caucus/noncandidacy, MN township filings, MO/AR
+ * county election notices, NY fire districts, NY villages, GA fees, PA tax collector appointment
  * vacancies, and vacancy/special election filters). Trims trailing partial fragments on truncated
  * Column notices so garbled names are never emitted. Pure and additive: never emits deletions.
  */
@@ -1066,6 +1069,7 @@ export function processPortalNoticeBatch(
 ): ProcessedNoticeBatch {
   const officialExtractions: ExtractStatutoryNoticeResult[] = [];
   const wisconsinTypeA: WisconsinTypeANotice[] = [];
+  const wisconsinNoncandidacy: WisconsinNoncandidacyNotice[] = [];
   const mnTownshipFilings: MnTownshipFilingNotice[] = [];
   const countyElectionHolders: CountyElectionNoticeHolder[] = [];
   const countyElectionHeld: CountyElectionNoticeHeld[] = [];
@@ -1096,6 +1100,7 @@ export function processPortalNoticeBatch(
     const state = (notice.state ?? '').toUpperCase();
     if (state === 'WI') {
       wisconsinTypeA.push(...extractWisconsinTypeANotices(safeBody));
+      wisconsinNoncandidacy.push(...extractWisconsinNoncandidacyNotices(safeBody));
     }
     if (state === 'MO' || state === 'AR') {
       const countyParsed = extractCountyElectionNoticeHolders({
@@ -1152,6 +1157,7 @@ export function processPortalNoticeBatch(
   return {
     officialExtractions,
     wisconsinTypeA,
+    wisconsinNoncandidacy,
     mnTownshipFilings,
     countyElectionHolders,
     countyElectionHeld,

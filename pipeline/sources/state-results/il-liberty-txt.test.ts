@@ -1,12 +1,17 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   IL_CANVASS_DAYS,
+  IL_LIBERTY_TXT_COUNTIES,
   LIBERTY_CSV_FOLDER_LABEL,
   SOURCE_IDS,
   encodeLibertyFolderPostBody,
   evaluateIlLibertyCertification,
   extractLibertyFolderPost,
   fetchLibertyCountyLinks,
+  ilLibertyCountyFromStored,
+  ilLibertyTxtResults,
   isDisqualifiedWinnerName,
   isLikelySharedDistrictContest,
   libertyPastElectionsUrl,
@@ -16,6 +21,8 @@ import {
 } from './il-liberty-txt.ts';
 import { ResultsFormatError } from './types.ts';
 import { tableContext } from '../__fixtures__/state-results-1/zz-fetcher.fixtures.ts';
+
+const FIXTURES_DIR = join(import.meta.dirname, '__fixtures__');
 
 const LIBERTY_HEADER =
   '#RecType,PrecinctID,PrecinctName,ContestID,ContestTitle,VoteForValue,CandidateID,Candidate Name,Party Name,VoteType,Votes,Extra';
@@ -246,5 +253,86 @@ describe('il-liberty-txt parser', () => {
     expect(() => parseLibertyTxt('1,101,P1,10,MAYOR,1,101,Name,,ED,10,0')).toThrow(
       ResultsFormatError,
     );
+  });
+
+  it('parses real Clark County Liberty TXT fixture with trailing RecordType 2 header and human-readable date', async () => {
+    const sample = await readSavedSample(join(FIXTURES_DIR, 'il-liberty-clark-2025.txt'));
+
+    expect(parseLibertyStampDate('Tue Apr 08 09:50:16 CDT 2025')).toBe('2025-04-08');
+    expect(parseLibertyStampDate('Mon Apr 24 11:00:11 CST 2023')).toBe('2023-04-24');
+    expect(parseLibertyStampDate('Apr 16, 2025')).toBe('2025-04-16');
+
+    // Archived unmarked export stamped 7 days after election day stays uncertified because
+    // Illinois counts postmarked mail ballots for 14 days (10 ILCS 5/19-8(c)).
+    const parsed = parseLibertyTxt(sample.bytes, {
+      jurisdiction: 'Clark County',
+      electionDate: '2025-04-01',
+      observedDate: '2026-12-27',
+      requireCertified: false,
+    });
+
+    expect(parsed.certification).toEqual({
+      accepted: true,
+      certified: false,
+      stampDate: '2025-04-08',
+      reason: 'unofficial_pending_canvass',
+    });
+    expect(parsed.tallies.length).toBe(5);
+    expect(parsed.turnout.timesCounted).toBeGreaterThan(0);
+
+    // An unmarked export stamped 15+ days after election day certifies once observed after the 21-day canvass cutoff.
+    expect(
+      evaluateIlLibertyCertification({
+        stamp: 'Wed Apr 16 10:00:00 CDT 2025',
+        headerNote: null,
+        electionDate: '2025-04-01',
+        observedDate: '2026-12-27',
+      }),
+    ).toEqual({
+      accepted: true,
+      certified: true,
+      stampDate: '2025-04-16',
+      reason: 'certified_post_canvass',
+    });
+
+    // Multi-seat Anderson Township Trustee (VoteForValue = 4) keeps its magnitude and winners.
+    const trustee = parsed.contests.find((c) => c.contestId === '240');
+    expect(trustee?.tally.magnitude).toBe(4);
+    expect(trustee?.winners.length).toBeGreaterThanOrEqual(1);
+
+    // Shared community college contest is flagged so one county never decides a multi-county board alone.
+    const college = parsed.contests.find((c) => c.contestId === '1040');
+    expect(college?.sharedDistrict).toBe(true);
+
+    // Observed before the 21-day canvass cutoff, the same unmarked file stays accepted but uncertified.
+    const early = parseLibertyTxt(sample.bytes, {
+      jurisdiction: 'Clark County',
+      electionDate: '2025-04-01',
+      observedDate: '2025-04-15',
+      requireCertified: false,
+    });
+    expect(early.certification).toMatchObject({
+      accepted: true,
+      certified: false,
+      stampDate: '2025-04-08',
+      reason: 'unofficial_pending_canvass',
+    });
+
+    // Wired StateResultsSource handles stored Clark County export cleanly.
+    expect(IL_LIBERTY_TXT_COUNTIES).toHaveLength(8);
+    expect(await ilLibertyTxtResults.listDates({} as never)).toEqual(['2023-04-04', '2025-04-01']);
+    const stored = {
+      date: '2025-04-01',
+      objectKey: 'datasets/il-liberty-txt-20250401/2026-12-27/17023-clark-2025-04-01.txt',
+      url: sample.meta.url,
+      sha256: sample.meta.sha256,
+      etag: null,
+      lastModified: null,
+      fetchedAt: '2026-12-27T12:34:00.000Z',
+    };
+    expect(ilLibertyCountyFromStored(stored)?.county).toBe('Clark County');
+    expect(await ilLibertyTxtResults.certifiedStored?.(stored, sample.bytes)).toBe(false);
+    const tallies = await ilLibertyTxtResults.parseStored?.(stored, sample.bytes);
+    expect(tallies).toHaveLength(5);
   });
 });

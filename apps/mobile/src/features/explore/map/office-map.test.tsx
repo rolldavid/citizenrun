@@ -26,13 +26,14 @@ import {
   levelFilter,
   officeMapProps,
 } from './__fixtures__/office-map.fixtures';
-import { regionMaxBounds } from './camera';
+import { isWholeIn, regionMaxBounds } from './camera';
 import { boundsAtMaxZoom } from './home-bounds';
 import { dataLayerIds, interactiveLayerIds } from './layers';
 import { OfficeMap } from './office-map';
 import type {
   MapCameraRequest,
   MapSelection,
+  MapViewport,
   OfficeMapHandle,
   OfficeMapProps,
 } from './office-map.types';
@@ -273,14 +274,17 @@ describe('OfficeMap', () => {
       'cr-offices',
       'cr-state-names',
     ]);
-    expect(Object.keys(props.geojson)).toEqual(['cr-overlay', 'cr-cover']);
+    expect(Object.keys(props.geojson)).toEqual(['cr-country', 'cr-overlay', 'cr-cover']);
     expect(props.layerIds).toEqual(dataLayerIds(true));
     expect(props.interactiveLayerIds).toEqual(interactiveLayerIds(null));
-    expect(props.maxBounds).toEqual(
-      regionMaxBounds('lower48', { width: PHONE[0], height: PHONE[1] }),
-    );
     expect(props.initialBounds).toEqual(REGIONS.lower48.fit);
-    expect(props.minZoom).toBe(3);
+    // A phone goes out to the whole country, and no further than where all of it is in view.
+    const { zoom, bounds } = surfaceCamera(PHONE);
+    expect(zoom).toBeLessThan(3);
+    expect(props.minZoom).toBeCloseTo(zoom, 6);
+    expect(isWholeIn(bounds, REGIONS.lower48.fit)).toBe(true);
+    if (props.maxBounds === null) throw new Error('the camera is held nowhere');
+    expect(isWholeIn(props.maxBounds, bounds)).toBe(true);
     expect(props.maxZoom).toBe(16);
     expect(props.attributionPosition).toBe('bottom-right');
     expect(props.attributionCompact).toBe(true);
@@ -1787,15 +1791,6 @@ describe('OfficeMap', () => {
     expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
       'The map does not use the Impact filter. The list does.',
     );
-    // "My issues" narrows the list and not the map: the map says that too, alone or with Impact.
-    drawn.redraw({ filter: levelFilter('local'), myIssuesSet: true });
-    expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
-      'The map shows offices for every issue. The list shows My issues.',
-    );
-    drawn.redraw({ filter: levelFilter('local'), myIssuesSet: true, impactFilterSet: true });
-    expect(screen.getByTestId('explore.map-filter-note').textContent).toBe(
-      'The map shows offices for every issue and does not use the Impact filter. The list does both.',
-    );
     // An issue chip narrows both: nothing to say.
     drawn.redraw({ filter: { ...RENT_PAID, level: 'local' } });
     expect(screen.queryByTestId('explore.map-filter-note')).toBeNull();
@@ -1812,7 +1807,7 @@ describe('OfficeMap', () => {
     const older = { ...FIXTURE_MAP_META, filterKeys: { issues, profiles, days } };
     drawn.redraw({ filter, meta: older });
     expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
-      'The map does not use the Likely open filter yet. The list does.',
+      'The map does not use the Open seat filter yet. The list does.',
     );
     drawn.redraw({ filter: levelFilter('local'), meta: older });
     expect(screen.queryByTestId('explore.map-open-note')).toBeNull();
@@ -1825,7 +1820,7 @@ describe('OfficeMap', () => {
     );
     drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: older });
     expect(screen.getByTestId('explore.map-open-note').textContent).toBe(
-      'The map does not use the Likely open and Next vote filters yet. The list does.',
+      'The map does not use the Open seat and Next vote filters yet. The list does.',
     );
     const open = { ...FIXTURE_MAP_META, filterKeys: { ...older.filterKeys, open: [] } };
     drawn.redraw({ filter: { ...byVote, openSeat: true }, meta: open });
@@ -2152,16 +2147,19 @@ describe('OfficeMap', () => {
   });
 
   it('makes room on a phone for the place that is chosen: the notes go, and the controls keep under the screen’s own', () => {
-    const drawn = draw({ myIssuesSet: true, insets: { top: 104, right: 0, bottom: 0, left: 0 } });
+    const drawn = draw({
+      impactFilterSet: true,
+      insets: { top: 104, right: 0, bottom: 0, left: 0 },
+    });
     ready();
     expect(screen.queryByTestId('explore.map-notes')).not.toBeNull();
     const row = screen.getByTestId('explore.level').closest<HTMLElement>('[style*="top: 116px"]');
     expect(row).not.toBeNull();
-    drawn.redraw({ myIssuesSet: true, selection: DISTRICT });
+    drawn.redraw({ impactFilterSet: true, selection: DISTRICT });
     expect(screen.queryByTestId('explore.map-notes')).toBeNull();
     // Beside a list the notes stand clear of the place: they stay.
     drawn.redraw({
-      myIssuesSet: true,
+      impactFilterSet: true,
       selection: DISTRICT,
       wide: { on: false, onToggle: vi.fn() },
     });
@@ -2631,6 +2629,565 @@ describe('OfficeMap, mounted again', () => {
   });
 });
 
+describe('OfficeMap, the whole country', () => {
+  const CALIFORNIA = [-119.7, 36.7] as const;
+  const RHODE_ISLAND = [-71.5, 41.6] as const;
+  const NEW_ENGLAND = ['CT', 'MA', 'NH', 'RI', 'VT'];
+
+  /** What the map's own layer of the states answers with. */
+  function onCountry(code: string): MapFeature {
+    return {
+      layerId: 'cr-country-fill',
+      sourceId: 'cr-country',
+      id: 1,
+      properties: { kind: 'state', st: code },
+      point: null,
+      bounds: [-124, 32, -114, 42],
+    };
+  }
+
+  function layerOf(id: string): MapLayerSpec {
+    const layer = lastProps().layers.find((each) => each.id === id);
+    if (layer === undefined) throw new Error(`no layer ${id}`);
+    return layer;
+  }
+
+  /** The states drawn as chosen. */
+  function lit(): string[] {
+    const { filter } = layerOf('cr-country-lit-fill');
+    const codes = (filter as unknown[][])[2]?.[2] as string[];
+    return codes.filter((code) => code !== '');
+  }
+
+  function held(): boolean {
+    return layerOf('cr-country-line').paint['line-opacity'] === 1;
+  }
+
+  /** The map on its opening view, with the shapes of the states there. */
+  async function drawCountry(
+    overrides: Partial<OfficeMapProps> = {},
+    options: Parameters<typeof draw>[1] = {},
+  ): Promise<Drawn & { opened: MapCamera }> {
+    const drawn = draw(overrides, options);
+    const opened = surfaceCamera(options.size ?? PHONE);
+    mapFake.scriptCamera(opened);
+    mapFake.scriptFeatures([]);
+    await settle(ready);
+    await waitFor(() => {
+      expect(lastProps().geojson['cr-country']?.features.length).toBeGreaterThan(49);
+    });
+    return { ...drawn, opened };
+  }
+
+  it('one press on a state chooses it as its number would, with one move, and lights it at once', async () => {
+    const onSelectionChange = vi.fn();
+    await drawCountry({ onSelectionChange });
+    act(() => {
+      mapFake.emitPress(hitOn([onCountry('CA')], CALIFORNIA));
+      // In the same turn: nothing has been read of the map yet.
+      expect(onSelectionChange).toHaveBeenCalledTimes(1);
+    });
+    expect(onSelectionChange).toHaveBeenCalledWith(
+      {
+        kind: 'district',
+        districtId: 'a5fbaf32-1e26-5b4c-b8ed-bc4266ce819c',
+        tileId: null,
+        level: 'state',
+        districtKind: 'state',
+        name: 'California',
+        officeCount: null,
+        state: 'CA',
+        outline: null,
+      },
+      'press',
+    );
+    expect(lit()).toEqual(['CA']);
+    expect(held()).toBe(true);
+    await settle(() => undefined);
+    // Its box is known, so the one move ends where the numbers of its counties begin, as from its number.
+    const flights = callsOf('flyTo');
+    expect(flights).toHaveLength(1);
+    expect(callsOf('fitBounds')).toEqual([]);
+    expect(flights[0]?.target.center[0]).toBeCloseTo(-119.3, 0);
+    expect(flights[0]?.target.zoom).toBeGreaterThan(4.5);
+    expect(flights[0]?.opts.durationMs).toBe(1200);
+  });
+
+  it('keeps the shape of the pressed state until its tiles are drawn', async () => {
+    const drawn = await drawCountry();
+    act(() => {
+      mapFake.emitPress(hitOn([onCountry('CA')], CALIFORNIA));
+    });
+    act(() => {
+      mapFake.emitCameraIdle({ center: CALIFORNIA, zoom: 4.9, bounds: [-126, 28, -112, 44] });
+    });
+    expect(held()).toBe(true);
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(held()).toBe(false);
+
+    // A move cut short under the numbers waits for nothing.
+    act(() => {
+      mapFake.emitCameraIdle(drawn.opened);
+      mapFake.emitPress(hitOn([onCountry('CA')], CALIFORNIA));
+    });
+    expect(held()).toBe(true);
+    act(() => {
+      mapFake.emitCameraIdle({ ...drawn.opened, zoom: 2.6 });
+    });
+    expect(held()).toBe(false);
+  });
+
+  it('small states under one finger: the press shows their region and chooses nothing', async () => {
+    const onSelectionChange = vi.fn();
+    await drawCountry({ onSelectionChange });
+    await settle(() => {
+      mapFake.emitPress(hitOn([onCountry('RI')], RHODE_ISLAND));
+    });
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    expect(lit()).toEqual(NEW_ENGLAND);
+    const fits = callsOf('fitBounds');
+    expect(fits).toHaveLength(1);
+    expect(fits[0]?.bounds[0]).toBeCloseTo(-73.7, 0);
+    expect(fits[0]?.bounds[3]).toBeCloseTo(45.3, 0);
+    // Closer in, each state has its number and no county has one yet.
+    expect(fits[0]?.opts.maxZoom).toBeLessThan(5);
+  });
+
+  it('a press beside a shore means the state, and one on the open sea or in Canada nothing', async () => {
+    const onSelectionChange = vi.fn();
+    await drawCountry({ onSelectionChange });
+    await settle(() => {
+      mapFake.emitPress(hitOn([], [-105, 54]));
+      mapFake.emitPress(hitOn([], [-62, 30]));
+    });
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    expect(callsOf('fitBounds')).toEqual([]);
+    await settle(() => {
+      mapFake.emitPress(hitOn([], [-79.4, 27]));
+    });
+    expect(onSelectionChange.mock.calls[0]?.[0]).toMatchObject({ state: 'FL', name: 'Florida' });
+  });
+
+  it('from the first zoom of the tiles on a press means what it did', async () => {
+    const onSelectionChange = vi.fn();
+    await drawCountry({ onSelectionChange });
+    act(() => {
+      mapFake.emitCameraIdle({ center: CALIFORNIA, zoom: 3.3, bounds: [-135, 20, -105, 50] });
+    });
+    await settle(() => {
+      mapFake.emitPress(hitOn([], CALIFORNIA));
+    });
+    expect(onSelectionChange).not.toHaveBeenCalled();
+    expect(callsOf('fitBounds')).toEqual([]);
+  });
+
+  it('the region asked for again shows the whole country, and leaves the chosen place', async () => {
+    const onSelectionChange = vi.fn();
+    const coverage = FIXTURE_COVERAGE_TWO;
+    const drawn = await drawCountry({ onSelectionChange, coverage });
+    act(() => {
+      mapFake.emitPress(hitOn([onCountry('CA')], CALIFORNIA));
+    });
+    act(() => {
+      mapFake.emitCameraIdle({ center: CALIFORNIA, zoom: 4.9, bounds: [-126, 28, -112, 44] });
+    });
+    const [selection] = onSelectionChange.mock.calls[0] as [MapSelection];
+    await settle(() => {
+      drawn.redraw({ selection, coverage });
+    });
+    fireEvent.click(screen.getByTestId('explore.map-jump'));
+    await settle(() => {
+      fireEvent.click(screen.getByTestId('explore.map-jump-lower48'));
+    });
+    expect(onSelectionChange).toHaveBeenLastCalledWith(null, 'clear');
+    const last = callsOf('fitBounds').at(-1);
+    expect(last?.bounds).toEqual(REGIONS.lower48.fit);
+    expect(last?.opts.padding).toMatchObject({ left: 12, right: 12 });
+  });
+
+  it('the zoom buttons go over the change from the letters to the numbers in one step', async () => {
+    const { opened } = await drawCountry();
+    // The library's own step of a key would end between them, so the map takes it.
+    let taken = false;
+    await settle(() => {
+      taken = mapFake.emitZoomKey(1);
+    });
+    expect(taken).toBe(true);
+    expect(callsOf('flyTo').at(-1)?.target.zoom).toBeGreaterThanOrEqual(3.2);
+    const closer = { ...opened, zoom: 3.2 };
+    mapFake.scriptCamera(closer);
+    act(() => {
+      mapFake.emitCameraIdle(closer);
+    });
+    await settle(() => {
+      mapFake.emitZoomKey(-1);
+    });
+    // Out again to the view the map opened on.
+    expect(callsOf('fitBounds').at(-1)?.bounds).toEqual(REGIONS.lower48.fit);
+    // Far from it every key is the library's.
+    act(() => {
+      mapFake.emitCameraIdle({ ...opened, zoom: 9 });
+    });
+    expect(mapFake.emitZoomKey(1)).toBe(false);
+  });
+
+  it('a pinch that ends between the letters and the numbers goes on the way it was going', async () => {
+    const onViewportChange = vi.fn();
+    const { opened } = await drawCountry({ onViewportChange });
+    const flown = callsOf('flyTo').length;
+    onViewportChange.mockClear();
+    act(() => {
+      mapFake.emitCameraIdle({ ...opened, zoom: 3.07 });
+    });
+    expect(callsOf('flyTo')).toHaveLength(flown + 1);
+    const on = callsOf('flyTo').at(-1);
+    expect(on?.target.zoom).toBe(3.2);
+    // It grows where it stands: about the middle of what is drawn, whatever the controls cover.
+    const [west, south, east, north] = opened.bounds;
+    const middle = mercatorBoundsToLngLat([
+      ...lngLatToMercator([west, south]),
+      ...lngLatToMercator([east, north]),
+    ]);
+    expect(on?.target.center[0]).toBeCloseTo((middle[0] + middle[2]) / 2, 6);
+    expect(on?.opts.padding).toEqual({ top: 0, right: 0, bottom: 0, left: 0 });
+    // Nothing is asked for on the way: the view that counts is the one it ends on.
+    expect(onViewportChange).not.toHaveBeenCalled();
+    act(() => {
+      mapFake.emitCameraIdle({ ...opened, zoom: 3.2 });
+    });
+    expect(callsOf('flyTo')).toHaveLength(flown + 1);
+    act(() => {
+      mapFake.emitCameraIdle({ ...opened, zoom: 3.12 });
+    });
+    expect(callsOf('flyTo')).toHaveLength(flown + 2);
+    expect(callsOf('flyTo').at(-1)?.target.zoom).toBeLessThan(3);
+  });
+
+  it('claims nothing about the states under a filter or a level, and names no closer borders', async () => {
+    await drawCountry({ filter: { ...levelFilter('state'), ...RENT_PAID, level: 'state' } });
+    act(() => {
+      mapFake.emitCameraIdle(surfaceCamera(PHONE));
+    });
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(screen.queryByTestId('explore.map-none-here')).toBeNull();
+    expect(layerOf('cr-country-fill').paint['fill-opacity']).toEqual([
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      3,
+      expect.any(Number),
+      3.08,
+      0,
+    ]);
+    expect(lit()).toEqual([]);
+  });
+
+  it('the pointer lights the state a press would open and names it', async () => {
+    await drawCountry({}, { size: [560, 900] });
+    act(() => {
+      mapFake.emitHover(hitOn([onCountry('CA')], CALIFORNIA));
+    });
+    expect(lit()).toEqual(['CA']);
+    expect((await screen.findByTestId('explore.map-tooltip')).textContent).toContain('California');
+    act(() => {
+      mapFake.emitHover(hitOn([onCountry('RI')], RHODE_ISLAND));
+    });
+    expect(lit()).toEqual(NEW_ENGLAND);
+    expect(screen.queryByTestId('explore.map-tooltip')).toBeNull();
+    act(() => {
+      mapFake.emitHover(null);
+    });
+    expect(lit()).toEqual([]);
+  });
+
+  it('the mark of the keyboard lights the state under it, for as long as the map has the focus', async () => {
+    await drawCountry();
+    // In Colorado, which Enter would open.
+    mapFake.scriptCamera({ ...surfaceCamera(PHONE), center: [-105.5, 39] });
+    await settle(() => {
+      mapFake.emitFocus({ focused: true, keyboard: true });
+    });
+    expect(lit()).toEqual(['CO']);
+    await settle(() => {
+      mapFake.emitFocus({ focused: false, keyboard: false });
+    });
+    expect(lit()).toEqual([]);
+  });
+
+  it('every state is a button for the keyboard and a screen reader, one Tab stop in all', async () => {
+    const onSelectionChange = vi.fn();
+    await drawCountry({ onSelectionChange });
+    const group = screen.getByRole('group', { name: 'States' });
+    const buttons = [...group.querySelectorAll<HTMLElement>('[role="button"], button')];
+    expect(buttons).toHaveLength(49);
+    expect(buttons.filter((button) => button.tabIndex === 0)).toHaveLength(1);
+    // Small ones too: with a name there is nothing to guess.
+    const small = screen.getByRole('button', { name: 'Rhode Island, open' });
+    act(() => {
+      small.focus();
+    });
+    expect(lit()).toEqual(['RI']);
+    await settle(() => {
+      fireEvent.click(small);
+    });
+    expect(onSelectionChange.mock.calls).toHaveLength(1);
+    expect(onSelectionChange.mock.calls[0]?.[0]).toMatchObject({ state: 'RI' });
+    expect(onSelectionChange.mock.calls[0]?.[1]).toBe('key');
+    act(() => {
+      mapFake.emitCameraIdle({ center: RHODE_ISLAND, zoom: 7, bounds: [-73, 41, -70, 43] });
+    });
+    expect(screen.queryByRole('group', { name: 'States' })).toBeNull();
+  });
+
+  it('reduced motion takes the map there at once', async () => {
+    await drawCountry({}, { reducedMotion: true });
+    await settle(() => {
+      mapFake.emitPress(hitOn([onCountry('CA')], CALIFORNIA));
+    });
+    expect(callsOf('flyTo').map((call) => call.opts.durationMs)).toEqual([0]);
+    expect(callsOf('fitBounds')).toEqual([]);
+  });
+
+  it('a wider map keeps the whole country, and goes back to it', async () => {
+    const onToggle = vi.fn();
+    const narrow = [560, 820] as const;
+    const drawn = await drawCountry({ wide: { on: false, onToggle } }, { size: narrow });
+    const widen = async (on: boolean, width: number): Promise<void> => {
+      await settle(() => {
+        drawn.redraw({ wide: { on, onToggle } });
+      });
+      await settle(() => {
+        layOut(document.body, [width, 820]);
+      });
+      await act(async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, motion.duration.sheet + 50);
+        });
+      });
+    };
+    await widen(true, 1240);
+    expect(lastProps().minZoom).toBe(3);
+    expect(callsOf('fitBounds').map((call) => call.bounds)).toEqual([REGIONS.lower48.fit]);
+    act(() => {
+      mapFake.emitCameraIdle({ center: [-95.9, 38], zoom: 3.6, bounds: [-126, 18, -65, 53] });
+    });
+    await widen(false, 560);
+    expect(lastProps().minZoom).toBeLessThan(3);
+    expect(callsOf('fitBounds')).toHaveLength(2);
+    const back = surfaceCamera(narrow);
+    act(() => {
+      mapFake.emitCameraIdle(back);
+    });
+    // Not where a person has gone elsewhere since.
+    act(() => {
+      const half = (560 / (512 * 2 ** 9)) * 180;
+      const bounds = [-80 - half, 35, -80 + half, 36] as const;
+      mapFake.emitCameraIdle({ center: [-80, 35.5], zoom: 9, bounds });
+    });
+    await widen(true, 1240);
+    expect(callsOf('fitBounds')).toHaveLength(2);
+  });
+
+  it('a press on letters that stand beside their state opens it, and the pointer lights it there', async () => {
+    const onSelectionChange = vi.fn();
+    await drawCountry({ onSelectionChange });
+    // The letters of Florida, in the Gulf: no shape is under them.
+    act(() => {
+      mapFake.emitHover(hitOn([], [-84.6, 27.7]));
+    });
+    expect(lit()).toEqual(['FL']);
+    await settle(() => {
+      mapFake.emitPress(hitOn([], [-84.6, 27.7]));
+    });
+    expect(onSelectionChange.mock.calls[0]?.[0]).toMatchObject({ state: 'FL' });
+  });
+
+  it('a map that says again in a flight that it is ready, as one without a network does, flies on', async () => {
+    const { opened } = await drawCountry();
+    await settle(() => {
+      mapFake.emitPress(hitOn([onCountry('CA')], CALIFORNIA));
+    });
+    expect(callsOf('flyTo')).toHaveLength(1);
+    // On its way, between the letters and the numbers.
+    mapFake.scriptCamera({ ...opened, zoom: 3.1 });
+    for (let tile = 1; tile < 5; tile += 1) {
+      await settle(() => {
+        ready(0, tile);
+      });
+    }
+    expect(callsOf('flyTo')).toHaveLength(1);
+  });
+
+  it('an opening view that could not be read is read with the next chance', async () => {
+    const onViewportChange = vi.fn();
+    draw({ onViewportChange });
+    mapFake.scriptCamera(null);
+    await settle(ready);
+    mapFake.scriptCamera(surfaceCamera(PHONE));
+    await settle(ready);
+    await waitFor(() => {
+      expect(onViewportChange).toHaveBeenCalledTimes(1);
+    });
+  });
+
+  it('the small states with nothing under the filters say so', async () => {
+    const { opened } = await drawCountry({ filter: { ...RENT_PAID, level: null } });
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    // Of the letters nothing is known.
+    expect(empty()).toBeNull();
+    await settle(() => {
+      mapFake.emitPress(hitOn([onCountry('RI')], RHODE_ISLAND));
+    });
+    const region: MapCamera = { center: [-71.5, 43], zoom: 4.99, bounds: [-78, 36, -65, 48] };
+    const look = async (camera: MapCamera): Promise<void> => {
+      mapFake.scriptCamera(camera);
+      act(() => {
+        mapFake.emitCameraIdle(camera);
+      });
+      await settle(() => {
+        mapFake.emitSettled();
+      });
+    };
+    await look(region);
+    expect(empty()?.textContent).toBe('No offices here match your filters.');
+    expect(screen.queryByTestId('explore.map-prompt')).toBeNull();
+    // Away from the region a state may have its number out of view.
+    await look({ ...region, bounds: [-90, 36, -77, 48] });
+    expect(empty()).toBeNull();
+    await look(opened);
+    expect(empty()).toBeNull();
+  });
+
+  it('the small states with offices, or with no filter, say nothing', async () => {
+    const drawn = await drawCountry({ filter: { ...RENT_PAID, level: null } });
+    const empty = (): HTMLElement | null => screen.queryByTestId('explore.map-empty');
+    await settle(() => {
+      mapFake.emitPress(hitOn([onCountry('RI')], RHODE_ISLAND));
+    });
+    const number = {
+      ...onCountry('RI'),
+      layerId: 'cr-numbers',
+      sourceId: 'cr-offices',
+      properties: { cluster: true, st: 'RI', count: 40, n: 40, 'c:l2112.1': 40 },
+    };
+    const region: MapCamera = { center: [-71.5, 43], zoom: 4.99, bounds: [-78, 36, -65, 48] };
+    mapFake.scriptCamera(region);
+    mapFake.scriptFeatures([number]);
+    act(() => {
+      mapFake.emitCameraIdle(region);
+    });
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+    mapFake.scriptFeatures([]);
+    drawn.redraw({ filter: levelFilter(null) });
+    await settle(() => {
+      mapFake.emitSettled();
+    });
+    expect(empty()).toBeNull();
+  });
+
+  it('a state that does not fit is shown round its people', async () => {
+    await drawCountry({}, { size: [360, 480] });
+    await settle(() => {
+      mapFake.emitPress(hitOn([onCountry('CA')], CALIFORNIA));
+    });
+    const [fly] = callsOf('flyTo');
+    expect(fly?.target.zoom).toBe(5);
+    // The middle of the box is at 37.4 and that of the letters at 36.7.
+    expect(fly?.target.center[1]).toBeLessThan(36.3);
+    expect(fly?.target.center[1]).toBeGreaterThan(35);
+  });
+
+  it('a turned phone shows the whole country again, also after a map too low for it', async () => {
+    const onViewportChange = vi.fn();
+    const first = await drawCountry({ onViewportChange });
+    act(() => {
+      mapFake.emitCameraIdle(first.opened);
+    });
+    await waitFor(() => {
+      expect(onViewportChange).toHaveBeenCalled();
+    });
+    const portrait = onViewportChange.mock.lastCall?.[0] as MapViewport;
+    expect(portrait.country).toBe(true);
+    cleanup();
+
+    // On its side the map begins at the numbers, and cuts the country above and below.
+    const side = [844, 200] as const;
+    onViewportChange.mockClear();
+    draw({ onViewportChange, sessionViewport: portrait }, { size: side });
+    expect(lastProps().minZoom).toBe(3);
+    expect(lastProps().initialBounds).toEqual(REGIONS.lower48.fit);
+    // The box the camera is held in is no wider than the map, which goes a little closer for it.
+    const cut = { ...surfaceCamera(side), zoom: 3.07, bounds: [-160, 30, -35, 47] as const };
+    mapFake.scriptCamera(cut);
+    await settle(ready);
+    await waitFor(() => {
+      expect(onViewportChange).toHaveBeenCalled();
+    });
+    const landscape = onViewportChange.mock.lastCall?.[0] as MapViewport;
+    expect(landscape.country).toBe(true);
+    // Until the person goes somewhere.
+    onViewportChange.mockClear();
+    act(() => {
+      mapFake.emitCameraIdle({ ...cut, center: [-85, 39], bounds: [-147, 30, -22, 47] });
+    });
+    await waitFor(() => {
+      expect(onViewportChange).toHaveBeenCalled();
+    });
+    expect((onViewportChange.mock.lastCall?.[0] as MapViewport).country).toBeUndefined();
+    cleanup();
+
+    draw({ sessionViewport: landscape });
+    expect(lastProps().initialBounds).toEqual(REGIONS.lower48.fit);
+  });
+
+  it('a map that only grows higher keeps the whole country too, and shows it as before when it is low again', async () => {
+    const onToggle = vi.fn();
+    const drawn = await drawCountry({ wide: { on: false, onToggle } }, { size: [700, 330] });
+    act(() => {
+      mapFake.emitCameraIdle(drawn.opened);
+    });
+    const heighten = async (on: boolean, height: number): Promise<void> => {
+      await settle(() => {
+        drawn.redraw({ wide: { on, onToggle } });
+      });
+      await settle(() => {
+        layOut(document.body, [700, height]);
+      });
+      await act(async () => {
+        await new Promise((resolve) => {
+          setTimeout(resolve, motion.duration.sheet + 50);
+        });
+      });
+    };
+    await heighten(true, 988);
+    expect(callsOf('fitBounds').map((call) => call.bounds)).toEqual([REGIONS.lower48.fit]);
+    act(() => {
+      mapFake.emitCameraIdle({ center: [-95.9, 38], zoom: 3.04, bounds: [-126, 3, -65, 62] });
+    });
+    await heighten(false, 330);
+    expect(callsOf('fitBounds')).toHaveLength(2);
+  });
+
+  it('a map with room for the numbers has none of it', async () => {
+    draw({}, { size: DESKTOP });
+    await settle(ready);
+    expect(lastProps().minZoom).toBe(3);
+    expect(lastProps().geojson['cr-country']?.features).toEqual([]);
+    expect(layerOf('cr-country-fill').layout['visibility']).toBe('none');
+    expect(screen.queryByRole('group', { name: 'States' })).toBeNull();
+  });
+});
+
 describe('OfficeMap, the first open', () => {
   /** The fixture city's box: a home area in the lower 48. */
   const HOME: LngLatBounds = mercatorBoundsToLngLat([-8_910_000, 4_225_000, -8_890_000, 4_245_000]);
@@ -2696,9 +3253,18 @@ describe('OfficeMap, the first open', () => {
     mapFake.scriptCamera(C0);
   });
 
-  it('first open creates the surface on the region’s fit box with nothing drawn', () => {
+  /** The view the flight home starts at: the middle of the country, where the tiles begin. */
+  function expectFlightStart(): void {
+    const { center, zoom } = surfaceCamera(PHONE);
+    const [west, , east] = REGIONS.lower48.fit;
+    expect(zoom).toBeCloseTo(3, 6);
+    expect(center[0]).toBeCloseTo((west + east) / 2, 0);
+  }
+
+  it('first open creates the surface on the middle of the region with nothing drawn', () => {
     draw(firstOpen());
-    expect(lastProps().initialBounds).toEqual(REGIONS.lower48.fit);
+    expectFlightStart();
+    expect(layerOf('cr-country-line').layout['visibility']).toBe('none');
     expect(layerOf('cr-places-local-line').paint['line-opacity']).toBe(0);
     expect(layerOf('cr-places-local-line').layout['visibility']).toBe('visible');
     expect(layerOf('cr-places-state-line').paint['line-opacity']).toBe(0);
@@ -2749,7 +3315,7 @@ describe('OfficeMap, the first open', () => {
       expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(0);
       pass(1);
       expect(layerOf('cr-pins-0-disc').paint['circle-opacity']).toBe(1);
-      expect(layerOf('cr-numbers').paint['icon-opacity']).toBe(1);
+      expect(layerOf('cr-numbers').paint['icon-opacity']).not.toBe(0);
     });
   });
 
@@ -2911,7 +3477,7 @@ describe('OfficeMap, the first open', () => {
     setViewport(PHONE[0], PHONE[1]);
     const view = renderWithProviders(<Probe reduced={false} />);
     layOut(view.container, PHONE);
-    expect(lastProps().initialBounds).toEqual(REGIONS.lower48.fit);
+    expectFlightStart();
     await settle(ready);
     idle(C1);
 

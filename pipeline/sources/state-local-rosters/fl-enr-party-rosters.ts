@@ -4,10 +4,11 @@
 // 1. Standard table layout (`<td class="ChoiceColumn">` + `TotalVotes` + `Vote For N`).
 // 2. ResultsRow card layout (`<div class="row ResultsRow">` + `ChoiceColumn` + `ResultsColumn`).
 //
-// Under Fla. Stat. § 103.091, Florida party committee terms run four years (August 2024 to
-// August 2028; next election August 2028). A committee title with zero parsed candidates fails
-// the county explicitly rather than returning silent emptiness. On layout 2 where `Vote For N`
-// is omitted, multi-seat precinct contests are held until seat counts are confirmed.
+// Under Fla. Stat. § 103.091(4), Florida party committee terms run four years commencing
+// December 1 following the presidential general election (2024-12-01 through 2028-11-30; next
+// election August 2028). A committee title with zero parsed candidates fails the county
+// explicitly rather than returning silent emptiness. On layout 2 where `Vote For N` is omitted,
+// multi-seat precinct contests are held until seat counts are confirmed.
 import { createHash } from 'node:crypto';
 import { looksPersonal } from '@citizenrun/shared';
 import type { RunContext } from '../../lib/runner.ts';
@@ -217,12 +218,12 @@ export const FL_ENR_PARTY_ROSTERS: DirectorySource = {
     'asOf',
   ],
   notes:
-    'Reads August 2024 Florida county ENR primary summary pages across 25 verified counties supporting both table and ResultsRow layouts. Terms run four years under F.S. 103.091 through August 2028. Fails explicitly when a committee title carries no candidates; holds ties, zero-vote contests, and layout-2 precinct contests lacking a printed Vote For count.',
+    'Reads August 2024 Florida county ENR primary summary pages across 25 verified counties supporting both table and ResultsRow layouts. Terms run four years under F.S. 103.091(4) from December 1, 2024 through November 30, 2028. Fails explicitly when a committee title carries no candidates; holds ties, zero-vote contests, and layout-2 precinct contests lacking a printed Vote For count.',
 };
 
-/** August 2024 committee members serve four-year terms through August 2028 (Fla. Stat. § 103.091). */
+/** August 2024 committee members serve four-year terms commencing December 1, 2024 through November 30, 2028 (Fla. Stat. § 103.091(4)). */
 export function flEnrPartyPeriod(day: string): boolean {
-  return validIsoDay(day) && day >= '2024-08-21' && day < '2028-09-01';
+  return validIsoDay(day) && day >= '2024-12-01' && day < '2028-12-01';
 }
 
 export type FlEnrCandidate = {
@@ -276,16 +277,23 @@ function stripTags(raw: string): string {
   return words(decodeEntities(raw.replace(/<[^>]*>/gu, ' ')));
 }
 
-function normalizePartyCode(code: string | null, contestTitle: string): string | null {
+function normalizePartyCode(
+  code: string | null,
+  contestTitle: string,
+): { readonly key: string; readonly label: string } | null {
   const token = (code ?? '').trim().toUpperCase();
-  if (token === 'REP' || token === 'R') return 'Republican';
-  if (token === 'DEM' || token === 'D') return 'Democratic';
-  if (token === 'LPF') return 'Libertarian';
-  if (token === 'GRE') return 'Green';
-  if (/\b(?:republican|rep)\b/iu.test(contestTitle)) return 'Republican';
-  if (/\b(?:democratic|democrat|dem)\b/iu.test(contestTitle)) return 'Democratic';
-  if (/\blibertarian\b/iu.test(contestTitle)) return 'Libertarian';
-  if (/\bgreen\b/iu.test(contestTitle)) return 'Green';
+  if (token === 'REP' || token === 'R') return { key: 'republican', label: 'Republican' };
+  if (token === 'DEM' || token === 'D') return { key: 'democratic', label: 'Democratic' };
+  if (token === 'LPF') return { key: 'libertarian', label: 'Libertarian' };
+  if (token === 'GRE') return { key: 'green', label: 'Green' };
+  if (/\b(?:republican|rep)\b/iu.test(contestTitle)) {
+    return { key: 'republican', label: 'Republican' };
+  }
+  if (/\b(?:democratic|democrat|dem)\b/iu.test(contestTitle)) {
+    return { key: 'democratic', label: 'Democratic' };
+  }
+  if (/\blibertarian\b/iu.test(contestTitle)) return { key: 'libertarian', label: 'Libertarian' };
+  if (/\bgreen\b/iu.test(contestTitle)) return { key: 'green', label: 'Green' };
   return null;
 }
 
@@ -362,29 +370,37 @@ export function selectFlEnrWinners(
 
 function extractSeatFromTitle(title: string, isStateCommittee: boolean): string | null {
   if (isStateCommittee) {
-    if (/\bcommitteewoman\b/iu.test(title)) return 'State Committeewoman';
-    if (/\bcommitteeman\b/iu.test(title)) return 'State Committeeman';
+    if (/\bcommitteewom[ae]n\b/iu.test(title)) return 'State Committeewoman';
+    if (/\bcommitteem[ae]n\b/iu.test(title)) return 'State Committeeman';
     return 'State Committee';
   }
   const stripped = title.replace(
-    /\bprecinct\s+committee(?:wo)?m[ae]n\b|\bprecinct\s+committeeperson\b/giu,
+    /\bprecinct\s+committee(?:wo)?m[ae]n\b|\bprecinct\s+committeepersons?\b/giu,
     '',
   );
   const pct = /\b(?:precinct|pct\.?)\s*#?\s*([A-Za-z0-9-]+)\b/iu.exec(stripped);
   if (pct?.[1]) return `Precinct ${pct[1].toUpperCase()}`;
   const dist = /\b(?:district|dist\.?)\s*#?\s*([A-Za-z0-9-]+)\b/iu.exec(stripped);
   if (dist?.[1]) return `District ${dist[1].toUpperCase()}`;
+  // Handles titles where the precinct code follows `Precinct Committeeman/Committeewoman` directly
+  // or in parentheses (e.g. Broward `Precinct Committeeman X018`, Volusia `REP Precinct Committeeman 305`,
+  // St. Lucie `Precinct Committeeman (36)`).
+  const trailingCode =
+    /\bprecinct\s+committee(?:wo)?m[ae]n\s*(?:[-,:]\s*)?\(?([A-Z]?\d{1,5}[A-Z]?)\)?\b/iu.exec(
+      title,
+    );
+  if (trailingCode?.[1]) return `Precinct ${trailingCode[1].toUpperCase()}`;
   return null;
 }
 
 function canonicalOfficeTitle(title: string, isStateCommittee: boolean): string {
   if (isStateCommittee) {
-    if (/\bcommitteewoman\b/iu.test(title)) return 'State Committeewoman';
-    if (/\bcommitteeman\b/iu.test(title)) return 'State Committeeman';
+    if (/\bcommitteewom[ae]n\b/iu.test(title)) return 'State Committeewoman';
+    if (/\bcommitteem[ae]n\b/iu.test(title)) return 'State Committeeman';
     return 'State Executive Committee Member';
   }
-  if (/\bcommitteewoman\b/iu.test(title)) return 'Precinct Committeewoman';
-  if (/\bcommitteeman\b/iu.test(title)) return 'Precinct Committeeman';
+  if (/\bcommitteewom[ae]n\b/iu.test(title)) return 'Precinct Committeewoman';
+  if (/\bcommitteem[ae]n\b/iu.test(title)) return 'Precinct Committeeman';
   return 'Precinct Committeeperson';
 }
 
@@ -499,11 +515,11 @@ export function parseFlEnrCountyPage(
       const party = normalizePartyCode(winner.party, mark.title);
       if (party === null) continue;
 
-      const unitName = `${county.county} ${party} Party`;
+      const unitName = `${county.county} ${party.label} Party`;
       const bodyName = isStateCommittee
-        ? `${party} State Executive Committee`
-        : `${county.county} ${party} Executive Committee`;
-      const quote = `${county.county} | ${mark.title} | ${holder.full} (${party}) | ${String(winner.votes)} votes`;
+        ? `${party.label} State Executive Committee`
+        : `${county.county} ${party.label} Executive Committee`;
+      const quote = `${county.county} | ${mark.title} | ${holder.full} (${party.label}) | ${String(winner.votes)} votes`;
 
       rawRows.push(
         directoryRow({
@@ -513,10 +529,10 @@ export function parseFlEnrCountyPage(
           bodyName,
           seat,
           holder,
-          party,
+          party: party.key,
           selection: 'elected',
-          termStart: '2024-08-20',
-          termEnd: '2028-08-31',
+          termStart: '2024-12-01',
+          termEnd: '2028-11-30',
           termYears: 4,
           sourceUrl: county.url,
           quote,

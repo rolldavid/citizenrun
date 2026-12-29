@@ -1,6 +1,8 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   FL_ENR_PRIMARY_2024_PAGES,
   flEnrPartyPeriod,
@@ -108,10 +110,12 @@ describe('Florida County ENR party committee roster reader', () => {
     expect(codes.has('FRA')).toBe(true);
     expect(codes.has('PAL')).toBe(true);
 
-    // Terms run four years under F.S. 103.091 through August 2028 (not two years).
-    expect(flEnrPartyPeriod('2026-12-24')).toBe(true);
-    expect(flEnrPartyPeriod('2028-08-31')).toBe(true);
-    expect(flEnrPartyPeriod('2028-09-01')).toBe(false);
+    // Terms run four years under F.S. 103.091(4) from December 1, 2024 through November 30, 2028.
+    expect(flEnrPartyPeriod('2024-11-30')).toBe(false);
+    expect(flEnrPartyPeriod('2024-12-01')).toBe(true);
+    expect(flEnrPartyPeriod('2026-12-27')).toBe(true);
+    expect(flEnrPartyPeriod('2028-11-30')).toBe(true);
+    expect(flEnrPartyPeriod('2028-12-01')).toBe(false);
   });
 
   it('parses layout 1 contests, leaves ties at cutoff empty, and skips zero-vote and write-in rows', () => {
@@ -130,12 +134,29 @@ describe('Florida County ENR party committee roster reader', () => {
         r.seat,
         r.holder?.full,
         r.party,
+        r.termStart,
         r.termEnd,
         r.termYears,
       ]),
     ).toEqual([
-      ['Precinct Committeeman', 'Precinct 101', 'Alice Morgan', 'Republican', '2028-08-31', 4],
-      ['State Committeeman', 'State Committeeman', 'Jack Brill', 'Republican', '2028-08-31', 4],
+      [
+        'Precinct Committeeman',
+        'Precinct 101',
+        'Alice Morgan',
+        'republican',
+        '2024-12-01',
+        '2028-11-30',
+        4,
+      ],
+      [
+        'State Committeeman',
+        'State Committeeman',
+        'Jack Brill',
+        'republican',
+        '2024-12-01',
+        '2028-11-30',
+        4,
+      ],
     ]);
 
     expect(
@@ -154,7 +175,7 @@ describe('Florida County ENR party committee roster reader', () => {
       expect(fra.contests[0]?.layout).toBe('second');
       expect(fra.rows).toHaveLength(1);
       expect(fra.rows[0]?.holder?.full).toBe('Martha Vance');
-      expect(fra.rows[0]?.party).toBe('Republican');
+      expect(fra.rows[0]?.party).toBe('republican');
     }
 
     const ala = parseFlEnrCountyPage(LAYOUT_2_ALACHUA_PRECINCT_HTML, ALACHUA, '2026-12-24');
@@ -242,5 +263,96 @@ describe('Florida County ENR party committee roster reader', () => {
     expect(second.rows).toHaveLength(3);
     expect(second.preservedCounties).toEqual(['FRA']);
     expect(second.failed).toEqual([FRANKLIN.url]);
+  });
+
+  it('parses real official August 2024 Florida ENR summary fixtures across both layouts with zero null seats and zero contact data', async () => {
+    const fixtureDir = join(import.meta.dirname, '__fixtures__', 'fl-enr-party-rosters');
+    const pageFor = (code: string): FlEnrCountyPage => {
+      const found = FL_ENR_PRIMARY_2024_PAGES.find((p) => p.code === code);
+      if (!found) throw new Error(`Missing county ${code}`);
+      return found;
+    };
+
+    const bro = await readSavedSample(join(fixtureDir, 'bro-3669-summary.html'));
+    const broOut = parseFlEnrCountyPage(
+      Buffer.from(bro.bytes).toString('utf8'),
+      pageFor('BRO'),
+      '2026-12-27',
+    );
+    expect(broOut.kind).toBe('ok');
+    if (broOut.kind === 'ok') {
+      expect(broOut.rows).toHaveLength(3);
+      expect(broOut.rows.map((r) => [r.officeTitle, r.seat, r.party])).toEqual([
+        ['Precinct Committeeman', 'Precinct X018', 'republican'],
+        ['Precinct Committeeman', 'Precinct X018', 'republican'],
+        ['State Committeewoman', 'State Committeewoman', 'republican'],
+      ]);
+      expect(
+        broOut.rows.every((r) => r.termStart === '2024-12-01' && r.termEnd === '2028-11-30'),
+      ).toBe(true);
+      expect(broOut.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    }
+
+    const vol = await readSavedSample(join(fixtureDir, 'vol-3609-summary.html'));
+    const volOut = parseFlEnrCountyPage(
+      Buffer.from(vol.bytes).toString('utf8'),
+      pageFor('VOL'),
+      '2026-12-27',
+    );
+    expect(volOut.kind).toBe('ok');
+    if (volOut.kind === 'ok') {
+      expect(volOut.rows.length).toBeGreaterThanOrEqual(8);
+      expect(volOut.rows.every((r) => r.seat !== null)).toBe(true);
+      expect(volOut.rows.some((r) => r.seat === 'Precinct 212' && r.party === 'democratic')).toBe(
+        true,
+      );
+      expect(volOut.rows.some((r) => r.seat === 'Precinct 305' && r.party === 'republican')).toBe(
+        true,
+      );
+      expect(volOut.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    }
+
+    const stl = await readSavedSample(join(fixtureDir, 'stl-3653-summary.html'));
+    const stlOut = parseFlEnrCountyPage(
+      Buffer.from(stl.bytes).toString('utf8'),
+      pageFor('STL'),
+      '2026-12-27',
+    );
+    expect(stlOut.kind).toBe('ok');
+    if (stlOut.kind === 'ok') {
+      expect(stlOut.rows.length).toBeGreaterThanOrEqual(4);
+      expect(stlOut.rows.every((r) => r.seat !== null)).toBe(true);
+      expect(stlOut.rows.some((r) => r.seat === 'Precinct 36')).toBe(true);
+      expect(stlOut.rows.some((r) => r.seat === 'Precinct 38')).toBe(true);
+      expect(stlOut.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    }
+
+    const fra = await readSavedSample(join(fixtureDir, 'fra-3661-summary.html'));
+    const fraOut = parseFlEnrCountyPage(
+      Buffer.from(fra.bytes).toString('utf8'),
+      pageFor('FRA'),
+      '2026-12-27',
+    );
+    expect(fraOut.kind).toBe('ok');
+    if (fraOut.kind === 'ok') {
+      expect(fraOut.contests[0]?.layout).toBe('second');
+      expect(fraOut.rows).toHaveLength(1);
+      expect(fraOut.rows[0]?.officeTitle).toBe('State Committeeman');
+      expect(fraOut.rows[0]?.party).toBe('republican');
+    }
+
+    const ala = await readSavedSample(join(fixtureDir, 'ala-3617-summary.html'));
+    const alaOut = parseFlEnrCountyPage(
+      Buffer.from(ala.bytes).toString('utf8'),
+      pageFor('ALA'),
+      '2026-12-27',
+    );
+    expect(alaOut.kind).toBe('ok');
+    if (alaOut.kind === 'ok') {
+      expect(alaOut.contests).toHaveLength(2);
+      expect(alaOut.contests.every((c) => c.layout === 'second' && c.seats === null)).toBe(true);
+      expect(alaOut.rows).toHaveLength(0);
+      expect(alaOut.heldContests).toBe(2);
+    }
   });
 });

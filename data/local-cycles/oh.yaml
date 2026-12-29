@@ -1,0 +1,29 @@
+# Verified municipal and local election cycles for OH.
+- state: OH
+  unit_key: census:132440
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://beavercreekohio.gov/328/City-Council
+  quote: 'Mayor Active Term: January 1, 2024 - December 31, 2027'
+  read_on: 2026-12-27
+- state: OH
+  unit_key: census:132510
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 4
+  source_url: https://www.kentohio.gov/media/hh3a1z5x/charter_2025.pdf
+  quote: Municipal election in the year 1977, and every fourth (4th) year thereafter, for a term of four (4) years
+  citation: City Charter
+  read_on: 2026-12-27
+- state: OH
+  unit_key: census:172422
+  office_type_id: mayor
+  seat_label: null
+  first: 2023
+  every: 4
+  source_url: https://www.fairbornoh.gov/government/city_council/index.php
+  quote: 'Mayor Term Expires: December 6, 2027'
+  read_on: 2026-12-27

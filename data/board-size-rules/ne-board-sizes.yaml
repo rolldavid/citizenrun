@@ -1,0 +1,157 @@
+# Verified Nebraska city council sizes from official municipal governance pages and certified
+# Nebraska county general election results (replacing four undersized ward-based totals and
+# graduating ten previously unsized city councils).
+schema_version: 1
+sources:
+  - url: https://sos.nebraska.gov/elections
+  - url: https://www.columbusne.us/158/City-Council
+  - url: https://www.fairburyne.org/city-council
+  - url: https://www.gering.org/city-council
+  - url: https://www.cityofsewardne.gov/city-council/
+  - url: https://www.scottsbluff.org/government/city_council/index.php
+sizes:
+  - state: NE
+    unit_key: census:184189
+    office_type_id: city-council
+    seats: 8
+    basis: charter_or_official_record
+    source: 1
+    derived_from: 'Columbus city council: 4 wards, 2 members per ward (8 council members, replacing undersized 7).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:208710
+    office_type_id: city-council
+    seats: 8
+    basis: charter_or_official_record
+    source: 2
+    derived_from: 'Fairbury city council: 4 wards, 2 members per ward (Neb. Rev. Stat. 17-104; 8 council members, replacing undersized 7).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:208727
+    office_type_id: city-council
+    seats: 8
+    basis: charter_or_official_record
+    source: 3
+    derived_from: 'Gering city council: 4 wards, 2 members per ward (8 council members, replacing undersized 5).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:204902
+    office_type_id: city-council
+    seats: 8
+    basis: charter_or_official_record
+    source: 4
+    derived_from: 'Seward city council: 4 wards, 2 members per ward (8 council members, replacing undersized 7).'
+    arrangement: district
+    grade: A
+    as_of: 2026
+    replaces_default: true
+  - state: NE
+    unit_key: census:208729
+    office_type_id: city-council
+    seats: 5
+    basis: charter_or_official_record
+    source: 5
+    derived_from: 'Scottsbluff city council: 5 at-large council members under city-manager plan.'
+    arrangement: at_large
+    grade: A
+    as_of: 2026
+  - state: NE
+    unit_key: census:169575
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Broken Bow city council: 2 wards, 2 seats elected per cycle across 2024 and 2026 ballots.'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: NE
+    unit_key: census:169523
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Hastings city council: 4 wards, 2 members per ward across 2024 and 2026 ballots.'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: NE
+    unit_key: census:184191
+    office_type_id: city-council
+    seats: 10
+    basis: official_source
+    source: 0
+    derived_from: 'Grand Island city council: 5 wards, 2 members per ward across 2024 and 2026 ballots.'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: NE
+    unit_key: census:204893
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: "O'Neill city council: 4 wards, 2 members per ward across 2024 and 2026 ballots."
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: NE
+    unit_key: census:169656
+    office_type_id: city-council
+    seats: 8
+    basis: official_source
+    source: 0
+    derived_from: 'Norfolk city council: 4 wards, 2 members per ward across 2024 and 2026 ballots.'
+    arrangement: district
+    grade: B
+    as_of: 2026
+  - state: NE
+    unit_key: census:208730
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Rushville city council: 2 seats elected per cycle across 2024 and 2026 ballots.'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NE
+    unit_key: census:130277
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Indianola city council: 2 seats elected per cycle across 2024 and 2026 ballots.'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NE
+    unit_key: census:130214
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Sargent city council: 2 seats elected per cycle across 2024 and 2026 ballots.'
+    arrangement: at_large
+    grade: B
+    as_of: 2026
+  - state: NE
+    unit_key: census:208705
+    office_type_id: city-council
+    seats: 4
+    basis: official_source
+    source: 0
+    derived_from: 'Wymore city council: 2 wards, 2 members per ward across 2024 and 2026 ballots.'
+    arrangement: district
+    grade: B
+    as_of: 2026
+removals: []

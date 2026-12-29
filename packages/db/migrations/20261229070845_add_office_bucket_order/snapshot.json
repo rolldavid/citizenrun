@@ -1,0 +1,226 @@
+{
+  "type": "diff",
+  "version": "9",
+  "dialect": "postgres",
+  "id": "a98ceb4f-4b54-4611-bc59-f14d12c78ef6",
+  "prevIds": [
+    "2f4af794-fbb8-4fc5-a027-334510078317"
+  ],
+  "footprints": [
+    {
+      "statementType": "create_table",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_bucket_order"
+      ],
+      "writes": [
+        "s|tbl|public.office_bucket_order",
+        "n|tbl|public.office_bucket_order",
+        "e|tbl|public.office_bucket_order",
+        "n|rel|public.office_bucket_order",
+        "n|type|public.office_bucket_order",
+        "n|rel|public.office_bucket_order_pkey"
+      ],
+      "reads": [
+        "n|sch|public"
+      ]
+    },
+    {
+      "statementType": "create_index",
+      "statementTarget": [
+        "index",
+        "public",
+        "office_bucket_order",
+        "office_bucket_order_office"
+      ],
+      "writes": [
+        "s|idx|public.office_bucket_order_office",
+        "n|idx|public.office_bucket_order_office",
+        "e|idx|public.office_bucket_order_office",
+        "n|rel|public.office_bucket_order_office"
+      ],
+      "reads": [
+        "n|tbl|public.office_bucket_order",
+        "n|sch|public",
+        "n|col|public.office_bucket_order.office_id"
+      ]
+    },
+    {
+      "statementType": "create_fk",
+      "statementTarget": [
+        "table",
+        "public",
+        "office_bucket_order"
+      ],
+      "writes": [
+        "s|fk|public.office_bucket_order.office_bucket_order_office_id_fkey",
+        "n|fk|public.office_bucket_order.office_bucket_order_office_id_fkey",
+        "e|fk|public.office_bucket_order.office_bucket_order_office_id_fkey",
+        "n|con|public.office_bucket_order.office_bucket_order_office_id_fkey"
+      ],
+      "reads": [
+        "n|tbl|public.office_bucket_order",
+        "n|sch|public",
+        "n|tbl|public.offices",
+        "n|sch|public",
+        "n|col|public.office_bucket_order.office_id",
+        "n|col|public.offices.id",
+        "e|uniqueness|public.offices.id"
+      ]
+    }
+  ],
+  "deltas": [
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "name": "office_bucket_order",
+        "isRlsEnabled": false,
+        "entityType": "tables"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "bucket",
+        "type": "text",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "place",
+        "type": "integer",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "office_id",
+        "type": "uuid",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": null,
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "created_at",
+        "type": "timestamp with time zone",
+        "typeSchema": null,
+        "notNull": true,
+        "dimensions": 0,
+        "default": "now()",
+        "generated": null,
+        "identity": null,
+        "entityType": "columns"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "office_bucket_order_office",
+        "nameExplicit": true,
+        "columns": [
+          {
+            "value": "office_id",
+            "isExpression": false,
+            "asc": true,
+            "nullsFirst": false,
+            "opclass": null
+          }
+        ],
+        "isUnique": false,
+        "where": null,
+        "with": "",
+        "method": "btree",
+        "concurrently": false,
+        "entityType": "indexes"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "office_bucket_order_office_id_fkey",
+        "nameExplicit": true,
+        "columns": [
+          "office_id"
+        ],
+        "schemaTo": "public",
+        "tableTo": "offices",
+        "columnsTo": [
+          "id"
+        ],
+        "onUpdate": "NO ACTION",
+        "onDelete": "CASCADE",
+        "entityType": "fks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "office_bucket_order_pkey",
+        "columns": [
+          "bucket",
+          "place"
+        ],
+        "nameExplicit": true,
+        "entityType": "pks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "office_bucket_order_place_check",
+        "value": "\"place\" > 0",
+        "entityType": "checks"
+      }
+    },
+    {
+      "op": "create",
+      "row": {
+        "schema": "public",
+        "table": "office_bucket_order",
+        "name": "office_bucket_order_bucket_check",
+        "value": "\"bucket\" = 'complete' or \"bucket\" ~ '^issue:[a-z0-9]+(-[a-z0-9]+)*$'",
+        "entityType": "checks"
+      }
+    }
+  ]
+}

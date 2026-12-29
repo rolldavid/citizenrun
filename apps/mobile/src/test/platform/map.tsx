@@ -104,7 +104,7 @@ const markerOrder: symbol[] = [];
 const markerData = new Map<symbol, MapFakeMarker>();
 const state: {
   features: readonly MapFeature[] | null;
-  camera: MapCamera;
+  camera: MapCamera | null;
   hover: boolean;
   keyboard: boolean;
   ownAttribution: boolean;
@@ -161,6 +161,7 @@ const handle: MapHandle = {
   },
   getCamera: () => {
     calls.push({ op: 'getCamera' });
+    if (state.camera === null) return Promise.reject(new Error('the camera cannot be read'));
     return Promise.resolve(state.camera);
   },
 };
@@ -328,8 +329,8 @@ export const mapFake = {
   scriptBareGround: (bounds: readonly LngLatBounds[]): void => {
     state.bareGround = bounds;
   },
-  /** The answer of every getCamera call. */
-  scriptCamera: (camera: MapCamera): void => {
+  /** The answer of every getCamera call; null: every read fails. */
+  scriptCamera: (camera: MapCamera | null): void => {
     state.camera = camera;
   },
   /**

@@ -25,7 +25,15 @@ import {
 } from '../civicpatch.ts';
 import type { CivicPatchLead, LoadCivicPatchOptions } from '../civicpatch.ts';
 import { parseRosterPerson, titleCasePlace } from './pdf-roster-helpers.ts';
-import { cleanRows, countsOf, directoryRow, failureOf, officialUrl, words } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  failureOf,
+  officialUrl,
+  words,
+  isTermEndBeyondReaderFloor,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
 export const SOURCE_IDS = ['civicpatch', 'civicpatch-verified-towns'] as const;
@@ -383,9 +391,7 @@ export function extractPrintedTermEnd(
 }
 
 function isTermExpired(termEnd: string, readOn: string): boolean {
-  if (/^\d{4}$/u.test(termEnd)) return termEnd < readOn.slice(0, 4);
-  if (/^\d{4}-\d{2}$/u.test(termEnd)) return termEnd < readOn.slice(0, 7);
-  return termEnd < readOn;
+  return isTermEndBeyondReaderFloor(termEnd, readOn);
 }
 
 function extractPageBlocks(html: string): {

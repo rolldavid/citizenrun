@@ -109,7 +109,6 @@ function Sheet({
   status,
   emptyText,
   retry = null,
-  caution,
   onSwipePlace,
   onHoverOffice,
   onCoveredHeightChange,
@@ -402,7 +401,6 @@ function Sheet({
               status={status}
               emptyText={emptyText}
               retry={retry}
-              caution={caution}
               onHoverOffice={onHoverOffice}
               testID={testID}
               gutter={gutter}

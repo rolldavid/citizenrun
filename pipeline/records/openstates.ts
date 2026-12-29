@@ -70,8 +70,14 @@ import {
   waBiennium,
 } from './daily/parsers/wa-lws.ts';
 import { loadPublishedPeopleKeys } from './inputs.ts';
-import { readDailyBills, reconcileMemberVotes, writeApiCursor } from './openstates-daily.ts';
+import {
+  readDailyBills,
+  reconcileMemberVotes,
+  writeApiCursor,
+  writeDailyExecutiveActions,
+} from './openstates-daily.ts';
 import type { MemberVoteConflict } from './openstates-daily.ts';
+import { readStateExecutiveInputs } from './executive-states.ts';
 import type { ReaderScope } from './dump-reader.ts';
 import {
   ALIAS_CHECK,
@@ -2937,11 +2943,24 @@ export async function runOpenstatesDaily(
     });
     if (read.skipped === null) {
       for (const [name, value] of Object.entries(read.counts)) bump(counts, name, value);
+      const execRead = await readStateExecutiveInputs(read.tables, {
+        states: new Set([state]),
+        officialHosts: () => bodies.flatMap((body) => body.official_hosts),
+      });
+      const stateExec = execRead.states.get(state);
+      if (stateExec !== undefined && stateExec.actions.length > 0) {
+        bump(counts, 'api_executive_actions', stateExec.actions.length);
+      }
       runs.push({
         source: 'api',
         tables: read.tables,
         heldBackIds: new Set(),
-        commit: () => writeApiCursor(ctx, state, read.nextCursor, read.sessionCursors),
+        commit: async () => {
+          if (stateExec !== undefined && stateExec.actions.length > 0) {
+            await writeDailyExecutiveActions(ctx, state, stateExec);
+          }
+          await writeApiCursor(ctx, state, read.nextCursor, read.sessionCursors);
+        },
       });
     }
   }

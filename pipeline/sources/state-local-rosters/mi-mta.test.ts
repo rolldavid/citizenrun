@@ -617,3 +617,22 @@ it('s09-local retains prior good MTA township officers with original date when M
   expect(kept).toHaveLength(5);
   expect(kept.every((h) => h.field_meta['person']?.checked_at.startsWith(today))).toBe(true);
 });
+
+it('targets and seats large general-law townships modeled under mi-muni-large-township-trustees (2 or 4 trustees)', () => {
+  for (const seats of [2, 4] as const) {
+    const base = model(seats);
+    const largeRefs = base.refs.map((r) =>
+      r.template_key?.endsWith('-trustees')
+        ? { ...r, template_key: 'mi-muni-large-township-trustees' }
+        : r,
+    );
+    const input = { ...base, refs: largeRefs };
+    const targets = mtaTargets(input);
+    expect(targets).toHaveLength(1);
+    expect(targets[0]?.offices.get('Trustee')?.template_key).toBe(
+      'mi-muni-large-township-trustees',
+    );
+    const placed = mtaSeats({ ...input, today }, null);
+    expect(placed.size).toBe(seats + 3);
+  }
+});

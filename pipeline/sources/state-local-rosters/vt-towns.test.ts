@@ -15,7 +15,15 @@ const [board, clerk, treasurer] = vtBooks;
 const day = '2026-12-20',
   checkedAt = day + 'T09:00:00Z';
 const source = 'Vermont Secretary of State - Elections Division';
-const persons = ['Avery Sample', 'Parker Fixture', 'Casey Example'];
+const persons = [
+  'Avery Sample',
+  'Parker Fixture',
+  'Casey Example',
+  'Morgan Demo',
+  'Jordan Model',
+  'Taylor Proof',
+  'Quinn Check',
+];
 function sheets() {
   return [
     ["Vermont Town Clerks' Contact Information"],
@@ -51,12 +59,12 @@ function pages(count = 3) {
     c(44, 572, board.update),
   );
   for (let i = 0; i < 792; i++) {
-    const [first, last] = (persons[i % 3] ?? '').split(' ');
+    const [first, last] = (persons[i % persons.length] ?? '').split(' ');
     const y = 516 - (i % 66) * 7;
     data[Math.floor(i / 66)]?.push(
       c(44, y, i < count ? 'Example' : 'Other'),
       c(107, y, 'Selectboard'),
-      c(238, y, i % 3 === 0 ? 'Chair' : 'Member'),
+      c(238, y, i === 0 ? 'Chair' : 'Member'),
       c(322, y, first ?? ''),
       c(372, y, last ?? ''),
       c(439, y, 'omit@example.org'),
@@ -97,7 +105,7 @@ function fixture() {
     }),
   );
   const rows = [
-    ...persons.map((n) => vtMember(board, 'Example', null, n, day)),
+    ...persons.slice(0, 3).map((n) => vtMember(board, 'Example', null, n, day)),
     vtMember(clerk, 'Example', 'Addison', 'River Test', day),
     vtMember(treasurer, 'Example', 'Addison', 'Robin Test', day),
   ]
@@ -135,10 +143,11 @@ describe('Vermont town registers', () => {
   });
   it('checks the published body and columns and withholds boards that do not fit', () => {
     const found = vtBoards(pages(), day);
-    expect(found?.map((r) => r.holder?.full)).toEqual(persons);
+    expect(found?.map((r) => r.holder?.full)).toEqual(persons.slice(0, 3));
     expect(JSON.stringify(found)).not.toContain('@');
-    for (const n of [2, 4, 5]) expect(vtBoards(pages(n), day)).toEqual([]);
-    expect(vtBoards(pages().slice(0, 10), day)).toBeNull();
+    expect(vtBoards(pages(5), day)?.map((r) => r.holder?.full)).toEqual(persons.slice(0, 5));
+    expect(vtBoards(pages(7), day)?.map((r) => r.holder?.full)).toEqual(persons.slice(0, 7));
+    for (const n of [2, 4, 6, 8]) expect(vtBoards(pages(n), day)).toEqual([]);
     const altered = pages();
     altered[0]?.splice(10, 1, { x: 238, y: 516, width: 20, str: 'District 1' });
     expect(vtBoards(altered, day)).toEqual([]);
@@ -239,7 +248,7 @@ describe('Vermont town registers', () => {
       }),
     );
     const saintRows = [
-      ...persons.map((n) => vtMember(board, 'St. Albans', null, n, day)),
+      ...persons.slice(0, 3).map((n) => vtMember(board, 'St. Albans', null, n, day)),
       vtMember(clerk, 'St. Albans', 'Addison', 'River Test', day),
       vtMember(treasurer, 'Saint Albans', 'Addison', 'Robin Test', day),
     ]
@@ -345,5 +354,80 @@ describe('Vermont town registers', () => {
         expect(r2.rows).toEqual(r1.rows);
       }
     }
+  });
+  it('places five- and seven-member selectboards only on matching verified board sizes and strips Town suffix', () => {
+    const f = fixture();
+    const fiveRows = persons
+      .slice(0, 5)
+      .map((n) => vtMember(board, 'Example', null, n, day))
+      .filter((r) => r !== null)
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    // Refused when the modeled selectboard still holds 3 seats.
+    expect(
+      vtHoldings({
+        ...f,
+        read: { ...f.read, payload: { ...f.read.payload, rows: fiveRows } },
+      }),
+    ).toEqual([]);
+    // Placed when the verified board size is 5.
+    const boardRecord = f.records.get('vt-selectboard');
+    if (!boardRecord) throw new Error('missing board record');
+    const sized5Records = new Map(f.records);
+    sized5Records.set('vt-selectboard', { ...boardRecord, seats: 5, body_size: 5 });
+    const sized5Refs = f.refs.map((r) =>
+      r.slug === 'vt-selectboard' ? { ...r, seats: 5, template_seats: 5, body_size: 5 } : r,
+    );
+    const placed5 = vtHoldings({
+      ...f,
+      records: sized5Records,
+      refs: sized5Refs,
+      read: { ...f.read, payload: { ...f.read.payload, rows: fiveRows } },
+    });
+    expect(placed5).toHaveLength(5);
+    expect(placed5.every((h) => h.since === null && h.termEnd === null)).toBe(true);
+    // Seven-member board on verified 7-seat model, including town name ending in "Town" (e.g. Barre Town).
+    const barreUnit = jurisdiction('census:990010', {
+      name: 'Barre town',
+      kind: 'township',
+      state: 'VT',
+      census_active: true,
+    });
+    const barreOffice = office('vt-barre-selectboard', {
+      jurisdiction_key: barreUnit.source_key,
+      title: board.title + ', Barre town',
+      office_type_id: 'township-board',
+      district_key: 'tiger:cousub:5002303250',
+      seats: 7,
+      body_size: 7,
+    });
+    const barreRef = officeRef(barreOffice.slug, {
+      jurisdiction_key: barreUnit.source_key,
+      jurisdiction_kind: 'township',
+      office_type_id: 'township-board',
+      district_key: barreOffice.district_key,
+      county_geoid: '50023',
+      template_key: 'town-selectboard-australian-1',
+      seats: 7,
+      template_seats: 7,
+      body_size: 7,
+      schedule: 'vt_muni_town_meeting',
+      track_set: 'vt_muni_australian',
+    });
+    const sevenRows = persons
+      .slice(0, 7)
+      .map((n) => vtMember(board, 'Barre Town', null, n, day))
+      .filter((r) => r !== null)
+      .map(directoryHolderOf)
+      .filter((r) => r !== null);
+    expect(
+      vtHoldings({
+        ...f,
+        units: [barreUnit],
+        refs: [barreRef],
+        records: new Map([[barreOffice.slug, barreOffice]]),
+        read: { ...f.read, payload: { ...f.read.payload, rows: sevenRows } },
+      }),
+    ).toHaveLength(7);
   });
 });

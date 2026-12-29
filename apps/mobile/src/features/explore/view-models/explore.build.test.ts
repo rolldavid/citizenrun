@@ -214,32 +214,31 @@ describe('officeListParams', () => {
   ];
 
   it('builds the office list query', () => {
-    expect(
-      officeListParams({ ...D, minPayCents: 4000000, fitsDayJob: true }, null, [], 20),
-    ).toEqual({ sort: 'opportunity', minPay: 4000000, fitsDayJob: 'true', limit: 20 });
-    expect(officeListParams({ ...D, openSeat: true }, null, [], 20)).toEqual({
+    expect(officeListParams({ ...D, minPayCents: 4000000, fitsDayJob: true }, null, 20)).toEqual({
+      sort: 'opportunity',
+      minPay: 4000000,
+      fitsDayJob: 'true',
+      limit: 20,
+    });
+    expect(officeListParams({ ...D, openSeat: true }, null, 20)).toEqual({
       sort: 'opportunity',
       openSeat: 'true',
       limit: 20,
     });
-    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('openSeat');
-    expect(officeListParams({ ...D, voteWithin: 90 }, null, [], 20).voteWithin).toBe(90);
-    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('voteWithin');
-    expect(officeListParams({ ...D, fitsDayJob: false }, null, [], 20)).not.toHaveProperty(
+    expect(officeListParams(D, null, 20)).not.toHaveProperty('openSeat');
+    expect(officeListParams({ ...D, voteWithin: 90 }, null, 20).voteWithin).toBe(90);
+    expect(officeListParams(D, null, 20)).not.toHaveProperty('voteWithin');
+    expect(officeListParams({ ...D, fitsDayJob: false }, null, 20)).not.toHaveProperty(
       'fitsDayJob',
     );
-    expect(officeListParams(D, 'climate', ['schools', 'transit'], 20).issue).toBe('climate');
-    expect(officeListParams(D, null, ['schools', 'transit', 'climate'], 20).issue).toBe(
-      'schools,transit,climate',
-    );
-    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('issue');
-    expect(officeListParams({ ...D, level: 'county' }, null, [], 20).level).toBe('county');
-    expect(officeListParams(D, null, [], 20)).not.toHaveProperty('level');
+    expect(officeListParams(D, 'climate', 20).issue).toBe('climate');
+    expect(officeListParams(D, null, 20)).not.toHaveProperty('issue');
+    expect(officeListParams({ ...D, level: 'county' }, null, 20).level).toBe('county');
+    expect(officeListParams(D, null, 20)).not.toHaveProperty('level');
     expect(
       officeListParams(
         { ...D, scope: 'state', maxHours: 40, deadlineWithin: 90, minImpact: 25, minEase: 34 },
         null,
-        [],
         1,
       ),
     ).toEqual({
@@ -253,7 +252,7 @@ describe('officeListParams', () => {
     });
     for (const filters of all) {
       for (const issue of [null, 'climate']) {
-        const params = officeListParams(filters, issue, ['schools'], 20);
+        const params = officeListParams(filters, issue, 20);
         expect(params).not.toHaveProperty('near');
         expect(params).not.toHaveProperty('bbox');
         expect(params).not.toHaveProperty('cursor');
@@ -261,8 +260,8 @@ describe('officeListParams', () => {
     }
   });
 
-  it('asks the mixed grid for the chosen issue, or for none', () => {
-    expect(exploreParams(null)).toEqual({});
+  it('asks the mixed grid for the chosen issue, or outright for every one', () => {
+    expect(exploreParams(null)).toEqual({ allIssues: 'true' });
     expect(exploreParams('climate')).toEqual({ issue: 'climate' });
   });
 });
@@ -780,7 +779,7 @@ describe('the orders', () => {
       const filters = { ...D, sort };
       expect(listsOfficesOnly(filters)).toBe(true);
       expect(gridSourceOf(filters)).toBe('offices');
-      expect(officeListParams(filters, null, [], 20).sort).toBe(sort);
+      expect(officeListParams(filters, null, 20).sort).toBe(sort);
     }
     expect(listsOfficesOnly(D)).toBe(false);
   });

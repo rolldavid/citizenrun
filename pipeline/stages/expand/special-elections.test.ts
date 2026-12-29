@@ -1,4 +1,4 @@
-import { BElectionSchema, BFilingTrackSchema } from '@citizenrun/shared';
+import { BElectionSchema, BFilingTrackSchema, BOfficeSchema } from '@citizenrun/shared';
 import type { BElection } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
 import { officeRef } from '../../bundle/testing/rows.ts';
@@ -6,15 +6,16 @@ import { loadSpecialElections } from '../../lib/data-files.ts';
 import { ZZ_RULES } from '../../templates/__fixtures__/zz-rules.ts';
 import { deadlinesState } from '../deadlines/deadlines-state.ts';
 import {
+  applySeatsUpNext,
   buildSpecialElections,
   buildSpecialFilingTracks,
   matchSpecialElectionRef,
 } from './special-elections.ts';
 
-describe('verified 2027 special elections and dated city votes', () => {
-  it('loads all 145 verified 2027 elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
+describe('verified special elections and dated city votes', () => {
+  it('loads all 204 verified elections and vacancy notices from data/special-elections.yaml with valid kind values', async () => {
     const entries = await loadSpecialElections();
-    expect(entries).toHaveLength(145);
+    expect(entries).toHaveLength(204);
 
     const byState = new Map<string, number>();
     const byKind = new Map<string, number>();
@@ -23,7 +24,7 @@ describe('verified 2027 special elections and dated city votes', () => {
       byKind.set(entry.kind, (byKind.get(entry.kind) ?? 0) + 1);
       expect(entry.source_url.startsWith('https://')).toBe(true);
       if (entry.election_date !== null) {
-        expect(entry.election_date.startsWith('2027-')).toBe(true);
+        expect(entry.election_date).toMatch(/^20(?:27|28|29|30)-/);
       } else {
         expect(entry.filing.length).toBeGreaterThanOrEqual(1);
         expect(entry.filing.some((f) => f.closes_on !== null || f.petition_due !== null)).toBe(
@@ -32,82 +33,33 @@ describe('verified 2027 special elections and dated city votes', () => {
       }
     }
     expect(Object.fromEntries([...byState.entries()].sort())).toEqual({
-      AK: 2,
-      CA: 12,
-      CO: 19,
+      AK: 3,
+      CA: 40,
+      CO: 28,
       DC: 2,
       FL: 44,
       IL: 3,
       LA: 7,
-      MA: 1,
+      MA: 3,
       ME: 1,
       MN: 1,
       MO: 6,
       MS: 4,
       ND: 1,
+      NV: 1,
       RI: 1,
       SC: 20,
-      TX: 1,
+      TN: 4,
+      TX: 5,
       VA: 17,
+      WA: 10,
       WI: 3,
     });
     expect(Object.fromEntries([...byKind.entries()].sort())).toEqual({
-      general: 55,
-      primary: 5,
-      special: 85,
+      general: 101,
+      primary: 14,
+      special: 89,
     });
-  });
-
-  it('emits March 2 primary and April 6 special general for St. Louis Ward 3 with January 4 filing close while keeping regular 2029 intact', async () => {
-    const entries = await loadSpecialElections();
-    const ward3 = officeRef('mo-st-louis-city-st-louis-alderperson-ward-3', {
-      origin: 's04-expand',
-      office_type_id: 'city-council',
-      jurisdiction_key: 'census:169159',
-      jurisdiction_kind: 'city',
-      district_key: 'parent_fallback:census:169159:ward-3',
-      template_key: 'st-louis-alderperson-ward-3',
-    });
-    const regular2029: BElection = BElectionSchema.parse({
-      source_key: 'mo-st-louis-city-st-louis-alderperson-ward-3|2029-04-03|general|',
-      office_key: ward3.slug,
-      election_date: '2029-04-03',
-      kind: 'general',
-      party: null,
-      turnout_class: 'standalone_local',
-      deadline_conflict: null,
-      elects_outright: true,
-      field_meta: {},
-    });
-    const built = buildSpecialElections({
-      state: 'MO',
-      entries,
-      refs: [ward3],
-      offices: [{ slug: ward3.slug, title: 'St. Louis Alderperson, Ward 3' }],
-      units: [{ key: 'census:169159', name: 'St. Louis city', kind: 'city' }],
-      existingElections: [regular2029],
-    });
-    expect(built.elections.map((e) => [e.election_date, e.kind, e.elects_outright])).toEqual([
-      ['2027-03-02', 'primary', false],
-      ['2027-04-06', 'special', true],
-    ]);
-
-    const tracks = buildSpecialFilingTracks({
-      state: 'MO',
-      entries,
-      elections: built.elections,
-      existingTrackKeys: new Set(),
-      refs: [ward3],
-    });
-    expect(tracks.implausible).toEqual([]);
-    expect(tracks.tracks).toHaveLength(2);
-    for (const track of tracks.tracks) {
-      expect(track.opens_on).toBe('2026-12-08');
-      expect(track.closes_on).toBe('2027-01-04');
-      expect(track.closes_time).toBe('17:00');
-      expect(track.fee_cents).toBe(10000);
-      expect(track.signatures).toBe(45);
-    }
   });
 
   it('emits clean special BElection rows for LA, DC, CA, and VA without duplicating regular elections', async () => {
@@ -922,6 +874,12 @@ describe('verified 2027 special elections and dated city votes', () => {
         jurisdiction_kind: 'school_district',
         district_key: 'tiger:unsd:0200130',
       }),
+      officeRef('ak-fairbanks-city-city-council', {
+        office_type_id: 'city-council',
+        jurisdiction_key: 'census:020003',
+        jurisdiction_kind: 'city',
+        district_key: 'tiger:place:0224230',
+      }),
     ];
     const akBuilt = buildSpecialElections({
       state: 'AK',
@@ -931,15 +889,20 @@ describe('verified 2027 special elections and dated city votes', () => {
       units: [
         { key: 'census:020001', name: 'Cordova city', kind: 'city' },
         { key: 'census:020002', name: 'Cordova City School District', kind: 'school_district' },
+        { key: 'census:020003', name: 'Fairbanks city', kind: 'city' },
       ],
       existingElections: [],
     });
-    expect(akBuilt.matched).toBe(2);
+    expect(akBuilt.matched).toBe(3);
     expect(akBuilt.unmatched).toBe(0);
     expect(akBuilt.elections.map((e) => [e.source_key, e.kind])).toEqual([
       ['ak-cordova-city-governing-body|2027-03-02|general|', 'general'],
       ['ak-cordova-city-school-district-school-board|2027-03-02|general|', 'general'],
+      ['ak-fairbanks-city-city-council|2027-10-05|general|', 'general'],
     ]);
+    expect(
+      akBuilt.seatsByElectionKey.get('ak-fairbanks-city-city-council|2027-10-05|general|'),
+    ).toBe(2);
     const akTracks = buildSpecialFilingTracks({
       state: 'AK',
       entries,
@@ -950,6 +913,7 @@ describe('verified 2027 special elections and dated city votes', () => {
     expect(akTracks.tracks.map((t) => [t.opens_on, t.closes_on])).toEqual([
       ['2026-12-15', '2027-02-01'],
       ['2026-12-15', '2027-02-01'],
+      [null, null],
     ]);
   });
 
@@ -963,10 +927,11 @@ describe('verified 2027 special elections and dated city votes', () => {
       units: [],
       existingElections: [],
     });
-    expect(res.unmatched).toBe(2);
+    expect(res.unmatched).toBe(3);
     expect(res.unmatchedIds).toEqual([
       'ak-2027-cordova-city-council',
       'ak-2027-cordova-school-board',
+      'ak-2027-fairbanks-city-city-council',
     ]);
   });
   it('builds verified Mississippi 2027 judicial special elections and SB 2001 Supreme Court filing window', async () => {
@@ -1141,6 +1106,7 @@ describe('verified 2027 special elections and dated city votes', () => {
     const caSpring = entries.filter(
       (e) =>
         e.state === 'CA' &&
+        (e.election_date?.startsWith('2027-') ?? false) &&
         e.id !== 'ca-2027-san-diego-council-d5' &&
         e.id !== 'ca-2027-bakersfield-council-w2',
     );
@@ -1203,6 +1169,278 @@ describe('verified 2027 special elections and dated city votes', () => {
       [vernon.slug, '2027-04-13'],
       [industry.slug, '2027-06-08'],
     ]);
+  });
+
+  it('emits January 2027 TX municipal specials (Schertz, Kyle, Fate) and February 2027 Somerville MA ward preliminaries', async () => {
+    const entries = await loadSpecialElections();
+    const fateMayor = officeRef('tx-fate-city-mayor', {
+      origin: 's04-expand',
+      office_type_id: 'mayor',
+      jurisdiction_key: 'census:991001',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:4825548',
+      template_key: 'mayor',
+    });
+    const fateCouncil = officeRef('tx-fate-city-governing-body', {
+      origin: 's04-expand',
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:991001',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:4825548',
+      template_key: 'governing-body',
+    });
+    const schertzCouncil = officeRef('tx-schertz-city-governing-body', {
+      origin: 's04-expand',
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:991002',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:4866128',
+      template_key: 'governing-body',
+    });
+    const kyleCouncil = officeRef('tx-kyle-city-governing-body', {
+      origin: 's04-expand',
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:991003',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:4839952',
+      template_key: 'governing-body',
+    });
+    const txBuilt = buildSpecialElections({
+      state: 'TX',
+      entries,
+      refs: [fateMayor, fateCouncil, schertzCouncil, kyleCouncil],
+      offices: [
+        { slug: fateMayor.slug, title: 'Fate city Mayor' },
+        { slug: fateCouncil.slug, title: 'Fate city Governing Body' },
+        { slug: schertzCouncil.slug, title: 'Schertz city Governing Body' },
+        { slug: kyleCouncil.slug, title: 'Kyle city Governing Body' },
+      ],
+      units: [
+        { key: 'census:991001', name: 'Fate city', kind: 'city' },
+        { key: 'census:991002', name: 'Schertz city', kind: 'city' },
+        { key: 'census:991003', name: 'Kyle city', kind: 'city' },
+      ],
+      existingElections: [],
+    });
+    expect(txBuilt.matched).toBe(4);
+    expect(txBuilt.elections.map((e) => [e.office_key, e.election_date, e.kind])).toEqual([
+      [schertzCouncil.slug, '2027-01-23', 'special'],
+      [kyleCouncil.slug, '2027-01-23', 'special'],
+      [fateMayor.slug, '2027-01-30', 'special'],
+      [fateCouncil.slug, '2027-01-30', 'special'],
+    ]);
+    // Fate filing deadline was not reached on the scanned order and must stay null.
+    const fateEntries = entries.filter((e) => e.id.startsWith('tx-2027-fate-'));
+    expect(fateEntries.reduce((sum, e) => sum + (e.seats ?? 0), 0)).toBe(4);
+    expect(fateEntries.every((e) => e.filing.every((f) => f.closes_on === null))).toBe(true);
+
+    const somervilleW2 = officeRef('ma-somerville-city-council-ward-2', {
+      origin: 's04-expand',
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:992001',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:census:992001:ward-2',
+      template_key: 'somerville-council-ward',
+    });
+    const somervilleW3 = officeRef('ma-somerville-city-council-ward-3', {
+      origin: 's04-expand',
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:992001',
+      jurisdiction_kind: 'city',
+      district_key: 'ward:census:992001:ward-3',
+      template_key: 'somerville-council-ward',
+    });
+    const maBuilt = buildSpecialElections({
+      state: 'MA',
+      entries,
+      refs: [somervilleW2, somervilleW3],
+      offices: [
+        { slug: somervilleW2.slug, title: 'Somerville city City Council, Ward 2' },
+        { slug: somervilleW3.slug, title: 'Somerville city City Council, Ward 3' },
+      ],
+      units: [{ key: 'census:992001', name: 'Somerville city', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(maBuilt.matched).toBe(2);
+    expect(maBuilt.elections.map((e) => [e.office_key, e.election_date, e.kind])).toEqual([
+      [somervilleW2.slug, '2027-02-02', 'primary'],
+      [somervilleW3.slug, '2027-02-02', 'primary'],
+    ]);
+  });
+
+  it('records seats on dated municipal contests (Whittier, Torrance, Everett) and applies seats_up_next onto offices without exceeding body_size', async () => {
+    const entries = await loadSpecialElections();
+    const whittierRef = officeRef('ca-whittier-city-council-member', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:0685292',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0685292',
+      seats: 4,
+      body_size: 4,
+    });
+    const torranceRef = officeRef('ca-torrance-city-council-member', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:0680000',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:0680000',
+      seats: 6,
+      body_size: 6,
+    });
+    const caBuilt = buildSpecialElections({
+      state: 'CA',
+      entries,
+      refs: [whittierRef, torranceRef],
+      offices: [
+        { slug: whittierRef.slug, title: 'Whittier City Council Member' },
+        { slug: torranceRef.slug, title: 'Torrance City Council Member' },
+      ],
+      units: [
+        { key: 'census:0685292', name: 'Whittier city', kind: 'city' },
+        { key: 'census:0680000', name: 'Torrance city', kind: 'city' },
+      ],
+      existingElections: [],
+    });
+    expect(caBuilt.matched).toBe(2);
+    expect(caBuilt.elections.map((e) => [e.office_key, e.election_date, e.kind])).toEqual([
+      ['ca-torrance-city-council-member', '2028-03-07', 'general'],
+      ['ca-whittier-city-council-member', '2028-11-07', 'general'],
+    ]);
+    expect(
+      caBuilt.seatsByElectionKey.get('ca-whittier-city-council-member|2028-11-07|general|'),
+    ).toBe(2);
+    expect(
+      caBuilt.seatsByElectionKey.get('ca-torrance-city-council-member|2028-03-07|general|'),
+    ).toBe(3);
+
+    const makeBoard = (slug: string, unitKey: string, seats: number, bodySize: number | null) =>
+      BOfficeSchema.parse({
+        source_key: slug,
+        slug,
+        jurisdiction_key: unitKey,
+        district_key: `tiger:place:${unitKey.slice(-7)}`,
+        office_type_id: 'city-council',
+        title: `${slug} title`,
+        placeholder: false,
+        seats,
+        body_size: bodySize,
+        seats_up_next: null,
+        vacant_seats_up_next: null,
+        term_years: 4,
+        term_limit_terms: null,
+        partisan: false,
+        party_selection: null,
+        electorate: null,
+        pay_annual_cents: null,
+        pay_kind: null,
+        pay_amount_cents: null,
+        pay_period: null,
+        pay_change_note: null,
+        benefits: null,
+        hours_per_week: null,
+        full_time: null,
+        meeting_times: null,
+        fits_day_job: null,
+        filing_fee_cents: null,
+        signatures_required: null,
+        where_to_file: null,
+        eligibility: null,
+        field_meta: {},
+      });
+
+    const updated = applySeatsUpNext({
+      offices: [
+        makeBoard(whittierRef.slug, whittierRef.jurisdiction_key, 4, 4),
+        makeBoard(torranceRef.slug, torranceRef.jurisdiction_key, 6, 6),
+      ],
+      contestsBySlug: new Map(),
+      specialContestsBySlug: caBuilt.contestsBySlug,
+      today: '2026-12-28',
+    });
+    expect(updated.map((o) => [o.slug, o.seats_up_next])).toEqual([
+      ['ca-whittier-city-council-member', 2],
+      ['ca-torrance-city-council-member', 3],
+    ]);
+
+    // Washington Everett has a primary (elects_outright: false) + general (elects_outright: true) -> picks general seats: 2.
+    const everettRef = officeRef('wa-everett-city-council-member', {
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:5322640',
+      jurisdiction_kind: 'city',
+      district_key: 'tiger:place:5322640',
+      seats: 7,
+      body_size: 7,
+    });
+    const waBuilt = buildSpecialElections({
+      state: 'WA',
+      entries,
+      refs: [everettRef],
+      offices: [{ slug: everettRef.slug, title: 'Everett City Council Member' }],
+      units: [{ key: 'census:5322640', name: 'Everett city', kind: 'city' }],
+      existingElections: [],
+    });
+    expect(waBuilt.elections.map((e) => [e.election_date, e.kind])).toEqual([
+      ['2027-08-03', 'primary'],
+      ['2027-11-02', 'general'],
+    ]);
+    const waUpdated = applySeatsUpNext({
+      offices: [makeBoard(everettRef.slug, everettRef.jurisdiction_key, 7, 7)],
+      contestsBySlug: new Map(),
+      specialContestsBySlug: waBuilt.contestsBySlug,
+      today: '2026-12-28',
+    });
+    expect(waUpdated[0]?.seats_up_next).toBe(2);
+  });
+
+  it('emits March 2 primary and April 6 special general for St. Louis Ward 3 with January 4 filing close while keeping regular 2029 intact', async () => {
+    const entries = await loadSpecialElections();
+    const ward3 = officeRef('mo-st-louis-city-st-louis-alderperson-ward-3', {
+      origin: 's04-expand',
+      office_type_id: 'city-council',
+      jurisdiction_key: 'census:169159',
+      jurisdiction_kind: 'city',
+      district_key: 'parent_fallback:census:169159:ward-3',
+      template_key: 'st-louis-alderperson-ward-3',
+    });
+    const regular2029: BElection = BElectionSchema.parse({
+      source_key: 'mo-st-louis-city-st-louis-alderperson-ward-3|2029-04-03|general|',
+      office_key: ward3.slug,
+      election_date: '2029-04-03',
+      kind: 'general',
+      party: null,
+      turnout_class: 'standalone_local',
+      deadline_conflict: null,
+      elects_outright: true,
+      field_meta: {},
+    });
+    const built = buildSpecialElections({
+      state: 'MO',
+      entries,
+      refs: [ward3],
+      offices: [{ slug: ward3.slug, title: 'St. Louis Alderperson, Ward 3' }],
+      units: [{ key: 'census:169159', name: 'St. Louis city', kind: 'city' }],
+      existingElections: [regular2029],
+    });
+    expect(built.elections.map((e) => [e.election_date, e.kind, e.elects_outright])).toEqual([
+      ['2027-03-02', 'primary', false],
+      ['2027-04-06', 'special', true],
+    ]);
+
+    const tracks = buildSpecialFilingTracks({
+      state: 'MO',
+      entries,
+      elections: built.elections,
+      existingTrackKeys: new Set(),
+      refs: [ward3],
+    });
+    expect(tracks.implausible).toEqual([]);
+    expect(tracks.tracks).toHaveLength(2);
+    for (const track of tracks.tracks) {
+      expect(track.opens_on).toBe('2026-12-08');
+      expect(track.closes_on).toBe('2027-01-04');
+      expect(track.closes_time).toBe('17:00');
+      expect(track.fee_cents).toBe(10000);
+      expect(track.signatures).toBe(45);
+    }
   });
 
   it('emits verified 2027 municipal vote days for all 30 dated Florida cities including Jacksonville, Tampa, Naples, and Orlando', async () => {

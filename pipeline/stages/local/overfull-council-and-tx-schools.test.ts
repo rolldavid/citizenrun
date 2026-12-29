@@ -262,6 +262,8 @@ describe('overfull council presiding-officer holdback', () => {
       seats: new Map([[slug, 40]]),
       holdings: placed.holdings,
       derived: [],
+      officeUnitBySlug: new Map([[slug, unit.source_key]]),
+      unitPresidingOffices: new Map([[unit.source_key, { hasViceMayorOffice: true }]]),
     });
 
     expect(merged.officeholders).toHaveLength(40);
@@ -273,9 +275,21 @@ describe('overfull council presiding-officer holdback', () => {
         reason: 'over_seats',
       }),
     ]);
+
+    // Without a separate elected Vice Mayor office, a Vice Mayor is a council member and the
+    // overfull board must be held instead of dropping them.
+    const heldWithoutOwnOffice = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[slug, 40]]),
+      holdings: placed.holdings,
+      derived: [],
+    });
+    expect(heldWithoutOwnOffice.officeholders).toHaveLength(0);
+    expect(heldWithoutOwnOffice.overfullHolds).toHaveLength(1);
   });
 
-  it('holds back an extra Council President on an overfull council, keeps all members when at capacity, and rejects non-presiding overfull lists', () => {
+  it('holds an overfull council with Council President unless the unit elects a separate Council President, keeps all members when at capacity, and rejects non-presiding overfull lists', () => {
     const unit = unitFixture('census:370101', 'NC', 'city', 'Fixtureboro');
     const slug = 'nc-fixtureboro-city-council';
     const council: BodyOffice = {
@@ -289,7 +303,7 @@ describe('overfull council presiding-officer holdback', () => {
       [slug, officeRecord(slug, 'Fixtureboro City Council', 'city-council', 3)],
     ]);
 
-    // 3 regular members + 1 Council President => hold back only Council President.
+    // 3 regular members + 1 Council President WITHOUT a separate Council President office => hold.
     const withPresident = placeDirectoryRows({
       rows: [
         councilDirectoryHolder({
@@ -319,14 +333,28 @@ describe('overfull council presiding-officer holdback', () => {
       checkedAt: '2026-12-24T12:00:00.000Z',
       today: '2026-12-24',
     });
-    const mergedPresident = mergeRosterHolders({
+    const mergedPresidentHeld = mergeRosterHolders({
       people: [],
       officeholders: [],
       seats: new Map([[slug, 3]]),
       holdings: withPresident.holdings,
       derived: [],
     });
-    expect(mergedPresident.people.map((p) => p.name).sort()).toEqual([
+    expect(mergedPresidentHeld.officeholders).toHaveLength(0);
+    expect(mergedPresidentHeld.overfullHolds).toHaveLength(1);
+
+    // When the unit DOES have its own elected President of Council office (e.g. Ohio statutory
+    // cities), hold back only the Council President and seat the 3 council members.
+    const mergedPresidentOwnOffice = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[slug, 3]]),
+      holdings: withPresident.holdings,
+      derived: [],
+      officeUnitBySlug: new Map([[slug, unit.source_key]]),
+      unitPresidingOffices: new Map([[unit.source_key, { hasCouncilPresidentOffice: true }]]),
+    });
+    expect(mergedPresidentOwnOffice.people.map((p) => p.name).sort()).toEqual([
       'Liam Rhodes',
       'Nora Caldwell',
       'Tessa Alvarez',
@@ -501,7 +529,8 @@ describe('overfull council presiding-officer holdback', () => {
 
     // One list with the officer beside the full council, and the same list printed twice.
     expect(seated(listOf('nc-a', '2026-12-24', 'Mayor', five))).toEqual(five);
-    expect(seated(listOf('nc-a', '2026-12-24', 'Vice Mayor', five))).toEqual(five);
+    // Without an own elected Vice Mayor office, a Vice Mayor is a council member: hold the board.
+    expect(seated(listOf('nc-a', '2026-12-24', 'Vice Mayor', five))).toEqual([]);
     expect(
       seated(
         listOf('nc-a', '2026-12-24', 'Mayor', five),
@@ -526,6 +555,172 @@ describe('overfull council presiding-officer holdback', () => {
         listOf('nc-c', '2026-11-01', 'Mayor', five.slice(0, 4)),
       ),
     ).toEqual(five);
+  });
+
+  it('holds boards for former/assistant/elect titles and drops village/borough/board presidents or known mayor holders only when the unit has an own mayor office', () => {
+    const unit = unitFixture('census:550901', 'WI', 'city', 'Alderbrook village');
+    const councilSlug = 'wi-alderbrook-village-board';
+    const mayorSlug = 'wi-alderbrook-village-president';
+    const council: BodyOffice = {
+      slug: councilSlug,
+      jurisdictionKey: unit.source_key,
+      officeTypeId: 'city-council',
+      seats: 4,
+      label: null,
+    };
+    const records = new Map<string, DirectoryOfficeRecord>([
+      [councilSlug, officeRecord(councilSlug, 'Alderbrook Village Board', 'city-council', 4)],
+    ]);
+    const four = ['Clara Benton', 'David Harper', 'Fiona Reyes', 'Grant Mercer'];
+    const buildHoldings = (extraRole: string | null, extraTitle = 'City Council') =>
+      placeDirectoryRows({
+        rows: [
+          councilDirectoryHolder({
+            directory: 'wi-fixture',
+            state: 'WI',
+            unitName: 'Alderbrook village',
+            officeTitle: extraTitle,
+            role: extraRole,
+            fullName: 'Morgan Vale',
+            sourceUrl: 'https://fixture.wi.gov/board',
+          }),
+          ...four.map((fullName) =>
+            councilDirectoryHolder({
+              directory: 'wi-fixture',
+              state: 'WI',
+              unitName: 'Alderbrook village',
+              officeTitle: 'Council Member',
+              role: null,
+              fullName,
+              sourceUrl: 'https://fixture.wi.gov/board',
+            }),
+          ),
+        ],
+        units: [unit],
+        offices: [council],
+        records,
+        checkedAt: '2026-12-24T12:00:00.000Z',
+        today: '2026-12-24',
+      }).holdings;
+
+    const withOwnPresidencyMayor = {
+      officeUnitBySlug: new Map([[councilSlug, unit.source_key]]),
+      unitPresidingOffices: new Map([
+        [unit.source_key, { mayorOffices: [{ slug: mayorSlug, isPresidency: true }] }],
+      ]),
+    };
+    const withOwnPlainMayor = {
+      officeUnitBySlug: new Map([[councilSlug, unit.source_key]]),
+      unitPresidingOffices: new Map([
+        [unit.source_key, { mayorOffices: [{ slug: mayorSlug, isPresidency: false }] }],
+      ]),
+    };
+
+    // Never drop for Vice Mayor, Deputy Mayor, Council President, President Pro Tem, Former Mayor,
+    // Assistant to the Mayor, or Mayor-Elect (even when the unit has an own mayor office).
+    for (const badRole of [
+      'Vice Mayor',
+      'Deputy Mayor',
+      'Council President',
+      'President Pro Tem',
+      'Mayor Pro Tem',
+      'Former Mayor',
+      'Assistant to the Mayor',
+      'Mayor-Elect',
+      'Mayor Elect',
+      'Former Village President',
+      'Assistant Village President',
+    ]) {
+      const merged = mergeRosterHolders({
+        people: [],
+        officeholders: [],
+        seats: new Map([[councilSlug, 4]]),
+        holdings: buildHoldings(badRole),
+        derived: [],
+        ...withOwnPresidencyMayor,
+      });
+      expect(merged.officeholders, badRole).toHaveLength(0);
+      expect(merged.overfullHolds, badRole).toHaveLength(1);
+    }
+
+    // Village/Borough/Board President, President of the Board of Trustees, and Burgess drop ONLY
+    // when the unit has an own mayor office.
+    for (const presRole of [
+      'Village President',
+      'Borough President',
+      'Board President',
+      'President of the Board of Trustees',
+      'Burgess',
+    ]) {
+      const withoutMayorOffice = mergeRosterHolders({
+        people: [],
+        officeholders: [],
+        seats: new Map([[councilSlug, 4]]),
+        holdings: buildHoldings(presRole),
+        derived: [],
+      });
+      expect(withoutMayorOffice.officeholders, `${presRole} without mayor`).toHaveLength(0);
+
+      const withMayorOffice = mergeRosterHolders({
+        people: [],
+        officeholders: [],
+        seats: new Map([[councilSlug, 4]]),
+        holdings: buildHoldings(presRole),
+        derived: [],
+        ...withOwnPresidencyMayor,
+      });
+      expect(withMayorOffice.people.map((p) => p.name).sort(), presRole).toEqual(four);
+    }
+
+    // Bare "President" drops ONLY when the unit's own mayor office is a presidency.
+    const barePresInCity = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[councilSlug, 4]]),
+      holdings: buildHoldings('President'),
+      derived: [],
+      ...withOwnPlainMayor,
+    });
+    expect(barePresInCity.officeholders).toHaveLength(0);
+
+    const barePresInVillage = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[councilSlug, 4]]),
+      holdings: buildHoldings('President'),
+      derived: [],
+      ...withOwnPresidencyMayor,
+    });
+    expect(barePresInVillage.people.map((p) => p.name).sort()).toEqual(four);
+
+    // Plain council list (no presiding title on the extra row) still excludes the confirmed holder
+    // of the unit's own mayor/president office.
+    const plainListHoldings = buildHoldings(null);
+    const firstPlainHolding = plainListHoldings[0];
+    if (firstPlainHolding === undefined) throw new Error('expected plain list holding');
+    const ownMayorHolding = {
+      ...firstPlainHolding,
+      officeKey: mayorSlug,
+      officeTitle: 'Village President',
+      role: 'Village President',
+    };
+    const mergedKnownMayor = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([
+        [councilSlug, 4],
+        [mayorSlug, 1],
+      ]),
+      holdings: [...plainListHoldings, ownMayorHolding],
+      derived: [],
+      ...withOwnPresidencyMayor,
+    });
+    const councilPeople = mergedKnownMayor.officeholders
+      .filter((r) => r.office_key === councilSlug)
+      .map((r) => mergedKnownMayor.people.find((p) => p.source_key === r.person_key)?.name)
+      .sort();
+    expect(councilPeople).toEqual(four);
+    expect(mergedKnownMayor.overfullHolds).toEqual([]);
   });
 });
 

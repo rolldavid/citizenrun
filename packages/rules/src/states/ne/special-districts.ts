@@ -178,6 +178,22 @@ const FILING_BY_KEY: Readonly<Record<string, Filing>> = {
     whereToFile: COUNTY_OFFICER,
     fee: computed<FeeRule>({ kind: 'none' }, AIRPORT_UNPAID),
   },
+  // Regional metropolitan transit authority directors file with the county election commissioner
+  // or county clerk (32-607(2)(b), 32-551).
+  'omaha-transit-authority-directors': {
+    whereToFile: COUNTY_OFFICER,
+    fee: null,
+  },
+  // Natural resources district directors file with the Secretary of State (32-607(2)(a)).
+  'natural-resources-district-board': {
+    whereToFile: SECRETARY_OF_STATE,
+    fee: null,
+  },
+  // Public power and irrigation district directors file with the Secretary of State (32-607(2)(a)).
+  'public-power-or-irrigation-district-board': {
+    whereToFile: SECRETARY_OF_STATE,
+    fee: null,
+  },
 };
 
 function yearOf(d: IsoDate): number {

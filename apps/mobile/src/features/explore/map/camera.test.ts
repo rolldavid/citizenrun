@@ -204,6 +204,10 @@ describe('decideCameraRequest', () => {
         'hawaii',
       ]),
     ).toEqual({ kind: 'change-region', area: 'hawaii', target: null });
+    // The one in view is shown whole again: no map is made anew for it.
+    expect(
+      decideCameraRequest({ seq: 6, kind: 'region', area: 'lower48' }, 'lower48', ['lower48']),
+    ).toEqual({ kind: 'fly-region' });
   });
 
   it('places a bounds request by its centre', () => {

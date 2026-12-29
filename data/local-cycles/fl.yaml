@@ -1,0 +1,345 @@
+# Verified municipal and local election cycles for FL.
+- state: FL
+  unit_key: census:161665
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information
+  quote: The next General Election will be held on Tuesday, November 2, 2027, to elect the positions of Mayor and Commissioner Districts 2, 4, and 6
+  read_on: 2026-12-27
+- state: FL
+  unit_key: census:161665
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information
+  quote: The next General Election will be held on Tuesday, November 2, 2027, to elect the positions of Mayor and Commissioner Districts 2, 4, and 6
+  read_on: 2026-12-27
+- state: FL
+  unit_key: census:161665
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information
+  quote: The next General Election will be held on Tuesday, November 2, 2027, to elect the positions of Mayor and Commissioner Districts 2, 4, and 6
+  read_on: 2026-12-27
+- state: FL
+  unit_key: census:161665
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-11-02
+  source_url: https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information
+  quote: The next General Election will be held on Tuesday, November 2, 2027, to elect the positions of Mayor and Commissioner Districts 2, 4, and 6
+  read_on: 2026-12-27
+- state: FL
+  unit_key: census:161665
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2025
+  every: 4
+  election_date: 2029-11-06
+  source_url: https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information
+  quote: First Tuesday after the First Monday in November of Each Odd-Numbered Year
+  read_on: 2026-12-27
+- state: FL
+  unit_key: census:161665
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2025
+  every: 4
+  election_date: 2029-11-06
+  source_url: https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information
+  quote: First Tuesday after the First Monday in November of Each Odd-Numbered Year
+  read_on: 2026-12-27
+- state: FL
+  unit_key: census:161665
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2025
+  every: 4
+  election_date: 2029-11-06
+  source_url: https://www.orlando.gov/Our-Government/Records-and-Documents/Election-Information
+  quote: First Tuesday after the First Monday in November of Each Odd-Numbered Year
+  read_on: 2026-12-27
+- state: FL
+  unit_key: census:161633
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-03-02
+  source_url: https://dos.elections.myflorida.com/calendar/?county=HIL&year=2027
+  quote: 03/02/27 City of Tampa Municipal Hillsborough
+  read_on: 2026-12-27
+  second_date: 2027-04-27
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:161633
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2027
+  every: 4
+  election_date: 2027-03-02
+  source_url: https://dos.elections.myflorida.com/calendar/?county=HIL&year=2027
+  quote: 03/02/27 City of Tampa Municipal Hillsborough
+  read_on: 2026-12-27
+  second_date: 2027-04-27
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:161633
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2027
+  every: 4
+  election_date: 2027-03-02
+  source_url: https://dos.elections.myflorida.com/calendar/?county=HIL&year=2027
+  quote: 03/02/27 City of Tampa Municipal Hillsborough
+  read_on: 2026-12-27
+  second_date: 2027-04-27
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:161633
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2027
+  every: 4
+  election_date: 2027-03-02
+  source_url: https://dos.elections.myflorida.com/calendar/?county=HIL&year=2027
+  quote: 03/02/27 City of Tampa Municipal Hillsborough
+  read_on: 2026-12-27
+  second_date: 2027-04-27
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:161633
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2027
+  every: 4
+  election_date: 2027-03-02
+  source_url: https://dos.elections.myflorida.com/calendar/?county=HIL&year=2027
+  quote: 03/02/27 City of Tampa Municipal Hillsborough
+  read_on: 2026-12-27
+  second_date: 2027-04-27
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:161633
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-03-02
+  source_url: https://dos.elections.myflorida.com/calendar/?county=HIL&year=2027
+  quote: 03/02/27 City of Tampa Municipal Hillsborough
+  read_on: 2026-12-27
+  second_date: 2027-04-27
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 1
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 10
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 11
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 12
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 13
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 14
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 2
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 3
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 4
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 5
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 6
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 7
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 8
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: city-council
+  seat_label: District 9
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:101942
+  office_type_id: mayor
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-03-09
+  source_url: https://dos.elections.myflorida.com/calendar/?county=DUV&year=2027
+  quote: 03/09/27 City of Jacksonville
+  read_on: 2026-12-27
+  second_date: 2027-05-18
+  second_kind: general_runoff
+- state: FL
+  unit_key: census:161693
+  office_type_id: mayor
+  seat_label: null
+  first: 2026
+  every: 4
+  election_date: 2030-11-05
+  source_url: https://www.stpete.org/government/elections/candidate_rules.php
+  quote: beginning the first Thursday in January 2027 and running through the first Thursday in January 2031
+  read_on: 2026-12-27

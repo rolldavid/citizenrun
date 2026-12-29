@@ -122,6 +122,13 @@ import {
   recordsAsOf,
 } from './coverage.ts';
 import {
+  doublePeople,
+  doublePeopleManifestCheck,
+  doublePeopleSummary,
+  parseSameSeatFromDetail,
+} from './double-people.ts';
+import type { DoublePeople } from './double-people.ts';
+import {
   acceptedFullVersion,
   applyStateFallbacks,
   evaluateFallbackPolicy,
@@ -459,6 +466,39 @@ async function currentManifest(
   } catch {
     return null;
   }
+}
+
+/** Reads each state's prior `double_people:<ST>` manifest check and `sameSeat` count from the accepted edition. */
+async function previousDoublePeople(
+  ctx: Pick<RunContext, 'bucket'>,
+  acceptedLoads: Awaited<ReturnType<typeof currentLoads>>,
+): Promise<{
+  readonly sameSeat: ReadonlyMap<string, number>;
+  readonly checks: ReadonlyMap<string, ManifestCheck>;
+}> {
+  const sameSeat = new Map<string, number>();
+  const checks = new Map<string, ManifestCheck>();
+  const version = acceptedFullVersion(acceptedLoads);
+  if (version === null) return { sameSeat, checks };
+  let manifest: BundleManifest | null = null;
+  try {
+    manifest = await ctx.bucket.getJson(
+      bucketKeys.bundleFile(version, MANIFEST_FILE),
+      BundleManifestSchema,
+    );
+  } catch {
+    return { sameSeat, checks };
+  }
+  if (manifest === null) return { sameSeat, checks };
+  for (const check of manifest.checks) {
+    if (!check.name.startsWith('double_people:')) continue;
+    const state = check.name.slice('double_people:'.length);
+    if (state === '') continue;
+    checks.set(state, check);
+    const count = parseSameSeatFromDetail(check.detail);
+    if (count !== null) sameSeat.set(state, count);
+  }
+  return { sameSeat, checks };
 }
 
 /** The geometry manifest a full bundle names; the writer published or read it in this run. */
@@ -1380,6 +1420,36 @@ export async function runBundle(
       if (restoredMaps.some((held) => isOfMap(held.map, ref))) bundleOfficeRefs.delete(slug);
     }
   }
+  // Check each state for one person standing twice before fallback decisions: counts and office
+  // slugs only (never person names). A rise in sameSeat stops only that state.
+  const doublePeopleByState = new Map<string, DoublePeople>();
+  const prevDoubles =
+    opts.kind === 'full' && acceptedLoads !== null
+      ? await previousDoublePeople(ctx, acceptedLoads)
+      : { sameSeat: new Map<string, number>(), checks: new Map<string, ManifestCheck>() };
+  if (opts.kind === 'full') {
+    for (const entry of states) {
+      if (entry.state === nationState || stateFailures.has(entry.state)) continue;
+      const doubles = doublePeople(entry.rows);
+      doublePeopleByState.set(entry.state, doubles);
+      const summary = doublePeopleSummary(doubles);
+      ctx.log.info('bundle.double_people', {
+        state: entry.state,
+        ...summary.counts,
+        offices: summary.offices,
+      });
+      const prev = prevDoubles.sameSeat.get(entry.state);
+      if (prev !== undefined && summary.counts.sameSeat > prev) {
+        ctx.log.warn('bundle.double_people_rise', {
+          state: entry.state,
+          previous: prev,
+          current: summary.counts.sameSeat,
+          offices: summary.offices.sameSeat,
+        });
+        addStateFailure(entry.state, `double_people_same_seat:${entry.state}`);
+      }
+    }
+  }
   let rows = combineRows(states, assembledGivenNameAliases, {
     powerPhrases: assembledPowerPhrases,
     searchSynonyms: assembledSearchSynonyms,
@@ -1610,6 +1680,17 @@ export async function runBundle(
     nation.counts['elector_contests'] = electorContests.contests.length;
   }
   if (opts.kind === 'full') {
+    for (const entry of [...states].sort((a, b) => byteOrder(a.state, b.state))) {
+      if (entry.state === nationState) continue;
+      if (fallenBackStates.has(entry.state)) {
+        const prior = prevDoubles.checks.get(entry.state);
+        if (prior !== undefined) checks.push(prior);
+        continue;
+      }
+      const doubles = doublePeopleByState.get(entry.state) ?? doublePeople(entry.rows);
+      checks.push(doublePeopleManifestCheck(entry.state, doubles));
+    }
+    const previousHolders = await previousStateHolderCounts(ctx, { loads: acceptedLoads });
     const bundleFunnel = summarizeBundleDirectoryFunnel({
       states: states
         .filter((state) => !fallenBackStates.has(state.state))

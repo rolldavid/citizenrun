@@ -214,7 +214,8 @@ describe('Vermont justice register', () => {
     ]);
     expect(vtJusticeHoldings({ ...f, today: '2027-02-01', read: later })).toEqual([]);
     expect(justiceGroups([page(), next()], '2027-01-31')?.rows).toHaveLength(2);
-    expect(justiceGroups([page(), next()], '2027-02-01')?.rows).toHaveLength(0);
+    expect(justiceGroups([page(), next()], '2027-02-01')?.rows).toHaveLength(2);
+    expect(justiceGroups([page(), next()], '2028-02-01')?.rows).toHaveLength(0);
   });
   it('uses one weekly transient request and flags any replacement for review', async () => {
     const bucket = createMemoryBucket();

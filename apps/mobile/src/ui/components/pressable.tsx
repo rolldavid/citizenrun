@@ -74,6 +74,11 @@ export type PressableProps = {
    * focus from code, as one option of a group that is a single Tab stop does.
    */
   focusable?: boolean;
+  /**
+   * What an iPhone's screen reader does with a double tap. Only for a control in a box that lets every
+   * touch through: without it the reader touches the middle of the control, and what lies under it.
+   */
+  onAccessibilityTap?: () => void;
   /** Called with true when the control gains focus and false when it loses it. */
   onFocusChange?: (focused: boolean) => void;
   role:
@@ -275,6 +280,7 @@ export function Pressable({
   ringInside = false,
   current = false,
   focusable = true,
+  onAccessibilityTap,
   onFocusChange,
   role,
   label,
@@ -434,6 +440,7 @@ export function Pressable({
       {...(current ? CURRENT_ITEM : {})}
       {...(focusable ? {} : NOT_A_TAB_STOP)}
       {...activation}
+      onAccessibilityTap={onAccessibilityTap}
       {...(selected === undefined || takesSelected ? {} : toggledState(role, selected))}
       role={role}
       aria-label={label === '' ? undefined : label}

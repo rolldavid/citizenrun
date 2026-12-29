@@ -902,7 +902,11 @@ describe('Pennsylvania statute pass, municipal', () => {
         'pa_muni_regular',
         'pa_muni_borough_township',
       ]);
-      expect(e.applies_to?.exclude_unit_keys, key).toEqual(firstClassKeys);
+      const expectedExcluded =
+        key === 'township-auditors'
+          ? firstClassKeys.filter((k) => k !== 'census:112089' && k !== 'census:194878')
+          : firstClassKeys;
+      expect(e.applies_to?.exclude_unit_keys, key).toEqual(expectedExcluded);
     }
     expect(
       officesOf(merged, KILBUCK)

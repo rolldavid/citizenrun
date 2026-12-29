@@ -9,7 +9,6 @@ import {
 } from '@maplibre/maplibre-react-native';
 import type {
   CameraRef,
-  GeoJSONSourceProps,
   LayerProps,
   MapProps,
   MapRef,
@@ -40,6 +39,7 @@ import type {
   MapCamera,
   MapFeature,
   MapFeatureCollection,
+  MapGeoJsonSource,
   MapHandle,
   MapHit,
   MapLayerSpec,
@@ -91,8 +91,13 @@ function ornamentPosition(corner: MapSurfaceProps['attributionPosition']): Ornam
   }
 }
 
-function geoJsonData(collection: MapFeatureCollection): GeoJSONSourceProps['data'] {
-  return {
+/** Written once for each collection: the library writes an object anew with every change of a layer. */
+const written = new WeakMap<MapFeatureCollection, string>();
+
+function geoJsonData(collection: MapFeatureCollection): string {
+  const before = written.get(collection);
+  if (before !== undefined) return before;
+  const data: GeoJSON.FeatureCollection = {
     type: 'FeatureCollection',
     features: collection.features.map((feature) => ({
       type: 'Feature',
@@ -102,6 +107,9 @@ function geoJsonData(collection: MapFeatureCollection): GeoJSONSourceProps['data
       properties: { ...feature.properties },
     })),
   };
+  const text = JSON.stringify(data);
+  written.set(collection, text);
+  return text;
 }
 
 /** The layer component of one spec; a change of type or source layer mounts a new one (PM-map). */
@@ -600,6 +608,14 @@ function Surface(props: MapSurfaceProps): JSX.Element {
     };
   };
 
+  const drawn = (source: MapGeoJsonSource): JSX.Element => (
+    <GeoJSONSource key={source.id} id={source.id} data={geoJsonData(source.data)}>
+      {phoneLayers
+        .filter((spec) => spec.source === source.id)
+        .map((spec) => renderLayer(spec, nextPinned))}
+    </GeoJSONSource>
+  );
+
   return (
     <Frame
       testID={testID}
@@ -637,6 +653,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
           minZoom={minZoom}
           maxZoom={maxZoom}
         />
+        {geojsonSources.filter(({ under }) => under === true).map(drawn)}
         {sources.map((source) => (
           <VectorSource
             key={source.id}
@@ -651,13 +668,7 @@ function Surface(props: MapSurfaceProps): JSX.Element {
               .map((spec) => renderLayer(spec, nextPinned))}
           </VectorSource>
         ))}
-        {geojsonSources.map((source) => (
-          <GeoJSONSource key={source.id} id={source.id} data={geoJsonData(source.data)}>
-            {phoneLayers
-              .filter((spec) => spec.source === source.id)
-              .map((spec) => renderLayer(spec, nextPinned))}
-          </GeoJSONSource>
-        ))}
+        {geojsonSources.filter(({ under }) => under !== true).map(drawn)}
         {phoneLayers
           .filter((spec) => !declared.has(spec.source))
           .map((spec) => renderLayer(spec, nextPinned, spec.source))}

@@ -32,6 +32,12 @@ export const FAR_MOVES: Readonly<Record<string, Move>> = {
   WV: [-4, 6],
 };
 
+/**
+ * From FAR_BELOW on, the same for a number without its name: the one that would wait for the larger one
+ * beside it until the counties have the numbers.
+ */
+export const NEAR_MOVES: Readonly<Record<string, Move>> = { RI: [0, 5] };
+
 /** Under FAR_BELOW a disc here would lie almost wholly on the neighbours and be read as theirs. */
 export const NO_FAR_NUMBER: readonly string[] = ['DC', 'DE', 'RI'];
 

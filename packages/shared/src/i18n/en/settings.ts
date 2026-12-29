@@ -48,7 +48,8 @@ export const settings = {
   },
   issues: {
     title: 'Your issues',
-    saved: 'Issues saved. Your feed updates the next time it refreshes.',
+    body: 'Like as many as you want, or none. Star up to three to rank them first.',
+    saved: 'Issues saved.',
   },
   account: {
     email: 'Email',

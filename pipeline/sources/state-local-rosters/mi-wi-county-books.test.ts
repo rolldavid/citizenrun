@@ -1,8 +1,11 @@
+import { join } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import { describe, expect, it } from 'vitest';
 import {
   loadCountyLocalDirectoriesSync,
   type CountyLocalDirectoryEntry,
 } from '../../lib/data-files.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import type { PdfLine } from './batch23-shared.ts';
 import {
   discoverAdamsDriveDownloadUrl,
@@ -18,6 +21,7 @@ import {
   parseMiMackinacHtml,
   parseMiMaresaPages,
   parseMiMecostaHtml,
+  parseMiMenomineeBookPages,
   parseMiMuskegonDepartmentHtml,
   parseMiMuskegonDirectoryHtml,
   parseMiPresqueIsleHtml,
@@ -34,6 +38,8 @@ import {
   parseWiTrempealeauBookPages,
 } from './mi-wi-county-books.ts';
 import { rowCarriesContact } from './types.ts';
+
+const FIXTURE_DIR = fileURLToPath(new URL('./__fixtures__/mi-wi-county-books/', import.meta.url));
 
 const entries = loadCountyLocalDirectoriesSync();
 function entryFor(directory: string): CountyLocalDirectoryEntry {
@@ -878,5 +884,214 @@ describe('Michigan county books, HTML directories, and school board parsers', ()
     );
     expect(cAfter.rows).toHaveLength(0);
     expect(cAfter.heldTurnoverRows).toBe(6);
+  });
+
+  it('preserves names starting with Ph or containing Hall and handles Muskegon Clerk/Treasurer', () => {
+    const musk = entryFor('mi-muskegon-local-directory');
+    const fruitportDept = `<main><div>Treasurer</div><div>Local Units</div><div>AL</div><div>Ann Lacroix</div><div>Clerk/Treasurer</div></main>`;
+    expect(
+      parseMiMuskegonDepartmentHtml(
+        fruitportDept,
+        {
+          unitName: 'Fruitport',
+          unitKind: 'village',
+          url: 'https://co.muskegon.mi.us/m/directory/department?did=109',
+        },
+        musk,
+        '2026-12-27',
+      ).rows.map((r) => [r.unit.kind, r.unit.name, r.officeTitle, r.holder?.full]),
+    ).toEqual([['village', 'Fruitport', 'Clerk-Treasurer', 'Ann Lacroix']]);
+
+    const wayne = entryFor('mi-wayne-school-boards');
+    const waynePages: PdfLine[][] = [
+      [
+        pdfLine([
+          [45, 'LINCOLN PARK PUBLIC SCHOOLS'],
+          [436, 'LincolnParkPublicSchools.com'],
+        ]),
+        pdfLine([[45, 'Code No: 82-090']]),
+        pdfLine([[45, 'BOARD OF EDUCATION MEMBERS']]),
+        pdfLine([
+          [45, 'President:'],
+          [229, 'Phyllis DeFiore'],
+        ]),
+        pdfLine([
+          [45, 'Secretary & Sergeant of Arms:'],
+          [229, 'Phillip Hall'],
+        ]),
+        pdfLine([
+          [45, 'Treasurers:'],
+          [229, 'Larry Phelps'],
+        ]),
+        pdfLine([
+          [45, 'Members:'],
+          [229, 'John Workman'],
+        ]),
+      ],
+    ];
+    const parsed = parseMiWayneResaPages(
+      waynePages,
+      wayne,
+      wayne.edition_link.direct_url,
+      '2026-12-27',
+    );
+    expect(parsed.rows.map((r) => [r.unit.name, r.role, r.holder?.full])).toEqual([
+      ['Lincoln Park Public Schools', 'President', 'Phyllis DeFiore'],
+      ['Lincoln Park Public Schools', 'Secretary', 'Phillip Hall'],
+      ['Lincoln Park Public Schools', 'Treasurer', 'Larry Phelps'],
+      ['Lincoln Park Public Schools', null, 'John Workman'],
+    ]);
+  });
+});
+
+describe('Saved official Michigan and Wisconsin county book fixtures', () => {
+  it('parses the redacted Price County WI directory fixture and enforces spring turnover hold', async () => {
+    const entry = entryFor('wi-price-local-directory');
+    const { bytes, meta } = await readSavedSample(
+      join(FIXTURE_DIR, 'wi-price-2026-directory.lines.json'),
+    );
+    const pages = JSON.parse(Buffer.from(bytes).toString('utf8')) as PdfLine[][];
+
+    const res = parseWiPriceBookPages(pages, entry, meta.url, '2026-12-27');
+    expect(res.rows).toHaveLength(69);
+    expect(res.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(res.rows.every((r) => r.unit.county === 'Price')).toBe(true);
+    expect(res.rows.filter((r) => r.unit.kind === 'county')).toHaveLength(13);
+    expect(res.rows.filter((r) => r.unit.kind === 'city')).toHaveLength(19);
+    expect(res.rows.filter((r) => r.unit.kind === 'village')).toHaveLength(17);
+    expect(res.rows.filter((r) => r.unit.kind === 'town')).toHaveLength(7);
+    expect(res.rows.filter((r) => r.unit.kind === 'school_district')).toHaveLength(13);
+
+    const held = parseWiPriceBookPages(pages, entry, meta.url, '2027-04-20');
+    expect(held.rows).toHaveLength(13);
+    expect(held.rows.every((r) => r.unit.kind === 'county')).toBe(true);
+    expect(held.heldTurnoverRows).toBe(56);
+  });
+
+  it('parses the redacted Iowa County WI directory fixture and keeps 26-28 terms past 2027-04-20', async () => {
+    const entry = entryFor('wi-iowa-local-directory');
+    const { bytes, meta } = await readSavedSample(
+      join(FIXTURE_DIR, 'wi-iowa-2026-directory.lines.json'),
+    );
+    const pages = JSON.parse(Buffer.from(bytes).toString('utf8')) as PdfLine[][];
+
+    const before = parseWiIowaBookPages(pages, entry, meta.url, '2026-12-27');
+    expect(before.rows).toHaveLength(54);
+    expect(before.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(before.rows.every((r) => r.unit.county === 'Iowa')).toBe(true);
+
+    const after = parseWiIowaBookPages(pages, entry, meta.url, '2027-04-20');
+    expect(after.rows.length).toBeGreaterThan(15);
+    expect(after.rows.length).toBeLessThan(before.rows.length);
+    expect(after.heldTurnoverRows).toBeGreaterThan(0);
+    expect(
+      after.rows.every((r) => r.unit.kind === 'county' || (r.termEnd ?? '') >= '2028-04'),
+    ).toBe(true);
+  });
+
+  it('parses the redacted Barron County WI municipal HTML fixture with flipped names and zero PII', async () => {
+    const entry = entryFor('wi-barron-local-directory');
+    const { bytes, meta } = await readSavedSample(join(FIXTURE_DIR, 'wi-barron-municipal.html'));
+    const html = Buffer.from(bytes).toString('utf8');
+
+    const res = parseWiBarronHtml(html, entry, meta.url, '2026-12-27');
+    expect(res.rows).toHaveLength(22);
+    expect(res.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(res.rows.every((r) => r.unit.county === 'Barron')).toBe(true);
+    expect(res.rows.some((r) => r.unit.kind === 'city' && r.unit.name === 'Barron')).toBe(true);
+    expect(res.rows.some((r) => r.unit.kind === 'town' && r.unit.name === 'Doyle')).toBe(true);
+    expect(res.rows.some((r) => r.unit.kind === 'village' && r.unit.name === 'Almena')).toBe(true);
+  });
+
+  it('parses the redacted Chippewa County MI EUP fixture without tribal or Luce County bleed', async () => {
+    const entry = entryFor('mi-chippewa-local-directory');
+    const { bytes, meta } = await readSavedSample(
+      join(FIXTURE_DIR, 'mi-chippewa-2026-eup.lines.json'),
+    );
+    const pages = JSON.parse(Buffer.from(bytes).toString('utf8')) as PdfLine[][];
+
+    // Pre-election read (before 2026-11-03) emits Chippewa village rows alongside townships and cities.
+    const preNov = parseMiChippewaEupPages(pages, entry, meta.url, '2026-10-15');
+    expect(preNov.rows).toHaveLength(21);
+    expect(preNov.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(preNov.rows.every((r) => r.unit.county === 'Chippewa')).toBe(true);
+    expect(preNov.rows.some((r) => /Columbus/iu.test(r.unit.name))).toBe(false);
+    expect(preNov.rows.some((r) => /Bay Mills Indian/iu.test(r.unit.name))).toBe(false);
+    expect(preNov.rows.filter((r) => r.unit.kind === 'township')).toHaveLength(5);
+    expect(preNov.rows.filter((r) => r.unit.kind === 'village')).toHaveLength(9);
+    expect(preNov.rows.filter((r) => r.unit.kind === 'city')).toHaveLength(7);
+
+    // After the 2026-11-03 Michigan village election, undated village rows from the 2026-02 book are held.
+    const res = parseMiChippewaEupPages(pages, entry, meta.url, '2026-12-27');
+    expect(res.rows).toHaveLength(12);
+    expect(res.rows.filter((r) => r.unit.kind === 'village')).toHaveLength(0);
+    expect(res.rows.filter((r) => r.unit.kind === 'township')).toHaveLength(5);
+    expect(res.rows.filter((r) => r.unit.kind === 'city')).toHaveLength(7);
+  });
+
+  it('parses all 28 board members across 4 districts in the redacted Wayne RESA fixture', async () => {
+    const entry = entryFor('mi-wayne-school-boards');
+    const { bytes, meta } = await readSavedSample(
+      join(FIXTURE_DIR, 'mi-wayne-2026-resa.lines.json'),
+    );
+    const pages = JSON.parse(Buffer.from(bytes).toString('utf8')) as PdfLine[][];
+
+    const res = parseMiWayneResaPages(pages, entry, meta.url, '2026-12-27');
+    expect(res.rows).toHaveLength(28);
+    expect(res.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(res.rows.every((r) => r.unit.county === 'Wayne')).toBe(true);
+    expect(res.rows.some((r) => /\.com\b/iu.test(r.unit.name))).toBe(false);
+    expect(res.rows.filter((r) => r.unit.name === 'Ecorse Public Schools')).toHaveLength(7);
+    expect(res.rows.filter((r) => r.unit.name === 'Highland Park School District')).toHaveLength(7);
+    expect(res.rows.filter((r) => r.unit.name === 'Lincoln Park Public Schools')).toHaveLength(7);
+    expect(
+      res.rows.filter((r) => r.unit.name === 'Melvindale - Northern Allen Park Public Schools'),
+    ).toHaveLength(7);
+  });
+
+  it('parses the redacted Menominee County MI fixture across commissioners, cities, villages, townships, and schools', async () => {
+    const entry = entryFor('mi-menominee-directory');
+    const { bytes, meta } = await readSavedSample(
+      join(FIXTURE_DIR, 'mi-menominee-2025-directory.lines.json'),
+    );
+    const pages = JSON.parse(Buffer.from(bytes).toString('utf8')) as PdfLine[][];
+
+    // Before the 2026-11-03 Michigan village election, all 18 undated village rows are emitted.
+    const preNov = parseMiMenomineeBookPages(pages, entry, meta.url, '2026-10-15');
+    expect(preNov.rows).toHaveLength(82);
+    expect(preNov.rows.filter((r) => r.unit.kind === 'village')).toHaveLength(18);
+    expect(preNov.rows.some((r) => r.unit.kind === 'village' && r.unit.name === 'Powers')).toBe(
+      true,
+    );
+
+    // After 2026-11-03 (including 2026-12-27 and 2027-02-01), undated village rows from the 2025
+    // book are held so defeated village incumbents never stay published after the November vote.
+    const res = parseMiMenomineeBookPages(pages, entry, meta.url, '2026-12-27');
+    expect(res.rows).toHaveLength(64);
+    expect(res.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(res.rows.every((r) => r.unit.county === 'Menominee')).toBe(true);
+    expect(res.rows.filter((r) => r.unit.kind === 'county')).toHaveLength(9);
+    expect(res.rows.filter((r) => r.unit.kind === 'city')).toHaveLength(12);
+    expect(res.rows.filter((r) => r.unit.kind === 'village')).toHaveLength(0);
+    expect(res.rows.filter((r) => r.unit.kind === 'township')).toHaveLength(15);
+    expect(res.rows.filter((r) => r.unit.kind === 'school_district')).toHaveLength(28);
+    expect(res.rows.some((r) => r.holder?.full === 'Phillip Revall')).toBe(true);
+    expect(
+      res.rows.some(
+        (r) =>
+          r.unit.name === 'Faithorn' &&
+          r.officeTitle === 'Treasurer' &&
+          r.holder?.full === 'Mary Pollard',
+      ),
+    ).toBe(true);
+    // On 2027-01-01 and 2027-02-01, 2026-12-31 school and Stephenson city seats expire while
+    // 2028/2030 seats survive and undated village rows remain held.
+    const jan = parseMiMenomineeBookPages(pages, entry, meta.url, '2027-01-01');
+    expect(jan.rows.filter((r) => r.unit.kind === 'school_district')).toHaveLength(17);
+    expect(jan.rows.filter((r) => r.unit.kind === 'county')).toHaveLength(9);
+    expect(jan.rows.filter((r) => r.unit.kind === 'township')).toHaveLength(15);
+    expect(jan.rows.filter((r) => r.unit.kind === 'village')).toHaveLength(0);
+    const feb = parseMiMenomineeBookPages(pages, entry, meta.url, '2027-02-01');
+    expect(feb.rows.filter((r) => r.unit.kind === 'village')).toHaveLength(0);
   });
 });

@@ -2,10 +2,12 @@ import { PDFDocument, StandardFonts } from '@cantoo/pdf-lib';
 import { describe, expect, it } from 'vitest';
 import {
   CrossCountyContestAggregator,
+  cleanCanvassContestTitle,
   contestCandidateSignature,
   detectCanvassVendor,
   evaluateCanvassCertification,
   extractContestFlags,
+  extractTermYears,
   normalizePartyCode,
   parseCountyCanvassLines,
   parseCountyCanvassPdf,
@@ -683,6 +685,205 @@ describe('county-canvass-pdf', () => {
       expect(parsed.tallies[0]).toMatchObject({
         contestName: 'County Executive',
         jurisdictionText: 'St. Louis County',
+      });
+    });
+  });
+
+  describe('title cleanup, year guard, term/candidate splitting, and conflicting vote-for isolation', () => {
+    it('strips running headers, footers, timestamps, and column words without emptying real titles', () => {
+      expect(
+        cleanCanvassContestTitle(
+          'Page: 2 of 14 11/12/2025 9:08:59 AM Hancock County Official Results Findlay City Council 7th Ward - Precincts Voters Counted 10 of 10',
+        ),
+      ).toBe('Findlay City Council 7th Ward');
+      expect(
+        cleanCanvassContestTitle(
+          'Unresolved Write-In 12 Voters Cast: 1,234 of 2,500 (49.36%) County Treasurer Write-in',
+        ),
+      ).toBe('County Treasurer');
+      expect(
+        cleanCanvassContestTitle(
+          'Sweetwater County Commissioners (Continued) TOTAL VOTE % Election Day Absentee',
+        ),
+      ).toBe('Sweetwater County Commissioners');
+      expect(
+        cleanCanvassContestTitle(
+          'November 5, 2024 Campbell County County Clerk 11/12/2024 4:00:00 PM MST',
+        ),
+      ).toBe('County Clerk');
+      // Pure page furniture becomes empty string so the parser withholds it instead of emitting junk.
+      expect(
+        cleanCanvassContestTitle(
+          'Page: 1 of 3 10/14/2026 9:08:59 AM Voters Cast: 100 of 200 (50.00%)',
+        ),
+      ).toBe('');
+      expect(extractTermYears('County Commissioner - 4-Year Term')).toBe(4);
+      expect(extractTermYears('Borough Assembly Three-Year Terms')).toBe(3);
+    });
+
+    it('accepts clerk certificate headers and OFFICIAL RESULTS over election-night footers while still refusing UNOFFICIAL', () => {
+      expect(
+        evaluateCanvassCertification(
+          'OFFICIAL RESULTS - Lincoln County\nFooter: Election Night Reporting Module',
+        ),
+      ).toEqual({
+        accepted: true,
+        certified: true,
+        reason: 'certified_official',
+      });
+      expect(evaluateCanvassCertification('CERTIFICATE OF THE ELECTION RESULTS')).toEqual({
+        accepted: true,
+        certified: true,
+        reason: 'certified_official',
+      });
+      expect(evaluateCanvassCertification('Canvass Board Report - October 2026')).toEqual({
+        accepted: true,
+        certified: true,
+        reason: 'certified_official',
+      });
+      expect(
+        evaluateCanvassCertification('UNOFFICIAL - Certificate of the Election Results'),
+      ).toMatchObject({ accepted: false, reason: 'rejected_unofficial' });
+    });
+
+    it('never reads a trailing header year, subdivision, or initiative measure number as candidate votes', () => {
+      const lines = [
+        'Summary Results Report OFFICIAL RESULTS',
+        'General Election 2024',
+        'BPPD-Subdivision 01',
+        'Vote For 1',
+        'TOTAL VOTE %',
+        'Rep Daryl K. Crook 601 99.17%',
+        'Write-In Totals 5 0.83%',
+        'Not Assigned 5 0.83%',
+        'Lewis and Clark NRD SubD 2',
+        'Vote For 1',
+        'TOTAL VOTE %',
+        'Dem Christopher A. Johnson 1,230 99.43%',
+        'Write-In Totals 7 0.57%',
+        'Total Votes Cast 1,237 100.00%',
+        'Initiative Measure 428',
+        'Vote For 1',
+        'For 3,114 79.28%',
+        'Against 814 20.72%',
+      ];
+      const parsed = parseCountyCanvassLines(lines, { jurisdictionText: 'Butler County' });
+      expect(parsed.withheld).toEqual([]);
+      expect(parsed.skippedBallotQuestions).toBe(1);
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'BPPD-Subdivision 01',
+        'Lewis and Clark NRD SubD 2',
+      ]);
+      expect(parsed.tallies[0]?.candidates).toEqual([
+        { name: 'Daryl K. Crook', partyText: 'REP', votes: 601, writeIn: false },
+      ]);
+      expect(parsed.tallies[1]?.candidates).toEqual([
+        { name: 'Christopher A. Johnson', partyText: 'DEM', votes: 1230, writeIn: false },
+      ]);
+    });
+
+    it('keeps 4-year and 2-year contests or disjoint-candidate contests with one title separate and holds conflicting vote-for on one contest only', () => {
+      const lines = [
+        'OFFICIAL RESULTS',
+        '2024 General Election',
+        'County Commissioner (4-Year Term)',
+        'Vote For 2',
+        'Alice One 1,200',
+        'Bob Two 1,100',
+        'Total Votes Cast 2,300',
+        'County Commissioner (2-Year Term)',
+        'Vote For 1',
+        'Carol Three 900',
+        'Dave Four 850',
+        'Total Votes Cast 1,750',
+        'Township Trustee',
+        'Vote For 1',
+        'Vote For 2',
+        'Eve Five 500',
+        'Frank Six 400',
+        'Total Votes Cast 900',
+        'City Council',
+        'Vote For 1',
+        'Grace Seven 300',
+        'Total Votes Cast 300',
+        'City Council',
+        'Vote For 1',
+        'Henry Eight 280',
+        'Total Votes Cast 280',
+      ];
+      const parsed = parseCountyCanvassLines(lines, { jurisdictionText: 'Converse County' });
+      // Conflicting vote-for on Township Trustee holds ONLY Township Trustee, never crashes the file!
+      expect(parsed.withheld).toHaveLength(1);
+      expect(parsed.withheld[0]).toMatchObject({
+        contestName: 'Township Trustee',
+        verification: 'withheld_conflicting_vote_for',
+      });
+      // Both term-length commissioners AND both disjoint-candidate City Council seats survive separately.
+      expect(parsed.tallies.map((t) => [t.contestName, t.candidates[0]?.name])).toEqual([
+        ['City Council', 'Grace Seven'],
+        ['City Council', 'Henry Eight'],
+        ['County Commissioner (2-Year Term)', 'Carol Three'],
+        ['County Commissioner (4-Year Term)', 'Alice One'],
+      ]);
+    });
+
+    it('withholds flat Description District# Name Party precinct-matrix tables instead of reading partial mode counts', () => {
+      const lines = [
+        'Official Election Results',
+        'General Election - November 8, 2022',
+        'Thomas County, Nebraska',
+        'Description District# Name Party Total Thomas Thomas',
+        'Congress, Dist 3 Republican 265 Early Voting Thomas',
+        'Adrian Smith 58 207',
+      ];
+      const parsed = parseCountyCanvassLines(lines, { jurisdictionText: 'Thomas County' });
+      expect(parsed.tallies).toEqual([]);
+      expect(parsed.withheld.length).toBeGreaterThanOrEqual(1);
+    });
+
+    it('treats standalone NO vote counts on retention questions as vote rows rather than contest headings and preserves magnitude on no-ballot-candidate contests', () => {
+      const lines = [
+        'Summary Results Report OFFICIAL RESULTS',
+        'RETAIN JUDGE JANE DOE',
+        'Vote For 1',
+        'TOTAL',
+        'YES 316',
+        'NO 71',
+        'Overvotes 0',
+        'Undervotes 93',
+        'Contest Totals 480',
+        'WASHAKIE CO SCHOOL DIST 2',
+        'Vote For 3',
+        'TOTAL',
+        'CST ERIN K. BLUTT 318',
+        'SHANA HARSTAD 317',
+        'JARED LYMAN 368',
+        'Write-In Totals 24',
+        'Overvotes 0',
+        'Undervotes 413',
+        'Contest Totals 1,440',
+        'EMPTY VILLAGE BOARD',
+        'Vote For 2',
+        'TOTAL',
+        'No Candidate Filed 0',
+        'Write-In Totals 15',
+        'Total Votes Cast 15',
+      ];
+      const parsed = parseCountyCanvassLines(lines, { jurisdictionText: 'Washakie County' });
+      expect(parsed.skippedBallotQuestions).toBe(1);
+      expect(parsed.withheld).toEqual([]);
+      expect(parsed.tallies.map((t) => t.contestName)).toEqual([
+        'EMPTY VILLAGE BOARD',
+        'WASHAKIE CO SCHOOL DIST 2',
+      ]);
+      const school = parsed.tallies.find((t) => t.contestName === 'WASHAKIE CO SCHOOL DIST 2');
+      expect(school?.candidates.find((c) => c.name === 'ERIN K. BLUTT')?.partyText).toBe('CON');
+      const emptyVillage = parsed.tallies.find((t) => t.contestName === 'EMPTY VILLAGE BOARD');
+      expect(emptyVillage).toMatchObject({
+        magnitude: 2,
+        candidates: [],
+        writeInTotal: 15,
+        noBallotCandidate: true,
       });
     });
   });

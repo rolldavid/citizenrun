@@ -2724,6 +2724,7 @@ function otherSortCursor(): string {
 /** Operations with a string field that a user never types, each with its reason. */
 const NO_USER_TEXT: Readonly<Record<string, string>> = {
   setIssues: 'Issue ids from the reference list and starred flags.',
+  changeIssues: 'Issue ids from the reference list, liked and starred flags.',
   skipOnboardingStep: 'One enumerated onboarding step.',
   recordConsent: 'An enumerated kind and a version compared with a constant.',
   recordAgeSignal: 'An enumerated age band and source tier.',

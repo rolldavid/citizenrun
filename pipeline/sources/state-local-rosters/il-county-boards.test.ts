@@ -1,15 +1,21 @@
+import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import type { RunContext } from '../../lib/runner.ts';
+import { readSavedSample } from '../../testing/saved-sample.ts';
 import {
   IL_BOARD_HANDOVER_DATE,
   IL_COUNTY_BOARDS,
   IL_COUNTY_BOARD_TARGETS,
+  IL_NOV_2026_ELECTION_DATE,
   crossCheckCountyBoardWithWinners,
+  ilNov2026CountyBoardWinners,
   parseIlCountyBoardHtml,
   readIlCountyBoards,
 } from './il-county-boards.ts';
 import type { IlCountyBoardTarget } from './il-county-boards.ts';
 import { rowCarriesContact } from './types.ts';
+
+const FIXTURES_DIR = join(import.meta.dirname, '__fixtures__', 'il-county-boards');
 
 function mockMultiPageCtx(pages: Readonly<Record<string, string>>): RunContext {
   return {
@@ -458,9 +464,33 @@ describe('Illinois 45 county board pages reader', () => {
     const read = await readIlCountyBoards(ctx, { targets: subset, winnersByCounty: winners });
     expect(read.kind).toBe('ok');
     if (read.kind !== 'ok') return;
-    expect(read.rows).toHaveLength(4);
+    // Unverified undated at-large rows and unverified districts without a certified winner are held.
+    expect(read.rows).toHaveLength(2);
     expect(read.rows.every((r) => !rowCarriesContact(r))).toBe(true);
     expect(read.rows.map((r) => `${r.unit.name}:${r.holder?.full ?? ''}`)).toEqual([
+      'Alexander:Alex Rivera',
+      'Grundy:Taylor Winner',
+    ]);
+
+    // When every district has a certified winner, all verified districts are released.
+    const fullWinners = new Map([
+      ['Alexander', [{ name: 'Alex Rivera' }, { name: 'Jamie Brooks' }]],
+      [
+        'Grundy',
+        [
+          { name: 'Taylor Winner', seat: 'District 1' },
+          { name: 'Jordan Second', seat: 'District 2' },
+        ],
+      ],
+    ]);
+    const fullRead = await readIlCountyBoards(ctx, {
+      targets: subset,
+      winnersByCounty: fullWinners,
+    });
+    expect(fullRead.kind).toBe('ok');
+    if (fullRead.kind !== 'ok') return;
+    expect(fullRead.rows).toHaveLength(4);
+    expect(fullRead.rows.map((r) => `${r.unit.name}:${r.holder?.full ?? ''}`)).toEqual([
       'Alexander:Alex Rivera',
       'Alexander:Jamie Brooks',
       'Grundy:Taylor Winner',
@@ -470,5 +500,265 @@ describe('Illinois 45 county board pages reader', () => {
     // Without certified winners, readIlCountyBoards refuses to publish unverified boards.
     const unverifiedRead = await readIlCountyBoards(ctx, { targets: subset });
     expect(unverifiedRead.kind).toBe('format');
+  });
+
+  it('indexes certified November 2026 county-commission winners and rejects surname-only mismatches', () => {
+    const winners = ilNov2026CountyBoardWinners(
+      [
+        {
+          office_key: 'il-st-clair-county-board-district-1',
+          election_date: IL_NOV_2026_ELECTION_DATE,
+          kind: 'general',
+          certified: true,
+          candidates: [
+            { name: 'Robert Allen, Jr.', party: 'democratic', votes: 5400, winner: true },
+            { name: 'Defeated Challenger', party: 'republican', votes: 3200, winner: false },
+          ],
+        },
+        {
+          // Uncertified result must be ignored.
+          office_key: 'il-st-clair-county-board-district-2',
+          election_date: IL_NOV_2026_ELECTION_DATE,
+          kind: 'general',
+          certified: false,
+          candidates: [
+            { name: 'Uncertified Winner', party: 'democratic', votes: 1000, winner: true },
+          ],
+        },
+        {
+          // Non-county-commission office must be ignored.
+          office_key: 'il-st-clair-sheriff',
+          election_date: IL_NOV_2026_ELECTION_DATE,
+          kind: 'general',
+          certified: true,
+          candidates: [{ name: 'Sheriff Winner', party: 'democratic', votes: 50000, winner: true }],
+        },
+      ],
+      [
+        {
+          slug: 'il-st-clair-county-board-district-1',
+          jurisdiction_key: 'census:162161',
+          office_type_id: 'county-commission',
+          title: 'St. Clair County Board Member District 1',
+        },
+        {
+          slug: 'il-st-clair-county-board-district-2',
+          jurisdiction_key: 'census:162161',
+          office_type_id: 'county-commission',
+          title: 'St. Clair County Board Member District 2',
+        },
+        {
+          slug: 'il-st-clair-sheriff',
+          jurisdiction_key: 'census:162161',
+          office_type_id: 'sheriff',
+          title: 'St. Clair County Sheriff',
+        },
+      ],
+    );
+
+    expect(winners.get('St. Clair')).toEqual([{ name: 'Robert Allen, Jr.', seat: 'District 1' }]);
+
+    const parsed = parseIlCountyBoardHtml(
+      `<html><body><table>
+        <tr><td>District 1</td><td>Jane Smith</td><td>2026-2030</td></tr>
+        <tr><td>District 2</td><td>James "Jim" Carter</td><td>2024-2028</td></tr>
+      </table></body></html>`,
+      {
+        county: 'Alexander',
+        censusKey: 'census:162119',
+        url: 'https://alexandercounty.illinois.gov/county-board/',
+        expectedSeats: 3,
+      },
+      { sourceUrl: 'https://alexandercounty.illinois.gov/county-board/', readOn: '2026-12-27' },
+    );
+    expect(parsed.status).toBe('ok');
+    // Different first name with same surname must NOT verify.
+    expect(
+      crossCheckCountyBoardWithWinners(parsed.rows, [{ name: 'John Smith', seat: 'District 1' }])
+        .verified,
+    ).toBe(false);
+    // Nickname / first-initial match on same surname verifies cleanly.
+    const nickCheck = crossCheckCountyBoardWithWinners(parsed.rows, [
+      { name: 'Jim Carter', seat: 'District 2' },
+    ]);
+    expect(nickCheck.verified).toBe(true);
+    // Unverified District 1 (no certified winner supplied) is held instead of released.
+    expect(nickCheck.rows.map((r) => r.seat)).toEqual(['District 2']);
+
+    // Undated at-large rows without a matching winner are held while verified winners pass.
+    const undated = parseIlCountyBoardHtml(
+      `<html><body><table>
+        <tr><td>Commissioner</td><td>Morgan Alpha</td></tr>
+        <tr><td>Commissioner</td><td>Taylor Beta</td></tr>
+        <tr><td>Commissioner</td><td>Casey Gamma</td></tr>
+      </table></body></html>`,
+      {
+        county: 'Alexander',
+        censusKey: 'census:162119',
+        url: 'https://alexandercounty.illinois.gov/county-board/',
+        expectedSeats: 3,
+      },
+      { sourceUrl: 'https://alexandercounty.illinois.gov/county-board/', readOn: '2026-12-27' },
+    );
+    expect(undated.status).toBe('ok');
+    const undatedCheck = crossCheckCountyBoardWithWinners(undated.rows, [{ name: 'Morgan Alpha' }]);
+    expect(undatedCheck.verified).toBe(true);
+    expect(undatedCheck.rows.map((r) => r.holder?.full)).toEqual(['Morgan Alpha']);
+  });
+
+  it('parses real St. Clair ASP.NET <form> fixture with all 28 district members and zero PII', async () => {
+    const sample = await readSavedSample(join(FIXTURES_DIR, 'st-clair-board.html'));
+    const html = new TextDecoder('utf-8').decode(sample.bytes);
+    const target = IL_COUNTY_BOARD_TARGETS.find((t) => t.county === 'St. Clair');
+    if (target === undefined) throw new Error('missing St. Clair target');
+
+    const outcome = parseIlCountyBoardHtml(html, target, {
+      sourceUrl: sample.meta.url,
+      readOn: '2026-12-27',
+    });
+
+    expect(outcome.status).toBe('ok');
+    expect(outcome.rows).toHaveLength(28);
+    expect(outcome.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    expect(outcome.rows.every((r) => /^District \d{1,2}$/u.test(r.seat ?? ''))).toBe(true);
+    // Separately-elected County Board Chair (Mark Kern) is excluded from the 28 district seats.
+    expect(outcome.rows.some((r) => r.holder?.full === 'Mark Kern')).toBe(false);
+  });
+
+  it('parses real Shelby fixture: excludes County Clerk and 5 expired 2026 members, keeps 14 active', async () => {
+    const sample = await readSavedSample(join(FIXTURES_DIR, 'shelby-board.html'));
+    const html = new TextDecoder('utf-8').decode(sample.bytes);
+    const target = IL_COUNTY_BOARD_TARGETS.find((t) => t.county === 'Shelby');
+    if (target === undefined) throw new Error('missing Shelby target');
+
+    // Held when winnerVerified is not set.
+    const unverified = parseIlCountyBoardHtml(html, target, {
+      sourceUrl: sample.meta.url,
+      readOn: '2026-12-27',
+    });
+    expect(unverified.status).toBe('lagging_unverified');
+    expect(unverified.rows).toEqual([]);
+
+    const outcome = parseIlCountyBoardHtml(html, target, {
+      sourceUrl: sample.meta.url,
+      readOn: '2026-12-27',
+      winnerVerified: true,
+    });
+    expect(outcome.status).toBe('ok');
+    expect(outcome.rows).toHaveLength(14);
+    expect(outcome.rows.every((r) => !rowCarriesContact(r))).toBe(true);
+    const names = outcome.rows.map((r) => r.holder?.full);
+    // County Clerk & Recorder under Board Administrative Assistant MUST be excluded.
+    expect(names).not.toContain('Jessica Fox');
+    // All five expired 2022-2026 / 2025-2026 members MUST be excluded and never re-added.
+    for (const expired of [
+      'Judy Wood',
+      'Tad Mayhall',
+      'Brent Wallace',
+      'John Strohl',
+      'Tim Morse',
+    ]) {
+      expect(names).not.toContain(expired);
+    }
+    // Active Vice Chair and active members are retained cleanly with terms.
+    const viceChair = outcome.rows.find((r) => r.holder?.full === 'Teresa Boehm');
+    expect(viceChair?.role).toBe('Vice Chair');
+    expect(viceChair?.seat).toBe('District 3');
+    expect(viceChair?.termEnd).toBe('2028');
+  });
+
+  it('holds real Adams fixture as under_capacity because 13 of 21 printed seats still show Term expires - 2026', async () => {
+    const sample = await readSavedSample(join(FIXTURES_DIR, 'adams-board.html'));
+    const html = new TextDecoder('utf-8').decode(sample.bytes);
+    const target = IL_COUNTY_BOARD_TARGETS.find((t) => t.county === 'Adams');
+    if (target === undefined) throw new Error('missing Adams target');
+
+    const outcome = parseIlCountyBoardHtml(html, target, {
+      sourceUrl: sample.meta.url,
+      readOn: '2026-12-27',
+      winnerVerified: true,
+    });
+    expect(outcome.status).toBe('under_capacity');
+    expect(outcome.parsedCount).toBe(7);
+    expect(outcome.rows).toEqual([]);
+  });
+
+  it('handles split First/Last tables, Duda JSON unwrapping, committee-chair stripping, and lettered District I preservation', () => {
+    // Duda JSON { content: ... } wrapper (White County pattern).
+    const dudaJson = JSON.stringify({
+      content: `<html><body>
+        <p><strong>WHITE COUNTY BOARD MEMBERS</strong></p>
+        <p>MATT WICKER (R)</p>
+        <p>AMANDA CANNON (R) (CHAIR)</p>
+        <p>DAVID SOUTH (R) (VICE)</p>
+      </body></html>`,
+    });
+    const whiteOut = parseIlCountyBoardHtml(
+      dudaJson,
+      {
+        county: 'White',
+        censusKey: 'census:124851',
+        url: 'https://www.whitecounty-il.gov/county-board',
+        expectedSeats: 5,
+      },
+      { sourceUrl: 'https://www.whitecounty-il.gov/county-board', readOn: '2026-12-27' },
+    );
+    expect(whiteOut.status).toBe('ok');
+    expect(whiteOut.rows.map((r) => [r.holder?.full, r.role])).toEqual([
+      ['Amanda Cannon', 'Chair'],
+      ['David South', 'Vice Chair'],
+      ['Matt Wicker', null],
+    ]);
+
+    // Split First Name / Last Name table with MM/DD/YY range (Moultrie pattern).
+    const moultrieHtml = `<html><body><table>
+      <tr><td>Sort</td><td>County Board Position</td><td>First Name</td><td>Last Name</td><td>Term Length</td></tr>
+      <tr><td>1.00</td><td>Chairperson</td><td>Travis</td><td>Phelps</td><td>12/1/26-11/30/30</td></tr>
+      <tr><td>2.00</td><td>Vice Chairperson</td><td>Tyler</td><td>Graven</td><td>12/1/24-11/30/28</td></tr>
+      <tr><td>3.00</td><td>Member</td><td>Lisa</td><td>Florey</td><td>12/1/24-11/30/28</td></tr>
+    </table></body></html>`;
+    const moultrieOut = parseIlCountyBoardHtml(
+      moultrieHtml,
+      {
+        county: 'Moultrie',
+        censusKey: 'census:162154',
+        url: 'https://www.moultriecountyil.gov/moultrie_county_board/board_members.php',
+        expectedSeats: 5,
+      },
+      {
+        sourceUrl: 'https://www.moultriecountyil.gov/moultrie_county_board/board_members.php',
+        readOn: '2026-12-27',
+      },
+    );
+    expect(moultrieOut.status).toBe('ok');
+    expect(moultrieOut.rows.map((r) => [r.holder?.full, r.role, r.termEnd])).toEqual([
+      ['Lisa Florey', null, '2028-11-30'],
+      ['Travis Phelps', 'Chair', '2030-11-30'],
+      ['Tyler Graven', 'Vice Chair', '2028-11-30'],
+    ]);
+
+    // Lettered District I stays District I (never turned into District 1 when page has no District II).
+    const effinghamHtml = `<html><body>
+      <h4>District H</h4><p>Sandra Rich</p>
+      <h4>District I</h4><p>Jeremy Deters</p>
+    </body></html>`;
+    const effOut = parseIlCountyBoardHtml(
+      effinghamHtml,
+      {
+        county: 'Effingham',
+        censusKey: 'census:162132',
+        url: 'https://effinghamcountyil.gov/county-board/board-members/',
+        expectedSeats: 3,
+      },
+      {
+        sourceUrl: 'https://effinghamcountyil.gov/county-board/board-members/',
+        readOn: '2026-12-27',
+      },
+    );
+    expect(effOut.status).toBe('ok');
+    expect(effOut.rows.map((r) => `${r.seat ?? ''}:${r.holder?.full ?? ''}`)).toEqual([
+      'District H:Sandra Rich',
+      'District I:Jeremy Deters',
+    ]);
   });
 });

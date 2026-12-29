@@ -1,0 +1,11 @@
+{
+  "url": "https://www.albanypubliclibrary.org/about/board-of-trustees/",
+  "fetchedAt": "2026-12-27T12:55:18.114Z",
+  "sha256": "12f22f694da63e56265cab3c2d7e89e9a98f9866c09d3d73db49ca6799a585ee",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "5e220494319d91fd5f51cc1b73c87fab088fc413978f77d728e4e3b0a39c04cb",
+  "transformations": [
+    "Kept the main Board of Trustees governance statement, trustee roster, and vacant seat entry.",
+    "Removed meeting schedule tables, navigation, scripts, styles, images, phone numbers, and email addresses."
+  ]
+}

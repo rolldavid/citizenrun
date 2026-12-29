@@ -3,10 +3,11 @@
 // `'special'`) without duplicating rules-generated elections and attaches verified filing windows
 // onto matching contests by office, date, kind, and party.
 import { classifyTurnout } from '@citizenrun/rules';
-import { BElectionSchema, BFilingTrackSchema, kebab } from '@citizenrun/shared';
+import { BElectionSchema, BFilingTrackSchema, BOfficeSchema, kebab } from '@citizenrun/shared';
 import type { BElection, BFilingTrack, BOffice } from '@citizenrun/shared';
 import type { SpecialElectionEntry } from '../../lib/data-files.ts';
 import { checkTrackDates } from '../../lib/plausibility.ts';
+import type { WindowContest } from '../shared/contests.ts';
 import type { OfficeRefRow } from '../shared/office-ref.ts';
 import { seatKeyOf } from './local-cycles.ts';
 import { turnoutKey } from './turnout.ts';
@@ -17,8 +18,20 @@ export type SpecialElectionUnit = {
   readonly kind: string;
 };
 
+export type SpecialElectionContest = {
+  readonly sourceKey: string;
+  readonly officeKey: string;
+  readonly date: string;
+  readonly kind: SpecialElectionEntry['kind'];
+  readonly party: SpecialElectionEntry['party'];
+  readonly electsOutright: boolean;
+  readonly seatsUp: number | null;
+};
+
 export type SpecialElectionsBuildResult = {
   readonly elections: readonly BElection[];
+  readonly contestsBySlug: ReadonlyMap<string, readonly SpecialElectionContest[]>;
+  readonly seatsByElectionKey: ReadonlyMap<string, number>;
   readonly matched: number;
   readonly unmatched: number;
   readonly unmatchedIds: readonly string[];
@@ -180,6 +193,8 @@ export function buildSpecialElections(input: {
   if (stateEntries.length === 0) {
     return {
       elections: [],
+      contestsBySlug: new Map(),
+      seatsByElectionKey: new Map(),
       matched: 0,
       unmatched: 0,
       unmatchedIds: [],
@@ -194,6 +209,8 @@ export function buildSpecialElections(input: {
   const seenKeys = new Set(existingKeys);
 
   const elections: BElection[] = [];
+  const contestsBySlug = new Map<string, SpecialElectionContest[]>();
+  const seatsByElectionKey = new Map<string, number>();
   const unmatchedIds: string[] = [];
   let matched = 0;
   let unmatched = 0;
@@ -230,6 +247,22 @@ export function buildSpecialElections(input: {
 
     for (const ref of matchedRefs) {
       const sourceKey = `${ref.slug}|${turnoutKey(contest)}`;
+      if (entry.seats !== null) {
+        seatsByElectionKey.set(sourceKey, entry.seats);
+      }
+      const list = contestsBySlug.get(ref.slug) ?? [];
+      if (!list.some((c) => c.sourceKey === sourceKey)) {
+        list.push({
+          sourceKey,
+          officeKey: ref.slug,
+          date: entry.election_date,
+          kind: entry.kind,
+          party: entry.party,
+          electsOutright: entry.elects_outright,
+          seatsUp: entry.seats,
+        });
+        contestsBySlug.set(ref.slug, list);
+      }
       if (seenKeys.has(sourceKey)) {
         skippedDuplicate += 1;
         if (existingKeys.has(sourceKey)) {
@@ -255,7 +288,103 @@ export function buildSpecialElections(input: {
     }
   }
 
-  return { elections, matched, unmatched, unmatchedIds, skippedDuplicate, attachedToExisting };
+  return {
+    elections,
+    contestsBySlug,
+    seatsByElectionKey,
+    matched,
+    unmatched,
+    unmatchedIds,
+    skippedDuplicate,
+    attachedToExisting,
+  };
+}
+
+type ElectingCandidate = {
+  readonly date: string;
+  readonly kind: string;
+  readonly electsOutright: boolean;
+  readonly seatsUp: number | null;
+};
+
+/**
+ * Updates `seats_up_next` on stage 4's non-placeholder, sized offices from the earliest electing
+ * contest on or after `today` across `buildElections` (including `local-cycles` and NC municipal
+ * `seats_up`) and `buildSpecialElections` (carrying `entry.seats`). When both sources date the
+ * same contest, an explicit `seats` count from `data/special-elections.yaml` takes precedence.
+ */
+export function applySeatsUpNext(input: {
+  readonly offices: readonly BOffice[];
+  readonly contestsBySlug: ReadonlyMap<string, readonly WindowContest[]>;
+  readonly specialContestsBySlug: ReadonlyMap<string, readonly SpecialElectionContest[]>;
+  readonly today: string;
+}): readonly BOffice[] {
+  if (input.contestsBySlug.size === 0 && input.specialContestsBySlug.size === 0) {
+    return input.offices;
+  }
+  let changed = false;
+  const nextOffices: BOffice[] = [];
+  for (const office of input.offices) {
+    if (office.placeholder || office.seat_count_known === false || office.seats_known === false) {
+      nextOffices.push(office);
+      continue;
+    }
+    const base = input.contestsBySlug.get(office.slug) ?? [];
+    const special = input.specialContestsBySlug.get(office.slug) ?? [];
+    if (base.length === 0 && special.length === 0) {
+      nextOffices.push(office);
+      continue;
+    }
+    const byKey = new Map<string, ElectingCandidate>();
+    for (const c of base) {
+      byKey.set(`${c.date}|${c.kind}|${c.party ?? ''}`, {
+        date: c.date,
+        kind: c.kind,
+        electsOutright: c.electsOutright,
+        seatsUp: c.seatsUp,
+      });
+    }
+    for (const c of special) {
+      const k = `${c.date}|${c.kind}|${c.party ?? ''}`;
+      const existing = byKey.get(k);
+      if (existing === undefined || c.seatsUp !== null) {
+        byKey.set(k, {
+          date: c.date,
+          kind: c.kind,
+          electsOutright: c.electsOutright,
+          seatsUp: c.seatsUp ?? existing?.seatsUp ?? null,
+        });
+      }
+    }
+    let next: ElectingCandidate | null = null;
+    for (const c of byKey.values()) {
+      if (c.date < input.today || !(c.kind === 'general' || c.electsOutright)) {
+        continue;
+      }
+      if (next === null || c.date < next.date) {
+        next = c;
+      }
+    }
+    if (next === null || next.seatsUp === null) {
+      nextOffices.push(office);
+      continue;
+    }
+    if (office.body_size !== null && next.seatsUp > office.body_size) {
+      nextOffices.push(office);
+      continue;
+    }
+    const seatsUpNext = next.seatsUp;
+    if (
+      seatsUpNext === office.seats_up_next ||
+      (office.vacant_seats_up_next !== null && seatsUpNext < office.vacant_seats_up_next)
+    ) {
+      nextOffices.push(office);
+      continue;
+    }
+    changed = true;
+    nextOffices.push(BOfficeSchema.parse({ ...office, seats_up_next: seatsUpNext }));
+  }
+  return changed ? nextOffices : input.offices;
 }
 
 function refCompatibleWithTarget(ref: OfficeRefRow, entry: SpecialElectionEntry): boolean {

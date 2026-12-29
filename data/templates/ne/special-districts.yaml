@@ -2946,3 +2946,74 @@ special_districts:
         - census:202135
         - census:218306
     offices: []
+  - key: regional-metropolitan-transit-authority
+    enabling_statute:
+      value: Neb. Rev. Stat. 18-808 and 32-551 (regional metropolitan transit authority)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+      quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+      citation: Neb. Rev. Stat. 18-808
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+      quote: Candidates for the board of directors of a regional metropolitan transit authority shall be nominated at the statewide primary election and elected at the statewide general election on the nonpartisan ballot.
+      citation: Neb. Rev. Stat. 32-551
+    classifier:
+      function_names:
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+      name_patterns:
+        - '^omaha metropolitan transit authority$'
+      unit_keys:
+        - census:151676
+    offices:
+      - key: omaha-transit-authority-directors
+        office_type: transit-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+            quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+            citation: Neb. Rev. Stat. 18-808
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+          quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+          citation: Neb. Rev. Stat. 18-808
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Members elected in all subsequent elections shall serve four-year terms and until their successors are elected and qualified.
+          citation: Neb. Rev. Stat. 32-551
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Members shall take office on the first Thursday after the first Tuesday in January following their election.
+          citation: Neb. Rev. Stat. 32-551
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Candidates for the board of directors of a regional metropolitan transit authority shall be nominated at the statewide primary election and elected at the statewide general election on the nonpartisan ballot.
+          citation: Neb. Rev. Stat. 32-551
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

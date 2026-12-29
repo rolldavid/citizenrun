@@ -10,4 +10,7 @@ export interface ExploreItemPage {
    * @nullable
    */
   nextCursor: string | null;
+  standIn?: true;
+  /** @nullable */
+  state?: string | null;
 }

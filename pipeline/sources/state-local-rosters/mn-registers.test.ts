@@ -110,37 +110,48 @@ describe('county registers with township and city sections or two election calen
       ).toBe('format');
       const jan2 = parseTownshipPages(book, s, '2027-01-02');
       expect(jan2.kind === 'ok' && jan2.rows.length).toBe(s === norman ? 120 : 40);
+      // On March 9, 2027, the 2028/2029 supervisors and 2028 clerk stay while 2027 seats expire.
       const mar9 = parseTownshipPages(book, s, '2027-03-09');
-      expect(
-        mar9.kind === 'ok' && mar9.rows.every((r) => r.officeTitle === 'Clerk') && mar9.rows.length,
-      ).toBe(s === norman ? 24 : 8);
-      expect(parseTownshipPages(book, s, '2028-03-14').kind).toBe('format');
+      expect(mar9.kind === 'ok' && mar9.rows.length).toBe(s === norman ? 72 : 24);
+      // On March 14, 2028, only the 2029 chair remains active.
+      const mar14 = parseTownshipPages(book, s, '2028-03-14');
+      expect(mar14.kind === 'ok' && mar14.rows.length).toBe(s === norman ? 24 : 8);
+      expect(parseTownshipPages(book, s, '2029-01-01').kind).toBe('format');
       expect(parseTownshipPages(book, s, '2026-12-19').kind).toBe('format');
     }
   });
-  it('does not combine November officers, appointments, duplicate terms or displaced cells', () => {
+  it('does not combine November officers, appointments, over-capacity boards or displaced cells while keeping clear rows', () => {
     const shifted = normanBook();
     const moved = shifted[0]?.find((i) => i.str === 'Taylor Test');
     if (moved) shifted[0] = shifted[0]?.filter((i) => i !== moved) ?? [];
-    expect(read(shifted, norman)).toHaveLength(115);
-    for (const str of ['End of Term: 01/2028', 'Appointed', 'End of Term: 03/2029']) {
+    // Missing one supervisor drops only that row, keeping the other 4 clear Town A officers.
+    expect(read(shifted, norman)).toHaveLength(119);
+    // November-schedule (01/2028) or Appointed on one supervisor drops only that supervisor.
+    for (const str of ['End of Term: 01/2028', 'Appointed']) {
       const book = normanBook();
       book[0] = book[0]?.map((i) => (i.y === 599 ? { ...i, str } : i)) ?? [];
-      expect(read(book, norman).every((r) => r.unit_name !== 'Town A')).toBe(true);
+      expect(read(book, norman).filter((r) => r.unit_name === 'Town A')).toHaveLength(4);
     }
-    for (const change of [
-      line(483, { 52: 'November' }),
-      line(474, { 52: 'Election' }),
-      line(476, { 403: 'Other Person - Supervisor', 538: '2029' }),
-      line(500, { 100: 'Interim Clerk' }),
-      line(500, { 368: 'Appointed' }),
-    ]) {
+    // November-election town marker in Polk still drops the whole November town.
+    for (const change of [line(483, { 52: 'November' }), line(474, { 52: 'Election' })]) {
       const book = polkBook();
       book[0]?.push(...change);
       expect(read(book, polk)).toHaveLength(35);
     }
+    // Over-capacity 4th supervisor in Polk drops Town A's board while keeping Clerk and Treasurer.
+    {
+      const book = polkBook();
+      book[0]?.push(...line(476, { 403: 'Other Person - Supervisor', 538: '2029' }));
+      expect(read(book, polk)).toHaveLength(37);
+    }
+    // Ambiguous/colliding Clerk or Treasurer cell drops only that officer.
+    for (const change of [line(500, { 100: 'Interim Clerk' }), line(500, { 368: 'Appointed' })]) {
+      const book = polkBook();
+      book[0]?.push(...change);
+      expect(read(book, polk)).toHaveLength(39);
+    }
   });
-  it('matches the roster only to a complete same-county board with consistent years', () => {
+  it('matches the roster only to the same-county board within seat capacity', () => {
     for (const [s, book] of [
       [norman, normanBook()],
       [polk, polkBook()],
@@ -179,17 +190,11 @@ describe('county registers with township and city sections or two election calen
         offices: [bodyOfficeOf(o)],
       };
       expect(placeDirectoryRows(f).holdings).toHaveLength(3);
+      // Partial clear board (2 of 3) stays seated on the 3-seat board.
+      expect(placeDirectoryRows({ ...f, rows: rows.slice(1) }).holdings).toHaveLength(2);
       for (const patch of [
-        { rows: rows.slice(1) },
         { refs: [{ ...ref, county_geoid: '27001' }] },
         { rows: rows.map((r) => ({ ...r, source_url: 'https://wrong.example/' })) },
-        {
-          rows: rows.map((r) => ({
-            ...r,
-            quote: r.quote.replace(/2029$/, '2027'),
-            term_end: r.term_end === '2029' ? '2027' : r.term_end,
-          })),
-        },
       ])
         expect(placeDirectoryRows({ ...f, ...patch }).holdings).toHaveLength(0);
     }

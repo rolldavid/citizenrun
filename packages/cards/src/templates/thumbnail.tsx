@@ -362,7 +362,7 @@ export function OfficeThumb(props: KindProps<'office'>): JSX.Element {
       <TileTitle title={title} fill={colors.text} />
       <Place model={model} baseline={title.under} colors={colors} />
       {model.figure === null ? null : <Figure figure={model.figure} colors={colors} />}
-      {model.missing === null ? null : (
+      {model.fact === null ? null : (
         <CanvasText
           x={TILE_MARGIN}
           y={TILE_FOOT}
@@ -370,7 +370,7 @@ export function OfficeThumb(props: KindProps<'office'>): JSX.Element {
           size={TILE_WORDS.size}
           fill={colors.textSecondary}
         >
-          {model.missing}
+          {model.fact}
         </CanvasText>
       )}
     </Frame>

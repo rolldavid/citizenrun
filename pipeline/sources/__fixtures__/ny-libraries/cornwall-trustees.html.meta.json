@@ -1,0 +1,11 @@
+{
+  "url": "https://www.cornwallpubliclibrary.org/about-us/library-board/",
+  "fetchedAt": "2026-12-27T12:55:18.233Z",
+  "sha256": "aca05aca71cdf59e96edbe63abe66584323515f9c754f9f87cb159983604cf13",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "4b338742000bb7cca3fa84da2237ba3343ea85099d99806deadb8271468191a4",
+  "transformations": [
+    "Kept the main Board of Trustees roster, non-trustee treasurer line, and seven-member governance statement.",
+    "Removed navigation, sidebar widgets, scripts, styles, images, and any contact details."
+  ]
+}

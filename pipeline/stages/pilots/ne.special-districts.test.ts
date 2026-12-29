@@ -476,6 +476,23 @@ describe('Nebraska statute pass, special-district', () => {
       weekday: 'thu',
       year_offset: 1,
     });
+    for (const key of [
+      'public-power-at-large-5',
+      'nrd-at-large',
+      'omaha-transit-authority-directors',
+    ]) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 3,
+        weekday: 'thu',
+        year_offset: 1,
+      });
+      expect(entry(key).partisan?.value, key).toBe(false);
+    }
+    expect(entry('public-power-at-large-5').term_years?.value).toBe(6);
+    expect(entry('omaha-transit-authority-directors').seats.district_count?.value).toBe(7);
+    expect(entry('omaha-transit-authority-directors').term_years?.value).toBe(4);
     expect(entry('city-airport-authority-members').term_start?.value).toEqual({
       kind: 'window',
       not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },

@@ -1524,7 +1524,7 @@
   verified_on: 2026-12-24
   notes: 'Verified on Miami-Dade County 2027 election calendar.'
 
-# --- Texas (1 verified legislative special election) ---
+# --- Texas (5 verified special elections: HD 93 + Schertz, Kyle, Fate municipal specials) ---
 
 - id: tx-2027-house-93
   state: TX
@@ -1554,6 +1554,131 @@
   rule_citation: null
   verified_on: 2026-12-25
   notes: 'Proclamation issued December 21, 2026 (scanned PDF without text layer); dates verified from the proclamation and Tarrant County election notice.'
+
+- id: tx-2027-schertz-city-council-place-4
+  state: TX
+  election_date: 2027-01-23
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Schertz'
+    jurisdiction_kind: city
+    seat_label: 'Place 4'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Schertz City Secretary'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.schertz.com/government/city_leadership/city_council/elections/november_3_2026_general_election.php
+  quote: 'Special election on January 23, 2027 for City of Schertz Councilmember Place 4 (unexpired term).'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Verified from City of Schertz official elections page.'
+
+- id: tx-2027-kyle-city-council-district-3
+  state: TX
+  election_date: 2027-01-23
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Kyle'
+    jurisdiction_kind: city
+    seat_label: 'District 3'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Kyle City Secretary'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.cityofkyle.gov/city-hall/elections/2026-runoff-for-special-election-district-3/
+  quote: 'Runoff election for the City of Kyle District 3 special election (unexpired term) on Saturday, January 23, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Second round (runoff) following the December 12, 2026 special election; ballot carries only the two runoff finalists.'
+
+- id: tx-2027-fate-mayor
+  state: TX
+  election_date: 2027-01-30
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: tx-fate-city-mayor
+    office_type_id: mayor
+    jurisdiction_name: 'Fate'
+    jurisdiction_kind: city
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Fate City Secretary'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  quote: 'City of Fate Resolution R-2026-100 ordering a special election on January 30, 2027 to fill vacancies resulting from recall for Mayor and City Council Places 4, 5, and 6.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Unexpired mayoral term ends May 2028; seat vacant since November 17, 2026 recall. Resolution PDF is a scan without embedded text; filing deadline not printed in reviewed pages and left null.'
+
+- id: tx-2027-fate-city-council
+  state: TX
+  election_date: 2027-01-30
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: tx-fate-city-governing-body
+    office_type_id: city-council
+    jurisdiction_name: 'Fate'
+    jurisdiction_kind: city
+    seat_label: 'Places 4, 5, and 6'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+      closes_time: null
+      petition_opens: null
+      petition_due: null
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Fate City Secretary'
+      basis: scraped
+      rule_citation: null
+  source_url: https://www.rockwallvotes.com/wp-content/uploads/2026/12/Reesolution-R-2026-100-ordering-special-election-to-fill-vacancies-resulting-from-recall.pdf
+  quote: 'City of Fate Resolution R-2026-100 ordering a special election on January 30, 2027 to fill vacancies resulting from recall for Mayor and City Council Places 4, 5, and 6.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Three unexpired council seats (Places 4 and 6 end May 2028; Place 5 ends May 2027), all vacant since November 17, 2026 recall. Resolution PDF is a scan; filing deadline not reached and left null.'
 
 # --- Maine (1 verified legislative special election) ---
 
@@ -3279,6 +3404,1238 @@
   rule_citation: null
   verified_on: 2026-12-27
   notes: 'Corroborated by signed March 2, 2027 Special Municipal Election Warrant (https://www.cityofattleboro.us/DocumentCenter/View/15447/20270302-Special-Municipal-Election-Warrant).'
+
+- id: ma-2027-somerville-city-council-ward-2-preliminary
+  state: MA
+  kind: primary
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Somerville'
+    jurisdiction_kind: city
+    seat_label: 'Ward 2'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2026-12-09
+      closes_time: null
+      petition_opens: null
+      petition_due: 2026-12-09
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Somerville Election Department'
+      basis: scraped
+      rule_citation: null
+  source_url: https://s3.amazonaws.com/somervillema-live/s3fs-public/election-calendar-2026.pdf
+  quote: 'Special Municipal Preliminary Election on Tuesday, February 2, 2027 for Somerville City Council Ward 2; nomination papers closed December 9, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Scanned Somerville election calendar prints the preliminary election as Tuesday, February 2, 2027 and prints the final election as Wednesday, March 24, 2027 (with March 25 in a side note); confirm final day on city page before emitting the final contest.'
+
+- id: ma-2027-somerville-city-council-ward-3-preliminary
+  state: MA
+  kind: primary
+  election_date: 2027-02-02
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 1
+  target:
+    office_type_id: city-council
+    jurisdiction_name: 'Somerville'
+    jurisdiction_kind: city
+    seat_label: 'Ward 3'
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: 2026-12-09
+      closes_time: null
+      petition_opens: null
+      petition_due: 2026-12-09
+      fee_cents: null
+      signatures: null
+      where_to_file: 'Somerville Election Department'
+      basis: scraped
+      rule_citation: null
+  source_url: https://s3.amazonaws.com/somervillema-live/s3fs-public/election-calendar-2026.pdf
+  quote: 'Special Municipal Preliminary Election on Tuesday, February 2, 2027 for Somerville City Council Ward 3; nomination papers closed December 9, 2026.'
+  rule_citation: null
+  verified_on: 2026-12-28
+  notes: 'Scanned Somerville election calendar prints the preliminary election as Tuesday, February 2, 2027 and prints the final election as Wednesday, March 24, 2027 (with March 25 in a side note); confirm final day on city page before emitting the final contest.'
+
+# --- Dated municipal council and court contests voting by parts (CA, WA, CO, NV, TN, AK; 53 entries) ---
+
+- id: ca-2028-torrance-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-torrance-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Torrance General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 2, 4, 6.'
+
+- id: ca-2028-pasadena-city-council-member-first-round
+  state: CA
+  kind: primary
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 4
+  target:
+    office_slug: ca-pasadena-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Pasadena Primary Nominating'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 2, 4, 6; second round 2028-11-07.'
+
+- id: ca-2028-pasadena-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 4
+  target:
+    office_slug: ca-pasadena-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Pasadena General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Second round, only for a district without a majority in March.'
+
+- id: ca-2028-lakewood-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-lakewood-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Lakewood General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 3, 4.'
+
+- id: ca-2028-gardena-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-gardena-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Gardena General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '2 at large.'
+
+- id: ca-2028-covina-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-covina-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Covina General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 2, 4.'
+
+- id: ca-2028-paramount-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-paramount-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Paramount General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '3 at large.'
+
+- id: ca-2028-bell-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-bell-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Bell General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '3 at large.'
+
+- id: ca-2028-beverly-hills-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-beverly-hills-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Beverly Hills General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '2 at large.'
+
+- id: ca-2028-la-mirada-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-la-mirada-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of La Mirada General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 3, 4, 5.'
+
+- id: ca-2028-san-dimas-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-san-dimas-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of San Dimas General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 3.'
+
+- id: ca-2028-temple-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-temple-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Temple City General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '3 at large. The city voted alone on 3 March 2026.'
+
+- id: ca-2028-whittier-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-whittier-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://results.lavote.gov/text-results/4348'
+  quote: "Shall the measure amending the City's charter so that the City's general municipal elections (currently held in April of each even-numbered year) are held in each even-numbered year on the same day as the November statewide general elections, be adopted?"
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 3, and the mayor. The county list of 24 September still prints 4 April 2028. Voters moved the vote to November of even years on 3 November 2026 (Measure EV, 23,970 to 6,157). Not checked: the day the state filed the charter change.'
+
+- id: ca-2028-huntington-park-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-huntington-park-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Huntington Park General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 2, 3.'
+
+- id: ca-2028-la-verne-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: ca-la-verne-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of La Verne General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'district 2, and the mayor.'
+
+- id: ca-2028-monrovia-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-monrovia-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Monrovia General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '2 at large.'
+
+- id: ca-2028-rancho-palos-verdes-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-rancho-palos-verdes-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Rancho Palos Verdes General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '2 at large.'
+
+- id: ca-2028-rosemead-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-rosemead-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://content.lavote.gov/docs/rrcc/documents/2028-scheduled-elections-9-22-2026-syl.pdf'
+  quote: 'City of Rosemead General Municipal'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '2 at large.'
+
+- id: ca-2028-san-buenaventura-ventura-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-san-buenaventura-ventura-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://clerkrecorder.venturacounty.gov/wp-content/uploads/2026/12/oimr011_incumbentlistbyofficeid_12-09-2026.pdf'
+  quote: 'San Buenaventura City Council District 2'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 2, 3, 7.'
+
+- id: ca-2028-rancho-santa-margarita-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-rancho-santa-margarita-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.livevoterturnout.com/ENR/orangecaenr/24/summary_24.xml'
+  quote: 'CITY OF RANCHO SANTA MARGARITA Member, City Council District 1'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 3, 5.'
+
+- id: ca-2028-cathedral-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-cathedral-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf'
+  quote: 'Cathedral CITY COUNCIL 1 Full'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 2.'
+
+- id: ca-2028-loma-linda-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-loma-linda-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf'
+  quote: 'Loma Linda CITY COUNCIL 1 Full'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 4, 5. The state file has districts 1, 4, 5 on 5 March 2024; the county page has 2 and 3 for June 2026.'
+
+- id: ca-2028-santa-cruz-city-council-member-first-round
+  state: CA
+  kind: primary
+  election_date: 2028-03-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 4
+  target:
+    office_slug: ca-santa-cruz-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf'
+  quote: 'Santa Cruz CITY COUNCIL 1 Full'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 2, 3, 5; second round 2028-11-07. The state file has districts 1, 2, 3, 5 on 5 March 2024.'
+
+- id: ca-2028-santa-cruz-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 4
+  target:
+    office_slug: ca-santa-cruz-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf'
+  quote: 'Santa Cruz CITY COUNCIL 1 Full'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'Second round, only for a district without a majority in March.'
+
+- id: ca-2028-highland-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: ca-highland-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://uploads.rov.sbcounty.gov/ROV/Elections/2024/1105/Report_OfficesUpForElection.pdf'
+  quote: 'City of Highland, Member, City Council, District 1'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 3, 5.'
+
+- id: ca-2028-yuba-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-yuba-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.yubacity.net/city_hall/city_clerk/election_information.php'
+  quote: 'The nomination period for the offices of City Council (Districts 1, 2 and 3) ended August 6, 2026'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 4, 5. District 5 stands in the state file of 2024. District 4 was not on a ballot in 2022, 2024 or 2026: its last year is an inference.'
+
+- id: ca-2028-el-paso-de-robles-paso-robles-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-el-paso-de-robles-paso-robles-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://elections.cdn.sos.ca.gov/county-city-school-district-election-results/2024/city.pdf'
+  quote: 'Paso Robles CITY COUNCIL 1 Short'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 3, 4. The state file of 2024 has districts 3 and 4 for the full term, 1 for a rest of term.'
+
+- id: ca-2028-mountain-house-city-council-member
+  state: CA
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ca-mountain-house-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.sjgov.org/docs/default-source/registrar-of-voters-documents/elections/gubernatorial-general-election-2026/candidate-services/candidate-roster-(35).pdf'
+  quote: 'Mountain House City Council'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: '2 at large. First vote 5 March 2024. The county list of 2026 says two of the four seats; that the other two are up in 2028 follows from the four-year term. No page read that prints 2028.'
+
+- id: wa-2027-everett-city-council-member-first-round
+  state: WA
+  kind: primary
+  election_date: 2027-08-03
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 2
+  target:
+    office_slug: wa-everett-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council-at-Large Position 6'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'First round. A race with one or two names has none.'
+
+- id: wa-2027-everett-city-council-member
+  state: WA
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: wa-everett-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council-at-Large Position 6'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'at large 6, 7'
+
+- id: wa-2027-yakima-city-council-member-first-round
+  state: WA
+  kind: primary
+  election_date: 2027-08-03
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 4
+  target:
+    office_slug: wa-yakima-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council, District 1'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'First round. A race with one or two names has none.'
+
+- id: wa-2027-yakima-city-council-member
+  state: WA
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 4
+  target:
+    office_slug: wa-yakima-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council, District 1'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 1, 3, 5, 7'
+
+- id: wa-2027-bellingham-city-council-member-first-round
+  state: WA
+  kind: primary
+  election_date: 2027-08-03
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 4
+  target:
+    office_slug: wa-bellingham-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council Ward 1'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'First round. A race with one or two names has none.'
+
+- id: wa-2027-bellingham-city-council-member
+  state: WA
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 4
+  target:
+    office_slug: wa-bellingham-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council Ward 1'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'wards 1, 3, 5 and the two-year seat at large'
+
+- id: wa-2027-richland-city-council-member-first-round
+  state: WA
+  kind: primary
+  election_date: 2027-08-03
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 5
+  target:
+    office_slug: wa-richland-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council Pos. 1'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'First round. A race with one or two names has none.'
+
+- id: wa-2027-richland-city-council-member
+  state: WA
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 5
+  target:
+    office_slug: wa-richland-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council Pos. 1'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'positions 1, 2, 5 for four years, 6 and 7 for two years'
+
+- id: wa-2027-bremerton-city-council-member-first-round
+  state: WA
+  kind: primary
+  election_date: 2027-08-03
+  primary_date: null
+  party: null
+  elects_outright: false
+  term_end: null
+  seats: 3
+  target:
+    office_slug: wa-bremerton-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council District 2'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'First round. A race with one or two names has none.'
+
+- id: wa-2027-bremerton-city-council-member
+  state: WA
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: wa-bremerton-city-council-member
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027'
+  quote: 'Council District 2'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'districts 2, 4, 6'
+
+- id: co-2027-thornton-city-council-ward-1
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-thornton-city-council-ward-1
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.thorntonco.gov/government/mayor-council/elections-voter-information'
+  quote: 'The 2027 Municipal Election will be held on Tuesday, November 2, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one of the two members of each ward each odd November'
+
+- id: co-2027-thornton-city-council-ward-2
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-thornton-city-council-ward-2
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.thorntonco.gov/government/mayor-council/elections-voter-information'
+  quote: 'The 2027 Municipal Election will be held on Tuesday, November 2, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one of the two members of each ward each odd November'
+
+- id: co-2027-thornton-city-council-ward-3
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-thornton-city-council-ward-3
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.thorntonco.gov/government/mayor-council/elections-voter-information'
+  quote: 'The 2027 Municipal Election will be held on Tuesday, November 2, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one of the two members of each ward each odd November'
+
+- id: co-2027-thornton-city-council-ward-4
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-thornton-city-council-ward-4
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.thorntonco.gov/government/mayor-council/elections-voter-information'
+  quote: 'The 2027 Municipal Election will be held on Tuesday, November 2, 2027.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one of the two members of each ward each odd November'
+
+- id: nv-2030-sparks-city-municipal-judge
+  state: NV
+  kind: general
+  election_date: 2030-11-05
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: nv-sparks-city-municipal-judge
+    office_type_id: trial-judge
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.leg.state.nv.us/CityCharters/CtySCC.html'
+  quote: 'on the Tuesday after the first Monday in November 2006, and at each successive interval of 6 years, there must be elected, at the general election'
+  rule_citation: 'Sparks City Charter 5.010'
+  verified_on: 2026-12-27
+  notes: 'department 2'
+
+- id: co-2027-broomfield-city-council-ward-1
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-broomfield-city-council-ward-1
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.broomfield.org/1069/Candidate-and-Campaign-Information'
+  quote: '2027 Schedule of Offices to be Elected'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one from each ward in each regular election; in ward 1 the seat filled in November 2026 is up in 2027'
+
+- id: co-2027-broomfield-city-council-ward-2
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-broomfield-city-council-ward-2
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.broomfield.org/1069/Candidate-and-Campaign-Information'
+  quote: '2027 Schedule of Offices to be Elected'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one from each ward in each regular election'
+
+- id: co-2027-broomfield-city-council-ward-3
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-broomfield-city-council-ward-3
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.broomfield.org/1069/Candidate-and-Campaign-Information'
+  quote: '2027 Schedule of Offices to be Elected'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one from each ward in each regular election'
+
+- id: co-2027-broomfield-city-council-ward-4
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-broomfield-city-council-ward-4
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.broomfield.org/1069/Candidate-and-Campaign-Information'
+  quote: '2027 Schedule of Offices to be Elected'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one from each ward in each regular election'
+
+- id: co-2027-broomfield-city-council-ward-5
+  state: CO
+  kind: general
+  election_date: 2027-11-02
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 1
+  target:
+    office_slug: co-broomfield-city-council-ward-5
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.broomfield.org/1069/Candidate-and-Campaign-Information'
+  quote: '2027 Schedule of Offices to be Elected'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'one from each ward in each regular election'
+
+- id: tn-2028-kingsport-city-governing-body
+  state: TN
+  kind: general
+  election_date: 2028-08-03
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 4
+  target:
+    office_slug: tn-kingsport-city-governing-body
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.scelect.org/futureelectioninformation.pdf'
+  quote: 'CITY OF KINGSPORT MUNICIPAL ELECTION: MAYOR, ALDERMAN (THREE SEATS)'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'mayor and three aldermen; the board of seven holds the mayor, who is also an office of his own with us'
+
+- id: tn-2028-mount-juliet-city-governing-body
+  state: TN
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: tn-mount-juliet-city-governing-body
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.wilsontnvotes.gov/election-events-and-dates/'
+  quote: 'November General/City Elections'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'mayor and districts 1, 3; day from the county calendar https://www.wilsontnvotes.gov/election-events-and-dates/'
+
+- id: tn-2028-morristown-city-governing-body
+  state: TN
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 3
+  target:
+    office_slug: tn-morristown-city-governing-body
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://mymorristown.com/government/council/'
+  quote: 'Currently serving term from May 2023 to November 2028.'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'wards 2, 4 and one at large; six members beside the mayor'
+
+- id: ak-2027-fairbanks-city-city-council
+  state: AK
+  kind: general
+  election_date: 2027-10-05
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: ak-fairbanks-city-city-council
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.fairbanks.gov/city-council'
+  quote: 'Their terms are staggered such that each October, two Council seats are typically up for election.'
+  rule_citation: 'first Tuesday of October, as in ak_muni_regular on main'
+  verified_on: 2026-12-27
+  notes: 'two of six each October'
+
+- id: tn-2028-bristol-city-governing-body
+  state: TN
+  kind: general
+  election_date: 2028-11-07
+  primary_date: null
+  party: null
+  elects_outright: true
+  term_end: null
+  seats: 2
+  target:
+    office_slug: tn-bristol-city-governing-body
+    office_type_id: city-council
+  filing:
+    - track: nonpartisan
+      opens_on: null
+      closes_on: null
+  source_url: 'https://www.scelect.org/futureelectioninformation.pdf'
+  quote: 'BRISTOL, TN COUNCIL (TWO AT-LARGE SEATS)'
+  rule_citation: null
+  verified_on: 2026-12-27
+  notes: 'two at large; the size is not on this page'
 
 - id: mo-2027-st-louis-alderperson-ward-3-primary
   state: MO

@@ -1885,8 +1885,22 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Their successors shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
         term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/articles.php?article=XVII-5
+          quote: Unless otherwise provided by this Constitution or by law the terms of all elected officers shall begin on the first Thursday after the first Tuesday in January next succeeding their election.
+          citation: Neb. Const. art. XVII, sec. 5
         schedule: 'ne_school_esu'
         track_set: 'ne_school_general_filing'
         partisan:
@@ -1924,7 +1938,25 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-515'
+          quote: 'Their successors shall be elected for terms of four years.'
+          citation: 'Neb. Rev. Stat. 32-515'
+        legal_sizes:
+          value:
+            - 5
+            - 6
+            - 7
+            - 8
+            - 9
+            - 10
+            - 11
+            - 12
+          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=79-1217.01'
+          quote: 'each educational service unit board, except boards of educational service units with only one member school district, shall divide the territory of the educational service unit into at least five and up to twelve numbered districts for the purpose of electing members to the board in compliance with section 32-553.'
+          citation: 'Neb. Rev. Stat. 79-1217.01'
   - key: 'community-college-area'
     kind: 'school_district'
     unit_type_codes: null
@@ -3315,3 +3347,66 @@ statewide:
     # D-965: no Wikidata item; holders come from the board's official member list.
     wikidata_position: null
     roster_url: 'https://www.education.ne.gov/stateboard/members/'
+  - key: 'learning-community-subcouncil'
+    office_type: 'school-board'
+    applies_to: null
+    title: 'Learning Community of Douglas and Sarpy Counties Coordinating Council, {label}'
+    seats:
+      arrangement: 'by_district'
+      count: null
+      district_count:
+        value: 6
+        source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+        quote: 'Beginning January 5, 2017, each learning community coordinating council shall consist of twelve members elected on a nonpartisan ballot from six numbered subcouncil districts created pursuant to section 32-555.01.'
+        citation: 'Neb. Rev. Stat. 32-546.01(1)'
+      label_pattern: 'Subcouncil {n}'
+      per_district: 2
+    body_size:
+      value: 12
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Beginning January 5, 2017, each learning community coordinating council shall consist of twelve members elected on a nonpartisan ballot from six numbered subcouncil districts created pursuant to section 32-555.01.'
+      citation: 'Neb. Rev. Stat. 32-546.01(1)'
+    stagger: []
+    term_years:
+      value: 4
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Members of a learning community coordinating council shall be elected for four-year terms.'
+      citation: 'Neb. Rev. Stat. 32-546.01'
+    term_limit_terms: null
+    term_start:
+      value:
+        kind: on_or_after
+        month: 1
+        from_day: 3
+        weekday: thu
+        year_offset: 1
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Members of a learning community coordinating council shall take office on the first Thursday after the first Tuesday in January following their election, except that members appointed to fill vacancies shall take office immediately following administration of the oath of office.'
+      citation: 'Neb. Rev. Stat. 32-546.01(8)'
+    schedule: 'ne_school_board'
+    track_set: 'ne_school_nonpartisan'
+    partisan:
+      value: false
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'each learning community coordinating council shall consist of twelve members elected on a nonpartisan ballot from six numbered subcouncil districts created pursuant to section 32-555.01.'
+      citation: 'Neb. Rev. Stat. 32-546.01(1)'
+    powers: []
+    pay:
+      kind: 'none'
+      amount_cents: 0
+      period: 'year'
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Members of a learning community coordinating council shall receive no compensation for their services but shall be reimbursed for their actual and necessary expenses.'
+      citation: 'Neb. Rev. Stat. 32-546.01'
+    pay_range: null
+    benefits: null
+    eligibility: []
+    job_restrictions: []
+    district: null
+    wikidata_position: null
+    roster_url: 'https://learningcommunityds.org/coordinating-council/members/'
+    elected_in_part:
+      value: true
+      source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=32-546.01'
+      quote: 'Beginning January 5, 2017, each learning community coordinating council shall consist of twelve members elected on a nonpartisan ballot from six numbered subcouncil districts created pursuant to section 32-555.01.'
+      citation: 'Neb. Rev. Stat. 32-546.01(1)'

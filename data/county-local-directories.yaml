@@ -5374,7 +5374,7 @@
     direct_url: https://www.ingallstonmi.gov/download/13592/2025-menominee-county-directory.pdf
     pick: direct
   format: pdf
-  shape: block
+  shape: mi_wi_county_book
   term_date_order: same_line
   skip_words:
     - federal
@@ -5396,6 +5396,7 @@
     - library board
     - advisory
   expected_refresh_by: '2027-01-31'
+  turnover_hold_on: '2027-01-01'
   edition_date: '2025'
   last_election_date: '2024-11-05'
   effective_from: null
@@ -5403,9 +5404,13 @@
     - township
     - city
     - village
+    - school_district
+  county_board:
+    expected_districts: 9
+    term_end: '2028-12-31'
   column_split: false
   name_order: first_last
-  notes: Menominee County 2025 Directory PDF covering 14 townships and 5 cities and villages.
+  notes: Menominee County 2025 Directory PDF covering 9 County Commissioners, 14 townships, 2 cities, 3 villages, and 4 public school boards with printed term expirations and zero contact PII.
 
 - directory: mi-newaygo-directory
   state: MI
@@ -17704,3 +17709,679 @@
   name_order: first_last
   max_bytes: 10000000
   notes: 'Power County ID Taxing District Officers PDF; excludes county officers, hired city/district clerks, fire chiefs, and library directors, strips phone suffixes, and filters expired 2024/2025/2026 terms.'
+- directory: pa-lycoming-constables
+  state: PA
+  county: Lycoming
+  county_geoid: '42081'
+  publisher: Lycoming County Office of Voter Services
+  landing_url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/Constables.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/Constables.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - deputy
+    - vacant
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026-06-02'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Lycoming County Office of Voter Services elected and appointed constables report with 12/31/2027 term ends and explicit vacancy notes.
+
+- directory: pa-adams-constables
+  state: PA
+  county: Adams
+  county_geoid: '42001'
+  publisher: Adams County Clerk of Courts
+  landing_url: https://www.adamscountypa.gov/departments/clerkofcourt/constable-list
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.adamscountypa.gov/departments/clerkofcourt/constable-list
+    pick: direct
+  format: html
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - deputy
+    - vacant
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: last_first
+  notes: Adams County Clerk of Courts HTML constable list covering boroughs and townships with term expiration dates.
+
+- directory: pa-cumberland-local-directory
+  state: PA
+  county: Cumberland
+  county_geoid: '42041'
+  publisher: Cumberland County Bureau of Elections
+  landing_url: https://www.cumberlandcountypa.gov/1900/Township-Borough-Elected-Officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cumberlandcountypa.gov/1900/Township-Borough-Elected-Officials
+    pick: direct
+  format: html
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - deputy
+    - appointed
+    - solicitor
+    - engineer
+    - secretary
+  expected_refresh_by: '2027-06-30'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Cumberland County index of 33 municipal elected-official pages covering constables, mayors, councils, supervisors, tax collectors, and auditors.
+
+- directory: pa-erie-local-directory
+  state: PA
+  county: Erie
+  county_geoid: '42049'
+  publisher: Erie County Department of Elections
+  landing_url: https://eriecountypa.gov/wp-content/uploads/2025/01/Erie-County-Elected-Officials-List-2025.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://eriecountypa.gov/wp-content/uploads/2025/01/Erie-County-Elected-Officials-List-2025.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - federal
+    - state
+    - congress
+    - judge
+    - appointed
+    - solicitor
+    - secretary
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2025-01-07'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+    - school_district
+  column_split: false
+  name_order: first_last
+  notes: Erie County 2025 Elected Officials PDF; strictly retains only rows whose term ends in 2027 or later across all 13 school boards, municipal constables, and municipalities.
+
+- directory: pa-beaver-local-directory
+  state: PA
+  county: Beaver
+  county_geoid: '42007'
+  publisher: Beaver County Planning Commission
+  landing_url: https://www.beavercountypa.gov/getmedia/504f87a9-f407-434e-88ce-0b120a23cca9/2026-Final-Beaver-County-Government-Directory-(Latest-Rev-3-31-26).pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.beavercountypa.gov/getmedia/504f87a9-f407-434e-88ce-0b120a23cca9/2026-Final-Beaver-County-Government-Directory-(Latest-Rev-3-31-26).pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - appointed
+    - solicitor
+    - engineer
+    - secretary
+    - deputy
+    - wage-tax collector
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026-03-31'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Beaver County 2026 Government Directory PDF; drops home address and phone columns at coordinate level and closes immediately on appointed headings.
+
+- directory: pa-centre-local-directory
+  state: PA
+  county: Centre
+  county_geoid: '42027'
+  publisher: Centre County Planning and Community Development Office
+  landing_url: https://centrecountypa.gov/DocumentCenter/View/23879/2026-Municipal-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://centrecountypa.gov/DocumentCenter/View/23879/2026-Municipal-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - appointed
+    - solicitor
+    - engineer
+    - zoning
+    - manager
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Centre County 2026 Municipal Directory PDF printing office after name for constables, mayors, and tax collectors while stripping address and phone columns.
+
+- directory: pa-pike-local-directory
+  state: PA
+  county: Pike
+  county_geoid: '42103'
+  publisher: Pike County Board of Commissioners
+  landing_url: https://cms7files.revize.com/pikecountypa/Document%20Center/How%20Do%20I/Contact%20Us/Officials%20Directory%20%202026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://cms7files.revize.com/pikecountypa/Document%20Center/How%20Do%20I/Contact%20Us/Officials%20Directory%20%202026.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: after_name
+  skip_words:
+    - historian
+    - magisterial district
+    - solicitor
+    - secretary
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Pike County 2026 Officials Directory PDF (hosted on cms7files.revize.com) covering constables, supervisors, mayors, councils, tax collectors, and auditors with term ends.
+
+- directory: pa-lebanon-local-directory
+  state: PA
+  county: Lebanon
+  county_geoid: '42075'
+  publisher: Lebanon County Planning Department
+  landing_url: https://www.lebanoncountypa.gov/getmedia/ee7fdabf-5cf1-493f-934f-58c7636af4cb/2026-Public-Officials-Directory-updated-7-20-26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lebanoncountypa.gov/getmedia/ee7fdabf-5cf1-493f-934f-58c7636af4cb/2026-Public-Officials-Directory-updated-7-20-26.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - solicitor
+    - engineer
+    - police chief
+    - secretary
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026-07-20'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Lebanon County 2026 Public Officials Directory PDF; strips dot-leader contact columns and rejects vacant and unsworn constable rows.
+
+- directory: pa-juniata-local-directory
+  state: PA
+  county: Juniata
+  county_geoid: '42067'
+  publisher: Juniata County Planning and Community Development
+  landing_url: https://www.juniatacountypa.gov/DocumentCenter/View/218/County-Directory-PDF
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.juniatacountypa.gov/DocumentCenter/View/218/County-Directory-PDF
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: none
+  skip_words:
+    - secretary
+    - solicitor
+    - zoning
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026-11-09'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Juniata County Directory PDF covering constables, supervisors, mayors, councils, tax collectors, and auditors while dropping address and phone columns.
+
+- directory: pa-snyder-local-directory
+  state: PA
+  county: Snyder
+  county_geoid: '42109'
+  publisher: Snyder County Planning Commission
+  landing_url: https://www.snydercounty.org/wp-content/uploads/2026/08/Directory-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.snydercounty.org/wp-content/uploads/2026/08/Directory-2026.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: after_name
+  skip_words:
+    - authority
+    - planning commission
+    - zoning
+    - solicitor
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026-08'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: true
+  name_order: first_last
+  notes: Snyder County 2026 two-column Directory PDF covering constables and tax collectors while dropping vacant and expired 12/26 rows.
+
+- directory: pa-armstrong-local-directory
+  state: PA
+  county: Armstrong
+  county_geoid: '42005'
+  publisher: Armstrong County Department of Planning and Development
+  landing_url: https://www.co.armstrong.pa.us/images/departments/planning/planning/municipaldirectory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.armstrong.pa.us/images/departments/planning/planning/municipaldirectory.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - solicitor
+    - zoning
+    - secretary
+    - administrative assistant
+    - deputy
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026-10-22'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Armstrong County Municipal Directory PDF covering constables, mayors, councils, supervisors, tax collectors, and auditors with term years.
+
+- directory: pa-wyoming-tax-collectors
+  state: PA
+  county: Wyoming
+  county_geoid: '42131'
+  publisher: Wyoming County Treasurer / Assessment Office
+  landing_url: https://wyomingcountypa.gov/wp-content/uploads/TAX-COLLECTOR-LIST-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://wyomingcountypa.gov/wp-content/uploads/TAX-COLLECTOR-LIST-2026.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: none
+  skip_words:
+    - appointed
+  expected_refresh_by: '2027-06-30'
+  edition_date: '2026-02-23'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Wyoming County 2026-2030 Tax Collector List PDF stripping street addresses, phones, and emails.
+
+- directory: pa-venango-tax-collectors
+  state: PA
+  county: Venango
+  county_geoid: '42121'
+  publisher: Venango County Treasurer
+  landing_url: https://www.venangocountypa.gov/government/tax_collectors.php
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.venangocountypa.gov/government/tax_collectors.php
+    pick: direct
+  format: html
+  shape: place_blocks
+  term_date_order: none
+  skip_words:
+    - appointed
+  expected_refresh_by: '2027-06-30'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Venango County HTML tax collectors page stripping street addresses and phones.
+
+- directory: pa-monroe-local-directory
+  state: PA
+  county: Monroe
+  county_geoid: '42089'
+  publisher: Monroe County Assessment Office
+  landing_url: https://www.monroecountypa.gov/departments/assessment/resources/municipalities
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.monroecountypa.gov/departments/assessment/resources/municipalities
+    pick: direct
+  format: html
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - appointed
+  expected_refresh_by: '2027-06-30'
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Monroe County municipalities HTML listing elected municipal tax collectors while stripping physical and mailing addresses.
+
+- directory: nj-ocean-school-directory
+  state: NJ
+  county: Ocean
+  county_geoid: '34029'
+  publisher: Ocean County Clerk
+  landing_url: https://www.co.ocean.nj.us/WebContentFiles/d3612731-ab16-490b-b703-98b7ca22dfa6.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.ocean.nj.us/WebContentFiles/d3612731-ab16-490b-b703-98b7ca22dfa6.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: before_name
+  skip_words:
+    - superintendent
+    - business administrator
+    - secretary
+  expected_refresh_by: '2027-03-31'
+  edition_date: '2026-07-30'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  notes: Ocean County Clerk 2026 Elected School Board Members PDF used strictly as fallback for boards missed by statewide NJ sources.
+
+- directory: nj-ocean-local-directory
+  state: NJ
+  county: Ocean
+  county_geoid: '34029'
+  publisher: Ocean County Clerk
+  landing_url: https://www.co.ocean.nj.us/WebContentFiles/70fc90f8-5e4e-4454-a3c1-8ca3d0911f87.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.ocean.nj.us/WebContentFiles/70fc90f8-5e4e-4454-a3c1-8ca3d0911f87.pdf
+    pick: direct
+  format: pdf
+  shape: table
+  term_date_order: before_name
+  skip_words:
+    - clerk
+    - administrator
+    - attorney
+    - assessor
+  expected_refresh_by: '2027-03-31'
+  edition_date: '2026-03-19'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Ocean County Clerk 2026 Municipal Elected Officials PDF used strictly as fallback for boards missed by statewide NJ sources.
+
+- directory: nj-bergen-local-directory
+  state: NJ
+  county: Bergen
+  county_geoid: '34003'
+  publisher: Bergen County Board of Commissioners
+  landing_url: https://bergencountynj.gov/wp-content/uploads/2026/07/BC_Directory_2026_Updated.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://bergencountynj.gov/wp-content/uploads/2026/07/BC_Directory_2026_Updated.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - administrator
+    - clerk
+    - assessor
+    - attorney
+    - auditor
+    - board of health
+  expected_refresh_by: '2027-03-31'
+  edition_date: '2026-06'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+    - village
+  column_split: false
+  name_order: first_last
+  notes: Bergen County 2026 4-column municipal directory PDF used strictly as fallback for boards missed by statewide NJ sources.
+
+- directory: nj-gloucester-local-directory
+  state: NJ
+  county: Gloucester
+  county_geoid: '34015'
+  publisher: Gloucester County Board of Commissioners
+  landing_url: https://gloucestercountynj.gov/DocumentCenter/View/7330/2026-Directory?bidId=
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://gloucestercountynj.gov/DocumentCenter/View/7330/2026-Directory?bidId=
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - administrator
+    - clerk
+    - finance
+    - auditor
+    - solicitor
+  expected_refresh_by: '2027-03-31'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Gloucester County 2026 Directory PDF covering 24 municipalities with term expiration dates, used strictly as fallback.
+
+- directory: nj-hunterdon-local-directory
+  state: NJ
+  county: Hunterdon
+  county_geoid: '34019'
+  publisher: Hunterdon County Board of Commissioners
+  landing_url: https://www.co.hunterdon.nj.us/DocumentCenter/View/19260/2026-Final-County--Municipal-Directory
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.hunterdon.nj.us/DocumentCenter/View/19260/2026-Final-County--Municipal-Directory
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - clerk
+    - administrator
+    - cfo
+    - assessor
+    - tax collector
+    - attorney
+    - auditor
+  expected_refresh_by: '2027-03-31'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Hunterdon County 2026 Municipal Directory PDF used strictly as fallback for boards missed by statewide NJ sources.
+
+- directory: nj-hunterdon-school-directory
+  state: NJ
+  county: Hunterdon
+  county_geoid: '34019'
+  publisher: Hunterdon County Office of Education
+  landing_url: https://co.hunterdon.nj.us/DocumentCenter/View/16215/2025-2026-Public-School-Directory-PDF?bidId=
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://co.hunterdon.nj.us/DocumentCenter/View/16215/2025-2026-Public-School-Directory-PDF?bidId=
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: after_name
+  skip_words:
+    - business administrator
+    - secretary
+    - treasurer
+    - superintendent
+  expected_refresh_by: '2027-03-31'
+  edition_date: '2025'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  notes: Hunterdon County 2025-2026 Public School Directory PDF dropping expired 2025 terms and used strictly as fallback.
+
+- directory: nj-union-local-directory
+  state: NJ
+  county: Union
+  county_geoid: '34039'
+  publisher: Union County Board of County Commissioners
+  landing_url: https://ucnj.org/wp-content/uploads/2026/02/Union-County-Directory-1.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://ucnj.org/wp-content/uploads/2026/02/Union-County-Directory-1.pdf
+    pick: direct
+  format: pdf
+  shape: inline
+  term_date_order: none
+  skip_words:
+    - clerk
+    - administrator
+    - prosecutor
+  expected_refresh_by: '2027-03-31'
+  edition_date: '2026-01-21'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - town
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Union County 2026 Directory PDF covering 21 municipalities with ward and at-large seats, used strictly as fallback.
+
+- directory: nj-cumberland-local-directory
+  state: NJ
+  county: Cumberland
+  county_geoid: '34011'
+  publisher: Cumberland County Board of Commissioners
+  landing_url: https://www.cumberlandcountynj.gov/filestorage/22641/24559/2026_Cumberland_County_Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.cumberlandcountynj.gov/filestorage/22641/24559/2026_Cumberland_County_Directory.pdf
+    pick: direct
+  format: pdf
+  shape: block
+  term_date_order: none
+  skip_words:
+    - administrator
+    - clerk
+    - auditor
+    - finance
+    - solicitor
+  expected_refresh_by: '2027-03-31'
+  edition_date: '2026'
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - city
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  notes: Cumberland County 2026 Directory PDF covering 14 municipalities, used strictly as fallback for boards missed by statewide NJ sources.
