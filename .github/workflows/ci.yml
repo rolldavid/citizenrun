@@ -105,6 +105,7 @@ jobs:
       - run: pnpm check:licenses
       - run: pnpm --filter @citizenrun/mobile run doctor
       - run: pnpm exec tsx scripts/check-workflows.ts
+      - run: pnpm exec tsx scripts/check-kept-hooks.ts
 
   # The unit suite (with dom) in four shards balanced by measured file time, each with its own
   # runner; `unit` below is the one verdict over them (D-1038). `unit-full` is the unsplit
