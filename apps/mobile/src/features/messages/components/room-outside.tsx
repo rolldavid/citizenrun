@@ -100,12 +100,14 @@ export function OutsideRoom({
           />
         </View>
         {vm.state === 'paused' ? null : (
-          <Button
-            variant="quiet"
-            label={t('safety:report.title.discussion')}
-            onPress={vm.onReport}
-            testID="messages.report-discussion"
-          />
+          <View style={BUTTONS}>
+            <Button
+              variant="quiet"
+              label={t('safety:report.title.discussion')}
+              onPress={vm.onReport}
+              testID="messages.report-discussion"
+            />
+          </View>
         )}
       </View>
       <SafetyOverlays report={vm.report} block={vm.block} />

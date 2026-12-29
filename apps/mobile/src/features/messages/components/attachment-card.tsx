@@ -31,6 +31,8 @@ const CARD: ViewStyle = {
   marginBottom: space.x2,
 };
 const WORDS: ViewStyle = { flexGrow: 1, flexShrink: 1, flexBasis: 2 * size.target, minWidth: 0 };
+// A sentence that says why takes a line of its own, so the button goes under it on a phone.
+const REASON: ViewStyle = { ...WORDS, flexBasis: 4 * size.target };
 const SIGN: ViewStyle = {
   width: size.attachmentPreview,
   height: size.attachmentPreview,
@@ -251,7 +253,7 @@ export function AttachmentCard({
         />
       )}
       <View style={NEWS}>
-        <View style={WORDS}>
+        <View style={status === 'failed' ? REASON : WORDS}>
           <Text role="label" numberOfLines={2} testID="messages.attachment-name">
             {name ?? word}
           </Text>

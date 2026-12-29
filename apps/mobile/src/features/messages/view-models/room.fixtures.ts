@@ -310,6 +310,7 @@ export const roomPhotosOnly = ready({
     ...GROUP,
     send: { can: true, attachments: ['photo'], links: true, slowModeSeconds: 0, nextAt: null },
   },
+  recordHref: null,
   composer: { ...COMPOSER, attach: ['photo'] },
 });
 export const roomUploading = chosen({ ...CHOSEN_FILE, status: 'uploading', progress: 0.6 });
@@ -335,7 +336,7 @@ export const roomBlocked = member({
     entry(
       own(null, '15:56', 'The sign-up sheet.', {
         status: 'blocked',
-        attachment: { ...HALL, state: 'blocked' },
+        attachment: { ...AGENDA, state: 'blocked' },
       }),
     ),
     entry(own(null, '15:57', null, { attachment: { ...AGENDA, state: 'processing' } }), {
@@ -370,6 +371,18 @@ export const roomGroup = member({
   recordHref: null,
   onOpenGroup: noop,
   onHandOver: noop,
+});
+/** A video, a file and a photo in a group, somebody else's and one's own. */
+export const roomGroupFiles = member({
+  room: GROUP,
+  recordHref: null,
+  onOpenGroup: noop,
+  entries: [
+    entry(message(41, '15:41', LEE, 'The way to the hall.', { attachment: WALK })),
+    entry(message(45, '15:45', MORGAN, 'This is the last one.', { attachment: AGENDA })),
+    entry(own(46, '15:46', 'The hall, set up.', { attachment: HALL })),
+    entry(own(47, '15:47', null, { attachment: AGENDA })),
+  ],
 });
 export const roomMuted = member({ room: { ...ROOM, muted: true } });
 export const roomReplying = member({ composer: { ...COMPOSER, replyTo: QUESTIONS } });
