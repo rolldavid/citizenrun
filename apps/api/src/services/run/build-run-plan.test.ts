@@ -211,11 +211,14 @@ describe('assembleRunPlan', () => {
     await eachZone(() => {
       const closedYesterday = plan({ track: { opensOn: '2027-02-01', closesOn: '2027-03-04' } });
       expect(step(closedYesterday, 'file_paperwork').passed).toBe(true);
-      const closesToday = plan({ track: { opensOn: '2027-02-01', closesOn: '2027-03-05' } });
+      const closesToday = plan({
+        track: { opensOn: '2027-02-01', closesOn: '2027-03-05', closesTime: null },
+      });
       expect(step(closesToday, 'file_paperwork').passed).toBe(false);
-      // 03:00 UTC on 2027-03-06 is still 2027-03-05 in Chicago: a close on the 5th has not passed.
+      // 03:00 UTC on 2027-03-06 is still 2027-03-05 in Chicago: a close on the 5th with no hour on
+      // file has not passed.
       const lateEvening = plan(
-        { track: { opensOn: '2027-02-01', closesOn: '2027-03-05' } },
+        { track: { opensOn: '2027-02-01', closesOn: '2027-03-05', closesTime: null } },
         NO_TEMPLATE,
         new Date('2027-03-06T03:00:00.000Z'),
       );
@@ -224,11 +227,33 @@ describe('assembleRunPlan', () => {
     });
   });
 
+  it('passed at the closing minute of the last day, as the phase says it', async () => {
+    await eachZone(() => {
+      const at = (closesTime: string | null, now: string) =>
+        plan(
+          { track: { opensOn: '2027-02-01', closesOn: '2027-03-05', closesTime } },
+          NO_TEMPLATE,
+          new Date(now),
+        );
+      // 17:00 in Chicago is 23:00 UTC.
+      const open = at('17:00', '2027-03-05T22:59:00.000Z');
+      expect([open.phase, step(open, 'file_paperwork').passed]).toEqual(['open', false]);
+      const closed = at('17:00', '2027-03-05T23:00:00.000Z');
+      expect([closed.phase, step(closed, 'file_paperwork').passed]).toEqual(['closed', true]);
+      // No closing hour on file: open until the end of the day.
+      const untold = at(null, '2027-03-06T05:59:00.000Z');
+      expect([untold.phase, step(untold, 'file_paperwork').passed]).toEqual(['open', false]);
+    });
+  });
+
   it('a missing zone counts days in New York', async () => {
     await eachZone(() => {
       // 04:30 UTC on 2027-03-06 is 2027-03-05 in New York and 2027-03-06 in UTC.
       const result = plan(
-        { office: { timezone: null }, track: { opensOn: '2027-02-01', closesOn: '2027-03-05' } },
+        {
+          office: { timezone: null },
+          track: { opensOn: '2027-02-01', closesOn: '2027-03-05', closesTime: null },
+        },
         NO_TEMPLATE,
         new Date('2027-03-06T04:30:00.000Z'),
       );

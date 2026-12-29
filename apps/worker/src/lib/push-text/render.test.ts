@@ -24,6 +24,7 @@ const ELECTION_ID = '0190a000-0000-7000-8000-0000000000e1';
 const ACTOR_A = '0190a000-0000-7000-8000-0000000000a1';
 const ACTOR_B = '0190a000-0000-7000-8000-0000000000b1';
 const ACTOR_C = '0190a000-0000-7000-8000-0000000000c1';
+const RUN_ID = '0190a000-0000-7000-8000-0000000000d1';
 
 let rowNumber = 0;
 function rowId(): string {
@@ -43,6 +44,7 @@ function declaration(
     actorId,
     actorHandle: `test_${actor}`,
     office,
+    declared: true,
     generic,
   };
 }
@@ -54,7 +56,9 @@ function reminder(
     type: 'deadline_reminder',
     id: rowId(),
     electionId: ELECTION_ID,
+    runId: RUN_ID,
     closesOn: '2027-03-05',
+    secondsLeft: 86_400,
     office: TREASURER,
     declared: true,
     generic: false,
@@ -63,7 +67,7 @@ function reminder(
 }
 
 function changed(generic = false): Extract<PushRow, { type: 'deadline_changed' }> {
-  return { type: 'deadline_changed', id: rowId(), office: TREASURER, generic };
+  return { type: 'deadline_changed', id: rowId(), runId: RUN_ID, office: TREASURER, generic };
 }
 
 function ends(
@@ -72,6 +76,7 @@ function ends(
   return {
     type: 'government_ends',
     id: rowId(),
+    runId: RUN_ID,
     endsOn: '2027-12-31',
     office: TREASURER,
     generic: false,
@@ -182,16 +187,46 @@ describe('renderPush', () => {
     );
     const push = at('2027-03-04T05:00:00Z');
     expect(push.title).toBe('Filing deadline');
-    expect(push.collapseId).toBe(`n:deadline:${ELECTION_ID}:2027-03-05`);
+    expect(push.collapseId).toBe(`n:deadline:${RUN_ID}:2027-03-05`);
     // Another track's day is another notification on the device; the store takes 64 bytes.
     expect(renderPush([reminder({ closesOn: '2027-03-09' })], ctx).collapseId).toBe(
-      `n:deadline:${ELECTION_ID}:2027-03-09`,
+      `n:deadline:${RUN_ID}:2027-03-09`,
+    );
+    // Someone who never ran for the office has no run to name, and the push names the office.
+    expect(renderPush([reminder({ runId: null })], ctx).collapseId).toBe(
+      `n:deadline:${ELECTION_ID}:2027-03-05`,
     );
     expect(Buffer.byteLength(push.collapseId)).toBeLessThanOrEqual(64);
     expect(push.channelId).toBe('deadlines');
     expect(push.ttl).toBe(86_400);
     expect(push.priority).toBe('normal');
     expect(push.data.t).toBe('deadline_reminder');
+  });
+
+  it('a reminder is kept no longer than until the closing minute, nor longer than a day', () => {
+    const ttlOf = (secondsLeft: number) => renderPush([reminder({ secondsLeft })], ctx).ttl;
+    expect([ttlOf(1), ttlOf(3_600), ttlOf(90_000)]).toEqual([1, 3_600, 86_400]);
+  });
+
+  it('after a private run a nameless push says nothing of running (D-1172)', () => {
+    const after = { declared: false, generic: true };
+    const now = { t, now: new Date('2027-03-04T05:00:00Z') };
+    const pushes = [
+      renderPush([{ ...declaration('a'), ...after }], ctx),
+      renderPush([reminder(after)], now),
+      renderPush([reminder(after)], { t, now: new Date('2027-03-05T12:00:00Z') }),
+    ];
+    expect(pushes.map((push) => push.body)).toEqual([
+      "Someone says they're running for one of your offices. Not verified.",
+      'A filing deadline for one of your offices is in 1 day.',
+      'A filing deadline for one of your offices is today.',
+    ]);
+    for (const push of pushes) {
+      expect(push.data.url).toBe('/profile');
+      for (const secret of [TREASURER.title, TREASURER.slug, TREASURER.id, ELECTION_ID]) {
+        expect(strings(push)).not.toContain(secret);
+      }
+    }
   });
 
   it('a reminder links to the run plan only for a declarer', () => {
@@ -234,7 +269,7 @@ describe('renderPush', () => {
       nid: row.id,
       t: 'deadline_changed',
     });
-    expect(push.collapseId).toBe(`n:deadline_changed:${TREASURER.id}`);
+    expect(push.collapseId).toBe(`n:deadline_changed:${RUN_ID}`);
     const generic = renderPush([changed(true)], ctx);
     expect(generic.body).toBe(
       "Filing details changed for an office you're running for. Check your run plan.",
@@ -259,7 +294,7 @@ describe('renderPush', () => {
       priority: 'high',
       ttl: 604_800,
       channelId: 'deadlines',
-      collapseId: `n:government_ends:${TREASURER.id}`,
+      collapseId: `n:government_ends:${RUN_ID}`,
     });
     // From the last day on, which starts in the zone of the office.
     const last = new Date('2027-12-31T05:00:00Z');
@@ -631,8 +666,6 @@ describe('renderPush, social types', () => {
 });
 
 describe('renderPush, filings', () => {
-  const CANDIDACY_ID = '0190a000-0000-7000-8000-0000000000d1';
-
   function filing(
     office: PushOfficeFacts = TREASURER,
     overrides: Partial<Extract<PushRow, { type: 'new_filing' }>> = {},
@@ -642,6 +675,7 @@ describe('renderPush, filings', () => {
       id: rowId(),
       office,
       personSlug: 'fixture-filer-0a1b2c3d',
+      declared: true,
       generic: false,
       ...overrides,
     };
@@ -651,7 +685,6 @@ describe('renderPush, filings', () => {
     return {
       type: 'claim_prompt',
       id: rowId(),
-      candidacyId: CANDIDACY_ID,
       office: CLERK,
       personSlug: 'fixture-filer-0a1b2c3d',
       generic,
@@ -706,7 +739,24 @@ describe('renderPush, filings', () => {
     expect(strings(push)).not.toContain('fixture-filer');
   });
 
-  it('the claim prompt asks "Is this you?" and collapses by candidacy', () => {
+  it('a new filing after a private run says nothing of running, also beside other rows', () => {
+    const after = filing(TREASURER, { declared: false, generic: true });
+    const mixed = [
+      [after],
+      [after, filing(CLERK, { generic: true })],
+      [filing(CLERK, { declared: false }), after],
+    ];
+    for (const rows of mixed) {
+      expect(renderPush(rows, ctx).body).toBe('Someone filed for one of your offices.');
+    }
+    // The rows that may be named do not change the words of the nameless ones.
+    expect(
+      renderPush([filing(CLERK, { declared: false }), filing(TREASURER, { generic: true })], ctx)
+        .body,
+    ).toBe("Someone filed for an office you're running for.");
+  });
+
+  it('the claim prompt asks "Is this you?" and collapses by its row, never the public candidacy', () => {
     const row = prompt();
     const push = renderPush([row], ctx);
     expect(push.body).toBe('Someone filed for Fixture County Clerk. Is this you?');
@@ -716,7 +766,7 @@ describe('renderPush, filings', () => {
       ttl: 86_400,
       priority: 'normal',
       channelId: 'civic',
-      collapseId: `n:claim_prompt:${CANDIDACY_ID}`,
+      collapseId: `n:claim_prompt:${row.id}`,
     });
   });
 
@@ -749,6 +799,7 @@ describe('renderPush, registrations, votes and money', () => {
       office: TREASURER,
       personSlug: 'fixture-registrant-0a1b2c3d',
       personName: 'Fixture Registrant',
+      declared: true,
       generic: false,
       ...overrides,
     };
@@ -836,6 +887,13 @@ describe('renderPush, registrations, votes and money', () => {
     expect(push.body).toBe("Someone registered to run for an office you're running for.");
     expect(push.data.url).toBe('/profile');
     expect(strings(push)).not.toContain('Fixture County Treasurer');
+    expect(strings(push)).not.toContain('Fixture Registrant');
+  });
+
+  it('a registration after a private run says nothing of running', () => {
+    const push = renderPush([registration({ declared: false, generic: true })], ctx);
+    expect(push.body).toBe('Someone registered to run for one of your offices.');
+    expect(push.data.url).toBe('/profile');
     expect(strings(push)).not.toContain('Fixture Registrant');
   });
 
@@ -1011,6 +1069,9 @@ describe('renderPush, registrations, votes and money', () => {
     const push = renderPush([many], ctx);
     expect(push.body).toBe('Certified results for 12 offices you follow.');
     expect(push.data.url).toBe('/activity');
+    // One of the many may be an office of a private run: the push holds none of their ids.
+    expect(push.collapseId).toBe(`n:result_certified:${many.id}`);
+    expect(strings(push)).not.toContain(TREASURER.id);
     // The office of another row is one of them, or one more.
     const whole = { ...many, summary: { officeCount: 3, officeIds: summary.officeIds } };
     const one = { ...many, id: rowId(), summary: null };
@@ -1031,6 +1092,7 @@ describe('renderPush, registrations, votes and money', () => {
     );
     expect(holders.body).toBe('New people in 12 offices you follow.');
     expect(strings(holders)).not.toContain('Fixture');
+    expect(strings(holders)).not.toContain(TREASURER.id);
   });
 
   it('the money push carries the total in whole dollars and its date', () => {

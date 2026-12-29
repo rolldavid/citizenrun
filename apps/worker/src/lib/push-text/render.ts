@@ -56,9 +56,11 @@ export type NoticeSubjectType = 'user' | 'post' | 'comment' | 'declaration' | 'e
 export type PushNewsSummary = { officeCount: number; officeIds: readonly string[] };
 
 /**
- * One notification row as J-notify.push hands it to the renderer. `generic` is true when the
- * recipient's open declaration on the office is private with `name_in_alerts` off;
- * `declared` is true when the recipient has an open declaration on the office. A social row
+ * One notification row as J-notify.push hands it to the renderer: its title, body and route all come
+ * from `generic`, true when the recipient's open declaration on the office, or with none open the
+ * newest ended one (D-1172), is private with `name_in_alerts` off (the row's own run, when it was
+ * written for one); `declared` is true when the recipient has an open declaration on the office, and
+ * `runId` is the run that decides `generic`. A social row
  * carries its actor's current handle and its `group_key`; an admin alert has no member, because it
  * is never pushed (D-801).
  */
@@ -88,21 +90,33 @@ export type PushRow =
       actorId: string;
       actorHandle: string;
       office: PushOfficeFacts;
+      declared: boolean;
       generic: boolean;
     }
   | {
       type: 'deadline_reminder';
       id: string;
       electionId: string;
+      /** Null for someone who never ran for the office. */
+      runId: string | null;
       closesOn: string;
+      /** Until the closing minute, at most as long as the push service keeps a reminder. */
+      secondsLeft: number;
       office: PushOfficeFacts;
       declared: boolean;
       generic: boolean;
     }
-  | { type: 'deadline_changed'; id: string; office: PushOfficeFacts; generic: boolean }
+  | {
+      type: 'deadline_changed';
+      id: string;
+      runId: string;
+      office: PushOfficeFacts;
+      generic: boolean;
+    }
   | {
       type: 'government_ends';
       id: string;
+      runId: string;
       /** The last day of the office's government, read from current rows when sending. */
       endsOn: string;
       office: PushOfficeFacts;
@@ -114,12 +128,12 @@ export type PushRow =
       office: PushOfficeFacts;
       /** The filed person's current slug. */
       personSlug: string;
+      declared: boolean;
       generic: boolean;
     }
   | {
       type: 'claim_prompt';
       id: string;
-      candidacyId: string;
       office: PushOfficeFacts;
       personSlug: string;
       generic: boolean;
@@ -131,6 +145,7 @@ export type PushRow =
       /** The registered person's current slug and name. */
       personSlug: string;
       personName: string;
+      declared: boolean;
       generic: boolean;
     }
   | {
@@ -256,6 +271,11 @@ function onlyRow<T>(rows: readonly T[]): T {
   return row;
 }
 
+/** Whether a nameless push may say "an office you're running for": every nameless row has an open run. */
+function runsForAll(rows: ReadonlyArray<{ generic: boolean; declared: boolean }>): boolean {
+  return rows.every((row) => row.declared || !row.generic);
+}
+
 // One row, or rows of one office from one actor.
 function singleDeclarationText(
   row: PublicDeclarationRow,
@@ -268,7 +288,10 @@ function singleDeclarationText(
     generic,
   });
   if (generic) {
-    return { title: null, body: t('notifications:publicDeclaration.generic', PLAIN_TEXT), url };
+    const body = row.declared
+      ? t('notifications:publicDeclaration.generic', PLAIN_TEXT)
+      : t('notifications:publicDeclaration.genericAfterRun', PLAIN_TEXT);
+    return { title: null, body, url };
   }
   return {
     title: null,
@@ -324,6 +347,11 @@ function publicDeclarationText(rows: readonly PublicDeclarationRow[], t: Notific
 }
 
 function deadlineReminderBody(row: DeadlineReminderRow, count: number, t: NotificationsT): string {
+  if (row.generic && !row.declared) {
+    return count === 0
+      ? t('notifications:deadlineReminder.genericAfterRunToday', PLAIN_TEXT)
+      : t('notifications:deadlineReminder.genericAfterRun', { count, ...PLAIN_TEXT });
+  }
   if (row.generic) {
     return count === 0
       ? t('notifications:deadlineReminder.genericToday', PLAIN_TEXT)
@@ -403,7 +431,10 @@ function newFilingText(rows: readonly NewFilingRow[], t: NotificationsT): PushTe
     generic,
   });
   if (generic) {
-    return { title: null, body: t('notifications:newFiling.generic', PLAIN_TEXT), url };
+    const body = runsForAll(rows)
+      ? t('notifications:newFiling.generic', PLAIN_TEXT)
+      : t('notifications:newFiling.genericAfterRun', PLAIN_TEXT);
+    return { title: null, body, url };
   }
   const count = rows.length;
   if (count === 1) {
@@ -465,7 +496,10 @@ function newRegistrationText(rows: readonly NewRegistrationRow[], t: Notificatio
     generic,
   });
   if (generic) {
-    return { title: null, body: t('notifications:newRegistration.generic', PLAIN_TEXT), url };
+    const body = runsForAll(rows)
+      ? t('notifications:newRegistration.generic', PLAIN_TEXT)
+      : t('notifications:newRegistration.genericAfterRun', PLAIN_TEXT);
+    return { title: null, body, url };
   }
   const count = new Set(
     rows.filter((row) => row.office.id === newest.office.id).map((row) => row.personSlug),
@@ -561,6 +595,11 @@ function newMoneyText(rows: readonly NewMoneyRow[], ctx: RenderContext): PushTex
 function newsOfficeCount(rows: readonly (ResultCertifiedRow | HolderChangedRow)[]): number {
   const ids = new Set(rows.flatMap((row) => row.summary?.officeIds ?? [row.office.id]));
   return Math.max(ids.size, ...rows.map((row) => row.summary?.officeCount ?? 1));
+}
+
+// A row for many offices is pushed also when one of them must stay nameless: it is known by its own id.
+function newsCollapseId(newest: ResultCertifiedRow | HolderChangedRow): string {
+  return `n:${newest.type}:${newest.summary === null ? newest.office.id : newest.id}`;
 }
 
 // That results are certified, and never who won or by how many votes: the office page says that.
@@ -871,6 +910,7 @@ function finish(
   type: PushRow['type'],
   newestId: string,
   collapseId: string,
+  ttl: number = PUSH_DELIVERY[type].ttl,
 ): RenderedPush {
   const delivery = PUSH_DELIVERY[type];
   return {
@@ -878,7 +918,7 @@ function finish(
     body: text.body,
     // Ids and the route only (INV-46); never a title, a slug outside the path or a ballot line.
     data: { url: text.url, nid: newestId, t: type },
-    ttl: delivery.ttl,
+    ttl,
     priority: delivery.priority,
     collapseId,
     channelId: delivery.channelId,
@@ -887,7 +927,9 @@ function finish(
 }
 
 /**
- * The push for the rows one J-notify.push job carries, newest first. Throws RangeError for an
+ * The push for the rows one J-notify.push job carries, newest first. The push services read the
+ * collapse id too, so that of an alert that can be nameless holds the run or the row, never the
+ * office, its election or a candidacy (INV-46). Throws RangeError for an
  * empty list, for rows of two types, for two rows of a type that is never batched, for a
  * reminder whose day count is negative, for a suspension while the support address is null, or
  * for a links notice without its person.
@@ -938,14 +980,14 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         resultCertifiedText(sameType(rows, 'result_certified'), ctx),
         newest.type,
         newest.id,
-        `n:result_certified:${newest.office.id}`,
+        newsCollapseId(newest),
       );
     case 'holder_changed':
       return finish(
         holderChangedText(sameType(rows, 'holder_changed'), ctx),
         newest.type,
         newest.id,
-        `n:holder_changed:${newest.office.id}`,
+        newsCollapseId(newest),
       );
     case 'new_registration':
       return finish(
@@ -970,12 +1012,7 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
       );
     case 'claim_prompt': {
       const row = onlyRow(sameType(rows, 'claim_prompt'));
-      return finish(
-        claimPromptText(row, ctx.t),
-        row.type,
-        row.id,
-        `n:claim_prompt:${row.candidacyId}`,
-      );
+      return finish(claimPromptText(row, ctx.t), row.type, row.id, `n:claim_prompt:${row.id}`);
     }
     case 'deadline_reminder': {
       const row = onlyRow(sameType(rows, 'deadline_reminder'));
@@ -984,7 +1021,9 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         row.type,
         row.id,
         // By closing day: two tracks of one election never replace each other on the device.
-        `n:deadline:${row.electionId}:${row.closesOn}`,
+        `n:deadline:${row.runId ?? row.electionId}:${row.closesOn}`,
+        // Never shown after the closing minute, whenever the device comes back (D-081).
+        Math.min(row.secondsLeft, PUSH_DELIVERY.deadline_reminder.ttl),
       );
     }
     case 'deadline_changed': {
@@ -993,7 +1032,7 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         deadlineChangedText(row, ctx.t),
         row.type,
         row.id,
-        `n:deadline_changed:${row.office.id}`,
+        `n:deadline_changed:${row.runId}`,
       );
     }
     case 'government_ends': {
@@ -1002,7 +1041,7 @@ export function renderPush(rows: readonly PushRow[], ctx: RenderContext): Render
         governmentEndsText(row, ctx),
         row.type,
         row.id,
-        `n:government_ends:${row.office.id}`,
+        `n:government_ends:${row.runId}`,
       );
     }
     case 'account_notice': {
