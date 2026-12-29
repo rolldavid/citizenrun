@@ -3169,6 +3169,14 @@
       "state": "US",
       "status": "law",
       "notes": "Alabama 2027 organizational legislative session opening day (January 12, 2027)."
+    },
+    {
+      "finder": "line",
+      "day": "2026-12-29",
+      "target": "pipeline/sources/state-local-rosters/tx-esd-gcd-rosters.ts",
+      "state": "TX",
+      "status": "review",
+      "notes": "Year-end 2026 cutoff for expired Texas special district board terms."
     }
   ]
 }

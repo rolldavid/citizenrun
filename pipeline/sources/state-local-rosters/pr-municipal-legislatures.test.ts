@@ -95,7 +95,7 @@ describe('Puerto Rico 78 municipal legislatures and Caguas/Guaynabo roster parse
     expect(roster.stoppedBeforeStaff).toBe(true);
     expect(roster.leadershipVacancyMarkers).toBe(1);
     expect(roster.rows).toHaveLength(2);
-    expect(roster.rows.map((r) => [r.holder.full, r.role])).toEqual([
+    expect(roster.rows.map((r) => [r.holder?.full, r.role])).toEqual([
       ['Camila Navarro Cruz', 'Presidenta'],
       ['Andrés Ortiz-Salazar', 'Legislador Municipal'],
     ]);

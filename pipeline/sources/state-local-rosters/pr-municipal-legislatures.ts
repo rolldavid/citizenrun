@@ -341,7 +341,8 @@ export function screenPrRosterAgainstOptions(
 ): readonly PrCrosswalkLead[] {
   return rosterRows.map((row) => {
     const muni = row.unit.name;
-    const targetTokens = nameTokens(row.holder.full);
+    const holderName = row.holder?.full ?? '';
+    const targetTokens = nameTokens(holderName);
     const sameMuniOptions = options.filter(
       (opt) =>
         opt.officeKind === 'legislador_municipal' &&
@@ -362,7 +363,7 @@ export function screenPrRosterAgainstOptions(
     const status: PrCrosswalkLead['status'] =
       hits.length === 1 ? 'single_lead' : hits.length > 1 ? 'ambiguous' : 'unlinked';
     return {
-      rosterName: row.holder.full,
+      rosterName: holderName,
       municipality: muni,
       status,
       matchedOptionKeys: hits.map((h) => h.optionKey),

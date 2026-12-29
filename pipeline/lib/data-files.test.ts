@@ -4132,7 +4132,7 @@ describe('data/unopposed-rules.csv', () => {
 });
 
 describe('data/county-local-directories.yaml', () => {
-  it('validates the committed county local directories register across all 511 county lists and voter-system reports', async () => {
+  it('validates the committed county local directories register across all 512 county lists and voter-system reports', async () => {
     const entries = await loadCountyLocalDirectories();
     const byState = (st: string) => entries.filter((entry) => entry.state === st);
     const ca = byState('CA');
@@ -4150,7 +4150,7 @@ describe('data/county-local-directories.yaml', () => {
     const nj = byState('NJ');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(511);
+    expect(entries).toHaveLength(512);
     expect(ca).toHaveLength(17);
     expect(wi).toHaveLength(56);
     expect(ny).toHaveLength(33);
@@ -4183,8 +4183,8 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('KY')).toHaveLength(5);
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
-    expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(511);
+    expect(byState('TN')).toHaveLength(19);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(512);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4195,7 +4195,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(entries.filter((entry) => entry.shape === 'midatlantic_local_directory')).toHaveLength(
       18,
     );
-    expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(43);
+    expect(entries.filter((entry) => entry.shape === 'south_local_directory')).toHaveLength(44);
     expect(entries.filter((entry) => entry.shape === 'id_or_local_directory')).toHaveLength(6);
     expect(entries.filter((entry) => entry.shape === 'wy_budget_forms')).toHaveLength(1);
     expect(entries.filter((entry) => entry.shape === 'wy_county_directory')).toHaveLength(10);

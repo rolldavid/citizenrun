@@ -205,7 +205,7 @@ describe('Texas ESD & Groundwater Conservation District rules and rosters', () =
         'https://smithcountyfire.community.diligentoneplatform.com/portal/members.aspx?id=16',
     });
     expect(afterJan1.rows).toHaveLength(4);
-    expect(afterJan1.rows.some((r) => r.holder.full === 'Morgan Hale')).toBe(false);
+    expect(afterJan1.rows.some((r) => r.holder?.full === 'Morgan Hale')).toBe(false);
     for (const r of afterJan1.rows) {
       expect(rowCarriesContact(r)).toBe(false);
     }

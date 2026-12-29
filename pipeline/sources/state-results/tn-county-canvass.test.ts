@@ -232,36 +232,22 @@ describe('Tennessee county canvass parser', () => {
   });
 
   it('parses undated Pickett County OfficeHolders.pdf with asOf: null and zero contacts', () => {
+    const cell = (str: string, x: number, y: number) => ({ str, x, y, width: str.length * 5 });
     const pages = [
       [
-        [{ str: 'Pickett County Office Holders', x: 50, y: 750 }],
+        [cell('Pickett County Office Holders', 50, 750)],
         [
-          { str: 'County Mayor', x: 50, y: 720 },
-          { str: 'Jordan Vale 555-0101 mayor@example.invalid', x: 260, y: 720 },
+          cell('County Mayor', 50, 720),
+          cell('Jordan Vale 555-0101 mayor@example.invalid', 260, 720),
         ],
-        [
-          { str: 'Sheriff', x: 50, y: 700 },
-          { str: 'Morgan Hale 123 Main St', x: 260, y: 700 },
-        ],
-        [{ str: 'County Commission', x: 50, y: 670 }],
-        [
-          { str: 'District 1', x: 50, y: 650 },
-          { str: 'Avery Stone', x: 260, y: 650 },
-        ],
-        [{ str: 'Board of Education', x: 50, y: 620 }],
-        [
-          { str: 'District 2', x: 50, y: 600 },
-          { str: 'Casey Brook', x: 260, y: 600 },
-        ],
-        [{ str: 'Town of Byrdstown', x: 50, y: 570 }],
-        [
-          { str: 'Mayor', x: 50, y: 550 },
-          { str: 'Quinn Park', x: 260, y: 550 },
-        ],
-        [
-          { str: 'Alderman', x: 50, y: 530 },
-          { str: 'Rowan Cedar', x: 260, y: 530 },
-        ],
+        [cell('Sheriff', 50, 700), cell('Morgan Hale 123 Main St', 260, 700)],
+        [cell('County Commission', 50, 670)],
+        [cell('District 1', 50, 650), cell('Avery Stone', 260, 650)],
+        [cell('Board of Education', 50, 620)],
+        [cell('District 2', 50, 600), cell('Casey Brook', 260, 600)],
+        [cell('Town of Byrdstown', 50, 570)],
+        [cell('Mayor', 50, 550), cell('Quinn Park', 260, 550)],
+        [cell('Alderman', 50, 530), cell('Rowan Cedar', 260, 530)],
       ],
     ];
     const rows = parseTnPickettLocalDirectoryPdf(pages, {
@@ -276,7 +262,7 @@ describe('Tennessee county canvass parser', () => {
       expect(r.asOf).toBeNull();
       expect(rowCarriesContact(r)).toBe(false);
     }
-    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.seat, r.holder.full])).toEqual([
+    expect(rows.map((r) => [r.unit.name, r.officeTitle, r.seat, r.holder?.full])).toEqual([
       ['Pickett County', 'County Mayor', null, 'Jordan Vale'],
       ['Pickett County', 'Sheriff', null, 'Morgan Hale'],
       ['Pickett County', 'County Commission', 'District 1', 'Avery Stone'],

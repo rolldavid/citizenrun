@@ -41,7 +41,7 @@ describe('CA Alameda and Yolo registrar parsers and split/pooled contest guards'
     const res = parseCaAlamedaRegistrarHtml(alamedaHtml, { readOn: '2026-12-29' });
     const acTransit = res.rows.filter((r) => r.unit.name === 'AC Transit');
     expect(acTransit).toHaveLength(7);
-    expect(acTransit[0]?.holder.full).toBe('Jordan Vale');
+    expect(acTransit[0]?.holder?.full).toBe('Jordan Vale');
     expect(acTransit[0]?.termEnd).toBe('2028-12');
 
     // Union Sanitary pooled Ward 3 keeps all 3 distinct directors (two 2030 + one 2028) while dropping exact duplicate.
@@ -49,7 +49,7 @@ describe('CA Alameda and Yolo registrar parsers and split/pooled contest guards'
       (r) => r.unit.name === 'Union Sanitary District' && r.seat === 'Ward 3',
     );
     expect(unionWard3).toHaveLength(3);
-    expect(unionWard3.map((r) => [r.holder.full, r.termEnd])).toEqual([
+    expect(unionWard3.map((r) => [r.holder?.full, r.termEnd])).toEqual([
       ['Skyler Moss', '2030-12'],
       ['Harper Lane', '2028-12'],
       ['Cameron Reed', '2030-12'],
@@ -113,7 +113,7 @@ describe('CA Alameda and Yolo registrar parsers and split/pooled contest guards'
     `;
     const res = parseCaYoloRegistrarHtml(yoloHtml, { readOn: '2026-12-29' });
     expect(res.rows).toHaveLength(1);
-    expect(res.rows[0]?.holder.full).toBe('Drew Mercer');
+    expect(res.rows[0]?.holder?.full).toBe('Drew Mercer');
     expect(res.holds.map((h) => h.reason)).toEqual(['non_tuesday_election_date', 'landowner']);
   });
 
