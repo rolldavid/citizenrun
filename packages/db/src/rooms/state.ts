@@ -1,7 +1,14 @@
 import { DISCUSSIONS_PER_PERSON } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
-import { readDiscussionRecords, readRecordRooms, subjectKey, uuidArray } from './subjects.ts';
+import { standingPerson } from '../sql/taken-down.ts';
+import {
+  readDiscussionRecords,
+  readRecordIds,
+  readRecordRooms,
+  subjectKey,
+  uuidArray,
+} from './subjects.ts';
 import type { DiscussionRecord, DiscussionSubjectRef, RecordRoom } from './subjects.ts';
 
 // What one person's own state in a discussion is, for a page of its record and for the list of what
@@ -30,13 +37,16 @@ type OwnRow = {
   roomId: string;
   status: 'active' | 'left' | 'removed' | null;
   epoch: number | null;
-  banned: boolean;
+  /** Of a person's room: the page that stands now for the one the viewer came for. */
+  cameFor: string | null;
 };
 
 function stateOf(input: {
   record: DiscussionRecord;
   room: RecordRoom | undefined;
   own: OwnRow | undefined;
+  /** The viewer came for a record that has been parted from this one: for them the room is frozen. */
+  parted: boolean;
   bannedAny: boolean;
   waiting: boolean;
   joinsOpen: boolean;
@@ -47,7 +57,8 @@ function stateOf(input: {
     return 'unavailable';
   }
   if (own?.status === 'active') {
-    return 'joined';
+    // Discuss makes this record the one they came for.
+    return input.parted ? 'none' : 'joined';
   }
   if (record.standing === 'ended' || room?.state === 'archived') {
     return 'closed';
@@ -87,22 +98,26 @@ export async function readViewerDiscussions(
     return result;
   }
   const rooms = await readRecordRooms(db, [...records.values()]);
-  const all = [...rooms.values()].flat();
-  // index: room_members_pkey, room_sanctions_one
+  const ids = await readRecordIds(db, [...records.values()]);
+  const first = [...rooms.values()].flatMap(([room]) => (room === undefined ? [] : [room.id]));
+  // index: room_members_pkey, people_pkey
   const own = await db.execute<OwnRow>(
     sql`select r.id as "roomId", m.status, m.epoch,
-               exists (select 1 from room_sanctions s
-                       where s.room_id = r.id and s.user_id = ${viewerId}::uuid and s.kind = 'ban'
-                         and s.lifted_at is null) as banned
-        from unnest(${uuidArray(all.map((room) => room.id))}) as r (id)
+               case when m.status = 'active' then ${standingPerson(sql`m.via_subject_id`)} end
+                 as "cameFor"
+        from unnest(${uuidArray(first)}) as r (id)
         left join room_members m on m.room_id = r.id and m.user_id = ${viewerId}::uuid`,
     'objects',
   );
   const ownOf = new Map(own.map((row) => [row.roomId, row]));
-  // index: room_join_intents_pkey, room_members_user
-  const [facts] = await db.execute<{ waiting: string[]; atLimit: boolean }>(
+  // index: room_join_intents_pkey, room_sanctions_user, room_members_user
+  const [facts] = await db.execute<{ waiting: string[]; barred: string[]; atLimit: boolean }>(
     sql`select array(select i.subject_kind || ':' || i.subject_id from room_join_intents i
                      where i.user_id = ${viewerId}::uuid) as waiting,
+               array(select sr.subject_kind || ':' || sr.subject_id
+                     from room_sanctions s join rooms sr on sr.id = s.room_id
+                     where s.user_id = ${viewerId}::uuid and s.kind = 'ban' and s.lifted_at is null
+                       and sr.subject_id is not null) as barred,
                (select count(*) from (
                   select 1 from room_members c join rooms cr on cr.id = c.room_id
                   where c.user_id = ${viewerId}::uuid and c.status = 'active'
@@ -112,25 +127,32 @@ export async function readViewerDiscussions(
     'objects',
   );
   const waiting = new Set(facts?.waiting ?? []);
+  const barred = new Set(facts?.barred ?? []);
   for (const subject of subjects) {
     const key = subjectKey(subject);
     const record = records.get(key);
     if (record === undefined) {
       continue;
     }
-    const family = rooms.get(subjectKey(record)) ?? [];
-    const room = family[0];
+    const room = rooms.get(subjectKey(record))?.[0];
     const mine = room === undefined ? undefined : ownOf.get(room.id);
     const state = stateOf({
       record,
       room,
       own: mine,
-      bannedAny: family.some(({ id }) => ownOf.get(id)?.banned === true),
+      parted: record.kind === 'person' && mine?.cameFor !== record.id,
+      bannedAny: (ids.get(subjectKey(record)) ?? []).some((id) =>
+        barred.has(subjectKey({ kind: record.kind, id })),
+      ),
       waiting: waiting.has(key) || waiting.has(subjectKey(record)),
       joinsOpen,
       atLimit: facts?.atLimit === true,
     });
-    const known = state !== 'unavailable' && mine !== undefined && mine.status !== null;
+    const known =
+      state !== 'unavailable' &&
+      mine !== undefined &&
+      mine.status !== null &&
+      !(mine.status === 'active' && state === 'none');
     result.set(key, {
       record,
       state,

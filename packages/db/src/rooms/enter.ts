@@ -4,9 +4,16 @@ import {
   newDiscussionId,
 } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import type { Tx } from '../client.ts';
 import { standingPerson } from '../sql/taken-down.ts';
-import { readDiscussionRecords, readRecordRooms, subjectKey, uuidArray } from './subjects.ts';
+import {
+  readDiscussionRecords,
+  readRecordIds,
+  readRecordRooms,
+  subjectKey,
+  uuidArray,
+} from './subjects.ts';
 import type { DiscussionRecord, DiscussionSubjectRef, RecordRoom } from './subjects.ts';
 
 // The one way into a discussion, for a follow, Discuss, Rejoin, the sweep and the fill-in. Whoever is
@@ -51,22 +58,27 @@ type PersonRow = {
 
 async function readPeople(
   tx: Tx,
-  rooms: readonly RecordRoom[],
+  record: { kind: DiscussionSubjectRef['kind']; ids: readonly string[]; room: string | null },
   userIds: readonly string[],
 ): Promise<Map<string, PersonRow>> {
-  const all = uuidArray(rooms.map((room) => room.id));
-  // index: users_pkey, room_members_pkey, room_sanctions_user, room_members_user
+  const ids = uuidArray(record.ids);
+  const ofRecord = (room: SQL): SQL =>
+    sql`${room}.subject_kind = ${record.kind} and ${room}.subject_id = any(${ids})`;
+  // An exit counts by the record the person came for as well: once two records are parted, the room is
+  // the other one's.
+  // index: users_pkey, room_members_pkey, room_sanctions_user, room_members_user, room_members_ended
   const rows = await tx.execute<PersonRow>(
     sql`select u.id as "userId", u.status = 'active' as "accountActive", m.status, m.epoch,
                m.via_subject_id as "viaSubjectId",
-               exists (select 1 from room_sanctions s
+               exists (select 1 from room_sanctions s join rooms sr on sr.id = s.room_id
                        where s.user_id = u.id and s.lifted_at is null and s.kind = 'ban'
-                         and s.room_id = any(${all})) as banned,
-               exists (select 1 from room_members l
-                       where l.user_id = u.id and l.room_id = any(${all}) and l.status = 'left')
-                 as "leftAny",
-               exists (select 1 from room_members l
-                       where l.user_id = u.id and l.room_id = any(${all}) and l.status = 'removed')
+                         and ${ofRecord(sql`sr`)}) as banned,
+               exists (select 1 from room_members l join rooms lr on lr.id = l.room_id
+                       where l.user_id = u.id and l.status = 'left'
+                         and (${ofRecord(sql`lr`)} or (lr.subject_kind = ${record.kind}
+                              and l.via_subject_id = any(${ids})))) as "leftAny",
+               exists (select 1 from room_members l join rooms lr on lr.id = l.room_id
+                       where l.user_id = u.id and l.status = 'removed' and ${ofRecord(sql`lr`)})
                  as "removedAny",
                (select count(*) from (
                   select 1 from room_members c join rooms cr on cr.id = c.room_id
@@ -74,7 +86,7 @@ async function readPeople(
                   limit ${DISCUSSIONS_PER_PERSON}) as counted) >= ${DISCUSSIONS_PER_PERSON}
                  as "atLimit"
         from users u
-        left join room_members m on m.room_id = ${rooms[0]?.id ?? null}::uuid and m.user_id = u.id
+        left join room_members m on m.room_id = ${record.room}::uuid and m.user_id = u.id
         where u.id = any(${uuidArray(userIds)})`,
     'objects',
   );
@@ -92,7 +104,9 @@ async function look(
     return null;
   }
   const rooms = (await readRecordRooms(tx, [record])).get(subjectKey(record)) ?? [];
-  return { record, rooms, people: await readPeople(tx, rooms, userIds) };
+  const ids = (await readRecordIds(tx, [record])).get(subjectKey(record)) ?? [record.id];
+  const room = rooms[0]?.id ?? null;
+  return { record, rooms, people: await readPeople(tx, { kind: record.kind, ids, room }, userIds) };
 }
 
 export type EnterInput = {

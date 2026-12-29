@@ -35,4 +35,6 @@ export const ROOM_HISTORY_KEEP_DAYS = 365;
 export const ROOM_DB_SLOTS = 4;
 /** Requests that may wait for one of them, and for how long. */
 export const ROOM_DB_WAITING_MAX = 200;
+/** Those of them that may wait for one room, so a crowded one leaves places in line for the others. */
+export const ROOM_DB_WAITING_PER_ROOM = 50;
 export const ROOM_DB_WAIT_MS = 1_000;

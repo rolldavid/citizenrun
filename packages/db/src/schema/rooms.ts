@@ -38,7 +38,10 @@ export const rooms = pgTable(
     slowModeSeconds: integer('slow_mode_seconds').notNull().default(0),
     headPosition: bigint('head_position', { mode: 'number' }).notNull().default(0),
     revision: bigint('revision', { mode: 'number' }).notNull().default(0),
-    /** Whoever asks for the changes since an earlier revision reads the newest page again. */
+    /**
+     * Whoever asks for the changes since an earlier revision reads the newest page again. `revision` is
+     * raised first and stored here then, so that who has read up to the last one is earlier too.
+     */
     resetRevision: bigint('reset_revision', { mode: 'number' }).notNull().default(0),
     lastMessageId: uuid('last_message_id'),
     lastPosition: bigint('last_position', { mode: 'number' }),
@@ -57,6 +60,7 @@ export const rooms = pgTable(
       else ${table.subjectKind} is null and ${table.subjectId} is null and ${table.name} is not null end`,
     ),
     check('rooms_name_check', sql`char_length(${table.name}) between 1 and 320`),
+    check('rooms_reset_check', sql`${table.resetRevision} between 0 and ${table.revision}`),
     check('rooms_state_check', sql`${table.state} in ('open', 'read_only', 'archived', 'hidden')`),
     check('rooms_slow_check', sql`${table.slowModeSeconds} between 0 and 3600`),
     check(
@@ -365,6 +369,10 @@ export const roomMessages = pgTable(
     check(
       'room_messages_removed_check',
       sql`${table.removedBy} in ('author', 'group_admin', 'platform') and (${table.removedBy} is null) = (${table.deletedAt} is null)`,
+    ),
+    check(
+      'room_messages_sent_check',
+      sql`${table.status} <> 'sent' or ${table.sentRevision} is not null`,
     ),
     uniqueIndex('room_messages_send').on(table.roomId, table.senderId, table.sendKey),
     uniqueIndex('room_messages_position').on(table.roomId, table.position),

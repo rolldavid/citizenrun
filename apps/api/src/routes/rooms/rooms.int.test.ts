@@ -216,6 +216,30 @@ describe('leaving and coming back', () => {
     expect(seats?.activeCount).toBe(0);
   });
 
+  it('works on the page of the record whose room it is, also when the person came for another', async () => {
+    const [x, p] = [(await candidateIn(testApp)).id, (await candidateIn(testApp)).id];
+    await join((await memberOf(testApp)).auth, 'person', x);
+    await db().update(people).set({ mergedInto: p }).where(eq(people.id, x));
+    await insertPersonMerge(db(), { fromPersonId: x, toPersonId: p, kind: 'merge' });
+    const { auth } = await memberOf(testApp);
+    const came = doorOf(await join(auth, 'person', p));
+    await db().update(people).set({ mergedInto: null }).where(eq(people.id, x));
+    await insertPersonMerge(db(), { fromPersonId: p, toPersonId: x, kind: 'split' });
+
+    // The room calls itself moved for them, so the page offers Discuss and not Open chat.
+    expect(doorOf(await read(auth, 'person', x))).toMatchObject({ state: 'none', roomId: null });
+    expect((await leave(auth, came.roomId, 1)).status).toBe(200);
+    const left = doorOf(await read(auth, 'person', x));
+    expect(left).toMatchObject({ state: 'left', roomId: came.roomId, epoch: 1 });
+    expect(doorOf(await rejoin(auth, left.roomId, 1))).toMatchObject({
+      state: 'joined',
+      roomId: came.roomId,
+      epoch: 2,
+    });
+    const room = await ask(testApp.request.get(`/v1/rooms/${came.roomId ?? ''}`, { auth }));
+    expect(RoomAccessSchema.parse(room.json)).toMatchObject({ room: { movedTo: null } });
+  });
+
   it('is 404 for a room that is not the person’s, whatever the id is', async () => {
     const { auth } = await memberOf(testApp);
     const seat = await office();
