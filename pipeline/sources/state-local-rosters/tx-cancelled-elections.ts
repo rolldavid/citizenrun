@@ -14,7 +14,7 @@
 //   from papers dated `2026-01-01` or later; treats `"Vacant"` on a roll as an empty seat (never a
 //   person); and NEVER infers board size from roll count (some districts print partial rolls, e.g.
 //   4 of 5).
-import { looksPersonal, nameKey } from '@citizenrun/shared';
+import { looksPersonal, nameKey, type Suffix } from '@citizenrun/shared';
 import { getDocumentProxy } from 'unpdf';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -191,7 +191,7 @@ export function extractTxOrderSignedDate(text: string): string | null {
   ];
   for (let i = 0; i < patterns.length; i += 1) {
     const m = patterns[i]?.exec(text);
-    if (m === null) continue;
+    if (!m) continue;
     if (i === 0 || i === 3) {
       const mm = MONTH_NUM[(m[1] ?? '').toLowerCase()];
       if (mm !== undefined && m[2] !== undefined && m[3] !== undefined) {
@@ -268,7 +268,15 @@ const TX_NON_PERSON_RE =
 const TX_ROLE_RE =
   /(?:Vice[- ]?President|President|Assistant\s+Secretary(?:\/Treasurer)?|Secretary\s*(?:\/|&|and)\s*Treasurer|Secretary|Treasurer|Assistant\s+Vice[- ]?President|Director|Trustee|Commissioner|Mayor|Council\s*member|Alderman)/iu;
 
-function parseTxPersonName(raw: string): ReturnType<typeof holderName> {
+type TxParsedName = {
+  readonly full: string;
+  readonly first: string;
+  readonly last: string;
+  readonly middle: string | null;
+  readonly suffix: Suffix | null;
+};
+
+function parseTxPersonName(raw: string): TxParsedName | null {
   const cleaned = words(raw)
     .replace(/^(?:director|trustee|commissioner|councilmember|alderman|mayor)\s+/iu, '')
     .replace(/\s*\([^)]*\)\s*$/u, '')
@@ -278,8 +286,14 @@ function parseTxPersonName(raw: string): ReturnType<typeof holderName> {
     return null;
   }
   const p = holderName(cleaned);
-  if (p === null || !p.first || !p.last) return null;
-  return p;
+  if (p === null || p.first === null || p.last === null) return null;
+  return {
+    full: p.full,
+    first: p.first,
+    last: p.last,
+    middle: p.middle,
+    suffix: p.suffix,
+  };
 }
 
 export type TxOrderMember = {
@@ -287,7 +301,7 @@ export type TxOrderMember = {
   readonly first: string;
   readonly last: string;
   readonly middle: string | null;
-  readonly suffix: string | null;
+  readonly suffix: Suffix | null;
   readonly role: string | null;
   readonly seatLabel: string | null;
   readonly termEnd: string | null;

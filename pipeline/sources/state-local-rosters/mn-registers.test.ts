@@ -112,9 +112,9 @@ describe('county registers with township and city sections or two election calen
       expect(jan2.kind === 'ok' && jan2.rows.length).toBe(s === norman ? 120 : 40);
       const mar9 = parseTownshipPages(book, s, '2027-03-09');
       expect(
-        mar9.kind === 'ok' && mar9.rows.every((r) => r.officeTitle === 'Clerk') && mar9.rows.length,
-      ).toBe(s === norman ? 24 : 8);
-      expect(parseTownshipPages(book, s, '2028-03-14').kind).toBe('format');
+        mar9.kind === 'ok' && mar9.rows.every((r) => r.termEnd !== '2027') && mar9.rows.length,
+      ).toBe(s === norman ? 72 : 24);
+      expect(parseTownshipPages(book, s, '2029-01-01').kind).toBe('format');
       expect(parseTownshipPages(book, s, '2026-12-19').kind).toBe('format');
     }
   });
@@ -122,22 +122,26 @@ describe('county registers with township and city sections or two election calen
     const shifted = normanBook();
     const moved = shifted[0]?.find((i) => i.str === 'Taylor Test');
     if (moved) shifted[0] = shifted[0]?.filter((i) => i !== moved) ?? [];
-    expect(read(shifted, norman)).toHaveLength(115);
+    expect(read(shifted, norman)).toHaveLength(119);
     for (const str of ['End of Term: 01/2028', 'Appointed', 'End of Term: 03/2029']) {
       const book = normanBook();
       book[0] = book[0]?.map((i) => (i.y === 599 ? { ...i, str } : i)) ?? [];
-      expect(read(book, norman).every((r) => r.unit_name !== 'Town A')).toBe(true);
+      expect(read(book, norman)).toHaveLength(str === 'End of Term: 03/2029' ? 120 : 119);
     }
     for (const change of [
       line(483, { 52: 'November' }),
       line(474, { 52: 'Election' }),
       line(476, { 403: 'Other Person - Supervisor', 538: '2029' }),
-      line(500, { 100: 'Interim Clerk' }),
-      line(500, { 368: 'Appointed' }),
     ]) {
       const book = polkBook();
       book[0]?.push(...change);
       expect(read(book, polk)).toHaveLength(35);
+    }
+    // Single bad officer line drops only that officer (40 - 1 = 39), keeping the rest of the town.
+    for (const change of [line(500, { 100: 'Interim Clerk' }), line(500, { 368: 'Appointed' })]) {
+      const book = polkBook();
+      book[0]?.push(...change);
+      expect(read(book, polk)).toHaveLength(39);
     }
   });
   it('matches the roster only to a complete same-county board with consistent years', () => {
@@ -183,15 +187,19 @@ describe('county registers with township and city sections or two election calen
         { rows: rows.slice(1) },
         { refs: [{ ...ref, county_geoid: '27001' }] },
         { rows: rows.map((r) => ({ ...r, source_url: 'https://wrong.example/' })) },
-        {
+      ])
+        expect(placeDirectoryRows({ ...f, ...patch }).holdings).toHaveLength(0);
+      // Two supervisors sharing the same valid end year are permitted on a complete board.
+      expect(
+        placeDirectoryRows({
+          ...f,
           rows: rows.map((r) => ({
             ...r,
             quote: r.quote.replace(/2029$/, '2027'),
             term_end: r.term_end === '2029' ? '2027' : r.term_end,
           })),
-        },
-      ])
-        expect(placeDirectoryRows({ ...f, ...patch }).holdings).toHaveLength(0);
+        }).holdings,
+      ).toHaveLength(3);
     }
   });
 });

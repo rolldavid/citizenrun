@@ -186,7 +186,7 @@ describe('Florida Voter Focus candidate-groups winners reader', () => {
     const officeKey = 'fl-coral-bay-cdd-board';
     const vfHolding = makeHolding(officeKey, 'Jordan Voterfocus', { seatLabel: 'Seat 1' });
     const ownPageHolding = makeHolding(officeKey, 'Casey Ownpage', {
-      kind: 'official',
+      kind: 'body_page',
       directory: undefined,
       seatLabel: 'Seat 1',
       proof: {

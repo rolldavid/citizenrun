@@ -26,7 +26,6 @@ import {
   cleanRows,
   countsOf,
   directoryRow,
-  failureOf,
   readFailure,
   rowCarriesContact,
   words,
@@ -262,7 +261,7 @@ export function extractSdMinutesRollCallRows(input: {
     },
     {
       lastElectionDate: input.lastElectionDate ?? null,
-      knownCandidates: input.knownCandidates,
+      ...(input.knownCandidates !== undefined ? { knownCandidates: input.knownCandidates } : {}),
     },
   );
 
@@ -444,19 +443,21 @@ export async function readSdGrantCountyReviewMinutes(
 
   const cleaned = cleanRows(rows);
   if (cleaned.rows.length === 0) {
-    return failureOf(SD_GRANT_COUNTY_REVIEW_MINUTES.key, {
+    return {
       kind: 'format',
+      directory: SD_GRANT_COUNTY_REVIEW_MINUTES.key,
       url: SD_GRANT_COUNTY_REVIEW_URL,
-      message: 'no open town roll-call minutes parsed from Grant County Review legals',
-    });
+    };
   }
 
   return {
     kind: 'ok',
     directory: SD_GRANT_COUNTY_REVIEW_MINUTES.key,
     rows: cleaned.rows,
-    documents,
     counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }
 
@@ -570,19 +571,19 @@ export async function readSdClarkCountyCourierMinutes(
   try {
     const parsed: unknown = JSON.parse(feedRes.bytes.toString('utf8'));
     if (!Array.isArray(parsed)) {
-      return failureOf(SD_CLARK_COUNTY_COURIER_MINUTES.key, {
+      return {
         kind: 'format',
+        directory: SD_CLARK_COUNTY_COURIER_MINUTES.key,
         url: SD_CLARK_COUNTY_COURIER_MEDIA_URL,
-        message: 'Clark County Courier WordPress media feed did not return an array',
-      });
+      };
     }
     items = parsed as readonly ClarkCourierMediaItem[];
   } catch {
-    return failureOf(SD_CLARK_COUNTY_COURIER_MINUTES.key, {
+    return {
       kind: 'format',
+      directory: SD_CLARK_COUNTY_COURIER_MINUTES.key,
       url: SD_CLARK_COUNTY_COURIER_MEDIA_URL,
-      message: 'Clark County Courier WordPress media feed JSON parse failed',
-    });
+    };
   }
 
   const newestFiles = selectNewestClarkCourierFiles(items);
@@ -622,18 +623,20 @@ export async function readSdClarkCountyCourierMinutes(
 
   const cleaned = cleanRows(rows);
   if (cleaned.rows.length === 0) {
-    return failureOf(SD_CLARK_COUNTY_COURIER_MINUTES.key, {
+    return {
       kind: 'format',
+      directory: SD_CLARK_COUNTY_COURIER_MINUTES.key,
       url: SD_CLARK_COUNTY_COURIER_MEDIA_URL,
-      message: 'no fresh town roll-call minutes parsed from Clark County Courier media feed',
-    });
+    };
   }
 
   return {
     kind: 'ok',
     directory: SD_CLARK_COUNTY_COURIER_MINUTES.key,
     rows: cleaned.rows,
-    documents,
     counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }

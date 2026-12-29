@@ -3603,6 +3603,7 @@ export function placeDirectoryRows(input: {
       if (winners === undefined) continue;
       for (const w of winners) {
         if (!w.electionDate.startsWith('2024-11')) continue;
+        if (w.first === null || w.last === null) continue;
         ocdeCertified2024Winners.push({
           boardName: unit.name,
           isCountyBoard: isCountyBoe,

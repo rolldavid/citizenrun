@@ -140,15 +140,7 @@ export function illinoisTownSeats(input: {
     );
     if (!target) continue;
     const proof =
-      row.name &&
-      illinoisTownOfficer(
-        s,
-        row.unit_name,
-        row.office_title,
-        row.name,
-        row.read_on,
-        row.selection === 'appointed' ? 'appointed' : 'elected',
-      );
+      row.name && illinoisTownOfficer(s, row.unit_name, row.office_title, row.name, row.read_on);
     const name = nameKey(row.first, row.last);
     if (
       !proof ||

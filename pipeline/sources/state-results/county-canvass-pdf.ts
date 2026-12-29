@@ -780,7 +780,7 @@ const DATE_LINE_RE =
   /^(?:(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s+\d{4}|\d{1,2}\/\d{1,2}\/(?:19|20)\d{2})$/iu;
 
 const ELECTION_HEADER_LINE_RE =
-  /^(?:(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election(?:\s+(?:20\d{2}|Results|Summary|Canvass|Abstract))?(?:\s*[-–—]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4})?|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+20\d{2}\s+(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election.*|(?:Official|Certified)\s+(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated)\s+Election.*)$/iu;
+  /^(?:(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election(?:\s+(?:20\d{2}|Results|Summary|Canvass|Abstract))?(?:\s*[-–—]\s*(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},\s*\d{4})?|(?:January|February|March|April|May|June|July|August|September|October|November|December)\s+\d{1,2},?\s+20\d{2}\s+(?:General|Primary|Special|Municipal|Consolidated|Runoff)\s+Election.*|(?:Unofficial|Official|Certified)\s+(?:(?:20\d{2}\s+)?(?:General|Primary|Special|Municipal|Consolidated)\s+)?Election.*)$/iu;
 
 const COLUMN_HEADER_TOKEN_PAT =
   '(?:TOTAL\\s+VOTES|Total\\s+Votes|TOTAL|Total|VOTE\\s*%|Vote\\s*%|Votes|Pct\\.?|%|Election\\s+Day|Early\\s+Voting|Early\\s+Vote|Early|Absentee\\s+Voting|Absentee(?:\\s*\\/\\s*Mail)?|AV\\s+Counting|AVCB|Mail(?:-In)?|Provisional|In-Person|Advance|Polls)';

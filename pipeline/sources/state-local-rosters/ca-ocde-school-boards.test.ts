@@ -203,11 +203,17 @@ describe('ca-ocde-school-boards', () => {
 
     // Verify end-to-end placement in s09-local: corroborated 2024 winners seat on 2026-12-29,
     // while uncorroborated Hannah Diaz on the pre-Dec-11 page is held.
+    const orangeCounty = jurisdiction('county:06059', {
+      state: 'CA',
+      kind: 'county',
+      name: 'Orange County',
+      census_active: true,
+    });
     const oakUnit = jurisdiction('census:069901', {
       state: 'CA',
       kind: 'school_district',
       name: 'Oakview Unified School District',
-      county: 'Orange',
+      parent_key: 'county:06059',
       census_active: true,
     });
     const offices: BodyOffice[] = [
@@ -256,7 +262,7 @@ describe('ca-ocde-school-boards', () => {
         ceda2024Winner,
         unopposed2024,
       ],
-      units: [oakUnit],
+      units: [orangeCounty, oakUnit],
       offices,
       refs,
       records,

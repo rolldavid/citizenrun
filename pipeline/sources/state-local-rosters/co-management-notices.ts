@@ -15,7 +15,7 @@
 //   placeholder text ever becomes a person.
 // - Use the media feed publication date (`YYYY-MM-DD`) as `filedOn` / `asOf` when the PDF prints
 //   no explicit completion date, and retain the last valid board without a 10-day expiration drop.
-import { looksPersonal, nameKey } from '@citizenrun/shared';
+import { looksPersonal, nameKey, type Suffix } from '@citizenrun/shared';
 import { getDocumentProxy } from 'unpdf';
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
@@ -101,7 +101,7 @@ export type CoManagementSeatLine =
       readonly first: string;
       readonly last: string;
       readonly middle: string | null;
-      readonly suffix: string | null;
+      readonly suffix: Suffix | null;
       readonly role: string | null;
       readonly termYear: number | null;
       readonly termEnd: string | null;
@@ -222,7 +222,7 @@ export function extractCoManagementNextElectionDate(text: string): string | null
   ];
   for (let idx = 0; idx < patterns.length; idx += 1) {
     const match = patterns[idx]?.exec(text);
-    if (match === null) continue;
+    if (!match) continue;
     if (idx === 0 && match[1] !== undefined) {
       return z.iso.date().safeParse(match[1]).data ?? null;
     }
@@ -348,7 +348,7 @@ function parseSingleSeatLine(rawLine: string): CoManagementSeatLine | null {
   }
 
   const person = personOf(body);
-  if (person === null) {
+  if (person === null || person.first === null || person.last === null) {
     return null;
   }
 

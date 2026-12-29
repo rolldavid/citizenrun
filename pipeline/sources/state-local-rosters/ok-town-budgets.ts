@@ -29,7 +29,6 @@ import {
   cleanRows,
   countsOf,
   directoryRow,
-  failureOf,
   readFailure,
   rowCarriesContact,
   words,
@@ -638,19 +637,21 @@ export async function readOkSaiTownBudgets(
 
   const cleaned = cleanRows(rows);
   if (cleaned.rows.length === 0) {
-    return failureOf(OK_SAI_TOWN_BUDGETS.key, {
+    return {
       kind: 'format',
+      directory: OK_SAI_TOWN_BUDGETS.key,
       url: OK_SAI_BUDGET_INDEX_URL,
-      message: 'no typed Oklahoma municipal board members parsed from FY 2027 budget filings',
-    });
+    };
   }
 
   return {
     kind: 'ok',
     directory: OK_SAI_TOWN_BUDGETS.key,
     rows: cleaned.rows,
-    documents,
     counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }
 
@@ -815,18 +816,20 @@ export async function readOkOpaBudgetNotices(
 
   const cleaned = cleanRows(rows);
   if (cleaned.rows.length === 0) {
-    return failureOf(OK_OPA_BUDGET_NOTICES.key, {
+    return {
       kind: 'format',
+      directory: OK_OPA_BUDGET_NOTICES.key,
       url: OK_OPA_LEGALS_URL,
-      message: 'no typed Oklahoma municipal budget certificates parsed from OPA legals',
-    });
+    };
   }
 
   return {
     kind: 'ok',
     directory: OK_OPA_BUDGET_NOTICES.key,
     rows: cleaned.rows,
-    documents,
     counts: countsOf(cleaned.rows, documents, cleaned.droppedContact, 0),
+    refused: [],
+    failed: [],
+    unreadLines: [],
   };
 }

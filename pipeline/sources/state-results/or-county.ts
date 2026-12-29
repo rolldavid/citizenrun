@@ -620,12 +620,12 @@ export function extractOrDistrictLabel(contestName: string): string | null {
 
 export type OrCountyParseOptions = {
   readonly county: string;
-  readonly countyFips?: string | null;
-  readonly electionDate?: string;
-  readonly requireExplicitCertification?: boolean;
-  readonly requirePrintedTotal?: boolean;
+  readonly countyFips?: string | null | undefined;
+  readonly electionDate?: string | undefined;
+  readonly requireExplicitCertification?: boolean | undefined;
+  readonly requirePrintedTotal?: boolean | undefined;
   /** When true, exclude 2-year term contests (e.g., May 2023 2-year terms expired in 2025). */
-  readonly excludeTwoYearTerms?: boolean;
+  readonly excludeTwoYearTerms?: boolean | undefined;
 };
 
 export type OrCountyParseResult = {

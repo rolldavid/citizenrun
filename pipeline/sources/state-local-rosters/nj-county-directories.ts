@@ -955,7 +955,7 @@ export async function readNjCountyDirectory(
   if (entry.directory === 'nj-union-local-directory') {
     const html = fetched.bytes.toString('utf8');
     const rows = parseUnionCountyOfficialsHtml(html, parseCtx);
-    return finalizeDirectoryRead(entry.directory, rows, 1, []);
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1, []);
   }
 
   if (!isPdfBytes(fetched.bytes)) {
@@ -973,7 +973,7 @@ export async function readNjCountyDirectory(
       outgoingYear: 2026,
       ctx: parseCtx,
     });
-    return finalizeDirectoryRead(entry.directory, reconciled.rows, 1, []);
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, reconciled.rows, 1, []);
   }
 
   const lines = pages.flatMap((page) =>
@@ -1004,7 +1004,7 @@ export async function readNjCountyDirectory(
           outgoingYear: 2026,
           ctx: parseCtx,
         });
-        return finalizeDirectoryRead(entry.directory, reconciled.rows, 2, []);
+        return finalizeDirectoryRead(entry.directory, fetched.finalUrl, reconciled.rows, 2, []);
       }
     }
     const continuingOnly = reconcileNjCountyWithWinners({
@@ -1013,7 +1013,7 @@ export async function readNjCountyDirectory(
       outgoingYear: 2026,
       ctx: parseCtx,
     });
-    return finalizeDirectoryRead(entry.directory, continuingOnly.rows, 1, []);
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, continuingOnly.rows, 1, []);
   }
 
   // Cape May and Gloucester: emit continuing (2027+) members so Nov 2026 Clarity winners fill outgoing seats.
@@ -1023,5 +1023,5 @@ export async function readNjCountyDirectory(
     outgoingYear: 2026,
     ctx: parseCtx,
   });
-  return finalizeDirectoryRead(entry.directory, reconciled.rows, 1, []);
+  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, reconciled.rows, 1, []);
 }

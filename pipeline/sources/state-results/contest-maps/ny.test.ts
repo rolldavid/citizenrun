@@ -919,14 +919,12 @@ describe('NY results contest map', () => {
           name: 'Ontario County',
           kind: 'county',
           parentKey: 'state:NY',
-          fips: '36069',
         },
         {
           key: 'census:360691',
           name: 'Bristol town',
           kind: 'township',
           parentKey: 'census:360690',
-          fips: null,
         },
       ],
       offices: [

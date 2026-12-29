@@ -2830,9 +2830,8 @@ export async function readGaCancelledElectionNotices(ctx: RunContext): Promise<D
 
   if (documents === 0) {
     return readFailure(directory, {
-      kind: 'error',
+      kind: 'fetch_error',
       url: GA_CANCELLED_ELECTION_NOTICES[0]?.url ?? GA_CANCELLED_DEFAULT_URL,
-      status: 0,
     });
   }
 

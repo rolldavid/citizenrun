@@ -787,13 +787,17 @@ export async function readFlVoterFocusWinners(
 
   for (const spec of targetGroups) {
     const url = flVoterFocusGroupUrl(spec.county, spec.groupNumber);
-    const fetched = await fetchBody(ctx, url, 'FL', MAX_HTML_BYTES);
+    const fetched = await fetchBody(ctx, url, {
+      class: 'adapter',
+      state: 'FL',
+      maxBytes: MAX_HTML_BYTES,
+    });
     if (fetched.kind !== 'ok') {
       lastFailure = readFailure(FL_VOTERFOCUS_WINNERS_KEY, fetched);
       continue;
     }
     documents += 1;
-    const html = fetched.bytes.toString('utf8');
+    const html = new TextDecoder('utf-8').decode(fetched.bytes);
     const parsed = parseFlVoterFocusCandidatePage(html, {
       ...spec,
       sourceUrl: fetched.finalUrl,
@@ -813,7 +817,9 @@ export async function readFlVoterFocusWinners(
     kind: 'ok',
     directory: FL_VOTERFOCUS_WINNERS_KEY,
     rows,
-    counts: countsOf(documents, rows, droppedContact, safeUnread.length),
-    unread: safeUnread,
+    counts: countsOf(rows, documents, droppedContact, safeUnread.length),
+    refused: [],
+    failed: [],
+    unreadLines: safeUnread,
   };
 }

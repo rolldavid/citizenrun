@@ -4861,6 +4861,90 @@
   found_on: https://app.enhancedvoting.com/results/public/van-buren-county-mi
   found_on_read: 2026-12-27
 - state: NJ
+  county_fips: '34001'
+  election_date: 2023-11-07
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Atlantic/119051/
+  found_on: https://results.enr.clarityelections.com/NJ/Atlantic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34001'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Atlantic/122861/
+  found_on: https://results.enr.clarityelections.com/NJ/Atlantic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34001'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Atlantic/125304/
+  found_on: https://results.enr.clarityelections.com/NJ/Atlantic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34001'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Atlantic/127487/
+  found_on: https://results.enr.clarityelections.com/NJ/Atlantic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34005'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Burlington/122853/
+  found_on: https://results.enr.clarityelections.com/NJ/Burlington/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34005'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Burlington/125216/
+  found_on: https://results.enr.clarityelections.com/NJ/Burlington/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34005'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Burlington/127582/
+  found_on: https://results.enr.clarityelections.com/NJ/Burlington/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34009'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Cape_May/127585/
+  found_on: https://results.enr.clarityelections.com/NJ/Cape_May/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34011'
+  election_date: 2023-11-07
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Cumberland/119033/
+  found_on: https://results.enr.clarityelections.com/NJ/Cumberland/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34011'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Cumberland/122757/
+  found_on: https://results.enr.clarityelections.com/NJ/Cumberland/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34011'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Cumberland/125167/
+  found_on: https://results.enr.clarityelections.com/NJ/Cumberland/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34011'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Cumberland/127562/
+  found_on: https://results.enr.clarityelections.com/NJ/Cumberland/
+  found_on_read: 2026-12-29
+- state: NJ
   county_fips: '34013'
   election_date: 2018-06-12
   kind: null
@@ -4875,12 +4959,313 @@
   found_on: https://www.essexclerk.com/Election/
   found_on_read: 2026-12-14
 - state: NJ
+  county_fips: '34013'
+  election_date: 2023-05-09
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/117798/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2023-11-07
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/119027/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2024-05-14
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/121184/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/122756/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2025-05-13
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/123818/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/124685/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2026-05-12
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/126285/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2026-05-12
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/126286/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2026-06-09
+  kind: 'Municipal Runoff Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/126661/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34013'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Essex/127486/
+  found_on: https://results.enr.clarityelections.com/NJ/Essex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34015'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Gloucester/127298/
+  found_on: https://results.enr.clarityelections.com/NJ/Gloucester/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34017'
+  election_date: 2023-05-09
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Hudson/117966/
+  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34017'
+  election_date: 2023-11-07
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Hudson/119031/
+  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34017'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Hudson/122754/
+  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34017'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Hudson/125139/
+  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34017'
+  election_date: 2025-12-02
+  kind: 'Municipal Runoff Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Hudson/125652/
+  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34017'
+  election_date: 2026-05-12
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Hudson/126348/
+  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34017'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Hudson/127495/
+  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34021'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Mercer/122845/
+  found_on: https://results.enr.clarityelections.com/NJ/Mercer/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34021'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Mercer/127554/
+  found_on: https://results.enr.clarityelections.com/NJ/Mercer/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34023'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Middlesex/127580/
+  found_on: https://results.enr.clarityelections.com/NJ/Middlesex/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2023-05-09
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/117968/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2023-11-07
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/119047/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2024-05-14
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/121673/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/122857/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2025-05-13
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/123832/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/125221/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2026-05-12
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/126351/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/127586/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34025'
+  election_date: 2026-12-08
+  kind: 'Special Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/127771/
+  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
+  found_on_read: 2026-12-29
+- state: NJ
   county_fips: '34027'
   election_date: 2026-11-03
   kind: 'General Election View'
   site_url: https://results.enr.clarityelections.com/NJ/Morris/127576/
   found_on: https://www.morriscountyclerk.org/Home
   found_on_read: 2026-12-14
+- state: NJ
+  county_fips: '34029'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Ocean/127556/
+  found_on: https://results.enr.clarityelections.com/NJ/Ocean/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34031'
+  election_date: 2023-05-09
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Passaic/117751/
+  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34031'
+  election_date: 2023-11-07
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Passaic/118633/
+  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34031'
+  election_date: 2024-05-14
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Passaic/121023/
+  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34031'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Passaic/122594/
+  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34031'
+  election_date: 2025-05-13
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Passaic/123616/
+  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34031'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Passaic/124686/
+  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34031'
+  election_date: 2026-05-12
+  kind: 'Municipal Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Passaic/126191/
+  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34031'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Passaic/127401/
+  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34035'
+  election_date: 2023-11-07
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Somerset/119024/
+  found_on: https://results.enr.clarityelections.com/NJ/Somerset/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34035'
+  election_date: 2024-11-05
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Somerset/122833/
+  found_on: https://results.enr.clarityelections.com/NJ/Somerset/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34035'
+  election_date: 2025-11-04
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Somerset/125159/
+  found_on: https://results.enr.clarityelections.com/NJ/Somerset/
+  found_on_read: 2026-12-29
+- state: NJ
+  county_fips: '34035'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Somerset/127569/
+  found_on: https://results.enr.clarityelections.com/NJ/Somerset/
+  found_on_read: 2026-12-29
 - state: NJ
   county_fips: '34039'
   election_date: 2018-11-06
@@ -5028,6 +5413,13 @@
   site_url: https://results.enr.clarityelections.com/NJ/Union/127281/
   found_on: https://unioncountyvotes.com/election-results/
   found_on_read: 2026-12-14
+- state: NJ
+  county_fips: '34039'
+  election_date: 2026-11-03
+  kind: 'General Election'
+  site_url: https://results.enr.clarityelections.com/NJ/Union/127567/
+  found_on: https://results.enr.clarityelections.com/NJ/Union/
+  found_on_read: 2026-12-29
 - state: NY
   county_fips: '36009'
   election_date: 2025-11-04
@@ -7695,395 +8087,3 @@
   site_url: https://results.votewa.gov/results/public/yakima-county-wa/elections/20261103
   found_on: https://results.votewa.gov/results/public/washington
   found_on_read: 2026-12-23
-- state: NJ
-  county_fips: '34001'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Atlantic/127487/
-  found_on: https://results.enr.clarityelections.com/NJ/Atlantic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34001'
-  election_date: '2025-11-04'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Atlantic/125304/
-  found_on: https://results.enr.clarityelections.com/NJ/Atlantic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34001'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Atlantic/122861/
-  found_on: https://results.enr.clarityelections.com/NJ/Atlantic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34001'
-  election_date: '2023-11-07'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Atlantic/119051/
-  found_on: https://results.enr.clarityelections.com/NJ/Atlantic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34005'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Burlington/127582/
-  found_on: https://results.enr.clarityelections.com/NJ/Burlington/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34005'
-  election_date: '2025-11-04'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Burlington/125216/
-  found_on: https://results.enr.clarityelections.com/NJ/Burlington/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34005'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Burlington/122853/
-  found_on: https://results.enr.clarityelections.com/NJ/Burlington/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34009'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Cape_May/127585/
-  found_on: https://results.enr.clarityelections.com/NJ/Cape_May/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34011'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Cumberland/127562/
-  found_on: https://results.enr.clarityelections.com/NJ/Cumberland/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34011'
-  election_date: '2025-11-04'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Cumberland/125167/
-  found_on: https://results.enr.clarityelections.com/NJ/Cumberland/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34011'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Cumberland/122757/
-  found_on: https://results.enr.clarityelections.com/NJ/Cumberland/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34011'
-  election_date: '2023-11-07'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Cumberland/119033/
-  found_on: https://results.enr.clarityelections.com/NJ/Cumberland/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/127486/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2025-11-04'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/124685/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/122756/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2023-11-07'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/119027/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2023-05-09'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/117798/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2024-05-14'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/121184/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2025-05-13'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/123818/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2026-05-12'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/126285/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2026-05-12'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/126286/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34013'
-  election_date: '2026-06-09'
-  kind: Municipal Runoff Election
-  site_url: https://results.enr.clarityelections.com/NJ/Essex/126661/
-  found_on: https://results.enr.clarityelections.com/NJ/Essex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34015'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Gloucester/127298/
-  found_on: https://results.enr.clarityelections.com/NJ/Gloucester/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34017'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Hudson/127495/
-  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34017'
-  election_date: '2025-11-04'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Hudson/125139/
-  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34017'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Hudson/122754/
-  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34017'
-  election_date: '2023-11-07'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Hudson/119031/
-  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34017'
-  election_date: '2025-12-02'
-  kind: Municipal Runoff Election
-  site_url: https://results.enr.clarityelections.com/NJ/Hudson/125652/
-  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34017'
-  election_date: '2023-05-09'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Hudson/117966/
-  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34017'
-  election_date: '2026-05-12'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Hudson/126348/
-  found_on: https://results.enr.clarityelections.com/NJ/Hudson/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34021'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Mercer/127554/
-  found_on: https://results.enr.clarityelections.com/NJ/Mercer/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34021'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Mercer/122845/
-  found_on: https://results.enr.clarityelections.com/NJ/Mercer/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34023'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Middlesex/127580/
-  found_on: https://results.enr.clarityelections.com/NJ/Middlesex/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/127586/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2025-11-04'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/125221/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/122857/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2023-11-07'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/119047/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2023-05-09'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/117968/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2024-05-14'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/121673/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2025-05-13'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/123832/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2026-05-12'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/126351/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34025'
-  election_date: '2026-12-08'
-  kind: Special Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Monmouth/127771/
-  found_on: https://results.enr.clarityelections.com/NJ/Monmouth/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34029'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Ocean/127556/
-  found_on: https://results.enr.clarityelections.com/NJ/Ocean/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34031'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Passaic/127401/
-  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34031'
-  election_date: '2025-11-04'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Passaic/124686/
-  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34031'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Passaic/122594/
-  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34031'
-  election_date: '2023-11-07'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Passaic/118633/
-  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34031'
-  election_date: '2023-05-09'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Passaic/117751/
-  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34031'
-  election_date: '2024-05-14'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Passaic/121023/
-  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34031'
-  election_date: '2025-05-13'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Passaic/123616/
-  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34031'
-  election_date: '2026-05-12'
-  kind: Municipal Election
-  site_url: https://results.enr.clarityelections.com/NJ/Passaic/126191/
-  found_on: https://results.enr.clarityelections.com/NJ/Passaic/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34035'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Somerset/127569/
-  found_on: https://results.enr.clarityelections.com/NJ/Somerset/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34035'
-  election_date: '2025-11-04'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Somerset/125159/
-  found_on: https://results.enr.clarityelections.com/NJ/Somerset/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34035'
-  election_date: '2024-11-05'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Somerset/122833/
-  found_on: https://results.enr.clarityelections.com/NJ/Somerset/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34035'
-  election_date: '2023-11-07'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Somerset/119024/
-  found_on: https://results.enr.clarityelections.com/NJ/Somerset/
-  found_on_read: '2026-12-29'
-- state: NJ
-  county_fips: '34039'
-  election_date: '2026-11-03'
-  kind: General Election
-  site_url: https://results.enr.clarityelections.com/NJ/Union/127567/
-  found_on: https://results.enr.clarityelections.com/NJ/Union/
-  found_on_read: '2026-12-29'
