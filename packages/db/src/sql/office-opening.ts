@@ -33,6 +33,21 @@ const LICENSED_TYPES = [
 const LICENSED_TITLES =
   '\\m(judge|justice|magistrate|chancellor|attorney|solicitor|prosecutor|public defender|counsel|surveyor|engineer|coroner|medical examiner)\\M';
 
+/** The places of an issue's bucket: as many offices as Explore blends at its start. */
+const ISSUE_PLACES = 48;
+/** The places of the bucket of the most complete records, which also fills what other buckets leave open. */
+const COMPLETE_PLACES = 96;
+/** The offices of a bucket that are looked at for each of its places, so that it can be mixed. */
+const LOOKED_AT = 8;
+
+/** The bucket of the offices with the most complete records. */
+export const COMPLETE_BUCKET = 'complete';
+
+/** The bucket of an issue's offices. */
+export function issueBucket(issueId: string): string {
+  return `issue:${issueId}`;
+}
+
 /** An office that may open the list. */
 export type OpeningOffice = {
   id: string;
@@ -41,6 +56,25 @@ export type OpeningOffice = {
   /** It asks for a licence or a profession, or may. */
   licensed: boolean;
 };
+
+/** What a page is mixed by. */
+type Kind = Pick<OpeningOffice, 'state' | 'officeTypeId'>;
+
+/**
+ * How many too many of its state and of its type a page would have with an office after `before`; none
+ * where it fits. One state over and over is what a reader notices first, so it counts twice.
+ */
+export function pageRepeats(before: readonly Kind[]): (office: Kind) => number {
+  const states = new Map<string, number>();
+  const types = new Map<string, number>();
+  for (const { state, officeTypeId } of before.slice(-(PAGE - 1))) {
+    states.set(state, (states.get(state) ?? 0) + 1);
+    types.set(officeTypeId, (types.get(officeTypeId) ?? 0) + 1);
+  }
+  return ({ state, officeTypeId }) =>
+    2 * Math.max(0, (states.get(state) ?? 0) + 1 - OF_ONE_STATE) +
+    Math.max(0, (types.get(officeTypeId) ?? 0) + 1 - OF_ONE_TYPE);
+}
 
 /**
  * The first offices of the list, of `offices` in the order they are preferred: at each place the first
@@ -52,23 +86,22 @@ export function openingOrder(
   offices: readonly OpeningOffice[],
   whenNoneFits: 'end' | 'least' = 'end',
 ): OpeningOffice[] {
+  const order = mixedOrder(offices, whenNoneFits, OPENING_PLACES);
+  return order.length < PAGE ? [] : order;
+}
+
+/** The order of `openingOrder` with at most `places` offices, however few there are. */
+function mixedOrder(
+  offices: readonly OpeningOffice[],
+  whenNoneFits: 'end' | 'least',
+  places: number,
+): OpeningOffice[] {
   const order: OpeningOffice[] = [];
   const left = new Set(offices);
-  while (order.length < OPENING_PLACES) {
-    const states = new Map<string, number>();
-    const types = new Map<string, number>();
-    for (const { state, officeTypeId } of order.slice(-(PAGE - 1))) {
-      states.set(state, (states.get(state) ?? 0) + 1);
-      types.set(officeTypeId, (types.get(officeTypeId) ?? 0) + 1);
-    }
-    /**
-     * How many too many of its state and of its type the page would have; none where it fits. One state
-     * over and over is what a reader notices first, so it counts twice.
-     */
-    const tooMany = ({ state, officeTypeId, licensed }: OpeningOffice): number =>
-      (licensed && order.length < OPEN_TO_ALL ? 3 * PAGE : 0) +
-      2 * Math.max(0, (states.get(state) ?? 0) + 1 - OF_ONE_STATE) +
-      Math.max(0, (types.get(officeTypeId) ?? 0) + 1 - OF_ONE_TYPE);
+  while (order.length < places) {
+    const repeats = pageRepeats(order);
+    const tooMany = (office: OpeningOffice): number =>
+      (office.licensed && order.length < OPEN_TO_ALL ? 3 * PAGE : 0) + repeats(office);
     let next: OpeningOffice | undefined;
     let least = whenNoneFits === 'least' ? Number.POSITIVE_INFINITY : 1;
     for (const office of left) {
@@ -87,8 +120,11 @@ export function openingOrder(
     order.push(next);
     left.delete(next);
   }
-  return order.length < PAGE ? [] : order;
+  return order;
 }
+
+/** An office of the opening order's candidates, with how many of a pay and a near deadline it shows. */
+type Candidate = OpeningOffice & { level: string; shows: number };
 
 /**
  * Rewrites `office_opening_order` and, for each level alone, `office_level_order` from the
@@ -96,8 +132,9 @@ export function openingOrder(
  * NEAR_DAYS ahead, then those with one of the two, then the others (D-1170); a most or a least that a
  * law allows is no pay. In each group by Opportunity as a page shows it, in whole points; at equal
  * points an office whose filing has not closed by `today` comes first. A seat that is only kept or lost
- * by a yes or no vote is left out. Writes only what changed, each table in one statement, so a list
- * never sees half an order. Returns the rows written.
+ * by a yes or no vote is left out. The buckets of `office_bucket_order` are made of the same offices.
+ * Writes only what changed, each table in one statement, so a list never sees half an order. Returns the
+ * rows written.
  */
 export async function refreshOfficeOpeningOrder(db: Db | Tx, today: string): Promise<number> {
   // How many of the two an office shows. It is part of the rank within a type and a state too, so that
@@ -105,7 +142,7 @@ export async function refreshOfficeOpeningOrder(db: Db | Tx, today: string): Pro
   const shows = sql`((o.pay_annual_cents > 0) is true)::int
     + ((o.next_filing_deadline between ${today}::date and ${today}::date + ${NEAR_DAYS}::int) is true)::int`;
   const rank = sql`(${shows}) desc, round(o.rank_base * 100) desc, (o.next_filing_deadline >= ${today}::date) is true desc, o.rank_base desc, o.id`;
-  const offices = await db.execute<OpeningOffice & { level: string }>(
+  const offices = await db.execute<Candidate>(
     sql`-- index: none, every live office is read once per scoring run
 with ranked as materialized (
   select o.id, row_number() over (partition by o.state, o.office_type_id order by ${rank}) as n
@@ -114,6 +151,7 @@ with ranked as materialized (
     and o.retention_only is not true
 )
 select o.id, o.state::text as state, o.office_type_id as "officeTypeId", t.level,
+       ${shows} as shows,
        o.office_type_id = any(${sql.param([...LICENSED_TYPES])}::text[])
        or o.title ~* ${LICENSED_TITLES}
        or coalesce(o.eligibility::text ~* ${LICENCE_WORDS}, false) as licensed
@@ -164,5 +202,61 @@ with wanted as materialized (
 select ((select count(*) from gone) + (select count(*) from put))::int as n`,
     'objects',
   );
-  return (nation?.n ?? 0) + (levels?.n ?? 0);
+  return (nation?.n ?? 0) + (levels?.n ?? 0) + (await refreshBuckets(db, offices));
+}
+
+/**
+ * Rewrites `office_bucket_order` from the opening order's candidates, given in its order: for each issue
+ * the offices that bear on it, by the same groups and then by Opportunity on that issue alone, and the
+ * offices with the most complete records.
+ */
+async function refreshBuckets(db: Db | Tx, offices: readonly Candidate[]): Promise<number> {
+  const byId = new Map(offices.map((office) => [office.id, office]));
+  const ids = sql.param(offices.map((office) => office.id));
+  const shows = sql.param(offices.map((office) => office.shows));
+  const ranked = await db.execute<{ bucket: string; ids: string[] }>(
+    sql`-- index: offices_pkey, office_issues_pkey
+with candidate as materialized (
+  select c.id, c.n, c.shows, o.rank_base, o.completeness
+  from unnest(${ids}::uuid[], ${shows}::int[]) with ordinality as c(id, shows, n)
+  join offices o on o.id = c.id
+), placed as (
+  select 'issue:' || oi.issue_id as bucket, c.id, ${ISSUE_PLACES * LOOKED_AT}::int as most,
+         row_number() over (partition by oi.issue_id
+           order by c.shows desc, round(c.rank_base * oi.relevance / 3 * 100) desc, c.n) as at
+  from candidate c join office_issues oi on oi.office_id = c.id
+  union all
+  select ${COMPLETE_BUCKET}::text, c.id, ${COMPLETE_PLACES * LOOKED_AT}::int,
+         row_number() over (order by (c.completeness = 'complete') desc, c.n)
+  from candidate c where c.completeness in ('complete', 'partial')
+)
+select bucket, array_agg(id::text order by at) as ids from placed where at <= most group by bucket`,
+    'objects',
+  );
+  const rows = ranked.flatMap((of) =>
+    mixedOrder(
+      of.ids.flatMap((id) => byId.get(id) ?? []),
+      'least',
+      of.bucket === COMPLETE_BUCKET ? COMPLETE_PLACES : ISSUE_PLACES,
+    ).map((office, index) => ({ bucket: of.bucket, place: index + 1, office_id: office.id })),
+  );
+  const [written] = await db.execute<{ n: number }>(
+    sql`-- index: office_bucket_order_pkey
+with wanted as materialized (
+  select * from jsonb_to_recordset(${JSON.stringify(rows)}::jsonb) as w(bucket text, place int, office_id uuid)
+), gone as (
+  delete from office_bucket_order p
+  where not exists (select from wanted w where w.bucket = p.bucket and w.place = p.place)
+  returning 1
+), put as (
+  insert into office_bucket_order as p (bucket, place, office_id)
+  select bucket, place, office_id from wanted order by bucket, place
+  on conflict (bucket, place) do update set office_id = excluded.office_id
+  where p.office_id <> excluded.office_id
+  returning 1
+)
+select ((select count(*) from gone) + (select count(*) from put))::int as n`,
+    'objects',
+  );
+  return written?.n ?? 0;
 }

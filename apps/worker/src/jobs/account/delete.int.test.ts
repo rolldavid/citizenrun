@@ -181,6 +181,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   office_opening_order: 'civic data loaded from public records',
   offices_to_score: 'ids of offices that wait for the scoring job',
   office_level_order: 'civic data loaded from public records',
+  office_bucket_order: 'civic data loaded from public records',
   office_next_votes: 'civic data loaded from public records',
   search_words: 'the words of the office names, from public records',
   elections: 'civic data loaded from public records',
