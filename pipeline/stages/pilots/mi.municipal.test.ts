@@ -520,11 +520,8 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'warren-council-at-large': CITY_COUNCIL,
   'warren-council-district': CITY_COUNCIL,
   'warren-clerk': [['election-administration', 2]],
-  // MCL 129.91(9)(c): the treasurer is the investment officer.
-  'warren-treasurer': [INVESTMENT],
   'mi-muni-village-president': VILLAGE_COUNCIL,
   'mi-muni-village-trustees': VILLAGE_COUNCIL,
-  'mi-muni-village-treasurer': [INVESTMENT],
 };
 
 describe('Michigan statute pass, municipal', () => {
@@ -608,7 +605,6 @@ describe('Michigan statute pass, municipal', () => {
       ],
       [WARREN, 'Warren city Council, District 2', 'warren-council-district'],
       [WARREN, 'Warren city Clerk', 'warren-clerk'],
-      [WARREN, 'Warren city Treasurer', 'warren-treasurer'],
     ];
     for (const [unit, title, key] of cases) {
       const rows = powersOf(unit, title);

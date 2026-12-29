@@ -1,0 +1,2598 @@
+# Verified per-place municipal ballot partisan designations.
+# Places whose county election files print no party labels at all remain omitted.
+schema_version: 1
+entries:
+  - unit_key: census:102562
+    state: IL
+    name: Pierron village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:12).
+  - unit_key: census:102564
+    state: IL
+    name: Arlington village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:8 -:5).
+  - unit_key: census:102565
+    state: IL
+    name: De Pue village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:11 -:10).
+  - unit_key: census:102569
+    state: IL
+    name: Sheffield village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:102583
+    state: IL
+    name: Assumption city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:102584
+    state: IL
+    name: Mount Auburn village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (-:8 INDEPENDENT:4).
+  - unit_key: census:102588
+    state: IL
+    name: Trenton city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:12).
+  - unit_key: census:102589
+    state: IL
+    name: Mattoon city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2025 county election files (Coles County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:102657
+    state: IL
+    name: Farmer City city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Dewitt County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:102671
+    state: IL
+    name: Kansas village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Edgar County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:102696
+    state: IL
+    name: Alpha village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:102717
+    state: IL
+    name: Maple Park village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (DeKalb County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:102723
+    state: IL
+    name: Manteno village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (CHO:5 FRE:5 IND:3).
+  - unit_key: census:102733
+    state: IL
+    name: Island Lake village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (CSI:4 ILP:4 IND:5).
+  - unit_key: census:102750
+    state: IL
+    name: Chatsworth town
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:102751
+    state: IL
+    name: Fairbury city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:17).
+  - unit_key: census:102755
+    state: IL
+    name: Algonquin village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:102757
+    state: IL
+    name: Lake in the Hills village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:102766
+    state: IL
+    name: Maroa city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:102768
+    state: IL
+    name: Carlinville city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:102769
+    state: IL
+    name: Gillespie city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:102771
+    state: IL
+    name: Mount Olive city
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (DEMOCRATIC:16 INDEPENDENT:9).
+  - unit_key: census:102772
+    state: IL
+    name: Shipman town
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:102781
+    state: IL
+    name: Alma village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Marion County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:6 NP:1).
+  - unit_key: census:102787
+    state: IL
+    name: Bath village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:102788
+    state: IL
+    name: Topeka village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:102793
+    state: IL
+    name: Harvel village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:6).
+  - unit_key: census:102799
+    state: IL
+    name: Dalton City village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Moultrie County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:12 -:1).
+  - unit_key: census:102815
+    state: IL
+    name: Barry city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Pike County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:102817
+    state: IL
+    name: Pittsfield city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Pike County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:13).
+  - unit_key: census:102820
+    state: IL
+    name: Standard village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Putnam County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:11).
+  - unit_key: census:102821
+    state: IL
+    name: Evansville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:12).
+  - unit_key: census:102835
+    state: IL
+    name: Dawson village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:102836
+    state: IL
+    name: Jerome village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:102838
+    state: IL
+    name: Rochester village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:11).
+  - unit_key: census:102847
+    state: IL
+    name: Shelbyville city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:102853
+    state: IL
+    name: Delavan city
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:15).
+  - unit_key: census:102856
+    state: IL
+    name: Morton village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:4 -:4).
+  - unit_key: census:102886
+    state: IL
+    name: Roscoe village
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:124859
+    state: IL
+    name: Old Ripley village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:7 -:3).
+  - unit_key: census:124862
+    state: IL
+    name: Bureau Junction village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:12).
+  - unit_key: census:124863
+    state: IL
+    name: Dover village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:6 -:2).
+  - unit_key: census:124864
+    state: IL
+    name: Mineral village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:124865
+    state: IL
+    name: Ohio village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:124875
+    state: IL
+    name: Tovey village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:124876
+    state: IL
+    name: Pana city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Christian shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:124878
+    state: IL
+    name: Albers village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:124879
+    state: IL
+    name: Damiansville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:124880
+    state: IL
+    name: Lerna village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Coles County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:124903
+    state: IL
+    name: Cortland town
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (DeKalb County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:2).
+  - unit_key: census:124906
+    state: IL
+    name: De Witt village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Dewitt County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (-:3 CITIZENS:2 PEOPLES:2
+      INDEPENDENT:1).
+  - unit_key: census:124912
+    state: IL
+    name: Metcalf village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Edgar County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:124913
+    state: IL
+    name: Vermilion village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Edgar County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:124922
+    state: IL
+    name: Zeigler city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Franklin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:124942
+    state: IL
+    name: Galva city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6 PEO:6).
+  - unit_key: census:124961
+    state: IL
+    name: Grant Park village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:124962
+    state: IL
+    name: Momence city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:124963
+    state: IL
+    name: Hopkins Park village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:124981
+    state: IL
+    name: Campus village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:2).
+  - unit_key: census:124982
+    state: IL
+    name: Flanagan village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:124983
+    state: IL
+    name: Pontiac city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (DEM:8 REP:8).
+  - unit_key: census:124989
+    state: IL
+    name: Hebron village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:12).
+  - unit_key: census:124990
+    state: IL
+    name: Lakemoor village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:124991
+    state: IL
+    name: Marengo city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:12).
+  - unit_key: census:124992
+    state: IL
+    name: Trout Valley village
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (McHenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:124993
+    state: IL
+    name: Holiday Hills village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:124997
+    state: IL
+    name: Macon city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (CIT:7).
+  - unit_key: census:124998
+    state: IL
+    name: Forsyth village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:124999
+    state: IL
+    name: Benld city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:13).
+  - unit_key: census:125000
+    state: IL
+    name: Chesterfield village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:125001
+    state: IL
+    name: East Gillespie village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:125002
+    state: IL
+    name: Mount Clare village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:11).
+  - unit_key: census:125003
+    state: IL
+    name: Standard City village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:125011
+    state: IL
+    name: Iuka village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Marion County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:7 NP:3).
+  - unit_key: census:125012
+    state: IL
+    name: Odin village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Marion County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:7 NP:6).
+  - unit_key: census:125015
+    state: IL
+    name: Havana city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:125037
+    state: IL
+    name: Pearl village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Pike County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:125041
+    state: IL
+    name: Mark village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Putnam County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:11).
+  - unit_key: census:125043
+    state: IL
+    name: Percy village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:125044
+    state: IL
+    name: Ruma village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:125059
+    state: IL
+    name: Buffalo village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (CIT:7 IND:1).
+  - unit_key: census:125060
+    state: IL
+    name: Pawnee village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:125061
+    state: IL
+    name: Southern View village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:11).
+  - unit_key: census:125062
+    state: IL
+    name: Sherman village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:7).
+  - unit_key: census:125065
+    state: IL
+    name: Sigel town
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:18).
+  - unit_key: census:125069
+    state: IL
+    name: East Peoria city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:125070
+    state: IL
+    name: South Pekin village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:11).
+  - unit_key: census:125079
+    state: IL
+    name: Johnsonville village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Wayne County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:8).
+  - unit_key: census:125080
+    state: IL
+    name: Keenes village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Wayne County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:2).
+  - unit_key: census:125093
+    state: IL
+    name: Cherry Valley village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:125094
+    state: IL
+    name: Pecatonica village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:12).
+  - unit_key: census:125095
+    state: IL
+    name: Machesney Park village
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:137887
+    state: IL
+    name: Smithboro village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:7 -:5).
+  - unit_key: census:137892
+    state: IL
+    name: Loami village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:137893
+    state: IL
+    name: Tower Hill village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:16).
+  - unit_key: census:162177
+    state: IL
+    name: Greenville city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:162178
+    state: IL
+    name: Mulberry Grove village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:9 -:7).
+  - unit_key: census:162179
+    state: IL
+    name: Pocahontas village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:18 -:2).
+  - unit_key: census:162185
+    state: IL
+    name: Cherry village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162186
+    state: IL
+    name: Dalzell village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162187
+    state: IL
+    name: Hollowayville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162188
+    state: IL
+    name: Ladd village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162189
+    state: IL
+    name: La Moille village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:3).
+  - unit_key: census:162190
+    state: IL
+    name: Malden village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:8 -:1).
+  - unit_key: census:162191
+    state: IL
+    name: New Bedford village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (PEOPLES:10).
+  - unit_key: census:162192
+    state: IL
+    name: Princeton city
+    partisan: false
+    confidence: high
+    citation: Certified April 2021 2023 2025 municipal election results (bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      Certified April municipal ballots across 2021, 2023, and 2025 carried nonpartisan municipal
+      contests.
+  - unit_key: census:162193
+    state: IL
+    name: Tiskilwa village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162194
+    state: IL
+    name: Walnut village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162214
+    state: IL
+    name: Edinburg village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:14).
+  - unit_key: census:162215
+    state: IL
+    name: Jeisyville village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:162216
+    state: IL
+    name: Kincaid village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (-:13 INDEPENDENT:11).
+  - unit_key: census:162217
+    state: IL
+    name: Morrisonville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:13).
+  - unit_key: census:162218
+    state: IL
+    name: Palmer village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:7 -:3).
+  - unit_key: census:162219
+    state: IL
+    name: Taylorville city
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:27 -:2).
+  - unit_key: census:162220
+    state: IL
+    name: Casey city
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Clark County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:15 -:5).
+  - unit_key: census:162221
+    state: IL
+    name: Westfield village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Clark County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:9 -:5).
+  - unit_key: census:162224
+    state: IL
+    name: Aviston village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:162225
+    state: IL
+    name: Germantown village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:12).
+  - unit_key: census:162226
+    state: IL
+    name: Keyesport village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:16 -:2).
+  - unit_key: census:162227
+    state: IL
+    name: Ashmore village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Coles County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162228
+    state: IL
+    name: Charleston city
+    partisan: false
+    confidence: high
+    citation: Certified April 2021 2023 2025 municipal election results (coles County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      Certified April municipal ballots across 2021, 2023, and 2025 carried nonpartisan municipal
+      contests.
+  - unit_key: census:162272
+    state: IL
+    name: Barrington Hills village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:162285
+    state: IL
+    name: Kirkland village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (DeKalb County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:162289
+    state: IL
+    name: Clinton city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2023 2025 county election files (Dewitt County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:162290
+    state: IL
+    name: Waynesville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Dewitt County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (CITIZENS:13).
+  - unit_key: census:162291
+    state: IL
+    name: Weldon village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Dewitt County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:9).
+  - unit_key: census:162305
+    state: IL
+    name: Chrisman city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2023 2025 county election files (Edgar County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:162306
+    state: IL
+    name: Hume village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Edgar County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:162307
+    state: IL
+    name: Paris city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2023 county election files (Edgar County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:162322
+    state: IL
+    name: Orient city
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Franklin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:10).
+  - unit_key: census:162324
+    state: IL
+    name: Sesser city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Franklin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (CFW:5 CW:4 IND:3).
+  - unit_key: census:162365
+    state: IL
+    name: Annawan town
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:162366
+    state: IL
+    name: Atkinson town
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162369
+    state: IL
+    name: Geneseo city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:162371
+    state: IL
+    name: Woodhull village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162409
+    state: IL
+    name: Bonfield village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162410
+    state: IL
+    name: Bourbonnais village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (BRB:6 IND:1 PCH:5 REP:4).
+  - unit_key: census:162411
+    state: IL
+    name: Buckingham village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162412
+    state: IL
+    name: Irwin village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162413
+    state: IL
+    name: Reddick village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:162414
+    state: IL
+    name: Union Hill village
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:162415
+    state: IL
+    name: Sun River Terrace village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162447
+    state: IL
+    name: Peru city
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:15).
+  - unit_key: census:162459
+    state: IL
+    name: Cullom village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:162460
+    state: IL
+    name: Emington village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162461
+    state: IL
+    name: Forrest village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:162462
+    state: IL
+    name: Odell village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162463
+    state: IL
+    name: Strawn village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162474
+    state: IL
+    name: Crystal Lake city
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (McHenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:162475
+    state: IL
+    name: Harvard city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:11).
+  - unit_key: census:162476
+    state: IL
+    name: Huntley village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162477
+    state: IL
+    name: Lakewood village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:162478
+    state: IL
+    name: McCullom Lake village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:162479
+    state: IL
+    name: McHenry city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:16).
+  - unit_key: census:162480
+    state: IL
+    name: Spring Grove village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:162481
+    state: IL
+    name: Johnsburg village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:15).
+  - unit_key: census:162482
+    state: IL
+    name: Oakwood Hills village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162483
+    state: IL
+    name: Bull Valley village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162484
+    state: IL
+    name: Port Barrington village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:162485
+    state: IL
+    name: Prairie Grove village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162486
+    state: IL
+    name: Wonder Lake village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:162493
+    state: IL
+    name: Argenta village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162494
+    state: IL
+    name: Blue Mound village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:162495
+    state: IL
+    name: Mount Zion village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:7).
+  - unit_key: census:162496
+    state: IL
+    name: Oreana village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:2).
+  - unit_key: census:162497
+    state: IL
+    name: Long Creek village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:3).
+  - unit_key: census:162498
+    state: IL
+    name: Harristown village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162499
+    state: IL
+    name: Bunker Hill city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:162500
+    state: IL
+    name: Dorchester village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:162501
+    state: IL
+    name: Eagarville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162502
+    state: IL
+    name: Hettick village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:162503
+    state: IL
+    name: Medora village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:162504
+    state: IL
+    name: Nilwood town
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:162505
+    state: IL
+    name: Sawyerville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (DEM:7).
+  - unit_key: census:162506
+    state: IL
+    name: Staunton city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:162507
+    state: IL
+    name: Virden city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:14).
+  - unit_key: census:162508
+    state: IL
+    name: White City village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:4).
+  - unit_key: census:162509
+    state: IL
+    name: Royal Lakes village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162523
+    state: IL
+    name: Centralia city
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:9 NP:3).
+  - unit_key: census:162524
+    state: IL
+    name: Kell village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Marion County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:3 NP:3).
+  - unit_key: census:162530
+    state: IL
+    name: Easton village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:162531
+    state: IL
+    name: Forest City village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:3).
+  - unit_key: census:162532
+    state: IL
+    name: Manito village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162533
+    state: IL
+    name: Mason City city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162545
+    state: IL
+    name: Donnellson village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:14 -:2).
+  - unit_key: census:162550
+    state: IL
+    name: Panama village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:12).
+  - unit_key: census:162558
+    state: IL
+    name: Allenville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Moultrie County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:14).
+  - unit_key: census:162559
+    state: IL
+    name: Bethany village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Moultrie County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:16).
+  - unit_key: census:162560
+    state: IL
+    name: Lovington village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Moultrie County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:15).
+  - unit_key: census:162577
+    state: IL
+    name: Baylis village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Pike County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:162583
+    state: IL
+    name: Perry village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Pike County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (PRO:8).
+  - unit_key: census:162589
+    state: IL
+    name: Hennepin village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Putnam County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:13).
+  - unit_key: census:162590
+    state: IL
+    name: Magnolia village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Putnam County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:9 -:6).
+  - unit_key: census:162591
+    state: IL
+    name: McNabb village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Putnam County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:14).
+  - unit_key: census:162592
+    state: IL
+    name: Coulterville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162594
+    state: IL
+    name: Red Bud city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:13).
+  - unit_key: census:162595
+    state: IL
+    name: Rockwood village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:162596
+    state: IL
+    name: Tilden village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:11).
+  - unit_key: census:162600
+    state: IL
+    name: Coal Valley village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (CON:7).
+  - unit_key: census:162619
+    state: IL
+    name: Auburn city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:13).
+  - unit_key: census:162620
+    state: IL
+    name: Cantrall village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162621
+    state: IL
+    name: Chatham village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:13).
+  - unit_key: census:162623
+    state: IL
+    name: Grandview village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:162625
+    state: IL
+    name: Mechanicsburg village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:162626
+    state: IL
+    name: Pleasant Plains village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:162627
+    state: IL
+    name: Riverton village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:162628
+    state: IL
+    name: Spaulding village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:11).
+  - unit_key: census:162629
+    state: IL
+    name: Springfield city
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:22).
+  - unit_key: census:162630
+    state: IL
+    name: Thayer village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (PEO:8).
+  - unit_key: census:162635
+    state: IL
+    name: Cowden village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:12).
+  - unit_key: census:162636
+    state: IL
+    name: Findlay village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:13).
+  - unit_key: census:162637
+    state: IL
+    name: Moweaqua village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:32).
+  - unit_key: census:162638
+    state: IL
+    name: Oconee village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:9).
+  - unit_key: census:162639
+    state: IL
+    name: Stewardson village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:9).
+  - unit_key: census:162648
+    state: IL
+    name: Deer Creek village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:7 -:1).
+  - unit_key: census:162649
+    state: IL
+    name: Hopedale village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (PEOPLES:4 PEOPLE'S:4).
+  - unit_key: census:162650
+    state: IL
+    name: North Pekin village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:13).
+  - unit_key: census:162651
+    state: IL
+    name: Pekin city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:162652
+    state: IL
+    name: Tremont village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:8).
+  - unit_key: census:162706
+    state: IL
+    name: Durand village
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:162707
+    state: IL
+    name: Loves Park city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:15).
+  - unit_key: census:162708
+    state: IL
+    name: New Milford village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:162709
+    state: IL
+    name: Rockton village
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:162710
+    state: IL
+    name: South Beloit city
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:162711
+    state: IL
+    name: Winnebago village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Winnebago County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:162718
+    state: IL
+    name: Goodfield village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:6).
+  - unit_key: census:184906
+    state: IL
+    name: Manlius village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:184972
+    state: IL
+    name: Bishop Hill village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (PEO:10).
+  - unit_key: census:184973
+    state: IL
+    name: Orion village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:10).
+  - unit_key: census:184997
+    state: IL
+    name: San Jose village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:14).
+  - unit_key: census:184998
+    state: IL
+    name: Richmond village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:185040
+    state: IL
+    name: Washington city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:189922
+    state: IL
+    name: Benton city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Franklin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:189926
+    state: IL
+    name: Kewanee city
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:9).
+  - unit_key: census:189930
+    state: IL
+    name: Bradley village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (PRC:8).
+  - unit_key: census:189935
+    state: IL
+    name: Dwight village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:189937
+    state: IL
+    name: Ringwood village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:189939
+    state: IL
+    name: Palmyra village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:189943
+    state: IL
+    name: Gays village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Moultrie County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:9 -:5).
+  - unit_key: census:189945
+    state: IL
+    name: Granville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Putnam County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:15).
+  - unit_key: census:189948
+    state: IL
+    name: Leland Grove city
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:10).
+  - unit_key: census:189949
+    state: IL
+    name: Herrick village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:12 -:1).
+  - unit_key: census:189950
+    state: IL
+    name: Armington village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:8).
+  - unit_key: census:193182
+    state: IL
+    name: Sorento village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Bond County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:13).
+  - unit_key: census:193183
+    state: IL
+    name: Buda village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:2).
+  - unit_key: census:193184
+    state: IL
+    name: Neponset village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:193187
+    state: IL
+    name: Oakland city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Coles County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:193197
+    state: IL
+    name: Kankakee city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (DEM:18 IND:1 REP:18).
+  - unit_key: census:193199
+    state: IL
+    name: Streator city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:193201
+    state: IL
+    name: Greenwood village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:193203
+    state: IL
+    name: Central City village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Marion County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:193207
+    state: IL
+    name: Strasburg village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:13).
+  - unit_key: census:194704
+    state: IL
+    name: Saunemin village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:194705
+    state: IL
+    name: Spring Valley city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:194708
+    state: IL
+    name: Woodstock city
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (McHenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:194713
+    state: IL
+    name: Decatur city
+    partisan: false
+    confidence: high
+    citation: Certified April 2021 2023 2025 municipal election results (macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      Certified April municipal ballots across 2021, 2023, and 2025 carried nonpartisan municipal
+      contests.
+  - unit_key: census:198304
+    state: IL
+    name: Lake Ka-Ho village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:2).
+  - unit_key: census:201616
+    state: IL
+    name: Stonington village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:13).
+  - unit_key: census:201617
+    state: IL
+    name: Breese city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:11).
+  - unit_key: census:201619
+    state: IL
+    name: West Frankfort city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Franklin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:201623
+    state: IL
+    name: Aroma Park village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:201627
+    state: IL
+    name: Warrensburg village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:3 RJ:1).
+  - unit_key: census:201630
+    state: IL
+    name: Sparta city
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:2 NP:4).
+  - unit_key: census:201633
+    state: IL
+    name: Cisne village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Wayne County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:204266
+    state: IL
+    name: Bulpitt village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:14 -:1).
+  - unit_key: census:204267
+    state: IL
+    name: Martinsville city
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Clark County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:15).
+  - unit_key: census:204275
+    state: IL
+    name: Arthur village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Moultrie County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:12 -:4).
+  - unit_key: census:204285
+    state: IL
+    name: Fox Lake village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:11).
+  - unit_key: census:204290
+    state: IL
+    name: Union village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:204293
+    state: IL
+    name: Wilsonville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:204299
+    state: IL
+    name: Chester city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:17).
+  - unit_key: census:204303
+    state: IL
+    name: Windsor city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Shelby County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:204304
+    state: IL
+    name: Green Valley village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:9).
+  - unit_key: census:204305
+    state: IL
+    name: Minier village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (CITIZENS:7).
+  - unit_key: census:207768
+    state: IL
+    name: Seatonville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:3).
+  - unit_key: census:207773
+    state: IL
+    name: Bartelso village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:207774
+    state: IL
+    name: Carlyle city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).
+  - unit_key: census:207775
+    state: IL
+    name: New Baden village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Clinton County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:11).
+  - unit_key: census:207776
+    state: IL
+    name: Humboldt village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Coles County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:207790
+    state: IL
+    name: Malta village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (DeKalb County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:207791
+    state: IL
+    name: Kenney village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Dewitt County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (PROGRESSIVE:14).
+  - unit_key: census:207795
+    state: IL
+    name: Brocton village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Edgar County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (-:9 INDEPENDENT:7).
+  - unit_key: census:207796
+    state: IL
+    name: Redmon village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Edgar County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:207803
+    state: IL
+    name: Macedonia village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Franklin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:10).
+  - unit_key: census:207805
+    state: IL
+    name: Hooppole village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Henry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:207816
+    state: IL
+    name: Essex village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:207817
+    state: IL
+    name: St. Anne village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:3).
+  - unit_key: census:207826
+    state: IL
+    name: Cornell village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:207827
+    state: IL
+    name: Long Point village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Livingston County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:6).
+  - unit_key: census:207830
+    state: IL
+    name: Cary village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:207831
+    state: IL
+    name: Fox River Grove village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mchenry County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:207835
+    state: IL
+    name: Niantic village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:207836
+    state: IL
+    name: Brighton village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:4).
+  - unit_key: census:207837
+    state: IL
+    name: Girard city
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (DEM:1 IND:7 REP:1).
+  - unit_key: census:207838
+    state: IL
+    name: Modesto village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (PEOPLES:9 PEOPLES PARTY:4).
+  - unit_key: census:207839
+    state: IL
+    name: Scottville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Macoupin County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:1).
+  - unit_key: census:207840
+    state: IL
+    name: Junction City village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Marion County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:207841
+    state: IL
+    name: Salem city
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Marion County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:3 NP:6).
+  - unit_key: census:207849
+    state: IL
+    name: Sullivan city
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 county election files (Moultrie County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:207855
+    state: IL
+    name: Baldwin village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:7).
+  - unit_key: census:207856
+    state: IL
+    name: Ellis Grove village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:9).
+  - unit_key: census:207857
+    state: IL
+    name: Steeleville village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Randolph County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:207860
+    state: IL
+    name: New Berlin village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:8).
+  - unit_key: census:207863
+    state: IL
+    name: Creve Coeur village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:12).
+  - unit_key: census:207864
+    state: IL
+    name: Marquette Heights city
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (-:7 INDEPENDENT:4).
+  - unit_key: census:211678
+    state: IL
+    name: Wyanet village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Bureau County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:211679
+    state: IL
+    name: Owaneco village
+    partisan: false
+    confidence: medium
+    citation: Certified April 2021 2023 2025 county election files (Christian County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed no party designation while labeling partisan jurisdictions in the
+      same county.
+  - unit_key: census:211681
+    state: IL
+    name: Wapella village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 2025 county election files (Dewitt County, IL)
+    source_url: https://www.elections.il.gov/
+    quote:
+      County election CSV printed candidate party designations (CITIZENS:11 PEOPLES:5 INDEPENDENT:3
+      -:1 PEOPLE'S:1).
+  - unit_key: census:212000
+    state: IL
+    name: Kilbourne village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Mason County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:5).
+  - unit_key: census:212002
+    state: IL
+    name: Mackinaw village
+    partisan: true
+    confidence: high
+    citation: Certified April 2021 2023 county election files (Tazewell County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: County election CSV printed candidate party designations (INDEPENDENT:6 -:1).
+  - unit_key: census:217020
+    state: IL
+    name: Curran village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Sangamon County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:8).
+  - unit_key: census:219540
+    state: IL
+    name: Sammons Point village
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:219830
+    state: IL
+    name: Limestone village
+    partisan: false
+    confidence: medium
+    citation: Certified April municipal election results (Kankakee County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Municipal candidates appeared without party labels in a county whose election files print
+      party labels for partisan municipalities.
+  - unit_key: census:225783
+    state: IL
+    name: Valley City village
+    partisan: false
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Pike County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed nonpartisan labels (NON:3 NP:3).
+  - unit_key: census:225784
+    state: IL
+    name: Walnut Hill village
+    partisan: true
+    confidence: high
+    citation: Certified April 2023/2025 county municipal election results (Marion County, IL)
+    source_url: https://www.elections.il.gov/
+    quote: Certified April municipal ballot printed candidate party labels (IND:10).

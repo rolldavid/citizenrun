@@ -366,7 +366,6 @@ describe('Kansas, the merged template', () => {
     ]);
     expect(rows(municipal, EUDORA, 'municipal')).toEqual([
       ['Eudora city City Council', 'city-council', 1, true],
-      ['Eudora city City Treasurer', 'city-officer', 1, false],
       ['Eudora city Mayor', 'mayor', 1, false],
     ]);
     expect(rows(municipal, LAWRENCE, 'municipal')).toEqual([
@@ -776,9 +775,8 @@ describe('Kansas statute pass, merged', () => {
         KSA('ch40/040_009_0055'),
       ],
     ]);
-    // The pooled money investment board (75-4221a(a)) and the KPERS board (74-4905(a)(3)), each 2.
+    // The pooled money investment board (75-4221a(a)).
     expect(cited('statewide', STATE, 'State Treasurer of Kansas')).toEqual([
-      ['pension-investment', 2, KSA('ch74/074_049_0005')],
       ['public-fund-investment', 2, KSA('ch75/075_042_0021a')],
     ]);
     // Art. 1, § 12: assists the governor and exercises duties prescribed by law (state-legislation at 1).

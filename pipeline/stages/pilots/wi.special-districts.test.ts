@@ -234,7 +234,7 @@ describe('Wisconsin special districts', () => {
     ]);
     const [board] = officesOf(run, LAKE_WINDSOR);
     expect(board?.body_size).toBeNull();
-    expect(board?.partisan).toBeNull();
+    expect(board?.partisan).toBe(false);
     expect(board?.term_years).toBe(3);
   });
 

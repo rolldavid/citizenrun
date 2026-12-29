@@ -218,7 +218,12 @@ describe('North Dakota municipal fragment', () => {
     expect(
       offices
         .filter((o) => o.schedule === ND_MUNI_TOWNSHIP_MEETING)
-        .map((o) => [o.key, o.applies_to]),
+        .map((o) => [
+          o.key,
+          o.key === 'township-assessor'
+            ? (o.applies_to?.exclude_unit_keys?.length ?? 0)
+            : o.applies_to,
+        ]),
     ).toEqual([
       [
         'township-supervisors',
@@ -258,7 +263,7 @@ describe('North Dakota municipal fragment', () => {
       ],
       ['township-clerk', null],
       ['township-treasurer', null],
-      ['township-assessor', null],
+      ['township-assessor', 170],
     ]);
     for (const key of [FARGO, BISMARCK, MINOT, MAPLETON, MENOKEN_TOWNSHIP]) {
       expect(officesOf(run, key).length, key).toBeGreaterThan(0);
@@ -675,7 +680,7 @@ describe('North Dakota statute pass, municipal', () => {
   });
 
   it('elected superintendents, regents and township officers: the township officers', () => {
-    for (const key of ['township-clerk', 'township-treasurer', 'township-assessor']) {
+    for (const key of ['township-clerk', 'township-treasurer']) {
       const e = entry(key);
       expect([e.office_type, e.schedule, e.track_set, e.applies_to], key).toEqual([
         'township-officer',
@@ -684,6 +689,13 @@ describe('North Dakota statute pass, municipal', () => {
         null,
       ]);
     }
+    const assessor = entry('township-assessor');
+    expect([assessor.office_type, assessor.schedule, assessor.track_set]).toEqual([
+      'township-officer',
+      ND_MUNI_TOWNSHIP_MEETING,
+      ND_MUNI_MEETING,
+    ]);
+    expect(assessor.applies_to?.exclude_unit_keys).toHaveLength(170);
     // 58-05-02: one clerk, one assessor (unless the meeting made the office appointive) and one
     // treasurer; the supervisors are the board.
     expect(

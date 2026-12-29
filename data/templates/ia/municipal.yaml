@@ -358,21 +358,25 @@ government_types:
             source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
             quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
             citation: Iowa Code § 380.5
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
             quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
             citation: Iowa Code § 380.5
+            role: veto
           - power: tax-abatements
             relevance: 2
             source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
             quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
             citation: Iowa Code § 380.5
+            role: veto
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.legis.iowa.gov/docs/code/380.5.pdf
             quote: 'The mayor may sign, veto, or take no action on an ordinance, amendment, or resolution passed by the council.'
             citation: Iowa Code § 380.5
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.legis.iowa.gov/docs/code/372.4.pdf

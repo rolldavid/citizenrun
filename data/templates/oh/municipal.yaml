@@ -642,6 +642,7 @@ government_types:
             source_url: https://codes.ohio.gov/ohio-revised-code/section-731.27
             quote: 'The mayor may approve or disapprove the whole or any item of an ordinance appropriating money.'
             citation: 'R.C. 731.27'
+            role: veto
           - power: public-health-programs
             relevance: 1
             source_url: https://codes.ohio.gov/ohio-revised-code/section-3709.05

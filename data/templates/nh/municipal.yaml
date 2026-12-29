@@ -55,11 +55,6 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
             quote: The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.
             citation: RSA 47:13
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
         pay:
           local: true
         pay_range: null
@@ -126,11 +121,6 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
             quote: The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.
             citation: RSA 47:13
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
           - power: public-fund-investment
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
@@ -207,11 +197,6 @@ government_types:
             source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
             quote: The executive powers of the city and the administration of police, except where vested in the mayor, shall be exercised by the mayor and aldermen; and they shall have the powers, and do and perform all the duties, which the selectmen of towns have, and are authorized or required to do and perform in regard to their towns, unless it is otherwise provided by law.
             citation: RSA 47:13
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
           - power: public-fund-investment
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
@@ -459,11 +444,6 @@ government_types:
             source_url: https://www.concordnh.gov/DocumentCenter/View/103
             quote: The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.
             citation: Concord City Charter § 36
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
           - power: public-fund-investment
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
@@ -561,11 +541,6 @@ government_types:
             source_url: https://www.concordnh.gov/DocumentCenter/View/103
             quote: The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.
             citation: Concord City Charter § 36
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
           - power: public-fund-investment
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
@@ -651,11 +626,6 @@ government_types:
             source_url: https://www.concordnh.gov/DocumentCenter/View/103
             quote: The budget shall be finally adopted not later than the twenty-seventh day of the first month of the fiscal year. Should the City Council take no final action on or prior to such day, the budget, as submitted, shall be deemed to have been finally adopted by the City Council.
             citation: Concord City Charter § 36
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://gc.nh.gov/rsa/html/XXIII/273-A/273-A-1.htm
-            quote: '"Board of the public employer" means the executive body of the public employer, such as the city council, board of selectmen, the school board or the county commissioners.'
-            citation: RSA 273-A:1, II
           - power: public-fund-investment
             relevance: 2
             source_url: https://gc.nh.gov/rsa/html/III/47/47-mrg.htm
@@ -750,7 +720,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: Any town may vote to adopt the partisan official ballot system
+          citation: RSA 669:12 and 669:14 (statutory nonpartisan default unless a town votes to adopt the partisan official ballot system)
         powers:
           - power: public-fund-investment
             relevance: 2
@@ -809,7 +784,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: Any town may vote to adopt the partisan official ballot system
+          citation: RSA 669:12 and 669:14 (statutory nonpartisan default unless a town votes to adopt the partisan official ballot system)
         powers:
           - power: election-administration
             relevance: 3
@@ -889,7 +869,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: Any town may vote to adopt the partisan official ballot system
+          citation: RSA 669:12 and 669:14 (statutory nonpartisan default unless a town votes to adopt the partisan official ballot system)
         powers:
           - power: election-administration
             relevance: 3
@@ -948,7 +933,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: Any town may vote to adopt the partisan official ballot system
+          citation: RSA 669:12 and 669:14 (statutory nonpartisan default unless a town votes to adopt the partisan official ballot system)
         powers:
           - power: election-administration
             relevance: 2
@@ -1009,7 +999,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: Any town may vote to adopt the partisan official ballot system
+          citation: RSA 669:12 and 669:14 (statutory nonpartisan default unless a town votes to adopt the partisan official ballot system)
         powers:
           - power: public-fund-investment
             relevance: 3
@@ -1084,7 +1079,12 @@ government_types:
           citation: RSA 669:10, 42:3, 42:6
         schedule: nh_muni_town
         track_set: nh_muni_town_clerk_check
-        partisan: null
+        partisan:
+          value: false
+          default: true
+          source_url: https://gc.nh.gov/rsa/html/LXIII/669/669-mrg.htm
+          quote: Any town may vote to adopt the partisan official ballot system
+          citation: RSA 669:12 and 669:14 (statutory nonpartisan default unless a town votes to adopt the partisan official ballot system)
         powers:
           - power: public-fund-investment
             relevance: 3

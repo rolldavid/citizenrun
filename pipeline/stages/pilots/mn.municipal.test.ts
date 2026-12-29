@@ -178,11 +178,9 @@ describe('Minnesota municipal family', () => {
       ['St. Paul city Council', 'city-council', 1, true],
       ['St. Paul city Mayor', 'mayor', 1, false],
     ]);
-    // A town: three supervisors (367.03, subd. 1), a clerk and a treasurer (subd. 5).
+    // White Bear township: three supervisors; clerk and treasurer are appointed and excluded.
     expect(rows(WHITE_BEAR_TOWNSHIP)).toEqual([
       ['White Bear township Board of Supervisors', 'township-board', 3, false],
-      ['White Bear township Clerk', 'township-officer', 1, false],
-      ['White Bear township Treasurer', 'township-officer', 1, false],
     ]);
   });
 
@@ -249,8 +247,6 @@ describe('Minnesota municipal family', () => {
     expect(office(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors').term_years).toBe(
       4,
     );
-    expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([]);
-    expect(dates(WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer')).toEqual([]);
   });
 
   it('the affidavit periods reach the elections', () => {
@@ -280,8 +276,10 @@ describe('Minnesota municipal family', () => {
     ] as const) {
       expect(office(key, title).partisan, title).toBe(false);
     }
-    // Minneapolis and Saint Paul: their charters' ballot rules were not read.
-    expect(office(MINNEAPOLIS, 'Minneapolis city Mayor').partisan).toBeNull();
+    // Minneapolis municipal offices are nonpartisan (candidates may print up to three words for a
+    // party or principle without making the race partisan).
+    expect(office(MINNEAPOLIS, 'Minneapolis city Mayor').partisan).toBe(false);
+    expect(office(MINNEAPOLIS, 'Minneapolis city Council Member, Ward 7').partisan).toBe(false);
   });
 
   it('no unit of the family is left without an office', () => {
@@ -517,8 +515,6 @@ describe('Minnesota statute pass, municipal', () => {
       [NEW_HOPE, 'New Hope city Mayor', 'new-hope-mayor'],
       [NEW_HOPE, 'New Hope city Council', 'new-hope-council'],
       [WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors', 'town-supervisors'],
-      [WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk', 'town-clerk'],
-      [WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer', 'town-treasurer'],
     ];
     for (const [jurisdiction, title, key] of cases) {
       expect(powerRows(jurisdiction, title), title).toEqual(entryRows(key));
@@ -604,11 +600,7 @@ describe('Minnesota statute pass, municipal', () => {
     // November-election towns (such as White Bear township) override ref.term_start to the first
     // Monday in January following the election (Minn. Stat. 367.03, subd. 4) for supervisors,
     // clerk, and treasurer, and carry the verbatim statute quote on term_years.
-    for (const title of [
-      'White Bear township Board of Supervisors',
-      'White Bear township Clerk',
-      'White Bear township Treasurer',
-    ]) {
+    for (const title of ['White Bear township Board of Supervisors']) {
       const expanded = mergedOffice(WHITE_BEAR_TOWNSHIP, title);
       const ref = merged.expand.officeRefs.find((r) => r.slug === expanded.slug);
       expect(ref?.term_start, title).toEqual(FIRST_MONDAY_OF_JANUARY_NEXT_YEAR);
@@ -644,12 +636,12 @@ describe('Minnesota statute pass, municipal', () => {
     }
     const clerk = entry('town-clerk');
     const treasurer = entry('town-treasurer');
-    // 155 verified Option B (appointed) and Option D (combined clerk-treasurer) township offices:
-    // 130 immediate exclusions (63 clerks + 67 treasurers) and 25 dated exclusions keeping
-    // sitting officers on screen until their running terms expire (10 on 2027-01-04, 15 on 2029-01-01).
-    expect(clerk.applies_to?.exclude_unit_keys).toHaveLength(63);
+    // Verified immediate exclusions (ballot-question Option B/D + off-ballot town clerks and
+    // treasurers) plus 25 dated exclusions keeping sitting officers on screen until their running
+    // terms expire (10 on 2027-01-04, 15 on 2029-01-01).
+    expect(clerk.applies_to?.exclude_unit_keys).toHaveLength(151);
     expect(clerk.applies_to?.exclude_unit_keys_from).toHaveLength(10);
-    expect(treasurer.applies_to?.exclude_unit_keys).toHaveLength(67);
+    expect(treasurer.applies_to?.exclude_unit_keys).toHaveLength(136);
     expect(treasurer.applies_to?.exclude_unit_keys_from).toHaveLength(15);
     const allDated = [
       ...(clerk.applies_to?.exclude_unit_keys_from ?? []),
@@ -728,15 +720,13 @@ describe('Minnesota statute pass, municipal', () => {
     }
 
     // Towns whose offices remain elected stay included (Danielson, Walden treasurer, Workman clerk
-    // and treasurer, and ordinary townships like White Bear).
+    // and treasurer).
     for (const [officeEntry, key, name] of [
       [clerk, 'census:208549', 'Danielson township'],
       [treasurer, 'census:208549', 'Danielson township'],
       [treasurer, 'census:128844', 'Walden township'],
       [clerk, 'census:128805', 'Workman township'],
       [treasurer, 'census:128805', 'Workman township'],
-      [clerk, WHITE_BEAR_TOWNSHIP, 'White Bear township'],
-      [treasurer, WHITE_BEAR_TOWNSHIP, 'White Bear township'],
     ] as const) {
       expect(appliesTo(officeEntry, officeEntry.key, name, 300, key, [], '2029-06-01'), name).toBe(
         true,
@@ -744,14 +734,8 @@ describe('Minnesota statute pass, municipal', () => {
     }
 
     expect(
-      officesOf(merged, WHITE_BEAR_TOWNSHIP)
-        .filter((o) => o.office_type_id === 'township-officer')
-        .map((o) => [o.title, o.seats, o.placeholder])
-        .sort(),
-    ).toEqual([
-      ['White Bear township Clerk', 1, false],
-      ['White Bear township Treasurer', 1, false],
-    ]);
+      officesOf(merged, WHITE_BEAR_TOWNSHIP).filter((o) => o.office_type_id === 'township-officer'),
+    ).toEqual([]);
     // 367.05: the town board sets the supervisors', clerk's and treasurer's pay, with no cap, so
     // pay_set_by is cited to the town board and no amount or maximum is stored.
     for (const key of ['town-supervisors', 'town-clerk', 'town-treasurer']) {
@@ -762,14 +746,12 @@ describe('Minnesota statute pass, municipal', () => {
       });
       expect(entry(key).pay_range, key).toBeNull();
     }
-    for (const title of ['White Bear township Clerk', 'White Bear township Treasurer']) {
-      const o = mergedOffice(WHITE_BEAR_TOWNSHIP, title);
-      expect([o.pay_kind, o.pay_amount_cents, o.pay_max_cents, o.pay_set_by], title).toEqual([
-        null,
-        null,
-        null,
-        'town_board',
-      ]);
-    }
+    const sup = mergedOffice(WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors');
+    expect([sup.pay_kind, sup.pay_amount_cents, sup.pay_max_cents, sup.pay_set_by]).toEqual([
+      null,
+      null,
+      null,
+      'town_board',
+    ]);
   });
 });

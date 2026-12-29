@@ -338,7 +338,6 @@ const BUDGET = `${ORS}ors294.html`;
 const UTILITIES = `${ORS}ors221.html`;
 const ENTERPRISE_ZONES = `${ORS}ors285C.html`;
 const MINIMUM_WAGE = `${ORS}ors653.html`;
-const BARGAINING = `${ORS}ors243.html`;
 const CHARTER = 'https://www.portland.gov/charter/';
 
 type PowerRow = readonly [power: string, relevance: number, sourceUrl: string];
@@ -347,14 +346,13 @@ const byPower = (a: PowerRow, b: PowerRow): number => (a[0] < b[0] ? -1 : a[0] >
 
 /**
  * The powers every city council holds by statute: permits and zone changes (ORS 227.170(2)), an
- * enterprise zone sponsor's exemption agreement (285C.160(1)), the minimum wage only where
- * 653.017(3) allows, and bargaining as a public employer (243.650(4)).
+ * enterprise zone sponsor's exemption agreement (285C.160(1)), and the minimum wage only where
+ * 653.017(3) allows.
  */
 const STATUTE_COUNCIL_POWERS: readonly PowerRow[] = [
   ['zoning-land-use', 3, PLANNING],
   ['tax-abatements', 2, ENTERPRISE_ZONES],
   ['local-wage-labor-standards', 2, MINIMUM_WAGE],
-  ['public-employee-bargaining', 2, BARGAINING],
 ];
 
 /**
@@ -368,7 +366,6 @@ const COUNCIL_POWERS: readonly PowerRow[] = [
   ['utility-rates', 2, UTILITIES],
   ['tax-abatements', 2, ENTERPRISE_ZONES],
   ['local-wage-labor-standards', 2, MINIMUM_WAGE],
-  ['public-employee-bargaining', 2, BARGAINING],
 ];
 
 /**

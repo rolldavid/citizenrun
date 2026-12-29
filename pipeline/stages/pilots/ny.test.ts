@@ -606,7 +606,6 @@ describe('New York statute pass, merged', () => {
     );
     expect(powersOf(run, albany.slug)).toEqual([
       ['property-tax-levy', 2, `${LAW}EDN416/`],
-      ['public-employee-bargaining', 2, `${LAW}CVS201/`],
       ['school-governance', 3, `${LAW}EDN2503/`],
       ['school-tax-abatements', 2, `${LAW}RPT485-B/`],
     ]);
@@ -617,7 +616,6 @@ describe('New York statute pass, merged', () => {
     );
     expect(powersOf(run, wynantskill.slug).map((r) => [r[0], r[1]])).toEqual([
       ['property-tax-levy', 2],
-      ['public-employee-bargaining', 2],
       ['public-fund-investment', 2],
       ['school-governance', 3],
       ['school-tax-abatements', 2],

@@ -409,21 +409,16 @@ describe('New York statute pass, school', () => {
     ['school-governance', 3, `${LAW}EDN2503/`, 'N.Y. Educ. Law § 2503(3)'],
     ['school-tax-abatements', 2, `${LAW}RPT485-B/`, 'N.Y. Real Prop. Tax Law § 485-b(7)'],
     ['property-tax-levy', 2, `${LAW}EDN416/`, 'N.Y. Educ. Law § 416(4)'],
-    ['public-employee-bargaining', 2, `${LAW}CVS201/`, 'N.Y. Civ. Serv. Law § 201(11)'],
   ];
   /** Article 52's boards: the city acts on the estimate and levies the tax (§§ 2576, 416(7)), and
    * RPTL § 485-b(7) leaves their districts out. */
-  const LARGE_CITY = [
-    ['school-governance', 2, `${LAW}EDN2552/`, 'N.Y. Educ. Law § 2552'],
-    ['public-employee-bargaining', 2, `${LAW}CVS201/`, 'N.Y. Civ. Serv. Law § 201(11)'],
-  ];
+  const LARGE_CITY = [['school-governance', 2, `${LAW}EDN2552/`, 'N.Y. Educ. Law § 2552']];
 
   it('statute powers carry their quotes', () => {
     expect(cited('board-of-education')).toEqual([
       ['school-governance', 3, `${LAW}EDN1709/`, 'N.Y. Educ. Law § 1709(13)'],
       ['school-tax-abatements', 2, `${LAW}RPT485-B/`, 'N.Y. Real Prop. Tax Law § 485-b(7)'],
       ['property-tax-levy', 2, `${LAW}EDN416/`, 'N.Y. Educ. Law § 416(4)'],
-      ['public-employee-bargaining', 2, `${LAW}CVS201/`, 'N.Y. Civ. Serv. Law § 201(11)'],
       ['public-fund-investment', 2, `${LAW}EDN1723-A/`, 'N.Y. Educ. Law § 1723-a'],
     ]);
     expect(cited('common-school-trustees')).toEqual([
@@ -480,10 +475,7 @@ describe('New York statute pass, school', () => {
       expect(powersOf(offices[0]?.slug ?? '').length, unit).toBeGreaterThan(0);
     }
     // Article 52's districts are neither levy nor abatement bodies.
-    expect(powersOf(buffalo[0]?.slug ?? '').map((p) => p[0])).toEqual([
-      'public-employee-bargaining',
-      'school-governance',
-    ]);
+    expect(powersOf(buffalo[0]?.slug ?? '').map((p) => p[0])).toEqual(['school-governance']);
   });
 
   it('terms start as the law says', () => {

@@ -1242,9 +1242,7 @@ special_districts:
         term_years:
           value: 4
           source_url: https://ndlegis.gov/cencode/t40c49.pdf
-          quote:
-            The powers of a park district in a city must be exercised by a board of park commissioners consisting of five or
-            three members ... must be elected by the qualified electors of the park district
+          quote: The powers of a park district in a city must be exercised by a board of park commissioners consisting of five or three members ... must be elected by the qualified electors of the park district
           citation: N.D.C.C. 40-49-05, 40-49-07, 40-49-09
         term_limit_terms: null
         schedule: nd_district_city
@@ -1265,9 +1263,7 @@ special_districts:
             - 3
             - 5
           source_url: https://ndlegis.gov/cencode/t40c49.pdf
-          quote:
-            The powers of a park district in a city must be exercised by a board of park commissioners consisting of five or
-            three members ... must be elected by the qualified electors of the park district
+          quote: The powers of a park district in a city must be exercised by a board of park commissioners consisting of five or three members ... must be elected by the qualified electors of the park district
           citation: N.D.C.C. 40-49-05, 40-49-07, 40-49-09
   - key: 'housing-authority'
     enabling_statute:
@@ -1333,16 +1329,12 @@ special_districts:
     enabling_statute:
       value: N.D.C.C. 11-28.3-06 (ambulance district)
       source_url: https://ndlegis.gov/cencode/t11c28-3.pdf
-      quote:
-        Permanent organization must be effected by the election of a board of directors consisting of not less than five
-        nor more than ten residents of the district
+      quote: Permanent organization must be effected by the election of a board of directors consisting of not less than five nor more than ten residents of the district
       citation: N.D.C.C. 11-28.3-06
     elected:
       value: true
       source_url: https://ndlegis.gov/cencode/t11c28-3.pdf
-      quote:
-        Permanent organization must be effected by the election of a board of directors consisting of not less than five
-        nor more than ten residents of the district
+      quote: Permanent organization must be effected by the election of a board of directors consisting of not less than five nor more than ten residents of the district
       citation: N.D.C.C. 11-28.3-06
     classifier:
       function_names:
@@ -1398,9 +1390,7 @@ special_districts:
         term_years:
           value: 2
           source_url: https://ndlegis.gov/cencode/t11c28-3.pdf
-          quote:
-            Permanent organization must be effected by the election of a board of directors consisting of not less than five
-            nor more than ten residents of the district
+          quote: Permanent organization must be effected by the election of a board of directors consisting of not less than five nor more than ten residents of the district
           citation: N.D.C.C. 11-28.3-06
         term_limit_terms: null
         schedule: nd_district_general
@@ -1466,7 +1456,11 @@ special_districts:
           citation: 'N.D.C.C. § 44-01-03'
         schedule: nd_district_general
         track_set: nd_district_soil_petition
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://ndlegis.gov/cencode/t61c24.pdf
+          quote: The names of the candidates so nominated at the primary election must be placed on the no-party ballot at the ensuing general election
+          citation: N.D.C.C. 61-24
         powers: []
         pay: null
         pay_range: null

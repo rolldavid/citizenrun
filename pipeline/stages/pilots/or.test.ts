@@ -607,19 +607,17 @@ describe('Oregon statute pass, merged', () => {
       ['local-wage-labor-standards', 2],
       ['police-jail-budget', 2],
       ['property-tax-levy', 3],
-      ['public-employee-bargaining', 2],
       ['tax-abatements', 2],
       ['utility-rates', 2],
       ['zoning-land-use', 3],
     ]);
-    // The council entry (seat_count_known: false) expands its seven statutory powers.
+    // The council entry (seat_count_known: false) expands its six statutory powers.
     expect(
       powersOf(capture('municipal'), GRESHAM, 'Gresham city Council').map((r) => [r[0], r[1]]),
     ).toEqual([
       ['local-wage-labor-standards', 2],
       ['police-jail-budget', 2],
       ['property-tax-levy', 2],
-      ['public-employee-bargaining', 2],
       ['tax-abatements', 2],
       ['utility-rates', 2],
       ['zoning-land-use', 3],

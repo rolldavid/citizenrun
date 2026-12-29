@@ -512,7 +512,6 @@ describe('Maine statute pass, merged', () => {
       ['insurance-rate-review', 1, `${STATUTES}24-A/title24-Asec201.html`],
       ['labor-law-enforcement', 1, `${STATUTES}26/title26sec1401-A.html`],
       ['pension-investment', 1, `${STATUTES}5/title5sec17102.html`],
-      ['public-employee-bargaining', 2, `${STATUTES}26/title26sec979-A.html`],
       ['state-education-policy', 1, `${STATUTES}20-A/title20-Asec401.html`],
       ['state-legislation', 2, CONSTITUTION],
       ['utility-rates', 1, `${STATUTES}35-A/title35-Asec105.html`],
@@ -569,7 +568,6 @@ describe('Maine statute pass, merged', () => {
       ['property-assessment', 2, `${STATUTES}36/title36sec703.html`],
       ['public-employee-bargaining', 2, `${STATUTES}30-A/title30-Asec2671.html`],
       ['public-fund-investment', 2, `${STATUTES}30-A/title30-Asec5706.html`],
-      ['zoning-land-use', 2, `${STATUTES}30-A/title30-Asec4301.html`],
     ]);
     // 21-A M.R.S. 505: the clerk's compensation "as determined by the municipal officers".
     expect(entry(r, 'plantation-clerk').pay).toEqual({ local: true });

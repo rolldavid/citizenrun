@@ -483,6 +483,7 @@ describe('Indiana statute pass, municipal', () => {
         source_url: 'https://iga.in.gov/laws/2026/ic/titles/36',
         quote:
           'The executive may approve or veto separate items of an ordinance appropriating money or levying a tax.',
+        role: 'veto',
       },
       {
         power: 'property-tax-levy',

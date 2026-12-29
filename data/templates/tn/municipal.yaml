@@ -54,13 +54,15 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
-            quote: 'The mayor shall preside at meetings of the board and may vote on any item brought before the board for consideration.'
-            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. IV, sec. 1'
+            quote: The mayor shall preside at meetings of the board and may vote on any item brought before the board for consideration.
+            citation: Bartlett Charter (Priv. Acts 1993, ch. 55) art. IV, sec. 1
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
-            quote: 'The mayor shall preside at meetings of the board and may vote on any item brought before the board for consideration.'
-            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. IV, sec. 1'
+            quote: The mayor shall preside at meetings of the board and may vote on any item brought before the board for consideration.
+            citation: Bartlett Charter (Priv. Acts 1993, ch. 55) art. IV, sec. 1
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -70,6 +72,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
       - key: bartlett-aldermen
         office_type: city-council
         applies_to:
@@ -113,33 +116,33 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
-            quote: '(22) To regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures'
-            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(22); art. III, sec. 8'
+            quote: (22) To regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures
+            citation: Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(22); art. III, sec. 8
           - power: building-energy-codes
             relevance: 3
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
-            quote: '(22) To regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures'
-            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(22); art. III, sec. 8'
+            quote: (22) To regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures
+            citation: Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(22); art. III, sec. 8
           - power: property-tax-levy
             relevance: 3
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
-            quote: '(1) To assess, levy, and collect taxes for all general and special purposes on all subjects, objects of taxation, and privileges authorized by law;'
-            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(1); art. III, sec. 8'
+            quote: (1) To assess, levy, and collect taxes for all general and special purposes on all subjects, objects of taxation, and privileges authorized by law;
+            citation: Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(1); art. III, sec. 8
           - power: water-supply-rates
             relevance: 3
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
-            quote: '(33) To do all things necessary to provide the city sufficient and safe water; to provide for the regulation, construction, and maintenance of water works, settling basins, pumping stations, water pipes, mains, rights-of-way for the same, reservoirs, and all approximation, whether within or without the corporate limits of the city; to provide for rates and assessments for water service'
-            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(33); art. III, sec. 8'
+            quote: (33) To do all things necessary to provide the city sufficient and safe water; to provide for the regulation, construction, and maintenance of water works, settling basins, pumping stations, water pipes, mains, rights-of-way for the same, reservoirs, and all approximation, whether within or without the corporate limits of the city; to provide for rates and assessments for water service
+            citation: Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(33); art. III, sec. 8
           - power: local-transport-funding
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
-            quote: '(27) To establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle and clean public highways, streets, boulevards, parkways, sidewalks, alleys, parks, public grounds, public facilities, libraries and squares'
-            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(27); art. III, sec. 8'
+            quote: (27) To establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle and clean public highways, streets, boulevards, parkways, sidewalks, alleys, parks, public grounds, public facilities, libraries and squares
+            citation: Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(27); art. III, sec. 8
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/bartlett_cht.pdf
-            quote: '(30) To provide compensation and benefits program for the welfare of the employees and elected officials of the city;'
-            citation: 'Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(30); art. III, sec. 8'
+            quote: (30) To provide compensation and benefits program for the welfare of the employees and elected officials of the city;
+            citation: Bartlett Charter (Priv. Acts 1993, ch. 55) art. II, sec. 2(30); art. III, sec. 8
         pay:
           local: true
         pay_range: null
@@ -149,6 +152,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
       - key: collierville-mayor
         office_type: mayor
         applies_to:
@@ -184,17 +188,7 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers:
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -204,6 +198,12 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
+        unquoted_powers:
+          - power: police-jail-budget
+            relevance: 2
+          - power: public-employee-bargaining
+            relevance: 2
       - key: collierville-aldermen
         office_type: city-council
         applies_to:
@@ -247,13 +247,8 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.13.html
-            quote: 'For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,'
-            citation: 'Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)'
-          - power: property-tax-levy
-            relevance: 3
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Every municipality incorporated under this charter may: Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;'
-            citation: 'Tenn. Code Ann. § 6-2-201 (UniCourt TN Code r76)'
+            quote: For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,
+            citation: Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)
         pay:
           local: true
         pay_range: null
@@ -263,6 +258,10 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
+        unquoted_powers:
+          - power: property-tax-levy
+            relevance: 3
       - key: germantown-mayor
         office_type: mayor
         applies_to:
@@ -298,17 +297,7 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers:
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -318,6 +307,12 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
+        unquoted_powers:
+          - power: police-jail-budget
+            relevance: 2
+          - power: public-employee-bargaining
+            relevance: 2
       - key: germantown-aldermen
         office_type: city-council
         applies_to:
@@ -361,13 +356,8 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.13.html
-            quote: 'For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,'
-            citation: 'Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)'
-          - power: property-tax-levy
-            relevance: 3
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Every municipality incorporated under this charter may: Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;'
-            citation: 'Tenn. Code Ann. § 6-2-201 (UniCourt TN Code r76)'
+            quote: For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,
+            citation: Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)
         pay:
           local: true
         pay_range: null
@@ -377,6 +367,10 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
+        unquoted_powers:
+          - power: property-tax-levy
+            relevance: 3
       - key: lakeland-mayor
         office_type: mayor
         applies_to:
@@ -412,17 +406,7 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers:
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -432,6 +416,12 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: manager_commission
+        unquoted_powers:
+          - power: police-jail-budget
+            relevance: 2
+          - power: public-employee-bargaining
+            relevance: 2
       - key: millington-mayor
         office_type: mayor
         applies_to:
@@ -476,13 +466,15 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
-            quote: 'If the Mayor disapproves any part or all of an ordinance or resolution, the Mayor shall file this disapproval with the City Clerk and shall deliver copies to the Board with a written explanation for the disapproval.'
-            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.10'
+            quote: If the Mayor disapproves any part or all of an ordinance or resolution, the Mayor shall file this disapproval with the City Clerk and shall deliver copies to the Board with a written explanation for the disapproval.
+            citation: Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.10
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
-            quote: 'If the Mayor disapproves any part or all of an ordinance or resolution, the Mayor shall file this disapproval with the City Clerk and shall deliver copies to the Board with a written explanation for the disapproval.'
-            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.10'
+            quote: If the Mayor disapproves any part or all of an ordinance or resolution, the Mayor shall file this disapproval with the City Clerk and shall deliver copies to the Board with a written explanation for the disapproval.
+            citation: Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 4.10
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -492,6 +484,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
       - key: millington-aldermen
         office_type: city-council
         applies_to:
@@ -540,28 +533,28 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
-            quote: '(24) Regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures'
-            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(24); sec. 4.01'
+            quote: (24) Regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures
+            citation: Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(24); sec. 4.01
           - power: building-energy-codes
             relevance: 3
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
-            quote: '(24) Regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures'
-            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(24); sec. 4.01'
+            quote: (24) Regulate the location, bulk, occupancy, area, lot, location, height, construction, and materials of all buildings and structures
+            citation: Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(24); sec. 4.01
           - power: property-tax-levy
             relevance: 3
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
-            quote: '(1) Assess, levy, and collect taxes for all general and special purposes on all subjects and objects of taxation authorized by law;'
-            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(1); sec. 4.01'
+            quote: (1) Assess, levy, and collect taxes for all general and special purposes on all subjects and objects of taxation authorized by law;
+            citation: Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(1); sec. 4.01
           - power: local-transport-funding
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
-            quote: '(14) Establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle, and clean public highways, streets, boulevards, parkways, sidewalks, alleys'
-            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(14); sec. 4.01'
+            quote: (14) Establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle, and clean public highways, streets, boulevards, parkways, sidewalks, alleys
+            citation: Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(14); sec. 4.01
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/Millington_cht.pdf
-            quote: '(34) Provide compensation and benefits program for the welfare of the employees and elected officials of the City;'
-            citation: 'Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(34); sec. 4.01'
+            quote: (34) Provide compensation and benefits program for the welfare of the employees and elected officials of the City;
+            citation: Millington Charter (Priv. Acts 1903, ch. 238, as amended) sec. 2.02(a)(34); sec. 4.01
         pay:
           local: true
         pay_range: null
@@ -571,6 +564,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
       - key: arlington-mayor
         office_type: mayor
         applies_to:
@@ -610,23 +604,27 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'As a member of the board, may make motions and shall have a vote on all matters coming before the board'
-            citation: 'Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)'
+            quote: As a member of the board, may make motions and shall have a vote on all matters coming before the board
+            citation: Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)
+            role: veto
           - power: building-energy-codes
             relevance: 3
             source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'As a member of the board, may make motions and shall have a vote on all matters coming before the board'
-            citation: 'Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)'
+            quote: As a member of the board, may make motions and shall have a vote on all matters coming before the board
+            citation: Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)
+            role: veto
           - power: property-tax-levy
             relevance: 3
             source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'As a member of the board, may make motions and shall have a vote on all matters coming before the board'
-            citation: 'Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)'
+            quote: As a member of the board, may make motions and shall have a vote on all matters coming before the board
+            citation: Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)
+            role: veto
           - power: local-transport-funding
             relevance: 2
             source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'As a member of the board, may make motions and shall have a vote on all matters coming before the board'
-            citation: 'Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)'
+            quote: As a member of the board, may make motions and shall have a vote on all matters coming before the board
+            citation: Tenn. Code Ann. 6-3-106(a)(8), Tennessee Code Annotated release 76 (2021)
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -636,6 +634,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: mayor_aldermanic
       - key: arlington-aldermen
         office_type: city-council
         applies_to:
@@ -679,23 +678,23 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
-            quote: '(25) Regulate the location, bulk, occupancy, area, lot, location, height, construction and materials of all buildings and structures in accordance with general law'
-            citation: 'Tenn. Code Ann. 6-2-201(25)'
+            quote: (25) Regulate the location, bulk, occupancy, area, lot, location, height, construction and materials of all buildings and structures in accordance with general law
+            citation: Tenn. Code Ann. 6-2-201(25)
           - power: building-energy-codes
             relevance: 3
             source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
-            quote: '(25) Regulate the location, bulk, occupancy, area, lot, location, height, construction and materials of all buildings and structures in accordance with general law'
-            citation: 'Tenn. Code Ann. 6-2-201(25)'
+            quote: (25) Regulate the location, bulk, occupancy, area, lot, location, height, construction and materials of all buildings and structures in accordance with general law
+            citation: Tenn. Code Ann. 6-2-201(25)
           - power: property-tax-levy
             relevance: 3
             source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
             quote: 'Every municipality incorporated under this charter may: (1) Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;'
-            citation: 'Tenn. Code Ann. 6-2-201(1)'
+            citation: Tenn. Code Ann. 6-2-201(1)
           - power: local-transport-funding
             relevance: 2
             source_url: https://capitol.tn.gov/Archives/Joint/publications/TNCodeBills/2017/TNCodeBill_Volume1_2017.pdf
-            quote: '(15) Establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle and clean public highways, streets, boulevards, parkways, sidewalks, alleys'
-            citation: 'Tenn. Code Ann. 6-2-201(15)'
+            quote: (15) Establish, open, relocate, vacate, alter, widen, extend, grade, improve, repair, construct, reconstruct, maintain, light, sprinkle and clean public highways, streets, boulevards, parkways, sidewalks, alleys
+            citation: Tenn. Code Ann. 6-2-201(15)
         pay:
           local: true
         pay_range: null
@@ -705,6 +704,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: mayor_aldermanic
       - key: chattanooga-mayor
         office_type: mayor
         applies_to:
@@ -732,17 +732,7 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers:
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -762,6 +752,12 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: home_rule
+        unquoted_powers:
+          - power: police-jail-budget
+            relevance: 2
+          - power: public-employee-bargaining
+            relevance: 2
       - key: east-ridge-mayor
         office_type: mayor
         applies_to:
@@ -798,13 +794,15 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/EASTRIDG_CHT.pdf
-            quote: 'The Mayor shall have no veto power and may vote on all questions.'
-            citation: 'East Ridge Charter (Priv. Acts 1921, ch. 569, as amended) sec. 5-B'
+            quote: The Mayor shall have no veto power and may vote on all questions.
+            citation: East Ridge Charter (Priv. Acts 1921, ch. 569, as amended) sec. 5-B
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.mtas.tennessee.edu/sites/default/files/private/charters/EASTRIDG_CHT.pdf
-            quote: 'The Mayor shall have no veto power and may vote on all questions.'
-            citation: 'East Ridge Charter (Priv. Acts 1921, ch. 569, as amended) sec. 5-B'
+            quote: The Mayor shall have no veto power and may vote on all questions.
+            citation: East Ridge Charter (Priv. Acts 1921, ch. 569, as amended) sec. 5-B
+            role: veto
         pay:
           local: true
         pay_range: null
@@ -824,6 +822,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
       - key: east-ridge-court-clerk
         office_type: city-officer
         applies_to:
@@ -852,16 +851,16 @@ government_types:
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
         powers:
-          - power: 'public-fund-investment'
+          - power: public-fund-investment
             relevance: 1
-            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
-            quote: 'The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.'
-            citation: 'Tenn. Code Ann. § 18-2-101'
-          - power: 'public-fund-investment'
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html
+            quote: The clerks of the courts, and clerks and masters, shall keep a cash book as one (1) of the public records of their respective offices, in which they shall enter, under each case, all sums of money received or disbursed by them, showing the date of receipt or disbursement, on what account received or disbursed and to or from whom received or disbursed.
+            citation: Tenn. Code Ann. § 18-2-101
+          - power: public-fund-investment
             relevance: 1
-            source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html'
-            quote: "It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party's agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk's hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk's office."
-            citation: 'Tenn. Code Ann. § 18-2-102'
+            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.18.html
+            quote: It is the duty of each of the clerks of the several courts, upon application of the party entitled, the party's agent or attorney, made at the office of the clerk, to pay and deliver to the applicant, without delay, any money or property in the clerk's hands, received by virtue of any decree, judgment or order of the court, or any judge of the court, or by virtue of the clerk's office.
+            citation: Tenn. Code Ann. § 18-2-102
         pay:
           local: true
         pay_range: null
@@ -881,6 +880,7 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: private_act
       - key: walden-mayor
         office_type: mayor
         applies_to:
@@ -908,17 +908,7 @@ government_types:
           source_url: https://www.williamsoncounty-tn.gov/2136/Candidate-FAQ
           quote: 'Municipal elections and Board of Education elections in Tennessee are generally non-partisan. (T.C.A § 2-13-208; 49-2-201 (a) (1))'
           citation: 'Tenn. Code Ann. 2-13-208'
-        powers:
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -933,6 +923,12 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+        city_class: manager_commission
+        unquoted_powers:
+          - power: police-jail-budget
+            relevance: 2
+          - power: public-employee-bargaining
+            relevance: 2
       - key: municipal-mayor
         office_type: mayor
         applies_to: null
@@ -953,17 +949,7 @@ government_types:
           source_url: 'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.02.html'
           quote: "Notwithstanding other provisions of this part, municipal elections shall be nonpartisan. Municipal elections shall not require candidates to be nominated by political parties unless the municipality's charter specifically permits partisan elections."
           citation: 'T.C.A. § 2-13-208'
-        powers:
-          - power: police-jail-budget
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'The mayor: Shall be the chief executive officer of the municipality and shall preside at meetings of the board; Shall communicate any information needed, and recommend measures the mayor deems expedient to the board;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Shall make temporary appointments of any officer or department head as those terms are defined in § 6-1-101, except that of alderman, arising from the absence, sickness or disability of any such officer or department head, and shall report such appointment to the board at its next regular meeting;'
-            citation: 'Tenn. Code Ann. § 6-3-106 (UniCourt TN Code r76)'
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -974,6 +960,12 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        city_class: mixed
+        unquoted_powers:
+          - power: police-jail-budget
+            relevance: 2
+          - power: public-employee-bargaining
+            relevance: 2
       - key: municipal-governing-body
         office_type: city-council
         applies_to: null
@@ -998,13 +990,8 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.13.html
-            quote: 'For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,'
-            citation: 'Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)'
-          - power: property-tax-levy
-            relevance: 3
-            source_url: https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html
-            quote: 'Every municipality incorporated under this charter may: Assess, levy and collect taxes for all general and special purposes on all subjects or objects of taxation, and privileges taxable by law for municipal purposes;'
-            citation: 'Tenn. Code Ann. § 6-2-201 (UniCourt TN Code r76)'
+            quote: For the purpose of promoting the public health, safety, morals, convenience, order, prosperity and general welfare, the board of aldermen, board of commissioners or other chief legislative body of any municipality by whatever title designated, and hereinafter designated as “chief legislative body”, is empowered, in accordance with the conditions and the procedure specified in this part and part 3 of this chapter, to regulate the location, height, bulk, number of stories and size of buildings and other structures,
+            citation: Tenn. Code Ann. § 13-7-201 (UniCourt TN Code r76)
         pay:
           local: true
         pay_range: null
@@ -1015,3 +1002,7 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+        city_class: mixed
+        unquoted_powers:
+          - power: property-tax-levy
+            relevance: 3

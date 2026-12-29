@@ -686,7 +686,6 @@ describe('California statute pass, merged', () => {
     ).toEqual([
       ['building-energy-codes', 2],
       ['local-campaign-finance', 3],
-      ['local-wage-labor-standards', 3],
       ['public-employee-bargaining', 2],
       ['public-health-programs', 2],
       ['rent-tenant-rules', 3],

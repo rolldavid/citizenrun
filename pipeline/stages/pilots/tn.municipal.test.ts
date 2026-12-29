@@ -347,25 +347,29 @@ describe('Tennessee statute pass, municipal', () => {
   });
 
   it('defaults are replaced only where the statute speaks', () => {
-    // Germantown's mayor carries general-law executive and temporary-appointment powers under
-    // Tenn. Code Ann. § 6-3-106, replacing the unquoted mayor defaults.
-    const title06 =
-      'https://unicourt.github.io/cic-code-tn/transforms/tn/octn/r76/gov.tn.tca.title.06.html';
-    expect(
-      entry('germantown-mayor')?.powers.map((p) => [p.power, p.relevance, p.source_url]),
-    ).toEqual([
-      ['police-jail-budget', 2, title06],
-      ['public-employee-bargaining', 2, title06],
+    // Germantown is a private-act charter city: Mayor-Aldermanic Title 6 quotes are omitted while
+    // both powers remain in unquoted_powers.
+    expect(entry('germantown-mayor')?.powers).toEqual([]);
+    expect(entry('germantown-mayor')?.unquoted_powers?.map((p) => [p.power, p.relevance])).toEqual([
+      ['police-jail-budget', 2],
+      ['public-employee-bargaining', 2],
     ]);
-    expect(powerRows(GERMANTOWN, 'mayor')).toEqual(quoted('germantown-mayor'));
-    // The governing body placeholder entry records general-law zoning and property-tax powers,
-    // while Memphis's expanded placeholder office emits no power rows.
+    expect(powerRows(GERMANTOWN, 'mayor')).toEqual([
+      { power: 'police-jail-budget', relevance: 2, quote: null, source_url: null },
+      { power: 'public-employee-bargaining', relevance: 2, quote: null, source_url: null },
+    ]);
+    // The governing body placeholder keeps general-law zoning (13-7-201) in `powers` and holds
+    // Mayor-Aldermanic property-tax-levy in `unquoted_powers`, while Memphis's expanded
+    // placeholder office emits no power rows.
     expect(entry('municipal-governing-body')?.powers.map((p) => [p.power, p.relevance])).toEqual([
       ['zoning-land-use', 3],
-      ['property-tax-levy', 3],
     ]);
+    expect(
+      entry('municipal-governing-body')?.unquoted_powers?.map((p) => [p.power, p.relevance]),
+    ).toEqual([['property-tax-levy', 3]]);
     expect(powerRows(MEMPHIS, 'city-council')).toEqual([]);
-    expect(entry('municipal-mayor')?.powers.map((p) => [p.power, p.relevance])).toEqual([
+    expect(entry('municipal-mayor')?.powers).toEqual([]);
+    expect(entry('municipal-mayor')?.unquoted_powers?.map((p) => [p.power, p.relevance])).toEqual([
       ['police-jail-budget', 2],
       ['public-employee-bargaining', 2],
     ]);

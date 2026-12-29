@@ -441,12 +441,6 @@ const CONCORD_CHARTER = 'https://www.concordnh.gov/DocumentCenter/View/103';
 /** A power row as [power id, relevance, source_url, citation]. */
 type PowerRow = [string, number, string, string];
 
-const BARGAINING: PowerRow = [
-  'public-employee-bargaining',
-  2,
-  rsa('XXIII/273-A/273-A-1.htm'),
-  'RSA 273-A:1, II',
-];
 // The town entries' lists: the selectmen's investment policy (RSA 41:9, VII), the moderator's
 // conduct of voting and assistants (659:9, 658:7), the supervisors' checklist (654:25), the
 // clerk's absentee ballots (657:15), the treasurer's and the trustees' investments (41:29, 31:25).
@@ -502,20 +496,12 @@ const CONCORD_COUNCIL: PowerRow[] = [
   ZONING,
   BUILDING_CODE,
   ['property-tax-levy', 2, CONCORD_CHARTER, 'Concord City Charter § 36'],
-  BARGAINING,
   CITY_INVESTMENT,
   TRANSIT,
   ['local-campaign-finance', 3, CONCORD_CHARTER, 'Concord City Charter § 10'],
 ];
-const MANCHESTER_ALDERMEN: PowerRow[] = [
-  ZONING,
-  BUILDING_CODE,
-  POLICE,
-  BARGAINING,
-  CITY_INVESTMENT,
-  TRANSIT,
-];
-const MANCHESTER_MAYOR: PowerRow[] = [ZONING, BUILDING_CODE, POLICE, BARGAINING];
+const MANCHESTER_ALDERMEN: PowerRow[] = [ZONING, BUILDING_CODE, POLICE, CITY_INVESTMENT, TRANSIT];
+const MANCHESTER_MAYOR: PowerRow[] = [ZONING, BUILDING_CODE, POLICE];
 const WARD: PowerRow = ['election-administration', 2, rsa('III/44/44-mrg.htm'), 'RSA 44:12'];
 const ALTERNATES: PowerRow = [
   'poll-worker-appointments',

@@ -228,11 +228,6 @@ government_types:
             source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors653.html
             quote: 'A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
             citation: 'ORS 653.017(3) (the state preempts every other local minimum wage, 653.017(2))'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors243.html
-            quote: '"Collective bargaining" means the performance of the mutual obligation of a public employer and the representative of its employees to meet at reasonable times and confer in good faith with respect to employment relations for the purpose of negotiations concerning mandatory subjects of bargaining'
-            citation: 'ORS 243.650(4) (a city is a public employer, 243.650(20))'
         pay:
           local: true
         pay_range: null
@@ -387,11 +382,6 @@ government_types:
             source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors653.html
             quote: 'A local government may set minimum wage requirements: (a) For public employers; (b) In specifications for public contracts entered into by the local government; and (c) As a condition of the local government providing direct tax abatements or subsidies for private employers with 10 or more employees.'
             citation: 'ORS 653.017(3) (the state preempts every other local minimum wage, 653.017(2))'
-          - power: public-employee-bargaining
-            relevance: 2
-            source_url: https://www.oregonlegislature.gov/bills_laws/ors/ors243.html
-            quote: '"Collective bargaining" means the performance of the mutual obligation of a public employer and the representative of its employees to meet at reasonable times and confer in good faith with respect to employment relations for the purpose of negotiations concerning mandatory subjects of bargaining'
-            citation: 'ORS 243.650(4) (a city is a public employer, 243.650(20))'
         pay:
           local: true
         pay_range: null

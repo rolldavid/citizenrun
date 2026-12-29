@@ -60,11 +60,13 @@ government_types:
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
             quote: The Mayor may veto any legislation passed by Council. A veto may be overridden by a two-thirds vote of all members of Council.
             citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 2-202)
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
             quote: The Mayor may veto any legislation passed by Council. A veto may be overridden by a two-thirds vote of all members of Council.
             citation: City of Wilmington, Annual Comprehensive Financial Report FY 2021, Letter of Transmittal (Wilmington City Charter § 2-202)
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.wilmingtoncitycouncil.com/wp-content/uploads/2021/11/FY-2021-ACFR-City-of-Wilmington-Delaware.pdf
@@ -658,6 +660,7 @@ government_types:
             source_url: https://charters.delaware.gov/middletown.html
             quote: He shall approve or veto all ordinances, acts or resolutions of Council.
             citation: Middletown Charter § 7
+            role: veto
         pay:
           local: true
         pay_range: null

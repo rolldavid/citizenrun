@@ -1228,6 +1228,9 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:202749
+            - census:209712
         title: '{jurisdiction} Treasurer'
         seats:
           arrangement: at_large
@@ -1298,6 +1301,9 @@ government_types:
           name_pattern: ' city$'
           population_min: null
           population_max: null
+          exclude_unit_keys:
+            - census:194178
+            - census:209712
         title: '{jurisdiction} Commissioner of the Revenue'
         seats:
           arrangement: at_large
@@ -1848,11 +1854,13 @@ government_types:
             source_url: https://law.lis.virginia.gov/charters/richmond/
             quote: the mayor shall have the power to veto any city ordinance by written notice of veto delivered to the city clerk within 14 calendar days of council's actions
             citation: Richmond City Charter § 5.05
+            role: veto
           - power: property-tax-levy
             relevance: 2
             source_url: https://law.lis.virginia.gov/charters/richmond/
             quote: the mayor shall have the power to veto any city ordinance by written notice of veto delivered to the city clerk within 14 calendar days of council's actions
             citation: Richmond City Charter § 5.05
+            role: veto
           - power: police-jail-budget
             relevance: 2
             source_url: https://law.lis.virginia.gov/charters/richmond/
@@ -4955,7 +4963,11 @@ special_districts:
           citation: Va. Code 10.1-530
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
+          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
+          citation: Va. Code 24.2-613(B)
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -5021,7 +5033,11 @@ special_districts:
           citation: Va. Code 10.1-530
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
+          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
+          citation: Va. Code 24.2-613(B)
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -5087,7 +5103,11 @@ special_districts:
           citation: Va. Code 10.1-530
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
+          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
+          citation: Va. Code 24.2-613(B)
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -5153,7 +5173,11 @@ special_districts:
           citation: Va. Code 10.1-530
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
+          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
+          citation: Va. Code 24.2-613(B)
         powers:
           - power: soil-water-conservation
             relevance: 3
@@ -5206,7 +5230,11 @@ special_districts:
         term_limit_terms: null
         schedule: va_november_general
         track_set: va_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-613/
+          quote: For elections for federal, statewide, and General Assembly offices only, each candidate who has been nominated by a political party or in a primary election shall be identified by the name of his political party.
+          citation: Va. Code 24.2-613(B)
         powers: []
         pay: null
         pay_range: null

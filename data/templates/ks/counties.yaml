@@ -706,12 +706,7 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers:
-          - power: 'election-administration'
-            relevance: 2
-            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_025_0004.html'
-            quote: '"County election officer" means the election commissioner in counties having an election commissioner, and the county clerk in counties which do not have an election commissioner. "Chief state election official" means the secretary of state.'
-            citation: 'K.S.A. 25-2504'
+        powers: []
         pay:
           local: true
         pay_range: null
@@ -1493,12 +1488,7 @@ government_types:
           source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_002_0002.html'
           quote: 'all candidates for national, state, county and township offices shall be nominated by: (1) A primary election held in accordance with article 2 of chapter 25 of the Kansas Statutes Annotated, and amendments thereto; or (2) independent nomination petitions signed and filed as provided by existing statutes.'
           citation: 'K.S.A. 25-202(a)'
-        powers:
-          - power: 'election-administration'
-            relevance: 2
-            source_url: 'https://www.ksrevisor.gov/statutes/chapters/ch25/025_025_0004.html'
-            quote: '"County election officer" means the election commissioner in counties having an election commissioner, and the county clerk in counties which do not have an election commissioner. "Chief state election official" means the secretary of state.'
-            citation: 'K.S.A. 25-2504'
+        powers: []
         pay:
           local: true
         pay_range: null

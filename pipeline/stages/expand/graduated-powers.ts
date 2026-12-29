@@ -88,7 +88,8 @@ export function attachGraduatedPowers(
         ? entries.get(ref.template_key)
         : undefined;
 
-    if (indexed !== undefined && indexed.entry.powers.length > 0) {
+    const unquoted = indexed?.entry.unquoted_powers ?? [];
+    if (indexed !== undefined && (indexed.entry.powers.length > 0 || unquoted.length > 0)) {
       const seen = new Set<string>();
       indexed.entry.powers.forEach((power, j) => {
         if (seen.has(power.power)) return;
@@ -108,6 +109,23 @@ export function attachGraduatedPowers(
         );
         fromTemplate += 1;
       });
+      for (const power of unquoted) {
+        if (seen.has(power.power)) continue;
+        seen.add(power.power);
+        added.push(
+          BOfficePowerSchema.parse({
+            source_key: `${office.slug}|${power.power}`,
+            office_key: office.slug,
+            power_id: power.power,
+            relevance: power.relevance,
+            quote: null,
+            source_url: null,
+            confidence: 'low',
+            checked_at: null,
+          }),
+        );
+        fromTemplate += 1;
+      }
       continue;
     }
 

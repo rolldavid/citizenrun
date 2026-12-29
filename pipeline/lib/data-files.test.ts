@@ -17,6 +17,8 @@ import {
   PrecinctMapsSchema,
   PrecinctRolloutSchema,
   RegistryEntrySchema,
+  MUNICIPAL_PARTISAN_FILE,
+  MunicipalPartisanFileSchema,
   REGISTER_FILES,
   SnapshotSourcesFileSchema,
   SourcesFileSchema,
@@ -48,6 +50,7 @@ import {
   loadSnapshotSources,
   loadSources,
   GovernorTermsFileSchema,
+  loadMunicipalPartisan,
   loadGovernorTerms,
   loadStatewideWikidata,
   loadTimezones,
@@ -4706,5 +4709,47 @@ describe('data/filings/special-watch-list.yaml', () => {
     } finally {
       await rm(dir, { recursive: true, force: true });
     }
+  });
+});
+
+describe('data/municipal-partisan.yaml', () => {
+  it('validates the committed Illinois per-place municipal partisan file and registers it in DATA_FILE_LOADERS', async () => {
+    const file = await loadMunicipalPartisan();
+    expect(file).not.toBeNull();
+    expect(file?.entries.length).toBe(315);
+    expect(Object.isFrozen(file)).toBe(true);
+    expect(DATA_FILE_LOADERS['municipalPartisan']).toBe(loadMunicipalPartisan);
+    expect(MUNICIPAL_PARTISAN_FILE).toBe('municipal-partisan.yaml');
+
+    const byKey = new Map(file?.entries.map((entry) => [entry.unit_key, entry]) ?? []);
+    // Princeton, Charleston, and Decatur are nonpartisan; the 11 Kankakee/McHenry/Winnebago
+    // towns are nonpartisan; duplicate keys are rejected by the schema.
+    expect(byKey.get('census:162192')?.partisan).toBe(false);
+    expect(byKey.get('census:162228')?.partisan).toBe(false);
+    expect(byKey.get('census:194713')?.partisan).toBe(false);
+    expect(byKey.get('census:162474')?.partisan).toBe(false);
+    expect(byKey.get('census:125095')?.partisan).toBe(false);
+
+    const dup = [
+      'schema_version: 1',
+      'entries:',
+      "  - unit_key: 'census:999001'",
+      "    state: 'ZZ'",
+      "    name: 'Fixture City'",
+      '    partisan: false',
+      "    confidence: 'high'",
+      "    citation: 'Fixture County April 2025 election results'",
+      "    source_url: 'https://example.invalid/elections'",
+      "    quote: 'Nonpartisan municipal ballot.'",
+      "  - unit_key: 'census:999001'",
+      "    state: 'ZZ'",
+      "    name: 'Fixture City'",
+      '    partisan: true',
+      "    confidence: 'high'",
+      "    citation: 'Fixture County April 2025 election results'",
+      "    source_url: 'https://example.invalid/elections'",
+      "    quote: 'Partisan municipal ballot.'",
+    ].join('\n');
+    expect(problemsOf(dup, MunicipalPartisanFileSchema)).not.toEqual([]);
   });
 });

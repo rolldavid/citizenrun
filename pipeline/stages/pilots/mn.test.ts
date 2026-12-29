@@ -213,7 +213,6 @@ describe('Minnesota, the merged template', () => {
         ...districtRows('Traverse County Commissioner', 'county-commission', 5, TRAVERSE_COUNTY),
         ['Traverse County Attorney', 'district-attorney', 1, false, 'tiger:county:27155'] as Row,
         ['Traverse County Auditor', 'county-clerk', 1, false, 'tiger:county:27155'] as Row,
-        ['Traverse County Recorder', 'county-row-other', 1, false, 'tiger:county:27155'] as Row,
         ['Traverse County Sheriff', 'sheriff', 1, false, 'tiger:county:27155'] as Row,
         ['Traverse County Treasurer', 'county-treasurer', 1, false, 'tiger:county:27155'] as Row,
       ].sort(byTitle),
@@ -262,18 +261,15 @@ describe('Minnesota, the merged template', () => {
     expect(
       tracksOf(r, general2027?.source_key ?? '').map((t) => [t.track, t.opens_on, t.closes_on]),
     ).toEqual([['nonpartisan', '2027-07-13', '2027-07-27']]);
-    // A town: three supervisors, a clerk and a treasurer (367.03); White Bear township elects in
-    // November of even years (205.075, subd. 2).
+    // White Bear township elects three supervisors in November of even years (205.075, subd. 2);
+    // its clerk and treasurer are appointed.
     expect(rows(r, WHITE_BEAR_TOWNSHIP).map((row) => [row[0], row[2]])).toEqual([
       ['White Bear township Board of Supervisors', 3],
-      ['White Bear township Clerk', 1],
-      ['White Bear township Treasurer', 1],
     ]);
     expect(datesOf(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Board of Supervisors')).toEqual([
       ['2026-11-03', 'general', null],
       ['2028-11-07', 'general', null],
     ]);
-    expect(datesOf(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Clerk')).toEqual([]);
   });
 
   it('schools: a six-member board, an unsized board and an appointed joint board', () => {
@@ -470,9 +466,11 @@ describe('Minnesota statute pass, merged', () => {
 
   it("municipal: the town treasurer deposits the town's money, and Minneapolis has one mayor", () => {
     const r = family('municipal');
-    // 366.01, subd. 4(b); the township-officer type has no national default.
-    const rows = powers(r, WHITE_BEAR_TOWNSHIP, 'White Bear township Treasurer');
-    expect(ids(rows)).toEqual([['public-fund-investment', 2, `${STATUTE}366.01`]]);
+    // 366.01, subd. 4(b): town-treasurer carries its statutory investment power on the template
+    // entry while White Bear township's appointed treasurer is excluded from expansion.
+    expect(
+      entry(r, 'town-treasurer').powers.map((p) => [p.power, p.relevance, p.source_url]),
+    ).toEqual([['public-fund-investment', 2, `${STATUTE}366.01`]]);
     expect(entry(r, 'town-treasurer').pay).toEqual({
       local: true,
       set_by: 'town_board',
