@@ -12,6 +12,7 @@ import {
   markFor,
   markSizeOnTile,
 } from './mark.ts';
+import { LinearGradientDef } from '../primitives/gradients.tsx';
 
 type Node = ReactElement<{ children?: ReactNode } & Record<string, unknown>>;
 type Circle = { cx: number; cy: number; r: number };
@@ -124,6 +125,31 @@ describe('MarkSvg', () => {
     expect(shapes).toHaveLength(1);
     expect(shapes[0]?.type).toBe(Path);
     expect(shapes[0]?.props).toEqual({ d: MARK.d, fill: 'a-fill', fillRule: 'evenodd' });
+  });
+
+  it('draws the shape in a gradient across its box, kept in the drawing itself', () => {
+    const mark: Node = MarkSvg({
+      size: 26,
+      fill: {
+        id: 'a-paint',
+        angle: 135,
+        stops: [
+          ['a-start', 0],
+          ['an-end', 1],
+        ],
+      },
+    });
+    const [paint, shape] = Children.toArray(mark.props.children) as Node[];
+    expect(paint?.type).toBe(LinearGradientDef);
+    expect(paint?.props).toEqual({
+      id: 'a-paint',
+      line: { x1: 0, y1: 0, x2: 64, y2: 64 },
+      stops: [
+        ['a-start', 0],
+        ['an-end', 1],
+      ],
+    });
+    expect(shape?.props).toEqual({ d: MARK_SMALL.d, fill: 'url(#a-paint)', fillRule: 'evenodd' });
   });
 
   it('draws the small drawing at a small size', () => {

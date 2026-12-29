@@ -414,10 +414,10 @@ describe('Rail', () => {
     }
   });
 
-  it('draws the lockup in the labeled rail and its tile alone in the icons rail', () => {
+  it('draws the lockup in the labeled rail and its mark alone in the icons rail', () => {
     const lockup = within(drawState('labeledHome')).getByRole('img');
-    const [tile, name] = [...lockup.children] as HTMLElement[];
-    expect(tile?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 64 64');
+    const [mark, name] = [...lockup.children] as HTMLElement[];
+    expect(mark?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 64 64');
     expect(name?.style.height).toBe(`${String(size.wordmarkCap.rail)}px`);
     expect(name?.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 5100 745');
     expect(lockup.parentElement?.style.marginBottom).toBe(`${String(space.x8)}px`);
@@ -425,9 +425,9 @@ describe('Rail', () => {
     const alone = within(drawState('iconsHome')).getByRole('img');
     expect(alone.children).toHaveLength(1);
     expect(alone.querySelector('svg')?.getAttribute('viewBox')).toBe('0 0 64 64');
-    expect((alone.firstElementChild as HTMLElement).style.borderRadius).toBe(
-      `${String(radius.small)}px`,
-    );
+    // The mark has no box, and the rows under it start where they do in the labeled rail.
+    expect((alone.firstElementChild as HTMLElement).style.borderRadius).toBe('');
+    expect(alone.style.minHeight).toBe(lockup.style.minHeight);
     expect(alone.parentElement?.style.alignItems).toBe('center');
   });
 

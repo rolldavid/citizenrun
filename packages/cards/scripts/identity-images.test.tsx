@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
-import { color, fixed, size } from '@citizenrun/shared';
+import { color, fixed, gradient, space } from '@citizenrun/shared';
 import sharp from 'sharp';
 import { describe, expect, it } from 'vitest';
 import { MARK, MARK_TILE } from '../src/brand/mark.ts';
@@ -98,8 +98,8 @@ describe('identity images', () => {
         [`${IMAGES}/adaptive-icon-background.png`, 1024, 1024, false],
         [`${IMAGES}/notification-icon.png`, 96, 96, true],
         [`${IMAGES}/favicon.png`, 48, 48, true],
-        [`${IMAGES}/splash-icon.png`, 708, 128, true],
-        [`${IMAGES}/splash-icon-dark.png`, 708, 128, true],
+        [`${IMAGES}/splash-icon.png`, 700, 120, true],
+        [`${IMAGES}/splash-icon-dark.png`, 700, 120, true],
         ['apps/mobile/public/apple-touch-icon.png', 180, 180, false],
         ['apps/mobile/public/icon-192.png', 192, 192, true],
         ['apps/mobile/public/icon-512.png', 512, 512, true],
@@ -291,22 +291,42 @@ describe('identity images', () => {
     expect(MARK.disc / MARK_TILE.size).toBeLessThan(0.8);
   });
 
-  it('the splash images are the lockup: the tile, then the name in the text color of the theme', async () => {
-    expect(SPLASH).toMatchObject({ tile: size.chipSmall, cap: 20, width: 177, height: 32 });
+  it('the splash images are the lockup: the mark in its gradient, then the name in the text color', async () => {
+    expect(SPLASH).toMatchObject({ mark: 30, gap: space.x2, cap: 20, width: 175, height: 30 });
     for (const theme of ['light', 'dark'] as const) {
       const file = `${IMAGES}/${theme === 'light' ? 'splash-icon' : 'splash-icon-dark'}.png`;
       const splash = await drawn(file);
       const s = SPLASH_SCALE;
-      // The tile's corner is clear and its middle is not; the gap after it is clear.
+      // Nothing behind the circles: the corner of their box, the first ring and the gap are clear.
+      const unit = (SPLASH.mark * s) / 64;
       expect(at(splash, 0, 0)[3], theme).toBe(0);
-      expect(at(splash, 2 * s, 16 * s)[3], theme).toBe(255);
-      expect(at(splash, (SPLASH.tile + SPLASH.gap / 2) * s, 16 * s)[3], theme).toBe(0);
+      expect(at(splash, 32 * unit, 14 * unit)[3], theme).toBe(0);
+      expect(at(splash, (SPLASH.mark + SPLASH.gap / 2) * s, 15 * s)[3], theme).toBe(0);
+      // The outer circle goes from the first color at the top left to the last at the lower right.
+      const mark = gradient[theme].mark.stops.map(([stop]) => stop);
+      const channelOf = (stop: string | undefined, from: number): number =>
+        Number.parseInt((stop ?? '').slice(from, from + 2), 16);
+      const mix = (share: number): number[] =>
+        [1, 3, 5].map(
+          (from) => channelOf(mark[0], from) * (1 - share) + channelOf(mark[1], from) * share,
+        );
+      for (const [x, y] of [
+        [12, 12],
+        [32, 4],
+        [54, 54],
+      ] as const) {
+        const pixel = at(splash, x * unit, y * unit);
+        expect(pixel[3], theme).toBe(255);
+        mix((x + y) / 128).forEach((channel, index) => {
+          expect(Math.abs((pixel[index] ?? 0) - channel), theme).toBeLessThanOrEqual(3);
+        });
+      }
       // The stem of the first capital, in the theme's text color.
       const box = inked(splash);
       expect(box.right, theme).toBeGreaterThan((SPLASH.width - 2) * s);
       let name: Rgba | null = null;
-      for (let x = (SPLASH.tile + SPLASH.gap) * s; x < splash.width && name === null; x += 1) {
-        const pixel = at(splash, x, 16 * s);
+      for (let x = (SPLASH.mark + SPLASH.gap) * s; x < splash.width && name === null; x += 1) {
+        const pixel = at(splash, x, 15 * s);
         if (pixel[3] === 255) name = pixel;
       }
       expect(name === null ? null : hex(name), theme).toBe(color[theme].text.toUpperCase());

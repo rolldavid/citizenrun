@@ -65,7 +65,7 @@ const ICON_SIZES = [
   ['standard', 24],
 ] as const;
 const MARKS = ['wordmark-minimum', 'wordmark-app-bar', 'wordmark-rail'] as const;
-const LOCKUPS = ['lockup-app-bar', 'lockup-rail', 'lockup-tile'] as const;
+const LOCKUPS = ['lockup-app-bar', 'lockup-rail', 'lockup-mark'] as const;
 
 /** The six offices drawn first, with the size of the spot each source declares. */
 const FIRST_SIX = {
@@ -324,15 +324,15 @@ describe('ArtScreen', () => {
     expect([...heights].sort((a, b) => a - b)).toEqual(heights);
     expect(new Set(heights).size).toBe(3);
 
-    // The lockup: in the phone's bar, in the rail and its tile alone, each one image named once.
+    // The lockup: in the phone's bar, in the rail and its mark alone, each one image named once.
     for (const lockup of LOCKUPS) {
       const image = within(at(`art.${lockup}`)).getByRole('img', { name: BRAND.displayName });
-      const [tile, name] = [...image.children] as HTMLElement[];
-      expect(tile?.style.borderRadius, lockup).toBe(`${String(radius.small)}px`);
-      expect(tile?.querySelector('path')?.getAttribute('fill'), lockup).toBe(color.light.onHero);
-      expect(name === undefined, lockup).toBe(lockup === 'lockup-tile');
+      const [mark, name] = [...image.children] as HTMLElement[];
+      expect(mark?.style.borderRadius, lockup).toBe('');
+      expect(mark?.querySelector('path')?.getAttribute('fill'), lockup).toMatch(/^url\(#/);
+      expect(name === undefined, lockup).toBe(lockup === 'lockup-mark');
     }
-    // On a gradient the two with a name lose the tile: the mark and the name are white.
+    // On a gradient the mark and the name are white.
     const gradient = at('art.lockup-ground-gradient');
     for (const lockup of LOCKUPS.slice(0, 2)) {
       const image = within(at(`art.${lockup}-on-gradient`)).getByRole('img');
@@ -344,7 +344,7 @@ describe('ArtScreen', () => {
         lockup,
       ).toEqual([color.light.onHero, color.light.onHero]);
     }
-    expect(document.querySelector('[data-testid="art.lockup-tile-on-gradient"]')).toBeNull();
+    expect(document.querySelector('[data-testid="art.lockup-mark-on-gradient"]')).toBeNull();
 
     expect(errors).not.toHaveBeenCalled();
     expect(warnings).not.toHaveBeenCalled();
