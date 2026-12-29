@@ -1,4 +1,4 @@
-import { assertNever, seatsNotKnown } from '@citizenrun/shared';
+import { assertNever, nobodyElseRan, seatsNotKnown } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { CardContext } from '../feed.ts';
 import { officeSourceLines } from '../text/source-line.ts';
@@ -10,14 +10,20 @@ import type { PosterModel } from './poster-parts.ts';
 import type { SourceLines } from './region-models.ts';
 import { deadlineAltSentence, payAltSentence, titleAltSentence } from './run-against.ts';
 
-// CARD-sleeper-win: an office nobody ran for, or one won by a few votes, as a poster.
+// CARD-sleeper-win: an office whose last race was uncontested, or one won by a few votes, as a poster.
 
-/** The statement: nobody ran, or the margin it was won by. */
+function uncontestedStatement(data: SleeperWinData, t: TFunction): string {
+  return nobodyElseRan(data.result)
+    ? t('cards:results.uncontested')
+    : t('cards:results.noneListed');
+}
+
+/** The statement: nobody else ran, or the margin it was won by. */
 function statementOf(data: SleeperWinData, t: TFunction): string {
   const { result } = data;
   switch (data.sleeper) {
     case 'uncontested':
-      return t('cards:sleeper.nobodyRan');
+      return uncontestedStatement(data, t);
     case 'close':
       if (result.marginVotes !== null) {
         // With the number of seats not known, nobody is said to have won alone (D-1111).
@@ -26,7 +32,7 @@ function statementOf(data: SleeperWinData, t: TFunction): string {
           : t('cards:sleeper.wonBy', { count: result.marginVotes });
       }
       // A close result always has its margin; without one the statement says only what is known.
-      return result.contested === false ? t('cards:sleeper.nobodyRan') : t('cards:results.in');
+      return result.contested === false ? uncontestedStatement(data, t) : t('cards:results.in');
     default:
       return assertNever(data.sleeper);
   }
@@ -37,7 +43,7 @@ function secondOf(data: SleeperWinData, t: TFunction): string {
   const year = data.result.electionDate.slice(0, 4);
   switch (data.sleeper) {
     case 'uncontested':
-      return seatsNotKnown(data.office)
+      return seatsNotKnown(data.office) || !nobodyElseRan(data.result)
         ? t('cards:sleeper.secondUncontestedRace', { year })
         : t('cards:sleeper.secondUncontested', { year });
     case 'close':

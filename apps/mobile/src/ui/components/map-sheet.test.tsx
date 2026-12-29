@@ -421,18 +421,18 @@ describe('MapSheet', () => {
     expect(STATES.payUpTo.offices[0]).toMatchObject({
       title: 'County Council, District 2',
       line: 'Fixture Wren County, ZZ · pays up to $12,000 a year',
-      deadline: { flagLabel: null, text: 'closes Fri, Nov 27' },
+      deadline: { flagLabel: null, text: 'Closes Fri, Nov 27' },
     });
     expect(STATES.president.offices[0]).toMatchObject({
       illustration: 'us-president',
       title: 'President',
       line: 'Fixture Nation, US · pays $400,000 a year',
-      deadline: { flagLabel: null, text: 'filing deadline not known yet' },
+      deadline: { flagLabel: null, text: 'Filing deadline not known yet' },
     });
   });
 
   it('payUpTo and president states render the line', async () => {
-    const CLOSING = { payUpTo: 'closes Fri, Nov 27', president: 'filing deadline not known yet' };
+    const CLOSING = { payUpTo: 'Closes Fri, Nov 27', president: 'Filing deadline not known yet' };
     for (const state of ['payUpTo', 'president'] as const) {
       const props = STATES[state];
       const [first] = props.offices;
@@ -473,7 +473,7 @@ describe('MapSheet', () => {
     expect(first.textContent).toContain('City Council, Ward 3');
     expect(first.textContent).toContain('Fixture Alder, ZZ · pays $18,400 a year');
     expect(first.textContent).toContain('5 days to file');
-    expect(first.textContent).toContain('closes Fri, Nov 20');
+    expect(first.textContent).toContain('Closes Fri, Nov 20');
     // The office tile and the chevron are decoration; the issue tile is named.
     expect(
       within(first)
@@ -615,13 +615,13 @@ describe('MapSheet', () => {
     const water = part(testID, 'fixture-office-3');
     // An unknown pay and an unknown deadline are said, never left out and never guessed.
     expect(water.textContent).toContain('pay not known yet');
-    expect(water.textContent).toContain('filing deadline not known yet');
+    expect(water.textContent).toContain('Filing deadline not known yet');
     // A day count never stands without its date.
     for (const state of ['half', 'myIssues', 'longTitles'] as const) {
       await open(ALL[state]);
       for (const row of rows(ALL[state].testID)) {
         if (/\d+ days? to file/.test(row.textContent)) {
-          expect(row.textContent, state).toMatch(/closes \w{3}, \w{3} \d+/);
+          expect(row.textContent, state).toMatch(/Closes \w{3}, \w{3} \d+/);
         }
       }
     }
@@ -649,7 +649,7 @@ describe('MapSheet', () => {
       expect(within(link).getByText(office.line), office.title).toBeTruthy();
       if (office.deadline === null) {
         // No closing line where no next election is known.
-        expect(link.textContent, office.title).not.toMatch(/closes|closed|opens|not known yet/);
+        expect(link.textContent, office.title).not.toMatch(/closes|closed|opens|not known yet/i);
       } else {
         expect(within(link).getByText(office.deadline.text), office.title).toBeTruthy();
       }
@@ -664,7 +664,7 @@ describe('MapSheet', () => {
       throw new Error('the sheet draws no row');
     }
     const flag = within(first).getByText('5 days to file');
-    const date = within(first).getByText('closes Fri, Nov 20');
+    const date = within(first).getByText('Closes Fri, Nov 20');
     expect(flag.compareDocumentPosition(date) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
     // Both the title and the pay line wrap.
     const line = within(first).getByText(officeAt(0).line);
@@ -747,7 +747,7 @@ describe('MapSheet', () => {
 
   it('win states', async () => {
     expect(STATES.win.offices.map((office) => office.win)).toEqual([
-      'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · File by Friday, November 27, 2026 · $25 fee',
+      'Won by 530 votes in 2024 · 38.2% turnout · About 640 votes to win · $25 fee',
       'Unopposed in 2024 · Dana Okafor raised $152,000 (winners: about $98,000)',
       null,
       null,

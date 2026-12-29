@@ -379,7 +379,8 @@ describe('Tennessee, the merged template', () => {
         .map((o) => [o.title, o.office_type_id, o.seats, o.party_selection])
         .sort(byTitle),
     ).toEqual([
-      ['Davidson County Democratic Party County Chair', 'party-committee', 1, 'primary_ballot'],
+      // Tenn. Code Ann. § 2-13-204(b)(2) names the chairs, not how they are chosen.
+      ['Davidson County Democratic Party County Chair', 'party-committee', 1, null],
       [
         'Davidson County Democratic Party State Executive Committeeman',
         'party-committee',

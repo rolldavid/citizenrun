@@ -1,4 +1,5 @@
 // MAP-your-districts: the viewer's districts as the map takes them.
+import { districtTitle } from '@citizenrun/shared';
 import type { ViewerDistrict } from '@citizenrun/shared';
 
 import type { MapViewerDistrict } from '../map/office-map.types';
@@ -9,7 +10,7 @@ export function toMapViewerDistrict(item: ViewerDistrict): MapViewerDistrict {
   return {
     districtId: district.id,
     tileId: district.tileId,
-    name: district.name,
+    name: districtTitle(district.name),
     level: district.level,
     exact: district.geometryQuality === 'exact' && !item.approximate,
     outline: item.outline,

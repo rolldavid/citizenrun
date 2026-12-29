@@ -1,4 +1,4 @@
-import { assertNever } from '@citizenrun/shared';
+import { assertNever, districtTitle } from '@citizenrun/shared';
 import type { LocationResult } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -57,7 +57,7 @@ export function DistrictRows({ districts }: DistrictRowsProps): JSX.Element {
             <ListRow
               size="compact"
               form={inPane ? 'inCard' : 'floating'}
-              title={district.name}
+              title={districtTitle(district.name)}
               subtitle={approximate ? t('settings:location.levelApprox', { level }) : level}
               testID="settings.location-district"
             />

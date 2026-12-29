@@ -227,8 +227,9 @@ function pastResults(contested: boolean): ResultView[] {
       kind: 'general',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
-      totalVotes: 34505,
+      totalVotes: contested ? 34505 : 18204,
       turnoutPct: null,
       winnerVotes: 18204,
       marginVotes: contested ? 1903 : null,
@@ -250,6 +251,7 @@ function pastResults(contested: boolean): ResultView[] {
       kind: 'general',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
       totalVotes: 30112,
       turnoutPct: null,
@@ -1968,6 +1970,45 @@ export const officeIncomingRunoff: OfficeViewModel = ready({
   })),
 });
 
+/**
+ * Three races with one name each: the law declared the first winner without a vote, the second has no
+ * count on file and no such law, and the third was voted on.
+ */
+export const officeNoVoteHeld: OfficeViewModel = ready(
+  withOffice({
+    results: pastResults(true)
+      .slice(1, 2)
+      .flatMap((result) => {
+        const uncounted = {
+          ...result,
+          totalVotes: null,
+          winnerVotes: null,
+          marginVotes: null,
+          candidates: [{ name: 'Fixture Holder', party: 'democratic', votes: 0, winner: true }],
+        };
+        return [
+          {
+            ...uncounted,
+            id: '01890000-0000-7000-8000-000000000197',
+            electionDate: '2026-11-03',
+            sourceUrl: 'https://clerk.example.test/fixture-declared-elected-2026',
+            noVote: {
+              seats: 1,
+              law: 'Fixture Election Code 10.515',
+              lawUrl: 'https://law.example.test/fixture-election-code-10-515',
+            },
+          },
+          {
+            ...uncounted,
+            id: '01890000-0000-7000-8000-000000000198',
+            electionDate: '2024-11-05',
+          },
+          result,
+        ];
+      }),
+  }),
+);
+
 /** A board that filled several seats on one day, each in a contest of its own. */
 export const officeResultSeats: OfficeViewModel = ready(
   withOffice({
@@ -2310,6 +2351,7 @@ export const officeLastBallot: OfficeViewModel = ready(
         ranOnBallot(75, 'Fixture Candidate Ennis', 'democratic'),
         ranOnBallot(76, 'Fixture Candidate Frye', 'republican'),
       ],
+      otherDateMetas: [],
       peopleCount: 6,
     },
   }),
@@ -3028,6 +3070,7 @@ const RETENTION_OFFICE: OfficeDetail = {
       kind: 'retention',
       party: null,
       seat: null,
+      noVote: null,
       turnoutClass: 'presidential_general',
       totalVotes: 100000,
       turnoutPct: null,
@@ -3414,6 +3457,31 @@ function electorContestsOf(popular: boolean): Contest[] {
 
 export const officePresident: OfficeViewModel = ready(
   depthData({ ...PRESIDENT_OFFICE, electorContests: electorContestsOf(true) }),
+);
+
+/** The same places before the vote: how many electors each chooses, and who printed it. */
+const NEXT_CONTESTS: readonly Contest[] = electorContestsOf(true).map((contest, index) => ({
+  ...contest,
+  id: `01890000-0000-7000-8000-${String(710000000000 + index)}`,
+  electionDate: '2028-11-07',
+  totalVotes: null,
+  marginVotes: null,
+  marginPoints: null,
+  candidates: null,
+  certified: false,
+  sourceUrl: null,
+  checkedAt: null,
+  fieldMeta: {
+    electoralVotes: proof(ELECTORAL_SOURCE, 'Fixture: the electors of each state.'),
+  },
+}));
+
+// Both elections are on file: the electors of the one to come, and how each state voted last time.
+export const officePresidentNextVote: OfficeViewModel = ready(
+  depthData({
+    ...PRESIDENT_OFFICE,
+    electorContests: [...NEXT_CONTESTS, ...electorContestsOf(true)],
+  }),
 );
 
 // No state's result is on file.

@@ -218,7 +218,7 @@ describe('Iowa party family', () => {
           'party-committee',
           1,
           null,
-          'caucus',
+          'party_meeting',
           false,
           `county_approx:${key ?? ''}`,
         ],
@@ -262,8 +262,12 @@ describe('Iowa party family', () => {
         const offices = officesOf(run, `party:IA:${geoid}:${party}`);
         expect(offices).toHaveLength(3);
         for (const office of offices) {
-          expect(office.party_selection).toBe('caucus');
-          expect(office.field_meta['party_selection']?.rule_citation).toBe('Iowa Code § 43.4(1)');
+          // The caucuses elect the committee and the delegates; the committee elects its chair.
+          const chair = office.office_type_id === 'party-committee';
+          expect(office.party_selection).toBe(chair ? 'party_meeting' : 'caucus');
+          expect(office.field_meta['party_selection']?.rule_citation).toBe(
+            chair ? 'Iowa Code § 43.100(1)' : 'Iowa Code § 43.4(1)',
+          );
           expect(electionsOf(run, office.slug)).toEqual([]);
         }
       }

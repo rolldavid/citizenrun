@@ -405,7 +405,8 @@ describe('New Mexico, the merged template', () => {
         'Bernalillo County Democratic Party Central Committee Member',
         'party-committee',
         1,
-        'party_meeting',
+        // NMSA 1978, § 1-7-3(H) has meetings elect officers and delegates; it names no members.
+        null,
       ],
       [
         'Bernalillo County Democratic Party Convention Delegate',

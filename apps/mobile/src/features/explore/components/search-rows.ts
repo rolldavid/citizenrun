@@ -1,4 +1,4 @@
-import { assertNever, nameMatch } from '@citizenrun/shared';
+import { assertNever, nameMatch, districtTitle } from '@citizenrun/shared';
 
 import type { OfficeEntry, UserEntry } from '@/lib/view-models/common.types';
 import { navigateTo } from '@/lib/navigation';
@@ -42,7 +42,11 @@ function personLeads({ order, people, answeredText }: ExploreSearch): boolean {
  * few people, then more offices. The places go before them, but after a person whom the text names.
  */
 function rowsOf(search: ExploreSearch): SearchRow[] {
-  const places = search.places.map(({ id, label }): SearchRow => ({ kind: 'place', id, label }));
+  const places = search.places.map(({ id, label }): SearchRow => ({
+    kind: 'place',
+    id,
+    label: districtTitle(label),
+  }));
   const left: Record<SearchKind, SearchRow[]> = {
     offices: search.offices.map((entry) => ({ kind: 'office', entry })),
     people: search.people.map((entry) => ({ kind: 'person', entry })),

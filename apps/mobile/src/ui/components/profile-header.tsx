@@ -18,7 +18,7 @@ export type ProfileHeaderProps = {
   image: { key: string; url: string } | null;
   name: string | null;
   handle: string;
-  /** A C-Tag beside the name: the owner's own candidacy. */
+  /** A C-Tag, the owner's own candidacy: beside the name on a phone, else beside the handle. */
   tag: ReactElement | null;
   bio: string | null;
   link: { href: string; domain: string } | null;
@@ -65,6 +65,15 @@ const NAME_ROW: ViewStyle = {
 };
 const NAME: ViewStyle = { flexShrink: 1, maxWidth: '100%' };
 const NAME_WITH_HANDLE: ViewStyle = { gap: space.x1, maxWidth: '100%' };
+// The tag stands in the room round the handle's line: it comes after the page, and moves nothing.
+const HANDLE_ROW: ViewStyle = {
+  flexDirection: 'row',
+  flexWrap: 'wrap',
+  alignItems: 'center',
+  columnGap: space.x2,
+  maxWidth: '100%',
+};
+const TAG_BESIDE_HANDLE: ViewStyle = { marginVertical: -space.x2, maxWidth: '100%' };
 const WIDE_ACTIONS: ViewStyle = {
   flexDirection: 'row',
   flexWrap: 'wrap',
@@ -194,7 +203,6 @@ export function ProfileHeader({
                 {name ?? handle}
               </Text>
             </View>
-            {tag === null ? null : <View>{tag}</View>}
             {actions.length === 0 && more === null && support === null ? null : (
               <View style={WIDE_ACTIONS}>
                 {actions.map((action, index) => (
@@ -204,11 +212,16 @@ export function ProfileHeader({
                 {more}
               </View>
             )}
+            {/* With no name the handle stands in its place, and the tag after the buttons. */}
+            {tag === null || name !== null ? null : <View>{tag}</View>}
           </View>
           {name === null ? null : (
-            <Text role="meta" tone="secondary">
-              {AT + handle}
-            </Text>
+            <View style={HANDLE_ROW}>
+              <Text role="meta" tone="secondary">
+                {AT + handle}
+              </Text>
+              {tag === null ? null : <View style={TAG_BESIDE_HANDLE}>{tag}</View>}
+            </View>
           )}
         </View>
         {figures}

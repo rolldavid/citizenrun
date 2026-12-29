@@ -212,7 +212,7 @@ describe('New Jersey party family', () => {
           'party-committee',
           1,
           null,
-          'primary_ballot',
+          'party_meeting',
           `county_approx:${key}`,
           false,
         ],
@@ -339,7 +339,7 @@ describe('New Jersey statute pass, party', () => {
         offices.map((o) => [o.office_type_id, o.party_selection, o.term_years]),
         jurisdiction,
       ).toEqual([
-        ['party-committee', 'primary_ballot', null],
+        ['party-committee', 'party_meeting', null],
         ['party-precinct-committee', 'primary_ballot', null],
       ]);
       const committeeMember = offices.find((o) => o.office_type_id === 'party-precinct-committee');

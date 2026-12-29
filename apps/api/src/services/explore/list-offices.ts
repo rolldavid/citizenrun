@@ -265,6 +265,7 @@ function openingOf(filters: OfficeListFilters): OpeningOf | null {
 /** At most `want` + 1 offices outside the opening order after `after`, by Opportunity. */
 type OpeningRead = {
   of: OpeningOf;
+  todayPagoPago: string;
   rest: (after: OfficeListAfter, want: number) => Promise<OfficeListDbRow[]>;
 };
 
@@ -278,9 +279,12 @@ async function openingRows(
   input: { cursor: OfficeListCursor | null; limit: number; opening: OpeningRead },
 ): Promise<{ rows: OfficeListRow[]; hasMore: boolean; total: null } | null> {
   const { cursor, limit, opening } = input;
+  const { todayPagoPago } = opening;
   const place = cursor?.w ?? 0;
   const first =
-    place === 'past' ? [] : await officeOpeningPage(db, { ...opening.of, place, limit: limit + 1 });
+    place === 'past'
+      ? []
+      : await officeOpeningPage(db, { ...opening.of, todayPagoPago, place, limit: limit + 1 });
   if (cursor === null && first.length === 0) {
     return null;
   }
@@ -467,6 +471,7 @@ export async function listOfficeRows(
       ) {
         opening = {
           of,
+          todayPagoPago,
           rest: (after, want) =>
             officeListRankedPage(db, { ...ranked, after, limit: want, pastOpening: of }),
         };

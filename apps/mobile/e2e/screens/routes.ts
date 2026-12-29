@@ -4221,6 +4221,11 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
+    id: 'office-slug-office-no-vote-held',
+    path: '/dev/screens/office-slug/officeNoVoteHeld',
+    auth: 'none',
+  },
+  {
     id: 'office-slug-office-result-seats',
     path: '/dev/screens/office-slug/officeResultSeats',
     auth: 'none',
@@ -8558,6 +8563,11 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'office-slug-office-president',
     path: '/dev/screens/office-slug/officePresident',
+    auth: 'none',
+  },
+  {
+    id: 'office-slug-office-president-next-vote',
+    path: '/dev/screens/office-slug/officePresidentNextVote',
     auth: 'none',
   },
   {

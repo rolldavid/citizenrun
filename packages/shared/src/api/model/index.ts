@@ -780,6 +780,7 @@ export * from './restoreSessionBody.ts';
 export * from './restoreSessionBodyCredential.ts';
 export * from './restoreSessionBodyCredentialResponse.ts';
 export * from './restoreSessionBodyCredentialType.ts';
+export * from './resultNoVote.ts';
 export * from './resultView.ts';
 export * from './resultViewCandidatesItem.ts';
 export * from './resultViewRetention.ts';
