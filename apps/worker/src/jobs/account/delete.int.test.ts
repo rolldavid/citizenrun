@@ -211,6 +211,7 @@ const NOT_USER_DATA: Readonly<Record<string, string>> = {
   candidacies: 'civic data loaded from public records',
   candidacy_filings: 'civic data loaded from public records',
   data_bundles: 'data-load history with no user id',
+  activity_reads: 'how far the news of each load was read, with no user id',
   bundle_changes: 'data-load history with no user id',
   state_rules: 'per-state rules; the admin column is cleared by its foreign key',
   usage_counters: 'service counters with no user id',

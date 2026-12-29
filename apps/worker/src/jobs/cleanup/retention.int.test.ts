@@ -216,6 +216,7 @@ const RETENTION_CLASSIFICATION: Readonly<Record<string, Classification>> = {
   claims: 'until_account_deleted',
   help_offers: 'until_account_deleted',
   data_bundles: 'permanent',
+  activity_reads: { none: 'ends with its load' },
   admin_actions: 'permanent',
   district_parts: { none: 'replaced by data loads, never by age' },
   district_fallbacks: { none: 'replaced by data loads, never by age' },
