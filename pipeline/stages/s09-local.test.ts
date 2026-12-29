@@ -62,6 +62,7 @@ import {
   readCountyLocalDirectory,
 } from '../sources/state-local-rosters/county-local-directories.ts';
 import { OFFICE_REFS_FILE } from './shared/office-ref.ts';
+import type { OfficeRefRow } from './shared/office-ref.ts';
 import {
   COUNCIL,
   EDITION,
@@ -10943,8 +10944,9 @@ describe('paid strong-model roster names only fill genuinely empty seats', () =>
         {
           office_key: vacantSlug,
           seat_label: null,
+          start: null,
+          end: null,
           source_url: 'https://www.fixturecity.gov/clerk',
-          quote: 'Clerk seat is vacant.',
           checked_at: OLDER,
         },
       ],

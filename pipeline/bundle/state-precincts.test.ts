@@ -371,6 +371,7 @@ describe('state-precincts bundle cutover guard', () => {
       powerPhrases: [],
       searchSynonyms: [],
       zipCentroids: [],
+      nationPeople: [],
     };
     expect(checkStatePrecinctMap(idBundle, idSpec, false)).toBe(true);
 
@@ -447,6 +448,7 @@ describe('state-precincts bundle cutover guard', () => {
       powerPhrases: [],
       searchSynonyms: [],
       zipCentroids: [],
+      nationPeople: [],
     };
     expect(checkStatePrecinctMap(ohBundle, ohSpec, false)).toBe(true);
     ohBundle.states[0]?.rows.districts.push(district('tiger:vtd:39155000001'));
@@ -509,6 +511,7 @@ describe('state-precincts bundle cutover guard', () => {
       powerPhrases: [],
       searchSynonyms: [],
       zipCentroids: [],
+      nationPeople: [],
     };
     expect(checkStatePrecinctMap(mtBundle, mtSpec, false)).toBe(true);
     // Dropping one of the two sex-specific offices must fail completeness.
@@ -569,6 +572,7 @@ describe('state-precincts bundle cutover guard', () => {
       powerPhrases: [],
       searchSynonyms: [],
       zipCentroids: [],
+      nationPeople: [],
     };
     expect(checkStatePrecinctMap(bundle, ksSpec, false)).toBe(true);
     // Adding a Sedgwick 2020 VTD collides with Sedgwick's replacement and throws.

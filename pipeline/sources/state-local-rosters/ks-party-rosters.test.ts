@@ -1,3 +1,4 @@
+import { Readable } from 'node:stream';
 import { describe, expect, it } from 'vitest';
 import type { PipelineEnv } from '../../env.ts';
 import type { Fetcher } from '../../lib/fetch/types.ts';
@@ -458,16 +459,15 @@ describe('ks-party-rosters (sitting county clerk rosters + KS Dem county chairs)
       fetch() {
         throw new Error('fetch() must not be called for KS precinct rosters');
       },
+      download() {
+        throw new Error('download() must not be called for KS precinct rosters');
+      },
       async stream(req, consume) {
         streamedOpts.push({ url: req.url, transientStream: req.transientStream });
         const payload = req.url.includes('thomascountyks.gov')
           ? Buffer.from(thomasHtml, 'utf-8')
           : fakePdf;
-        async function* chunks() {
-          await Promise.resolve();
-          yield new Uint8Array(payload);
-        }
-        const status = await consume(chunks(), {
+        const status = await consume(Readable.from([payload]), {
           status: 200,
           finalUrl: req.url,
           contentType: req.url.includes('thomascountyks.gov') ? 'text/html' : 'application/pdf',

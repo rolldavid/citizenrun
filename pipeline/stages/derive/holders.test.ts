@@ -3354,6 +3354,7 @@ describe('derived holders', () => {
         party: null,
         turnout_class: 'midterm_general' as const,
         deadline_conflict: null,
+        elects_outright: false,
         field_meta: {},
       };
       const contestTerms = new Map([
@@ -3409,8 +3410,11 @@ describe('derived holders', () => {
               field: 'vacant_seats_up_next',
               value: 1,
               evidence: {
+                kind: 'notice',
+                value: 1,
                 source_url: 'https://example.gov/notice',
                 quote: 'Seat declared vacant following resignation.',
+                rule_citation: null,
                 checked_at: '2026-12-27T12:00:00.000Z',
               },
               origin: 's06-extract',
@@ -3441,7 +3445,7 @@ describe('derived holders', () => {
               source: 'openstates-settings',
               vacated_on: null,
               vacant_until: '2027-01-03',
-              status: today >= '2027-01-03' ? 'review_due' : 'active',
+              status: today >= '2027-01-03' ? 'review_due' : 'vacant',
               source_url: 'https://example.gov/settings.yml',
               checked_at: '2027-01-05T12:00:00.000Z',
             },
@@ -4111,7 +4115,7 @@ describe('derived holders', () => {
       const win2026 = result(mdCouncil, '2026-11-03', {
         candidates: [{ name: 'Morgan Winner', party: 'republican', votes: 9500, winner: true }],
       });
-      const stalePerson = person('directory:md:old', 'Pat Incumbent');
+      const stalePerson = person('directory:md:old', { name: 'Pat Incumbent' });
       const staleHolder = holder(mdCouncil, stalePerson.source_key, {
         since: '2022-12-05',
         term_end: '2026-12-31',

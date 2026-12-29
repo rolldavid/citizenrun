@@ -70,7 +70,6 @@ function makeCountyPageHolding(
   const url = `https://www.co.${countySlug}.tx.us/page/sheriff`;
   return makeHolding({
     kind: 'body_page',
-    directory: undefined,
     officeKey,
     name,
     first,
@@ -688,7 +687,6 @@ describe('Texas county treasurer Ellis County exception', () => {
     // 3. Independent county page corroborating CTAT in Ellis County (e.g. after CTAT corrects its roster) wins.
     const ellisCountyPage = makeHolding({
       kind: 'body_page',
-      directory: undefined,
       officeKey: TX_ELLIS_COUNTY_TREASURER_OFFICE_KEY,
       name: 'Taylor Staffmember',
       first: 'Taylor',

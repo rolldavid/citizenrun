@@ -338,7 +338,7 @@ export function buildTxSheriffBallotIndex(input: {
     readonly electionDate: string;
     readonly candidateKeys: Set<string>;
     readonly nonWriteInPrimaryKeys: Set<string>;
-    readonly hasWriteIn: boolean;
+    hasWriteIn: boolean;
     readonly certifiedWinnerKeys: Set<string>;
   };
 
@@ -436,7 +436,8 @@ export function buildTxSheriffBallotIndex(input: {
           bucket.certifiedWinnerKeys.add(key);
         }
       }
-      if (!cand.write_in) {
+      const isWriteIn = cand.party === 'write_in' || /\bwrite[- ]?in\b/i.test(cand.name);
+      if (!isWriteIn) {
         const firstKey = keys[0];
         if (firstKey !== undefined) bucket.nonWriteInPrimaryKeys.add(firstKey);
       } else {

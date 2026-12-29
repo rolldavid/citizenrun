@@ -1108,9 +1108,9 @@ export function processPortalNoticeBatch(
     }
     if (state === 'PA') {
       const paTax = extractPaTaxCollectorVacancyNotice(notice.title, safeBody, {
-        county: notice.county,
-        publishedDate: notice.publishedDate,
-        url: notice.url,
+        county: notice.county ?? null,
+        publishedDate: notice.publishedDate ?? null,
+        url: notice.url ?? null,
       });
       if (paTax !== null) paTaxCollectorVacancies.push(paTax);
     }

@@ -199,18 +199,21 @@ describe('Wisconsin DOJ WILENET county sheriffs adapter', () => {
         jurisdictionKey: 'census:550030',
         officeTypeId: 'sheriff',
         seats: 1,
+        label: null,
       },
       {
         slug: 'wi-ashland-county-district-attorney',
         jurisdictionKey: 'census:550030',
         officeTypeId: 'district-attorney',
         seats: 1,
+        label: null,
       },
       {
         slug: 'wi-district-attorney-shawano-and-menominee-counties',
         jurisdictionKey: 'state:WI',
         officeTypeId: 'district-attorney',
         seats: 1,
+        label: null,
       },
     ];
     const records = new Map([

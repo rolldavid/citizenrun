@@ -1153,7 +1153,10 @@ export function makeS10Derive(deps: S10Deps): StageModule {
       const specialVacancies: SpecialVacancyNotice[] = [];
       const stateVacantSpecials = specialEntries.filter(
         (entry) =>
-          entry.state === state && entry.vacant === true && entry.election_date >= ctx.today,
+          entry.state === state &&
+          entry.vacant === true &&
+          entry.election_date !== null &&
+          entry.election_date >= ctx.today,
       );
       if (stateVacantSpecials.length > 0) {
         const officesBySlug = new Map(offices.map((o) => [o.slug, o]));
