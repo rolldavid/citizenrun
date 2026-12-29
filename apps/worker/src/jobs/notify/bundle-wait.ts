@@ -85,6 +85,7 @@ function subjectOf(payload: BundleEvent): string {
       return payload.declarationId;
     case 'new_candidacy':
     case 'new_registration':
+    case 'candidacy_changed':
       return payload.candidacyId;
     case 'new_votes':
       return payload.bodyKey;

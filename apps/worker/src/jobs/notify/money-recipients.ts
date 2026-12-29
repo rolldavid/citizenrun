@@ -7,6 +7,8 @@ import {
 import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import { NOTIFY_BATCH_SIZE } from './batching.ts';
+import { FIRST_USER_ID, followerBatchSql } from './followers.ts';
+import type { FollowerBatch } from './followers.ts';
 
 // The recipients of a `new_money` event (J-notify.event, `new_money`; D-948): for each person whose
 // covered cycle total a money load changed, the followers of every office the person currently
@@ -20,9 +22,6 @@ import { NOTIFY_BATCH_SIZE } from './batching.ts';
 export const ALERT_NEW_MONEY_MARKER = '/* alert-new-money */';
 
 const UUID = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
-
-// The keyset start: no user id sorts before it.
-const FIRST_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 /** The candidacy statuses of a filed candidate. */
 const FILED_STATUSES = ['filed', 'qualified', 'on_ballot', 'advanced'] as const;
@@ -41,9 +40,10 @@ type MoneyOfficeDbRow = { office_id: string; person_id: string; cycle: number };
 /**
  * The offices of the event's people: for each person id in `stats.new_money_people[scope]` of the
  * bundle, the newest covered cycle of the scope's loaded cycles with a total, unless a finance link
- * of the person is held or the period's was withdrawn (no older period stands in); then each unretired office the person holds (`officeholders.until` null, and
- * the term not ended at `now` on the office's own day, D-1114)
- * or has a filed candidacy for in the office's next election. One statement.
+ * of the person is held or the period's was withdrawn (no older period stands in); then each
+ * unretired office the person holds (`officeholders.until` null, and the term not ended at `now` on
+ * the office's own day, D-1114) or has a filed candidacy for in the office's next election. One
+ * statement.
  */
 export async function readMoneyOffices(
   db: Db | Tx,
@@ -51,8 +51,8 @@ export async function readMoneyOffices(
 ): Promise<MoneyOffice[]> {
   const { inTerm } = endedTermSql('oh', officeTodaySql(sql`hj.timezone`, input.now));
   // index: data_bundles_pkey, money_person_cycles_person_key, money_scopes_scope_key,
-  // record_holds_active_person, finance_filer_links_person, record_overrides_one_target, officeholders_person, offices_pkey, jurisdictions_pkey,
-  // candidacies_person
+  // record_holds_active_person, finance_filer_links_person, record_overrides_one_target,
+  // officeholders_person, offices_pkey, jurisdictions_pkey, candidacies_person
   const rows = await db.execute<MoneyOfficeDbRow>(
     sql`/* alert-new-money */
         with ids as (
@@ -110,20 +110,16 @@ export async function readMoneyOffices(
   }));
 }
 
-/** One batch of the office's active followers after `after`, by user id. A bookmark is not a follow. */
+/** One batch of active followers. */
 export async function moneyFollowerBatch(
   db: Db | Tx,
-  officeId: string,
-  after: string,
+  batch: FollowerBatch,
 ): Promise<MoneyFollower[]> {
-  // index: follows_target; users_pkey
+  // index: followerBatchSql
   const rows = await db.execute<{ user_id: string; notification_settings: unknown }>(
-    sql`select f.follower_id as user_id, u.notification_settings
-        from follows f
-        join users u on u.id = f.follower_id and u.status = 'active'
-        where f.target_type = 'office' and f.target_id = ${officeId}::uuid
-          and f.follower_id > ${after}::uuid
-        order by f.follower_id
+    sql`select u.id as user_id, u.notification_settings
+        from ${followerBatchSql(batch)}
+        order by u.id
         limit ${NOTIFY_BATCH_SIZE}`,
     'objects',
   );
@@ -134,7 +130,7 @@ export async function moneyFollowerBatch(
 }
 
 /**
- * Every recipient of a `new_money` event, per follower, office and person: the offices of
+ * Every follower of an office a `new_money` event tells, per follower, office and person: the offices of
  * readMoneyOffices and their followers. J-notify.event walks the same readers a batch at a time;
  * this reads them whole.
  */
@@ -146,7 +142,12 @@ export async function moneyRecipients(
   for (const office of await readMoneyOffices(db, input)) {
     let after = FIRST_USER_ID;
     for (;;) {
-      const batch = await moneyFollowerBatch(db, office.officeId, after);
+      const batch = await moneyFollowerBatch(db, {
+        targetType: 'office',
+        targetIds: [office.officeId],
+        after,
+        notTold: [],
+      });
       out.push(...batch.map((follower) => ({ ...follower, ...office })));
       const last = batch.at(-1);
       if (batch.length < NOTIFY_BATCH_SIZE || last === undefined) {

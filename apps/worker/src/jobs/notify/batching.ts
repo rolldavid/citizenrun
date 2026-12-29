@@ -6,15 +6,15 @@ import type { GroupedPushType } from '@citizenrun/shared';
 export const NOTIFY_BATCH_SIZE = 1000;
 /** One push per user and batched type per slot of this many seconds (D-238). */
 export const PUSH_DEBOUNCE_SECONDS = 900;
-/** New filings and registrations are pushed in a 60-second burst window instead (PC04-27, D-945). */
+/** The news of a candidacy is pushed in a 60-second burst window instead (PC04-27, D-945). */
 export const NEW_FILING_DEBOUNCE_SECONDS = 60;
 
 /**
- * The debounce window of a batched type: 60 seconds for `new_filing` and `new_registration`, 900
- * for every other, the news of a load included (D-238).
+ * The debounce window of a batched type: 60 seconds for the news of a candidacy, 900 for every
+ * other, the news of a load included (D-238).
  */
 export function pushDebounceSeconds(type: GroupedPushType): number {
-  return type === 'new_filing' || type === 'new_registration'
+  return type === 'new_filing' || type === 'new_registration' || type === 'candidacy_changed'
     ? NEW_FILING_DEBOUNCE_SECONDS
     : PUSH_DEBOUNCE_SECONDS;
 }
@@ -43,12 +43,14 @@ export function pushDebounceKey(userId: string, type: GroupedPushType): string {
 
 /**
  * Enqueues the push for one inserted row inside the caller's transaction: a debounced group push
- * for a batched type, a single-row push otherwise.
+ * for a batched type, a single-row push otherwise. Of the pushes that are due, those of a higher
+ * `priority` go first.
  */
 export async function enqueuePushFor(
   enqueue: Enqueue,
   tx: Tx,
   row: { id: string; userId: string; type: string },
+  priority = 0,
 ): Promise<void> {
   const { type } = row;
   if (isBatchedType(type)) {
@@ -57,6 +59,7 @@ export async function enqueuePushFor(
       { kind: 'group', userId: row.userId, type, sessionIds: null },
       {
         tx,
+        priority,
         debounce: { seconds: pushDebounceSeconds(type), key: pushDebounceKey(row.userId, type) },
       },
     );
@@ -65,6 +68,6 @@ export async function enqueuePushFor(
   await enqueue(
     'notify.push',
     { kind: 'notification', notificationId: row.id, sessionIds: null },
-    { tx },
+    { tx, priority },
   );
 }

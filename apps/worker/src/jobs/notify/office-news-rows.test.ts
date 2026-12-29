@@ -14,7 +14,7 @@ function news(count: number, from = 0) {
   const offices = Array.from({ length: count }, (_, n) => idOf(from + n));
   return resultNews(
     BUNDLE,
-    offices.map((officeId) => ({ officeId, electionDate: DAY })),
+    offices.map((officeId) => ({ officeId, electionDate: DAY, people: [] })),
   ).items;
 }
 

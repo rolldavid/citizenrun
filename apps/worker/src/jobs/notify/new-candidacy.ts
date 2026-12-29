@@ -2,10 +2,13 @@ import { electionStandsSql, personTakenDown } from '@citizenrun/db';
 import type { Db, FlagReader, Tx } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
+import type { SQL } from 'drizzle-orm';
 import { bundleVerdict } from './bundle-wait.ts';
+import { followerPage } from './followers.ts';
 
-// The recipients of a `new_candidacy` event (J-notify.event steps 1 and 2: the
-// `new_filing` and `claim_prompt` rows; D-356). There is no actor, so no block test applies.
+// Whom a new candidacy tells first (J-notify.event steps 1 and 2; D-356): the people running for its
+// office, who get "Is this you?" or the news. Its followers come after them, a page at a time
+// (walk.ts). There is no actor, so no block test applies.
 
 export type NewCandidacyFanout = {
   officeId: string;
@@ -28,11 +31,12 @@ const SILENT_STATUSES: ReadonlySet<string> = new Set([
 /** The claim statuses after which a declarer is not asked "Is this you?" again. */
 const ASKED_CLAIM_STATUSES = ['pending', 'approved', 'rejected'] as const;
 
-type FilingInput = { candidacyId: string; now: Date };
+export type FilingInput = { candidacyId: string; now: Date };
 
-type Subject = {
+export type Subject = {
   current_contest: boolean;
   id: string;
+  election_id: string;
   person_id: string;
   status: string;
   office_id: string;
@@ -40,19 +44,23 @@ type Subject = {
   reported: boolean;
 };
 
-/** A delayed filing or registration can cross midnight or outlive its election. */
-export async function readFilingSubject(
+/** SQL: the contest is still to come and will be held, for an election `e`, its office `o` and place `j`. */
+export function currentContestSql(now: Date): SQL {
+  return sql`(e.retired_at is null and o.retired_at is null and j.retired_at is null
+    and ${electionStandsSql('e', 'j')}
+    and e.election_date >= (${now.toISOString()}::timestamptz
+        at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date)`;
+}
+
+/** The candidacy as it stands, unless the person was taken down. */
+export async function readCandidacySubject(
   db: Db | Tx,
   input: FilingInput,
-  event: 'new_candidacy' | 'new_registration',
-): Promise<{ subject: Subject } | { dropped: NewCandidacyDrop }> {
+): Promise<Subject | undefined> {
   // index: candidacies_pkey; elections_pkey; offices_pkey; jurisdictions_pkey; reports_target
   const [subject] = await db.execute<Subject>(
-    sql`select c.id, c.person_id, c.status, o.id as office_id, o.state,
-               (e.retired_at is null and o.retired_at is null and j.retired_at is null
-                and ${electionStandsSql('e', 'j')}
-                and e.election_date >= (${input.now.toISOString()}::timestamptz
-                    at time zone coalesce(j.timezone, ${FALLBACK_TIME_ZONE}))::date) as current_contest,
+    sql`select c.id, c.person_id, c.election_id, c.status, o.id as office_id, o.state,
+               ${currentContestSql(input.now)} as current_contest,
                exists (select 1 from reports r
                        where r.target_type = 'candidacy' and r.target_id = c.id
                          and r.status = 'open') as reported
@@ -63,6 +71,16 @@ export async function readFilingSubject(
         where c.id = ${input.candidacyId}::uuid and not ${personTakenDown(sql`c.person_id`)}`,
     'objects',
   );
+  return subject;
+}
+
+/** A delayed filing or registration can cross midnight or outlive its election. */
+export async function readFilingSubject(
+  db: Db | Tx,
+  input: FilingInput,
+  event: 'new_candidacy' | 'new_registration',
+): Promise<{ subject: Subject } | { dropped: NewCandidacyDrop }> {
+  const subject = await readCandidacySubject(db, input);
   if (subject === undefined) {
     return { dropped: 'gone' };
   }
@@ -79,21 +97,13 @@ export async function readFilingSubject(
   return { subject };
 }
 
-/** The new_candidacy fan-out with the reason it is empty, for the job's log line. */
-export async function readNewCandidacy(
+/** The people with an open run for the office, and whether each was asked about the person before. */
+async function readRunners(
   db: Db | Tx,
-  input: FilingInput,
-  flags: FlagReader,
-): Promise<{ fanout: NewCandidacyFanout } | { dropped: NewCandidacyDrop }> {
-  const found = await readFilingSubject(db, input, 'new_candidacy');
-  if ('dropped' in found) {
-    return found;
-  }
-  const { subject } = found;
-  // The flag helper caches the rules table; never a direct read.
-  const toolsOn = (await flags.stateRule(subject.state))?.candidateTools === true;
+  subject: Subject,
+): Promise<{ user_id: string; claimed: boolean }[]> {
   // index: declarations_office; claims_person
-  const declarers = await db.execute<{ user_id: string; claimed: boolean }>(
+  return db.execute<{ user_id: string; claimed: boolean }>(
     sql`select distinct d.user_id,
                exists (select 1 from claims cl
                        where cl.user_id = d.user_id and cl.person_id = ${subject.person_id}::uuid
@@ -104,55 +114,78 @@ export async function readNewCandidacy(
         order by d.user_id`,
     'objects',
   );
-  // index: follows_target; declarations_office
-  const followers = await db.execute<{ user_id: string }>(
-    sql`select f.follower_id as user_id from follows f
-        join users u on u.id = f.follower_id and u.status = 'active'
-        where f.target_type = 'office' and f.target_id = ${subject.office_id}::uuid
-          and not exists (select 1 from declarations d
-                          where d.office_id = f.target_id and d.user_id = f.follower_id
-                            and d.ended_at is null)
-        order by f.follower_id`,
-    'objects',
-  );
-  const claimPrompt = toolsOn
-    ? declarers.filter((row) => !row.claimed).map((row) => row.user_id)
-    : [];
-  const prompted = new Set(claimPrompt);
-  const newFiling = [
-    ...new Set([
-      ...followers.map((row) => row.user_id),
-      ...declarers.map((row) => row.user_id).filter((id) => !prompted.has(id)),
-    ]),
-  ];
+}
+
+/**
+ * The people running for the office, sorted by what they are told of a candidacy: "Is this you?" where
+ * the news `asks` it, candidate tools are on in the office's state and the runner has no pending,
+ * approved or rejected claim for the person, and the news itself otherwise.
+ */
+export async function sortRunners(
+  db: Db | Tx,
+  subject: Subject,
+  { asks, flags }: { asks: boolean; flags: FlagReader },
+): Promise<{ claimPrompt: string[]; others: string[] }> {
+  // The flag helper caches the rules table; never a direct read.
+  const toolsOn = asks && (await flags.stateRule(subject.state))?.candidateTools === true;
+  const claimPrompt: string[] = [];
+  const others: string[] = [];
+  for (const runner of await readRunners(db, subject)) {
+    (toolsOn && !runner.claimed ? claimPrompt : others).push(runner.user_id);
+  }
+  return { claimPrompt, others };
+}
+
+/** The runners a new candidacy tells, or why it tells nobody now. */
+export async function readNewCandidacy(
+  db: Db | Tx,
+  input: FilingInput,
+  flags: FlagReader,
+): Promise<{ fanout: NewCandidacyFanout } | { dropped: NewCandidacyDrop }> {
+  const found = await readFilingSubject(db, input, 'new_candidacy');
+  if ('dropped' in found) {
+    return found;
+  }
+  const { subject } = found;
+  const { claimPrompt, others } = await sortRunners(db, subject, { asks: true, flags });
   return {
     fanout: {
       officeId: subject.office_id,
       personId: subject.person_id,
       candidacyId: subject.id,
-      newFiling,
+      newFiling: others,
       claimPrompt,
     },
   };
 }
 
 /**
- * Recipients of a new candidacy, or null when the event no longer holds (J-notify.event step 1):
- * the contest has passed or retired, the candidacy is gone, `committee_registered`, `withdrawn` or `disqualified`, has an open
- * `candidacy` report, or its bundle is not `loaded`. Every recipient is an active user: the
- * declarers of the office who get the "Is this you?" prompt (candidate tools on in the office's
- * state, no pending, approved or rejected claim for the person), and the office's followers with no
- * open declaration on it plus the other declarers, who get `new_filing`. A user in both lists gets
- * `claim_prompt` only.
+ * Everybody a new candidacy tells, or null when the event no longer holds: its runners as
+ * readNewCandidacy sorts them, and the followers of the office. A user who is asked "Is this you?" is
+ * not told of the filing as well. J-notify.event and J-notify.walk tell the same people a page at a
+ * time; this reads them whole.
  */
 export async function newCandidacyFanout(
-  tx: Db | Tx,
+  db: Db | Tx,
   input: FilingInput & { bundleId: string | null },
   flags: FlagReader,
 ): Promise<NewCandidacyFanout | null> {
-  if ((await bundleVerdict(tx, input.bundleId)) !== 'go') {
+  if ((await bundleVerdict(db, input.bundleId)) !== 'go') {
     return null;
   }
-  const read = await readNewCandidacy(tx, input, flags);
-  return 'fanout' in read ? read.fanout : null;
+  const read = await readNewCandidacy(db, input, flags);
+  if ('dropped' in read) {
+    return null;
+  }
+  const { fanout } = read;
+  const told = new Set([...fanout.claimPrompt, ...fanout.newFiling]);
+  const newFiling = [...fanout.newFiling];
+  let before: number | null = null;
+  do {
+    const target = { type: 'office' as const, id: fanout.officeId };
+    const page = await followerPage(db, { target, before, notTold: null });
+    newFiling.push(...page.followers.map(({ userId }) => userId).filter((id) => !told.has(id)));
+    before = page.next;
+  } while (before !== null);
+  return { ...fanout, newFiling };
 }

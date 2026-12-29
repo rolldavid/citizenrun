@@ -3,22 +3,22 @@ import type { Db, Tx } from '@citizenrun/db';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { NOTIFY_BATCH_SIZE } from './batching.ts';
+import { FIRST_USER_ID, followerBatchSql } from './followers.ts';
+import type { FollowerBatch } from './followers.ts';
 
 // The recipients of a `new_votes` event (J-notify.event, `new_vote`; D-945 item 4, D-948): the
-// followers of each office whose current holder has a member vote in the roll calls a records load
-// inserted. The one reader of the record tables on the notification path (INV-85): its statement
-// opens with the `alert-new-vote` marker and reads no money table. A held member vote, a held or
-// withdrawn label of the measure, a body shown `off` or a scope whose lists are off sends nothing
-// (L-record-hold, L-record-visibility). Nor does a vote on a measure with no readable title, which no
-// list shows (D-1137).
+// followers of each office whose current holder has a recorded vote in the roll calls a records load
+// inserted. A vote worked out from the result is no notice and is counted in none (D-1180). The one
+// reader of the record tables on the notification path (INV-85): its statement opens with the
+// `alert-new-vote` marker and reads no money table. A held member vote, a held or withdrawn label
+// of the measure, a body shown `off` or a scope whose lists are off sends nothing (L-record-hold,
+// L-record-visibility). Nor does a vote on a measure with no readable title, which no list shows
+// (D-1137).
 
 /** The marker the record statements of the vote alert open with. */
 export const ALERT_NEW_VOTE_MARKER = '/* alert-new-vote */';
 
 const UUID = '^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$';
-
-// The keyset start: no user id sorts before it.
-const FIRST_USER_ID = '00000000-0000-0000-0000-000000000000';
 
 /** One unheld vote of a current holder of the office, with the issues its measure is labelled on. */
 export type OfficeVote = {
@@ -68,8 +68,7 @@ function notHeld(targetType: string, targetKey: SQL): SQL {
 /**
  * The offices of the event's roll calls: for each roll call id in `stats.new_roll_calls[bodyKey]`
  * of the bundle, each current holder (`officeholders.until` null) of an office the body covers
- * (the office rule of T-record_bodies) who has a member vote on it. A vote worked out from the result
- * is on no issue (D-1138). One statement.
+ * (the office rule of T-record_bodies) who has a vote on it that the record names. One statement.
  */
 export async function readVoteOffices(
   db: Db | Tx,
@@ -90,15 +89,14 @@ export async function readVoteOffices(
         select o.id as office_id, mv.person_id, rc.id as roll_call_id,
                rc.vote_date::text as vote_date,
                (select array_agg(distinct l.issue_id) from measure_labels l
-                where l.measure_id = rc.measure_id and l.status in ('tagged', 'audited')
-                  and ${recordedVoteSql('mv', 'rc')}) as issue_ids
+                where l.measure_id = rc.measure_id and l.status in ('tagged', 'audited')) as issue_ids
         from ids
         join roll_calls rc on rc.id = ids.id
         join record_bodies b on b.id = rc.body_id and b.source_key = ${input.bodyKey}
                             and b.stage <> 'off' and b.retired_at is null
         join record_scope_rules sr on sr.scope = b.scope and sr.lists = 'on'
         join measures m on m.id = rc.measure_id and ${readableTitleSql('m')}
-        join member_votes mv on mv.roll_call_id = rc.id
+        join member_votes mv on mv.roll_call_id = rc.id and ${recordedVoteSql('mv', 'rc')}
         join people p on p.id = mv.person_id
         join officeholders oh on oh.person_id = mv.person_id and oh.until is null
         join offices o on o.id = oh.office_id and o.retired_at is null
@@ -166,24 +164,19 @@ export function planVote(office: VoteOffice, userIssueIds: readonly string[]): V
 type FollowerDbRow = { user_id: string; notification_settings: unknown; issue_ids: string[] };
 
 /**
- * One batch of the office's active followers after `after`, by user id, each with their chosen
- * issues in `issues.sort` order. A bookmark is not a follow.
+ * One batch of active followers, each with their chosen issues in `issues.sort` order.
  */
 export async function voteFollowerBatch(
   db: Db | Tx,
-  officeId: string,
-  after: string,
+  batch: FollowerBatch,
 ): Promise<VoteFollower[]> {
-  // index: follows_target; users_pkey; user_issues_pkey
+  // index: user_issues_pkey; followerBatchSql
   const rows = await db.execute<FollowerDbRow>(
-    sql`select f.follower_id as user_id, u.notification_settings,
+    sql`select u.id as user_id, u.notification_settings,
                array(select ui.issue_id from user_issues ui join issues i on i.id = ui.issue_id
-                     where ui.user_id = f.follower_id order by i.sort) as issue_ids
-        from follows f
-        join users u on u.id = f.follower_id and u.status = 'active'
-        where f.target_type = 'office' and f.target_id = ${officeId}::uuid
-          and f.follower_id > ${after}::uuid
-        order by f.follower_id
+                     where ui.user_id = u.id order by i.sort) as issue_ids
+        from ${followerBatchSql(batch)}
+        order by u.id
         limit ${NOTIFY_BATCH_SIZE}`,
     'objects',
   );
@@ -194,8 +187,18 @@ export async function voteFollowerBatch(
   }));
 }
 
+/** The votes of each office as far as they are of one person; the offices with none are left out. */
+export function votesOf(offices: readonly VoteOffice[], personId: string): VoteOffice[] {
+  return offices
+    .map(({ officeId, votes }) => ({
+      officeId,
+      votes: votes.filter((vote) => vote.personId === personId),
+    }))
+    .filter(({ votes }) => votes.length > 0);
+}
+
 /**
- * Every recipient of a `new_votes` event, per follower and office: the offices of
+ * Every follower of an office a `new_votes` event tells, per follower and office: the offices of
  * readVoteOffices, their followers, and each follower's row by planVote. J-notify.event walks the
  * same readers a batch at a time; this reads them whole.
  */
@@ -207,7 +210,12 @@ export async function voteRecipients(
   for (const office of await readVoteOffices(db, input)) {
     let after = FIRST_USER_ID;
     for (;;) {
-      const batch = await voteFollowerBatch(db, office.officeId, after);
+      const batch = await voteFollowerBatch(db, {
+        targetType: 'office',
+        targetIds: [office.officeId],
+        after,
+        notTold: [],
+      });
       for (const follower of batch) {
         const plan = planVote(office, follower.issueIds);
         if (plan !== null) {
