@@ -7,6 +7,7 @@ import {
   deadlineChangedRow,
   electionStandsSql,
   emitEvent,
+  feedOpen,
   followRow,
   governmentEndedOnSql,
   governmentEndSourceSql,
@@ -98,6 +99,7 @@ type DropReason =
   | 'not_notifiable'
   | 'reported'
   | 'switch_off'
+  | 'feed_closed'
   | 'withdrawn'
   | 'unclaimed';
 
@@ -1475,6 +1477,21 @@ async function tellFollowers(
   }
 }
 
+/** Whether the event tells of a post, or of what was done with one: of none while the feed is not part of the app. */
+function isOfTheFeed(payload: NotifyEventPayload): boolean {
+  switch (payload.event) {
+    case 'like':
+    case 'comment_live':
+    case 'repost':
+    case 'post_live':
+      return true;
+    case 'account_notice':
+      return payload.kind === 'post_failed';
+    default:
+      return false;
+  }
+}
+
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
  * row and its email where the type has one, in the transaction that writes the row. Social rows
@@ -1489,6 +1506,10 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
   async handle(payload, ctx) {
     const now = ctx.now();
     if ('bundleId' in payload && !(await bundleAllows(ctx, payload, now))) {
+      return;
+    }
+    if (isOfTheFeed(payload) && !feedOpen()) {
+      drop(ctx, payload.event, 'feed_closed');
       return;
     }
     switch (payload.event) {
