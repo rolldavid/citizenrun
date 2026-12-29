@@ -19,25 +19,33 @@
 //    are read; every row passes through `cleanRows` and `withoutContact`.
 import { Readable } from 'node:stream';
 import { IsoDateSchema, looksPersonal } from '@citizenrun/shared';
+import type { RunContext } from '../../lib/runner.ts';
 import { readFirstSheetSync } from '../../lib/xlsx-sync.ts';
 import {
+  IN_2024_PRIMARY_CSV_URL,
+  IN_2024_PRIMARY_SETTINGS_URL,
   IN_2026_PRIMARY_CSV_URL,
+  IN_2026_PRIMARY_SETTINGS_URL,
   inCommitteemanCandidateKey,
   inCommitteemanContestKey,
   normalizeInMajorParty,
   parseInCommitteemanOffice,
   parseInPrecinctCommitteemenCsvStream,
+  validateInSettings,
 } from '../state-results/in.ts';
 import type { InPrecinctCommitteemenCsvResult } from '../state-results/in.ts';
 import {
   cleanRows,
+  countsOf,
   directoryRow,
+  failureOf,
   hasUnsafeComma,
   holderName,
+  readFailure,
   withoutContact,
   words,
 } from './types.ts';
-import type { DirectoryRow, DirectorySource } from './types.ts';
+import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 import { pdfItems } from './va.ts';
 import type { PdfItem, PdfItemsReader } from './va.ts';
 
@@ -45,8 +53,14 @@ export const SOURCE_IDS = ['in-precinct-committeemen'] as const;
 
 export const IN_2026_CANDIDATE_LIST_XLSX_URL =
   'https://www.in.gov/dA/916c64d0f5/Primary-Candidate-List-3.25.26.xlsx?language_id=1';
+export const IN_2026_CANDIDATE_LIST_DATE = '2026-03-25';
 export const IN_2024_CANDIDATE_LIST_PDF_URL =
   'https://www.in.gov/sos/elections/files/rpt_CandidateListPrimary_Short2.13.pdf';
+export const IN_2024_CANDIDATE_LIST_DATE = '2024-02-13';
+
+const MAX_SETTINGS_BYTES = 1_000_000;
+const MAX_PRIMARY_CSV_BYTES = 100_000_000;
+const MAX_CANDIDATE_LIST_BYTES = 15_000_000;
 
 export const IN_PRECINCT_COMMITTEEMEN: DirectorySource = {
   key: SOURCE_IDS[0],
@@ -61,7 +75,7 @@ export const IN_PRECINCT_COMMITTEEMEN: DirectorySource = {
     decision: 'refuse',
     url: 'https://www.in.gov/core/terms_of_use.html',
     sentence:
-      'in.gov terms of use restrict automated collection; parses verified archived certified primary AllOfficeResults.csv exports (Certified=T) and Secretary of State abbreviated candidate lists.',
+      'in.gov terms restrict automated collection; automated fetching remains gated pending owner terms ruling.',
     readOn: '2026-12-27',
   },
   fields: [
@@ -77,7 +91,7 @@ export const IN_PRECINCT_COMMITTEEMEN: DirectorySource = {
     'asOf',
   ],
   notes:
-    'Party committee posts (not public seats): Republican committeemen elected May 2024 (term to May 2028) and Democratic committeemen elected May 2026 (term to May 2030). Deduplicates split-precinct CSV rows and seats unopposed lone filers only where the certified results file omits the contest and no withdrawal is recorded.',
+    'Party committee posts (not public seats): Republican committeemen elected May 2024 (term to May 2028) and Democratic committeemen elected May 2026 (term to May 2030). Streams certified primary CSVs and abbreviated candidate lists transiently, deduplicating split-precinct CSV rows and seating unopposed lone filers only where the certified results file omits the contest and no withdrawal is recorded.',
 };
 
 const WITHDRAWAL_CUE_RE =
@@ -95,18 +109,112 @@ function normalizeDisplayName(raw: string): string {
   for (let i = 0; i < 3 && CREDENTIAL_RE.test(cleaned); i += 1) {
     cleaned = cleaned.replace(CREDENTIAL_RE, '').trim();
   }
-  if (/^[A-Z][A-Z .',-]+$/u.test(cleaned) && /[A-Z]{2}/u.test(cleaned)) {
+  cleaned = cleaned
+    .replace(/\b([A-Z])\s+\.(?=\s|$)/gu, '$1.')
+    .replace(/\b([A-Z])\.([a-z])\./gu, (_, a: string, b: string) => `${a}.${b.toUpperCase()}.`)
+    .replace(/,\s*(ii|iii|iv|vi)$/iu, (_, rom: string) => `, ${rom.toUpperCase()}`);
+  if (/^[A-Z][A-Z .',()-]+$/u.test(cleaned) && /[A-Z]{2}/u.test(cleaned)) {
     cleaned = cleaned
       .split(' ')
       .map((part) => {
         if (/^(?:II|III|IV|V|VI),?$/u.test(part)) return part;
         if (/^[A-Z]\.?$/u.test(part)) return part;
+        if (/^\([A-Z]+\)$/u.test(part)) {
+          return `(${part.charAt(1)}${part.slice(2, -1).toLowerCase()})`;
+        }
         return part.charAt(0).toUpperCase() + part.slice(1).toLowerCase();
       })
       .join(' ')
       .replace(/\bMc([a-z])/gu, (_, ch: string) => `Mc${ch.toUpperCase()}`);
   }
   return cleaned;
+}
+
+const PORTER_PREFIX_MAP: Readonly<Record<string, string>> = Object.freeze({
+  cen: 'Center',
+  ptg: 'Portage',
+  unn: 'Union',
+  wst: 'Westchester',
+});
+
+const HANCOCK_TOWNSHIP_CODE_MAP: Readonly<Record<string, string>> = Object.freeze({
+  brandywine: 'BW',
+  'buck creek': 'BC',
+  center: 'C',
+  fortville: 'F',
+  green: 'GN',
+  jackson: 'J',
+  'sugar creek': 'SC',
+});
+
+const HARRISON_LEAD_COMPASS_RE =
+  /^(North\s+East|North\s+West|South\s+East|South\s+West|Northeast|Northwest|Southeast|Southwest|North|South|East|West)\s+(.+)$/iu;
+
+/**
+ * Applies verified county-specific Indiana 2026 precinct label normalizations confirmed directly
+ * against Indiana's official `Voting_District_Boundaries_2026` GIS layer and ENR certified files.
+ * Never guesses on genuinely ambiguous or consolidated precincts.
+ */
+export function normalizeInCountyPrecinctLabel(county: string, rawLabel: string): string {
+  const cKey = words(county)
+    .replace(/\s+County$/iu, '')
+    .toLowerCase();
+  const label = words(rawLabel);
+  if (label === '') return label;
+
+  if (cKey === 'porter') {
+    const m = /^(Cen|Ptg|Unn|Wst)\.?\s+(\d+[A-Za-z]?)$/iu.exec(label);
+    if (m?.[1] !== undefined && m[2] !== undefined) {
+      const full = PORTER_PREFIX_MAP[m[1].toLowerCase()];
+      if (full !== undefined) return `${full} ${m[2]}`;
+    }
+  } else if (cKey === 'madison') {
+    if (/^[1-6]-[1-9]$/u.test(label)) {
+      return `Anderson ${label}`;
+    }
+    return label
+      .replace(/^And\.?\s+Twp\.?\s+/iu, 'Anderson Twp ')
+      .replace(/\bCk\.?(?=\s|$)/iu, 'Creek')
+      .replace(/^Stony\s+Creek\b/iu, 'Stoney Creek');
+  } else if (cKey === 'harrison') {
+    const m = HARRISON_LEAD_COMPASS_RE.exec(label);
+    if (m?.[1] !== undefined && m[2] !== undefined) {
+      const dir = m[1].replace(/\s+/gu, '');
+      const normDir = dir.charAt(0).toUpperCase() + dir.slice(1).toLowerCase();
+      return `${m[2].trim()} ${normDir}`;
+    }
+  } else if (cKey === 'hancock') {
+    if (/^G-0?4\s+C$/iu.test(label)) return 'G-04 Central';
+    const m =
+      /^(Brandywine|Buck\s+Creek|Center|Fortville|Green|Jackson|Sugar\s+Creek)\s+(\d+)(?:[-\s]+([NESW]))?$/iu.exec(
+        label,
+      );
+    if (m?.[1] !== undefined && m[2] !== undefined) {
+      const code = HANCOCK_TOWNSHIP_CODE_MAP[m[1].toLowerCase().replace(/\s+/gu, ' ')];
+      if (code !== undefined) {
+        const num = m[2].padStart(2, '0');
+        return m[3] !== undefined ? `${code}-${num} ${m[3].toUpperCase()}` : `${code}-${num}`;
+      }
+    }
+  } else if (cKey === 'jefferson') {
+    const m = /^([1245])-([1-3])([A-Za-z]?)$/u.exec(label);
+    if (m?.[1] !== undefined && m[2] !== undefined) {
+      const suffix = m[3] ? m[3].toUpperCase() : '';
+      return `Madison 0${m[1]}-0${m[2]}${suffix}`;
+    }
+  } else if (cKey === 'dubois') {
+    if (/^MADJAS\s+North$/iu.test(label)) return 'Madison - Jasper N';
+    if (/^MADJAS\s+South$/iu.test(label)) return 'Madison - Jasper S';
+  } else if (cKey === 'franklin') {
+    if (/^Oldenburg\s+Corp$/iu.test(label)) return 'Oldenburg';
+  } else if (cKey === 'orange') {
+    if (/^French\s+Lick\s+West\s+West\s+Baden$/iu.test(label)) return 'FLW Westbaden';
+    if (/^French\s+Lick\s+East\s+West\s+Baden$/iu.test(label)) return 'FLE West Baden';
+  } else if (cKey === 'randolph') {
+    if (/^Winchester\s+1\s+and\s+2$/iu.test(label)) return 'Winchester 01_02';
+  }
+
+  return label;
 }
 
 function formatCountyPartyUnitName(county: string, party: 'Democratic' | 'Republican'): string {
@@ -384,12 +492,19 @@ export async function parseIn2024CandidateListPdf(
   return parseIn2024CandidateListPdfItems(pages, options.sourceUrl);
 }
 
-export type InPrimaryCsvInput = {
-  readonly electionDate: string;
-  readonly certified: boolean;
-  readonly csv: Readable | string | Uint8Array;
-  readonly sourceUrl?: string | undefined;
-};
+export type InPrimaryCsvInput =
+  | {
+      readonly electionDate: string;
+      readonly certified: boolean;
+      readonly csv: Readable | string | Uint8Array;
+      readonly sourceUrl?: string | undefined;
+    }
+  | {
+      readonly electionDate: string;
+      readonly certified: boolean;
+      readonly parsedCsv: InPrecinctCommitteemenCsvResult;
+      readonly sourceUrl?: string | undefined;
+    };
 
 export type InCandidateListInput = {
   /** Primary election date this filing list belongs to (`2024-05-07` or `2026-05-05`). */
@@ -451,12 +566,17 @@ export async function buildInPrecinctCommitteemenRows(
       skippedUncertified += 1;
       continue;
     }
-    const stream = cycle.csv instanceof Readable ? cycle.csv : Readable.from([cycle.csv]);
-    const parsed = await parseInPrecinctCommitteemenCsvStream(stream, {
-      electionDate: cycle.electionDate,
-      certified: true,
-      sourceUrl: cycle.sourceUrl,
-    });
+    const parsed =
+      'parsedCsv' in cycle
+        ? cycle.parsedCsv
+        : await parseInPrecinctCommitteemenCsvStream(
+            cycle.csv instanceof Readable ? cycle.csv : Readable.from([cycle.csv]),
+            {
+              electionDate: cycle.electionDate,
+              certified: true,
+              sourceUrl: cycle.sourceUrl,
+            },
+          );
     csvResults.push(parsed);
     splitRowsDeduplicated += parsed.splitRowsDeduplicated;
     for (const k of parsed.certifiedContestKeys) certifiedContestKeys.add(k);
@@ -489,11 +609,9 @@ export async function buildInPrecinctCommitteemenRows(
         continue;
       }
 
-      const contestKey = inCommitteemanContestKey(
-        winner.county,
-        winner.party,
-        winner.precinctLabel,
-      );
+      const seatLabel = normalizeInCountyPrecinctLabel(winner.county, winner.precinctLabel);
+      const contestKey = inCommitteemanContestKey(winner.county, winner.party, seatLabel);
+      certifiedContestKeys.add(contestKey);
       const dedupKey = `${contestKey}|${holder.full.toLowerCase()}`;
       if (emittedKeys.has(dedupKey)) continue;
       emittedKeys.add(dedupKey);
@@ -508,7 +626,7 @@ export async function buildInPrecinctCommitteemenRows(
             county: formatCountyLabel(winner.county),
           },
           officeTitle: 'Precinct Committeeman',
-          seat: winner.precinctLabel,
+          seat: seatLabel,
           holder,
           party: winner.party,
           termEnd,
@@ -518,7 +636,7 @@ export async function buildInPrecinctCommitteemenRows(
           electionYears: [year],
           sourceUrl: winner.sourceUrl,
           quote: words(
-            `${formatCountyLabel(winner.county)} | ${winner.party} Precinct Committeeman | ${winner.precinctLabel} | ${winner.electionDate} certified winner | ${holder.full}`,
+            `${formatCountyLabel(winner.county)} | ${winner.party} Precinct Committeeman | ${seatLabel} | ${winner.electionDate} certified winner | ${holder.full}`,
           ),
           readOn: input.readOn,
           asOf: winner.electionDate,
@@ -541,13 +659,14 @@ export async function buildInPrecinctCommitteemenRows(
 
     const byContest = new Map<string, InCommitteemanFiler[]>();
     for (const filer of list.parsed.filers) {
-      const contestKey = inCommitteemanContestKey(filer.county, filer.party, filer.precinctLabel);
+      const normalizedLabel = normalizeInCountyPrecinctLabel(filer.county, filer.precinctLabel);
+      const contestKey = inCommitteemanContestKey(filer.county, filer.party, normalizedLabel);
       let group = byContest.get(contestKey);
       if (group === undefined) {
         group = [];
         byContest.set(contestKey, group);
       }
-      group.push(filer);
+      group.push({ ...filer, precinctLabel: normalizedLabel });
     }
 
     const year = Number(list.electionDate.slice(0, 4));
@@ -655,5 +774,312 @@ export async function buildInPrecinctCommitteemenRows(
     skippedWithdrawn,
     droppedContact: clean.droppedContact,
     unread: withoutContact(unread),
+  };
+}
+
+function concatUint8Arrays(chunks: readonly Uint8Array[]): Uint8Array {
+  let total = 0;
+  for (const chunk of chunks) total += chunk.byteLength;
+  const out = new Uint8Array(total);
+  let offset = 0;
+  for (const chunk of chunks) {
+    out.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  return out;
+}
+
+async function streamUrlBytes(
+  ctx: RunContext,
+  url: string,
+  maxBytes: number,
+): Promise<
+  | { readonly kind: 'ok'; readonly bytes: Uint8Array; readonly finalUrl: string }
+  | { readonly kind: 'error'; readonly read: DirectoryRead }
+> {
+  const directory = IN_PRECINCT_COMMITTEEMEN.key;
+  const chunks: Uint8Array[] = [];
+  const res = await ctx.fetcher.stream(
+    {
+      url,
+      class: 'adapter',
+      state: 'IN',
+      maxBytes,
+      transientStream: true,
+    },
+    async (stream, meta) => {
+      if (meta.status !== 200) return 'abort';
+      for await (const chunk of stream) {
+        if (!(chunk instanceof Uint8Array)) return 'abort';
+        chunks.push(chunk);
+      }
+      return 'done';
+    },
+  );
+  if (res.kind !== 'streamed') {
+    return { kind: 'error', read: readFailure(directory, failureOf(url, res)) };
+  }
+  if (res.status !== 200 || res.aborted) {
+    return { kind: 'error', read: { kind: 'format', directory, url } };
+  }
+  return { kind: 'ok', bytes: concatUint8Arrays(chunks), finalUrl: res.finalUrl };
+}
+
+export type ReadInPrecinctCommitteemenOptions = {
+  readonly readPdf?: PdfItemsReader | undefined;
+  readonly withdrawn2024CandidateKeys?: ReadonlySet<string> | undefined;
+  readonly withdrawn2026CandidateKeys?: ReadonlySet<string> | undefined;
+};
+
+/**
+ * Reads Indiana's official precinct committeemen roster across both parties by transiently
+ * streaming:
+ * 1. `2024Primary` (`settings.json` + `AllOfficeResults.csv`) for certified Republican winners,
+ * 2. `2026Primary` (`settings.json` + `AllOfficeResults.csv`) for certified Democratic winners,
+ * 3. the 2026 Secretary of State abbreviated XLSX filing list for unopposed Democratic lone filers,
+ * 4. the 2024 Secretary of State abbreviated PDF filing list for unopposed Republican lone filers.
+ *
+ * Strictly requires `Root.Certified === 'T'` on both primary settings payloads and never writes
+ * raw primary CSVs or candidate lists to storage.
+ */
+export async function readInPrecinctCommitteemen(
+  ctx: RunContext,
+  options: ReadInPrecinctCommitteemenOptions = {},
+): Promise<DirectoryRead> {
+  const directory = IN_PRECINCT_COMMITTEEMEN.key;
+
+  const failed: string[] = [];
+  const refused: string[] = [];
+  let documents = 0;
+
+  const recordNonFatalFailure = (url: string, read: DirectoryRead): DirectoryRead | null => {
+    if (read.kind === 'deferred') return read;
+    if (read.kind === 'refused') {
+      refused.push(url);
+      return null;
+    }
+    failed.push(url);
+    return null;
+  };
+
+  const streamPrimaryCsv = async (
+    url: string,
+    electionDate: string,
+  ): Promise<
+    | { readonly kind: 'ok'; readonly parsed: InPrecinctCommitteemenCsvResult }
+    | { readonly kind: 'error'; readonly read: DirectoryRead }
+  > => {
+    const state: { parsed: InPrecinctCommitteemenCsvResult | null; failed: boolean } = {
+      parsed: null,
+      failed: false,
+    };
+    const res = await ctx.fetcher.stream(
+      {
+        url,
+        class: 'adapter',
+        state: 'IN',
+        maxBytes: MAX_PRIMARY_CSV_BYTES,
+        transientStream: true,
+      },
+      async (stream, meta) => {
+        if (meta.status !== 200) return 'abort';
+        try {
+          state.parsed = await parseInPrecinctCommitteemenCsvStream(stream, {
+            electionDate,
+            certified: true,
+            sourceUrl: url,
+          });
+          return 'done';
+        } catch {
+          state.failed = true;
+          return 'abort';
+        }
+      },
+    );
+    if (res.kind !== 'streamed') {
+      return { kind: 'error', read: readFailure(directory, failureOf(url, res)) };
+    }
+    if (res.status !== 200 || res.aborted || state.failed || state.parsed === null) {
+      return { kind: 'error', read: { kind: 'format', directory, url } };
+    }
+    return { kind: 'ok', parsed: state.parsed };
+  };
+
+  const certifiedPrimaries: {
+    readonly electionDate: string;
+    readonly certified: boolean;
+    readonly parsedCsv: InPrecinctCommitteemenCsvResult;
+    readonly sourceUrl: string;
+  }[] = [];
+  const candidateLists: {
+    readonly electionDate: string;
+    readonly listDate: string;
+    readonly parsed: InCandidateListParseResult;
+    readonly withdrawnCandidateKeys?: ReadonlySet<string> | undefined;
+  }[] = [];
+
+  // 2024 Republican primary track (independent from 2026 Democratic track so a single missing
+  // file does not drop the other party's rows).
+  let electionDate2024: string | null = null;
+  const settings2024Res = await streamUrlBytes(
+    ctx,
+    IN_2024_PRIMARY_SETTINGS_URL,
+    MAX_SETTINGS_BYTES,
+  );
+  if (settings2024Res.kind === 'ok') {
+    documents += 1;
+    let settings2024;
+    try {
+      settings2024 = validateInSettings(settings2024Res.bytes);
+    } catch {
+      return { kind: 'format', directory, url: IN_2024_PRIMARY_SETTINGS_URL };
+    }
+    electionDate2024 = settings2024.electionDate;
+    const csv2024Res = await streamPrimaryCsv(IN_2024_PRIMARY_CSV_URL, settings2024.electionDate);
+    if (csv2024Res.kind === 'ok') {
+      documents += 1;
+      certifiedPrimaries.push({
+        electionDate: settings2024.electionDate,
+        certified: settings2024.certified,
+        parsedCsv: csv2024Res.parsed,
+        sourceUrl: IN_2024_PRIMARY_CSV_URL,
+      });
+    } else {
+      const fatal = recordNonFatalFailure(IN_2024_PRIMARY_CSV_URL, csv2024Res.read);
+      if (fatal !== null) return fatal;
+    }
+  } else {
+    const fatal = recordNonFatalFailure(IN_2024_PRIMARY_SETTINGS_URL, settings2024Res.read);
+    if (fatal !== null) return fatal;
+  }
+
+  // 2026 Democratic primary track.
+  let electionDate2026: string | null = null;
+  const settings2026Res = await streamUrlBytes(
+    ctx,
+    IN_2026_PRIMARY_SETTINGS_URL,
+    MAX_SETTINGS_BYTES,
+  );
+  if (settings2026Res.kind === 'ok') {
+    documents += 1;
+    let settings2026;
+    try {
+      settings2026 = validateInSettings(settings2026Res.bytes);
+    } catch {
+      return { kind: 'format', directory, url: IN_2026_PRIMARY_SETTINGS_URL };
+    }
+    electionDate2026 = settings2026.electionDate;
+    const csv2026Res = await streamPrimaryCsv(IN_2026_PRIMARY_CSV_URL, settings2026.electionDate);
+    if (csv2026Res.kind === 'ok') {
+      documents += 1;
+      certifiedPrimaries.push({
+        electionDate: settings2026.electionDate,
+        certified: settings2026.certified,
+        parsedCsv: csv2026Res.parsed,
+        sourceUrl: IN_2026_PRIMARY_CSV_URL,
+      });
+    } else {
+      const fatal = recordNonFatalFailure(IN_2026_PRIMARY_CSV_URL, csv2026Res.read);
+      if (fatal !== null) return fatal;
+    }
+  } else {
+    const fatal = recordNonFatalFailure(IN_2026_PRIMARY_SETTINGS_URL, settings2026Res.read);
+    if (fatal !== null) return fatal;
+  }
+
+  // Only read a party's lone-filer candidate list when that year's certified primary CSV loaded,
+  // so a missing certified CSV never lets lone filers bypass contested-primary deduplication.
+  if (
+    electionDate2026 !== null &&
+    certifiedPrimaries.some((p) => p.sourceUrl === IN_2026_PRIMARY_CSV_URL)
+  ) {
+    const xlsx2026Res = await streamUrlBytes(
+      ctx,
+      IN_2026_CANDIDATE_LIST_XLSX_URL,
+      MAX_CANDIDATE_LIST_BYTES,
+    );
+    if (xlsx2026Res.kind === 'ok') {
+      documents += 1;
+      try {
+        const parsed2026Xlsx = parseIn2026CandidateListXlsx(
+          xlsx2026Res.bytes,
+          xlsx2026Res.finalUrl,
+        );
+        candidateLists.push({
+          electionDate: electionDate2026,
+          listDate: IN_2026_CANDIDATE_LIST_DATE,
+          parsed: parsed2026Xlsx,
+          withdrawnCandidateKeys: options.withdrawn2026CandidateKeys,
+        });
+      } catch {
+        failed.push(IN_2026_CANDIDATE_LIST_XLSX_URL);
+      }
+    } else {
+      const fatal = recordNonFatalFailure(IN_2026_CANDIDATE_LIST_XLSX_URL, xlsx2026Res.read);
+      if (fatal !== null) return fatal;
+    }
+  }
+
+  if (
+    electionDate2024 !== null &&
+    certifiedPrimaries.some((p) => p.sourceUrl === IN_2024_PRIMARY_CSV_URL)
+  ) {
+    const pdf2024Res = await streamUrlBytes(
+      ctx,
+      IN_2024_CANDIDATE_LIST_PDF_URL,
+      MAX_CANDIDATE_LIST_BYTES,
+    );
+    if (pdf2024Res.kind === 'ok') {
+      documents += 1;
+      try {
+        const parsed2024Pdf = await parseIn2024CandidateListPdf(pdf2024Res.bytes, {
+          sourceUrl: pdf2024Res.finalUrl,
+          readPdf: options.readPdf,
+        });
+        candidateLists.push({
+          electionDate: electionDate2024,
+          listDate: IN_2024_CANDIDATE_LIST_DATE,
+          parsed: parsed2024Pdf,
+          withdrawnCandidateKeys: options.withdrawn2024CandidateKeys,
+        });
+      } catch {
+        failed.push(IN_2024_CANDIDATE_LIST_PDF_URL);
+      }
+    } else {
+      const fatal = recordNonFatalFailure(IN_2024_CANDIDATE_LIST_PDF_URL, pdf2024Res.read);
+      if (fatal !== null) return fatal;
+    }
+  }
+
+  if (certifiedPrimaries.length === 0) {
+    if (refused.length > 0 && failed.length === 0) {
+      return {
+        kind: 'refused',
+        directory,
+        url: refused[0] ?? IN_2026_PRIMARY_SETTINGS_URL,
+        status: null,
+      };
+    }
+    return { kind: 'fetch_error', directory, url: failed[0] ?? IN_2026_PRIMARY_SETTINGS_URL };
+  }
+
+  const built = await buildInPrecinctCommitteemenRows({
+    readOn: ctx.today,
+    certifiedPrimaries,
+    candidateLists,
+  });
+
+  if (built.rows.length === 0) {
+    return { kind: 'format', directory, url: IN_2026_PRIMARY_CSV_URL };
+  }
+
+  return {
+    kind: 'ok',
+    directory,
+    rows: built.rows,
+    counts: countsOf(built.rows, documents, built.droppedContact, built.unread.length),
+    refused,
+    failed,
+    unreadLines: [...built.unread],
   };
 }

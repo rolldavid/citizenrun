@@ -205,20 +205,22 @@ describe('South Carolina municipal family', () => {
     ]);
   });
 
-  it('one track of each kind', () => {
+  it('one track of each kind and municipal canvass closes on the Saturday after election day', () => {
     // The track set gives no track for any contest it could be asked about, so no kind repeats.
-    const asked: readonly ContestRef[] = [
-      { date: '2025-11-04', kind: 'general', party: null },
-      { date: '2025-11-18', kind: 'general_runoff', party: null },
-      { date: '2027-04-06', kind: 'general', party: null },
-      { date: '2027-11-02', kind: 'general', party: null },
+    const asked: readonly [ContestRef, string][] = [
+      [{ date: '2025-11-04', kind: 'general', party: null }, '2025-11-08'],
+      [{ date: '2025-11-18', kind: 'general_runoff', party: null }, '2025-11-22'],
+      [{ date: '2027-04-06', kind: 'general', party: null }, '2027-04-10'],
+      [{ date: '2027-11-02', kind: 'general', party: null }, '2027-11-06'],
     ];
     for (const target of OFFICES) {
-      for (const contest of asked) {
+      for (const [contest, expectedCert] of asked) {
         const kinds = rules.filingTracks({ office: target, contest }).map((t) => t.track);
         expect(kinds).toEqual([]);
         expect(new Set(kinds).size).toBe(kinds.length);
-        expect(rules.certificationDate({ office: target, contest })).toBeNull();
+        const cert = rules.certificationDate({ office: target, contest });
+        expect(cert?.value, contest.date).toBe(expectedCert);
+        expect(cert?.citation.citation).toBe('S.C. Code §§ 5-15-100, 5-15-175, 7-17-20');
       }
     }
   });

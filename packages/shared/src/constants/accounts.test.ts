@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import * as accounts from './accounts.ts';
+import { UNREAD_NOTIFICATIONS_CAP } from './unread.ts';
 
 // Every value written out by hand from the account constants table (L-account-constants).
 const EXPECTED: Record<string, number> = {
@@ -40,7 +41,7 @@ const EXPECTED: Record<string, number> = {
 
 describe('account constants', () => {
   it('values equal the account constants table', () => {
-    expect({ ...accounts }).toEqual(EXPECTED);
+    expect({ ...accounts, UNREAD_NOTIFICATIONS_CAP }).toEqual(EXPECTED);
   });
 
   it('a few networks or addresses asking all day stay under what new addresses may use', () => {

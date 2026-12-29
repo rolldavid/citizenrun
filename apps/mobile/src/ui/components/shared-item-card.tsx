@@ -26,6 +26,8 @@ export type SharedItemCardProps = {
   title: string;
   /** Up to three caption lines; a deadline in them is its date, never a bare day count. */
   lines: readonly string[];
+  /** The lines the card keeps room for where it has fewer. */
+  roomFor?: number;
   /** Null: the item is not a link (it is gone, or its author is blocked). */
   href: string | null;
   /** With `href` null: the one sentence that says the item is no longer there. */
@@ -42,6 +44,8 @@ const CARD: ViewStyle = {
   padding: space.x3,
 };
 const CARD_SLOT: ViewStyle = { alignSelf: 'stretch' };
+/** A line with nothing in it, as high as any other. */
+const EMPTY_LINE = '\u00a0';
 /** The lines a post's caption may take in its card. */
 const CAPTION_LINES = 2;
 const WORDS: ViewStyle = { flex: 1, minWidth: 0, marginLeft: space.x3 };
@@ -115,6 +119,7 @@ export function SharedItemCard({
   leading,
   title,
   lines,
+  roomFor = 0,
   href,
   unavailableText = null,
   testID,
@@ -138,8 +143,16 @@ export function SharedItemCard({
     );
   }
 
-  const line = (text: string | undefined): ReactNode =>
-    text === undefined ? null : (
+  const line = (at: number): ReactNode => {
+    const text = shown[at];
+    if (text === undefined) {
+      return at < roomFor ? (
+        <View aria-hidden={true}>
+          <Text role="caption">{EMPTY_LINE}</Text>
+        </View>
+      ) : null;
+    }
+    return (
       <>
         <WordSpace />
         <Text
@@ -151,6 +164,7 @@ export function SharedItemCard({
         </Text>
       </>
     );
+  };
 
   const card = (ground: string, link: boolean, first: ReactNode = leading): ReactNode => (
     <View style={[CARD, elevationStyle(theme.name, 'raised'), { backgroundColor: ground }]}>
@@ -160,9 +174,9 @@ export function SharedItemCard({
           {title}
         </Text>
         {/* Three slots, so a recycled cell keeps its parts (D-178). */}
-        {line(shown[0])}
-        {line(shown[1])}
-        {line(shown[2])}
+        {line(0)}
+        {line(1)}
+        {line(2)}
       </View>
       {link ? (
         <View style={CHEVRON}>

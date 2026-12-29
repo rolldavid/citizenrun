@@ -1,0 +1,11 @@
+{
+  "url": "https://iowaleague.org/cities-in-iowa/",
+  "fetchedAt": "2026-12-27T13:03:00.000Z",
+  "sha256": "f9b9c4f9930cf2c16eb4a316749936e68f5dd88c2874c9b6228ffd81494bcc7d",
+  "contentType": "text/html",
+  "originalSha256": "b246a1c32e62ae8ba2b6907f08ba011f4de448c58ab990183300ed6748549944",
+  "transformations": [
+    "extracted 4 city index rows including multi-county cities from Iowa League directory",
+    "cleared Website and Phone Number columns"
+  ]
+}

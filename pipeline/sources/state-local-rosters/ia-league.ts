@@ -42,6 +42,13 @@ const cityKey = (name: string) =>
     .replace(/[-.]/gu, ' ')
     .replace(/\s+/gu, ' ')
     .trim();
+const countyMatches = (listed: string, expected: string) =>
+  listed
+    .split(',')
+    .map((part) => words(part))
+    .filter(Boolean)
+    .includes(expected);
+
 export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
   const $ = load(html);
   const table = $('table');
@@ -78,7 +85,7 @@ export function leagueProfiles(html: string, targets: readonly LeagueTarget[]) {
       cells.length !== 6 ||
       words(link.text()) !== city ||
       cityKey(words(cells.eq(1).text())) !== key ||
-      words(cells.eq(2).text()) !== target.county
+      !countyMatches(words(cells.eq(2).text()), target.county)
     )
       continue;
     links.push({ target, url: 'https://iowaleague.org' + path + '/' });
@@ -193,7 +200,7 @@ export function leagueMayor(html: string, t: LeagueTarget, url: string, day: str
   if (
     title.length !== 1 ||
     cityKey(words(title.text())) !== cityKey(t.city) ||
-    field('County') !== t.county ||
+    !countyMatches(field('County'), t.county) ||
     !isElectedMayorForm(t.city, form)
   )
     return null;
@@ -232,7 +239,7 @@ export function leagueOfficials(
   if (
     title.length !== 1 ||
     cityKey(words(title.text())) !== cityKey(t.city) ||
-    field('County') !== t.county ||
+    !countyMatches(field('County'), t.county) ||
     !councilForms.has(form)
   )
     return [];
@@ -271,7 +278,7 @@ function iaReader(ctx: RunContext, targets: readonly LeagueTarget[]) {
   return async (directory: string, expired: () => boolean): Promise<DirectoryRead> => {
     const due = targets.filter((t) => leagueGroup(t.place) === directory);
     const format = { kind: 'format', directory, url: IA_LEAGUE } as const;
-    if (!due.length || due.length > 120 || new Set(due.map((t) => t.place)).size !== due.length)
+    if (!due.length || due.length > 200 || new Set(due.map((t) => t.place)).size !== due.length)
       return format;
     const pages = links ? 0 : 1;
     if (!links) {

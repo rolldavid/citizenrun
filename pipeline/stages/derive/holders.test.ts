@@ -14,6 +14,7 @@ import {
   canReplaceSourcedHolder,
   comparePageHolderToResult,
   deriveHolders,
+  isCertifiedRetained,
   requiresArkansasLocalRunoff,
   requiresGeorgiaMayNonpartisanRunoff,
   seatClaim,
@@ -1363,8 +1364,29 @@ describe('derived holders', () => {
     );
     expect(notEnded.officeholders).toEqual([]);
 
-    // (d) Fails when sourced page was checked on or after handover (newer official page wins).
+    // (d) Fails when sourced page was checked on or after handover without an expired term_end
+    // (newer official page wins); when the row itself prints term_end <= handover, the certified
+    // winner replaces it even if the old list was re-read after handover.
     const newerPage = deriveHolders(
+      input({
+        today: '2027-01-06',
+        offices: [office(SHERIFF, { term_years: 4 })],
+        termStarts,
+        results: [win2026],
+        holders: [
+          {
+            ...staleSourced,
+            term_end: null,
+            field_meta: { person: proof({ checked_at: '2027-01-05T06:00:00.000Z' }) },
+          },
+        ],
+        people,
+      }),
+    );
+    expect(newerPage.officeholders).toEqual([]);
+    expect(newerPage.conflicts).toHaveLength(1);
+
+    const reReadExpiredRow = deriveHolders(
       input({
         today: '2027-01-06',
         offices: [office(SHERIFF, { term_years: 4 })],
@@ -1379,8 +1401,8 @@ describe('derived holders', () => {
         people,
       }),
     );
-    expect(newerPage.officeholders).toEqual([]);
-    expect(newerPage.conflicts).toHaveLength(1);
+    expect(reReadExpiredRow.people.map((p) => p.name)).toEqual(['Dana Fox']);
+    expect(reReadExpiredRow.conflicts).toEqual([]);
   });
 
   it('evaluates extended statutory term_start shapes deterministically in deriveHolders', () => {
@@ -2907,6 +2929,276 @@ describe('derived holders', () => {
       );
       expect(inHouseOut.officeholders).toEqual([]);
       expect(inHouseOut.counts['derived_statutory_holdover']).toBeUndefined();
+    });
+  });
+
+  describe('judicial retention results', () => {
+    const SECOND_MONDAY_OF_JANUARY: TermStartRule = {
+      month: 1,
+      day: null,
+      nth_weekday: { n: 2, weekday: 'mon' },
+      year_offset: 1,
+    };
+
+    function retentionResult(
+      officeKey: string,
+      date: string,
+      overrides: Partial<BResult> = {},
+    ): BResult {
+      return result(officeKey, date, {
+        source_key: `${officeKey}|${date}|retention|`,
+        kind: 'retention',
+        party: null,
+        total_votes: 20_000,
+        winner_votes: null,
+        margin_votes: null,
+        contested: null,
+        yes_votes: 14_500,
+        no_votes: 5_500,
+        retained: true,
+        candidates: [{ name: 'Jordan K. Vance', party: null, votes: 14_500, winner: false }],
+        certified: true,
+        ...overrides,
+      });
+    }
+
+    it('seats a certified Yes-majority retained judge with the new statutory term_end and null since', () => {
+      const slug = 'ks-kansas-district-judge-10th-judicial-district-division-1';
+      const judgeOffice = office(slug, {
+        office_type_id: 'trial-judge',
+        seats: 1,
+        term_years: 4,
+        partisan: false,
+      });
+      const ret2026 = retentionResult(slug, '2026-11-03');
+      expect(isCertifiedRetained(ret2026)).toBe(true);
+
+      // Even before the 11 January 2027 term rollover, a retained judge stays seated with the new term_end.
+      const beforeHandover = deriveHolders(
+        input({
+          today: '2026-12-27',
+          state: 'KS',
+          offices: [judgeOffice],
+          termStarts: new Map([[slug, SECOND_MONDAY_OF_JANUARY]]),
+          results: [ret2026],
+        }),
+      );
+      expect(beforeHandover.officeholders).toHaveLength(1);
+      expect(beforeHandover.officeholders[0]).toMatchObject({
+        office_key: slug,
+        since: null,
+        term_end: '2031-01-13',
+      });
+      expect(beforeHandover.officeholders[0]?.field_meta['person']?.quote).toBe(
+        'Jordan K. Vance YES 14500 NO 5500',
+      );
+      expect(beforeHandover.elects).toEqual([]);
+
+      // On and after 11 January 2027, the retained judge remains seated through 2031-01-13.
+      const onHandover = deriveHolders(
+        input({
+          today: '2027-01-11',
+          state: 'KS',
+          offices: [judgeOffice],
+          termStarts: new Map([[slug, SECOND_MONDAY_OF_JANUARY]]),
+          results: [ret2026],
+        }),
+      );
+      expect(onHandover.officeholders).toHaveLength(1);
+      expect(onHandover.officeholders[0]).toMatchObject({
+        office_key: slug,
+        since: null,
+        term_end: '2031-01-13',
+      });
+    });
+
+    it('never seats a judge with a No majority, tie, uncertified result, or missing candidate name', () => {
+      const slug = 'ks-kansas-district-judge-10th-judicial-district-division-2';
+      const judgeOffice = office(slug, {
+        office_type_id: 'trial-judge',
+        seats: 1,
+        term_years: 4,
+        partisan: false,
+      });
+      const cases: readonly [string, BResult][] = [
+        [
+          'No majority',
+          retentionResult(slug, '2026-11-03', {
+            yes_votes: 8_000,
+            no_votes: 12_000,
+            retained: false,
+            candidates: [{ name: 'Morgan R. Ellis', party: null, votes: 8_000, winner: false }],
+          }),
+        ],
+        [
+          'exact tie',
+          retentionResult(slug, '2026-11-03', {
+            yes_votes: 10_000,
+            no_votes: 10_000,
+            retained: false,
+            candidates: [{ name: 'Morgan R. Ellis', party: null, votes: 10_000, winner: false }],
+          }),
+        ],
+        [
+          'mismatched retained flag with Yes <= No',
+          retentionResult(slug, '2026-11-03', {
+            yes_votes: 9_000,
+            no_votes: 9_000,
+            retained: true,
+            candidates: [{ name: 'Morgan R. Ellis', party: null, votes: 9_000, winner: false }],
+          }),
+        ],
+        ['uncertified', retentionResult(slug, '2026-11-03', { certified: false })],
+        ['missing candidate', retentionResult(slug, '2026-11-03', { candidates: null })],
+      ];
+
+      for (const [label, row] of cases) {
+        expect(isCertifiedRetained(row), label).toBe(false);
+        const out = deriveHolders(
+          input({
+            today: '2027-01-11',
+            state: 'KS',
+            offices: [judgeOffice],
+            termStarts: new Map([[slug, SECOND_MONDAY_OF_JANUARY]]),
+            results: [row],
+          }),
+        );
+        expect(out.officeholders, label).toEqual([]);
+        expect(out.elects, label).toEqual([]);
+      }
+    });
+
+    it('vacates the seat at term end without holdover when a prior retained judge loses a subsequent retention vote', () => {
+      const slug = 'ks-kansas-district-judge-10th-judicial-district-division-3';
+      const judgeOffice = office(slug, {
+        office_type_id: 'trial-judge',
+        seats: 1,
+        term_years: 4,
+        partisan: false,
+      });
+      const ret2022 = retentionResult(slug, '2022-11-08', {
+        yes_votes: 14_000,
+        no_votes: 6_000,
+        retained: true,
+        candidates: [{ name: 'Casey L. Brooks', party: null, votes: 14_000, winner: false }],
+      });
+      const rejected2026 = retentionResult(slug, '2026-11-03', {
+        yes_votes: 7_500,
+        no_votes: 12_500,
+        retained: false,
+        candidates: [{ name: 'Casey L. Brooks', party: null, votes: 7_500, winner: false }],
+      });
+
+      // Before term end on 2027-01-11, the judge finishes the 2022-2026 term.
+      const beforeEnd = deriveHolders(
+        input({
+          today: '2026-12-27',
+          state: 'KS',
+          offices: [judgeOffice],
+          termStarts: new Map([[slug, SECOND_MONDAY_OF_JANUARY]]),
+          results: [ret2022, rejected2026],
+        }),
+      );
+      expect(beforeEnd.officeholders).toHaveLength(1);
+      expect(beforeEnd.officeholders[0]?.term_end).toBe('2027-01-11');
+
+      // On 2027-01-11, the No majority vacates the seat with zero holdover.
+      const afterEnd = deriveHolders(
+        input({
+          today: '2027-01-11',
+          state: 'KS',
+          offices: [judgeOffice],
+          termStarts: new Map([[slug, SECOND_MONDAY_OF_JANUARY]]),
+          results: [ret2022, rejected2026],
+        }),
+      );
+      expect(afterEnd.officeholders).toEqual([]);
+      expect(afterEnd.elects).toEqual([]);
+    });
+
+    it('extends term_end on an existing sourced holder retained by a certified Yes majority', () => {
+      const slug = 'ks-kansas-district-judge-10th-judicial-district-division-4';
+      const judgeOffice = office(slug, {
+        office_type_id: 'trial-judge',
+        seats: 1,
+        term_years: 4,
+        partisan: false,
+      });
+      const judgePerson = person('roster:ks:jordan-vance', {
+        name: 'Jordan K. Vance',
+        first_name: 'Jordan',
+        middle_name: 'K.',
+        last_name: 'Vance',
+      });
+      const existing = holder(slug, judgePerson.source_key, {
+        since: '2023-01-09',
+        term_end: '2027-01-11',
+        field_meta: { person: proof({ checked_at: '2026-12-20T00:00:00.000Z' }) },
+      });
+
+      const out = deriveHolders(
+        input({
+          today: '2026-12-27',
+          state: 'KS',
+          offices: [judgeOffice],
+          termStarts: new Map([[slug, SECOND_MONDAY_OF_JANUARY]]),
+          results: [retentionResult(slug, '2026-11-03')],
+          holders: [existing],
+          people: peopleOf(judgePerson),
+        }),
+      );
+      expect(out.termEndFacts).toEqual([
+        expect.objectContaining({
+          table: 'officeholders',
+          key: existing.source_key,
+          field: 'term_end',
+          value: '2031-01-13',
+        }),
+      ]);
+      expect(out.conflicts).toEqual([]);
+    });
+
+    it('keeps a 2026 elected Kansas judge as elect until 11 January 2027 and seats on handover day', () => {
+      const slug = 'ks-kansas-district-judge-18th-judicial-district-division-4';
+      const judgeOffice = office(slug, {
+        office_type_id: 'trial-judge',
+        seats: 1,
+        term_years: 4,
+        partisan: true,
+      });
+      const elected2026 = result(slug, '2026-11-03', {
+        candidates: [{ name: 'Avery M. Price', party: 'republican', votes: 111_919, winner: true }],
+      });
+
+      const before = deriveHolders(
+        input({
+          today: '2026-12-27',
+          state: 'KS',
+          offices: [judgeOffice],
+          termStarts: new Map([[slug, SECOND_MONDAY_OF_JANUARY]]),
+          results: [elected2026],
+        }),
+      );
+      expect(before.officeholders).toEqual([]);
+      expect(before.elects).toHaveLength(1);
+      expect(before.elects[0]?.takes_office_on).toBe('2027-01-11');
+
+      const onHandover = deriveHolders(
+        input({
+          today: '2027-01-11',
+          state: 'KS',
+          offices: [judgeOffice],
+          termStarts: new Map([[slug, SECOND_MONDAY_OF_JANUARY]]),
+          results: [elected2026],
+        }),
+      );
+      expect(onHandover.elects).toEqual([]);
+      expect(onHandover.officeholders).toHaveLength(1);
+      expect(onHandover.officeholders[0]).toMatchObject({
+        office_key: slug,
+        since: '2027-01-11',
+        term_end: '2031-01-13',
+      });
     });
   });
 
@@ -4561,13 +4853,13 @@ describe('derived holders', () => {
       expect.objectContaining({
         office_key: JP_SLUG,
         person_key: `result:${JP_SLUG}:randi braddock`,
-        since: '2027-01-01',
+        since: null,
         term_end: '2031-01-01',
       }),
       expect.objectContaining({
         office_key: DC_SLUG,
         person_key: `result:${DC_SLUG}:shane vannatta`,
-        since: '2027-01-04',
+        since: null,
         term_end: '2033-01-03',
       }),
     ]);
@@ -4877,6 +5169,127 @@ describe('derived holders', () => {
         }),
       );
       expect(out.officeholders).toEqual([]);
+    }
+  });
+
+  it('replaces or refreshes a sourced holder when its own printed term end has arrived, while guarding same-surname first-name mismatches and missing results', () => {
+    const houseSlug = 'zz-us-house-district-1';
+    const jan3: TermStartRule = { month: 1, day: 3, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map<string, TermStartRule>([[houseSlug, jan3]]);
+    const houseOffice = office(houseSlug, {
+      office_type_id: 'us-house',
+      seats: 1,
+      term_years: 2,
+    });
+    const runCase = (
+      holderName: string,
+      termEnd: string,
+      winnerName: string | null,
+      today = '2027-01-12',
+    ) => {
+      const [first, last] = holderName.split(' ') as [string, string];
+      const pKey = `bioguide:Z000001`;
+      const p = person(pKey, { name: holderName, first_name: first, last_name: last });
+      const h = holder(houseSlug, pKey, {
+        source_key: `${houseSlug}|${pKey}|2019-01-03`,
+        since: '2019-01-03',
+        term_end: termEnd,
+        field_meta: { person: proof({ checked_at: `${today}T05:00:00.000Z` }) },
+      });
+      const res =
+        winnerName === null
+          ? []
+          : [
+              result(houseSlug, '2026-11-03', {
+                candidates: [
+                  { name: winnerName, party: null, votes: 1500, winner: true },
+                  { name: 'Some Body', party: null, votes: 900, winner: false },
+                ],
+                checked_at: '2026-12-10T00:00:00.000Z',
+              }),
+            ];
+      return deriveHolders(
+        input({
+          today,
+          offices: [houseOffice],
+          termStarts,
+          results: res,
+          holders: [h],
+          people: peopleOf(p),
+        }),
+      );
+    };
+
+    // Retired member with no prior result on file: printed term end 2027-01-03 yields to winner.
+    const retired = runCase('Olga Outgoing', '2027-01-03', 'Nina Newcomer');
+    expect(retired.people.map((p) => p.name)).toEqual(['Nina Newcomer']);
+    expect(retired.officeholders[0]).toMatchObject({
+      since: '2027-01-03',
+      term_end: '2029-01-03',
+    });
+
+    // Re-elected member with old file: derived row emitted with new term_end so assemble clears old end.
+    const reelected = runCase('Rita Reelected', '2027-01-03', 'Rita Reelected');
+    expect(reelected.people.map((p) => p.name)).toEqual(['Rita Reelected']);
+    expect(reelected.officeholders[0]).toMatchObject({
+      since: '2027-01-03',
+      term_end: '2029-01-03',
+    });
+
+    // Same family name with different first name: left alone so old row is not overwritten.
+    const sameSurname = runCase('Rita Reelected', '2027-01-03', 'Margaret Reelected');
+    expect(sameSurname.officeholders).toEqual([]);
+    expect(sameSurname.conflicts).toHaveLength(1);
+
+    // No certified result on file: not repaired.
+    const noResult = runCase('Olga Outgoing', '2027-01-03', null);
+    expect(noResult.officeholders).toEqual([]);
+    expect(noResult.conflicts).toEqual([]);
+  });
+
+  it('protects a sitting holder whose printed term end is strictly after the new term start, and does not protect when term end is on or before term start', () => {
+    const jan1: TermStartRule = { month: 1, day: 1, nth_weekday: null, year_offset: 1 };
+    const termStarts = new Map([[SHERIFF, jan1]]);
+    const vote2023 = result(SHERIFF, '2023-11-07', {
+      candidates: [
+        { name: 'Win Wood', party: null, votes: 1200, winner: true },
+        { name: 'Old Oak', party: null, votes: 900, winner: false },
+      ],
+    });
+    const sittingPerson = person('roster:zz:old-oak', {
+      name: 'Old Oak',
+      first_name: 'Old',
+      last_name: 'Oak',
+    });
+    const runWithEnd = (termEnd: string) =>
+      deriveHolders(
+        input({
+          today: '2026-12-28',
+          offices: [office(SHERIFF, { seats: 1, term_years: 4 })],
+          termStarts,
+          results: [vote2023],
+          holders: [
+            holder(SHERIFF, sittingPerson.source_key, {
+              since: null,
+              term_end: termEnd,
+              field_meta: { person: proof({ checked_at: '2026-12-27T08:00:00.000Z' }) },
+            }),
+          ],
+          people: peopleOf(sittingPerson),
+        }),
+      );
+
+    // Printed term_end 2028-01-01 > winnerTermStart 2024-01-01: keeps sitting holder, logs conflict.
+    const protectedOut = runWithEnd('2028-01-01');
+    expect(protectedOut.officeholders).toEqual([]);
+    expect(protectedOut.conflicts).toHaveLength(1);
+    expect(protectedOut.counts['holder_conflict']).toBe(1);
+
+    // Printed term_end <= winnerTermStart 2024-01-01: old page does NOT block the certified winner.
+    for (const expiredEnd of ['2023-12-31', '2024-01-01']) {
+      const replaced = runWithEnd(expiredEnd);
+      expect(replaced.people.map((p) => p.name)).toEqual(['Win Wood']);
+      expect(replaced.conflicts).toEqual([]);
     }
   });
 });

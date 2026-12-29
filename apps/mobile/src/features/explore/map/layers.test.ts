@@ -27,6 +27,7 @@ import {
   fixtureDeps,
   fixtureMatch,
 } from './__fixtures__/layer-states.fixtures';
+import { LETTERS_END, NUMBERS_START } from './country';
 import {
   COVER_SOURCE,
   LABEL_LAYERS,
@@ -35,6 +36,7 @@ import {
   STATE_NAMES_SOURCE,
   STATE_NAME_LAYERS,
 } from './layer-ids';
+import { COUNTRY_LAYER, COUNTRY_SOURCE, LETTERS_FROM, countryLettersLayerOf } from './layer-order';
 import {
   COLUMN_ANCHORS,
   LABEL_ANCHORS,
@@ -62,6 +64,8 @@ vi.mock('@/ui/motion', async () => {
 });
 
 const THEMES: readonly ThemeName[] = ['light', 'dark'];
+/** The sources the app fills itself: no tile has their properties. */
+const MADE_HERE: readonly string[] = [COUNTRY_SOURCE, OVERLAY_SOURCE_ID, COVER_SOURCE];
 
 // MAP-parity: the golden files. This project carries no Node types, so the two Node modules the check
 // needs are reached through the test runner and typed here.
@@ -208,7 +212,7 @@ function fullStyle(theme: ThemeName, layers: readonly MapLayerSpec[]): Record<st
       attribution: '',
     };
   }
-  for (const id of [OVERLAY_SOURCE_ID, COVER_SOURCE]) {
+  for (const id of MADE_HERE) {
     sources[id] = { type: 'geojson', data: { type: 'FeatureCollection', features: [] } };
   }
   return JSON.parse(JSON.stringify({ ...base, sources, layers: styleLayers })) as Record<
@@ -240,7 +244,8 @@ function expectedTransitions(id: string, reducedMotion: boolean): Record<string,
   if (/^cr-(federal|state|county|local|special)-(casing|line|line-far)$/.test(id)) {
     return { 'line-opacity-transition': X };
   }
-  if (/^cr-places-(state|county|local)-line$/.test(id)) return { 'line-opacity-transition': X };
+  if (/^cr-(country|places-(state|county|local))-line$/.test(id))
+    return { 'line-opacity-transition': X };
   if (/^cr-ring-(medium|large)-(casing|line)$/.test(id)) {
     return { 'circle-stroke-opacity-transition': P };
   }
@@ -318,7 +323,7 @@ describe('layers', () => {
   it('every tile property a layer reads is one the tile test looks for', () => {
     const known = new Set(tileKeysReadFor(ISSUE_IDS));
     const read = everyOutput('light')
-      .filter((spec) => spec.source !== OVERLAY_SOURCE_ID && spec.source !== COVER_SOURCE)
+      .filter((spec) => !MADE_HERE.includes(spec.source))
       .flatMap((spec) => propertiesRead([spec.filter, spec.layout, spec.paint]));
     expect(read).toContain('kind');
     expect(
@@ -422,10 +427,10 @@ describe('layers', () => {
   it('layer ids are stable', () => {
     const withHover = dataLayerIds(true);
     const without = dataLayerIds(false);
-    expect(withHover).toHaveLength(86);
-    expect(without).toHaveLength(76);
-    expect(new Set(withHover).size).toBe(86);
-    expect(new Set(without).size).toBe(76);
+    expect(withHover).toHaveLength(95);
+    expect(without).toHaveLength(85);
+    expect(new Set(withHover).size).toBe(95);
+    expect(new Set(without).size).toBe(85);
     for (const { state } of LAYER_TEST_STATES) {
       expect(buildLayers(state, fixtureDeps('light', true)).map((spec) => spec.id)).toEqual(
         withHover,
@@ -495,7 +500,7 @@ describe('layers', () => {
       }
     }
     // Both reduced-motion values and every layer id were drawn.
-    expect(seen.size).toBe(86 * 2);
+    expect(seen.size).toBe(95 * 2);
   });
 
   it('only the chosen level is filled, in its own color', () => {
@@ -1075,7 +1080,7 @@ describe('layers', () => {
       const layers = buildLayers(state, { ...fixtureDeps('light', true), sources: old });
       const ids = layers.map((spec) => spec.id);
       for (const spec of layers) {
-        expect([...old, 'cr-overlay', COVER_SOURCE], `${name} ${spec.id}`).toContain(spec.source);
+        expect([...old, ...MADE_HERE], `${name} ${spec.id}`).toContain(spec.source);
       }
       expect(
         ids.some((id) => /special|precinct|cr-label-/.test(id)),
@@ -1244,12 +1249,66 @@ describe('layers', () => {
       for (const [key, value] of Object.entries(transitionsOf(spec))) {
         const crossfade =
           /^cr-(federal|state|county|local|special)-(fill|casing|line|line-far)$/.test(spec.id) ||
-          spec.id.startsWith('cr-places-');
+          /^cr-(places|country)-/.test(spec.id);
         expect(value, `${spec.id} ${key}`).toEqual(
           crossfade ? { duration: motion.duration.fade, delay: 0 } : { duration: 0, delay: 0 },
         );
       }
     }
+  });
+
+  it('the whole country: the letters are gone before the numbers come, and a pressed state waits for its tiles', () => {
+    const ids = dataLayerIds(true).filter((id) => id.startsWith('cr-country-'));
+    const numbersAt = (layers: readonly MapLayerSpec[]): unknown =>
+      byId(layers, NUMBER_LAYER).paint['text-opacity'];
+    // A map that shows the country with its numbers draws none of it.
+    const none = buildLayers(stateNamed('all'), fixtureDeps('light', true));
+    for (const id of ids) expect(byId(none, id).layout['visibility'], id).toBe('none');
+    expect(numbersAt(none)).toBe(1);
+
+    const country = buildLayers(stateNamed('country'), fixtureDeps('light', true));
+    for (const id of ids) expect(byId(country, id).layout['visibility'], id).toBe('visible');
+    const fade = (from: number, before: number, to: number, after: number): unknown => [
+      'interpolate',
+      ['linear'],
+      ['zoom'],
+      from,
+      before,
+      to,
+      after,
+    ];
+    const letters = byId(country, countryLettersLayerOf(LETTERS_FROM[0]));
+    expect(letters.paint['text-opacity']).toEqual(fade(LETTERS_END.from, 1, LETTERS_END.to, 0));
+    expect(letters.maxzoom).toBe(LETTERS_END.to);
+    expect(numbersAt(country)).toEqual(fade(NUMBERS_START.from, 0, NUMBERS_START.to, 1));
+    expect(NUMBERS_START.from).toBeGreaterThanOrEqual(LETTERS_END.to);
+    const lineOf = (layers: readonly MapLayerSpec[]): MapLayerSpec =>
+      byId(layers, 'cr-country-line');
+    expect(lineOf(country).paint['line-opacity']).toEqual(
+      fade(NUMBERS_START.from, 1, NUMBERS_START.to, 0),
+    );
+    // It stands at the zoom its letters were measured from, and none is left out for want of room.
+    for (const from of LETTERS_FROM) {
+      const spec = byId(country, countryLettersLayerOf(from));
+      expect(spec.minzoom).toBe(from);
+      expect(spec.layout['text-allow-overlap']).toBe(true);
+    }
+
+    const pressed = buildLayers(stateNamed('country-pressed'), fixtureDeps('light', true));
+    expect(lineOf(pressed).paint['line-opacity']).toBe(1);
+    for (const id of ['cr-country-lit-fill', 'cr-country-lit-line']) {
+      expect(byId(country, id).maxzoom, id).toBe(NUMBERS_START.to);
+      expect(byId(pressed, id).maxzoom, id).toBeNull();
+      expect(JSON.stringify(byId(pressed, id).filter), id).toContain('["CA","NV"]');
+    }
+    // A pressed state looks as a chosen place does.
+    const chosen = buildLayers(stateNamed('all-selected'), fixtureDeps('light', true));
+    expect(byId(pressed, 'cr-country-lit-fill').paint['fill-color']).toBe(
+      byId(chosen, 'cr-county-sel-fill').paint['fill-color'],
+    );
+    // With the first open still to draw, the numbers stay away at every zoom.
+    const hidden = { ...stateNamed('country'), pinsShown: false };
+    expect(numbersAt(buildLayers(hidden, fixtureDeps('light', true)))).toBe(0);
   });
 
   it('mask and reveal', () => {
@@ -1340,11 +1399,12 @@ describe('layers', () => {
   });
 
   it('interactive layers', () => {
-    // With All the places, smallest first (D-1142).
-    expect(interactiveLayerIds(null).slice(-3)).toEqual([
+    // With All the places, smallest first (D-1142), and under them the whole country.
+    expect(interactiveLayerIds(null).slice(-4)).toEqual([
       'cr-local-fill',
       'cr-county-fill',
       'cr-state-fill',
+      COUNTRY_LAYER,
     ]);
     for (const id of interactiveLayerIds(null)) expect(dataLayerIds(false)).toContain(id);
     expect(interactiveLayerIds('county')).toEqual([
@@ -1365,6 +1425,7 @@ describe('layers', () => {
       'cr-label-township',
       'cr-label-precinct',
       'cr-county-fill',
+      COUNTRY_LAYER,
     ]);
     // A place with no government of its own opens nothing, so the pointer and a press go through its name.
     expect(LABEL_LAYER_IDS).toHaveLength(LABEL_LAYERS.length + 1);

@@ -27,6 +27,7 @@ import {
   failureOf,
   hasUnsafeComma,
   holderName,
+  isTermEndBeyondReaderFloor,
   officialUrl,
   readFailure,
   words,
@@ -245,8 +246,8 @@ export function parseMtOpiTrusteeRows(
     const termEnd = parseOpiDate(row[termEndCol]);
     const termStart = termStartCol >= 0 ? parseOpiDate(row[termStartCol]) : null;
 
-    // Require a valid, non-expired term end date (drops 417+ expired or typo-year rows).
-    if (termEnd === null || termEnd < opts.readOn) {
+    // Require a valid term end within the one-year reader floor so stage 9 decides recent holds.
+    if (termEnd === null || isTermEndBeyondReaderFloor(termEnd, opts.readOn)) {
       unreadLines.push(`MT ${systemName}: dropped expired or invalid term end`);
       continue;
     }
@@ -337,6 +338,92 @@ export function parseMtOpiTrusteeRows(
     failed: [],
     unreadLines,
   };
+}
+
+export type MtOpiExpiredTrustee = {
+  readonly systemName: string;
+  readonly holder: NonNullable<ReturnType<typeof holderName>>;
+  readonly termStart: string | null;
+  readonly expiredTermEnd: string;
+};
+
+/**
+ * Extracts Montana OPI trustees whose printed `Term End` fell on or after `minExpiredDate` and
+ * strictly before `readOn` (e.g. May 2026 terms not yet updated in the state spreadsheet).
+ * Discards all contact/clerk columns immediately; intended strictly for reconciliation against
+ * June 2026 or later Montana school audits.
+ */
+export function parseMtOpiExpiredTrustees(
+  sheetRows: readonly (readonly BiffCell[])[],
+  opts: { readonly readOn: string; readonly minExpiredDate?: string },
+): readonly MtOpiExpiredTrustee[] {
+  if (!IsoDateSchema.safeParse(opts.readOn).success) return [];
+  const minExpiredDate = opts.minExpiredDate ?? `${String(Number(opts.readOn.slice(0, 4)))}-01-01`;
+
+  let headerIdx = -1;
+  let systemCol = -1;
+  let trusteeCol = -1;
+  let termStartCol = -1;
+  let termEndCol = -1;
+
+  for (let i = 0; i < Math.min(sheetRows.length, 15); i += 1) {
+    const candidate = (sheetRows[i] ?? []).map((cell) => cellText(cell).toLowerCase());
+    const sys = candidate.findIndex(
+      (h) => h.includes('school system') || h === 'system name' || h === 'district',
+    );
+    const tru = candidate.findIndex((h) => h.includes('trustee name') || h === 'trustee');
+    const end = candidate.findIndex((h) => h.includes('term end'));
+    if (sys >= 0 && tru >= 0 && end >= 0) {
+      headerIdx = i;
+      systemCol = sys;
+      trusteeCol = tru;
+      termEndCol = end;
+      termStartCol = candidate.findIndex((h) => h.includes('term start'));
+      break;
+    }
+  }
+  if (headerIdx < 0) return [];
+
+  const deduped = new Map<string, MtOpiExpiredTrustee>();
+  for (const row of sheetRows.slice(headerIdx + 1)) {
+    const rawSystem = cellText(row[systemCol]);
+    const rawTrustee = cellText(row[trusteeCol]);
+    if (rawSystem === '' || rawTrustee === '') continue;
+
+    const endedOn = parseOpiDate(row[termEndCol]);
+    if (endedOn === null || endedOn >= opts.readOn || endedOn < minExpiredDate) continue;
+
+    const termStart = termStartCol >= 0 ? parseOpiDate(row[termStartCol]) : null;
+    if (termStart !== null && termStart > endedOn) continue;
+
+    const cleanedName = normalizeTrusteeName(rawTrustee);
+    if (cleanedName === '' || BLOCKED_NAME_RE.test(cleanedName)) continue;
+
+    const holder = holderName(cleanedName);
+    if (
+      holder === null ||
+      holder.first === null ||
+      holder.last === null ||
+      hasUnsafeComma(cleanedName, holder)
+    ) {
+      continue;
+    }
+
+    const systemName = normalizeMtSchoolSystemName(rawSystem);
+    const key = `${systemName.toLowerCase()}|${nameKey(holder.first, holder.last) ?? holder.full.toLowerCase()}`;
+    const existing = deduped.get(key);
+    if (existing !== undefined && existing.expiredTermEnd >= endedOn) continue;
+    deduped.set(key, {
+      systemName,
+      holder,
+      termStart,
+      expiredTermEnd: endedOn,
+    });
+  }
+
+  return [...deduped.values()].sort(
+    (a, b) => byteOrder(a.systemName, b.systemName) || byteOrder(a.holder.full, b.holder.full),
+  );
 }
 
 /** Parses a raw Montana OPI BIFF8 `.xls` binary buffer strictly in memory. */

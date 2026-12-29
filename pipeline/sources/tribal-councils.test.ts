@@ -1,7 +1,15 @@
 import { describe, expect, it } from 'vitest';
 import {
+  fakeFetcher,
+  fixtureContext,
+  type FakeAnswer,
+} from '../templates/__fixtures__/zz-fake-fetcher.ts';
+import { createMemoryBucket } from '../testing/memory-bucket.ts';
+import {
   canReleaseHeldTribalLeader,
   computeNextTribalElectionFromRule,
+  evaluateTribalCouncilPage,
+  isTribalCouncilRefreshDue,
   matchesFederalLeader,
   parseBiaTermLength,
   parseItcaArizonaTribeHtml,
@@ -9,6 +17,8 @@ import {
   parseOuOklahomaTribesHtml,
   parseTribalCouncilBareHtml,
   parseTribalCouncilHtml,
+  readTribalCouncils,
+  scoreTribalCouncilLinks,
 } from './tribal-councils.ts';
 
 describe('tribal-councils', () => {
@@ -215,5 +225,118 @@ describe('tribal-councils', () => {
     expect(
       computeNextTribalElectionFromRule('Every three years in April', '2026-12-24'),
     ).toBeNull();
+  });
+
+  it('scores council links, evaluates head-conflict holds, and runs weekly council crawl with WordPress modified dates and leader-loss alarm', async () => {
+    const scored = scoreTribalCouncilLinks(
+      `<html><body>
+        <a href="/government/tribal-council-members">Tribal Council Members</a>
+        <a href="/council-minutes-2026.pdf">Council Minutes PDF</a>
+        <a href="https://offsite.example.invalid/council">Offsite Council</a>
+      </body></html>`,
+      'https://pinecreek.example.invalid/',
+    );
+    expect(scored.map((s) => s.url)).toEqual([
+      'https://pinecreek.example.invalid/government/tribal-council-members',
+    ]);
+
+    const lowerTitleEval = evaluateTribalCouncilPage(
+      `<html><body>
+        <h1>Tribal Council</h1>
+        <p>Chairman</p><p>Avery Brooks</p>
+        <p>Secretary</p><p>Jordan Ellis</p>
+        <p>Council Member</p><p>Morgan Reed</p>
+      </body></html>`,
+      {
+        oid: 400,
+        federalFirst: 'Jordan',
+        federalLast: 'Ellis',
+        readOn: '2026-12-28',
+      },
+    );
+    expect(lowerTitleEval.accepted).toBe(true);
+    expect(lowerTitleEval.headHeld).toBe(true);
+    expect(lowerTitleEval.headHoldReason).toBe('conflicting_head');
+
+    expect(
+      isTribalCouncilRefreshDue({
+        today: '2026-12-28',
+        lastReadOn: '2026-12-24',
+        nextElection: '2027-06-01',
+      }),
+    ).toBe(false);
+    expect(
+      isTribalCouncilRefreshDue({
+        today: '2026-12-28',
+        lastReadOn: '2026-12-20',
+        nextElection: '2027-06-01',
+      }),
+    ).toBe(true);
+    // Daily refresh during the election month
+    expect(
+      isTribalCouncilRefreshDue({
+        today: '2027-06-05',
+        lastReadOn: '2027-06-04',
+        nextElection: '2027-06-15',
+      }),
+    ).toBe(true);
+
+    const routes: Record<string, FakeAnswer> = {
+      'https://pinecreek.example.invalid/': {
+        body: '<html><body><a href="/tribal-council">Tribal Council Members</a></body></html>',
+        contentType: 'text/html',
+      },
+      'https://pinecreek.example.invalid/tribal-council': {
+        body: `<html><body><h1>Tribal Council</h1>
+          <p>Chairman</p><p>Morgan Reed</p>
+          <p>Vice Chairman</p><p>Taylor Grant</p>
+          <p>Treasurer</p><p>Casey Brooks</p>
+        </body></html>`,
+        contentType: 'text/html',
+      },
+      'https://pinecreek.example.invalid/wp-json/wp/v2/pages?slug=tribal-council&_fields=modified,modified_gmt':
+        {
+          body: JSON.stringify([{ modified_gmt: '2026-12-10T18:00:00' }]),
+          contentType: 'application/json',
+        },
+    };
+    const bucket = createMemoryBucket();
+    const ctx = fixtureContext({
+      bucket,
+      fetcher: fakeFetcher(bucket, routes),
+      now: new Date('2026-12-28T12:00:00Z'),
+    });
+
+    const run = await readTribalCouncils(
+      ctx,
+      [
+        {
+          oid: 401,
+          tribeName: 'Pine Creek Nation',
+          state: 'WA',
+          website: 'https://pinecreek.example.invalid/',
+          federalFirst: 'Morgan',
+          federalLast: 'Reed',
+          nextElection: null,
+          pastElectionDate: '2026-06-01',
+        },
+        {
+          oid: 402,
+          tribeName: 'Social Page Tribe',
+          state: 'WA',
+          website: 'https://www.facebook.com/socialtribe',
+          federalFirst: 'Alex',
+          federalLast: 'Stone',
+          nextElection: null,
+          pastElectionDate: null,
+        },
+      ],
+      { previouslyProvenOids: new Set([401, 499]) },
+    );
+    expect(run.provenCount).toBe(1);
+    expect(run.skippedHostCount).toBe(1);
+    expect(run.outcomes[0]?.pageModifiedDate).toBe('2026-12-10');
+    // 1 of 2 previously proven OIDs (50% >= 10%) lost -> alarm fires
+    expect(run.leaderLossAlarm).toBe(true);
   });
 });

@@ -1,5 +1,82 @@
 [
   {
+    "id": "cr-country-fill",
+    "type": "fill",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": 3.08,
+    "filter": [
+      "==",
+      [
+        "get",
+        "kind"
+      ],
+      "state"
+    ],
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": "#2747F5",
+      "fill-opacity": [
+        "interpolate",
+        [
+          "linear"
+        ],
+        [
+          "zoom"
+        ],
+        3,
+        0.18,
+        3.08,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-country-lit-fill",
+    "type": "fill",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-fill",
+    "minzoom": null,
+    "maxzoom": 3.2,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "state"
+      ],
+      [
+        "match",
+        [
+          "get",
+          "st"
+        ],
+        [
+          ""
+        ],
+        true,
+        false
+      ]
+    ],
+    "layout": {
+      "visibility": "none"
+    },
+    "paint": {
+      "fill-color": "#E6EBFF",
+      "fill-opacity": 1
+    },
+    "webOnly": false
+  },
+  {
     "id": "cr-special-fill",
     "type": "fill",
     "source": "cr-districts-special",
@@ -356,6 +433,92 @@
     "paint": {
       "line-color": "#E0E4F0",
       "line-width": 1
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-country-line",
+    "type": "line",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": null,
+    "filter": [
+      "==",
+      [
+        "get",
+        "kind"
+      ],
+      "state"
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "round",
+      "line-cap": "round"
+    },
+    "paint": {
+      "line-color": "#A3AAC9",
+      "line-width": 1.25,
+      "line-opacity": [
+        "interpolate",
+        [
+          "linear"
+        ],
+        [
+          "zoom"
+        ],
+        3.08,
+        1,
+        3.2,
+        0
+      ],
+      "line-opacity-transition": {
+        "duration": 300,
+        "delay": 0
+      }
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-country-lit-line",
+    "type": "line",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-line",
+    "minzoom": null,
+    "maxzoom": 3.2,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "state"
+      ],
+      [
+        "match",
+        [
+          "get",
+          "st"
+        ],
+        [
+          ""
+        ],
+        true,
+        false
+      ]
+    ],
+    "layout": {
+      "visibility": "none",
+      "line-join": "round",
+      "line-cap": "round"
+    },
+    "paint": {
+      "line-color": "#2747F5",
+      "line-width": 2.5
     },
     "webOnly": false
   },
@@ -1594,6 +1757,296 @@
     "paint": {
       "line-color": "#2747F5",
       "line-width": 2.5
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-country-letters-1.8",
+    "type": "symbol",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-top",
+    "minzoom": 1.8,
+    "maxzoom": 3.08,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "letters"
+      ],
+      [
+        "==",
+        [
+          "get",
+          "from"
+        ],
+        1.8
+      ]
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "st"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 11,
+      "text-allow-overlap": true,
+      "text-ignore-placement": true
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": [
+        "interpolate",
+        [
+          "linear"
+        ],
+        [
+          "zoom"
+        ],
+        3,
+        1,
+        3.08,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-country-letters-1.95",
+    "type": "symbol",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-top",
+    "minzoom": 1.95,
+    "maxzoom": 3.08,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "letters"
+      ],
+      [
+        "==",
+        [
+          "get",
+          "from"
+        ],
+        1.95
+      ]
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "st"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 11,
+      "text-allow-overlap": true,
+      "text-ignore-placement": true
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": [
+        "interpolate",
+        [
+          "linear"
+        ],
+        [
+          "zoom"
+        ],
+        3,
+        1,
+        3.08,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-country-letters-2.1",
+    "type": "symbol",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-top",
+    "minzoom": 2.1,
+    "maxzoom": 3.08,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "letters"
+      ],
+      [
+        "==",
+        [
+          "get",
+          "from"
+        ],
+        2.1
+      ]
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "st"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 11,
+      "text-allow-overlap": true,
+      "text-ignore-placement": true
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": [
+        "interpolate",
+        [
+          "linear"
+        ],
+        [
+          "zoom"
+        ],
+        3,
+        1,
+        3.08,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-country-letters-2.25",
+    "type": "symbol",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-top",
+    "minzoom": 2.25,
+    "maxzoom": 3.08,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "letters"
+      ],
+      [
+        "==",
+        [
+          "get",
+          "from"
+        ],
+        2.25
+      ]
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "st"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 11,
+      "text-allow-overlap": true,
+      "text-ignore-placement": true
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": [
+        "interpolate",
+        [
+          "linear"
+        ],
+        [
+          "zoom"
+        ],
+        3,
+        1,
+        3.08,
+        0
+      ]
+    },
+    "webOnly": false
+  },
+  {
+    "id": "cr-country-letters-2.7",
+    "type": "symbol",
+    "source": "cr-country",
+    "sourceLayer": null,
+    "before": "anchor-top",
+    "minzoom": 2.7,
+    "maxzoom": 3.08,
+    "filter": [
+      "all",
+      [
+        "==",
+        [
+          "get",
+          "kind"
+        ],
+        "letters"
+      ],
+      [
+        "==",
+        [
+          "get",
+          "from"
+        ],
+        2.7
+      ]
+    ],
+    "layout": {
+      "visibility": "none",
+      "text-field": [
+        "get",
+        "st"
+      ],
+      "text-font": [
+        "Noto Sans Bold"
+      ],
+      "text-size": 11,
+      "text-allow-overlap": true,
+      "text-ignore-placement": true
+    },
+    "paint": {
+      "text-color": "#111433",
+      "text-opacity": [
+        "interpolate",
+        [
+          "linear"
+        ],
+        [
+          "zoom"
+        ],
+        3,
+        1,
+        3.08,
+        0
+      ]
     },
     "webOnly": false
   },
@@ -4164,6 +4617,41 @@
                 ]
               ]
             ],
+            "RI",
+            [
+              "step",
+              [
+                "coalesce",
+                [
+                  "get",
+                  "count"
+                ],
+                0
+              ],
+              [
+                "literal",
+                [
+                  0,
+                  5
+                ]
+              ],
+              100,
+              [
+                "literal",
+                [
+                  0,
+                  4.285714285714286
+                ]
+              ],
+              1000,
+              [
+                "literal",
+                [
+                  0,
+                  3.5294117647058822
+                ]
+              ]
+            ],
             [
               "literal",
               [
@@ -6006,6 +6494,59 @@
                 "text-color": "#565B7A"
               }
             ],
+            "RI",
+            [
+              "format",
+              [
+                "case",
+                [
+                  ">=",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ],
+                  1000
+                ],
+                [
+                  "concat",
+                  [
+                    "to-string",
+                    [
+                      "round",
+                      [
+                        "/",
+                        [
+                          "coalesce",
+                          [
+                            "get",
+                            "count"
+                          ],
+                          0
+                        ],
+                        1000
+                      ]
+                    ]
+                  ],
+                  "K"
+                ],
+                [
+                  "to-string",
+                  [
+                    "coalesce",
+                    [
+                      "get",
+                      "count"
+                    ],
+                    0
+                  ]
+                ]
+              ],
+              {}
+            ],
             [
               "format",
               [
@@ -6419,6 +6960,14 @@
                 0.2916666666666667
               ]
             ],
+            "RI",
+            [
+              "literal",
+              [
+                0,
+                0.4166666666666667
+              ]
+            ],
             [
               "literal",
               [
@@ -6571,6 +7120,8 @@
             0.08,
             "WI",
             0.08,
+            "RI",
+            0,
             0
           ]
         ],

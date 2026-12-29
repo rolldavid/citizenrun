@@ -36,6 +36,8 @@ export type MapViewport = {
   bounds: LngLatBounds;
   zoom: number;
   area: MapArea;
+  /** The whole country was shown there, also where the map was too low for all of it: a map of another size shows it again. */
+  country?: true;
   chosen?: ShownPlace;
 };
 
@@ -101,8 +103,6 @@ export type OfficeMapProps = {
   filter: MapFilter;
   /** Whether a filter is set that the map cannot apply (Impact): the map says so. */
   impactFilterSet: boolean;
-  /** Whether the list is narrowed to the viewer's own issues, which the map is not: the map says so. */
-  myIssuesSet: boolean;
   /** Wider map (desktop only): null where the map has no list beside it to hide. */
   wide: { on: boolean; onToggle: () => void } | null;
   selection: MapSelection | null;

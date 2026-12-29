@@ -706,16 +706,22 @@ describe('Missouri statute pass, municipal', () => {
     }
 
     // Template partition sizes match the checked Missouri municipal class table:
-    // 15 cities modeled as villages held; 40 charter cities + 10 villages modeled as cities = 50 held;
-    // 45 third-class defaults; 57 county April-file cities; Sedalia, Jefferson City, Independence.
+    // 15 cities modeled as villages held; 40 charter cities + 10 villages modeled as cities = 50
+    // held (Kansas City removed from elected-officers placeholder); 45 third-class defaults;
+    // 57 county April-file cities (Springfield removed from elected-officers placeholder);
+    // Sedalia, Jefferson City, Independence.
     expect(entry('village-board-of-trustees-unmarked').applies_to?.unit_keys).toHaveLength(15);
     expect(entry('village-board-of-trustees-unmarked').partisan).toBeNull();
     for (const role of ['mayor', 'council', 'elected-officers'] as const) {
-      expect(entry(`city-${role}-unmarked`).applies_to?.unit_keys, role).toHaveLength(50);
+      expect(entry(`city-${role}-unmarked`).applies_to?.unit_keys, role).toHaveLength(
+        role === 'elected-officers' ? 49 : 50,
+      );
       expect(entry(`city-${role}-unmarked`).partisan, role).toBeNull();
       expect(entry(`city-${role}-third-class`).applies_to?.unit_keys, role).toHaveLength(45);
       expect(entry(`city-${role}-third-class`).partisan?.default, role).toBe(true);
-      expect(entry(`city-${role}-april-file`).applies_to?.unit_keys, role).toHaveLength(57);
+      expect(entry(`city-${role}-april-file`).applies_to?.unit_keys, role).toHaveLength(
+        role === 'elected-officers' ? 56 : 57,
+      );
       expect(entry(`city-${role}-april-file`).partisan?.default, role).toBeUndefined();
       for (const n of [1, 2, 3, 4] as const) {
         expect(entry(`city-${role}-${String(n)}`).partisan?.value, `${role}-${String(n)}`).toBe(
@@ -801,16 +807,23 @@ describe('Missouri statute pass, municipal', () => {
     }
 
     // Grounded non-default cities (April-file, Sedalia, Jefferson City, Independence) reach medium.
-    for (const [key, name] of [
-      ['census:169171', 'Blodgett city'],
-      ['census:168802', 'Hume town'],
-      ['census:168896', 'Springfield city'],
-      ['census:129566', 'Sedalia city'],
-      ['census:168861', 'Jefferson City city'],
-      ['census:129515', 'Independence city'],
+    // Springfield omits the placeholder Elected Officers office (mayor + council only).
+    for (const [key, name, expectedCount] of [
+      ['census:169171', 'Blodgett city', 3],
+      ['census:168802', 'Hume town', 3],
+      ['census:168896', 'Springfield city', 2],
+      ['census:129566', 'Sedalia city', 3],
+      ['census:168861', 'Jefferson City city', 3],
+      ['census:129515', 'Independence city', 3],
     ] as const) {
       const drafts = unitOffices(mkUnit(key, name), template, ctx).drafts;
-      expect(drafts, name).toHaveLength(3);
+      expect(drafts, name).toHaveLength(expectedCount);
+      if (key === 'census:168896') {
+        expect(drafts.map((d) => d.office.office_type_id).sort()).toEqual([
+          'city-council',
+          'mayor',
+        ]);
+      }
       for (const draft of drafts) {
         expect(draft.office.partisan, name).toBe(false);
         expect(draft.office.field_meta['partisan']?.confidence, name).toBe('medium');
@@ -818,8 +831,9 @@ describe('Missouri statute pass, municipal', () => {
     }
 
     // Held charter cities, villages modeled as cities, and cities modeled as villages stay null.
+    // Kansas City omits the placeholder Elected Officers office (mayor + council only).
     for (const [key, name, expectedCount] of [
-      ['census:186236', 'Kansas City city', 3],
+      ['census:186236', 'Kansas City city', 2],
       ['census:168838', 'Raymore city', 3],
       ['census:168809', 'Columbia city', 3],
       ['census:107736', 'Raymondville town', 3],
@@ -830,6 +844,12 @@ describe('Missouri statute pass, municipal', () => {
     ] as const) {
       const drafts = unitOffices(mkUnit(key, name), template, ctx).drafts;
       expect(drafts, name).toHaveLength(expectedCount);
+      if (key === 'census:186236') {
+        expect(drafts.map((d) => d.office.office_type_id).sort()).toEqual([
+          'city-council',
+          'mayor',
+        ]);
+      }
       for (const draft of drafts) {
         expect(draft.office.partisan, name).toBeNull();
         expect(draft.ref.partisan, name).toBeNull();

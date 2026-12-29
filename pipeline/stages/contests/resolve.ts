@@ -60,7 +60,7 @@ const LABEL_ABBREV: Readonly<Record<string, string>> = {
 const LABEL_WORD =
   /^(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?|TRUSTEE AREA)\s+(?:(?:NO\.?|#)\s*)?([0-9A-Z]{1,4})$/;
 const LABEL_COMPOUND_POSITION =
-  /^(WARD|DISTRICT|DIST\.?)\s+(\d{1,2})(?:,)?\s+(POSITION|POS\.?|SEAT)\s+(\d{1,2})$/;
+  /^(WARD|DISTRICT|DIST\.?|SUBDISTRICT|SUBDIST\.?|PRECINCT|PCT\.?)\s+([0-9A-Z]{1,4})(?:,)?\s+(POSITION|POS\.?|SEAT)\s+([0-9A-Z]{1,4})$/;
 const LABEL_ORDINAL_NUM =
   /^(\d{1,3})(?:ST|ND|RD|TH)\s+(WARD|DISTRICT|DIST\.?|POSITION|POS\.?|SEAT|ZONE|AREA|POST|PLACE|DIVISION|DIV\.?|REGION|SUBDISTRICT|SUBDIST\.?|GROUP|PRECINCT|PCT\.?)$/;
 const ORDINAL_WORDS: Readonly<Record<string, string>> = {
@@ -404,6 +404,15 @@ function findUnit(
         (group.officeText === 'MAYOR' &&
           rule.office_type_id === 'mayor' &&
           rule.district_from === 'none' &&
+          group.districtText === null) ||
+        ((group.officeText === 'CITY CLERK' ||
+          group.officeText === 'CITY TREASURER' ||
+          group.officeText === 'CITY ATTORNEY' ||
+          group.officeText === 'CITY AUDITOR' ||
+          group.officeText === 'CITY CONTROLLER') &&
+          rule.office_type_id === 'city-officer' &&
+          rule.match_title === true &&
+          rule.district_from === 'none' &&
           group.districtText === null)
       )
     )
@@ -503,6 +512,47 @@ function findUnit(
       });
       if (hits.length > 1) return 'unit_ambiguous';
       return hits[0] ?? 'unit_not_found';
+    }
+    if (rule.unit_kind === 'school_district' && rule.office_type_id === 'community-college-board') {
+      const rawCollege = collapse(match.groups?.[rule.unit_from]);
+      if (rawCollege === null) return 'unit_not_found';
+      const normCollege = (text: string): string =>
+        foldUnitName(text, ['district'])
+          .replace(/\bcommunity junior college\b/gu, 'community college')
+          .replace(/\band area vocational technical school\b/gu, '')
+          .replace(/\bks community college\b/gu, 'community college')
+          .replace(/\bkansas community college\b/gu, 'community college')
+          .replace(/\bcounty community college\b/gu, 'community college')
+          .replace(/\s+/gu, ' ')
+          .trim();
+      const target = normCollege(rawCollege);
+      if (target === '') return 'unit_not_found';
+      const hits = units.filter(
+        (u) => u.active && u.kind === 'school_district' && normCollege(u.folded) === target,
+      );
+      if (hits.length > 1) return 'unit_ambiguous';
+      return hits[0] ?? 'unit_not_found';
+    }
+    if (rule.unit_kind === 'special_district' && rule.office_type_id === 'water-district-board') {
+      const rawDist = collapse(match.groups?.[rule.unit_from]);
+      if (rawDist === null) return 'unit_not_found';
+      const normWater = (text: string): string =>
+        foldUnitName(text, [])
+          .replace(/\bno\s+(?=\d)/gu, '')
+          .replace(/\s+/gu, ' ')
+          .trim();
+      const target = normWater(rawDist);
+      if (target === '') return 'unit_not_found';
+      const hits = units.filter(
+        (u) => u.active && u.kind === 'special_district' && normWater(u.folded) === target,
+      );
+      if (hits.length === 1 && hits[0] !== undefined) return hits[0];
+      if (hits.length > 1) {
+        const fips = group.countyFips;
+        const inCounty = fips === null ? [] : hits.filter((u) => u.countyGeoids.includes(fips));
+        return inCounty.length === 1 && inCounty[0] !== undefined ? inCounty[0] : 'unit_ambiguous';
+      }
+      return 'unit_not_found';
     }
   }
   // Iowa townships frequently share identical names across 20-50 counties (Washington, Center,
@@ -893,32 +943,43 @@ export function labelKey(label: string | null): string {
   return label === null ? 'all' : kebab(label);
 }
 
-/** `<ST>|<jurisdiction key>|<office_type_id>|<kebab(label) or all>` */
+/** `<ST>|<jurisdiction key>|<office_type_id>|<kebab(label) or all>[|<kebab(role)>]` */
 export function inventoryKey(
   state: string,
   unitKey: string,
   officeTypeId: string,
   label: string | null,
+  role?: string | null,
 ): string {
-  return `${state}|${unitKey}|${officeTypeId}|${labelKey(label)}`;
+  const base = `${state}|${unitKey}|${officeTypeId}|${labelKey(label)}`;
+  if (role === undefined || role === null) return base;
+  const roleSlug = kebab(role);
+  return roleSlug === '' ? base : `${base}|${roleSlug}`;
 }
 
 /** The parts of an inventory key; null when it is not one. */
-export function parseInventoryKey(
-  key: string,
-): { state: string; unitKey: string; officeTypeId: string; label: string } | null {
+export function parseInventoryKey(key: string): {
+  state: string;
+  unitKey: string;
+  officeTypeId: string;
+  label: string;
+  role?: string;
+} | null {
   const parts = key.split('|');
-  const [state, unitKey, officeTypeId, label] = parts;
+  const [state, unitKey, officeTypeId, label, role] = parts;
   if (
-    parts.length !== 4 ||
+    (parts.length !== 4 && parts.length !== 5) ||
     state === undefined ||
     unitKey === undefined ||
     officeTypeId === undefined ||
-    label === undefined
+    label === undefined ||
+    (parts.length === 5 && (role === undefined || role === ''))
   ) {
     return null;
   }
-  return { state, unitKey, officeTypeId, label };
+  return role === undefined
+    ? { state, unitKey, officeTypeId, label }
+    : { state, unitKey, officeTypeId, label, role };
 }
 
 /**
@@ -948,8 +1009,12 @@ export function placeGroup<G extends PlaceableGroup>(
     if (read === 'label_unreadable') {
       return { group, reason: read };
     }
+    const role =
+      candidate.office_type_id === 'city-officer' && candidate.match_title === true
+        ? candidate.title
+        : undefined;
     return {
-      key: inventoryKey(state, unit.key, candidate.office_type_id, read.label),
+      key: inventoryKey(state, unit.key, candidate.office_type_id, read.label, role),
       rule: candidate,
       unitKey: unit.key,
       label: read.label,

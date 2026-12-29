@@ -91,6 +91,7 @@ import { directoryRow as makeDirectoryRow } from '../sources/state-local-rosters
 import type { DirectoryRead, DirectoryRow } from '../sources/state-local-rosters/types.ts';
 import { VA_ELECT_SCHEDULES } from '../sources/state-local-rosters/va.ts';
 import { WA_PDC_OFFICIALS } from '../sources/state-local-rosters/wa-pdc-officials.ts';
+import { WA_RACE_LIST } from '../sources/state-local-rosters/wa-race-list.ts';
 import { TX_OCA_ATTORNEYS } from '../sources/state-local-rosters/tx-oca-attorneys.ts';
 import { TX_DALLAS_DEMOCRATIC_CHAIRS } from '../sources/state-local-rosters/tx-party-batch5.ts';
 import {
@@ -109,12 +110,14 @@ import {
   LOCAL_DIRECTORY_HOSTS_IN_FLIGHT,
   LOCAL_ROSTERS,
   LOCAL_TERM_END_HOLD_DAYS,
+  PARTY_COMMITTEE_PLACEHOLDER_MAX_SEATS,
   PARTY_PRECINCT_MAX_PER_DISTRICT,
   ROSTER_KEEP_DAYS,
   ROSTER_REFRESH_DAYS,
   buildRecentTermStarts,
   collectPartyPrecinctOffices,
   directoryHolderOf,
+  reconcileWaRaceListAndDisclosureHoldings,
   directoryRole,
   directoryUnit,
   discoveryCandidates,
@@ -126,9 +129,11 @@ import {
   localConflictsReportKey,
   localRunCounts,
   makeS09Local,
+  partyCommitteePlaceholderLimit,
   placeDirectoryRows,
   refreshLocalCharters,
   rosterPageHoldings,
+  rosterPersonKey,
   runHostPool,
   mergeRosterHolders,
   withRequestBudget,
@@ -2059,6 +2064,15 @@ describe('s09-local roster sources (B4)', () => {
             {
               kind: 'ok',
               directory: 'co-osa-exemptions',
+              rows: [],
+              counts: emptyCounts,
+              refused: [],
+              failed: [],
+              unreadLines: [],
+            },
+            {
+              kind: 'ok',
+              directory: 'civicpatch-verified-co',
               rows: [],
               counts: emptyCounts,
               refused: [],
@@ -8638,6 +8652,439 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     ]);
   });
 
+  it('reconciles wa-scheduled-races against wa-pdc-officials seat-by-seat by later first day in stage 9', async () => {
+    const bucket = createMemoryBucket();
+    const cityKey = 'census:539998';
+    const councilSlug = 'wa-riverbend-city-council';
+    const cityUnit = rowJurisdiction(cityKey, {
+      state: 'WA',
+      kind: 'city',
+      name: 'Riverbend',
+    });
+    const councilOffice = rowOffice(councilSlug, {
+      jurisdiction_key: cityKey,
+      office_type_id: 'city-council',
+      title: 'Riverbend City Council',
+      seats: 4,
+      placeholder: false,
+    });
+    const councilRef = officeRef(councilSlug, {
+      jurisdiction_key: cityKey,
+      jurisdiction_kind: 'city',
+      office_type_id: 'city-council',
+      seats: 4,
+    });
+    await writeStageOutput(bucket, 's01-base', 'WA', {
+      jurisdictions: [cityUnit],
+    });
+    await writeStageOutput(bucket, 's04-expand', 'WA', {
+      offices: [councilOffice],
+      [OFFICE_REFS_FILE]: [councilRef],
+    });
+
+    // Direct helper check: 1 agreed, 1 race_list_wins, 1 disclosure_wins, 1 needs_site_check.
+    const direct = reconcileWaRaceListAndDisclosureHoldings(
+      [
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: councilSlug,
+          name: 'Jordan T. Ellis',
+          seatLabel: 'Position 1',
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: councilSlug,
+          name: 'Jordan Ellis',
+          seatLabel: 'Position 1',
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: councilSlug,
+          name: 'Morgan Hale',
+          seatLabel: 'Position 2',
+          since: '2026-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: councilSlug,
+          name: 'Former Member',
+          seatLabel: 'Position 2',
+          since: '2022-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: councilSlug,
+          name: 'Resigned Member',
+          seatLabel: 'Position 3',
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: councilSlug,
+          name: 'Midterm Appointee',
+          seatLabel: 'Position 3',
+          since: '2026-04-15',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: councilSlug,
+          name: 'Tied Race',
+          seatLabel: 'Position 4',
+          since: '2026-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: councilSlug,
+          name: 'Tied Disclosure',
+          seatLabel: 'Position 4',
+          since: '2026-01-01',
+        },
+      ],
+      new Map([[councilSlug, 4]]),
+    );
+    expect({
+      agreed: direct.agreed,
+      raceListWins: direct.raceListWins,
+      disclosureWins: direct.disclosureWins,
+      needsSiteCheck: direct.needsSiteCheck,
+    }).toEqual({
+      agreed: 1,
+      raceListWins: 1,
+      disclosureWins: 1,
+      needsSiteCheck: 1,
+    });
+    expect(direct.holdings.map((h) => [h.directory, h.seatLabel, h.name])).toEqual([
+      [WA_RACE_LIST.key, 'Position 1', 'Jordan T. Ellis'],
+      [WA_PDC_OFFICIALS.key, 'Position 1', 'Jordan Ellis'],
+      [WA_RACE_LIST.key, 'Position 2', 'Morgan Hale'],
+      [WA_PDC_OFFICIALS.key, 'Position 3', 'Midterm Appointee'],
+    ]);
+
+    // Nickname vs formal-name spellings on the same seat agree and keep ONE row so downstream
+    // mergeRosterHolders never treats Mike Holloway and Michael Holloway as two distinct people.
+    // Short & Full / Unexpired races with no first day beat older disclosure rows (<= last vote),
+    // and compound Ward + Position labels reconcile cleanly.
+    const mayorSlug = 'wa-riverbend-mayor';
+    const wardCouncilSlug = 'wa-riverbend-ward-council';
+    const nicknameAndShort = reconcileWaRaceListAndDisclosureHoldings(
+      [
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: mayorSlug,
+          name: 'Mike Holloway',
+          first: 'Mike',
+          last: 'Holloway',
+          seatLabel: null,
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: mayorSlug,
+          name: 'Michael Holloway',
+          first: 'Michael',
+          last: 'Holloway',
+          seatLabel: null,
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: wardCouncilSlug,
+          name: 'Avery Appointee',
+          first: 'Avery',
+          last: 'Appointee',
+          seatLabel: 'Ward 1 Position 1',
+          since: null,
+          proof: {
+            quote:
+              'City of Riverbend | Council Ward 1 Position 1 | 4-year Short & Full term, Nonpartisan | Avery Appointee',
+            checked_at: '2026-12-28T00:00:00.000Z',
+          },
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: wardCouncilSlug,
+          name: 'Departed Incumbent',
+          first: 'Departed',
+          last: 'Incumbent',
+          seatLabel: 'Ward 01, Pos. #1',
+          since: '2024-01-01',
+        },
+        {
+          kind: 'directory',
+          directory: WA_RACE_LIST.key,
+          officeKey: wardCouncilSlug,
+          name: 'Blair Appointee',
+          first: 'Blair',
+          last: 'Appointee',
+          seatLabel: 'Ward 2 Position 1',
+          since: null,
+          proof: {
+            quote:
+              'City of Riverbend | Council Ward 2 Position 1 | 2-year Unexpired term, Nonpartisan | Blair Appointee',
+            checked_at: '2026-12-28T00:00:00.000Z',
+          },
+        },
+        {
+          kind: 'directory',
+          directory: WA_PDC_OFFICIALS.key,
+          officeKey: wardCouncilSlug,
+          name: 'Midyear Appointee',
+          first: 'Midyear',
+          last: 'Appointee',
+          seatLabel: 'Ward 2 Position 1',
+          since: '2026-07-15',
+        },
+      ],
+      new Map([
+        [mayorSlug, 1],
+        [wardCouncilSlug, 6],
+      ]),
+      '2026-12-28',
+    );
+    expect({
+      agreed: nicknameAndShort.agreed,
+      raceListWins: nicknameAndShort.raceListWins,
+      disclosureWins: nicknameAndShort.disclosureWins,
+      needsSiteCheck: nicknameAndShort.needsSiteCheck,
+    }).toEqual({
+      agreed: 1,
+      raceListWins: 1,
+      disclosureWins: 0,
+      needsSiteCheck: 1,
+    });
+    expect(nicknameAndShort.holdings.map((h) => [h.officeKey, h.directory, h.name])).toEqual([
+      [mayorSlug, WA_PDC_OFFICIALS.key, 'Michael Holloway'],
+      [wardCouncilSlug, WA_RACE_LIST.key, 'Avery Appointee'],
+    ]);
+
+    // End-to-end stage 9 run: race list + PDC reconcile seat-by-seat so Position 1 corroborates
+    // to high confidence, Position 2 keeps the 2026 race-list winner, Position 3 keeps the later
+    // PDC appointee, and Position 4 is held for site check without dropping Positions 1-3.
+    const waRaceRead: DirectoryRead = {
+      kind: 'ok',
+      directory: WA_RACE_LIST.key,
+      rows: [
+        makeDirectoryRow({
+          directory: WA_RACE_LIST.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'Council Position 1',
+          seat: 'Position 1',
+          holder: {
+            full: 'Jordan T. Ellis',
+            first: 'Jordan',
+            middle: 'T.',
+            last: 'Ellis',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2024-01-01',
+          termEnd: '2027-12-31',
+          sourceUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027',
+          quote: 'City of Riverbend | Council Position 1 | Jordan T. Ellis',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_RACE_LIST.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'Council Position 2',
+          seat: 'Position 2',
+          holder: {
+            full: 'Morgan Hale',
+            first: 'Morgan',
+            middle: null,
+            last: 'Hale',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2026-01-01',
+          termEnd: '2029-12-31',
+          sourceUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2029',
+          quote: 'City of Riverbend | Council Position 2 | Morgan Hale',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_RACE_LIST.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'Council Position 3',
+          seat: 'Position 3',
+          holder: {
+            full: 'Resigned Member',
+            first: 'Resigned',
+            middle: null,
+            last: 'Member',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2024-01-01',
+          termEnd: '2027-12-31',
+          sourceUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2027',
+          quote: 'City of Riverbend | Council Position 3 | Resigned Member',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_RACE_LIST.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'Council Position 4',
+          seat: 'Position 4',
+          holder: {
+            full: 'Tied Race',
+            first: 'Tied',
+            middle: null,
+            last: 'Race',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2026-01-01',
+          termEnd: '2029-12-31',
+          sourceUrl: 'https://voter.votewa.gov/ScheduledRaces.aspx?y=2029',
+          quote: 'City of Riverbend | Council Position 4 | Tied Race',
+          readOn: '2026-12-27',
+        }),
+      ],
+      counts: { documents: 2, rows: 4, holders: 4, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+    const waPdcRead: DirectoryRead = {
+      kind: 'ok',
+      directory: WA_PDC_OFFICIALS.key,
+      rows: [
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 1',
+          holder: {
+            full: 'Jordan Ellis',
+            first: 'Jordan',
+            middle: null,
+            last: 'Ellis',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2024-01-01',
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#600001',
+          quote: 'F-1 #600001 | City Council Member | Riverbend | Position 1 | Jordan Ellis',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 2',
+          holder: {
+            full: 'Former Member',
+            first: 'Former',
+            middle: null,
+            last: 'Member',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2022-01-01',
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#600002',
+          quote: 'F-1 #600002 | City Council Member | Riverbend | Position 2 | Former Member',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 3',
+          holder: {
+            full: 'Midterm Appointee',
+            first: 'Midterm',
+            middle: null,
+            last: 'Appointee',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2026-04-15',
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#600003',
+          quote: 'F-1 #600003 | City Council Member | Riverbend | Position 3 | Midterm Appointee',
+          readOn: '2026-12-27',
+        }),
+        makeDirectoryRow({
+          directory: WA_PDC_OFFICIALS.key,
+          unit: { state: 'WA', kind: 'city', name: 'Riverbend', county: null },
+          officeTitle: 'City Council Member',
+          bodyName: 'City Council',
+          seat: 'Position 4',
+          holder: {
+            full: 'Tied Disclosure',
+            first: 'Tied',
+            middle: null,
+            last: 'Disclosure',
+            suffix: null,
+            nickname: null,
+          },
+          termStart: '2026-01-01',
+          sourceUrl:
+            'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#600004',
+          quote: 'F-1 #600004 | City Council Member | Riverbend | Position 4 | Tied Disclosure',
+          readOn: '2026-12-27',
+        }),
+      ],
+      counts: { documents: 1, rows: 4, holders: 4, droppedContact: 0, unread: 0 },
+      refused: [],
+      failed: [],
+      unreadLines: [],
+    };
+
+    const ctx = s09Context(
+      bucket,
+      scriptFetcher(bucket, () => undefined),
+      { now: '2026-12-27T12:00:00.000Z' },
+    );
+    const stage = makeS09Local({
+      loadDiscovery: () => Promise.resolve(discovery([])),
+      budget: LOCAL_REQUEST_BUDGET,
+      rosters: {
+        ...rosterDeps({ count: 0 }),
+        refreshDays: ROSTER_REFRESH_DAYS,
+        bodies: () => Promise.resolve({ bodies: [], pages: new Map() }),
+        directories: () => Promise.resolve([waRaceRead, waPdcRead]),
+      },
+    });
+    expect((await runStage(stage, ctx, ['WA'], { dryRun: false })).exitCode).toBe(0);
+
+    const outPeople = await rows(bucket, 'people', BPersonSchema, 'WA');
+    const peopleByKey = new Map(outPeople.map((p) => [p.source_key, p.name]));
+    const outHolders = await rows(bucket, 'officeholders', BOfficeholderSchema, 'WA');
+    const seated = outHolders
+      .map((h) => [
+        h.seat_label,
+        peopleByKey.get(h.person_key) ?? null,
+        h.field_meta['person']?.confidence ?? null,
+      ])
+      .sort((a, b) => String(a[0]).localeCompare(String(b[0])));
+    expect(seated).toEqual([
+      ['Position 1', 'Jordan T. Ellis', 'high'],
+      ['Position 2', 'Morgan Hale', 'medium'],
+      ['Position 3', 'Midterm Appointee', 'medium'],
+    ]);
+  });
+
   it('places New York town council, board member, and trustee rows onto the council office and only supervisor onto the 1-seat supervisor', () => {
     const montgomery = rowJurisdiction('census:360570', {
       state: 'NY',
@@ -10169,6 +10616,133 @@ describe('unsized placeholder seating for official pages, model rosters, and Tex
     expect(emptyOfficeMerged.officeholders).toHaveLength(2);
   });
 
+  it('allows up to 250 sitting members on unsized party-committee offices while keeping party-precinct-committee at the strict 45-seat cap', () => {
+    expect(PARTY_COMMITTEE_PLACEHOLDER_MAX_SEATS).toBe(250);
+
+    // County central committee (party-committee) receives the 250 limit.
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-committee',
+        title: 'Orange County Republican Party County Central Committee Member',
+        districtKey: 'tiger:county:06059',
+        isPartyChair: false,
+      }),
+    ).toBe(250);
+
+    // party-precinct-committee, precinct titles, VTD offices, party chairs, and public boards MUST stay null (45-seat cap).
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-precinct-committee',
+        title: 'Maricopa County Democratic Party Precinct Committeeman',
+        districtKey: 'county_approx:party:AZ:04013:democratic',
+        isPartyChair: false,
+      }),
+    ).toBeNull();
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-committee',
+        title: 'County Party Precinct Committee Member',
+        districtKey: 'tiger:county:06059',
+        isPartyChair: false,
+      }),
+    ).toBeNull();
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-committee',
+        title: 'County Central Committee Member',
+        districtKey: 'tiger:vtd:06059001',
+        isPartyChair: false,
+      }),
+    ).toBeNull();
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'party-committee',
+        title: 'County Party Chair',
+        districtKey: 'tiger:county:06059',
+        isPartyChair: true,
+      }),
+    ).toBeNull();
+    expect(
+      partyCommitteePlaceholderLimit({
+        officeTypeId: 'city-council',
+        title: 'City Council Member',
+        districtKey: 'tiger:place:0600001',
+        isPartyChair: false,
+      }),
+    ).toBeNull();
+
+    const committeeOkSlug = 'ca-sample-county-republican-party-county-central-committee-member';
+    const committeeOverSlug = 'ca-overfull-county-republican-party-county-central-committee-member';
+    const precinctSlug = 'az-sample-county-democratic-party-precinct-committeeman';
+
+    const buildHoldings = (officeKey: string, directory: string, count: number): RosterHolding[] =>
+      Array.from({ length: count }, (_, idx) => ({
+        kind: 'directory',
+        directory,
+        officeKey,
+        name: `Member${String(idx + 1)} Sample${String(idx + 1)}`,
+        first: `Member${String(idx + 1)}`,
+        middle: null,
+        last: `Sample${String(idx + 1)}`,
+        suffix: null,
+        seatLabel: `District ${String((idx % 5) + 1)}`,
+        since: null,
+        termEnd: null,
+        website: null,
+        proof: {
+          source_url: 'https://ocgop.org/leadership/',
+          quote: `Member${String(idx + 1)} Sample${String(idx + 1)}`,
+          confidence: 'medium',
+          checked_at: DAY_1,
+        },
+        sinceProof: null,
+        termEndProof: null,
+      }));
+
+    const placeholderMaxSeats = new Map<string, number>();
+    const committeeLimit = partyCommitteePlaceholderLimit({
+      officeTypeId: 'party-committee',
+      title: 'Sample County Republican Party County Central Committee Member',
+      districtKey: 'tiger:county:06059',
+      isPartyChair: false,
+    });
+    const precinctLimit = partyCommitteePlaceholderLimit({
+      officeTypeId: 'party-precinct-committee',
+      title: 'Sample County Democratic Party Precinct Committeeman',
+      districtKey: 'county_approx:party:AZ:04013:democratic',
+      isPartyChair: false,
+    });
+    if (committeeLimit !== null) {
+      placeholderMaxSeats.set(committeeOkSlug, committeeLimit);
+      placeholderMaxSeats.set(committeeOverSlug, committeeLimit);
+    }
+    if (precinctLimit !== null) {
+      placeholderMaxSeats.set(precinctSlug, precinctLimit);
+    }
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        ...buildHoldings(committeeOkSlug, 'ca-orange-republican-central-committee', 250),
+        ...buildHoldings(committeeOverSlug, 'ca-orange-republican-central-committee', 251),
+        ...buildHoldings(precinctSlug, 'az-maricopa-precinct-committeemen', 46),
+      ],
+      seats: new Map([
+        [committeeOkSlug, 1],
+        [committeeOverSlug, 1],
+        [precinctSlug, 1],
+      ]),
+      placeholderBodies: new Set([committeeOkSlug, committeeOverSlug, precinctSlug]),
+      placeholderMaxSeats,
+      derived: [],
+    });
+
+    expect(merged.officeholders.filter((h) => h.office_key === committeeOkSlug)).toHaveLength(250);
+    expect(merged.officeholders.filter((h) => h.office_key === committeeOverSlug)).toHaveLength(0);
+    expect(merged.officeholders.filter((h) => h.office_key === precinctSlug)).toHaveLength(0);
+  });
+
   it('handles AR, TX, KY, WI, and DC post-turnover new officers, re-elected incumbents, and per-row 60-day expiry on Jan 5 and March 5', () => {
     const mustHolder = (row: DirectoryRow) => {
       const holder = directoryHolderOf(row);
@@ -11409,5 +11983,879 @@ describe('site candidate page caps, short as_of dates, and AR unopposed fallback
       derived: [],
     });
     expect(merged.officeholders).toHaveLength(6);
+  });
+
+  it('excludes only a uniquely identified mayor or village president from an overfull roster page when the unit has an own mayor office, and holds all trap cases', () => {
+    const councilSlug = 'tx-amarillo-fixture-city-council';
+    const mayorSlug = 'tx-amarillo-fixture-mayor';
+    const councilRef = cityRef(councilSlug, 'city-council', 4);
+    const mayorRef = cityRef(mayorSlug, 'mayor', 1);
+    const refsWithMayor = new Map([
+      [councilSlug, councilRef],
+      [mayorSlug, mayorRef],
+    ]);
+    const refsWithoutMayor = new Map([[councilSlug, councilRef]]);
+    const url = 'https://fixture-city.example.gov/council';
+    const rowOf = (
+      officeKey: string,
+      name: string,
+      quote: string,
+      opts?: { checkedAt?: string; rowUrl?: string; seatLabel?: string },
+    ) => ({
+      name,
+      office_key: officeKey,
+      checked_at: opts?.checkedAt ?? '2026-12-26T12:00:00.000Z',
+      unit_sha256: 'a'.repeat(64),
+      quote,
+      url: opts?.rowUrl ?? url,
+      evidence_kind: 'page' as const,
+      ...(opts?.seatLabel === undefined ? {} : { seat_label: opts.seatLabel }),
+    });
+    const fourMembers = [
+      rowOf(councilSlug, 'Avery Quill', 'Council Member Avery Quill'),
+      rowOf(councilSlug, 'Blake Marrow', 'Council Member Blake Marrow'),
+      rowOf(councilSlug, 'Casey Birch', 'Council Member Casey Birch'),
+      rowOf(councilSlug, 'Dana Elm', 'Council Member Dana Elm'),
+    ];
+
+    // 1) Amarillo / Lake Placid / Huxley / Edgar: Mayor or Village President + full council fills.
+    for (const prefix of ['Mayor', 'Village President', 'Borough President', 'Burgess']) {
+      const out = rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', `${prefix} Emery Pine`), ...fourMembers],
+        refsWithMayor,
+      );
+      expect(out.holdings.map((h) => h.name).sort(), prefix).toEqual([
+        'Avery Quill',
+        'Blake Marrow',
+        'Casey Birch',
+        'Dana Elm',
+      ]);
+      expect(out.overfullHolds, prefix).toEqual([]);
+    }
+
+    // 2) Known holder on own mayor office read same day or later excludes even when "(4 Year Term)"
+    // sits between title and name, whereas an older mayor read holds the board.
+    const withOwnMayorSameDay = rosterPageHoldings(
+      [
+        rowOf(mayorSlug, 'Emery Pine', 'Mayor Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        rowOf(councilSlug, 'Emery Pine', 'Mayor (4 Year Term) Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        ...fourMembers,
+      ],
+      refsWithMayor,
+    );
+    expect(
+      withOwnMayorSameDay.holdings
+        .filter((h) => h.officeKey === councilSlug)
+        .map((h) => h.name)
+        .sort(),
+    ).toEqual(['Avery Quill', 'Blake Marrow', 'Casey Birch', 'Dana Elm']);
+    expect(withOwnMayorSameDay.overfullHolds).toEqual([]);
+
+    const withOlderMayorRead = rosterPageHoldings(
+      [
+        rowOf(mayorSlug, 'Emery Pine', 'Mayor Emery Pine', {
+          checkedAt: '2026-11-01T12:00:00.000Z',
+        }),
+        rowOf(councilSlug, 'Emery Pine', 'Emery Pine', {
+          checkedAt: '2026-12-26T12:00:00.000Z',
+        }),
+        ...fourMembers,
+      ],
+      refsWithMayor,
+    );
+    expect(withOlderMayorRead.holdings.filter((h) => h.officeKey === councilSlug)).toEqual([]);
+    expect(withOlderMayorRead.overfullHolds).toHaveLength(1);
+
+    // 3) Trap: five plain members -> held.
+    expect(
+      rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', 'Council Member Emery Pine'), ...fourMembers],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 4) Trap: Mayor Pro Tem, Deputy Mayor, Council President -> held.
+    for (const badTitle of [
+      'Mayor Pro Tem Emery Pine',
+      'Deputy Mayor Emery Pine',
+      'Council President Emery Pine',
+      'Former Mayor Emery Pine',
+      'Mayor Emery Pine (2018-2022)',
+      'Mayor Emery Pine, former mayor',
+      'Mayor-Elect Emery Pine',
+      'Assistant to the Mayor Emery Pine',
+      'Council Member Emery Pine (appointed by Mayor Jordan Vale)',
+      'Mayor Jordan Vale and Council Member Emery Pine',
+    ]) {
+      const trapped = rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', badTitle), ...fourMembers],
+        refsWithMayor,
+      );
+      expect(trapped.holdings, badTitle).toEqual([]);
+      expect(trapped.overfullHolds, badTitle).toHaveLength(1);
+    }
+
+    // 5) Trap: two people called Mayor -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Finley Oak', 'Mayor Finley Oak'),
+          ...fourMembers.slice(0, 3),
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 6) Trap: clerk in the list while one member is missing -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Glenn Cedar', 'City Clerk Glenn Cedar'),
+          ...fourMembers.slice(0, 3),
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 7) Trap: Sulphur Springs (unit without own mayor office, or mayor in Place 5) -> held.
+    expect(
+      rosterPageHoldings(
+        [rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'), ...fourMembers],
+        refsWithoutMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine, Place 5', { seatLabel: 'Place 5' }),
+          ...fourMembers,
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 8) Trap: two too many (Mayor + one extra) -> held.
+    expect(
+      rosterPageHoldings(
+        [
+          rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'),
+          rowOf(councilSlug, 'Finley Oak', 'Council Member Finley Oak'),
+          ...fourMembers,
+        ],
+        refsWithMayor,
+      ).overfullHolds,
+    ).toHaveLength(1);
+
+    // 9) Trap: page lists exactly seats with mayor -> untouched; second page adds old member -> held.
+    const exactFit = rosterPageHoldings(
+      [rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine'), ...fourMembers.slice(0, 3)],
+      refsWithMayor,
+    );
+    expect(exactFit.holdings).toHaveLength(4);
+    expect(exactFit.overfullHolds).toEqual([]);
+
+    const twoPagesWithExactMayor = rosterPageHoldings(
+      [
+        rowOf(councilSlug, 'Emery Pine', 'Mayor Emery Pine', { rowUrl: `${url}/current` }),
+        ...fourMembers.slice(0, 3).map((r) => ({ ...r, url: `${url}/current` })),
+        rowOf(councilSlug, 'Finley Oak', 'Council Member Finley Oak', {
+          rowUrl: `${url}/archive`,
+        }),
+      ],
+      refsWithMayor,
+    );
+    expect(twoPagesWithExactMayor.holdings).toEqual([]);
+    expect(twoPagesWithExactMayor.overfullHolds).toHaveLength(1);
+  });
+
+  it('keeps all members on multi-seat At Large and multi-seat ward labels and counts multiple labeled vacancies per ward', () => {
+    const atLargeOffice = 'va-fixture-board-at-large';
+    const mk = (
+      officeKey: string,
+      full: string,
+      opts?: {
+        seatLabel?: string | null;
+        carried?: boolean;
+        directory?: string;
+        since?: string | null;
+        checkedAt?: string;
+      },
+    ): RosterHolding => {
+      const [first = full, last = 'Fixture'] = full.split(' ');
+      const checkedAt = opts?.checkedAt ?? '2026-12-26T12:00:00.000Z';
+      return {
+        kind: 'directory',
+        directory: opts?.directory ?? 'va-fixture-roster',
+        officeKey,
+        name: full,
+        first,
+        middle: null,
+        last,
+        suffix: null,
+        seatLabel: opts?.seatLabel ?? null,
+        since: opts?.since ?? null,
+        sinceProof:
+          opts?.since == null
+            ? null
+            : {
+                source_url: 'https://fixture.example.gov/roster',
+                quote: `${full} since ${opts.since}`,
+                confidence: 'medium',
+                checked_at: checkedAt,
+              },
+        termEnd: null,
+        termEndProof: null,
+        website: null,
+        ...(opts?.carried === true ? { carried: true as const } : {}),
+        proof: {
+          source_url: 'https://fixture.example.gov/roster',
+          quote: full,
+          confidence: 'medium',
+          checked_at: checkedAt,
+        },
+      };
+    };
+
+    // Board of 5 labelled "At Large": 1 new member + 4 carried keeps all 5 (not 1 of 5).
+    const atLargeMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[atLargeOffice, 5]]),
+      holdings: [
+        mk(atLargeOffice, 'Avery One', { seatLabel: 'At Large', directory: 'list-new' }),
+        mk(atLargeOffice, 'Bailey Two', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Casey Three', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Devon Four', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+        mk(atLargeOffice, 'Ellis Five', {
+          seatLabel: 'At Large',
+          carried: true,
+          directory: 'list-old',
+        }),
+      ],
+      derived: [],
+    });
+    expect(atLargeMerged.officeholders).toHaveLength(5);
+
+    // Two-seat ward ("Ward 1", seats: 2): keeps both members, and with 1 vacancy keeps its 1
+    // member from a gap-fill-only list (va-election-winners); with 2 vacancies in Ward 1 keeps 0.
+    const wardOffice = 'va-fixture-council-ward-1';
+    const wardBoth = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-current' }),
+        mk(wardOffice, 'Bailey Two', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardBoth.officeholders).toHaveLength(2);
+
+    const makeVacancy = (officeKey: string, seatLabel: string) =>
+      VacancyRowSchema.parse({
+        office_key: officeKey,
+        seat_label: seatLabel,
+        start: '2026-12-01',
+        end: null,
+        source_url: 'https://fixture.example.gov/vacancies',
+        checked_at: '2026-12-26T12:00:00.000Z',
+      });
+
+    const wardOneEmpty = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      vacancies: [makeVacancy(wardOffice, 'Ward 1')],
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+        mk(wardOffice, 'Bailey Two', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardOneEmpty.officeholders).toHaveLength(1);
+
+    const wardTwoEmpty = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[wardOffice, 2]]),
+      vacancies: [makeVacancy(wardOffice, 'Ward 1'), makeVacancy(wardOffice, 'Ward 1')],
+      holdings: [
+        mk(wardOffice, 'Avery One', { seatLabel: 'Ward 1', directory: 'va-election-winners' }),
+      ],
+      derived: [],
+    });
+    expect(wardTwoEmpty.officeholders).toHaveLength(0);
+
+    // Single-seat numbered slots still supersede the old holder of that exact single seat.
+    const slottedOffice = 'va-fixture-board-slotted';
+    const slottedMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[slottedOffice, 3]]),
+      holdings: [
+        mk(slottedOffice, 'Avery New', {
+          seatLabel: 'Seat 1',
+          since: '2026-07-01',
+          directory: 'list-b',
+        }),
+        mk(slottedOffice, 'Avery Old', {
+          seatLabel: 'Seat 1',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+        mk(slottedOffice, 'Bailey Two', {
+          seatLabel: 'Seat 2',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+        mk(slottedOffice, 'Casey Three', {
+          seatLabel: 'Seat 3',
+          since: '2023-01-01',
+          directory: 'list-a',
+        }),
+      ],
+      derived: [],
+    });
+    expect(slottedMerged.people.map((p) => p.name).sort()).toEqual([
+      'Avery New',
+      'Bailey Two',
+      'Casey Three',
+    ]);
+  });
+
+  it('keeps father and son (Jr.) as two holders within one list without changing keys of stored single people', () => {
+    const officeKey = 'me-north-berwick-select-board';
+    const ref = cityRef(officeKey, 'township-board', 5);
+    const url = 'https://fixture-northberwick.example.gov/board';
+
+    // Page side: father and son on the same page stay two distinct holdings.
+    const pageOut = rosterPageHoldings(
+      [
+        {
+          name: 'Arthur Lane',
+          office_key: officeKey,
+          checked_at: '2026-12-26T12:00:00.000Z',
+          unit_sha256: 'c'.repeat(64),
+          quote: 'Arthur Lane, Selectman',
+          url,
+          evidence_kind: 'page',
+        },
+        {
+          name: 'Arthur Lane Jr.',
+          office_key: officeKey,
+          checked_at: '2026-12-26T12:00:00.000Z',
+          unit_sha256: 'c'.repeat(64),
+          quote: 'Arthur Lane Jr., Selectman',
+          url,
+          evidence_kind: 'page',
+        },
+      ],
+      new Map([[officeKey, ref]]),
+    );
+    expect(pageOut.holdings.map((h) => h.name).sort()).toEqual(['Arthur Lane', 'Arthur Lane Jr.']);
+
+    // Merge side: same list keeps both, preserving father's plain person key and adding suffix to son.
+    const mergedSameList = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: pageOut.holdings,
+      derived: [],
+    });
+    expect(mergedSameList.officeholders).toHaveLength(2);
+    expect(
+      mergedSameList.people
+        .map((p) => [p.name, p.source_key] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ).toEqual([
+      ['Arthur Lane', `roster:${officeKey}:arthur lane`],
+      ['Arthur Lane Jr.', `roster:${officeKey}:arthur lane|jr`],
+    ]);
+
+    // Two DIFFERENT lists that differ only in suffix still collapse to one holder and preserve the plain key.
+    const fatherHolding = pageOut.holdings[0];
+    const sonHolding = pageOut.holdings[1];
+    if (fatherHolding === undefined || sonHolding === undefined) {
+      throw new Error('expected two holdings');
+    }
+    const mergedTwoLists = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: [
+        {
+          ...fatherHolding,
+          proof: {
+            ...fatherHolding.proof,
+            source_url: 'https://site-a.example.gov/board',
+          },
+        },
+        {
+          ...sonHolding,
+          proof: {
+            ...sonHolding.proof,
+            source_url: 'https://site-b.example.gov/board',
+          },
+        },
+      ],
+      derived: [],
+    });
+    expect(mergedTwoLists.officeholders).toHaveLength(1);
+    expect(mergedTwoLists.people.map((p) => p.source_key)).toEqual([
+      `roster:${officeKey}:arthur lane`,
+    ]);
+
+    // A single Jr. alone on a board keeps the exact existing plain person key (no key churn).
+    const singleJr = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      seats: new Map([[officeKey, 5]]),
+      holdings: [sonHolding],
+      derived: [],
+    });
+    expect(singleJr.people.map((p) => p.source_key)).toEqual([`roster:${officeKey}:arthur lane`]);
+  });
+
+  it('treats sc-ec-winners as fallback-only so a board page keeps an appointed replacement over a departed 2024 winner', () => {
+    const officeKey = 'sc-example-school-board-7';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory !== undefined ? { directory } : {}),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url:
+          kind === 'body_page'
+            ? 'https://example.sc.gov/school-board'
+            : 'https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/',
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+
+    const boardPage = [
+      ['Avery', 'One'],
+      ['Bailey', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Gray', 'Appointed'],
+    ].map(([first, last]) =>
+      makeHolding('body_page', first ?? '', last ?? '', '2026-12-27T12:00:00.000Z'),
+    );
+    const scWinners = [
+      ['Avery', 'One'],
+      ['Bailey', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Harper', 'Departed'],
+    ].map(([first, last]) =>
+      makeHolding(
+        'directory',
+        first ?? '',
+        last ?? '',
+        '2026-12-27T12:00:00.000Z',
+        'sc-ec-winners',
+      ),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...boardPage, ...scWinners],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    const peopleByKey = new Map(merged.people.map((p) => [p.source_key, p.name]));
+    const seatedNames = merged.officeholders
+      .filter((h) => h.office_key === officeKey && h.until === null)
+      .map((h) => peopleByKey.get(h.person_key))
+      .sort();
+    expect(seatedNames).toEqual([
+      'Avery One',
+      'Bailey Two',
+      'Casey Three',
+      'Devon Four',
+      'Ellis Five',
+      'Finley Six',
+      'Gray Appointed',
+    ]);
+
+    // When the board has no own page, sc-ec-winners still fills all 7 seats.
+    const emptyMerged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: scWinners,
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(emptyMerged.officeholders.filter((h) => h.until === null)).toHaveLength(7);
+  });
+
+  it('seats offset-numbered subdivision districts (Greenville Areas 17-28) onto a 12-seat single-office board', () => {
+    const unit = rowJurisdiction('census:210917', {
+      state: 'SC',
+      kind: 'school_district',
+      name: 'Greenville County School District',
+    });
+    const boardRec = rowOffice('sc-greenville-school-board', {
+      jurisdiction_key: unit.source_key,
+      district_key: 'county_approx:census:210917',
+      office_type_id: 'school-board',
+      title: 'Greenville County School District Board of Trustees',
+      seats: 12,
+      body_size: 12,
+      placeholder: false,
+      seat_count_known: true,
+    });
+    const rows = Array.from({ length: 12 }, (_, idx) => {
+      const area = 17 + idx;
+      const converted = directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'sc-ec-winners',
+          unit: {
+            state: 'SC',
+            name: 'Greenville County School District',
+            kind: 'school_district',
+            county: 'Greenville County',
+          },
+          officeTitle: 'School Board Trustee',
+          bodyName: 'School Board',
+          seat: `Area ${String(area)}`,
+          holder: {
+            full: `Jordan Trustee${String(area)}`,
+            first: 'Jordan',
+            middle: null,
+            last: `Trustee${String(area)}`,
+            suffix: null,
+            nickname: null,
+          },
+          sourceUrl: 'https://vrems.scvotes.sc.gov/Candidate/CandidateSearch/',
+          quote: `School Board, ${String(area)} Greenville County … Jordan Trustee${String(area)}`,
+          readOn: '2026-12-27',
+        }),
+      );
+      if (converted === null) throw new Error('expected valid directory holder');
+      return converted;
+    });
+
+    const placed = placeDirectoryRows({
+      units: [unit],
+      offices: [bodyOfficeOf(boardRec)],
+      records: new Map([[boardRec.slug, boardRec]]),
+      rows,
+      checkedAt: '2026-12-27T12:00:00.000Z',
+      today: '2026-12-27',
+    });
+
+    expect(placed.listed).toEqual([]);
+    expect(placed.holdings).toHaveLength(12);
+    expect(placed.holdings.map((h) => h.seatLabel)).toEqual(
+      Array.from({ length: 12 }, (_, idx) => `Area ${String(17 + idx)}`),
+    );
+  });
+
+  it('treats wi-type-a-spring-notices as fallback-only so partial spring notices never cut a full board', () => {
+    const officeKey = 'wi-fixture-school-board';
+    const makeHolding = (
+      kind: 'body_page' | 'directory',
+      first: string,
+      last: string,
+      checkedAt: string,
+      directory?: string,
+    ): RosterHolding => ({
+      kind,
+      ...(directory === undefined ? {} : { directory }),
+      officeKey,
+      name: `${first} ${last}`,
+      first,
+      middle: null,
+      last,
+      suffix: null,
+      seatLabel: null,
+      since: null,
+      sinceProof: null,
+      termEnd: null,
+      termEndProof: null,
+      website: null,
+      proof: {
+        source_url:
+          kind === 'body_page'
+            ? 'https://example.gov/wi/board'
+            : 'https://example.gov/wi/type-a-notice',
+        quote: `${first} ${last}`,
+        confidence: 'medium',
+        checked_at: checkedAt,
+      },
+    });
+    const fullBoard = [
+      ['Alex', 'One'],
+      ['Blake', 'Two'],
+      ['Casey', 'Three'],
+      ['Devon', 'Four'],
+      ['Ellis', 'Five'],
+      ['Finley', 'Six'],
+      ['Rob', 'Seven'],
+    ].map(([first, last]) =>
+      makeHolding('body_page', first ?? '', last ?? '', '2026-12-20T05:00:00.000Z'),
+    );
+    const springNotice = [
+      ['Alex', 'One'],
+      ['Blake', 'Two'],
+      ['Robert', 'Seven'],
+    ].map(([first, last]) =>
+      makeHolding(
+        'directory',
+        first ?? '',
+        last ?? '',
+        '2026-12-28T05:00:00.000Z',
+        'wi-type-a-spring-notices',
+      ),
+    );
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [...fullBoard, ...springNotice],
+      seats: new Map([[officeKey, 7]]),
+      derived: [],
+    });
+    expect(merged.officeholders).toHaveLength(7);
+  });
+});
+
+describe('mergeRosterHolders person key joining for normalized WA PDC names', () => {
+  const waOffice = 'wa-fixtureville-city-council-position-2';
+  const oldKey = rosterPersonKey(waOffice, 'alderman e');
+  const newKey = rosterPersonKey(waOffice, 'dorothy alderman');
+  const keyChange = {
+    personId: 'P-501',
+    oldName: 'ALDERMAN DOROTHY E',
+    newName: 'Dorothy E Alderman',
+    oldNameKey: 'alderman e',
+    newNameKey: 'dorothy alderman',
+  };
+  const waProof = {
+    source_url: 'https://my.pdc.wa.gov/public/registrations/financial-affairs-disclosure#500001',
+    quote: 'F-1 #500001 | City Council Member | Fixtureville | Position 2 | Dorothy E Alderman',
+    confidence: 'medium' as const,
+    checked_at: '2026-12-27T03:00:00.000Z',
+  };
+  const normalizedHolding = {
+    kind: 'directory' as const,
+    directory: WA_PDC_OFFICIALS.key,
+    officeKey: waOffice,
+    name: 'Dorothy E Alderman',
+    first: 'Dorothy',
+    middle: 'E',
+    last: 'Alderman',
+    suffix: null,
+    seatLabel: 'Position 2',
+    since: '2024-01-01',
+    termEnd: '2027-12-31',
+    proof: waProof,
+    sinceProof: waProof,
+    termEndProof: waProof,
+    website: null,
+  };
+
+  it('reuses the existing person key and slug from previousPeople so renamed officials keep their page', () => {
+    const priorPerson = BPersonSchema.parse({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'ALDERMAN DOROTHY E',
+      first_name: 'ALDERMAN',
+      middle_name: 'DOROTHY',
+      last_name: 'E',
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: oldKey, datasets: ['crawl'] },
+    });
+
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [normalizedHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+      previousPeople: [priorPerson],
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]).toMatchObject({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'Dorothy E Alderman',
+      first_name: 'Dorothy',
+      middle_name: 'E',
+      last_name: 'Alderman',
+    });
+    expect(merged.officeholders).toHaveLength(1);
+    expect(merged.officeholders[0]?.person_key).toBe(oldKey);
+    expect(merged.people.some((p) => p.source_key === newKey)).toBe(false);
+  });
+
+  it('confirms an existing current officeholder by oldPersonKey, updates their display name to First-Last, and corroborates with a second source', () => {
+    const existingPerson = BPersonSchema.parse({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'ALDERMAN DOROTHY E',
+      first_name: 'ALDERMAN',
+      middle_name: 'DOROTHY',
+      last_name: 'E',
+      suffix: null,
+      party: null,
+      photo: null,
+      website: null,
+      roster_only: false,
+      origin: { created_by: 'bundle', key: oldKey, datasets: ['crawl'] },
+    });
+    const existingHolder = BOfficeholderSchema.parse({
+      source_key: `${waOffice}|${oldKey}|2024-01-01`,
+      office_key: waOffice,
+      person_key: oldKey,
+      seat_label: 'Position 2',
+      since: '2024-01-01',
+      until: null,
+      term_end: null,
+      seat_up_next: null,
+      term_limited: null,
+      not_running: null,
+      cash_on_hand_cents: null,
+      cash_as_of: null,
+      cash_source_url: null,
+      field_meta: {
+        person: {
+          source_url: 'https://data.wa.gov/d/ehbc-shxw',
+          quote: 'ALDERMAN DOROTHY E',
+          confidence: 'medium',
+          checked_at: '2026-12-20T03:00:00.000Z',
+        },
+      },
+    });
+    const cityPageHolding = {
+      kind: 'body_page' as const,
+      officeKey: waOffice,
+      name: 'Dorothy E Alderman',
+      first: 'Dorothy',
+      middle: 'E',
+      last: 'Alderman',
+      suffix: null,
+      seatLabel: 'Position 2',
+      since: null,
+      termEnd: null,
+      proof: {
+        source_url: 'https://fixtureville.wa.gov/council',
+        quote: 'Position 2 — Dorothy E Alderman',
+        confidence: 'medium' as const,
+        checked_at: '2026-12-27T04:00:00.000Z',
+      },
+      sinceProof: null,
+      termEndProof: null,
+      website: null,
+    };
+
+    const merged = mergeRosterHolders({
+      people: [existingPerson],
+      officeholders: [existingHolder],
+      holdings: [normalizedHolding, cityPageHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.counts['roster_confirmed']).toBe(2);
+    expect(merged.counts['roster_over_seats']).toBe(0);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]).toMatchObject({
+      source_key: oldKey,
+      slug: 'alderman-dorothy-e-wa-fixtureville',
+      name: 'Dorothy E Alderman',
+      first_name: 'Dorothy',
+      last_name: 'Alderman',
+    });
+    expect(merged.officeholders).toHaveLength(1);
+    expect(merged.officeholders[0]?.person_key).toBe(oldKey);
+    expect(merged.officeholders[0]?.field_meta['person']?.confidence).toBe('high');
+  });
+
+  it('reuses oldPersonKey when present in the frozen people slug registry even without previousPeople', () => {
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [normalizedHolding],
+      seats: new Map([[waOffice, 1]]),
+      derived: [],
+      personKeyChanges: [keyChange],
+      registeredPersonKeys: new Set([oldKey]),
+    });
+
+    expect(merged.counts['roster_person_key_joined']).toBe(1);
+    expect(merged.people).toHaveLength(1);
+    expect(merged.people[0]?.source_key).toBe(oldKey);
+    expect(merged.people[0]?.name).toBe('Dorothy E Alderman');
+  });
+
+  it('persists person_key_changes in StoredDirectoriesSchema', () => {
+    const parsed = StoredDirectoriesSchema.parse({
+      rows: [],
+      outcomes: { [WA_PDC_OFFICIALS.key]: 'ok' },
+      person_key_changes: {
+        [WA_PDC_OFFICIALS.key]: [
+          {
+            person_id: keyChange.personId,
+            old_name: keyChange.oldName,
+            new_name: keyChange.newName,
+            old_name_key: keyChange.oldNameKey,
+            new_name_key: keyChange.newNameKey,
+          },
+        ],
+      },
+    });
+    expect(parsed.person_key_changes?.[WA_PDC_OFFICIALS.key]).toHaveLength(1);
   });
 });

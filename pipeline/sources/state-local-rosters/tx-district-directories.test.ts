@@ -30,7 +30,7 @@ describe('Texas shared special-district WordPress directories', () => {
       <p>President: Jordan "Jordy" Alvarez (Term ends: May 2028)</p>
       <p>Vice President: Morgan Reid (Term ends: May 2030)</p>
       <p>Secretary: Vacant (Term ends: May 2028)</p>
-      <p>Assistant Secretary: Avery Brooks (Term ends: May 2026)</p>
+      <p>Assistant Secretary: Avery Brooks (Term ends: May 2025)</p>
       <p>Director: Casey Lane (Term ends: November 2028)</p>
       <p>Sam Manager</p>
       <p>General Manager</p>
@@ -46,7 +46,7 @@ describe('Texas shared special-district WordPress directories', () => {
       ['Jordan "Jordy" Alvarez', 'President', '2028-05'],
       ['Morgan Reid', 'Vice President', '2030-05'],
       ['VACANT', 'Secretary', '2028-05'],
-      ['Avery Brooks', 'Assistant Secretary', '2026-05'],
+      ['Avery Brooks', 'Assistant Secretary', '2025-05'],
       ['Casey Lane', 'Director', '2028-11'],
     ]);
 

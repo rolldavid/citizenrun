@@ -293,6 +293,26 @@ describe('SharedItemCard', () => {
     }
   });
 
+  it('keeps the room of a line it does not have, and says nothing in it', () => {
+    const lines = STATES.office.lines.slice(0, 1);
+    const captions = (props: SharedItemCardProps): (string | null)[] => {
+      const card = draw(props);
+      const line = within(card).getByText(lines[0] ?? '');
+      const parts = Array.from(line.parentElement?.children ?? [], (each) => each.textContent);
+      // The space that parts two lines in a copied text is no line.
+      return parts.filter((text) => text !== ' ');
+    };
+    const whole = captions(STATES.office);
+    const kept = captions({ ...STATES.office, lines, roomFor: 2 });
+    expect(kept).toHaveLength(whole.length);
+    expect(kept.at(-1)).toBe('\u00a0');
+    expect(draw({ ...STATES.office, lines, roomFor: 2 }).getAttribute('aria-label')).toBe(
+      `County Treasurer. ${lines[0] ?? ''}`,
+    );
+    // In a message there is no such room.
+    expect(captions({ ...STATES.office, lines })).toHaveLength(whole.length - 1);
+  });
+
   it('post with thumb', async () => {
     const card = draw(STATES.post);
     const box = boxOf(card);

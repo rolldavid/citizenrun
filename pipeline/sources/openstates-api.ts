@@ -87,6 +87,7 @@ export const OPENSTATES_PER_PAGE = 20;
 /** The related objects every bill is read with. */
 export const OPENSTATES_BILL_INCLUDES = [
   'votes',
+  'actions',
   'sponsorships',
   'abstracts',
   'versions',
@@ -157,6 +158,14 @@ const AbstractSchema = z.looseObject({ abstract: anyText, note: looseText });
 
 const VersionSchema = z.looseObject({ note: looseText, date: looseText });
 
+const BillActionSchema = z.looseObject({
+  description: looseText,
+  date: looseText,
+  classification: z.array(anyText).nullable().optional(),
+  order: z.int().nullable().optional(),
+  organization: OrganizationSchema.nullable().optional(),
+});
+
 const BillSchema = z.looseObject({
   id: idText,
   session: idText,
@@ -168,6 +177,7 @@ const BillSchema = z.looseObject({
   subject: z.array(anyText).nullable().optional(),
   updated_at: z.string().min(1).max(64),
   votes: z.array(VoteEventSchema).nullable().optional(),
+  actions: z.array(BillActionSchema).nullable().optional(),
   sponsorships: z.array(SponsorshipSchema).nullable().optional(),
   abstracts: z.array(AbstractSchema).nullable().optional(),
   versions: z.array(VersionSchema).nullable().optional(),

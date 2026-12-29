@@ -189,6 +189,7 @@ describe('Wyoming counties fragment', () => {
       ['sheridan-county-commissioners', 'county-commission', WY_COUNTY_COMMISSION],
       ['sublette-county-commissioners', 'county-commission', WY_COUNTY_COMMISSION],
       ['teton-county-commissioners', 'county-commission', WY_COUNTY_COMMISSION],
+      ['five-member-county-commissioners', 'county-commission', WY_COUNTY_COMMISSION],
       ['county-clerk', 'county-clerk', WY_COUNTY_OFFICERS],
       ['county-treasurer', 'county-treasurer', WY_COUNTY_OFFICERS],
       ['county-assessor', 'county-assessor', WY_COUNTY_OFFICERS],
@@ -228,9 +229,10 @@ describe('Wyoming counties fragment', () => {
 
   it('a district attorney where the statute names one', () => {
     // 9-1-801: a district attorney in each judicial district with a county of 60,000 or more; the
-    // first (Laramie) and seventh (Natrona) are single counties (5-3-101(a)(i), (vii)).
-    expect(countyOffices(LARAMIE)).toEqual(expected('Laramie County', '56021', 3, true));
-    expect(countyOffices(NATRONA)).toEqual(expected('Natrona County', '56025', 3, true));
+    // first (Laramie) and seventh (Natrona) are single counties (5-3-101(a)(i), (vii)). Both
+    // Laramie and Natrona elect five-member boards of county commissioners under 18-3-501(b).
+    expect(countyOffices(LARAMIE)).toEqual(expected('Laramie County', '56021', 5, true));
+    expect(countyOffices(NATRONA)).toEqual(expected('Natrona County', '56025', 5, true));
   });
 
   it('elections follow the schedules', () => {
@@ -316,6 +318,35 @@ describe('Wyoming counties fragment', () => {
       }
     }
     expect(uncovered).toEqual([]);
+    const fiveMemberByCounty = new Map<string, number>();
+    for (const row of rows) {
+      const board = entries.find(
+        (entry) =>
+          entry.office_type === 'county-commission' &&
+          appliesTo(entry, entry.key, row.name, row.POPULATION),
+      );
+      fiveMemberByCounty.set(row.name, board?.seats.count?.value ?? 0);
+    }
+    const expectedFive = [
+      'Campbell County',
+      'Carbon County',
+      'Converse County',
+      'Fremont County',
+      'Laramie County',
+      'Natrona County',
+      'Park County',
+      'Sheridan County',
+      'Sublette County',
+      'Sweetwater County',
+      'Teton County',
+      'Weston County',
+    ];
+    for (const name of expectedFive) {
+      expect(fiveMemberByCounty.get(name), name).toBe(5);
+    }
+    expect(fiveMemberByCounty.get('Hot Springs County')).toBe(3);
+    expect([...fiveMemberByCounty.values()].filter((n) => n === 5)).toHaveLength(12);
+    expect([...fiveMemberByCounty.values()].filter((n) => n === 3)).toHaveLength(11);
     for (const key of CAPTURED) {
       expect(
         officesOf(run, key).filter((o) => o.placeholder),
@@ -362,6 +393,7 @@ const COMMISSION: Cited[] = [
 
 const CITED: Record<string, Cited[]> = {
   'county-commissioners': COMMISSION,
+  'five-member-county-commissioners': COMMISSION,
   'sheridan-county-commissioners': COMMISSION,
   'sublette-county-commissioners': COMMISSION,
   'teton-county-commissioners': COMMISSION,
@@ -422,7 +454,7 @@ describe('Wyoming statute pass, county', () => {
   const OFFICES: [unit: string, title: string, key: string][] = [
     [HOT_SPRINGS, 'Hot Springs County Board of County Commissioners', 'county-commissioners'],
     [SHERIDAN, 'Sheridan County Board of County Commissioners', 'sheridan-county-commissioners'],
-    [LARAMIE, 'Laramie County Board of County Commissioners', 'county-commissioners'],
+    [LARAMIE, 'Laramie County Board of County Commissioners', 'five-member-county-commissioners'],
     [HOT_SPRINGS, 'Hot Springs County Clerk', 'county-clerk'],
     [NATRONA, 'Natrona County Treasurer', 'county-treasurer'],
     [SHERIDAN, 'Sheridan County Assessor', 'county-assessor'],

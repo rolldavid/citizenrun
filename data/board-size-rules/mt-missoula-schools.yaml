@@ -13,6 +13,7 @@ sizes:
     source: 0
     derived_from: 'Missoula County School Directory 2026-2027: 5 trustees listed for DeSmet Elementary School District #20'
     grade: A
+    replaces_default: true
   - state: MT
     unit_key: census:180615
     office_type_id: school-board
@@ -21,6 +22,7 @@ sizes:
     source: 0
     derived_from: 'Missoula County School Directory 2026-2027: 5 trustees listed for Lolo School District #7'
     grade: A
+    replaces_default: true
   - state: MT
     unit_key: census:248772
     office_type_id: school-board
@@ -29,4 +31,5 @@ sizes:
     source: 0
     derived_from: 'Missoula County School Directory 2026-2027: 11 trustees listed for Missoula County Public Schools (elementary and high school district trustees)'
     grade: A
+    replaces_default: true
 removals: []

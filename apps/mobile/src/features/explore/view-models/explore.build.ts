@@ -142,18 +142,49 @@ export function mixOfKinds(input: {
   };
 }
 
+function itemKeyOf(item: ExploreItem): string {
+  switch (item.kind) {
+    case 'office':
+      return `office:${item.office.id}`;
+    case 'post':
+      return `post:${item.post.id}`;
+    case 'candidate':
+      return `candidate:${item.candidacy.id}`;
+    default:
+      return 'unknown';
+  }
+}
+
+/** The most pages in a row that may bring only what was read before. */
+const REPEATED_PAGES_MAX = 3;
+
+/**
+ * Whether the last page brought nothing that was not read before, so another one is wanted: a visitor's
+ * list that began again after a scoring run repeats its first offices. Not without end.
+ */
+export function repeatsOnly(pages: readonly (readonly ExploreItem[])[]): boolean {
+  const seen = new Set<string>();
+  const brought = pages.map((items) => {
+    const before = seen.size;
+    for (const item of items) seen.add(itemKeyOf(item));
+    return items.length > 0 && seen.size === before;
+  });
+  return (
+    brought.at(-1) === true &&
+    !(brought.length >= REPEATED_PAGES_MAX && brought.slice(-REPEATED_PAGES_MAX).every(Boolean))
+  );
+}
+
 /** E-EXP-01's query: lists as one comma-separated value; never `near` or `bbox`. */
 export function officeListParams(
   filters: ExploreFilters,
   selectedIssueId: string | null,
-  viewerIssueIds: readonly string[],
   limit: number,
 ): ExploreListParams {
   const params: ExploreListParams = { sort: filters.sort };
   if (filters.scope !== null) params.scope = filters.scope;
-  // A chosen issue, else "My issues": the viewer's own.
-  const issues = selectedIssueId === null ? viewerIssueIds : [selectedIssueId];
-  if (issues.length > 0) params.issue = issues.join(',');
+  // The chosen issue alone. What a person likes orders a list and never narrows it.
+  if (selectedIssueId !== null) params.issue = selectedIssueId;
   if (filters.minPayCents !== null) params.minPay = filters.minPayCents;
   // false is no filter, so it is left out.
   if (filters.fitsDayJob) params.fitsDayJob = 'true';
@@ -168,9 +199,9 @@ export function officeListParams(
   return params;
 }
 
-/** E-EXP-03's query: an absent issue means the viewer's issues. */
+/** E-EXP-03's query: the chosen issue, or every issue, said outright. */
 export function exploreParams(selectedIssueId: string | null): ListExploreParams {
-  return selectedIssueId === null ? {} : { issue: selectedIssueId };
+  return selectedIssueId === null ? { allIssues: 'true' } : { issue: selectedIssueId };
 }
 
 /**
@@ -181,19 +212,21 @@ export function toExploreCell(
   item: ExploreItem,
   office: (o: OfficeSummary) => OfficeEntry,
 ): ExploreCell | null {
+  const phase = item.phase === undefined ? {} : { phase: item.phase };
   // A kind this build does not know matches no case and gives null.
   switch (item.kind) {
     case 'office':
-      return { kind: 'office', office: office(item.office) };
+      return { kind: 'office', office: office(item.office), ...phase };
     case 'post':
       if (item.post.media.length === 0) return null;
-      return { kind: 'post', post: item.post, href: `/p/${item.post.id}` };
+      return { kind: 'post', post: item.post, href: `/p/${item.post.id}`, ...phase };
     case 'candidate':
       return {
         kind: 'candidate',
         candidacy: item.candidacy,
         office: item.office,
         href: `/c/${item.candidacy.person.slug}`,
+        ...phase,
       };
     default:
       return null;

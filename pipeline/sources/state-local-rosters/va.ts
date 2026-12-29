@@ -471,6 +471,7 @@ export function scheduleRows(
     const office = officeOf(fact);
     const key = JSON.stringify([
       fact.unit,
+      fact.area,
       fact.county,
       fact.district,
       office,
@@ -492,6 +493,14 @@ export function scheduleRows(
     // A soil and water district spans localities: the district is the unit, and the county or
     // city whose voters elect these directors is the seat.
     const district = kind.unitKind === 'special_district' ? first.district : null;
+    const districtSeat =
+      district === null
+        ? null
+        : first.unit === 'Roanoke' && first.area !== null
+          ? first.area === 'county'
+            ? 'Roanoke County'
+            : 'Roanoke City'
+          : first.unit;
     rows.push(
       directoryRow({
         directory: VA_ELECT_SCHEDULES.key,
@@ -503,7 +512,7 @@ export function scheduleRows(
         },
         officeTitle: office ?? kind.office,
         bodyName: office === null ? kind.office : null,
-        seat: district !== null ? first.unit : office === null ? first.seat : null,
+        seat: districtSeat ?? (office === null ? first.seat : null),
         selection: 'elected',
         termYears: terms.length === 1 ? (terms[0] ?? null) : null,
         electionMonth: month,

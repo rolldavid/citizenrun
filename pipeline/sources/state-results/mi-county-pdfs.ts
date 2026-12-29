@@ -10,6 +10,7 @@
 // - Holds any city contest whose file prints no `Vote for N` count rather than guessing board size;
 // - Holds multi-county school district contests until every participating county has reported,
 //   then sums votes across all counties before naming winners.
+import type { RunContext } from '../../lib/runner.ts';
 import {
   CIVERA_PUBLIC_ARCHIVES,
   buildCiveraV1SearchUrl,
@@ -31,7 +32,9 @@ import type {
   WithheldCanvassContest,
 } from './county-canvass-pdf.ts';
 import { stripOhMiTermQualifiers } from './oh-mi-local-terms.ts';
-import type { ContestTally } from './types.ts';
+import { downloadExport } from './store.ts';
+import { ResultsFetchError, ResultsFormatError } from './types.ts';
+import type { ContestTally, StateResultsSource, StoredExport } from './types.ts';
 
 export const SOURCE_IDS = [
   'mi-county-pdfs',
@@ -158,10 +161,17 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     countyFips: '26003',
     county: 'Alger County',
     slug: 'alger',
-    clerkUrl: 'https://www.algercounty.gov/',
+    clerkUrl: 'https://algercounty.gov/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://algercounty.gov/wp-content/uploads/2026/11/261103-Official-Statement-of-Votes-Cast-November-3-2026-General-Election.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26005',
@@ -292,13 +302,14 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     slug: 'cheboygan',
     clerkUrl: 'https://www.cheboygancounty.net/',
     format: 'dominion_sov',
-    accessStatus: 'open',
+    accessStatus: 'refuses_automated',
     files: {
       '2024': {
         electionDate: '2024-11-05',
         url: 'https://www.cheboygancounty.net/wp-content/uploads/2024/11/Statement-Of-Votes-Cast-Report-Cheboygan-County.pdf',
         format: 'dominion_sov',
-        verified: true,
+        verified: false,
+        note: 'Host robots.txt disallows /*.pdf.',
       },
     },
   },
@@ -353,13 +364,14 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     slug: 'gogebic',
     clerkUrl: 'https://www.gogebic.gov/',
     format: 'dominion_sov',
-    accessStatus: 'open',
+    accessStatus: 'refuses_automated',
     files: {
       '2026': {
         electionDate: '2026-11-03',
         url: 'https://www.gogebic.gov/document_center/StatementOfVotesCastRPT.pdf',
         format: 'dominion_sov',
-        verified: true,
+        verified: false,
+        note: 'Host robots.txt redirects to a Disallow: / policy for wildcard crawlers.',
       },
     },
   },
@@ -428,9 +440,28 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     county: 'Jackson County',
     slug: 'jackson',
     clerkUrl: 'https://www.mijackson.org/1798/Election-Results-Archive',
-    format: 'dominion_sov',
+    format: 'dominion_summary',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://www.mijackson.org/DocumentCenter/View/21178/SUM_2022_Nov_GeneralElection',
+        format: 'dominion_summary',
+        verified: true,
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.mijackson.org/DocumentCenter/View/21148/SUM_2024_Nov_GeneralElection',
+        format: 'dominion_summary',
+        verified: true,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.mijackson.org/DocumentCenter/View/23911/November-3-2026-Official-Election-Summary-Report',
+        format: 'dominion_summary',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26079',
@@ -492,14 +523,15 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     county: 'Mackinac County',
     slug: 'mackinac',
     clerkUrl: 'https://www.mackinaccounty.net/',
-    format: 'dominion_sov',
-    accessStatus: 'open',
+    format: 'scan',
+    accessStatus: 'scan_ocr_needed',
     files: {
       '2026': {
         electionDate: '2026-11-03',
         url: 'https://www.mackinaccounty.net/wp-content/media/Official-results-1.pdf',
-        format: 'dominion_sov',
+        format: 'scan',
         verified: true,
+        note: 'Image-only canvass scan requiring OCR.',
       },
     },
   },
@@ -611,19 +643,53 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     countyFips: '26131',
     county: 'Ontonagon County',
     slug: 'ontonagon',
-    clerkUrl: 'https://ontonagoncounty.org/',
+    clerkUrl: 'https://ontonagoncounty.org/county-clerk/elections/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2022': {
+        electionDate: '2022-11-08',
+        url: 'https://ontonagoncounty.org/wp-content/uploads/2022/12/StatementOfVotesCastRPTNov22.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://ontonagoncounty.org/wp-content/uploads/2024/11/November-5-2024-General-Election-Statement-of-Votes.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'Image-only canvass scan requiring OCR.',
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://ontonagoncounty.org/wp-content/uploads/2026/11/OFFICIAL-SOV-Nov-2026-1.pdf',
+        format: 'scan',
+        verified: true,
+        note: 'Image-only canvass scan requiring OCR.',
+      },
+    },
   },
   {
     countyFips: '26135',
     county: 'Oscoda County',
     slug: 'oscoda',
-    clerkUrl: 'https://www.oscodacountymi.com/',
+    clerkUrl: 'https://www.oscodacountymi.com/county-clerk/elections/',
     format: 'dominion_sov',
     accessStatus: 'open',
-    files: {},
+    files: {
+      '2024': {
+        electionDate: '2024-11-05',
+        url: 'https://www.oscodacountymi.com/wp-content/uploads/11.5.24-OFFICIAL-COMPLETE-ELECTION-StatementOfVotesCast.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+      '2026': {
+        electionDate: '2026-11-03',
+        url: 'https://www.oscodacountymi.com/wp-content/uploads/StatementOfVotesCastRPT_ENTIRE-COUNTY.pdf',
+        format: 'dominion_sov',
+        verified: true,
+      },
+    },
   },
   {
     countyFips: '26137',
@@ -691,14 +757,15 @@ export const MI_COUNTY_PDF_CATALOG: readonly MiCountyPdfCatalogEntry[] = Object.
     county: 'Tuscola County',
     slug: 'tuscola',
     clerkUrl: 'https://www.tuscolacounty.org/',
-    format: 'dominion_sov',
-    accessStatus: 'open',
+    format: 'scan',
+    accessStatus: 'scan_ocr_needed',
     files: {
       '2026': {
         electionDate: '2026-11-03',
         url: 'https://www.tuscolacounty.org/elections/2026/11/Tuscola%20County%20-%20Precinct%20Report%20-%20Official.pdf',
-        format: 'dominion_sov',
+        format: 'scan',
         verified: true,
+        note: 'Image-only canvass scan requiring OCR.',
       },
     },
   },
@@ -1093,3 +1160,238 @@ export class MiMultiCountySchoolAggregator {
     return this.inner.completedTallies();
   }
 }
+
+// --- StateResultsSource Adapters (County PDFs & Marquette Archive) -------------------------------
+
+type MiPdfDownloadTarget = {
+  readonly countyFips: string;
+  readonly county: string;
+  readonly slug: string;
+  readonly date: string;
+  readonly url: string;
+  readonly official: boolean;
+};
+
+function allVerifiedMiPdfTargets(): readonly MiPdfDownloadTarget[] {
+  const targets: MiPdfDownloadTarget[] = [];
+  for (const { entry, file } of verifiedMiCountyFiles()) {
+    // Skip HTML archive entries (such as Washtenaw ElectionStats v1) on the PDF source.
+    if (file.format === 'county_pdf' && !/\.pdf(?:$|\?)/iu.test(file.url)) continue;
+    targets.push({
+      countyFips: entry.countyFips,
+      county: entry.county,
+      slug: entry.slug,
+      date: file.electionDate,
+      url: file.url,
+      official: true,
+    });
+  }
+  for (const muni of MI_ODD_YEAR_MUNICIPAL_PDFS) {
+    if (!muni.official) continue;
+    targets.push({
+      countyFips: muni.countyFips,
+      county: 'Wayne County',
+      slug: muni.place.toLowerCase().replace(/[^a-z0-9]+/gu, '-'),
+      date: muni.electionDate,
+      url: muni.url,
+      official: true,
+    });
+  }
+  return targets;
+}
+
+const MI_PDF_TARGETS: readonly MiPdfDownloadTarget[] = Object.freeze(allVerifiedMiPdfTargets());
+const MI_PDF_TARGET_BY_URL: ReadonlyMap<string, MiPdfDownloadTarget> = new Map(
+  MI_PDF_TARGETS.map((target) => [target.url, target]),
+);
+const MI_PDF_DATES: readonly string[] = Object.freeze(
+  [...new Set(MI_PDF_TARGETS.map((target) => target.date))].sort(),
+);
+
+/** Returns all verified official Michigan county/municipal PDF download targets for an election date. */
+export function miCountyPdfTargetsForDate(date: string): readonly MiPdfDownloadTarget[] {
+  return MI_PDF_TARGETS.filter((target) => target.date === date);
+}
+
+/** Resolves a verified Michigan PDF target from a stored export's URL or FIPS-prefixed object key. */
+export function miCountyPdfTargetFromStored(
+  stored: Pick<StoredExport, 'url' | 'objectKey' | 'date'>,
+): MiPdfDownloadTarget | null {
+  const byUrl = MI_PDF_TARGET_BY_URL.get(stored.url);
+  if (byUrl !== undefined) return byUrl;
+  const base = stored.objectKey.split('/').at(-1) ?? '';
+  const fips = /^(\d{5})-/u.exec(base)?.[1];
+  if (fips === undefined) return null;
+  return (
+    MI_PDF_TARGETS.find((target) => target.countyFips === fips && target.date === stored.date) ??
+    null
+  );
+}
+
+/**
+ * Michigan official county canvass PDF results source (`mi-county-pdfs`).
+ * Downloads verified official 2022, 2024, 2025, and 2026 county/municipal canvass PDFs directly
+ * from each county's own official HTTPS host, prefixes stored keys with the 5-digit county FIPS
+ * for cross-county school district aggregation, enforces printed-total verification, and holds any
+ * city contest whose file omits a printed `Vote for N` seat count.
+ */
+export const miCountyPdfResults: StateResultsSource = {
+  id: MI_COUNTY_PDF_SOURCE_ID,
+  state: 'MI',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: 'Official',
+  severalPerDate: true,
+  countyScoped: true,
+  backfillListedDates: true,
+  parserVersion: 2,
+
+  listDates(): Promise<readonly string[] | null> {
+    return Promise.resolve(MI_PDF_DATES);
+  },
+
+  expectedExportUrls(date: string): readonly string[] {
+    return miCountyPdfTargetsForDate(date).map((target) => target.url);
+  },
+
+  async fetchDate(
+    ctx: RunContext,
+    date: string,
+    previous: StoredExport | null,
+  ): Promise<StoredExport | null> {
+    const targets = miCountyPdfTargetsForDate(date);
+    if (targets.length === 0) return null;
+    let first: StoredExport | null = null;
+    let lastError: ResultsFetchError | null = null;
+    for (const target of targets) {
+      try {
+        const stored = await downloadExport(ctx, miCountyPdfResults, {
+          date,
+          url: target.url,
+          fileName: `${target.countyFips}-${target.slug}-${date}.pdf`,
+          previous,
+        });
+        first ??= stored;
+      } catch (error) {
+        if (error instanceof ResultsFetchError) {
+          lastError = error;
+          continue;
+        }
+        throw error;
+      }
+    }
+    if (first === null && lastError !== null) {
+      throw lastError;
+    }
+    return first;
+  },
+
+  async parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const target = miCountyPdfTargetFromStored(stored);
+    if (target === null) {
+      throw new ResultsFormatError(
+        MI_COUNTY_PDF_SOURCE_ID,
+        `unregistered Michigan county canvass PDF export: ${stored.url}`,
+      );
+    }
+    const parsed = await parseMiCountyCanvassPdf(raw, { county: target.county });
+    return parsed.tallies;
+  },
+
+  async parse(raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const parsed = await parseMiCountyCanvassPdf(raw, { county: 'Alpena County' });
+    return parsed.tallies;
+  },
+
+  async certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    try {
+      const target = miCountyPdfTargetFromStored(stored);
+      if (target === null) return false;
+      const parsed = await parseMiCountyCanvassPdf(raw, { county: target.county });
+      if (parsed.tallies.length === 0 || !parsed.certification.accepted) {
+        return false;
+      }
+      return parsed.certification.certified || target.official;
+    } catch {
+      return false;
+    }
+  },
+};
+
+const MARQUETTE_DATES: readonly string[] = Object.freeze([
+  ...MARQUETTE_ELECTION_ARCHIVE.generalDates,
+]);
+
+/**
+ * Marquette County official ElectionStats v1 archive source (`mi-marquette-archive`, 2022–2026).
+ * Reads certified November general elections strictly by `th.year[data-sort]` election date,
+ * excludes August primaries, holds city contests that omit a printed seat count, and participates
+ * in cross-county school district vote aggregation under FIPS `26103`.
+ */
+export const miMarquetteArchiveResults: StateResultsSource = {
+  id: MI_MARQUETTE_ARCHIVE_SOURCE_ID,
+  state: 'MI',
+  status: 'export',
+  resolver: 'inventory',
+  certifiedLabel: null,
+  countyScoped: true,
+  backfillListedDates: true,
+  parserVersion: 1,
+
+  listDates(): Promise<readonly string[] | null> {
+    return Promise.resolve(MARQUETTE_DATES);
+  },
+
+  async fetchDate(
+    ctx: RunContext,
+    date: string,
+    previous: StoredExport | null,
+  ): Promise<StoredExport | null> {
+    if (!MARQUETTE_DATES.includes(date)) return null;
+    const year = Number(date.slice(0, 4));
+    const url = buildCiveraV1SearchUrl(MARQUETTE_ELECTION_ARCHIVE.config, {
+      yearFrom: year,
+      yearTo: year,
+    });
+    return downloadExport(ctx, miMarquetteArchiveResults, {
+      date,
+      url,
+      fileName: `${MARQUETTE_ELECTION_ARCHIVE.countyFips}-marquette-${date}.html`,
+      previous,
+    });
+  },
+
+  parseStored(stored: StoredExport, raw: Uint8Array): Promise<readonly ContestTally[]> {
+    const html = new TextDecoder('utf-8').decode(raw);
+    const parsed = parseMarquetteArchiveHtml(html, {
+      date: stored.date,
+      excludePrimaries: true,
+      holdCityWithoutVoteFor: true,
+    });
+    return Promise.resolve(parsed.tallies);
+  },
+
+  parse(raw: Uint8Array, date: string): Promise<readonly ContestTally[]> {
+    const html = new TextDecoder('utf-8').decode(raw);
+    const parsed = parseMarquetteArchiveHtml(html, {
+      date,
+      excludePrimaries: true,
+      holdCityWithoutVoteFor: true,
+    });
+    return Promise.resolve(parsed.tallies);
+  },
+
+  certifiedStored(stored: StoredExport, raw: Uint8Array): Promise<boolean> {
+    try {
+      const html = new TextDecoder('utf-8').decode(raw);
+      const parsed = parseMarquetteArchiveHtml(html, {
+        date: stored.date,
+        excludePrimaries: true,
+        holdCityWithoutVoteFor: true,
+      });
+      return Promise.resolve(parsed.tallies.length > 0);
+    } catch {
+      return Promise.resolve(false);
+    }
+  },
+};

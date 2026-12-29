@@ -11,6 +11,7 @@
 // write-in track is given. No section sets a filing fee.
 import { COMMISSIONER_FROM, withCommissioner } from './local-filing.ts';
 import { localNominationFee } from './local-fee.ts';
+import { iaLocalCertification } from '../statutory-certification.ts';
 import type { StateRulesPart } from '../../compose.ts';
 import {
   MONDAY,
@@ -279,12 +280,11 @@ function filingTracks(input: {
 
 // ---------------------------------------------------------------------------------------------
 // Certification (D-322): the county board of supervisors canvasses the regular city election
-// (376.1(2)) on the day 50.24(1) sets, which moves off a holiday under 4.1(34); the text in force
-// for each past election and the effective date of its 2025 amendment were not read, so no date is
-// given.
+// (376.1(2)) on the first Monday or Tuesday after the vote, or the second Monday or Tuesday for a
+// city in more than one county (Iowa Code § 50.24): by law, not later than the second Tuesday.
 
-function certificationDate(): Computed<IsoDate> | null {
-  return null;
+function certificationDate(input: { readonly contest: ContestRef }): Computed<IsoDate> | null {
+  return iaLocalCertification(input.contest);
 }
 
 // ---------------------------------------------------------------------------------------------

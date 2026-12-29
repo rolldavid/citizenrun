@@ -122,7 +122,10 @@ export function vtTitleCase(raw: string): string {
   if (collapsed === '') return '';
   return collapsed
     .toLowerCase()
-    .replace(/(^|[\s\-/'(])([a-z])/gu, (_m, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`)
+    .replace(
+      /(^|[\s\-/'("])([a-z])/gu,
+      (_m, sep: string, ch: string) => `${sep}${ch.toUpperCase()}`,
+    )
     .replace(/\bOf\b/gu, 'of')
     .replace(/\bThe\b/gu, 'the')
     .replace(/\bTo\b/gu, 'to')

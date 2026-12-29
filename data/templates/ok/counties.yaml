@@ -362,6 +362,7 @@ government_types:
             source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-officers-filing-packet.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 County Officer Candidate Filing Packet, Appendix A)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -469,6 +470,7 @@ government_types:
             source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-officers-filing-packet.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 County Officer Candidate Filing Packet, Appendix A)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -576,6 +578,7 @@ government_types:
             source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-officers-filing-packet.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 County Officer Candidate Filing Packet, Appendix A)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -672,6 +675,7 @@ government_types:
             source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-sheriff-filing-packet.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 County Sheriff Candidate Filing Packet, Appendix A)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -753,6 +757,7 @@ government_types:
             source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-officers-filing-packet.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 County Officer Candidate Filing Packet, Appendix A)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -834,6 +839,7 @@ government_types:
             source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-officers-filing-packet.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 County Officer Candidate Filing Packet, Appendix A)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -921,6 +927,7 @@ government_types:
             source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-officers-filing-packet.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 County Officer Candidate Filing Packet, Appendix A)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1007,6 +1014,7 @@ government_types:
             source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-county-officers-filing-packet.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 County Officer Candidate Filing Packet, Appendix A)'
+            replaces_common: true
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -1105,6 +1113,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-1'
@@ -1203,6 +1212,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-2'
@@ -1301,6 +1311,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-3'
@@ -1399,6 +1410,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-4'
@@ -1497,6 +1509,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-5'
@@ -1595,6 +1608,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-6'
@@ -1693,6 +1707,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-7'
@@ -1791,6 +1806,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-8'
@@ -1889,6 +1905,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-9'
@@ -1987,6 +2004,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-10'
@@ -2085,6 +2103,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-11'
@@ -2183,6 +2202,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-12'
@@ -2281,6 +2301,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-13'
@@ -2379,6 +2400,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-14'
@@ -2477,6 +2499,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-15'
@@ -2575,6 +2598,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-16'
@@ -2673,6 +2697,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-17'
@@ -2771,6 +2796,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-18'
@@ -2869,6 +2895,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-19'
@@ -2967,6 +2994,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-20'
@@ -3065,6 +3093,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-21'
@@ -3163,6 +3192,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-22'
@@ -3261,6 +3291,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-23'
@@ -3359,6 +3390,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-24'
@@ -3457,6 +3489,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-25'
@@ -3555,6 +3588,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-26'
@@ -3653,6 +3687,7 @@ statewide:
         source_url: 'https://oklahoma.gov/content/dam/ok/en/elections/candidate-filing-archives/candidate-filing-packets/2026-candidate-filing-packets/2026-district-attorney-filing-packet.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A) (State Election Board, 2026 District Attorney Candidate Filing Packet, Appendix A)'
+        replaces_common: true
     job_restrictions: []
     district:
       county_union: 'da-district-27'

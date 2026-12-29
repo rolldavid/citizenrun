@@ -101,6 +101,8 @@ export type DirectoryRow = {
   readonly bodyPage: string | null;
   /** The office's own page (https), such as a county auditor's page. */
   readonly officePage: string | null;
+  /** A single person's own verified non-social contact/profile page (https), when unique. */
+  readonly personWebsite?: string | null;
   /** The page or file the row was read from (https). */
   readonly sourceUrl: string;
   /** The exact text the row's values came from. */
@@ -111,6 +113,11 @@ export type DirectoryRow = {
   readonly savedAt?: string;
   /** The date the directory states its contents are as of, when older than the read. */
   readonly asOf: string | null;
+  /**
+   * True ONLY when the official source explicitly states this seat is vacant (`holder: null`).
+   * Never inferred from silence, missing cards, or unparseable text.
+   */
+  readonly vacant?: boolean;
 };
 
 type RowRequired = 'directory' | 'unit' | 'sourceUrl' | 'quote' | 'readOn';
@@ -152,8 +159,45 @@ export function words(value: string): string {
   return value.replace(/\s+/gu, ' ').trim();
 }
 
+/**
+ * Returns the ISO date one calendar year before `readOn` (`YYYY-MM-DD`), clamping Feb 29 to Feb 28.
+ */
+export function readerTermFloorDate(readOn: string): string {
+  const year = Number(readOn.slice(0, 4)) - 1;
+  const month = Number(readOn.slice(5, 7));
+  const day = Number(readOn.slice(8, 10));
+  const maxDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
+  return `${String(year).padStart(4, '0')}-${String(month).padStart(2, '0')}-${String(Math.min(day, maxDay)).padStart(2, '0')}`;
+}
+
+/**
+ * True when a printed `termEnd` (`YYYY-MM-DD`, `YYYY-MM`, or `YYYY`) ended strictly more than one
+ * year before `readOn`. Roster readers drop only rows older than this one-year floor so stage 9
+ * decides the 60-day past-term hold and turnover placement for recently ended terms.
+ */
+export function isTermEndBeyondReaderFloor(termEnd: string | null, readOn: string): boolean {
+  if (termEnd === null) return false;
+  const floor = readerTermFloorDate(readOn);
+  if (termEnd.length === 10) return termEnd < floor;
+  if (termEnd.length === 7) return termEnd < floor.slice(0, 7);
+  if (termEnd.length === 4) return termEnd < floor.slice(0, 4);
+  return false;
+}
+
 const NAME_WORD =
   /^(?:[\p{Lu}][\p{L}'’.-]*|[\p{Lu}]\.|(?:de|del|della|der|di|du|da|das|dos|el|la|las|le|los|van|von|st\.?|ter|ten|y|bin|ibn|al|mac)|(?:d|l)['’][\p{Lu}][\p{L}'’.-]*|(?:al|el)-[\p{Lu}][\p{L}'’.-]*|\(?["“][\p{L}'’.-]+["”]\)?|\(?['‘][\p{L}'’.-]+['’]\)?|\([\p{L}'’.-]+\))$/u;
+
+/**
+ * True ONLY when a name/holder cell explicitly states that the seat is vacant on the official
+ * page. Never matches empty strings, missing rows, or generic non-name words.
+ */
+export function isExplicitVacancyText(raw: string): boolean {
+  const cleaned = words(raw).replace(/^[-–—:()[\]\s]+|[-–—:()[\]\s]+$/gu, '');
+  if (cleaned === '') return false;
+  return /^(?:vacant(?:\s+(?:seat|position|office|district|ward))?|vacancy|(?:seat|position|office)\s+(?:is\s+)?(?:currently\s+)?vacant|currently\s+vacant|unfilled(?:\s+(?:seat|position|office))?)$/iu.test(
+    cleaned,
+  );
+}
 
 /** Comma in a directory name is allowed only for an unambiguous generational suffix. */
 export function hasUnsafeComma(name: string, holder: Pick<HolderName, 'suffix'>): boolean {
@@ -223,6 +267,7 @@ export function rowCarriesContact(row: DirectoryRow): boolean {
     return true;
   }
   if (row.holder !== null && looksPersonal(row.holder.full)) return true;
+  if (row.personWebsite != null && looksPersonal(row.personWebsite)) return true;
   return [row.unit.name, row.unit.county].some((v) => v !== null && looksPersonal(v));
 }
 
@@ -265,8 +310,8 @@ export type DirectorySource = {
   /** The page or file each read starts from. */
   readonly url: string;
   readonly hosts: readonly string[];
-  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json';
-  readonly cadence: 'weekly' | 'monthly' | 'on_publication';
+  readonly form: 'html' | 'pdf' | 'csv' | 'xls' | 'xlsx' | 'json' | 'xml';
+  readonly cadence: 'daily' | 'weekly' | 'monthly' | 'on_publication';
   readonly terms: DirectoryTerms;
   readonly fields: readonly DirectoryField[];
   /** Why the directory is read the way it is, in one or two sentences. */

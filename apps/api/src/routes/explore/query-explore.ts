@@ -80,13 +80,15 @@ export function queryExploreHandler(deps: Deps): Handler<RouterEnv, string, Quer
       viewerId: c.get('viewer')?.userId ?? null,
       home: await zipHome(deps.db, body.zip),
       issue: body.issue ?? null,
+      allIssues: body.allIssues === true,
       scope: null,
       state: null,
       cursor: body.cursor ?? null,
       limit: body.limit,
       now: deps.clock.now(),
     });
-    countReadUnits(c, page.items.length);
+    // A page given in place of the caller's own is one read: it is asked for again until that is there.
+    countReadUnits(c, page.standIn === true ? 1 : page.items.length);
     return respond(c, ExploreItemPageSchema, page);
   };
 }

@@ -60,9 +60,18 @@ jobs:
         run: |
           set -o pipefail
           pnpm -s run pipeline records-congress --today | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^(changed|alarm)=(true|false)$' >> "$GITHUB_OUTPUT"
-      - if: ${{ steps.today.outputs.changed == 'true' }}
+      # Read the President's orders (White House RSS feed + Federal Register daily window) on the
+      # two-hour slot so same-day orders publish without waiting on the nightly records-congress job.
+      - id: executive
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        shell: bash
+        run: |
+          set -o pipefail
+          pnpm -s run pipeline records-executive --scope US --daily | while IFS= read -r line; do printf '%s\n' "$line" >&2; printf '%s\n' "$line"; done | grep -E '^changed=(true|false)$' >> "$GITHUB_OUTPUT"
+      - if: ${{ steps.today.outputs.changed == 'true' || steps.executive.outputs.changed == 'true' }}
         run: pnpm run pipeline records-build --scope US
-      - if: ${{ steps.today.outputs.changed == 'true' }}
+      - if: ${{ steps.today.outputs.changed == 'true' || steps.executive.outputs.changed == 'true' }}
         run: pnpm run pipeline records-bundle --artifact-dir "$RUNNER_TEMP/records-artifact"
       # The version comes from the artifact file records-bundle writes only for a published bundle;
       # version= (empty) when nothing was published.
@@ -139,6 +148,16 @@ jobs:
           pattern='^[A-Z]{2}$'
           if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
           pnpm run pipeline records-openstates --daily --state "$STATE"
+      # Governor signings and vetoes from the daily changed-bill actions (active sessions and the
+      # 60-day post-session signing window).
+      - if: ${{ !cancelled() }}
+        continue-on-error: true
+        env:
+          STATE: ${{ matrix.state }}
+        run: |
+          pattern='^[A-Z]{2}$'
+          if ! [[ "$STATE" =~ $pattern ]]; then echo "not a state code"; exit 1; fi
+          pnpm run pipeline records-executive --scope "$STATE" --daily
       # Own words for the state's people due (D-945), after the ingest whatever its outcome; a page
       # that needs the browser waits for the weekly run, which has one (D-1005).
       - if: ${{ !cancelled() }}

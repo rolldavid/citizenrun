@@ -275,7 +275,11 @@ function mod(n: number, m: number): number {
   return ((n % m) + m) % m;
 }
 
-/** The August primary of a year: the Tuesday after the first Monday in August (MCL 168.534). */
+/**
+ * The August primary of a year: the Tuesday after the first Monday in August (MCL 168.534).
+ * Verified on 2026-12-29 that 2025-SB-0691 (proposing a May primary starting in 2028) was
+ * presented to the Governor on 2026-12-21 and had not been signed into law; August stands.
+ */
 export function miPrimary(year: number): IsoDate {
   return firstWeekdayAfter(nthWeekdayOfMonth(year, AUGUST, MONDAY, 1), TUESDAY);
 }

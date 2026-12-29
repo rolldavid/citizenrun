@@ -3,6 +3,8 @@ import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fak
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   MO_ST_CHARLES_AUG_2026_URL,
+  liveVoterTurnoutSummaryUrl,
+  parseMoLiveVoterTurnoutXml,
   parseStCharlesSummaryXml,
   readStCharlesSummary,
   stCharlesSummaryUrl,
@@ -165,5 +167,55 @@ describe('St. Charles County MO vote-based results XML parser', () => {
     expect(preserved.kind).toBe('preserved_last_good');
     expect(preserved.preservedLastGood).toBe(true);
     expect(preserved.result).toEqual(first.result);
+  });
+
+  it('supports Jefferson and Franklin LiveVoterTurnout tenants and flags election-night GeneratedDate', () => {
+    expect(liveVoterTurnoutSummaryUrl('jeffersonmoenr', 27)).toBe(
+      'https://www.livevoterturnout.com/ENR/jeffersonmoenr/27/summary_27.xml',
+    );
+    expect(liveVoterTurnoutSummaryUrl('franklinmoenr', 16)).toBe(
+      'https://www.livevoterturnout.com/ENR/franklinmoenr/16/summary_16.xml',
+    );
+
+    const jeffersonXml = `<?xml version="1.0" encoding="utf-8"?>
+<Summary ElectionName="November 3, 2026 General Election" ElectionDate="2026-11-03" GeneratedDate="2026-11-09T14:15:00-06:00">
+  <Row>
+    <RaceID>1</RaceID>
+    <RaceName>County Executive</RaceName>
+    <ContestantName>Dennis Gannon</ContestantName>
+    <Party>REP</Party>
+    <TotalVotes>61200</TotalVotes>
+    <VoteFor>1</VoteFor>
+    <ContestantWinner>N</ContestantWinner>
+  </Row>
+</Summary>`;
+    const jefferson = parseMoLiveVoterTurnoutXml(jeffersonXml, {
+      county: 'Jefferson County',
+      electionDate: '2026-11-03',
+    });
+    expect(jefferson.jurisdiction).toBe('Jefferson County');
+    expect(jefferson.isElectionNight).toBe(false);
+    expect(jefferson.generatedDate).toBe('2026-11-09T14:15:00-06:00');
+    expect(jefferson.winners[0]?.winnerName).toBe('Dennis Gannon');
+
+    const franklinXml = `<?xml version="1.0" encoding="utf-8"?>
+<Summary ElectionName="November 3, 2026 General Election" ElectionDate="2026-11-03" GeneratedDate="2026-11-03T21:37:50-06:00">
+  <Row>
+    <RaceID>1</RaceID>
+    <RaceName>Presiding Commissioner</RaceName>
+    <ContestantName>Tim Brinker</ContestantName>
+    <Party>REP</Party>
+    <TotalVotes>28400</TotalVotes>
+    <VoteFor>1</VoteFor>
+    <ContestantWinner>N</ContestantWinner>
+  </Row>
+</Summary>`;
+    const franklin = parseMoLiveVoterTurnoutXml(franklinXml, {
+      county: 'Franklin County',
+      electionDate: '2026-11-03',
+    });
+    expect(franklin.jurisdiction).toBe('Franklin County');
+    expect(franklin.isElectionNight).toBe(true);
+    expect(franklin.tallies[0]?.jurisdictionText).toBe('Franklin County');
   });
 });

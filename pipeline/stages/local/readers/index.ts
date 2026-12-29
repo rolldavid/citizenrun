@@ -1,3 +1,4 @@
+import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import type { DirectoryReader } from './types.ts';
 import * as akReaders from './ak.ts';
 import * as alReaders from './al.ts';
@@ -112,8 +113,17 @@ export const GATED_DIRECTORY_READERS: ReadonlySet<string> = new Set([
   ...wyReaders.GATED_READERS,
 ]);
 
-/** The directory readers of each state. */
-export const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
+function withCountyDirectories(
+  state: string,
+  readers: readonly DirectoryReader[],
+): readonly DirectoryReader[] {
+  const seen = new Set(readers.map(([key]) => key));
+  const extra = countyLocalDirectoryReaders(state).filter(([key]) => !seen.has(key));
+  return extra.length === 0 ? readers : [...readers, ...extra];
+}
+
+/** Per-state directory readers explicitly registered in each state module. */
+const BASE_DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> = {
   AK: akReaders.READERS,
   AL: alReaders.READERS,
   AR: arReaders.READERS,
@@ -166,3 +176,12 @@ export const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader
   WV: wvReaders.READERS,
   WY: wyReaders.READERS,
 };
+
+/** The directory readers of each state, including all configured county local directories. */
+export const DIRECTORY_READERS: Readonly<Record<string, readonly DirectoryReader[]>> =
+  Object.fromEntries(
+    Object.entries(BASE_DIRECTORY_READERS).map(([state, readers]) => [
+      state,
+      withCountyDirectories(state, readers),
+    ]),
+  );

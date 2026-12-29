@@ -11,6 +11,7 @@ import {
 import { seatKey, seatLabelOf } from '../../crawlers/parsers/bodies/index.ts';
 import { directoryRow as makeDirectoryRow } from '../../sources/state-local-rosters/types.ts';
 import { MD_MANUAL } from '../../sources/state-local-rosters/md.ts';
+import { illinoisOfficials } from '../../sources/state-local-rosters/il-comptroller.ts';
 import { NC_NCARD_REGISTERS } from '../../sources/state-local-rosters/nc-ncard-registers.ts';
 import { TX_DALLAS_DEMOCRATIC_CHAIRS } from '../../sources/state-local-rosters/tx-party-batch5.ts';
 import { TX_OCA_ATTORNEYS } from '../../sources/state-local-rosters/tx-oca-attorneys.ts';
@@ -38,6 +39,7 @@ import {
   matchCanonicalRowOfficer,
   matchCombinedClerkTreasurerOffices,
   matchCountySeatOffice,
+  matchCanonicalRowOfficers,
   matchDirectoryUnit,
   matchMayorWithoutSeparateOffice,
   matchPartyOffice,
@@ -6010,16 +6012,36 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       { office_title: 'Town Meeting Moderator', body_name: null, family: 'moderator' },
       { office_title: 'First Constable', body_name: null, family: 'constable' },
       { office_title: 'Tree Warden', body_name: null, family: 'tree_warden' },
-      { office_title: 'Cemetery Trustees', body_name: null, family: null },
-      { office_title: 'Cemetery Trustee', body_name: 'Board of Cemetery Trustees', family: null },
-      { office_title: 'Cemetery Commissioner', body_name: 'Cemetery Commission', family: null },
+      { office_title: 'Cemetery Trustees', body_name: null, family: 'cemetery_commission' },
+      {
+        office_title: 'Cemetery Trustee',
+        body_name: 'Board of Cemetery Trustees',
+        family: 'cemetery_commission',
+      },
+      {
+        office_title: 'Cemetery Commissioner',
+        body_name: 'Cemetery Commission',
+        family: 'cemetery_commission',
+      },
       { office_title: 'Road Commissioner', body_name: null, family: 'highway_superintendent' },
       { office_title: 'Road Commissioners', body_name: null, family: 'highway_superintendent' },
       { office_title: 'Highway Commissioners', body_name: null, family: 'highway_superintendent' },
-      { office_title: 'Planning Board Member', body_name: 'Planning Board', family: null },
+      {
+        office_title: 'Planning Board Member',
+        body_name: 'Planning Board',
+        family: 'planning_and_zoning',
+      },
       { office_title: 'Zoning Board of Adjustment', body_name: 'Zoning Board', family: null },
-      { office_title: 'Water Commissioner', body_name: 'Water Commission', family: null },
-      { office_title: 'Sewer Commissioner', body_name: 'Sewer Commission', family: null },
+      {
+        office_title: 'Water Commissioner',
+        body_name: 'Water Commission',
+        family: 'water_commission',
+      },
+      {
+        office_title: 'Sewer Commissioner',
+        body_name: 'Sewer Commission',
+        family: 'sewer_commission',
+      },
       { office_title: 'Budget Committee Member', body_name: 'Budget Committee', family: null },
       { office_title: 'Finance Committee Member', body_name: 'Finance Committee', family: null },
       { office_title: 'School Board Member', body_name: 'School Board', family: null },
@@ -6638,6 +6660,721 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         'FL',
       ),
     ).toBeNull();
+  });
+
+  it('matches Township/Town/Plantation row-officer titles, Illinois Super./Treas., and NH village/fire/water district clerks without touching NJ Township Committee', () => {
+    // Township Treasurer, Township Fiscal Officer, Township Assessor across KS/MI/MN/ND/SD/OH/IL.
+    expect(canonicalRowOfficerFamily('Township Treasurer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('Township Fiscal Officer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('Township Assessor')).toBe('assessor');
+    expect(canonicalRowOfficerFamily('Township Tax Collector')).toBe('tax_collector');
+    expect(canonicalRowOfficerFamily('Township Constable')).toBe('constable');
+    expect(canonicalRowOfficerFamily('Town First Constable')).toBe('constable');
+    expect(canonicalRowOfficerFamily('Town Justice of the Peace')).toBe('justice_of_the_peace');
+    expect(canonicalRowOfficerFamily('Plantation Clerk')).toBe('county_clerk');
+    expect(canonicalRowOfficerFamily('Plantation Treasurer')).toBe('treasurer');
+    expect(canonicalRowOfficerFamily('Plantation Collector')).toBe('tax_collector');
+    expect(canonicalRowOfficerFamily('Village District Clerk')).toBe('county_clerk');
+    expect(canonicalRowOfficerFamily('Precinct Clerk')).toBe('county_clerk');
+    expect(canonicalRowOfficerFamily('District Clerk')).toBe('district_court_clerk');
+
+    // End-to-end township treasurer placement across KS, MI, MN, ND, SD, OH, IL.
+    for (const [state, officeTitle, printedTitle] of [
+      ['KS', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['MI', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['MN', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['ND', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['SD', 'Fixture Township Treasurer', 'Township Treasurer'],
+      ['OH', 'Fixture Township Fiscal Officer', 'Township Fiscal Officer'],
+      ['IL', 'Fixture Township Assessor', 'Township Assessor'],
+      ['ND', 'Fixture Township Assessor', 'Township Assessor'],
+      ['PA', 'Fixture Township Tax Collector', 'Township Tax Collector'],
+      ['PA', 'Fixture Township Constable', 'Township Constable'],
+      ['VT', 'First constable, Fixture town', 'Town First Constable'],
+      ['ME', 'Fixture Plantation Clerk', 'Plantation Clerk'],
+      ['ME', 'Fixture Plantation Treasurer', 'Plantation Treasurer'],
+      ['ME', 'Fixture Plantation Collector of Taxes', 'Plantation Collector'],
+    ] as const) {
+      const unitKey = `census:99${String(state.charCodeAt(0))}${String(state.charCodeAt(1))}`;
+      const unitName = state === 'ME' ? 'Fixture Plantation' : 'Fixture Township';
+      const unit = rowJurisdiction(unitKey, { name: unitName, state, kind: 'township' });
+      const slug = `${state.toLowerCase()}-fixture-${printedTitle.toLowerCase().replace(/[^a-z]+/gu, '-')}`;
+      const rawOffice = rowOffice(slug, {
+        jurisdiction_key: unitKey,
+        title: officeTitle,
+        office_type_id: 'township-officer',
+        seats: 1,
+        body_size: 1,
+        placeholder: false,
+      });
+      const rec: DirectoryOfficeRecord = {
+        title: officeTitle,
+        district_key: rawOffice.district_key,
+        placeholder: false,
+        partisan: false,
+      };
+      const row = directoryHolderOf(
+        makeDirectoryRow({
+          directory: `${state.toLowerCase()}-townships`,
+          unit: { state, name: unitName, kind: 'township', county: null },
+          officeTitle: printedTitle,
+          holder: {
+            full: 'Elena Morales',
+            first: 'Elena',
+            middle: null,
+            last: 'Morales',
+            suffix: null,
+            nickname: null,
+          },
+          selection: 'elected',
+          sourceUrl: 'https://fixture.example.gov/townships',
+          quote: `${unitName} | ${printedTitle} | Elena Morales`,
+          readOn: '2026-12-26',
+        }),
+      );
+      if (row === null) throw new Error(`expected holder for ${state} ${printedTitle}`);
+      const placed = placeDirectoryRows({
+        rows: [row],
+        units: [unit],
+        offices: [bodyOfficeOf({ ...rawOffice, unit_name: unitName })],
+        records: new Map([[slug, rec]]),
+        checkedAt: '2026-12-26T12:00:00.000Z',
+        today: '2026-12-26',
+      });
+      expect(
+        placed.holdings.map((h) => h.officeKey),
+        `${state} ${printedTitle}`,
+      ).toEqual([slug]);
+    }
+
+    // Vermont Town Justice of the Peace (`trial-judge` office type).
+    const vtUnit = rowJurisdiction('census:509901', {
+      name: 'Fixture town',
+      state: 'VT',
+      kind: 'township',
+    });
+    const vtJpSlug = 'vt-fixture-town-justice-of-the-peace';
+    const vtJpRaw = rowOffice(vtJpSlug, {
+      jurisdiction_key: vtUnit.source_key,
+      title: 'Justice of the peace, Fixture town',
+      office_type_id: 'trial-judge',
+      seats: 5,
+      body_size: 5,
+      placeholder: false,
+    });
+    const vtJpRow = directoryHolderOf(
+      makeDirectoryRow({
+        directory: 'vt-towns',
+        unit: { state: 'VT', name: 'Fixture town', kind: 'township', county: null },
+        officeTitle: 'Town Justice of the Peace',
+        holder: {
+          full: 'Caleb Foster',
+          first: 'Caleb',
+          middle: null,
+          last: 'Foster',
+          suffix: null,
+          nickname: null,
+        },
+        selection: 'elected',
+        sourceUrl: 'https://fixture.vt.gov/town',
+        quote: 'Fixture town | Town Justice of the Peace | Caleb Foster',
+        readOn: '2026-12-26',
+      }),
+    );
+    if (vtJpRow === null) throw new Error('expected VT JP holder');
+    const vtPlaced = placeDirectoryRows({
+      rows: [vtJpRow],
+      units: [vtUnit],
+      offices: [bodyOfficeOf({ ...vtJpRaw, unit_name: vtUnit.name })],
+      records: new Map([
+        [
+          vtJpSlug,
+          {
+            slug: vtJpSlug,
+            title: vtJpRaw.title,
+            office_type_id: 'trial-judge',
+            district_key: vtJpRaw.district_key,
+            seats: 5,
+            body_size: 5,
+            placeholder: false,
+            partisan: false,
+          },
+        ],
+      ]),
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      today: '2026-12-26',
+    });
+    expect(vtPlaced.holdings.map((h) => h.officeKey)).toEqual([vtJpSlug]);
+
+    // Illinois township head `Super./Treas.` places onto Supervisor and is accepted by il-comptroller.
+    expect(isTownSupervisorTitle('Super./Treas.')).toBe(true);
+    expect(
+      classifyDirectoryRole(
+        { office_title: 'Super./Treas.', body_name: null, role: null, unit_name: 'Oak Township' },
+        'township',
+        'IL',
+      ),
+    ).toBe('member');
+    const headers = [
+      'County',
+      'UnitName',
+      'Description',
+      'Code',
+      'FirstName',
+      'LastName',
+      'Title',
+      'CEOFName',
+      'CEOLName',
+      'CEOTitle',
+      'CFOFName',
+      'CFOLName',
+      'CFOTitle',
+      'PAFName',
+      'PALName',
+      'PATitle',
+      'TIFFName',
+      'TIFLName',
+      'TIFTitle',
+      'FOIAFName',
+      'FOIALName',
+      'FOIATitle',
+      ...Array.from({ length: 48 }, (_, i) => `Extra${String(i + 1)}`),
+    ];
+    const rowCells = new Array<string>(70).fill('');
+    rowCells[0] = 'Adams';
+    rowCells[1] = 'Oak';
+    rowCells[2] = 'Township';
+    rowCells[3] = '001/002/01';
+    rowCells[7] = 'Jordan';
+    rowCells[8] = 'Vance';
+    rowCells[9] = 'Super./Treas.';
+    const ilParsed = illinoisOfficials(`${headers.join(',')}\n${rowCells.join(',')}`);
+    expect(ilParsed).toEqual([
+      expect.objectContaining({
+        unit: 'Oak',
+        kind: 'Township',
+        title: 'Super./Treas.',
+        first: 'Jordan',
+        last: 'Vance',
+      }),
+    ]);
+
+    // Critical guard: New Jersey Township Committee keeps "Township" intact and places as member.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Township Committee',
+          body_name: 'Township Committee',
+          role: null,
+          unit_name: 'Cedar Township',
+        },
+        'township',
+        'NJ',
+      ),
+    ).toBe('member');
+
+    // New Hampshire 64 village/water/fire districts: Clerk never lands on Commissioners board.
+    const nhUnit = rowJurisdiction('census:330901', {
+      name: 'New Hampton Village Precinct',
+      state: 'NH',
+      kind: 'special_district',
+    });
+    const nhCommRaw = rowOffice('nh-new-hampton-commissioner', {
+      jurisdiction_key: nhUnit.source_key,
+      title: 'Commissioner, New Hampton Village Precinct',
+      office_type_id: 'water-district-board',
+      seats: 3,
+      body_size: 3,
+      placeholder: false,
+    });
+    const nhClerkRaw = rowOffice('nh-new-hampton-clerk', {
+      jurisdiction_key: nhUnit.source_key,
+      title: 'Clerk, New Hampton Village Precinct',
+      office_type_id: 'special-district-other',
+      seats: 1,
+      body_size: 1,
+      placeholder: false,
+    });
+    const nhTreasRaw = rowOffice('nh-new-hampton-treasurer', {
+      jurisdiction_key: nhUnit.source_key,
+      title: 'Treasurer, New Hampton Village Precinct',
+      office_type_id: 'special-district-other',
+      seats: 1,
+      body_size: 1,
+      placeholder: false,
+    });
+    const nhModRaw = rowOffice('nh-new-hampton-moderator', {
+      jurisdiction_key: nhUnit.source_key,
+      title: 'Moderator, New Hampton Village Precinct',
+      office_type_id: 'special-district-other',
+      seats: 1,
+      body_size: 1,
+      placeholder: false,
+    });
+    const nhOffices = [nhCommRaw, nhClerkRaw, nhTreasRaw, nhModRaw].map((o) =>
+      bodyOfficeOf({ ...o, unit_name: nhUnit.name }),
+    );
+    expect(nhOffices.every((o) => o.label === null)).toBe(true);
+    const nhRecords = new Map<string, DirectoryOfficeRecord>(
+      [nhCommRaw, nhClerkRaw, nhTreasRaw, nhModRaw].map((o) => [
+        o.slug,
+        {
+          slug: o.slug,
+          title: o.title,
+          office_type_id: o.office_type_id,
+          district_key: o.district_key,
+          seats: o.seats,
+          body_size: o.body_size ?? o.seats,
+          placeholder: false,
+          partisan: false,
+        },
+      ]),
+    );
+    const nhRow = (officeTitle: string, full: string) => {
+      const [first = full, last = 'Fixture'] = full.split(' ');
+      const holder = directoryHolderOf(
+        makeDirectoryRow({
+          directory: 'nh-village-districts',
+          unit: {
+            state: 'NH',
+            name: 'New Hampton Village Precinct',
+            kind: 'special_district',
+            county: null,
+          },
+          officeTitle,
+          holder: { full, first, middle: null, last, suffix: null, nickname: null },
+          selection: 'elected',
+          sourceUrl: 'https://fixture.nh.gov/precinct',
+          quote: `New Hampton Village Precinct | ${officeTitle} | ${full}`,
+          readOn: '2026-12-26',
+        }),
+      );
+      if (holder === null) throw new Error(`expected NH holder for ${officeTitle}`);
+      return holder;
+    };
+    const nhPlaced = placeDirectoryRows({
+      rows: [
+        nhRow('Clerk, New Hampton Village Precinct', 'Hannah Patel'),
+        nhRow('Treasurer, New Hampton Village Precinct', 'Devon Brooks'),
+        nhRow('Moderator, New Hampton Village Precinct', 'Priya Nair'),
+        nhRow('Commissioner, New Hampton Village Precinct', 'Caleb Foster'),
+      ],
+      units: [nhUnit],
+      offices: nhOffices,
+      records: nhRecords,
+      checkedAt: '2026-12-26T12:00:00.000Z',
+      today: '2026-12-26',
+    });
+    expect(
+      nhPlaced.holdings
+        .map((h) => [h.name, h.officeKey] as const)
+        .sort(([a], [b]) => a.localeCompare(b)),
+    ).toEqual([
+      ['Caleb Foster', 'nh-new-hampton-commissioner'],
+      ['Devon Brooks', 'nh-new-hampton-treasurer'],
+      ['Hannah Patel', 'nh-new-hampton-clerk'],
+      ['Priya Nair', 'nh-new-hampton-moderator'],
+    ]);
+  });
+
+  it('places Massachusetts elected town boards onto their dedicated offices across towns without leaking onto Select Board', () => {
+    const unitKey = 'census:166479';
+    const unitName = 'Freetown town';
+    const unit = rowJurisdiction(unitKey, {
+      state: 'MA',
+      kind: 'township',
+      name: unitName,
+    });
+
+    const selectBoard = rowOffice('ma-freetown-select-board', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-board',
+      title: 'Freetown town Select Board',
+      seats: 3,
+      placeholder: false,
+    });
+    const planning = rowOffice('ma-freetown-planning-board', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Planning Board',
+      seats: 5,
+      placeholder: false,
+    });
+    const planningAssoc = rowOffice('ma-freetown-planning-board-associate', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Planning Board Associate Member',
+      seats: 1,
+      placeholder: false,
+    });
+    const assessors = rowOffice('ma-freetown-board-of-assessors', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Board of Assessors',
+      seats: 3,
+      placeholder: false,
+    });
+    const health = rowOffice('ma-freetown-board-of-health', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Board of Health',
+      seats: 3,
+      placeholder: false,
+    });
+    const library = rowOffice('ma-freetown-library-trustees', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Library Trustees',
+      seats: 6,
+      placeholder: false,
+    });
+    const constables = rowOffice('ma-freetown-constables', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Constables',
+      seats: 4,
+      placeholder: false,
+    });
+    const parks = rowOffice('ma-freetown-parks-recreation', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Parks and Recreation Commission',
+      seats: 3,
+      placeholder: false,
+    });
+    const cemetery = rowOffice('ma-freetown-cemetery-commission', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Cemetery Commission',
+      seats: 3,
+      placeholder: false,
+    });
+    const waterSewer = rowOffice('ma-freetown-water-sewer', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Water and Sewer Commission',
+      seats: 3,
+      placeholder: false,
+    });
+    const lightBoard = rowOffice('ma-freetown-light-board', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Municipal Light Board',
+      seats: 3,
+      placeholder: false,
+    });
+    const trustFunds = rowOffice('ma-freetown-trust-funds', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Commissioners of Trust Funds',
+      seats: 3,
+      placeholder: false,
+    });
+    const highway = rowOffice('ma-freetown-highway-surveyor', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Highway Surveyor',
+      seats: 1,
+      placeholder: false,
+    });
+    const collector = rowOffice('ma-freetown-tax-collector', {
+      jurisdiction_key: unitKey,
+      office_type_id: 'township-officer',
+      title: 'Freetown town Tax Collector',
+      seats: 1,
+      placeholder: false,
+    });
+
+    const allOffices = [
+      selectBoard,
+      planning,
+      planningAssoc,
+      assessors,
+      health,
+      library,
+      constables,
+      parks,
+      cemetery,
+      waterSewer,
+      lightBoard,
+      trustFunds,
+      highway,
+      collector,
+    ];
+    const records = new Map(
+      allOffices.map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
+    );
+    const bodyOffices = allOffices.map(bodyOfficeOf);
+
+    const cases: readonly (readonly [string, string, string])[] = [
+      ['Planning Board Member', 'Jordan Maple', planning.slug],
+      ['Planning Board Associate Member', 'Avery Pine', planningAssoc.slug],
+      ['Board of Assessors Member', 'Morgan Birch', assessors.slug],
+      ['Assessor', 'Casey Cedar', assessors.slug],
+      ['Board of Health Member', 'Taylor Elm', health.slug],
+      ['Morse Institute Library Trustee', 'Riley Oak', library.slug],
+      ['Public Library Trustee', 'Quinn Ash', library.slug],
+      ['Constable', 'Drew Beech', constables.slug],
+      ['Recreation and Parks Commissioner', 'Jamie Alder', parks.slug],
+      ['Cemetery Commissioner', 'Skyler Spruce', cemetery.slug],
+      ['Water & Sewer Commissioner', 'Robin Larch', waterSewer.slug],
+      ['Municipal Light Board Member', 'Rowan Fir', lightBoard.slug],
+      ['Commissioner of Trust Funds', 'Sage Aspen', trustFunds.slug],
+      ['Highway Surveyor', 'Devon Willow', highway.slug],
+      ['Tax Collector', 'Kendall Cypress', collector.slug],
+    ];
+
+    for (const [officeTitle, , expectedSlug] of cases) {
+      expect(
+        classifyDirectoryRole(
+          { office_title: officeTitle, body_name: null, role: null },
+          'township',
+          'MA',
+        ),
+        officeTitle,
+      ).toBeNull();
+      expect(
+        matchCanonicalRowOfficer({
+          officeTitle,
+          seat: null,
+          unitName,
+          unitOffices: bodyOffices,
+          records,
+        }),
+        officeTitle,
+      ).toEqual({ slug: expectedSlug, seat: null });
+    }
+
+    // Associate judges / deputy clerks remain blocked by NON_PRINCIPAL_OFFICER.
+    expect(canonicalRowOfficerFamily('Associate Judge')).toBeNull();
+    expect(canonicalRowOfficerFamily('Assistant Assessor')).toBeNull();
+    expect(canonicalRowOfficerFamily('Deputy Town Clerk')).toBeNull();
+
+    // End-to-end directory placement places all synthetic board holders onto their exact offices
+    // and zero onto the Select Board.
+    const rows = cases.map(([officeTitle, fullName]) => {
+      const [first = '', last = ''] = fullName.split(' ');
+      return holderFrom({
+        directory: 'ma-town-boards',
+        unit: { state: 'MA', name: 'Freetown', kind: 'town', county: null },
+        officeTitle,
+        bodyName: null,
+        seat: null,
+        holder: syntheticHolder(fullName, first, last),
+        role: null,
+        termStart: null,
+        termEnd: '2028',
+        bodySize: null,
+        selection: 'elected',
+        unitSite: 'https://www.freetownma.gov/',
+        bodyPage: 'https://www.freetownma.gov/1296/Elected-Officials-Federal-State-Local',
+        sourceUrl: 'https://www.freetownma.gov/1296/Elected-Officials-Federal-State-Local',
+        quote: `Freetown | ${officeTitle} | ${fullName}`,
+        readOn: TODAY,
+      });
+    });
+
+    const placed = placeDirectoryRows({
+      rows,
+      units: [unit],
+      offices: bodyOffices,
+      refs: allOffices.map((o) =>
+        officeRef(o.slug, {
+          jurisdiction_key: unitKey,
+          office_type_id: o.office_type_id,
+          seats: o.seats,
+          district_key: o.district_key,
+        }),
+      ),
+      records,
+      checkedAt: CHECKED_AT,
+      today: TODAY,
+    });
+
+    expect(placed.holdings.filter((h) => h.officeKey === selectBoard.slug)).toEqual([]);
+    expect(placed.holdings).toHaveLength(cases.length);
+    for (const [, fullName, expectedSlug] of cases) {
+      expect(
+        placed.holdings.some((h) => h.name === fullName && h.officeKey === expectedSlug),
+        `${fullName} -> ${expectedSlug}`,
+      ).toBe(true);
+    }
+
+    // Towns with separate Water Commission and Sewer Commission never collide.
+    const sepUnitKey = 'census:106154';
+    const waterOnly = rowOffice('ma-abington-water', {
+      jurisdiction_key: sepUnitKey,
+      office_type_id: 'township-officer',
+      title: 'Abington town Water Commission',
+      seats: 3,
+      placeholder: false,
+    });
+    const sewerOnly = rowOffice('ma-abington-sewer', {
+      jurisdiction_key: sepUnitKey,
+      office_type_id: 'township-officer',
+      title: 'Abington town Sewer Commission',
+      seats: 5,
+      placeholder: false,
+    });
+    const sepRecords = new Map(
+      [waterOnly, sewerOnly].map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
+    );
+    const sepOffices = [waterOnly, sewerOnly].map(bodyOfficeOf);
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Water Commissioner',
+        seat: null,
+        unitName: 'Abington town',
+        unitOffices: sepOffices,
+        records: sepRecords,
+      }),
+    ).toEqual({ slug: waterOnly.slug, seat: null });
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Sewer Commissioner',
+        seat: null,
+        unitName: 'Abington town',
+        unitOffices: sepOffices,
+        records: sepRecords,
+      }),
+    ).toEqual({ slug: sewerOnly.slug, seat: null });
+  });
+
+  it('seats Broward County Florida precinct committee members on precinct:FL:12011 keys while holding unverified 2020 Florida VTDs', () => {
+    const browardDem = rowJurisdiction('party:FL:12011:democratic', {
+      state: 'FL',
+      kind: 'party',
+      name: 'Broward County Democratic Party',
+    });
+    const browardRep = rowJurisdiction('party:FL:12011:republican', {
+      state: 'FL',
+      kind: 'party',
+      name: 'Broward County Republican Party',
+    });
+    const sarasotaRep = rowJurisdiction('party:FL:12115:republican', {
+      state: 'FL',
+      kind: 'party',
+      name: 'Sarasota County Republican Party',
+    });
+
+    const rawOffices: readonly BOffice[] = [
+      rowOffice('fl-broward-dem-a003', {
+        jurisdiction_key: browardDem.source_key,
+        district_key: 'precinct:FL:12011:A003',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Broward County Democratic Party Precinct Committeeman and Committeewoman, Precinct A003',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('fl-broward-rep-x018', {
+        jurisdiction_key: browardRep.source_key,
+        district_key: 'precinct:FL:12011:X018',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Broward County Republican Party Precinct Committeeman and Committeewoman, Precinct X018',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('fl-broward-rep-state', {
+        jurisdiction_key: browardRep.source_key,
+        district_key: `county_approx:${browardRep.source_key}`,
+        office_type_id: 'party-committee',
+        title: 'Broward County Republican Party State Committeeman and Committeewoman',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('fl-sarasota-rep-128', {
+        jurisdiction_key: sarasotaRep.source_key,
+        district_key: 'tiger:vtd:12115000128',
+        office_type_id: 'party-precinct-committee',
+        title:
+          'Sarasota County Republican Party Precinct Committeeman and Committeewoman, Precinct 128',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+      rowOffice('fl-sarasota-rep-state', {
+        jurisdiction_key: sarasotaRep.source_key,
+        district_key: `county_approx:${sarasotaRep.source_key}`,
+        office_type_id: 'party-committee',
+        title: 'Sarasota County Republican Party State Committeeman and Committeewoman',
+        seats: 1,
+        partisan: true,
+        placeholder: true,
+      }),
+    ];
+
+    const records = new Map(
+      rawOffices.map((o) => [
+        o.slug,
+        {
+          title: o.title,
+          placeholder: o.placeholder,
+          district_key: o.district_key,
+          partisan: o.partisan,
+        },
+      ]),
+    );
+    const offices = rawOffices.map(bodyOfficeOf);
+    const forUnit = (key: string) => offices.filter((o) => o.jurisdictionKey === key);
+
+    // Broward SOE PDF row attaches cleanly to precinct:FL:12011:A003.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman, Precinct A003',
+        seat: 'A003',
+        unitName: browardDem.name,
+        unitOffices: forUnit(browardDem.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'fl-broward-dem-a003', seat: 'A003' });
+
+    // Broward ENR precinct row attaches cleanly to precinct:FL:12011:X018.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct X018',
+        unitName: browardRep.name,
+        unitOffices: forUnit(browardRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'fl-broward-rep-x018', seat: 'Precinct X018' });
+
+    // Broward and Sarasota ENR state committee rows seat cleanly on the countywide Republican party-committee office.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'State Committeewoman',
+        seat: 'State Committeewoman',
+        unitName: browardRep.name,
+        unitOffices: forUnit(browardRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'fl-broward-rep-state', seat: 'State Committeewoman' });
+    expect(
+      matchPartyOffice({
+        officeTitle: 'State Committeeman',
+        seat: 'State Committeeman',
+        unitName: sarasotaRep.name,
+        unitOffices: forUnit(sarasotaRep.source_key),
+        records,
+      }),
+    ).toEqual({ slug: 'fl-sarasota-rep-state', seat: 'State Committeeman' });
+
+    // Non-Broward Sarasota ENR numeric precinct row matches Precinct 128 and is HELD because
+    // Sarasota's district is still an unverified 2020 tiger:vtd boundary.
+    expect(
+      matchPartyOffice({
+        officeTitle: 'Precinct Committeeman',
+        seat: 'Precinct 128',
+        unitName: sarasotaRep.name,
+        unitOffices: forUnit(sarasotaRep.source_key),
+        records,
+      }),
+    ).toEqual({ listed: 'precinct_vtd_unverified', matchedSlug: 'fl-sarasota-rep-128' });
   });
 
   it('matches Kansas Unified School Districts by unique 3-digit USD number when state and Census names differ', () => {
@@ -8061,5 +8798,199 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
         units,
       ),
     ).toBeNull();
+  });
+
+  it('keeps governing-body seats when a town name contains park, water, light, or harbor while still rejecting real side boards', () => {
+    // Winter Park, Oak Park, Menlo Park, and Watertown city councils keep their seats.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'City Commissioner',
+          body_name: 'Winter Park City Commission',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Village Trustee',
+          body_name: 'Oak Park Village Board',
+          role: null,
+          unit_name: 'Oak Park village',
+        },
+        'city',
+        'IL',
+      ),
+    ).toBe('member');
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Menlo Park City Council Member',
+          body_name: 'Menlo Park City Council',
+          role: null,
+          unit_name: 'Menlo Park city',
+        },
+        'city',
+        'CA',
+      ),
+    ).toBe('member');
+
+    // Real park/water/harbor side boards in Winter Park still get no council seat.
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Commissioner',
+          body_name: 'Winter Park Parks and Recreation Board',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBeNull();
+    expect(
+      classifyDirectoryRole(
+        {
+          office_title: 'Commissioner',
+          body_name: 'Park Board',
+          role: null,
+          unit_name: 'Winter Park',
+        },
+        'city',
+        'FL',
+      ),
+    ).toBeNull();
+  });
+
+  it('places Vermont Assistant Judges and Justices of the Peace while rejecting non-principal assistant titles', () => {
+    const countyUnit = 'census:135927';
+    const sheriff = rowOffice('vt-chittenden-county-sheriff', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'sheriff',
+      title: 'Chittenden County Sheriff',
+      seats: 1,
+      placeholder: false,
+    });
+    const statesAttorney = rowOffice('vt-chittenden-county-states-attorney', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'district-attorney',
+      title: "Chittenden County State's Attorney",
+      seats: 1,
+      placeholder: false,
+    });
+    const highBailiff = rowOffice('vt-chittenden-county-high-bailiff', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'county-row-other',
+      title: 'Chittenden County High Bailiff',
+      seats: 1,
+      placeholder: false,
+    });
+    const assistantJudge = rowOffice('vt-chittenden-county-assistant-judge', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'trial-judge',
+      title: 'Chittenden County Assistant Judge',
+      seats: 2,
+      placeholder: false,
+    });
+    const probateJudge = rowOffice('vt-chittenden-county-probate-judge', {
+      jurisdiction_key: countyUnit,
+      office_type_id: 'trial-judge',
+      title: 'Chittenden County Probate Judge',
+      seats: 1,
+      placeholder: false,
+    });
+    const sizedJp = rowOffice('vt-justice-of-the-peace-colchester-town', {
+      jurisdiction_key: 'census:176600',
+      office_type_id: 'trial-judge',
+      title: 'Justice of the peace, Colchester town',
+      seats: 15,
+      placeholder: false,
+    });
+    const placeholderJp = rowOffice('vt-justice-of-the-peace-victory-town', {
+      jurisdiction_key: 'census:176700',
+      office_type_id: 'trial-judge',
+      title: 'Justice of the peace, Victory town',
+      seats: 1,
+      placeholder: true,
+    });
+    const countyOffices = [sheriff, statesAttorney, highBailiff, assistantJudge, probateJudge].map(
+      bodyOfficeOf,
+    );
+    const records = new Map(
+      [
+        sheriff,
+        statesAttorney,
+        highBailiff,
+        assistantJudge,
+        probateJudge,
+        sizedJp,
+        placeholderJp,
+      ].map((o) => [o.slug, { title: o.title, placeholder: o.placeholder }]),
+    );
+
+    expect(
+      matchCanonicalRowOfficers({
+        officeTitle: 'Assistant Judge',
+        seat: null,
+        unitName: 'Chittenden County',
+        unitOffices: countyOffices,
+        records,
+      }),
+    ).toEqual({ matches: [{ slug: assistantJudge.slug, seat: null }] });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'High Bailiff',
+        seat: null,
+        unitName: 'Chittenden County',
+        unitOffices: countyOffices,
+        records,
+      }),
+    ).toEqual({ slug: highBailiff.slug, seat: null });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice of the Peace',
+        seat: null,
+        unitName: 'Colchester town',
+        unitOffices: [bodyOfficeOf(sizedJp)],
+        records,
+      }),
+    ).toEqual({ slug: sizedJp.slug, seat: null });
+
+    expect(
+      matchCanonicalRowOfficer({
+        officeTitle: 'Justice of the Peace',
+        seat: null,
+        unitName: 'Victory town',
+        unitOffices: [bodyOfficeOf(placeholderJp)],
+        records,
+      }),
+    ).toEqual({ slug: placeholderJp.slug, seat: null });
+
+    for (const rejected of [
+      'Acting Assistant Judge',
+      'Former Assistant Judge',
+      'Deputy Assistant Judge',
+      'Assistant Judge-Elect',
+      'Assistant District Attorney',
+      'Assistant Sheriff',
+      'Assistant Town Clerk',
+    ]) {
+      expect(
+        matchCanonicalRowOfficers({
+          officeTitle: rejected,
+          seat: null,
+          unitName: 'Chittenden County',
+          unitOffices: countyOffices,
+          records,
+        }),
+        rejected,
+      ).toBeNull();
+    }
   });
 });

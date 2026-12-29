@@ -286,4 +286,116 @@ describe('the Virginia contest map', () => {
       resolveOffice(row('Sheriff', 'Nowhere County', 'NOWHERE COUNTY'), vaParseContext),
     ).toBeNull();
   });
+
+  it('routes West Point and Colonial Beach town school board filings to their town divisions, never the county board', () => {
+    const townSchoolContext: ParseContext = {
+      ...vaParseContext,
+      jurisdictions: [
+        ...vaParseContext.jurisdictions,
+        {
+          key: 'census:king-william',
+          kind: 'county',
+          name: 'King William County',
+          parentKey: 'state:VA',
+        },
+        {
+          key: 'census:kw-schools',
+          kind: 'school_district',
+          name: 'King William County Public Schools',
+          parentKey: 'census:king-william',
+        },
+        {
+          key: 'census:wp-schools',
+          kind: 'school_district',
+          name: 'West Point Town Public Schools',
+          parentKey: 'census:king-william',
+        },
+        {
+          key: 'census:westmoreland',
+          kind: 'county',
+          name: 'Westmoreland County',
+          parentKey: 'state:VA',
+        },
+        {
+          key: 'census:wm-schools',
+          kind: 'school_district',
+          name: 'Westmoreland County Public Schools',
+          parentKey: 'census:westmoreland',
+        },
+        {
+          key: 'census:cb-schools',
+          kind: 'school_district',
+          name: 'Colonial Beach Town Public Schools',
+          parentKey: 'census:westmoreland',
+        },
+      ],
+      offices: [
+        ...vaParseContext.offices,
+        {
+          slug: 'va-king-william-county-public-schools',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:kw-schools',
+          districtKey: 'tiger:unsd:5100001',
+          title: 'King William County Public Schools School Board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'va-west-point-town-public-schools',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:wp-schools',
+          districtKey: 'tiger:unsd:5100002',
+          title: 'West Point Town Public Schools School Board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'va-westmoreland-county-public-schools',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:wm-schools',
+          districtKey: 'tiger:unsd:5100003',
+          title: 'Westmoreland County Public Schools School Board',
+          seats: 5,
+          placeholder: false,
+        },
+        {
+          slug: 'va-colonial-beach-town-public-schools',
+          officeTypeId: 'school-board',
+          jurisdictionKey: 'census:cb-schools',
+          districtKey: 'tiger:unsd:5100004',
+          title: 'Colonial Beach Town Public Schools School Board',
+          seats: 5,
+          placeholder: false,
+        },
+      ],
+    };
+
+    expect(
+      resolveOffice(
+        row(
+          'Member School Board (Town of West Point)',
+          'Town of West Point',
+          'KING WILLIAM COUNTY',
+        ),
+        townSchoolContext,
+      ),
+    ).toBe('va-west-point-town-public-schools');
+    expect(
+      resolveOffice(
+        row(
+          'Member School Board (Town of Colonial Beach)',
+          'Town of Colonial Beach',
+          'WESTMORELAND COUNTY',
+        ),
+        townSchoolContext,
+      ),
+    ).toBe('va-colonial-beach-town-public-schools');
+    // Ordinary county school board filings still route to the county division.
+    expect(
+      resolveOffice(
+        row('Member School Board', 'King William County', 'KING WILLIAM COUNTY'),
+        townSchoolContext,
+      ),
+    ).toBe('va-king-william-county-public-schools');
+  });
 });

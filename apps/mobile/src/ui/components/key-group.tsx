@@ -7,7 +7,7 @@ export type KeyGroupKey = { key: string; preventDefault: () => void };
 
 export type KeyGroupProps = {
   onKeyDown: (event: KeyGroupKey) => void;
-  role: 'radiogroup' | 'listbox' | 'tablist' | 'menu';
+  role: 'radiogroup' | 'listbox' | 'tablist' | 'menu' | 'group';
   accessibilityLabel?: string;
   testID?: string;
   children: ReactNode;

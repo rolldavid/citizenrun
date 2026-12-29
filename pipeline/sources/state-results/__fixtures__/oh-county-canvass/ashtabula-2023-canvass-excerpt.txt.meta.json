@@ -1,0 +1,11 @@
+{
+  "url": "https://www.boe.ohio.gov/ashtabula/c/elecres/20231107results.pdf",
+  "fetchedAt": "2026-12-27T13:31:30.000Z",
+  "sha256": "71d3a47302e9dce3f11f4171c27f33872bbb57265afe0d3b9fc4f1a851d9fe91",
+  "contentType": "text/plain",
+  "originalSha256": "fbebe84dbf62b343e4ed33b3cc54919e6f15a0aa1231b09f6dc3fe9553e80890",
+  "transformations": [
+    "extracted reading-order text lines from pages 1,3,4,7,8,11,24 of the official PDF with unpdf",
+    "normalized line endings to LF; source contains only public ballot names and vote totals with no personal contact info"
+  ]
+}

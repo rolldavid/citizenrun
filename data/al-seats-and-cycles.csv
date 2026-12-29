@@ -31,8 +31,8 @@ county commission,BULLOCK,3,2016/2022,2022,6,measured on ballots,2028,yes,"secon
 county commission,BULLOCK,4,2020/2026,2026,6,measured on ballots,2032,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,BULLOCK,chair,2018/2024,2024,6,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,BUTLER,1,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,BUTLER,2,2016/2020/2022/2026,2026,4,"extra vote in between, vacancy likely",2030,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,BUTLER,3,2016/2020/2022/2026,2026,4,"extra vote in between, vacancy likely",2030,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,BUTLER,2,2016/2020/2022/2026,2026,4,"extra vote in between, vacancy likely; regular cycle 2022/2026/2030",2030,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,BUTLER,3,2016/2020/2022/2026,2026,4,"extra vote in between, vacancy likely; regular cycle 2022/2026/2030",2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,BUTLER,4,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,BUTLER,5,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,CALHOUN,1,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
@@ -79,7 +79,7 @@ county commission,COFFEE,7,2016/2020/2024,2024,4,measured on ballots,2028,yes,"s
 county commission,COLBERT,1,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,COLBERT,2,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,COLBERT,3,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,COLBERT,4,2016/2018/2020/2024,2024,4,"extra vote in between, vacancy likely",2028,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,COLBERT,4,2016/2018/2020/2024,2024,4,"extra vote in between, vacancy likely; regular cycle 2016/2020/2024/2028",2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,COLBERT,5,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,COLBERT,6,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,CONECUH,1,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
@@ -104,8 +104,8 @@ county commission,CRENSHAW,4,2018/2022/2026,2026,4,measured on ballots,2030,yes,
 county commission,CRENSHAW,5,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,CULLMAN,1,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,CULLMAN,2,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,CULLMAN,3,2022/2024,2024,4,"extra vote in between, vacancy likely",2028,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,CULLMAN,4,2022/2024,2024,4,"extra vote in between, vacancy likely",2028,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,CULLMAN,3,2022/2024,2024,4,"extra vote in between, vacancy likely; regular cycle 2024/2028",2028,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,CULLMAN,4,2022/2024,2024,4,"extra vote in between, vacancy likely; regular cycle 2024/2028",2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,CULLMAN,chair,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,DALE,1,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,DALE,2,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
@@ -124,7 +124,7 @@ county commission,DEKALB,chair,2018/2022/2026,2026,4,measured on ballots,2030,ye
 county commission,ELMORE,1,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,ELMORE,2,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,ELMORE,3,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,ELMORE,4,2016/2018/2020/2024,2024,4,"extra vote in between, vacancy likely",2028,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,ELMORE,4,2016/2018/2020/2024,2024,4,"extra vote in between, vacancy likely; regular cycle 2016/2020/2024/2028",2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,ELMORE,5,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,ESCAMBIA,1,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,ESCAMBIA,2,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
@@ -143,14 +143,14 @@ county commission,FAYETTE,3,2018/2022/2026,2026,4,measured on ballots,2030,yes,"
 county commission,FAYETTE,4,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,FAYETTE,5,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,FAYETTE,6,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,FRANKLIN,1,2016/2020/2024/2026,2026,4,"extra vote in between, vacancy likely",2030,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,FRANKLIN,1,2016/2020/2024/2026,2026,4,"extra vote in between, vacancy likely; regular cycle 2016/2020/2024/2028",2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,FRANKLIN,2,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,FRANKLIN,3,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,FRANKLIN,4,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,GENEVA,1,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,GENEVA,2,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,GENEVA,3,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,GENEVA,4,2016/2018/2020/2024,2024,4,"extra vote in between, vacancy likely",2028,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,GENEVA,4,2016/2018/2020/2024,2024,4,"extra vote in between, vacancy likely; regular cycle 2016/2020/2024/2028",2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,GREENE,1,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,GREENE,2,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,GREENE,3,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
@@ -198,7 +198,7 @@ county commission,LEE,1,2016/2020/2024,2024,4,measured on ballots,2028,yes,"seco
 county commission,LEE,2,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,LEE,3,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,LEE,4,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,LEE,5,2018/2022/2024/2026,2026,4,"extra vote in between, vacancy likely",2030,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,LEE,5,2018/2022/2024/2026,2026,4,"extra vote in between, vacancy likely; regular cycle 2018/2022/2026/2030",2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,LIMESTONE,1,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,LIMESTONE,2,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,LIMESTONE,3,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
@@ -301,7 +301,7 @@ county commission,SUMTER,3,2018/2022/2026,2026,4,measured on ballots,2030,yes,"s
 county commission,SUMTER,4,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,SUMTER,5,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,SUMTER,6,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
-county commission,TALLADEGA,1,2016/2020/2022/2024,2024,4,"extra vote in between, vacancy likely",2028,yes,"second Wednesday after the election, 11-3-1(d)"
+county commission,TALLADEGA,1,2016/2020/2022/2024,2024,4,"extra vote in between, vacancy likely; regular cycle 2016/2020/2024/2028",2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,TALLADEGA,2,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,TALLADEGA,3,2016/2020/2024,2024,4,measured on ballots,2028,yes,"second Wednesday after the election, 11-3-1(d)"
 county commission,TALLADEGA,4,2018/2022/2026,2026,4,measured on ballots,2030,yes,"second Wednesday after the election, 11-3-1(d)"
@@ -378,8 +378,8 @@ county school board,CHAMBERS,3,2024,2024,6,one vote seen,2030,yes,not known yet
 county school board,CHAMBERS,4,2020/2026,2026,6,measured on ballots,2032,yes,not known yet
 county school board,CHAMBERS,5,2022,2022,6,one vote seen,2028,yes,not known yet
 county school board,CHAMBERS,6,2022,2022,6,one vote seen,2028,yes,not known yet
-county school board,CHEROKEE,1,2016/2022/2024,2024,6,"extra vote in between, vacancy likely",2030,yes,not known yet
-county school board,CHEROKEE,2,2016/2022/2024,2024,6,"extra vote in between, vacancy likely",2030,yes,not known yet
+county school board,CHEROKEE,1,2016/2022/2024,2024,6,"extra vote in between, vacancy likely; regular cycle 2016/2022/2028",2028,yes,not known yet
+county school board,CHEROKEE,2,2016/2022/2024,2024,6,"extra vote in between, vacancy likely; regular cycle 2016/2022/2028",2028,yes,not known yet
 county school board,CHEROKEE,5,2020/2026,2026,6,measured on ballots,2032,yes,not known yet
 county school board,CHILTON,all,2018/2024,2024,6,measured on ballots,2030,yes,not known yet
 county school board,CHOCTAW,1,2024,2024,6,one vote seen,2030,yes,not known yet
@@ -466,7 +466,7 @@ county school board,ELMORE,6,2020/2026,2026,6,measured on ballots,2032,yes,not k
 county school board,ELMORE,7,2018/2024,2024,6,measured on ballots,2030,yes,not known yet
 county school board,ESCAMBIA,1,2020/2026,2026,6,measured on ballots,2032,yes,not known yet
 county school board,ESCAMBIA,2,2024,2024,6,one vote seen,2030,yes,not known yet
-county school board,ESCAMBIA,4,2022/2024,2024,6,"extra vote in between, vacancy likely",2030,yes,not known yet
+county school board,ESCAMBIA,4,2022/2024,2024,6,"extra vote in between, vacancy likely; regular cycle 2022/2028",2028,yes,not known yet
 county school board,ESCAMBIA,5,2020/2026,2026,6,measured on ballots,2032,yes,not known yet
 county school board,ESCAMBIA,6,2022,2022,6,one vote seen,2028,yes,not known yet
 county school board,ESCAMBIA,7,2024,2024,6,one vote seen,2030,yes,not known yet
@@ -600,7 +600,7 @@ county school board,MONTGOMERY,4,2020/2024,2024,4,measured on ballots,2028,yes,n
 county school board,MONTGOMERY,5,2022/2026,2026,4,measured on ballots,2030,yes,not known yet
 county school board,MONTGOMERY,6,2022/2026,2026,4,measured on ballots,2030,yes,not known yet
 county school board,MONTGOMERY,7,2020/2024,2024,4,measured on ballots,2028,yes,not known yet
-county school board,MORGAN,1,2018/2024/2026,2026,6,"extra vote in between, vacancy likely",2032,yes,not known yet
+county school board,MORGAN,1,2018/2024/2026,2026,6,"extra vote in between, vacancy likely; regular cycle 2018/2024/2030",2030,yes,not known yet
 county school board,MORGAN,2,2020/2026,2026,6,measured on ballots,2032,yes,not known yet
 county school board,MORGAN,3,2020/2026,2026,6,measured on ballots,2032,yes,not known yet
 county school board,MORGAN,4,2016/2022,2022,6,measured on ballots,2028,yes,not known yet
@@ -637,15 +637,15 @@ county school board,RUSSELL,4,2016/2022,2022,6,measured on ballots,2028,yes,not 
 county school board,RUSSELL,5,2016/2022,2022,6,measured on ballots,2028,yes,not known yet
 county school board,RUSSELL,6,2024,2024,6,one vote seen,2030,yes,not known yet
 county school board,RUSSELL,at large,2020/2026,2026,6,measured on ballots,2032,yes,not known yet
-county school board,SHELBY,1,2016/2018/2022/2024/2026,2026,6,"extra vote in between, vacancy likely",2032,yes,not known yet
-county school board,SHELBY,2,2018/2022/2024,2024,6,"extra vote in between, vacancy likely",2030,yes,not known yet
+county school board,SHELBY,1,2016/2018/2022/2024/2026,2026,6,"extra vote in between, vacancy likely; regular cycle 2020/2026/2032",2032,yes,not known yet
+county school board,SHELBY,2,2018/2022/2024,2024,6,"extra vote in between, vacancy likely; regular cycle 2018/2024/2030",2030,yes,not known yet
 county school board,STCLAIR,1,2024,2024,6,one vote seen,2030,yes,not known yet
 county school board,STCLAIR,2,2018/2024,2024,6,measured on ballots,2030,yes,not known yet
 county school board,STCLAIR,5,2026,2026,6,one vote seen,2032,yes,not known yet
 county school board,STCLAIR,6,2026,2026,6,one vote seen,2032,yes,not known yet
 county school board,STCLAIR,7,2026,2026,6,one vote seen,2032,yes,not known yet
 county school board,STCLAIR,RAGLAND,2022,2022,6,one vote seen,2028,yes,not known yet
-county school board,STCLAIR,at large,2016/2018/2022,2022,6,"extra vote in between, vacancy likely",2028,yes,not known yet
+county school board,STCLAIR,at large,2016/2018/2022,2022,6,"extra vote in between, vacancy likely; regular cycle 2016/2022/2028",2028,yes,not known yet
 county school board,SUMTER,1,2016/2022,2022,6,measured on ballots,2028,yes,not known yet
 county school board,SUMTER,2,2016/2022,2022,6,measured on ballots,2028,yes,not known yet
 county school board,SUMTER,3,2020/2026,2026,6,measured on ballots,2032,yes,not known yet
@@ -1102,7 +1102,7 @@ tax assessor,TUSCALOOSA,,2018/2024,2024,6,measured on ballots,2030,yes,"1 Octobe
 tax assessor,WILCOX,,2020/2026,2026,6,measured on ballots,2032,yes,"1 October of the next year, 36-3-5"
 tax collector,DALLAS,,2020/2026,2026,6,measured on ballots,2032,yes,"1 October of the next year, 36-3-6"
 tax collector,ESCAMBIA,,2020/2026,2026,6,measured on ballots,2032,yes,"1 October of the next year, 36-3-6"
-tax collector,JEFFERSON,,2020/2024/2026,2026,6,"extra vote in between, vacancy likely",2032,yes,"1 October of the next year, 36-3-6"
+tax collector,JEFFERSON,,2020/2024/2026,2026,6,"extra vote in between, vacancy likely; regular cycle 2020/2026/2032",2032,yes,"1 October of the next year, 36-3-6"
 tax collector,LOWNDES,,2020/2026,2026,6,measured on ballots,2032,yes,"1 October of the next year, 36-3-6"
 tax collector,MADISON,,2020/2026,2026,6,measured on ballots,2032,yes,"1 October of the next year, 36-3-6"
 tax collector,SUMTER,,2020/2026,2026,6,measured on ballots,2032,yes,"1 October of the next year, 36-3-6"

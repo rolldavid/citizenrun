@@ -313,7 +313,7 @@ describe('Ohio BOE lookup parser', () => {
           ),
         ],
       }),
-      // Expired and future-commencing holders -> skipped
+      // Expired (>1 year) and future-commencing holders -> skipped; recently ended stays for stage 9
       officeCard({
         code: '011DT',
         title: 'COUNTY COMMISSIONER',
@@ -321,6 +321,10 @@ describe('Ohio BOE lookup parser', () => {
         holders: [
           holderDiv(
             'Old Outgoing (R)',
+            'Commences: 1/1/2022 Expires: 12/20/2025 Next Election: 11/4/2025',
+          ),
+          holderDiv(
+            'Recent Outgoing (R)',
             'Commences: 1/1/2023 Expires: 12/20/2026 Next Election: 11/3/2026',
           ),
           holderDiv(
@@ -341,7 +345,10 @@ describe('Ohio BOE lookup parser', () => {
       readOn: DAY,
     });
     expect(parsed.counts.overSeats).toBe(2);
-    expect(parsed.rows.map((r) => r.row.holder?.full)).toEqual(['Current Sitting']);
+    expect(parsed.rows.map((r) => r.row.holder?.full)).toEqual([
+      'Recent Outgoing',
+      'Current Sitting',
+    ]);
   });
 
   it('carries heading, seats and term down to the blank cards of one office only', () => {

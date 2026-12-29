@@ -53,7 +53,7 @@ export const TX_TARRANT_DEM_CFG: TxBatch6Config = {
   url: 'https://tarrantdemocrats.org/precinct-chair-lookup/',
   host: 'tarrantdemocrats.org',
   quotePrefix: 'Precinct Chair Lookup - Tarrant County Democratic Party',
-  usesTx26Map: false,
+  usesTx26Map: true,
 };
 
 export const TX_DALLAS_GOP_CFG: TxBatch6Config = {
@@ -89,7 +89,7 @@ export const TX_HAYS_GOP_CFG: TxBatch6Config = {
   url: 'https://hayscountygop.org/about/precinct-chairs',
   host: 'hayscountygop.org',
   quotePrefix: 'Precinct Chairs - Hays County GOP',
-  usesTx26Map: false,
+  usesTx26Map: true,
 };
 
 export const TX_PARTY_BATCH6_CONFIGS: readonly TxBatch6Config[] = [

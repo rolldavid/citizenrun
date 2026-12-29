@@ -15,7 +15,7 @@ export type ListOfficesParams = {
   includeContained?: ListOfficesIncludeContained;
   place?: string;
   jurisdiction?: string;
-  /** @pattern ^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$ */
+  /** @pattern ^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,18}$ */
   issue?: string;
   /** @pattern ^(local|county|state|federal|special)(,(local|county|state|federal|special)){0,4}$ */
   level?: string;

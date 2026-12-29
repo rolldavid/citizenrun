@@ -103,6 +103,15 @@ export const LAYER_TEST_STATES: readonly { name: string; state: MapLayerState }[
   { name: 'place-selected', state: onLocal({ selectedPlaceTileId: 1030 }) },
   { name: 'pins-hidden', state: onLocal({ pinsShown: false }) },
   { name: 'pulse-low', state: onLocal({ pulse: 'low' }) },
+  {
+    // The whole country on a map too small for its numbers.
+    name: 'country',
+    state: { ...levelState(null), country: { lit: [], held: false } },
+  },
+  {
+    name: 'country-pressed',
+    state: { ...levelState(null), country: { lit: ['CA', 'NV'], held: true } },
+  },
   { name: 'reduced-motion', state: onLocal({ reducedMotion: true }) },
 ];
 

@@ -1,6 +1,6 @@
 import { canvasColorsFrom, runAgainstAltText } from '@citizenrun/cards';
 import { createI18n } from '@citizenrun/shared';
-import type { OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { ExplorePhase, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { describe, expect, it, vi } from 'vitest';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
@@ -28,10 +28,10 @@ import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import {
   exploreCellPresenter,
   presentApplyLabel,
-  presentChips,
   presentExploreCell,
   presentFilterButtonLabel,
   presentNearMeFailure,
+  presentPhaseHeadings,
   presentKind,
   presentResultsHead,
   presentSheet,
@@ -86,6 +86,13 @@ describe('presentResultsHead', () => {
     });
   });
 
+  it("says nothing of the districts over offices that are everyone's", () => {
+    const grid = { ...MIXED.grid, isStandIn: true };
+    expect(headOf({ ...MIXED, grid, hasLocation: true, total: null })).toBe(
+      'Offices across the country',
+    );
+  });
+
   it('the issue form names the short name', () => {
     const nation: ExploreReadyData = {
       ...FILTERED,
@@ -106,6 +113,31 @@ describe('presentResultsHead', () => {
   it('a visitor reads their ZIP code, or the country without one', () => {
     expect(headOf(exploreVisitorZip.data)).toBe('Offices near 00000\u00a0·\u00a038');
     expect(headOf(exploreVisitor.data)).toBe('Offices across the country');
+  });
+
+  it('follows the part of the list that is being read, with no count of another part', () => {
+    const [first] = MIXED.grid.items;
+    if (first === undefined) throw new Error('the fixture has no item');
+    const items = (['mine', 'nation'] as const).map((phase) => ({ ...first, phase }));
+    const data = { ...MIXED, total: 38, grid: { ...MIXED.grid, items } };
+    const reading = (part: ExplorePhase | null) => presentResultsHead(data, t, 'en', null, part);
+    expect(reading(null)).toEqual({ title: 'Offices in your districts', count: '\u00a0·\u00a038' });
+    expect(reading('nation')).toEqual({ title: 'Offices across the country', count: null });
+    expect(reading('mine')).toEqual(reading(null));
+    // The list was read again and has no such part now.
+    expect(reading('state')).toEqual(reading(null));
+  });
+
+  it("never says the country over a person's own offices", () => {
+    // The account may be a step behind the list, either way.
+    const own = MIXED.grid.items.map((item) => ({ ...item, phase: 'mine' as const }));
+    const data = { ...MIXED, total: null, hasLocation: false };
+    expect(headOf({ ...data, grid: { ...MIXED.grid, items: own } })).toBe(
+      'Offices in your districts',
+    );
+    expect(headOf({ ...data, grid: { ...MIXED.grid, items: [] } })).toBe(
+      'Offices across the country',
+    );
   });
 
   it('names the place chosen on the map', () => {
@@ -147,6 +179,79 @@ describe('presentResultsHead', () => {
   });
 });
 
+describe('presentPhaseHeadings', () => {
+  const phased = (
+    phases: readonly (ExplorePhase | undefined)[],
+    change: Partial<ExploreReadyData> = {},
+  ): ExploreReadyData => ({
+    ...MIXED,
+    hasLocation: true,
+    total: 4,
+    ...change,
+    grid: {
+      ...MIXED.grid,
+      state: 'NC',
+      items: phases.map((phase, index) => ({
+        kind: 'office',
+        office: entryOf(index % 4),
+        ...(phase === undefined ? {} : { phase }),
+      })),
+      ...change.grid,
+    },
+  });
+
+  it('names each part of the list where it begins', () => {
+    const data = phased(['mine', 'mine', 'state', 'state', 'nation', 'nation']);
+    expect(headOf(data)).toBe('Offices in your districts\u00a0·\u00a04');
+    expect(presentPhaseHeadings(data, t)).toEqual([
+      null,
+      null,
+      'More offices in North Carolina',
+      null,
+      'Offices across the country',
+      null,
+    ]);
+  });
+
+  it('names the chosen topic as the heading over the list does', () => {
+    const data = phased(['mine', 'state', 'nation'], { selectedIssueId: 'rent-housing' });
+    expect(presentPhaseHeadings(data, t)).toEqual([
+      null,
+      'More offices in North Carolina that touch Rent',
+      'Offices across the country that touch Rent',
+    ]);
+  });
+
+  it('a part with nothing in it has no heading, and the list begins with the first that has', () => {
+    expect(presentPhaseHeadings(phased(['mine', 'nation']), t)).toEqual([
+      null,
+      'Offices across the country',
+    ]);
+    const none = phased(['state', 'nation'], { total: 0 });
+    expect(headOf(none)).toBe('Offices in North Carolina');
+    expect(presentPhaseHeadings(none, t)).toEqual([null, 'Offices across the country']);
+  });
+
+  it('says where the own districts begin after the offices that stood in for them', () => {
+    const { grid } = phased(['nation', 'nation', 'mine', 'state']);
+    const data = phased([], { grid: { ...grid, isStandIn: true } });
+    expect(headOf({ ...data, total: null })).toBe('Offices across the country');
+    expect(presentPhaseHeadings(data, t)).toEqual([
+      null,
+      null,
+      'Offices in your districts',
+      'More offices in North Carolina',
+    ]);
+  });
+
+  it('guesses no part an answer does not name, and says no place over a list without offices', () => {
+    expect(presentPhaseHeadings(phased([undefined, undefined]), t)).toEqual([null, null]);
+    const show = { office: false, candidate: true, post: true };
+    const kinds = phased(['mine', 'nation'], { filters: { ...MIXED.filters, show } });
+    expect(presentPhaseHeadings(kinds, t)).toEqual([null, null]);
+  });
+});
+
 describe('presentSortOption', () => {
   it('words the impact order for a person with no issues', () => {
     const sorts = [
@@ -175,43 +280,6 @@ describe('presentSortOption', () => {
   it('says that the pay per hour is an estimate before it is chosen', () => {
     expect(presentSortHelp('pay_hourly', t)).toBe('An estimate, from the hours a week');
     expect(presentSortHelp('deadline', t)).toBeNull();
-  });
-});
-
-describe('presentChips', () => {
-  it("chips put the viewer's issues first", () => {
-    const chips = presentChips(MIXED.issues, MIXED.viewerIssueIds, t);
-    expect(chips).toHaveLength(20);
-    expect(chips[0]).toEqual({ kind: 'plain', id: 'mine', label: 'My issues' });
-    // The viewer's three, in the issues' order, then the other sixteen in theirs.
-    expect(chips.slice(1, 4).map((chip) => chip.id)).toEqual([
-      'rent-housing',
-      'climate',
-      'schools',
-    ]);
-    const rest = MIXED.issues
-      .filter((each) => !MIXED.viewerIssueIds.includes(each.id))
-      .map((each) => each.id);
-    expect(rest).toHaveLength(16);
-    expect(chips.slice(4).map((chip) => chip.id)).toEqual(rest);
-    expect(chips[1]).toEqual({
-      kind: 'issue',
-      id: 'rent-housing',
-      issueId: 'rent-housing',
-      label: 'Rent',
-    });
-  });
-
-  it('a person with no issues of their own starts from all of them', () => {
-    const [first] = presentChips(MIXED.issues, [], t);
-    expect(first).toEqual({ kind: 'plain', id: 'mine', label: 'All issues' });
-  });
-
-  it("keeps the issues' order whatever order they arrive in", () => {
-    const reversed = [...MIXED.issues].reverse();
-    expect(presentChips(reversed, MIXED.viewerIssueIds, t)).toEqual(
-      presentChips(MIXED.issues, MIXED.viewerIssueIds, t),
-    );
   });
 });
 
@@ -263,49 +331,44 @@ describe('presentExploreCell', () => {
       colors,
       'pay_hourly',
     );
-    expect(unknown.row.lines[2]).toBe('Hourly pay not known yet');
+    // An order whose value is not known for an office is not mentioned.
+    expect(unknown.row.lines).toEqual(plain.row.lines);
+    expect(unknown.altText).toBe(plain.altText);
     // A row says the pay a year on its first line already.
     expect(presentExploreCell(hourly, t, ctx, colors, 'pay').row.lines).toHaveLength(2);
   });
 
-  it('says why a seat is open, whatever the order', () => {
+  it('says that a seat is open where a source states it, whatever the order', () => {
     const entry = entryOf(0);
-    const cell = presentExploreCell(
-      { ...entry, office: { ...entry.office, openSeat: 'term_limited' } },
-      t,
-      ctx,
-      colors,
-      'deadline',
-    );
-    expect(cell.row.lines[2]).toBe('Likely open: term limit');
-    expect(cell.altText).toContain('Likely open: term limit.');
+    const office = { ...entry.office, openSeat: 'vacant' } as const;
+    const cell = presentExploreCell({ ...entry, office }, t, ctx, colors, 'deadline');
+    expect(cell.canvas.props).toMatchObject({ model: { open: 'Open seat' } });
+    expect(cell.row.lines[2]).toBe('Open seat');
+    expect(cell.altText).toMatch(/open seat/iu);
   });
 
-  it('says what it means that a holder is not on the list, and why in the row and the name', () => {
+  it('says nothing of a seat that is only likely to be open, on the tile, the row or in the name', () => {
     const entry = entryOf(0);
-    const cell = presentExploreCell(
-      { ...entry, office: { ...entry.office, openSeat: 'not_running' } },
-      t,
-      ctx,
-      colors,
-    );
-    expect(cell.canvas.props).toMatchObject({ model: { open: 'Likely open seat' } });
-    expect(cell.row.lines[2]).toBe('Likely open seat: the holder is not on the candidate list');
-    expect(cell.altText).toContain('the holder is not on the candidate list.');
+    const cellWith = (openSeat: OfficeSummary['openSeat']) =>
+      presentExploreCell({ ...entry, office: { ...entry.office, openSeat } }, t, ctx, colors);
+    const plain = cellWith(null);
+    for (const openSeat of ['term_limited', 'not_running'] as const) {
+      const cell = cellWith(openSeat);
+      expect(cell.canvas.props).toEqual(plain.canvas.props);
+      expect(cell.row.lines).toEqual(plain.row.lines);
+      expect(cell.altText).toBe(plain.altText);
+    }
   });
 
-  it('says that the pay is not known where a tile has no figure, and never beside a figure', () => {
+  it('a tile and a row leave out a pay that is not known', () => {
     const unknown = officeEntryOf(
       FIXTURE_UNKNOWN_OFFICE,
       { setFollowing: noop, setBookmarked: noop },
       noop,
     );
-    expect(presentExploreCell(unknown, t, ctx, colors).canvas.props).toMatchObject({
-      model: { figure: null, missing: 'Pay not known yet' },
-    });
-    expect(presentExploreCell(entryOf(0), t, ctx, colors).canvas.props).toMatchObject({
-      model: { missing: null },
-    });
+    const cell = presentExploreCell(unknown, t, ctx, colors);
+    expect(cell.canvas.props).toMatchObject({ model: { figure: null, fact: null } });
+    expect(cell.row.lines.join(' ')).not.toMatch(/pay not known/iu);
   });
 
   it('says the day of the vote where the grid is of the votes to come, and only there', () => {
@@ -318,7 +381,7 @@ describe('presentExploreCell', () => {
     const plain = presentExploreCell(entryWith(vote), t, ctx, colors);
     expect(JSON.stringify([plain.altText, plain.row, plain.canvas.props])).not.toContain('Votes');
     const cell = presentExploreCell(entryWith(vote), t, ctx, colors, 'opportunity', true);
-    expect(cell.row.lines[2]).toBe('Votes Nov 3 · Open: seat is vacant');
+    expect(cell.row.lines[2]).toBe('Votes Nov 3 · Open seat');
     expect(cell.altText).toBe(`${plain.altText} Votes Nov 3.`);
     expect(cell.canvas.props).toMatchObject({
       model: { date: { text: 'Votes Nov 3', soon: false } },
@@ -375,10 +438,9 @@ describe('presentSheet', () => {
     expect(mine.status).toBe('ready');
     expect(mine.offices).toHaveLength(6);
     expect(mine.groups).toBeUndefined();
-    expect(mine.caution).toBe('Confirm with your election office.');
     expect(mine.emptyText).toBe('No offices here yet.');
     expect(mine.focusHeading).toBe(false);
-    // "My issues" gives each row its lead issue; a chosen issue gives none.
+    // All issues gives each row its lead issue; a chosen issue gives none.
     expect(mine.offices.some((office) => office.issueId !== null)).toBe(true);
     const chosen = presentSheet(flat, { issueId: 'climate' }, t, ctx);
     expect(chosen.offices.every((office) => office.issueId === null)).toBe(true);
@@ -405,7 +467,7 @@ describe('presentSheet', () => {
     });
   });
 
-  it('a row says why its seat is open and the value of the order in force, in both lists', () => {
+  it('a row says that its seat is open and the value of the order in force, in both lists', () => {
     const [first] = flat.offices.items;
     if (first === undefined) throw new Error('the fixture has no office');
     const office = { ...first.office, openSeat: 'vacant', effectiveHourlyCents: 2543 } as const;
@@ -424,10 +486,10 @@ describe('presentSheet', () => {
     const hourly = linesOf('pay_hourly');
     expect(hourly).toHaveLength(2);
     for (const line of hourly) {
-      expect(line).toContain(' · Open: seat is vacant · about $25 an hour');
+      expect(line).toContain(' · Open seat · about $25 an hour');
     }
     for (const line of linesOf('opportunity')) {
-      expect(line).toContain('Open: seat is vacant');
+      expect(line).toContain('Open seat');
       expect(line).not.toContain('an hour');
     }
   });
@@ -519,7 +581,6 @@ describe('presentSheet', () => {
     expect(place.status).toBe('ready');
     expect(place.focusHeading).toBe(true);
     expect(place.offices).toEqual([]);
-    expect(place.caution).toBe('Confirm with your election office.');
     expect(place.groups?.map((group) => [group.level, group.heading, group.open])).toEqual([
       ['county', 'County · 6 offices', true],
       ['local', 'Local · 2 offices', true],

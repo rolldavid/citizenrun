@@ -60,7 +60,6 @@ export const office = {
       payAtLeastMeeting: '{{place}} · pay by law at least {{amount}} per meeting',
       payAtLeastDay: '{{place}} · pay by law at least {{amount}} per day of service',
       unpaid: '{{place}} · unpaid',
-      payUnknown: '{{place}} · pay not known yet',
     },
   },
   lastResult: {

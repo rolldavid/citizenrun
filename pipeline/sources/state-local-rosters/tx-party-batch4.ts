@@ -8,7 +8,7 @@ import type { CheerioAPI } from 'cheerio';
 import type { RunContext } from '../../lib/runner.ts';
 import type { DirectoryHolder } from '../../stages/local/state.ts';
 import type { OfficeRefRow } from '../../stages/shared/office-ref.ts';
-import { texasKey } from '../tx-precincts.ts';
+import { TX_PRECINCT_CODE_RE, texasKey } from '../tx-precincts.ts';
 import {
   cleanRows,
   countsOf,
@@ -87,7 +87,7 @@ export const TX_HAYS_CFG: TxBatch4Config = {
   url: 'https://haysdems.org/hays-county-dems-precinct-chairs/',
   host: 'haysdems.org',
   quotePrefix: 'Precinct Chair Leads & Precinct Chairs | The Hays County Democratic Party',
-  usesTx26Map: false,
+  usesTx26Map: true,
 };
 
 export const TX_ROCKWALL_CFG: TxBatch4Config = {
@@ -99,7 +99,7 @@ export const TX_ROCKWALL_CFG: TxBatch4Config = {
   url: 'https://rockwallgop.org/precinct-chairs/',
   host: 'rockwallgop.org',
   quotePrefix: 'Precinct Chairs - Republican Party of Rockwall County',
-  usesTx26Map: false,
+  usesTx26Map: true,
 };
 
 export const TX_PARTY_BATCH4_CONFIGS: readonly TxBatch4Config[] = [
@@ -205,99 +205,6 @@ export const TX_PARTY_BATCH4_SOURCES: readonly DirectorySource[] = [
   TX_ROCKWALL_REPUBLICAN_CHAIRS,
 ] as const;
 
-// All 68 actual 2020 voting districts for Hays County (48209; 0 pseudo).
-const HAYS_VTDS = new Set([
-  '000110',
-  '000111',
-  '000112',
-  '000113',
-  '000114',
-  '000115',
-  '000120',
-  '000121',
-  '000122',
-  '000123',
-  '000125',
-  '000126',
-  '000127',
-  '000128',
-  '000129',
-  '000130',
-  '000220',
-  '000221',
-  '000222',
-  '000223',
-  '000224',
-  '000225',
-  '000226',
-  '000227',
-  '000228',
-  '000229',
-  '000230',
-  '000231',
-  '000232',
-  '000233',
-  '000234',
-  '000235',
-  '000236',
-  '000238',
-  '000301',
-  '000315',
-  '000316',
-  '000317',
-  '000318',
-  '000330',
-  '000332',
-  '000333',
-  '000334',
-  '000335',
-  '000336',
-  '000337',
-  '000338',
-  '000339',
-  '000340',
-  '000413',
-  '000414',
-  '000415',
-  '000416',
-  '000417',
-  '000418',
-  '000419',
-  '000420',
-  '000421',
-  '000440',
-  '000441',
-  '000442',
-  '000443',
-  '000444',
-  '000445',
-  '000446',
-  '000447',
-  '000448',
-  '000449',
-]);
-
-// All 17 actual 2020 voting districts for Rockwall County (48397; 0 pseudo).
-const ROCKWALL_VTDS = new Set([
-  '000001',
-  '000002',
-  '000003',
-  '000004',
-  '00001A',
-  '00001B',
-  '00001C',
-  '00002A',
-  '00002B',
-  '00002C',
-  '00003A',
-  '00003B',
-  '00003C',
-  '00003D',
-  '00004A',
-  '00004B',
-  '00004C',
-]);
-
 const ROLE_PREFIX = 'Precinct Chair, Precinct ';
 const SEP = ' … ';
 
@@ -352,19 +259,12 @@ function hasUnexpectedTermsLink($: CheerioAPI): boolean {
 }
 
 function districtForSeat(cfg: TxBatch4Config, seat: string): string | null {
-  if (cfg.usesTx26Map) return texasKey(cfg.fips, seat);
-  if (cfg.key === SOURCE_IDS[3]) {
-    return HAYS_VTDS.has(seat) ? 'tiger:vtd:48209' + seat : null;
-  }
-  if (cfg.key === SOURCE_IDS[4]) {
-    return ROCKWALL_VTDS.has(seat) ? 'tiger:vtd:48397' + seat : null;
-  }
-  return null;
+  return cfg.usesTx26Map ? texasKey(cfg.fips, seat) : null;
 }
 
 export function txBatch4Title(unitName: string, title: string, seat: string | null): string | null {
   if (!seat || title !== ROLE_PREFIX + seat) return null;
-  if (!/^(?:\d{4}|000\d{3}|0000\d[A-Z]?)$/u.test(seat)) return null;
+  if (!TX_PRECINCT_CODE_RE.test(seat)) return null;
   return unitName + ' ' + title;
 }
 
@@ -637,7 +537,7 @@ export function parseHaysDemParty(html: string, today: string): DirectoryRead {
     const beforeCity = text.split(/\bCity:/iu)[0] ?? '';
     const rawName = words(beforeCity);
     if (!rawName) continue;
-    entries.push({ seat: rawCode.padStart(6, '0'), rawCode, rawName });
+    entries.push({ seat: rawCode.padStart(4, '0'), rawCode, rawName });
   }
 
   if (entries.length < 20) return invalid;
@@ -663,7 +563,7 @@ export function parseRockwallParty(html: string, today: string): DirectoryRead {
     if (!m?.[1]) return;
     cards++;
     const code = m[1].toUpperCase();
-    const seat = code.padStart(6, '0');
+    const seat = code.padStart(4, '0');
     entries.push({ seat, rawCode: code, rawName: words(rawName) });
   };
 

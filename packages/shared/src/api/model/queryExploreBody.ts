@@ -7,6 +7,7 @@ export interface QueryExploreBody {
   zip: string;
   /** @pattern ^[a-z0-9]+(-[a-z0-9]+)*$ */
   issue?: string;
+  allIssues?: boolean;
   /** @maxLength 1024 */
   cursor?: string;
   /**

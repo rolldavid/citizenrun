@@ -537,4 +537,76 @@ describe('Indiana streaming primary AllOfficeResults.csv Precinct Committeeman p
       parsed.certifiedContestKeys.has(inCommitteemanContestKey('Boone', 'Republican', 'Center 1')),
     ).toBe(true);
   });
+
+  it('handles Dyer D-prefix codes, typos, county-stem precincts, comma lists, and JurisdictionName collisions', async () => {
+    expect(parseInCommitteemanOffice('D 02 Democratic Precinct Committeeman, Lake County')).toEqual(
+      { county: 'Lake', precinctLabel: 'D 02', altPrecinctLabel: null },
+    );
+    expect(
+      parseInCommitteemanOffice('French Democratic Precinct Committeeman, Admas County'),
+    ).toEqual({ county: 'Adams', precinctLabel: 'French', altPrecinctLabel: null });
+    expect(
+      parseInCommitteemanOffice('Jefferson 1 Republican Precicnt Committeeman, Dubois County'),
+    ).toEqual({ county: 'Dubois', precinctLabel: 'Jefferson 1', altPrecinctLabel: null });
+    expect(
+      parseInCommitteemanOffice(
+        'Center 1 Democratic Precinct Committeeman, Porter Countycommitteeman, Porter County',
+        'Porter',
+        'Cen 01',
+      ),
+    ).toEqual({ county: 'Porter', precinctLabel: 'Cen 01', altPrecinctLabel: 'Center 1' });
+    expect(
+      parseInCommitteemanOffice(
+        'Verm. 1 Republican Precinct Committeeman',
+        'Vermillion',
+        'Vermillion 01',
+      ),
+    ).toEqual({
+      county: 'Vermillion',
+      precinctLabel: 'Vermillion 01',
+      altPrecinctLabel: 'Verm. 1',
+    });
+    expect(
+      parseInCommitteemanOffice(
+        'Fugit Republican Precinct Committeeman, Decatur County',
+        'Decatur',
+        'Fugit Township,saltcreek Township',
+      ),
+    ).toEqual({ county: 'Decatur', precinctLabel: 'Fugit', altPrecinctLabel: null });
+    expect(
+      parseInCommitteemanOffice(
+        'Madison Township 1 Republican Precinct Committeeman, Jefferson County',
+        'Jefferson',
+        'Madison 1',
+      ),
+    ).toEqual({
+      county: 'Jefferson',
+      precinctLabel: 'Madison Township 1',
+      altPrecinctLabel: 'Madison 1',
+    });
+
+    const csv = [
+      '"Election","JurisdictionName","ReportingCountyName","DataEntryJurisdictionName","DataEntryLevelName","Office","OfficeCategory","BallotOrder","NameonBallot","PoliticalParty","Winner","NumberofOfficeSeats","TotalVotes"',
+      // Floyd collision: two distinct Offices share JurisdictionName `Georgetown 2` -> split cleanly.
+      '"2024 Primary Election","Georgetown 2","Floyd","Floyd","County","Georgetown 2 Republican Precinct Committeeman, Floyd County","Precinct Committeeman","1","Casey One","Republican","Yes","1","125"',
+      '"2024 Primary Election","Georgetown 2","Floyd","Floyd","County","Georgetown 3 Republican Precinct Committeeman, Floyd County","Precinct Committeeman","1","Casey Two","Republican","Yes","1","0"',
+      // Cass zero-vote county-level mismatch: J=`Adams` vs O=`Boone` -> prefers `Boone`.
+      '"2024 Primary Election","Adams","Cass","Cass","County","Boone Republican Precinct Committeeman, Cass County","Precinct Committeeman","1","Morgan Three","Republican","Yes","1","0"',
+      // Lake copy-pasted Office across distinct JurisdictionNames with real votes -> preserves `Ec 17` and `Ec 23`.
+      '"2026 Primary Election","Ec 17","Lake","Ec 17","Precinct","Ec 17 Democratic Precinct Committeeman","Precinct Committeeman","1","Robin Four","Democratic","Yes","1","96"',
+      '"2026 Primary Election","Ec 23","Lake","Ec 23","Precinct","Ec 17 Democratic Precinct Committeeman","Precinct Committeeman","1","Taylor Five","Democratic","Yes","1","119"',
+    ].join('\n');
+
+    const parsed = await parseInPrecinctCommitteemenCsv(csv, {
+      electionDate: '2024-05-07',
+      certified: true,
+    });
+    expect(parsed.winners.map((w) => `${w.county}|${w.precinctLabel}|${w.nameOnBallot}`)).toEqual([
+      'Cass|Boone|Morgan Three',
+      'Floyd|Georgetown 2|Casey One',
+      'Floyd|Georgetown 3|Casey Two',
+      'Lake|Ec 17|Robin Four',
+      'Lake|Ec 23|Taylor Five',
+    ]);
+  });
 });

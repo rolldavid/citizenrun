@@ -588,6 +588,7 @@ export function entryOffices(
     readonly stagger: OfficeRefRow['stagger'];
     readonly templateSeats: number | null;
     readonly seatsUpNext: DraftOffice['seatsUpNext'];
+    readonly electedInPart?: boolean;
   }) => {
     const seats = mnTown?.seats ?? variant.seats;
     const bodySize = mnTown?.seats ?? entry.body_size?.value ?? null;
@@ -641,7 +642,9 @@ export function entryOffices(
               : { min_cents: entry.pay_range.min_cents, max_cents: entry.pay_range.max_cents },
       template_seats: variant.templateSeats,
       population,
-      ...(entry.elected_in_part === undefined ? {} : { elected_in_part: true as const }),
+      ...(entry.elected_in_part === undefined && variant.electedInPart !== true
+        ? {}
+        : { elected_in_part: true as const }),
       ...(mnTown !== null
         ? {
             term_start: {
@@ -827,7 +830,10 @@ export function entryOffices(
           ...(wholeUnit ? { wholeUnitVoters: true } : {}),
         });
       }
-      if (staggered) {
+      // Multi-seat staggered wards (e.g. Wyoming cities with 3 seats per ward) vote on every
+      // regular cycle with seats-up unknown per ward, matching `elected_in_part`.
+      const wardElectedInPart = staggered && spec.seats > 1;
+      if (staggered && !wardElectedInPart) {
         staggerUnmapped += 1;
       }
       make({
@@ -838,6 +844,7 @@ export function entryOffices(
         stagger: [],
         templateSeats: grounded ? spec.seats : null,
         seatsUpNext: staggered ? 'none' : 'contests',
+        ...(wardElectedInPart ? { electedInPart: true } : {}),
       });
     }
   }
@@ -1093,19 +1100,21 @@ export function unitOffices(
     }
     if (entry.seat_count_known === false) {
       // Skip the unsized statutory entry when a more specific sized entry applies for the same type.
-      // For generic multi-office bucket types (county-row-other, city-officer, township-officer),
-      // distinct officers share one office_type, so only a sized entry with the same title supersedes it.
-      const isBucketOfficerType =
+      // For generic multi-office bucket types (county-row-other, city-officer, township-officer)
+      // and township boards with distinct titled offices (e.g. Supervisor alongside Trustees),
+      // only a sized entry with the same title supersedes an unsized statutory entry.
+      const isMultiTitleType =
         entry.office_type === 'county-row-other' ||
         entry.office_type === 'city-officer' ||
-        entry.office_type === 'township-officer';
+        entry.office_type === 'township-officer' ||
+        entry.office_type === 'township-board';
       const servedBySized = applying.some(
         (other) =>
           other.entry !== entry &&
           other.entry.office_type === entry.office_type &&
           other.entry.placeholder !== true &&
           other.entry.seat_count_known !== false &&
-          (!isBucketOfficerType || other.entry.title === entry.title),
+          (!isMultiTitleType || other.entry.title === entry.title),
       );
       if (servedBySized) {
         continue;
@@ -1155,6 +1164,12 @@ export function unitOffices(
   // Step 3, per unit: no entry of its type gave this unit an office.
   if (drafts.length === 0) {
     return placeholder();
+  }
+  // A city whose template entries add only a separately elected mayor without any governing-body
+  // entry still retains its step-3 council placeholder so adding a mayor never removes a city's
+  // council office (while leaving consolidated city-counties and non-municipal fragments alone).
+  if (unit.kind === 'city' && drafts.every((d) => d.office.office_type_id === 'mayor')) {
+    drafts.push(placeholderOffice(unit));
   }
   return { drafts, fallbacks, staggerUnmapped, outcome: 'offices' };
 }

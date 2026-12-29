@@ -14,6 +14,9 @@ export const CONSOLIDATED_STATE_ALIASES: Readonly<
     quitman: ['georgetownquitman'],
     richmond: ['augustarichmond'],
   },
+  HI: {
+    honolulu: ['urbanhonolulu'],
+  },
   IN: {
     marion: ['indianapolis'],
   },

@@ -24,7 +24,9 @@ government_types:
           count:
             value: 1
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected
+            quote:
+              a mayor shall be elected at-large to hold office for the four municipal years following
+              the municipal year in which he is elected
             citation: Boston City Charter § 12
           district_count: null
           label_pattern: null
@@ -33,7 +35,9 @@ government_types:
         term_years:
           value: 4
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: a mayor shall be elected at-large to hold office for the four municipal years following the municipal year in which he is elected
+          quote:
+            a mayor shall be elected at-large to hold office for the four municipal years following the
+            municipal year in which he is elected
           citation: Boston City Charter § 12
         term_limit_terms: null
         term_start:
@@ -52,13 +56,19 @@ government_types:
         partisan:
           value: false
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark
+          quote:
+            No ballot used at any preliminary or regular election shall have printed thereon any party
+            or political designation or mark
           citation: Boston City Charter § 32
         powers:
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: police-jail-budget
             relevance: 2
@@ -68,12 +78,18 @@ government_types:
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: any county, city, town, district, or other political subdivision acting through its chief executive officer
-            citation: 'M.G.L. c. 150E, § 1 (the mayor is the chief executive officer: Boston City Charter § 11)'
+            quote:
+              any county, city, town, district, or other political subdivision acting through its chief
+              executive officer
+            citation:
+              'M.G.L. c. 150E, § 1 (the mayor is the chief executive officer: Boston City Charter §
+              11)'
           - power: school-governance
             relevance: 1
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: The mayor of Boston shall have the power to appoint the seven members of the school committee subject to the provisions governing the nominating panel
+            quote:
+              The mayor of Boston shall have the power to appoint the seven members of the school committee
+              subject to the provisions governing the nominating panel
             citation: Boston City Charter § 70 (St. 1991, c. 108)
         pay:
           local: true
@@ -81,9 +97,13 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: 'Registered voter of the city who can vote for the office (district seats: a voter of the district).'
+            value:
+              'Registered voter of the city who can vote for the office (district seats: a voter of the
+              district).'
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: Any person who is a registered voter of the city duly quali fi ed to vote for a candidate for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
+            quote:
+              Any person who is a registered voter of the city duly quali fi ed to vote for a candidate
+              for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
             citation: Boston City Charter § 23 (St. 1948, c. 452, § 54, as amended)
         job_restrictions: []
         district: null
@@ -101,7 +121,9 @@ government_types:
           count:
             value: 4
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: provided that four of the Councillors shall be elected at-large while nine of the Councillors shall be elected from equally populous districts
+            quote:
+              provided that four of the Councillors shall be elected at-large while nine of the Councillors
+              shall be elected from equally populous districts
             citation: Boston City Charter, introduction (St. 1982, c. 605)
           district_count: null
           label_pattern: null
@@ -133,18 +155,27 @@ government_types:
         partisan:
           value: false
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark
+          quote:
+            No ballot used at any preliminary or regular election shall have printed thereon any party
+            or political designation or mark
           citation: Boston City Charter § 32
         powers:
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
@@ -154,7 +185,10 @@ government_types:
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -162,9 +196,13 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: 'Registered voter of the city who can vote for the office (district seats: a voter of the district).'
+            value:
+              'Registered voter of the city who can vote for the office (district seats: a voter of the
+              district).'
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: Any person who is a registered voter of the city duly quali fi ed to vote for a candidate for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
+            quote:
+              Any person who is a registered voter of the city duly quali fi ed to vote for a candidate
+              for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
             citation: Boston City Charter § 23 (St. 1948, c. 452, § 54, as amended)
         job_restrictions: []
         district: null
@@ -183,7 +221,9 @@ government_types:
           district_count:
             value: 9
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: There shall be in the city of Boston, a city council to consist of nine members elected from equally populous districts
+            quote:
+              There shall be in the city of Boston, a city council to consist of nine members elected
+              from equally populous districts
             citation: Boston City Charter § 14
           label_pattern: District {n}
         body_size:
@@ -214,18 +254,27 @@ government_types:
         partisan:
           value: false
           source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-          quote: No ballot used at any preliminary or regular election shall have printed thereon any party or political designation or mark
+          quote:
+            No ballot used at any preliminary or regular election shall have printed thereon any party
+            or political designation or mark
           citation: Boston City Charter § 32
         powers:
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
@@ -235,7 +284,10 @@ government_types:
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -243,9 +295,13 @@ government_types:
         benefits: null
         eligibility:
           - kind: registered_voter
-            value: 'Registered voter of the city who can vote for the office (district seats: a voter of the district).'
+            value:
+              'Registered voter of the city who can vote for the office (district seats: a voter of the
+              district).'
             source_url: https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf
-            quote: Any person who is a registered voter of the city duly quali fi ed to vote for a candidate for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
+            quote:
+              Any person who is a registered voter of the city duly quali fi ed to vote for a candidate
+              for an elective municipal of fi cer therein may be a candidate for nomination to such of fi ce
             citation: Boston City Charter § 23 (St. 1948, c. 452, § 54, as amended)
         job_restrictions: []
         district: null
@@ -263,7 +319,9 @@ government_types:
           count:
             value: 1
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: The candidate elected to the office of councilor at large and receiving the highest number of votes for the office of mayor shall be mayor.
+            quote:
+              The candidate elected to the office of councilor at large and receiving the highest number
+              of votes for the office of mayor shall be mayor.
             citation: Worcester City Charter § 2-2(b)
           district_count: null
           label_pattern: null
@@ -278,7 +336,9 @@ government_types:
           - power: school-governance
             relevance: 2
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: The mayor shall serve as chair of the school committee and shall have the same power to vote on every matter coming before the school committee, as any other member.
+            quote:
+              The mayor shall serve as chair of the school committee and shall have the same power to vote
+              on every matter coming before the school committee, as any other member.
             citation: Worcester City Charter § 4-2(b)
         pay:
           local: true
@@ -288,12 +348,16 @@ government_types:
           - kind: registered_voter
             value: Registered voter of the city.
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: Any voter shall be eligible to hold the office of councilor at-large; provided, however, that he/she shall have resided in the city for a period of at least one year.
+            quote:
+              Any voter shall be eligible to hold the office of councilor at-large; provided, however,
+              that he/she shall have resided in the city for a period of at least one year.
             citation: Worcester Home Rule Charter, city council section, (c) Eligibility
           - kind: residency
             value: Resident of the city for at least one year.
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: Any voter shall be eligible to hold the office of councilor at-large; provided, however, that he/she shall have resided in the city for a period of at least one year.
+            quote:
+              Any voter shall be eligible to hold the office of councilor at-large; provided, however,
+              that he/she shall have resided in the city for a period of at least one year.
             citation: Worcester Home Rule Charter, city council section, (c) Eligibility
         job_restrictions: []
         district: null
@@ -308,19 +372,21 @@ government_types:
         title: '{jurisdiction} City Council, At Large'
         seats:
           arrangement: at_large
-          # Charter § 2-2(b): the mayor is one of the six councilors at large, modeled separately
-          # as worcester-mayor (1 seat), leaving 5 other at-large seats plus 5 district seats = 11.
           count:
             value: 5
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: Six of these members, to be known as councilors at-large, shall be nominated and elected by and from the voters at large.
+            quote:
+              Six of these members, to be known as councilors at-large, shall be nominated and elected
+              by and from the voters at large.
             citation: Worcester City Charter § 2-1(a)
           district_count: null
           label_pattern: null
         body_size:
           value: 11
           source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-          quote: There shall be a city council of eleven members which shall exercise the legislative powers of the city.
+          quote:
+            There shall be a city council of eleven members which shall exercise the legislative powers
+            of the city.
           citation: Worcester City Charter § 2-1(a)
         stagger: []
         term_years:
@@ -336,27 +402,42 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
             citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: The city council may, by majority vote, make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget
+            quote:
+              The city council may, by majority vote, make appropriations for the purposes recommended
+              and may reduce or reject any amount recommended in the annual budget
             citation: Worcester City Charter § 5-2(b)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -366,12 +447,16 @@ government_types:
           - kind: registered_voter
             value: Registered voter of the city.
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: Any voter shall be eligible to hold the office of councilor at-large; provided, however, that he/she shall have resided in the city for a period of at least one year.
+            quote:
+              Any voter shall be eligible to hold the office of councilor at-large; provided, however,
+              that he/she shall have resided in the city for a period of at least one year.
             citation: Worcester Home Rule Charter, city council section, (c) Eligibility
           - kind: residency
             value: Resident of the city for at least one year.
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: Any voter shall be eligible to hold the office of councilor at-large; provided, however, that he/she shall have resided in the city for a period of at least one year.
+            quote:
+              Any voter shall be eligible to hold the office of councilor at-large; provided, however,
+              that he/she shall have resided in the city for a period of at least one year.
             citation: Worcester Home Rule Charter, city council section, (c) Eligibility
         job_restrictions: []
         district: null
@@ -390,13 +475,17 @@ government_types:
           district_count:
             value: 5
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: one such district councilor to be elected from each of the five council districts into which the city is divided in accordance with section 7-6 of this charter.
+            quote:
+              one such district councilor to be elected from each of the five council districts into
+              which the city is divided in accordance with section 7-6 of this charter.
             citation: Worcester City Charter § 2-1(a)
           label_pattern: District {n}
         body_size:
           value: 11
           source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-          quote: There shall be a city council of eleven members which shall exercise the legislative powers of the city.
+          quote:
+            There shall be a city council of eleven members which shall exercise the legislative powers
+            of the city.
           citation: Worcester City Charter § 2-1(a)
         stagger: []
         term_years:
@@ -412,27 +501,42 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
             citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: The city council may, by majority vote, make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget
+            quote:
+              The city council may, by majority vote, make appropriations for the purposes recommended
+              and may reduce or reject any amount recommended in the annual budget
             citation: Worcester City Charter § 5-2(b)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -442,13 +546,69 @@ government_types:
           - kind: registered_voter
             value: Registered voter of the district.
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: A district councilor shall at the time of his/her election be a voter of the district from which he/she is elected and shall have resided therein for a period of at least one year.
+            quote:
+              A district councilor shall at the time of his/her election be a voter of the district from
+              which he/she is elected and shall have resided therein for a period of at least one year.
             citation: Worcester Home Rule Charter, city council section, (c) Eligibility
           - kind: residency
             value: Resident of the district for at least one year.
             source_url: https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf
-            quote: A district councilor shall at the time of his/her election be a voter of the district from which he/she is elected and shall have resided therein for a period of at least one year.
+            quote:
+              A district councilor shall at the time of his/her election be a voter of the district from
+              which he/she is elected and shall have resided therein for a period of at least one year.
             citation: Worcester Home Rule Charter, city council section, (c) Eligibility
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: springfield-mayor
+        office_type: mayor
+        applies_to:
+          name_pattern: ^Springfield city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Mayor'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter43/Section48
+            quote: There shall be a mayor, elected by and from the qualified voters of the city, who shall be the chief executive officer of the city.
+            citation: M.G.L. c. 43, § 48
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.springfield-ma.gov/cos/mayor0/
+          quote: Now in his historic sixth term, the fourth four-year mayoral term in the City’s history
+          citation: City of Springfield, Office of the Mayor
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers:
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote: any county, city, town, district, or other political subdivision acting through its chief executive officer
+            citation: 'M.G.L. c. 150E, § 1 (the mayor is the chief executive officer: M.G.L. c. 43, § 48)'
+          - power: school-governance
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
+            quote: The school committee shall consist of the mayor, who shall be the chairman
+            citation: St. 2007, c. 125, § 1
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
         job_restrictions: []
         district: null
         wikidata_position: null
@@ -488,27 +648,42 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
             citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            quote:
+              The city council may by majority vote make appropriations for the purposes recommended and
+              may reduce or reject any amount recommended in the annual budget.
             citation: M.G.L. c. 44, § 32
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -518,7 +693,10 @@ government_types:
           - kind: residency
             value: Resident of the city for at least 1 year before nomination papers are due.
             source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-            quote: An individual seeking election as a councilor at large shall have been a resident of the city for a period of at least 1 year before the deadline for submission of the individual’s nomination papers to the city.
+            quote:
+              An individual seeking election as a councilor at large shall have been a resident of the
+              city for a period of at least 1 year before the deadline for submission of the individual’s nomination
+              papers to the city.
             citation: St. 2007, c. 125, § 1
         job_restrictions: []
         district: null
@@ -537,7 +715,9 @@ government_types:
           district_count:
             value: 8
             source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-            quote: 1 councilor shall be elected from each of the 8 wards within the city of Springfield, as defined in the ordinances of the city.
+            quote:
+              1 councilor shall be elected from each of the 8 wards within the city of Springfield, as
+              defined in the ordinances of the city.
             citation: St. 2007, c. 125, § 1
           label_pattern: Ward {n}
         body_size:
@@ -559,27 +739,42 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
             citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            quote:
+              The city council may by majority vote make appropriations for the purposes recommended and
+              may reduce or reject any amount recommended in the annual budget.
             citation: M.G.L. c. 44, § 32
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -589,7 +784,10 @@ government_types:
           - kind: residency
             value: Resident of the ward for at least 1 year before nomination papers are due.
             source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125
-            quote: An individual seeking election as a councilor for a ward shall be a resident of that ward and shall have been a resident of that ward for a period of at least 1 year before the deadline for submission of the individual’s nomination papers to the city.
+            quote:
+              An individual seeking election as a councilor for a ward shall be a resident of that ward
+              and shall have been a resident of that ward for a period of at least 1 year before the deadline
+              for submission of the individual’s nomination papers to the city.
             citation: St. 2007, c. 125, § 1
         job_restrictions: []
         district: null
@@ -607,20 +805,26 @@ government_types:
           count:
             value: 9
             source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
-            quote: Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.
+            quote:
+              Cambridge has a City Manager form of government with nine Councillors and six School Committee
+              members elected at large by Proportional Representation (PR) for a two year term.
             citation: Cambridge Election Commission, Cambridge Municipal Elections
           district_count: null
           label_pattern: null
         body_size:
           value: 9
           source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
-          quote: Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.
+          quote:
+            Cambridge has a City Manager form of government with nine Councillors and six School Committee
+            members elected at large by Proportional Representation (PR) for a two year term.
           citation: Cambridge Election Commission, Cambridge Municipal Elections
         stagger: []
         term_years:
           value: 2
           source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
-          quote: Cambridge has a City Manager form of government with nine Councillors and six School Committee members elected at large by Proportional Representation (PR) for a two year term.
+          quote:
+            Cambridge has a City Manager form of government with nine Councillors and six School Committee
+            members elected at large by Proportional Representation (PR) for a two year term.
           citation: Cambridge Election Commission, Cambridge Municipal Elections
         term_limit_terms: null
         schedule: ma_muni_city_charter
@@ -630,27 +834,42 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
             citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            quote:
+              The city council may by majority vote make appropriations for the purposes recommended and
+              may reduce or reject any amount recommended in the annual budget.
             citation: M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -660,7 +879,9 @@ government_types:
           - kind: registered_voter
             value: Registered voter in Cambridge.
             source_url: https://www.cambridgema.gov/departments/electioncommission/cambridgemunicipalelections
-            quote: The person must be a registered voter in Cambridge. To register, one must be 18 years of age by Election Day, a U.S. citizen, and a resident in the City of Cambridge.
+            quote:
+              The person must be a registered voter in Cambridge. To register, one must be 18 years of
+              age by Election Day, a U.S. citizen, and a resident in the City of Cambridge.
             citation: Cambridge Election Commission, Cambridge Municipal Elections
         job_restrictions: []
         district: null
@@ -678,20 +899,29 @@ government_types:
           count:
             value: 3
             source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
-            quote: Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.
+            quote:
+              Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total
+              members, of which 8 shall consist of district seats, 1 member for each district, and the remaining
+              3 shall consist of at-large seats.
             citation: St. 2020, c. 225, § 3
           district_count: null
           label_pattern: null
         body_size:
           value: 11
           source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
-          quote: Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.
+          quote:
+            Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total
+            members, of which 8 shall consist of district seats, 1 member for each district, and the remaining
+            3 shall consist of at-large seats.
           citation: St. 2020, c. 225, § 3
         stagger: []
         term_years:
           value: 2
           source_url: https://www.lowellma.gov/517/City-Council
-          quote: By charter, the City of Lowell follows a Plan E Form of government, in which the popular vote of the City of Lowell's residents elects eleven members to the City Council to serve a two year term of office.
+          quote:
+            By charter, the City of Lowell follows a Plan E Form of government, in which the popular
+            vote of the City of Lowell's residents elects eleven members to the City Council to serve a two
+            year term of office.
           citation: City of Lowell, City Council
         term_limit_terms: null
         schedule: ma_muni_city_charter
@@ -701,27 +931,42 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
             citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            quote:
+              The city council may by majority vote make appropriations for the purposes recommended and
+              may reduce or reject any amount recommended in the annual budget.
             citation: M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -751,13 +996,19 @@ government_types:
         body_size:
           value: 11
           source_url: https://malegislature.gov/Laws/SessionLaws/Acts/2020/Chapter225
-          quote: Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total members, of which 8 shall consist of district seats, 1 member for each district, and the remaining 3 shall consist of at-large seats.
+          quote:
+            Under the hybrid system, the Lowell city council shall be expanded to consist of 11 total
+            members, of which 8 shall consist of district seats, 1 member for each district, and the remaining
+            3 shall consist of at-large seats.
           citation: St. 2020, c. 225, § 3
         stagger: []
         term_years:
           value: 2
           source_url: https://www.lowellma.gov/517/City-Council
-          quote: By charter, the City of Lowell follows a Plan E Form of government, in which the popular vote of the City of Lowell's residents elects eleven members to the City Council to serve a two year term of office.
+          quote:
+            By charter, the City of Lowell follows a Plan E Form of government, in which the popular
+            vote of the City of Lowell's residents elects eleven members to the City Council to serve a two
+            year term of office.
           citation: City of Lowell, City Council
         term_limit_terms: null
         schedule: ma_muni_city_charter
@@ -767,27 +1018,42 @@ government_types:
           - power: zoning-land-use
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
             citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            quote:
+              The city council may by majority vote make appropriations for the purposes recommended and
+              may reduce or reject any amount recommended in the annual budget.
             citation: M.G.L. c. 44, § 32; c. 43, § 104 (Plan E)
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -798,6 +1064,168 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: somerville-council-at-large
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Somerville city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, At Large'
+        seats:
+          arrangement: at_large
+          count:
+            value: 4
+            source_url: https://www.somervillema.gov/departments/city-council
+            quote:
+              'The Somerville City Council has 11 members: four Councilors At-Large and seven Ward Councilors
+              (Wards 1 through 7).'
+            citation: City of Somerville, City Council
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 11
+          source_url: https://www.somervillema.gov/departments/city-council
+          quote:
+            'The Somerville City Council has 11 members: four Councilors At-Large and seven Ward Councilors
+            (Wards 1 through 7).'
+          citation: City of Somerville, City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote:
+              The city council may by majority vote make appropriations for the purposes recommended and
+              may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
+            citation: M.G.L. c. 150E, § 1
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.somervillema.gov/departments/city-council
+      - key: somerville-council-ward
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Somerville city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://www.somervillema.gov/departments/city-council
+            quote:
+              'The Somerville City Council has 11 members: four Councilors At-Large and seven Ward Councilors
+              (Wards 1 through 7).'
+            citation: City of Somerville, City Council
+          label_pattern: Ward {n}
+        body_size:
+          value: 11
+          source_url: https://www.somervillema.gov/departments/city-council
+          quote:
+            'The Somerville City Council has 11 members: four Councilors At-Large and seven Ward Councilors
+            (Wards 1 through 7).'
+          citation: City of Somerville, City Council
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        schedule: ma_muni_city_charter
+        track_set: ma_muni_city_nomination
+        partisan: null
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
+            citation: M.G.L. c. 40A, § 5
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
+            citation: M.G.L. c. 40, § 56
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
+            citation: M.G.L. c. 40, § 59
+          - power: police-jail-budget
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
+            quote:
+              The city council may by majority vote make appropriations for the purposes recommended and
+              may reduce or reject any amount recommended in the annual budget.
+            citation: M.G.L. c. 44, § 32
+          - power: public-employee-bargaining
+            relevance: 2
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
+            citation: M.G.L. c. 150E, § 1
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: https://www.somervillema.gov/departments/city-council
       - key: city-council
         office_type: city-council
         applies_to: null
@@ -818,32 +1246,51 @@ government_types:
           - power: zoning-land-use
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section5
-            quote: After such notice, hearing and report, or after twenty-one days shall have elapsed after such hearing without submission of such report, a city council or town meeting may adopt, reject, or amend and adopt any such proposed ordinance or by-law.
+            quote:
+              After such notice, hearing and report, or after twenty-one days shall have elapsed after
+              such hearing without submission of such report, a city council or town meeting may adopt, reject,
+              or amend and adopt any such proposed ordinance or by-law.
             citation: M.G.L. c. 40A, § 5
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: tax-abatements
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section59
-            quote: any city or town by vote of its town meeting, town council, or city council with the approval of the mayor where required by law, on its own behalf or in conjunction with one or more cities or towns, may adopt and execute a tax increment financing agreement
+            quote:
+              any city or town by vote of its town meeting, town council, or city council with the approval
+              of the mayor where required by law, on its own behalf or in conjunction with one or more cities
+              or towns, may adopt and execute a tax increment financing agreement
             citation: M.G.L. c. 40, § 59
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section32
-            quote: The city council may by majority vote make appropriations for the purposes recommended and may reduce or reject any amount recommended in the annual budget.
+            quote:
+              The city council may by majority vote make appropriations for the purposes recommended and
+              may reduce or reject any amount recommended in the annual budget.
             citation: M.G.L. c. 44, § 32
           - power: local-transport-funding
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section21
-            quote: The selectmen or road commissioners of a town or city council of a city may lay out, relocate or alter town ways, for the use of the town or city, and private ways for the use of one or more of the inhabitants thereof; or they may order specific repairs to be made upon such ways; and a town, at a meeting, or the city council of a city, may discontinue a town way or a private way.
+            quote:
+              The selectmen or road commissioners of a town or city council of a city may lay out, relocate
+              or alter town ways, for the use of the town or city, and private ways for the use of one or more
+              of the inhabitants thereof; or they may order specific repairs to be made upon such ways; and
+              a town, at a meeting, or the city council of a city, may discontinue a town way or a private way.
             citation: M.G.L. c. 82, § 21
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: "''Legislative body'', the general court in the case of the commonwealth or a county, the city council or town meeting in the case of a city, town or district, or any body which has the power of appropriation with respect to an employer as defined in this chapter."
+            quote:
+              "''Legislative body'', the general court in the case of the commonwealth or a county,
+              the city council or town meeting in the case of a city, town or district, or any body which has
+              the power of appropriation with respect to an employer as defined in this chapter."
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -863,7 +1310,10 @@ government_types:
     elected:
       value: true
       source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
-      quote: 'Every town at its annual meeting shall in every year when the term of office of any incumbent expires, and except when other provision is made by law or by charter, choose by ballot from its registered voters the following town officers for the following terms of office:'
+      quote:
+        'Every town at its annual meeting shall in every year when the term of office of any incumbent
+        expires, and except when other provision is made by law or by charter, choose by ballot from its
+        registered voters the following town officers for the following terms of office:'
       citation: M.G.L. c. 41, § 1
     offices:
       - key: town-select-board
@@ -885,7 +1335,9 @@ government_types:
             days: 1
             nth_weekday: null
           source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
-          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
@@ -894,32 +1346,53 @@ government_types:
           - power: property-tax-levy
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40/Section56
-            quote: The selectmen or town council of each town and the city council together with the mayor's approval in each city, which city or town has been certified by the commissioner of revenue to be assessing property at full and fair cash valuation, shall annually first determine the percentages of the local tax levy to be borne by each class of real property
+            quote:
+              The selectmen or town council of each town and the city council together with the mayor's
+              approval in each city, which city or town has been certified by the commissioner of revenue to
+              be assessing property at full and fair cash valuation, shall annually first determine the percentages
+              of the local tax levy to be borne by each class of real property
             citation: M.G.L. c. 40, § 56
           - power: property-assessment
             relevance: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section20
-            quote: The selectmen shall be assessors of taxes in towns which have not authorized the election of such officers; and before acting as assessors they shall take the oath required of assessors.
+            quote:
+              The selectmen shall be assessors of taxes in towns which have not authorized the election
+              of such officers; and before acting as assessors they shall take the oath required of assessors.
             citation: M.G.L. c. 41, § 20
           - power: poll-worker-appointments
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter54/Section12
-            quote: The selectmen of every town shall annually, not earlier than July fifteenth nor later than August fifteenth, appoint as election officers for each voting place or precinct, except as provided in section twenty-four, one warden, one deputy warden, one clerk, one deputy clerk, two inspectors and two deputy inspectors, who shall be enrolled voters in the commonwealth, except as otherwise provided in this section.
+            quote:
+              The selectmen of every town shall annually, not earlier than July fifteenth nor later than
+              August fifteenth, appoint as election officers for each voting place or precinct, except as provided
+              in section twenty-four, one warden, one deputy warden, one clerk, one deputy clerk, two inspectors
+              and two deputy inspectors, who shall be enrolled voters in the commonwealth, except as otherwise
+              provided in this section.
             citation: M.G.L. c. 54, § 12
           - power: police-jail-budget
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section97A
-            quote: In any town which accepts this section there shall be a police department established by the selectmen, and such department shall be under the supervision of an officer to be known as the chief of police. The selectmen of any such town shall appoint a chief of police and such other officers as they deem necessary, and fix their compensation, not exceeding, in the aggregate, the annual appropriation therefor.
+            quote:
+              In any town which accepts this section there shall be a police department established by
+              the selectmen, and such department shall be under the supervision of an officer to be known as
+              the chief of police. The selectmen of any such town shall appoint a chief of police and such other
+              officers as they deem necessary, and fix their compensation, not exceeding, in the aggregate,
+              the annual appropriation therefor.
             citation: M.G.L. c. 41, § 97A
           - power: local-transport-funding
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter82/Section21
-            quote: The selectmen or road commissioners of a town or city council of a city may lay out, relocate or alter town ways, for the use of the town or city, and private ways for the use of one or more of the inhabitants thereof; or they may order specific repairs to be made upon such ways
+            quote:
+              The selectmen or road commissioners of a town or city council of a city may lay out, relocate
+              or alter town ways, for the use of the town or city, and private ways for the use of one or more
+              of the inhabitants thereof; or they may order specific repairs to be made upon such ways
             citation: M.G.L. c. 82, § 21
           - power: public-employee-bargaining
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXXI/Chapter150E/Section1
-            quote: if there is no town manager or town administrator in a town, the chairman of the board of selectmen or his designee shall so participate and vote.
+            quote:
+              if there is no town manager or town administrator in a town, the chairman of the board of
+              selectmen or his designee shall so participate and vote.
             citation: M.G.L. c. 150E, § 1
         pay:
           local: true
@@ -929,7 +1402,9 @@ government_types:
           - kind: residency
             value: Must keep living in the town. Moving away ends the office.
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
-            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
           - kind: registered_voter
             value: Registered voter of the town.
@@ -941,9 +1416,17 @@ government_types:
         wikidata_position: null
         roster_url: null
         placeholder: true
+      # Natick Home Rule Charter § 6-5 (amended by Amendment 48 on March 28, 2023; April 2023
+      # charter) provides that the Town Administrator appoints the Town Clerk for a three-year term.
+      # Section 3-1 still lists the clerk among elected posts, but newer § 6-5 and Amendment 48 govern.
       - key: town-clerk
         office_type: township-officer
-        applies_to: null
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          exclude_unit_keys:
+            - census:166526
         title: '{jurisdiction} Town Clerk'
         seats:
           arrangement: at_large
@@ -973,7 +1456,10 @@ government_types:
           - power: election-administration
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVIII/Chapter51/Section15
-            quote: there shall be in every city, other than one having a board of election commissioners or an election commission, and in every town a board of registrars of voters consisting of the city or town clerk and three other persons
+            quote:
+              there shall be in every city, other than one having a board of election commissioners or
+              an election commission, and in every town a board of registrars of voters consisting of the city
+              or town clerk and three other persons
             citation: M.G.L. c. 51, § 15
         pay:
           local: true
@@ -983,7 +1469,9 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
-            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
             citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
@@ -1012,7 +1500,9 @@ government_types:
             days: 1
             nth_weekday: null
           source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
-          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
@@ -1021,7 +1511,10 @@ government_types:
           - power: public-fund-investment
             relevance: 3
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter44/Section55
-            quote: A treasurer of a city, town, district or regional school district may invest or deposit the portion of revenue cash as the treasurer shall deem not required to pay expenses until the cash is available
+            quote:
+              A treasurer of a city, town, district or regional school district may invest or deposit the
+              portion of revenue cash as the treasurer shall deem not required to pay expenses until the cash
+              is available
             citation: M.G.L. c. 44, § 55
         pay:
           local: true
@@ -1031,7 +1524,9 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
-            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
             citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
@@ -1046,7 +1541,9 @@ government_types:
           count:
             value: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
-            quote: A tree warden for the term of one or more years, unless the town by vote or by-law provides that he shall be appointed.
+            quote:
+              A tree warden for the term of one or more years, unless the town by vote or by-law provides
+              that he shall be appointed.
             citation: M.G.L. c. 41, § 1
           district_count: null
           label_pattern: null
@@ -1060,7 +1557,9 @@ government_types:
             days: 1
             nth_weekday: null
           source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
-          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
@@ -1069,7 +1568,12 @@ government_types:
           - power: soil-water-conservation
             relevance: 2
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleXIV/Chapter87/Section2
-            quote: He shall have the care and control of all public shade trees, shrubs and growths in the town, except those within a state highway, and those in public parks or open places under the jurisdiction of the park commissioners, and shall have care and control of the latter, if so requested in writing by the park commissioners, and shall enforce all the provisions of law for the preservation of such trees, shrubs and growths.
+            quote:
+              He shall have the care and control of all public shade trees, shrubs and growths in the town,
+              except those within a state highway, and those in public parks or open places under the jurisdiction
+              of the park commissioners, and shall have care and control of the latter, if so requested in writing
+              by the park commissioners, and shall enforce all the provisions of law for the preservation of
+              such trees, shrubs and growths.
             citation: M.G.L. c. 87, § 2
         pay:
           local: true
@@ -1079,7 +1583,9 @@ government_types:
           - kind: registered_voter
             value: registered voter of the town
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
-            quote: 'choose by ballot from its registered voters the following town officers for the following terms of office:'
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
             citation: M.G.L. c. 41, § 1
         job_restrictions: []
         district: null
@@ -1094,7 +1600,9 @@ government_types:
           count:
             value: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter39/Section14
-            quote: The election of a moderator at a meeting for the choice of town officers shall be by ballot, and the voting list shall be used thereat.
+            quote:
+              The election of a moderator at a meeting for the choice of town officers shall be by ballot,
+              and the voting list shall be used thereat.
             citation: M.G.L. c. 39, § 14
           district_count: null
           label_pattern: null
@@ -1108,7 +1616,9 @@ government_types:
             days: 1
             nth_weekday: null
           source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
-          quote: shall enter upon the performance of his duties on the day after his election, or as soon thereafter as he is qualified
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
           citation: M.G.L. c. 41, s. 107
         schedule: ma_muni_town_annual
         track_set: ma_muni_town_nomination
@@ -1117,7 +1627,10 @@ government_types:
           - power: election-administration
             relevance: 1
             source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter39/Section15
-            quote: The moderator shall preside and regulate the proceedings, decide all questions of order, and make public declaration of all votes, and may administer in open meeting the oath of office to any town officer chosen thereat.
+            quote:
+              The moderator shall preside and regulate the proceedings, decide all questions of order,
+              and make public declaration of all votes, and may administer in open meeting the oath of office
+              to any town officer chosen thereat.
             citation: M.G.L. c. 39, § 15
         pay:
           local: true
@@ -1132,7 +1645,2191 @@ government_types:
           - kind: residency
             value: Must keep living in the town. Moving away ends the office.
             source_url: https://malegislature.gov/api/Chapters/41/Sections/109
-            quote: or if an elected or appointed town or district officer removes from the town or district in which he holds his office, he shall be deemed to have vacated his office
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106081
+            - census:106083
+            - census:106087
+            - census:106089
+            - census:106093
+            - census:106094
+            - census:106096
+            - census:106098
+            - census:106107
+            - census:106117
+            - census:106119
+            - census:106127
+            - census:106129
+            - census:106132
+            - census:106135
+            - census:106143
+            - census:106146
+            - census:106150
+            - census:106154
+            - census:106155
+            - census:106157
+            - census:106166
+            - census:106168
+            - census:106172
+            - census:106180
+            - census:128112
+            - census:128113
+            - census:128114
+            - census:128115
+            - census:128116
+            - census:128118
+            - census:128119
+            - census:128120
+            - census:128122
+            - census:128124
+            - census:128125
+            - census:128127
+            - census:128129
+            - census:128131
+            - census:128134
+            - census:128135
+            - census:128136
+            - census:128137
+            - census:128138
+            - census:128139
+            - census:128141
+            - census:128142
+            - census:128143
+            - census:128144
+            - census:128146
+            - census:128147
+            - census:128149
+            - census:128150
+            - census:128151
+            - census:128152
+            - census:128153
+            - census:128155
+            - census:128156
+            - census:128157
+            - census:128158
+            - census:128159
+            - census:128160
+            - census:128162
+            - census:166457
+            - census:166458
+            - census:166461
+            - census:166466
+            - census:166467
+            - census:166468
+            - census:166470
+            - census:166471
+            - census:166472
+            - census:166473
+            - census:166474
+            - census:166475
+            - census:166476
+            - census:166477
+            - census:166478
+            - census:166479
+            - census:166481
+            - census:166482
+            - census:166483
+            - census:166484
+            - census:166485
+            - census:166487
+            - census:166488
+            - census:166489
+            - census:166490
+            - census:166491
+            - census:166492
+            - census:166493
+            - census:166495
+            - census:166497
+            - census:166498
+            - census:166500
+            - census:166502
+            - census:166503
+            - census:166504
+            - census:166505
+            - census:166507
+            - census:166508
+            - census:166509
+            - census:166510
+            - census:166511
+            - census:166512
+            - census:166513
+            - census:166515
+            - census:166516
+            - census:166517
+            - census:166518
+            - census:166521
+            - census:166522
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166529
+            - census:166531
+            - census:166532
+            - census:166533
+            - census:166535
+            - census:166536
+            - census:166537
+            - census:166538
+            - census:166539
+            - census:166540
+            - census:166541
+            - census:166542
+            - census:166543
+            - census:166544
+            - census:166546
+            - census:166547
+            - census:166548
+            - census:166549
+            - census:166550
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166554
+            - census:166555
+            - census:166556
+            - census:166557
+            - census:166558
+            - census:166561
+            - census:166562
+            - census:166563
+            - census:166564
+            - census:166565
+            - census:166566
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166572
+            - census:166574
+            - census:166575
+            - census:166576
+            - census:166578
+            - census:183893
+            - census:183896
+            - census:183898
+            - census:183899
+            - census:183900
+            - census:183901
+            - census:183902
+            - census:183903
+            - census:183904
+            - census:183905
+            - census:183906
+            - census:183908
+            - census:183911
+            - census:183912
+            - census:183913
+            - census:183914
+            - census:183915
+            - census:183916
+            - census:183917
+            - census:183919
+            - census:183920
+            - census:183921
+            - census:185826
+            - census:185828
+            - census:185830
+            - census:185832
+            - census:185834
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:190444
+            - census:190447
+            - census:190448
+            - census:193467
+            - census:193468
+            - census:193469
+            - census:193470
+            - census:193472
+            - census:193474
+            - census:193475
+            - census:193476
+            - census:193477
+            - census:193479
+            - census:193480
+            - census:193481
+            - census:193482
+            - census:201898
+            - census:201900
+            - census:204626
+            - census:204627
+            - census:204628
+            - census:204629
+            - census:204630
+            - census:204631
+            - census:208257
+            - census:208258
+            - census:208259
+            - census:208260
+            - census:208262
+            - census:208263
+            - census:208265
+            - census:208266
+            - census:208267
+            - census:208268
+            - census:208269
+            - census:208270
+            - census:208271
+            - census:208272
+            - census:208273
+            - census:208274
+            - census:208275
+            - census:208276
+            - census:211224
+            - census:211227
+            - census:211351
+            - census:212031
+            - census:212033
+            - census:212880
+            - census:212881
+        title: '{jurisdiction} Planning Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-board-of-assessors
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106089
+            - census:106094
+            - census:106096
+            - census:106098
+            - census:106107
+            - census:106117
+            - census:106119
+            - census:106122
+            - census:106127
+            - census:106129
+            - census:106132
+            - census:106135
+            - census:106143
+            - census:106146
+            - census:106150
+            - census:106154
+            - census:106155
+            - census:106159
+            - census:106168
+            - census:106172
+            - census:106178
+            - census:106180
+            - census:128112
+            - census:128116
+            - census:128117
+            - census:128118
+            - census:128119
+            - census:128120
+            - census:128122
+            - census:128124
+            - census:128125
+            - census:128126
+            - census:128127
+            - census:128128
+            - census:128129
+            - census:128130
+            - census:128134
+            - census:128135
+            - census:128136
+            - census:128137
+            - census:128138
+            - census:128139
+            - census:128141
+            - census:128143
+            - census:128146
+            - census:128147
+            - census:128149
+            - census:128151
+            - census:128152
+            - census:128153
+            - census:128155
+            - census:128156
+            - census:128157
+            - census:128158
+            - census:128160
+            - census:166465
+            - census:166466
+            - census:166467
+            - census:166468
+            - census:166470
+            - census:166472
+            - census:166474
+            - census:166475
+            - census:166476
+            - census:166477
+            - census:166479
+            - census:166481
+            - census:166482
+            - census:166483
+            - census:166487
+            - census:166488
+            - census:166489
+            - census:166490
+            - census:166491
+            - census:166492
+            - census:166493
+            - census:166494
+            - census:166495
+            - census:166497
+            - census:166498
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166502
+            - census:166503
+            - census:166505
+            - census:166508
+            - census:166509
+            - census:166510
+            - census:166511
+            - census:166512
+            - census:166513
+            - census:166514
+            - census:166515
+            - census:166516
+            - census:166517
+            - census:166518
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166531
+            - census:166532
+            - census:166536
+            - census:166537
+            - census:166540
+            - census:166541
+            - census:166542
+            - census:166543
+            - census:166544
+            - census:166546
+            - census:166547
+            - census:166548
+            - census:166549
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166554
+            - census:166555
+            - census:166556
+            - census:166558
+            - census:166562
+            - census:166563
+            - census:166564
+            - census:166565
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166572
+            - census:166573
+            - census:166574
+            - census:166575
+            - census:166576
+            - census:166578
+            - census:183895
+            - census:183896
+            - census:183898
+            - census:183899
+            - census:183900
+            - census:183902
+            - census:183903
+            - census:183904
+            - census:183905
+            - census:183906
+            - census:183908
+            - census:183912
+            - census:183913
+            - census:183917
+            - census:183920
+            - census:185826
+            - census:185828
+            - census:185832
+            - census:185834
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:190443
+            - census:190444
+            - census:190445
+            - census:190447
+            - census:190448
+            - census:193467
+            - census:193468
+            - census:193470
+            - census:193472
+            - census:193474
+            - census:193475
+            - census:193476
+            - census:193477
+            - census:193481
+            - census:201898
+            - census:201900
+            - census:204626
+            - census:204627
+            - census:204629
+            - census:204630
+            - census:204631
+            - census:208257
+            - census:208258
+            - census:208262
+            - census:208263
+            - census:208265
+            - census:208267
+            - census:208268
+            - census:208271
+            - census:208272
+            - census:208273
+            - census:208276
+            - census:211224
+            - census:211227
+            - census:211351
+            - census:212031
+            - census:212033
+            - census:212880
+            - census:212881
+        title: '{jurisdiction} Board of Assessors'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-board-of-health
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106098
+            - census:106127
+            - census:106129
+            - census:106132
+            - census:106143
+            - census:106146
+            - census:106150
+            - census:106154
+            - census:106155
+            - census:106168
+            - census:106172
+            - census:106178
+            - census:106180
+            - census:106182
+            - census:128114
+            - census:128117
+            - census:128128
+            - census:128129
+            - census:128130
+            - census:128131
+            - census:128135
+            - census:128136
+            - census:128138
+            - census:128139
+            - census:128141
+            - census:128143
+            - census:128146
+            - census:128152
+            - census:128155
+            - census:128158
+            - census:128160
+            - census:128163
+            - census:166457
+            - census:166458
+            - census:166462
+            - census:166465
+            - census:166466
+            - census:166470
+            - census:166471
+            - census:166472
+            - census:166474
+            - census:166475
+            - census:166477
+            - census:166478
+            - census:166479
+            - census:166483
+            - census:166484
+            - census:166485
+            - census:166488
+            - census:166489
+            - census:166492
+            - census:166493
+            - census:166494
+            - census:166496
+            - census:166497
+            - census:166498
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166505
+            - census:166508
+            - census:166510
+            - census:166511
+            - census:166513
+            - census:166516
+            - census:166517
+            - census:166518
+            - census:166521
+            - census:166522
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166529
+            - census:166531
+            - census:166532
+            - census:166535
+            - census:166536
+            - census:166537
+            - census:166538
+            - census:166539
+            - census:166540
+            - census:166541
+            - census:166543
+            - census:166548
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166554
+            - census:166555
+            - census:166557
+            - census:166558
+            - census:166561
+            - census:166562
+            - census:166563
+            - census:166564
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166572
+            - census:166573
+            - census:166574
+            - census:166575
+            - census:166576
+            - census:166577
+            - census:166578
+            - census:183893
+            - census:183895
+            - census:183896
+            - census:183898
+            - census:183899
+            - census:183900
+            - census:183901
+            - census:183902
+            - census:183903
+            - census:183904
+            - census:183905
+            - census:183908
+            - census:183912
+            - census:183916
+            - census:183917
+            - census:185828
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:190443
+            - census:190445
+            - census:190447
+            - census:190448
+            - census:193467
+            - census:193468
+            - census:193472
+            - census:193473
+            - census:193474
+            - census:193475
+            - census:193476
+            - census:193477
+            - census:193480
+            - census:201898
+            - census:201900
+            - census:204626
+            - census:204627
+            - census:204628
+            - census:204629
+            - census:204630
+            - census:204631
+            - census:208257
+            - census:208258
+            - census:208259
+            - census:208260
+            - census:208265
+            - census:208267
+            - census:208268
+            - census:208270
+            - census:208271
+            - census:208272
+            - census:208273
+            - census:208274
+            - census:208275
+            - census:208276
+            - census:211224
+            - census:211227
+            - census:212031
+            - census:212033
+            - census:212880
+        title: '{jurisdiction} Board of Health'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-library-trustees
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106081
+            - census:106083
+            - census:106087
+            - census:106089
+            - census:106093
+            - census:106094
+            - census:106098
+            - census:106102
+            - census:106107
+            - census:106117
+            - census:106119
+            - census:106127
+            - census:106129
+            - census:106132
+            - census:106143
+            - census:106146
+            - census:106150
+            - census:106154
+            - census:106155
+            - census:106166
+            - census:106168
+            - census:106172
+            - census:106178
+            - census:128111
+            - census:128114
+            - census:128116
+            - census:128119
+            - census:128120
+            - census:128122
+            - census:128124
+            - census:128127
+            - census:128128
+            - census:128129
+            - census:128130
+            - census:128131
+            - census:128135
+            - census:128138
+            - census:128141
+            - census:128143
+            - census:128145
+            - census:128146
+            - census:128147
+            - census:128149
+            - census:128150
+            - census:128152
+            - census:128153
+            - census:128158
+            - census:128162
+            - census:128163
+            - census:166457
+            - census:166460
+            - census:166461
+            - census:166462
+            - census:166463
+            - census:166466
+            - census:166470
+            - census:166472
+            - census:166473
+            - census:166475
+            - census:166476
+            - census:166477
+            - census:166479
+            - census:166481
+            - census:166482
+            - census:166483
+            - census:166487
+            - census:166488
+            - census:166489
+            - census:166490
+            - census:166491
+            - census:166492
+            - census:166494
+            - census:166496
+            - census:166497
+            - census:166498
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166502
+            - census:166505
+            - census:166507
+            - census:166508
+            - census:166509
+            - census:166510
+            - census:166511
+            - census:166515
+            - census:166516
+            - census:166517
+            - census:166520
+            - census:166521
+            - census:166522
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166529
+            - census:166531
+            - census:166532
+            - census:166533
+            - census:166534
+            - census:166535
+            - census:166536
+            - census:166537
+            - census:166538
+            - census:166539
+            - census:166540
+            - census:166541
+            - census:166542
+            - census:166543
+            - census:166544
+            - census:166546
+            - census:166547
+            - census:166548
+            - census:166549
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166554
+            - census:166557
+            - census:166558
+            - census:166559
+            - census:166560
+            - census:166562
+            - census:166563
+            - census:166564
+            - census:166567
+            - census:166568
+            - census:166569
+            - census:166570
+            - census:166571
+            - census:166572
+            - census:166573
+            - census:166574
+            - census:166576
+            - census:166577
+            - census:166578
+            - census:183893
+            - census:183896
+            - census:183898
+            - census:183899
+            - census:183900
+            - census:183901
+            - census:183902
+            - census:183903
+            - census:183904
+            - census:183905
+            - census:183908
+            - census:183911
+            - census:183912
+            - census:183913
+            - census:183914
+            - census:183916
+            - census:183917
+            - census:183919
+            - census:183920
+            - census:183921
+            - census:185828
+            - census:185830
+            - census:185832
+            - census:185834
+            - census:185844
+            - census:190440
+            - census:190441
+            - census:190442
+            - census:190443
+            - census:190445
+            - census:190446
+            - census:190448
+            - census:193468
+            - census:193472
+            - census:193474
+            - census:193475
+            - census:193476
+            - census:193477
+            - census:193480
+            - census:193482
+            - census:194951
+            - census:201900
+            - census:204626
+            - census:204627
+            - census:204628
+            - census:204629
+            - census:204630
+            - census:208257
+            - census:208263
+            - census:208265
+            - census:208268
+            - census:208270
+            - census:208272
+            - census:208273
+            - census:208274
+            - census:208275
+            - census:208276
+            - census:211224
+            - census:211227
+            - census:211351
+            - census:212031
+            - census:212033
+            - census:212880
+            - census:212881
+        title: '{jurisdiction} Library Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-constables
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106089
+            - census:106093
+            - census:106098
+            - census:106107
+            - census:106117
+            - census:106143
+            - census:106172
+            - census:106178
+            - census:106180
+            - census:128110
+            - census:128111
+            - census:128115
+            - census:128118
+            - census:128121
+            - census:128124
+            - census:128125
+            - census:128127
+            - census:128128
+            - census:128129
+            - census:128131
+            - census:128135
+            - census:128137
+            - census:128141
+            - census:128146
+            - census:128152
+            - census:166457
+            - census:166458
+            - census:166462
+            - census:166465
+            - census:166466
+            - census:166471
+            - census:166475
+            - census:166483
+            - census:166485
+            - census:166490
+            - census:166492
+            - census:166495
+            - census:166497
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166502
+            - census:166508
+            - census:166510
+            - census:166511
+            - census:166515
+            - census:166516
+            - census:166518
+            - census:166523
+            - census:166526
+            - census:166528
+            - census:166532
+            - census:166533
+            - census:166534
+            - census:166536
+            - census:166539
+            - census:166540
+            - census:166552
+            - census:166553
+            - census:166555
+            - census:166558
+            - census:166564
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166573
+            - census:166574
+            - census:166575
+            - census:166576
+            - census:183893
+            - census:183899
+            - census:183906
+            - census:183914
+            - census:185826
+            - census:185828
+            - census:185834
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:190445
+            - census:190448
+            - census:193468
+            - census:193472
+            - census:193480
+            - census:201898
+            - census:204626
+            - census:204629
+            - census:204630
+            - census:208257
+            - census:208263
+            - census:208265
+            - census:208272
+            - census:208276
+            - census:211224
+            - census:211351
+            - census:212031
+            - census:212033
+            - census:212880
+        title: '{jurisdiction} Constables'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-parks-recreation
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106096
+            - census:106117
+            - census:106122
+            - census:106150
+            - census:106172
+            - census:106178
+            - census:106180
+            - census:128116
+            - census:128118
+            - census:128119
+            - census:128130
+            - census:128139
+            - census:128141
+            - census:128143
+            - census:128147
+            - census:128151
+            - census:128158
+            - census:166457
+            - census:166458
+            - census:166474
+            - census:166477
+            - census:166482
+            - census:166485
+            - census:166489
+            - census:166497
+            - census:166498
+            - census:166505
+            - census:166508
+            - census:166511
+            - census:166516
+            - census:166517
+            - census:166524
+            - census:166525
+            - census:166526
+            - census:166527
+            - census:166528
+            - census:166531
+            - census:166536
+            - census:166538
+            - census:166540
+            - census:166541
+            - census:166543
+            - census:166552
+            - census:166555
+            - census:166557
+            - census:166563
+            - census:166564
+            - census:166573
+            - census:166576
+            - census:183896
+            - census:183898
+            - census:183902
+            - census:183903
+            - census:183908
+            - census:183912
+            - census:183917
+            - census:185826
+            - census:185832
+            - census:185844
+            - census:190442
+            - census:190443
+            - census:190447
+            - census:193468
+            - census:193475
+            - census:204627
+            - census:204629
+            - census:208260
+            - census:208265
+            - census:208268
+            - census:208270
+            - census:208273
+            - census:208276
+            - census:211227
+            - census:212880
+        title: '{jurisdiction} Parks and Recreation Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-cemetery-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106083
+            - census:106089
+            - census:106093
+            - census:106096
+            - census:106107
+            - census:106122
+            - census:106127
+            - census:106143
+            - census:106155
+            - census:106172
+            - census:106180
+            - census:128111
+            - census:128113
+            - census:128116
+            - census:128128
+            - census:128131
+            - census:128135
+            - census:128138
+            - census:128139
+            - census:128158
+            - census:166466
+            - census:166470
+            - census:166475
+            - census:166476
+            - census:166479
+            - census:166483
+            - census:166485
+            - census:166488
+            - census:166489
+            - census:166496
+            - census:166497
+            - census:166498
+            - census:166499
+            - census:166500
+            - census:166501
+            - census:166502
+            - census:166507
+            - census:166508
+            - census:166515
+            - census:166516
+            - census:166518
+            - census:166520
+            - census:166522
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166536
+            - census:166540
+            - census:166552
+            - census:166558
+            - census:166564
+            - census:166567
+            - census:166568
+            - census:166570
+            - census:166575
+            - census:166576
+            - census:183896
+            - census:183899
+            - census:183904
+            - census:183917
+            - census:183919
+            - census:183920
+            - census:185826
+            - census:185844
+            - census:190441
+            - census:190442
+            - census:193468
+            - census:204627
+            - census:208258
+            - census:208268
+            - census:208270
+            - census:208275
+            - census:208276
+            - census:211351
+        title: '{jurisdiction} Cemetery Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-water-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106107
+            - census:106154
+            - census:106155
+            - census:106172
+            - census:128143
+            - census:128155
+            - census:166487
+            - census:166496
+            - census:166501
+            - census:166508
+            - census:166511
+            - census:166516
+            - census:166523
+            - census:166525
+            - census:166551
+            - census:166552
+            - census:166553
+            - census:166563
+            - census:166564
+            - census:166567
+            - census:166573
+            - census:166578
+            - census:183912
+            - census:183917
+            - census:183920
+            - census:185828
+            - census:185830
+            - census:193473
+            - census:208258
+            - census:208268
+            - census:208270
+            - census:208272
+            - census:208273
+            - census:211351
+            - census:212880
+        title: '{jurisdiction} Water Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-sewer-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106094
+            - census:106096
+            - census:106143
+            - census:106154
+            - census:106159
+            - census:106180
+            - census:128119
+            - census:128143
+            - census:128155
+            - census:128158
+            - census:166485
+            - census:166522
+            - census:166528
+            - census:166532
+            - census:166544
+            - census:166564
+            - census:166573
+            - census:166575
+            - census:183898
+            - census:190440
+            - census:190447
+            - census:190448
+            - census:208260
+            - census:208273
+        title: '{jurisdiction} Sewer Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-water-sewer-commission
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106122
+            - census:128149
+            - census:166474
+            - census:166479
+            - census:166482
+            - census:166488
+            - census:166489
+            - census:166517
+            - census:166538
+            - census:185844
+            - census:193470
+            - census:193476
+            - census:193477
+        title: '{jurisdiction} Water and Sewer Commission'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-municipal-light-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106093
+            - census:106107
+            - census:106172
+            - census:128121
+            - census:128131
+            - census:128143
+            - census:128145
+            - census:128146
+            - census:128151
+            - census:166487
+            - census:166488
+            - census:166489
+            - census:166495
+            - census:166500
+            - census:166507
+            - census:166511
+            - census:166520
+            - census:166549
+            - census:166574
+            - census:166575
+            - census:183919
+            - census:190442
+            - census:190447
+            - census:193469
+            - census:193472
+            - census:193473
+            - census:193474
+            - census:193481
+            - census:208263
+            - census:208268
+            - census:208274
+        title: '{jurisdiction} Municipal Light Board'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-public-works-board
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106166
+            - census:166478
+            - census:166527
+            - census:166531
+            - census:166543
+            - census:166554
+            - census:166574
+            - census:208271
+        title: '{jurisdiction} Board of Public Works'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-trust-funds
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106098
+            - census:128124
+            - census:128141
+            - census:128143
+            - census:128147
+            - census:128158
+            - census:166478
+            - census:166511
+            - census:166517
+            - census:166523
+            - census:166524
+            - census:166525
+            - census:166531
+            - census:166572
+            - census:166576
+            - census:183902
+            - census:183908
+            - census:183917
+            - census:193481
+            - census:204627
+            - census:204629
+            - census:208268
+        title: '{jurisdiction} Commissioners of Trust Funds'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-highway-surveyor
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106107
+            - census:106122
+            - census:106180
+            - census:166462
+            - census:166464
+            - census:166479
+            - census:166499
+            - census:166500
+            - census:166502
+            - census:166523
+            - census:166551
+            - census:166552
+            - census:193475
+            - census:193477
+            - census:208273
+        title: '{jurisdiction} Highway Surveyor'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        seat_count_known: false
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-tax-collector
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:106180
+            - census:128118
+            - census:128135
+            - census:128146
+            - census:128156
+            - census:166466
+            - census:166470
+            - census:166475
+            - census:166500
+            - census:166510
+            - census:166532
+            - census:166552
+            - census:166558
+            - census:166565
+            - census:166570
+            - census:193468
+            - census:208273
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              One or more collectors of taxes for the term of one or more years, unless the town votes
+              otherwise or votes to authorize its treasurer to act as collector.
+            citation: M.G.L. c. 41, § 1
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: town-planning-board-associate
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:128153
+            - census:166461
+            - census:166522
+            - census:166528
+            - census:166531
+            - census:166536
+            - census:201900
+            - census:211351
+        title: '{jurisdiction} Planning Board Associate Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter40A/Section9
+            quote:
+              Zoning ordinances or by-laws may provide for associate members of a planning board when
+              a planning board has been designated as a special permit granting authority.
+            citation: M.G.L. c. 40A, § 9
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years: null
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
+            citation: M.G.L. c. 41, § 109
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: natick-planning-board-associate
+        office_type: township-officer
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - census:166526
+        title: '{jurisdiction} Planning Board Associate Member'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+            quote:
+              There shall be one associate member of the planning board elected for a term of five years
+              and having such duties and powers as permitted by general laws, special laws, the charter or
+              the by-laws.
+            citation: Town of Natick Home Rule Charter § 3-11
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 5
+          source_url: https://www.natickma.gov/DocumentCenter/View/15009/Complete-Charter-April-2023
+          quote:
+            There shall be one associate member of the planning board elected for a term of five years
+            and having such duties and powers as permitted by general laws, special laws, the charter or the
+            by-laws.
+          citation: Town of Natick Home Rule Charter § 3-11
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: days_after_election
+            days: 1
+            nth_weekday: null
+          source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section107
+          quote:
+            shall enter upon the performance of his duties on the day after his election, or as soon
+            thereafter as he is qualified
+          citation: M.G.L. c. 41, s. 107
+        schedule: ma_muni_town_annual
+        track_set: ma_muni_town_nomination
+        partisan: null
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: Registered voter of the town.
+            source_url: https://malegislature.gov/Laws/GeneralLaws/PartI/TitleVII/Chapter41/Section1
+            quote:
+              'choose by ballot from its registered voters the following town officers for the following
+              terms of office:'
+            citation: M.G.L. c. 41, § 1
+          - kind: residency
+            value: Must keep living in the town. Moving away ends the office.
+            source_url: https://malegislature.gov/api/Chapters/41/Sections/109
+            quote:
+              or if an elected or appointed town or district officer removes from the town or district
+              in which he holds his office, he shall be deemed to have vacated his office
             citation: M.G.L. c. 41, § 109
         job_restrictions: []
         district: null

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { BOfficeholderSchema } from '@citizenrun/shared';
+import { BOfficeholderSchema, PhotoRecordSchema } from '@citizenrun/shared';
 import { assemble } from './assemble.ts';
 import { mayorAssignments } from './mayor-assignments.ts';
 import { holder, person, office, proof, stageMeta, stateInputs } from './testing/rows.ts';
@@ -37,8 +37,21 @@ const config = {
   today,
 };
 
+const photo = PhotoRecordSchema.parse({
+  asset: '../../assets/photos/' + 'a'.repeat(64) + '.jpg',
+  width: 200,
+  height: 200,
+  source_url: 'https://example.test/photo',
+  author: 'Fixture Photographer',
+  license: 'CC0-1.0',
+  license_url: 'https://creativecommons.org/publicdomain/zero/1.0/',
+  credit_text: 'Fixture',
+  modified: false,
+  retrieved_at: '2026-12-15T00:00:00.000Z',
+});
+
 describe('single-seat mayor assignments', () => {
-  it('transfers sourced dates and proof to the municipal assignment without rewriting either identity', () => {
+  it('makes one person and one row of a mayor whom two sources name', () => {
     const input = {
       states: [
         {
@@ -65,7 +78,8 @@ describe('single-seat mayor assignments', () => {
       boundarySources: [],
     };
     const [state] = assemble(input, today).states;
-    expect(state?.rows.people).toEqual([os, local]);
+    expect(state?.rows.people).toEqual([os]);
+    expect(state?.origins.has('people|' + local.source_key)).toBe(false);
     const expected = BOfficeholderSchema.parse({
       ...term,
       since: source.since,
@@ -77,6 +91,7 @@ describe('single-seat mayor assignments', () => {
     expect(assemble(input).states[0]?.rows.officeholders).toHaveLength(2);
     expect(mayorAssignments({ ...config, officeholders: [expected] }).omitted.size).toBe(0);
   });
+
   it('joins a mayor whose first day comes from the certified vote', () => {
     const p = person('result:' + key + ':fixture person');
     const started = proof({
@@ -95,6 +110,7 @@ describe('single-seat mayor assignments', () => {
     // A holder made from the vote alone is no second listing.
     expect(join({ ...listed, field_meta: { person: started, since: started } })).toHaveLength(2);
   });
+
   it('supports an office-scoped roster, preserving a prior ended term', () => {
     const p = person('roster:' + key + ':fixture person');
     const previous = holder(key, 'openstates:fixture-previous', { until: '2024-01-20' });
@@ -109,10 +125,19 @@ describe('single-seat mayor assignments', () => {
       { ...term, field_meta: { ...term.field_meta, person: localProof } },
     ]);
   });
+
   it('leaves homonyms, conflicting identities, ambiguous offices and unrelated records alone', () => {
     for (const cfg of [
       { people: [os] },
-      { people: [os, { ...local, name: 'Fixture Q. Person' }] },
+      { people: [os, { ...local, name: 'Fixture Person Jr.', suffix: 'Jr.' }] },
+      { people: [os, { ...local, name: 'Other Person', first_name: 'Other' }] },
+      { people: [os, { ...local, name: 'Fixture Persons', last_name: 'Persons' }] },
+      {
+        people: [
+          { ...os, name: 'Fixture A. Person', middle_name: 'A.' },
+          { ...local, name: 'Fixture B. Person', middle_name: 'B.' },
+        ],
+      },
       { people: [os, { ...local, party: 'republican' as const }] },
       {
         people: [os, { ...local, suffix: 'Jr.' }],
@@ -169,5 +194,428 @@ describe('single-seat mayor assignments', () => {
       const input = { ...config, ...cfg };
       expect(mayorAssignments(input).rows).toEqual(input.officeholders);
     }
+  });
+
+  it('keeps the photo, the spelling and the first day of a second source', () => {
+    const started = {
+      ...term,
+      since: '2024-04-10',
+      field_meta: {
+        ...term.field_meta,
+        since: proof({ ...termProof, quote: 'start_date 2024-04-10' }),
+      },
+    };
+    for (const [first, second] of [
+      ['Fixture Person', 'Fixture Q. Person'],
+      ['Robert Person', 'Bob Person'],
+      ['Fixture Q. Person', 'Fixture Person'],
+    ] as const) {
+      const a = { ...os, name: first },
+        b = { ...local, name: second, photo, website: 'https://example.test/mayor' };
+      const out = mayorAssignments({ ...config, people: [a, b], officeholders: [source, started] });
+      expect(out.rows).toEqual([
+        { ...started, field_meta: { ...started.field_meta, person: localProof } },
+      ]);
+      expect(out.people).toEqual([{ ...a, photo, website: 'https://example.test/mayor' }]);
+      expect(out.aliases).toEqual([
+        { source_key: os.source_key + '|' + second, person_key: os.source_key, alias: second },
+      ]);
+      expect([...out.joined]).toEqual([[local.source_key, os.source_key]]);
+    }
+  });
+
+  it('joins a former Congress member mayor (bioguide key) with Wikidata into one person', () => {
+    const congress = person('bioguide:F000001', { name: 'Fixture Person', party: 'democratic' });
+    const congressTerm = holder(key, congress.source_key, {
+      term_end: '2028-12-31',
+      field_meta: { term_end: proof({ ...termProof, quote: 'end_date 2028-12-31' }) },
+    });
+    const out = mayorAssignments({
+      ...config,
+      people: [congress, { ...local, photo }],
+      officeholders: [congressTerm, source],
+    });
+    expect(out.people).toEqual([{ ...congress, photo }]);
+    expect(out.rows).toHaveLength(1);
+    expect(out.rows[0]?.person_key).toBe('bioguide:F000001');
+  });
+
+  it('joins a mayor whose term has ended with the day the second source says they left', () => {
+    const ended = {
+      ...term,
+      since: '2024-04-10',
+      term_end: null,
+      term_ended_on: '2026-12-11',
+      field_meta: {
+        since: proof({ ...termProof, quote: 'start_date 2024-04-10' }),
+        term_ended_on: termProof,
+      },
+    };
+    const left = { ...source, until: '2026-12-14' };
+    const out = mayorAssignments({ ...config, officeholders: [ended, left] });
+    expect(out.rows).toEqual([
+      { ...left, person_key: os.source_key, source_key: key + '|' + os.source_key + '|2024-04-10' },
+    ]);
+    expect(out.people).toEqual([os]);
+    // A person of the same name whose first day follows that end can be a child or a second term.
+    const next = {
+      ...source,
+      since: '2026-12-14',
+      source_key: key + '|' + local.source_key + '|2026-12-14',
+    };
+    const both = mayorAssignments({ ...config, officeholders: [ended, next] });
+    expect(both.rows).toHaveLength(2);
+    expect(both.people).toHaveLength(2);
+    expect(both.kept).toEqual([{ office: key, reason: 'ended' }]);
+  });
+
+  it('never joins one name on two offices', () => {
+    const other = office('zz-fixture-council', { office_type_id: 'city-council', seats: 1 });
+    const seat = { ...source, office_key: other.source_key };
+    const out = mayorAssignments({
+      ...config,
+      offices: [single, other],
+      officeholders: [term, seat],
+    });
+    expect(out.rows).toHaveLength(2);
+    expect(out.people).toEqual([os, local]);
+  });
+
+  it('holds back a conflicting second mayor without deleting the person or past rows', () => {
+    const incumbent = person('openstates:fixture-incumbent', { name: 'Alex Morgan' });
+    const rival = person('wikidata:Q902', { name: 'Jordan Brooks' });
+    const farEndTerm = holder(key, incumbent.source_key, {
+      term_end: '2029-12-31',
+      field_meta: { term_end: proof({ ...termProof, quote: 'end_date 2029-12-31' }) },
+    });
+    const rivalCurrent = holder(key, rival.source_key, {
+      since: '2022-01-01',
+      source_key: `${key}|${rival.source_key}|2022-01-01`,
+      field_meta: { person: localProof, since: sinceProof },
+    });
+    const rivalPast = holder(key, rival.source_key, {
+      since: '2018-01-01',
+      until: '2021-12-31',
+      source_key: `${key}|${rival.source_key}|2018-01-01`,
+      field_meta: { person: localProof },
+    });
+    const out = mayorAssignments({
+      offices: [single],
+      officeholders: [farEndTerm, rivalCurrent, rivalPast],
+      people: [incumbent, rival],
+      referenced: new Set<string>(),
+      today,
+    });
+    // Open States row stays; Wikidata current row is withheld; person and past term stay intact.
+    expect(out.rows).toEqual([farEndTerm, rivalPast]);
+    expect(out.people).toEqual([incumbent, rival]);
+    expect(out.withheld).toEqual([{ office: key, row: rivalCurrent.source_key }]);
+
+    // When Open States term has ended (held window), incoming different mayor from Wikidata stays.
+    const endedIncumbent = holder(key, incumbent.source_key, {
+      since: '2022-12-12',
+      term_end: null,
+      term_ended_on: '2026-12-11',
+      field_meta: { term_ended_on: termProof },
+    });
+    const incoming = holder(key, rival.source_key, {
+      since: '2026-12-14',
+      source_key: `${key}|${rival.source_key}|2026-12-14`,
+      field_meta: { person: localProof, since: sinceProof },
+    });
+    const afterHandover = mayorAssignments({
+      offices: [single],
+      officeholders: [endedIncumbent, incoming],
+      people: [incumbent, rival],
+      referenced: new Set<string>(),
+      today,
+    });
+    expect(afterHandover.rows).toEqual([incoming]);
+    expect(afterHandover.people).toEqual([incumbent, rival]);
+    expect(afterHandover.withheld).toEqual([{ office: key, row: endedIncumbent.source_key }]);
+
+    // When both sources carry proven first days, the later starter stays.
+    const earlierOs = holder(key, incumbent.source_key, {
+      since: '2022-01-01',
+      term_end: '2026-12-31',
+      field_meta: {
+        term_end: termProof,
+        since: proof({ ...termProof, quote: 'start_date 2022-01-01' }),
+      },
+    });
+    const laterLocal = holder(key, rival.source_key, {
+      since: '2026-12-14',
+      source_key: `${key}|${rival.source_key}|2026-12-14`,
+      field_meta: { person: localProof, since: sinceProof },
+    });
+    const byLaterStart = mayorAssignments({
+      offices: [single],
+      officeholders: [earlierOs, laterLocal],
+      people: [incumbent, rival],
+      referenced: new Set<string>(),
+      today,
+    });
+    expect(byLaterStart.rows).toEqual([laterLocal]);
+    expect(byLaterStart.people).toEqual([incumbent, rival]);
+  });
+
+  it('refuses to join an undated Wikidata pair within 60 days of term end', () => {
+    const undatedWd = holder(key, local.source_key, {
+      since: null,
+      source_key: `${key}|${local.source_key}|`,
+      field_meta: { person: localProof },
+    });
+    const out = mayorAssignments({
+      ...config,
+      officeholders: [term, undatedWd],
+    });
+    expect(out.rows).toHaveLength(2);
+    expect(out.people).toHaveLength(2);
+    expect(out.kept).toEqual([{ office: key, reason: 'days_apart' }]);
+  });
+});
+
+describe('namesake safety cases (16 synthetic scenarios)', () => {
+  const day = '2026-12-27';
+  const officeKey = 'zz-cedar-city-mayor';
+  const mayorOffice = office(officeKey, {
+    office_type_id: 'mayor',
+    seats: 1,
+    placeholder: false,
+  });
+  const osEndProof = proof({
+    source_url: 'https://example.test/municipalities',
+    quote: 'end_date 2027-05-17',
+    checked_at: '2026-12-20T00:00:00.000Z',
+  });
+  const wdPersonProof = proof({
+    source_url: 'https://example.test/wikidata/Q1',
+    quote: 'Q1: position held Q99',
+    checked_at: '2026-12-20T00:00:00.000Z',
+  });
+  const wdSinceProof = (d: string) =>
+    proof({
+      source_url: 'https://example.test/wikidata/Q1',
+      quote: `start time ${d}`,
+      checked_at: '2026-12-20T00:00:00.000Z',
+    });
+
+  type RoleSpec = {
+    readonly startDate?: string | null;
+    readonly endDate: string;
+    readonly ended?: boolean;
+  };
+  type WdSpec = {
+    readonly name: string;
+    readonly start: string | null;
+    readonly end?: string | null;
+    readonly qid?: string;
+  };
+
+  function runScenario(osName: string, role: RoleSpec, wdRows: readonly WdSpec[]) {
+    const osPerson = person('openstates:fixture-cedar', { name: osName });
+    const osRow = role.ended
+      ? holder(officeKey, osPerson.source_key, {
+          since: role.startDate ?? null,
+          term_end: null,
+          term_ended_on: role.endDate,
+          field_meta: {
+            ...(role.startDate
+              ? { since: proof({ ...osEndProof, quote: `start_date ${role.startDate}` }) }
+              : {}),
+            term_ended_on: proof({ ...osEndProof, quote: `end_date ${role.endDate}` }),
+          },
+        })
+      : holder(officeKey, osPerson.source_key, {
+          since: role.startDate ?? null,
+          term_end: role.endDate,
+          field_meta: {
+            ...(role.startDate
+              ? { since: proof({ ...osEndProof, quote: `start_date ${role.startDate}` }) }
+              : {}),
+            term_end: proof({ ...osEndProof, quote: `end_date ${role.endDate}` }),
+          },
+        });
+    const wdPeopleMap = new Map<string, ReturnType<typeof person>>();
+    const wdHolders = wdRows.map((spec) => {
+      const qid = spec.qid ?? 'Q1';
+      const pKey = `wikidata:${qid}`;
+      if (!wdPeopleMap.has(pKey)) {
+        wdPeopleMap.set(pKey, person(pKey, { name: spec.name }));
+      }
+      return holder(officeKey, pKey, {
+        since: spec.start,
+        until: spec.end ?? null,
+        source_key: `${officeKey}|${pKey}|${spec.start ?? ''}`,
+        field_meta: {
+          person: wdPersonProof,
+          ...(spec.start !== null ? { since: wdSinceProof(spec.start) } : {}),
+        },
+      });
+    });
+    const [state] = assemble(
+      {
+        states: [
+          {
+            ...stateInputs({
+              expand: { offices: [mayorOffice] },
+              people: { people: [osPerson], officeholders: [osRow] },
+            }),
+            local: {
+              meta: stageMeta('s09-local'),
+              people: [...wdPeopleMap.values()],
+              officeholders: wdHolders,
+              person_aliases: [],
+              facts: [],
+              assets: [],
+            },
+          },
+        ],
+        missing: [],
+        zipCentroids: [],
+        zipMeta: null,
+        givenNameAliases: [],
+        givenNameMeta: null,
+        listingWebsites: new Map<string, number>(),
+        boundarySources: [],
+      },
+      day,
+    ).states;
+    if (state === undefined) throw new Error('expected assembled state');
+    const holderKeys = state.rows.officeholders.map((h) => h.source_key);
+    expect(new Set(holderKeys).size).toBe(holderKeys.length);
+    const peopleKeys = new Set(state.rows.people.map((p) => p.source_key));
+    expect(state.rows.officeholders.every((h) => peopleKeys.has(h.person_key))).toBe(true);
+    return state;
+  }
+
+  const E27: RoleSpec = { endDate: '2027-05-17' };
+  const CUR: RoleSpec = { startDate: '2023-05-15', endDate: '2027-05-17' };
+  const ENDED: RoleSpec = { startDate: '2022-12-12', endDate: '2026-12-14', ended: true };
+
+  it.each([
+    [
+      'A1 father ended 2026-12-14, child starts same day',
+      'Robin Fixture',
+      ENDED,
+      [{ name: 'Robin Fixture', start: '2026-12-14' }],
+      2,
+    ],
+    [
+      'A2 father ended 2026-12-14, child starts day before',
+      'Robin Fixture',
+      ENDED,
+      [{ name: 'Robin Fixture', start: '2026-12-13' }],
+      2,
+    ],
+    [
+      'A3 child ended 2026-12-14, Wikidata parent since 1994 without end',
+      'Robin Fixture',
+      ENDED,
+      [{ name: 'Robin Fixture', start: '1994-12-12' }],
+      2,
+    ],
+    [
+      'A4 control: A1 with start one day later',
+      'Robin Fixture',
+      ENDED,
+      [{ name: 'Robin Fixture', start: '2026-12-15' }],
+      2,
+    ],
+    [
+      'B1 current without first day vs parent since 1994 without end',
+      'Robin Fixture',
+      E27,
+      [{ name: 'Robin Fixture', start: '1994-05-15' }],
+      2,
+    ],
+    [
+      'B2 current with first day vs undated Wikidata record',
+      'Robin Fixture',
+      CUR,
+      [{ name: 'Robin Fixture', start: null }],
+      2,
+    ],
+    [
+      'B3 past parent 2010-2018 and current child in both sources',
+      'Robin Fixture',
+      CUR,
+      [
+        { name: 'Robin Fixture', start: '2010-05-15', end: '2018-05-15', qid: 'Q2' },
+        { name: 'Robin Fixture', start: '2023-05-15', end: null, qid: 'Q1' },
+      ],
+      2,
+    ],
+    [
+      'C1 two full middle names sharing initial (Andrew vs Alan), no OS first day',
+      'Robin Andrew Fixture',
+      E27,
+      [{ name: 'Robin Alan Fixture', start: '2023-05-15' }],
+      2,
+    ],
+    [
+      'C2 two full middle names sharing initial (Andrew vs Alan), with OS first day',
+      'Robin Andrew Fixture',
+      CUR,
+      [{ name: 'Robin Alan Fixture', start: '2023-05-15' }],
+      2,
+    ],
+    [
+      'C3 bare first initial against full first name (J. vs Jane)',
+      'J. Fixture',
+      E27,
+      [{ name: 'Jane Fixture', start: '2023-05-15' }],
+      2,
+    ],
+    [
+      'C4 Christopher vs Christine',
+      'Christopher Fixture',
+      E27,
+      [{ name: 'Christine Fixture', start: '2023-05-15' }],
+      2,
+    ],
+    [
+      'C5 Alexander vs Alexandra',
+      'Alexander Fixture',
+      E27,
+      [{ name: 'Alexandra Fixture', start: '2023-05-15' }],
+      2,
+    ],
+    [
+      'C6 Pat and Patricia (known short form)',
+      'Pat Fixture',
+      E27,
+      [{ name: 'Patricia Fixture', start: '2023-05-15' }],
+      1,
+    ],
+    [
+      'D1 one person with prior term and current term in Wikidata',
+      'Robin Fixture',
+      CUR,
+      [
+        { name: 'Robin Fixture', start: '2019-05-15', end: '2023-05-15', qid: 'Q1' },
+        { name: 'Robin Fixture', start: '2023-05-15', end: null, qid: 'Q1' },
+      ],
+      1,
+    ],
+    [
+      'D3 two surnames with and without hyphen',
+      'Robin Doe-Fixture',
+      CUR,
+      [{ name: 'Robin Doe Fixture', start: '2023-05-15' }],
+      1,
+    ],
+  ] as const)('%s -> %d people', (_label, osName, role, wdRows, expectedPeople) => {
+    const state = runScenario(osName, role, wdRows);
+    expect(state.rows.people).toHaveLength(expectedPeople);
+  });
+
+  it('D2 re-elected person with two first days 4 years apart is reported, never wrongly merged', () => {
+    const state = runScenario('Robin Fixture', CUR, [
+      { name: 'Robin Fixture', start: '2019-05-15' },
+    ]);
+    expect(state.rows.people).toHaveLength(2);
+    expect(state.counts['mayor_two_holders_days_apart']).toBe(1);
+    expect(state.counts['double_sameSeat']).toBe(1);
   });
 });

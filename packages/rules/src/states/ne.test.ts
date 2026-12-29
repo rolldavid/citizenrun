@@ -110,6 +110,9 @@ const declaredRules: readonly RuleDeclaration[] = [
   rolled('ne_county_partisan', 'party_primary', 'ne-2026-primary-county-clerk', '2026-03-01'),
   rolled('ne_county_partisan', 'independent', 'ne-2024-general-county-clerk', '2024-09-01'),
   rolled('ne_county_partisan', 'write_in', 'ne-2022-primary-write-in', '2022-04-29'),
+  generalOnlyIncumbent('ne_county_nonpartisan'),
+  rolled('ne_county_nonpartisan', 'nonpartisan', 'ne-2026-general-county-weed-board', '2026-08-01'),
+  generalWriteInNeverRolls('ne_county_nonpartisan'),
   // Municipal.
   rolled('ne_muni_city_filing', 'incumbent', 'ne-2026-city-incumbent-mayor', '2026-02-15'),
   rolled('ne_muni_city_filing', 'nonpartisan', 'ne-2026-city-nonpartisan-mayor', '2026-03-01'),

@@ -5,9 +5,23 @@
 // general statutes on nomination by statement of candidacy or petition.
 import { GENERIC_RUN_PLAN_STEPS } from '@citizenrun/shared';
 import type { StateRulesPart } from '../../compose.ts';
-import { addDays, novemberElectionDay, nthWeekdayOfMonth } from '../../dates.ts';
+import {
+  SATURDAY,
+  addDays,
+  firstWeekdayAfter,
+  novemberElectionDay,
+  nthWeekdayOfMonth,
+} from '../../dates.ts';
 import type { RunPlanTemplate, RunPlanTemplateStep } from '../../run-plan.ts';
-import type { Citation, ContestOut, IsoDate, TrackKind, TrackOut } from '../../types.ts';
+import type {
+  Citation,
+  Computed,
+  ContestOut,
+  ContestRef,
+  IsoDate,
+  TrackKind,
+  TrackOut,
+} from '../../types.ts';
 
 const CHAPTER_15 = 'https://www.scstatehouse.gov/code/t05c015.php';
 const CHAPTER_31 = 'https://www.scstatehouse.gov/code/t05c031.php';
@@ -234,6 +248,22 @@ function runPlan(
   return runPlanTemplate(officeTypeId, on);
 }
 
+const MUNICIPAL_CANVASS: Citation = {
+  citation: 'S.C. Code §§ 5-15-100, 5-15-175, 7-17-20',
+  sourceUrl: CHAPTER_15,
+  quote:
+    'Municipal election commissions certify results not later than three days following the election, and county boards certifying municipal elections transmit statements by noon on the Saturday next following the election (by law, not later than the Saturday after the vote).',
+  validFrom: '2016-01-01',
+  validTo: null,
+};
+
+function certificationDate(contest: ContestRef): Computed<IsoDate> | null {
+  if (contest.kind !== 'general' && contest.kind !== 'general_runoff') {
+    return null;
+  }
+  return { value: firstWeekdayAfter(contest.date, SATURDAY), citation: MUNICIPAL_CANVASS };
+}
+
 /** South Carolina's municipal family: offices elected on days each municipality sets. */
 export const scMunicipalPart: StateRulesPart = {
   family: 'municipal',
@@ -249,7 +279,6 @@ export const scMunicipalPart: StateRulesPart = {
   runPlanOfficeTypes: [...SC_MUNI_RUN_PLAN_TYPES],
   contests,
   filingTracks,
-  // No contest, so no canvass (D-322).
-  certificationDate: () => null,
+  certificationDate: ({ contest }) => certificationDate(contest),
   runPlan,
 };

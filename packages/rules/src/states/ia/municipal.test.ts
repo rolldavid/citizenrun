@@ -349,8 +349,13 @@ describe('Iowa municipal family', () => {
     ).toEqual([]);
   });
 
-  it('no certification date is given', () => {
-    expect(rules.certificationDate({ office: COUNCIL, contest: general('2025-11-04') })).toBeNull();
+  it('city and township elections certify by the second Tuesday after the election', () => {
+    const cert2025 = rules.certificationDate({ office: COUNCIL, contest: general('2025-11-04') });
+    expect(cert2025?.value).toBe('2025-11-18');
+    expect(cert2025?.citation.citation).toBe('Iowa Code § 50.24');
+    expect(
+      rules.certificationDate({ office: COUNCIL, contest: general('2023-11-07') })?.value,
+    ).toBe('2023-11-21');
   });
 
   it('holidays come from the federal list in the family test', () => {

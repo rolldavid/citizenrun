@@ -1,0 +1,11 @@
+{
+  "url": "https://boe.clermontcountyohio.gov/2025GENSummayOfficialResults.pdf",
+  "fetchedAt": "2026-12-27T13:31:30.000Z",
+  "sha256": "e41eae8b3ad3704e4263d2cafeb6655977d70aaa2af69b6819dd1ec3fdac8914",
+  "contentType": "text/plain",
+  "originalSha256": "20acab44f0a82451806041875a7582bb079fea7c4603c09f1913e5b4482c0d3b",
+  "transformations": [
+    "extracted reading-order text lines from pages 1,3,5,6,8,9,10 of the official PDF with unpdf",
+    "normalized line endings to LF; source contains only public ballot names and vote totals with no personal contact info"
+  ]
+}

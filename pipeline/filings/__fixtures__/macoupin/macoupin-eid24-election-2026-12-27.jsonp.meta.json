@@ -1,0 +1,10 @@
+{
+  "url": "https://www.macoupinvotes.gov/ce/mobile/seam/resource/rest/election/getElection?eid=24&lang=en-US&callback=cb",
+  "fetchedAt": "2026-12-27T13:11:00.000Z",
+  "sha256": "cb0e3f4cc23a805c975b6e6cd72dd69da0db644565ee05ecfd3d30fd7ccda349",
+  "contentType": "application/javascript",
+  "originalSha256": "0bcbae74cf539bec685f11bf5ade24f1e321dd7b797a287da459a501c49b20b9",
+  "transformations": [
+    "normalized line endings to LF; election metadata contains no candidate names or contact fields"
+  ]
+}

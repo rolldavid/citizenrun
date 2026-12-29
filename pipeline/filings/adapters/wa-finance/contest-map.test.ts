@@ -9,7 +9,7 @@ import type { WaFinanceRead } from './adapter.ts';
 import { WA_FINANCE_CONTEST_RULES, contestOf, resolveOffice } from './contest-map.ts';
 
 const FIXTURE = readFileSync(
-  join(import.meta.dirname, '__fixtures__', 'wa-finance-2026-12-07.csv'),
+  join(import.meta.dirname, '__fixtures__', 'wa-finance-2026-12-27.csv'),
 );
 
 /** The fixture's records read as the adapter reads them, by filer name. */

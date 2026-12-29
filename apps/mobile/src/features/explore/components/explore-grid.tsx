@@ -1,7 +1,8 @@
 import { canvasColorsFrom } from '@citizenrun/cards';
 import type { CardContext } from '@citizenrun/cards';
 import { assertNever } from '@citizenrun/shared';
-import { useMemo } from 'react';
+import type { ExplorePhase } from '@citizenrun/shared';
+import { useContext, useMemo } from 'react';
 import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
@@ -9,8 +10,10 @@ import type { ViewStyle } from 'react-native';
 import { navigateTo } from '@/lib/navigation';
 import { EmptyState } from '@/ui/components/empty-state';
 import { Button } from '@/ui/components/button';
+import { ListUnderContext } from '@/ui/components/list-under';
 import { MediaGrid } from '@/ui/components/media-grid';
 import type { MediaGridProps } from '@/ui/components/media-grid';
+import { NewPostsPill } from '@/ui/components/new-posts-pill';
 import { Notice } from '@/ui/components/notice';
 import { Skeleton } from '@/ui/components/skeleton';
 import { Text } from '@/ui/components/text';
@@ -18,7 +21,7 @@ import { useFontsReady } from '@/ui/fonts';
 import { presentPostCell } from '@/ui/present/post-cell';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { useTheme } from '@/ui/theme';
-import { color, issue, space } from '@/ui/tokens';
+import { color, issue, space, z } from '@/ui/tokens';
 
 import { levelOffices } from '../map/level-words';
 import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types';
@@ -26,7 +29,7 @@ import type { ExploreCell, ExploreReadyData } from '../view-models/explore.types
 import { candidateCellPresenter } from './candidate-cell';
 import { EXPLORE_TEST_IDS } from './explore-test-ids';
 import { ExploreVisitorNotice } from './explore-visitor-notice';
-import { exploreCellPresenter } from './present-explore';
+import { exploreCellPresenter, presentPhaseHeadings } from './present-explore';
 import { useExploreT } from './use-explore-t';
 
 export type ExploreGridProps = {
@@ -38,7 +41,13 @@ export type ExploreGridProps = {
   columns: 2 | 3 | 4 | 5;
   /** 'edge': from edge to edge with a pip between the tiles, on narrow phones. 'column': a step apart. */
   form: 'edge' | 'column';
+  /** Told the part of the list being read, once its heading has gone up out of view; null before any. */
+  onReading: (phase: ExplorePhase | null) => void;
 };
+
+/** What the id of a part's heading begins with. */
+const PHASE_ID = 'phase-';
+const PHASES: readonly ExplorePhase[] = ['mine', 'state', 'nation'];
 
 /** Where the grid keeps its scroll offset, each run its own: a new one opens at its top. */
 const RESTORE_KEY = '/explore#grid';
@@ -47,6 +56,8 @@ const UNDER_NOTICE: ViewStyle = { paddingBottom: space.x3, gap: space.x3 };
 const LIST_END: ViewStyle = { alignItems: 'center', gap: space.x2, paddingVertical: space.x6 };
 /** A sentence in the grid's place keeps clear of the grid's sides. */
 const NOTHING: ViewStyle = { paddingHorizontal: space.x4 };
+// The button over a list that was read before the likes changed, under what covers the list's top.
+const UPDATED: ViewStyle = { position: 'absolute', left: 0, right: 0, zIndex: z.sticky };
 const LIST_END_BUTTON: ViewStyle = { paddingTop: space.x2 };
 
 /** What stands in a cell until the app's faces have loaded: a canvas is never drawn in a fallback face. */
@@ -185,6 +196,25 @@ function NothingHere({ data }: { data: ExploreReadyData }): JSX.Element {
       />
     );
   }
+  if (data.selectedIssueId !== null) {
+    // The other filters stay: only the topic goes.
+    return (
+      <EmptyState
+        kind="empty"
+        art="chair"
+        title={t('explore:topics.emptyTitle')}
+        body={t('explore:topics.emptyBody')}
+        action={{
+          label: t('explore:topics.clear'),
+          onPress: () => {
+            data.onSelectIssue(null);
+          },
+          variant: 'secondary',
+          testID: EXPLORE_TEST_IDS.emptyClearIssue,
+        }}
+      />
+    );
+  }
   const { level, voteWithin } = data.filters;
   // Among the votes to come, no office found says nothing of the open seats.
   const openSeat = data.filters.openSeat && voteWithin === null;
@@ -240,6 +270,7 @@ export function ExploreGrid({
   ctx,
   columns,
   form,
+  onReading,
 }: ExploreGridProps): JSX.Element {
   const { t } = useExploreT();
   const theme = useTheme();
@@ -261,26 +292,37 @@ export function ExploreGrid({
   );
   // And one that keeps each candidate's cell.
   const presentCandidate = useMemo(() => candidateCellPresenter(t, ctx, colors), [t, ctx, colors]);
-  const cells = useMemo(() => {
+  const drawnCells = useMemo(() => {
     const wait: ReactElement<{ width: number }> = <CellWait width={0} flush={edge} />;
-    return grid.items.flatMap((cell: ExploreCell): MediaGridProps['cells'][number][] => {
+    return grid.items.map((cell: ExploreCell): MediaGridProps['cells'][number] => {
       switch (cell.kind) {
         case 'office': {
           const drawn = present(cell.office);
           // A canvas waits for the app's faces; a photo waits for nothing.
-          return [fontsReady ? drawn : { ...drawn, canvas: wait }];
+          return fontsReady ? drawn : { ...drawn, canvas: wait };
         }
         case 'post':
-          return [presentPostCell(cell, t)];
+          return presentPostCell(cell, t);
         case 'candidate': {
           const drawn = presentCandidate(cell);
-          return [fontsReady ? drawn : { ...drawn, canvas: wait }];
+          return fontsReady ? drawn : { ...drawn, canvas: wait };
         }
         default:
           return assertNever(cell);
       }
     });
   }, [grid.items, present, presentCandidate, t, fontsReady, edge]);
+  // The part of the list that begins at a cell is named over it.
+  const cells = useMemo(() => {
+    const headings = presentPhaseHeadings(data, t);
+    return drawnCells.flatMap((cell, index): MediaGridProps['cells'][number][] => {
+      const text = headings[index] ?? null;
+      const phase = grid.items[index]?.phase;
+      return text === null || phase === undefined
+        ? [cell]
+        : [{ kind: 'heading', id: `${PHASE_ID}${phase}`, text }, cell];
+    });
+  }, [drawnCells, grid.items, data, t]);
 
   const header = <GridHeader data={data} edge={edge} />;
   // The day's reading is done: trying again helps no one, so the grid ends where it stands.
@@ -289,32 +331,58 @@ export function ExploreGrid({
   // A grid that ended with no cell has nothing to show.
   const none = cells.length === 0 && status === 'end';
 
+  const above = useContext(ListUnderContext);
+  const { onScrolled } = grid;
+  const under = useMemo(
+    () => ({
+      room: above?.room ?? 0,
+      away: above?.away ?? 0,
+      onScroll: (offset: number, most: number) => {
+        onScrolled(offset);
+        above?.onScroll(offset, most);
+      },
+    }),
+    [above, onScrolled],
+  );
   return (
-    <MediaGrid
-      columns={columns}
-      gap={edge ? 'pip' : 'x2'}
-      cells={cells}
-      onCellHover={data.onHoverCell}
-      marked={data.markedCells}
-      // The list draws its empty state only while it is ready: a list that ended with nothing is that.
-      status={none ? 'ready' : status}
-      header={header}
-      empty={
-        <View>
-          {header}
-          <View style={NOTHING}>
-            <NothingHere data={data} />
+    <ListUnderContext.Provider value={under}>
+      <MediaGrid
+        columns={columns}
+        gap={edge ? 'pip' : 'x2'}
+        cells={cells}
+        onCellHover={data.onHoverCell}
+        onHeadingPassed={(id) => {
+          onReading(PHASES.find((phase) => id === `${PHASE_ID}${phase}`) ?? null);
+        }}
+        marked={data.markedCells}
+        // The list draws its empty state only while it is ready: a list that ended with nothing is that.
+        status={none ? 'ready' : status}
+        header={header}
+        empty={
+          <View>
+            {header}
+            <View style={NOTHING}>
+              <NothingHere data={data} />
+            </View>
           </View>
-        </View>
-      }
-      {...(data.visitor?.reachedLimit === true ? { end: <VisitorListEnd data={data} /> } : {})}
-      onEndReached={grid.onEndReached}
-      onRetryMore={grid.onRetryMore}
-      onRefresh={data.onRefresh}
-      refreshing={refreshing}
-      restoreKey={`${RESTORE_KEY}-${String(grid.run)}`}
-      scrollToTopRequest={grid.run}
-      testID={EXPLORE_TEST_IDS.grid}
-    />
+        }
+        {...(data.visitor?.reachedLimit === true ? { end: <VisitorListEnd data={data} /> } : {})}
+        onEndReached={grid.onEndReached}
+        onRetryMore={grid.onRetryMore}
+        onRefresh={data.onRefresh}
+        refreshing={refreshing}
+        restoreKey={`${RESTORE_KEY}-${String(grid.run)}`}
+        scrollToTopRequest={grid.run}
+        testID={EXPLORE_TEST_IDS.grid}
+      />
+      <View style={[UPDATED, { top: under.room }]} pointerEvents="box-none">
+        <NewPostsPill
+          visible={grid.updatesReady}
+          label={t('explore:topics.showUpdated')}
+          onPress={grid.onShowUpdated}
+          testID={EXPLORE_TEST_IDS.showUpdated}
+        />
+      </View>
+    </ListUnderContext.Provider>
   );
 }

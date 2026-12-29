@@ -48,7 +48,7 @@ function expectRows(): void {
   expect(flagged.flag).toBe('5 days to file');
   expect(flagged.deadline).toBe('Closes Fri, Nov 20');
   const unknown = presentOfficeRow(OFFICE_FIXTURES.allUnknown, t, ctx);
-  expect(unknown.line.endsWith('· pay not known yet')).toBe(true);
+  expect(unknown.line).toBe('Fixture Alder, ZZ');
   expect(unknown.deadline).toBe('Filing closes: date unavailable');
 }
 
@@ -187,8 +187,7 @@ describe('presentOfficeRow', () => {
 
   it('never blank', () => {
     const row = presentOfficeRow(OFFICE_FIXTURES.allUnknown, t, ctx);
-    expect(row.line).toBe('Fixture Alder, ZZ · pay not known yet');
-    expect(row.line.endsWith('· pay not known yet')).toBe(true);
+    expect(row.line).toBe('Fixture Alder, ZZ');
     expect(row.deadline).toBe('Filing closes: date unavailable');
     expect(row.flag).toBeNull();
     // That the next election is not known is said in words too, and a closed window keeps its date.

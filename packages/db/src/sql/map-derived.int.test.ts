@@ -450,8 +450,9 @@ describe('the special shapes and the filter counts', () => {
       hoursPerWeek: '45',
       ease: '35',
       nextFilingDeadline: '2027-03-20',
+      vacantSeatsUpNext: 1,
     });
-    await office(county.id, 'county-clerk', 1, {
+    const clerk = await office(county.id, 'county-clerk', 1, {
       payAnnualCents: 1_000_000,
       fitsDayJob: 'likely',
       hoursPerWeek: '10',
@@ -459,8 +460,9 @@ describe('the special shapes and the filter counts', () => {
       placeholder: true,
     });
     await office(water.id, 'water-district-board', 1);
+    // A term limit of our own count makes the clerk's seat likely open, which is not a vacancy.
     await insertOfficeholder(db(), {
-      officeId: sheriff,
+      officeId: clerk,
       termLimited: true,
       termEnd: '2028-12-31',
     });
@@ -469,9 +471,11 @@ describe('the special shapes and the filter counts', () => {
       nextFilingDeadline: '2028-01-01',
       vacantSeatsUpNext: 1,
     });
-    // Its seat fell empty in the term the last vote filled.
-    await insertElection(db(), { officeId: fireBoard, electionDate: '2025-11-04' });
-    await insertOfficeholder(db(), { officeId: fireBoard, until: '2027-02-01' });
+    // Both seats fell empty in the term the last vote filled.
+    for (const officeId of [sheriff, fireBoard]) {
+      await insertElection(db(), { officeId, electionDate: '2025-11-04' });
+      await insertOfficeholder(db(), { officeId, until: '2027-02-01' });
+    }
     await refreshDistrictOfficeCounts(db(), { state: 'ZZ', issues, today: TODAY });
     while ((await refreshSpecialShapes(db(), 1)) > 0);
     return { issues, water, precinct };
@@ -538,11 +542,23 @@ describe('the special shapes and the filter counts', () => {
     const after = await selectTileFilterKeys(db(), { issues, now: NOW });
     expect(new Set(after.profiles)).toEqual(new Set([...before.profiles, profile]));
     expect(new Set(after.days)).toEqual(new Set([...before.days, day]));
-    expect(new Set(after.open)).toEqual(new Set([...(before.open ?? []), day]));
-    expect(after.votes).toEqual([`${String(DAY + 32)}.1.${day}`]);
+    // A term limit makes the seat likely open: the keys do not call it open.
+    expect(new Set(after.open)).toEqual(new Set(before.open));
+    expect(after.votes).toEqual([`${String(DAY + 32)}.0.${day}`]);
+    // A vacancy that a source states does.
+    await db().execute(
+      sql`update officeholders set until = '2027-02-01' where office_id = ${officeId}::uuid`,
+    );
+    await insertElection(db(), { officeId, electionDate: '2024-11-05' });
+    await db().execute(
+      sql`update offices set vacant_seats_up_next = 1 where id = ${officeId}::uuid`,
+    );
+    const vacant = await selectTileFilterKeys(db(), { issues, now: NOW });
+    expect(new Set(vacant.open)).toEqual(new Set([...(before.open ?? []), day]));
+    expect(vacant.votes).toEqual([`${String(DAY + 32)}.1.${day}`]);
   });
 
-  it('counts the seats known to be open on every kind of feature, with their day and profile', async () => {
+  it('counts the vacant seats on every kind of feature, with their day and profile', async () => {
     const { issues } = await world();
     const openOf = (props: Record<string, unknown> | undefined): Record<string, unknown> =>
       Object.fromEntries(
@@ -565,10 +581,11 @@ describe('the special shapes and the filter counts', () => {
     expect(openOf(cell)).toEqual({ [sheriff]: 1, 'u:0.x0000.2': 1 });
     const keys = await selectTileFilterKeys(db(), { issues, now: NOW });
     expect(keys.open?.map((key) => `u:${key}`).sort()).toEqual(Object.keys(openOf(cell)).sort());
-    // A term that is over opens nothing.
-    const later = new Date('2027-09-01T18:00:00.000Z');
-    await db().execute(sql`update officeholders set term_ended_on = '2027-06-30'`);
-    const [after] = await propsOf(officeTileFeatures({ ...base, now: later, legend: MAP_LEGEND }));
+    // A vacancy that a load has taken back opens nothing.
+    await db().execute(
+      sql`update offices set vacant_seats_up_next = 0 where office_type_id = 'sheriff'`,
+    );
+    const [after] = await propsOf(officeTileFeatures({ ...base, legend: MAP_LEGEND }));
     expect(openOf(after)).toEqual({ 'u:0.x0000.2': 1 });
   });
 
@@ -596,7 +613,7 @@ describe('the special shapes and the filter counts', () => {
     const z = 12;
     const base = { z, ...tileAt(INSIDE, z), issues, now: NOW };
     const inCounty = {
-      // The sheriff's seat is known to be open and files; the clerk's has neither.
+      // The sheriff's seat is vacant and files; the clerk's is likely open at most and has no day.
       [`v:${String(DAY + 30)}.1.${String(DAY + 15)}.c3001.1`]: 1,
       [`v:${String(DAY + 210)}.0.0.c1132.2`]: 1,
     };

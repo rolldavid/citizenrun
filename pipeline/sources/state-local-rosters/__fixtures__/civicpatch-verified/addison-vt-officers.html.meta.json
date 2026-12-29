@@ -1,0 +1,10 @@
+{
+  "url": "https://addisonvt.gov/election-voter-information/elected-appointed-officers/",
+  "fetchedAt": "2026-12-27T11:39:38.756Z",
+  "sha256": "d7b846883573c868fb62557ecd3f8359922a689edb4d8d1dcddbe067da53637d",
+  "contentType": "text/html",
+  "originalSha256": "5112a5d0edabf0ffd8089d4d62f8d78081fa1bdd97fc7e7ca23469dda49c379b",
+  "transformations": [
+    "Extracted Select Board and Moderator officer cards, removed script/style elements, and redacted all emails, phone numbers, and street addresses."
+  ]
+}

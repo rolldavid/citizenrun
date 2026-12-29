@@ -1,0 +1,11 @@
+{
+  "url": "https://www.co.barron.wi.us/municipal.cfm",
+  "fetchedAt": "2026-12-27T13:09:38.906Z",
+  "sha256": "ec63f094ecb2da3be75d5394b5415c421a3d5271423a3ae855bfe34ca6d49a05",
+  "contentType": "text/html",
+  "originalSha256": "fbcdd7bd001749141ddbc991ab3ff0bb6c7c7efc2ef07f77220c4d72543f471f",
+  "transformations": [
+    "extracted table rows for City of Barron, Town of Doyle, and Village of Almena and normalized line endings to LF",
+    "dropped address, phone, and email columns from every row"
+  ]
+}

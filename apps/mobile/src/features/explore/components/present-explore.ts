@@ -8,13 +8,12 @@ import {
   orderValueText,
   runAgainstAltText,
 } from '@citizenrun/cards';
-import type { CanvasColors, CardContext, RunAgainstData, ThumbModel } from '@citizenrun/cards';
-import { STATE_CODES, assertNever, formatNumber } from '@citizenrun/shared';
-import type { Issue, OfficeSummary, TFunction } from '@citizenrun/shared';
+import type { CanvasColors, CardContext, RunAgainstData } from '@citizenrun/cards';
+import { STATE_CODES, assertNever, formatNumber, openSeatCertainty } from '@citizenrun/shared';
+import type { ExplorePhase, OfficeSummary, TFunction } from '@citizenrun/shared';
 import { createElement } from 'react';
 
 import type { OfficeEntry } from '@/lib/view-models/common.types';
-import type { ChipRowProps } from '@/ui/components/chip-row';
 import type { MapSheetProps } from '@/ui/components/map-sheet';
 import type { MediaGridProps } from '@/ui/components/media-grid';
 import { issueShortName } from '@/ui/present/issue-short-name';
@@ -41,17 +40,9 @@ import { errorSentence } from './use-explore-t';
 export type ExploreScope = NonNullable<ExploreFilters['scope']>;
 export type ExploreGridCell = Extract<MediaGridProps['cells'][number], { kind: 'canvas' }>;
 
-/** The id of the chip that stands for the viewer's own issues. */
-export const MINE_CHIP_ID = 'mine';
-
 const KNOWN_STATES: ReadonlySet<string> = new Set(STATE_CODES);
 
-/** What an issue is called on a chip and in a sentence: its short name, else the name it is stored with. */
-function issueLabel(issue: Issue, t: TFunction): string {
-  return issueShortName(issue.id, t) ?? issue.name;
-}
-
-/** The chosen issue as a sentence names it; null for "My issues" and for an issue nobody can name. */
+/** The chosen issue as a sentence names it; null for all issues and for an issue nobody can name. */
 function chosenIssueLabel(data: ExploreReadyData, t: TFunction): string | null {
   const id = data.selectedIssueId;
   if (id === null) {
@@ -60,19 +51,30 @@ function chosenIssueLabel(data: ExploreReadyData, t: TFunction): string | null {
   return issueShortName(id, t) ?? data.issues.find((each) => each.id === id)?.name ?? null;
 }
 
-/** The name of the state the grid's first office is in; null when no office or no such state is known. */
+/**
+ * The name of the state the grid's list is of, as the answer names it or as its first office does; null
+ * when none is known.
+ */
 function stateName(data: ExploreReadyData, t: TFunction): string | null {
   const first = data.grid.items.find((cell) => cell.kind === 'office');
-  const code = first?.kind === 'office' ? first.office.office.state : undefined;
+  const code =
+    data.grid.state ?? (first?.kind === 'office' ? first.office.office.state : undefined);
   if (code === undefined || !KNOWN_STATES.has(code)) {
     return null;
   }
   return t(`common:state.${code.toLowerCase()}`);
 }
 
-/** The scope in force: the chosen one, else the viewer's districts, else the whole country. */
+/**
+ * The scope the list begins with: the chosen one, else the viewer's districts, or the first part of the
+ * list that has something where they have nothing, else the whole country.
+ */
 function scopeOf(data: ExploreReadyData): ExploreScope {
-  return data.filters.scope ?? (data.hasLocation ? 'mine' : 'nation');
+  const { filters, grid, hasLocation } = data;
+  if (filters.scope !== null) return filters.scope;
+  // What the list holds says it: the account may still be without the location, or already without it.
+  const begins = grid.isStandIn ? 'nation' : grid.items[0]?.phase;
+  return begins ?? (hasLocation ? 'mine' : 'nation');
 }
 
 /** What stands between a heading and its count. */
@@ -94,10 +96,9 @@ export function presentKind(kind: ExploreKind, t: TFunction): string {
   }
 }
 
-/** Where the offices of the grid are, and the issue they touch when one is chosen. */
-function scopeWords(data: ExploreReadyData, t: TFunction): string {
+/** Where the offices of a part of the grid are, and the issue they touch when one is chosen. */
+function scopeWords(scope: ExploreScope, data: ExploreReadyData, t: TFunction): string {
   const issue = chosenIssueLabel(data, t);
-  const scope = scopeOf(data);
   switch (scope) {
     case 'mine': {
       const code = data.visitor?.zip.code ?? null;
@@ -127,13 +128,15 @@ function scopeWords(data: ExploreReadyData, t: TFunction): string {
 /**
  * The heading of the results: where the offices are, and how many there are when that was counted;
  * no count is ever estimated. While a place is chosen on the map it names the place, whose own panel
- * carries the count; with the offices left out it names the kinds that are shown.
+ * carries the count; with the offices left out it names the kinds that are shown. `reading` is the part of
+ * the list whose heading has gone up under this one: it then says that part's words.
  */
 export function presentResultsHead(
   data: ExploreReadyData,
   t: TFunction,
   locale: string,
   place: string | null = null,
+  reading: ExplorePhase | null = null,
 ): { title: string; count: string | null } {
   if (place !== null) {
     return { title: t('explore:results.place', { place }), count: null };
@@ -143,10 +146,49 @@ export function presentResultsHead(
     const kinds = EXPLORE_KINDS.filter((kind) => show[kind]).map((kind) => presentKind(kind, t));
     return { title: kinds.join(BETWEEN), count: null };
   }
+  const scope = scopeOf(data);
+  // Of a list that has been read again since, only a part it still holds.
+  if (
+    reading !== null &&
+    reading !== scope &&
+    data.grid.items.some(({ phase }) => phase === reading)
+  ) {
+    return { title: phaseHeading(reading, data, t), count: null };
+  }
+  // The offices of the person's own districts are what is counted when no scope is chosen.
+  const counted = data.filters.scope !== null || data.grid.source === 'offices' || scope === 'mine';
   return {
-    title: scopeWords(data, t),
-    count: data.total === null ? null : `${BEFORE_COUNT}${formatNumber(data.total, locale)}`,
+    title: scopeWords(scope, data, t),
+    count:
+      data.total === null || !counted ? null : `${BEFORE_COUNT}${formatNumber(data.total, locale)}`,
   };
+}
+
+/** The heading over the part of the list that follows another one. */
+function phaseHeading(phase: ExplorePhase, data: ExploreReadyData, t: TFunction): string {
+  const state = phase === 'state' ? stateName(data, t) : null;
+  if (state === null) return scopeWords(phase, data, t);
+  const issue = chosenIssueLabel(data, t);
+  return issue === null
+    ? t('explore:results.moreState', { state })
+    : t('explore:results.moreStateIssue', { state, issue });
+}
+
+/**
+ * The heading that stands before each cell of the grid where one part of the list ends and the next
+ * begins; null before every other cell. The heading over the list names its first part. A list without
+ * offices is of kinds and says no place.
+ */
+export function presentPhaseHeadings(
+  data: ExploreReadyData,
+  t: TFunction,
+): readonly (string | null)[] {
+  let current: ExplorePhase = scopeOf(data);
+  return data.grid.items.map(({ phase }) => {
+    if (phase === undefined || phase === current || !data.filters.show.office) return null;
+    current = phase;
+    return phaseHeading(phase, data, t);
+  });
 }
 
 /**
@@ -233,31 +275,6 @@ export function presentSortGroup(group: SortGroup, t: TFunction): string {
   }
 }
 
-/** The chips: "My issues", or "All issues" for a person with none; then the viewer's issues, then the others, each group in the issues' order. */
-export function presentChips(
-  issues: readonly Issue[],
-  viewerIssueIds: readonly string[],
-  t: TFunction,
-): ChipRowProps['chips'] {
-  const ordered = [...issues].sort((a, b) => a.sort - b.sort);
-  const mine = new Set(viewerIssueIds);
-  const chipOf = (issue: Issue): ChipRowProps['chips'][number] => ({
-    kind: 'issue',
-    id: issue.id,
-    issueId: issue.id,
-    label: issueLabel(issue, t),
-  });
-  return [
-    {
-      kind: 'plain',
-      id: MINE_CHIP_ID,
-      label: mine.size > 0 ? t('explore:chips.mine') : t('explore:chips.all'),
-    },
-    ...ordered.filter((issue) => mine.has(issue.id)).map(chipOf),
-    ...ordered.filter((issue) => !mine.has(issue.id)).map(chipOf),
-  ];
-}
-
 /** The value of the order in force. A row says the pay a year itself, known or not. */
 function rowOrderValue(
   office: OfficeSummary,
@@ -268,15 +285,8 @@ function rowOrderValue(
   return sort === 'pay' ? null : orderValueText(office, sort, t, ctx);
 }
 
-/** Why the seat is open or likely open, as a row says it; null where neither is known. */
-function rowOpenSeat(office: OfficeSummary, t: TFunction): string | null {
-  return office.openSeat === 'not_running'
-    ? t('explore:tile.openNotRunning')
-    : openSeatText(office, t);
-}
-
 /**
- * What a row says besides its pay and its dates: the day of its vote in a list of the votes to come, why
+ * What a row says besides its pay and its dates: the day of its vote in a list of the votes to come, that
  * its seat is open, and the value of the order in force.
  */
 function rowFacts(
@@ -288,30 +298,16 @@ function rowFacts(
 ): string[] {
   return [
     byVote ? nextVoteText(office, t, ctx) : null,
-    rowOpenSeat(office, t),
+    openSeatText(office, t),
     rowOrderValue(office, sort, t, ctx),
   ].filter((part) => part !== null);
 }
 
-/**
- * The office's tile as the grid draws it. A foot with no figure says that the pay is not known, so no
- * tile stands with an empty foot beside the others. The pill of a seat whose holder is not among the
- * candidates says what that means; the tile's name and its row give the reason.
- */
-function gridThumb(
-  data: RunAgainstData,
-  t: TFunction,
-  ctx: CardContext,
-  sort: ExploreSort,
-  byVote: boolean,
-): Extract<ThumbModel, { kind: 'office' }> {
-  const model = buildOfficeThumb(data, t, ctx, sort, byVote ? 'vote' : 'filing');
-  return {
-    ...model,
-    missing:
-      model.figure === null && model.missing === null ? t('cards:thumb.payUnknown') : model.missing,
-    open: data.office.openSeat === 'not_running' ? t('explore:tile.likelyOpen') : model.open,
-  };
+/** The office with no word of a seat that is only likely to be open: the cell's name says facts alone. */
+function withoutGuess(office: OfficeSummary): OfficeSummary {
+  return office.openSeat === null || openSeatCertainty(office.openSeat) === 'certain'
+    ? office
+    : { ...office, openSeat: null };
 }
 
 /**
@@ -329,7 +325,7 @@ export function presentExploreCell(
   /** The grid is of the votes to come: the cell says the day of its vote. */
   byVote = false,
 ): ExploreGridCell {
-  const { office } = entry;
+  const office = withoutGuess(entry.office);
   // An office that comes from a list has no stage result with it.
   const data: RunAgainstData = {
     office,
@@ -341,20 +337,17 @@ export function presentExploreCell(
   const row = presentRowCard(office, t, ctx);
   const facts = rowFacts(office, sort, byVote, t, ctx);
   const vote = byVote ? nextVoteText(office, t, ctx) : null;
-  // The card's own name says a seat that is vacant; one that is only likely open is said here.
-  const open = office.openSeat === 'vacant' ? null : rowOpenSeat(office, t);
   return {
     kind: 'canvas',
     id: office.id,
     // The grid gives the thumbnail its cell's width.
     canvas: createElement(ThumbnailCanvas, {
-      model: gridThumb(data, t, ctx, sort, byVote),
+      model: buildOfficeThumb(data, t, ctx, sort, byVote ? 'vote' : 'filing'),
       colors,
       width: 0,
     }),
     altText: [
       alt,
-      ...(open === null ? [] : [`${open}.`]),
       ...(vote === null ? [] : [`${vote}.`]),
       ...(value === null ? [] : [t('explore:sort.value', { value })]),
     ].join(' '),
@@ -420,7 +413,7 @@ export function presentFilterButtonLabel(count: number, t: TFunction): string {
  * The selected place as C-MapSheet draws it. A place with no name takes its first office's title.
  * A state, a county, a city or a township lists its offices by level of government, the place's
  * own level first; anything else lists its own offices, each with its level's mark. A row carries
- * its lead issue only in "My issues" mode. What could not be read says so in the failure's own
+ * its lead issue only where the map is colored by one. What could not be read says so in the failure's own
  * sentence, with a button that reads it again; an area that is too large gets the zoom-in sentence.
  */
 export function presentSheet(
@@ -432,7 +425,6 @@ export function presentSheet(
 ): Omit<MapSheetProps, 'onCoveredHeightChange' | 'testID'> {
   const { offices, errorCode, byLevel } = sheet;
   const shared = {
-    caution: t('common:confirmBeforeFiling'),
     onSwipePlace: sheet.onSwipePlace,
     onHoverOffice: sheet.onHoverOffice,
     closeLabel: t('explore:map.showWholeMap'),

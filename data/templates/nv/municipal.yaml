@@ -3481,6 +3481,154 @@ government_types:
           source_url: https://www.leg.state.nv.us/CityCharters/CtyYCC.html
           quote: 'On the first Tuesday after the first Monday in November 2022, and at each successive interval of 4 years, there must be elected by the qualified voters of the City, at a general municipal election to be held for that purpose, two Council Members, who shall hold office for a period of 4 years and until their successors have been elected and qualified.'
           citation: 'Yerington City Charter § 5.010(2)'
+      - key: general-law-city-council-five
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Ely|Fernley|West Wendover|Winnemucca) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 5
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'If a city of population category two or three is: (a) Divided into wards, the city council must be composed of three or five council members'
+            citation: 'NRS 266.220(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+          quote: 'If a city of population category two or three is: (a) Divided into wards, the city council must be composed of three or five council members'
+          citation: 'NRS 266.220(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293C.html
+          quote: 'The terms of office of the mayor and the council members are 4 years, which terms must be staggered.'
+          citation: 'NRS 293C.145(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/nrs/nrs-293c.html'
+          quote: 'qualify and enter upon the discharge of their respective duties on the first regular meeting of that body next succeeding that in which the canvass of returns was made'
+          citation: 'NRS 293C.387(8)'
+        schedule: nv_muni_general_law
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.leg.state.nv.us/NRS/NRS-278.html
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.'
+            citation: 'NRS 278.020(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'The city council shall annually, at the time prescribed by law for levying taxes for state and county purposes, levy a tax not exceeding 3 percent upon the assessed value of all real estate and personal property within the city made taxable by law'
+            citation: 'NRS 266.605(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293C.html
+          quote: 'The terms of office of the mayor and the council members are 4 years, which terms must be staggered.'
+          citation: 'NRS 293C.145(2)'
+      - key: general-law-city-council-three
+        office_type: city-council
+        applies_to:
+          name_pattern: '^(?:Fallon|Lovelock) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Council'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'If a city of population category two or three is: (a) Divided into wards, the city council must be composed of three or five council members'
+            citation: 'NRS 266.220(2)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+          quote: 'If a city of population category two or three is: (a) Divided into wards, the city council must be composed of three or five council members'
+          citation: 'NRS 266.220(2)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293C.html
+          quote: 'The terms of office of the mayor and the council members are 4 years, which terms must be staggered.'
+          citation: 'NRS 293C.145(2)'
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/nrs/nrs-293c.html'
+          quote: 'qualify and enter upon the discharge of their respective duties on the first regular meeting of that body next succeeding that in which the canvass of returns was made'
+          citation: 'NRS 293C.387(8)'
+        schedule: nv_muni_general_law
+        track_set: nv_muni_nonpartisan
+        partisan:
+          value: false
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293.html
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: zoning-land-use
+            relevance: 3
+            source_url: https://www.leg.state.nv.us/NRS/NRS-278.html
+            quote: 'For the purpose of promoting health, safety, morals, or the general welfare of the community, the governing bodies of cities and counties are authorized and empowered to regulate and restrict the improvement of land and to control the location and soundness of structures.'
+            citation: 'NRS 278.020(1)'
+          - power: property-tax-levy
+            relevance: 3
+            source_url: https://www.leg.state.nv.us/NRS/NRS-266.html
+            quote: 'The city council shall annually, at the time prescribed by law for levying taxes for state and county purposes, levy a tax not exceeding 3 percent upon the assessed value of all real estate and personal property within the city made taxable by law'
+            citation: 'NRS 266.605(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: https://www.leg.state.nv.us/NRS/NRS-293C.html
+          quote: 'The terms of office of the mayor and the council members are 4 years, which terms must be staggered.'
+          citation: 'NRS 293C.145(2)'
       - key: city-council
         office_type: city-council
         applies_to: null
@@ -3494,6 +3642,20 @@ government_types:
         stagger: []
         term_years: null
         term_limit_terms: null
+        term_start:
+          value:
+            kind: 'window'
+            not_before:
+              kind: 'days_after_election'
+              days: 8
+            not_after:
+              kind: 'fixed'
+              month: 12
+              day: 31
+              year_offset: 0
+          source_url: 'https://www.leg.state.nv.us/nrs/nrs-293c.html'
+          quote: 'qualify and enter upon the discharge of their respective duties on the first regular meeting of that body next succeeding that in which the canvass of returns was made'
+          citation: 'NRS 293C.387(8)'
         schedule: nv_muni_general_law
         track_set: nv_muni_nonpartisan
         partisan:

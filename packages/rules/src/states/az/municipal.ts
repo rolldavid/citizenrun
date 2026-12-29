@@ -336,16 +336,16 @@ function filingTracks(
 const CANVASS = cite(
   'A.R.S. § 16-642(A)(3)',
   `${ARS}16/00642.htm`,
-  'The governing body of a city, town or special district shall meet and canvass the election not less than six days and not more than twenty days following the election.',
-  FROM_2024,
+  'The governing body of a city, town or special district shall meet and canvass the election not less than six days and not more than twenty days following the election (by law, not later than day 20).',
+  '2016-01-01',
 );
 
 function certificationDate(input: {
   readonly office: OfficeRef;
   readonly contest: ContestRef;
 }): Computed<IsoDate> | null {
-  const { office, contest } = input;
-  if (office.schedule === AZ_MUNI_LOCAL || contest.date < CANVASS.validFrom) {
+  const { contest } = input;
+  if (contest.date < CANVASS.validFrom) {
     return null;
   }
   switch (contest.kind) {

@@ -26,6 +26,9 @@ export type InventoryUnitOffice = {
   readonly slug: string;
   readonly title?: string;
   readonly identity?: string;
+  readonly districtKey?: string;
+  readonly seats?: number;
+  readonly bodySize?: number | null;
   /** Template properties inherited when a template `placeholder: true` office is replaced. */
   readonly templateKey?: string | null;
   readonly termYears?: number | null;
@@ -174,6 +177,17 @@ const MIXED_ROLE_OFFICE_TYPES: ReadonlySet<string> = new Set([
   'special-district-other',
 ]);
 
+/** Canonical role class for multi-officer municipal/township/county office types. */
+export type OfficerTitleClass =
+  | 'clerk'
+  | 'treasurer'
+  | 'collector'
+  | 'auditor'
+  | 'attorney'
+  | 'marshal'
+  | 'assessor'
+  | 'combined';
+
 /** Role words of a title (removing jurisdiction prefix and trailing `, Seat` label) for mixed-type checks. */
 function roleWordsOf(title: string, unitName: string): string {
   const withoutSeat = title.split(',')[0] ?? title;
@@ -186,6 +200,42 @@ function roleWordsOf(title: string, unitName: string): string {
   return norm;
 }
 
+const OFFICER_CLASS_PATTERNS: readonly (readonly [
+  cls: Exclude<OfficerTitleClass, 'combined'> | 'recorder',
+  pattern: RegExp,
+])[] = [
+  ['clerk', /\bclerk\b/u],
+  ['treasurer', /\btreasurer\b/u],
+  ['collector', /\b(?:tax collector|collector(?: of taxes)?|receiver(?: of taxes)?)\b/u],
+  ['auditor', /\b(?:auditor|controller|comptroller)\b/u],
+  ['attorney', /\b(?:attorney|solicitor|law director|director of law)\b/u],
+  ['marshal', /\bmarshal\b/u],
+  ['assessor', /\bassessor\b/u],
+  ['recorder', /\brecorder\b/u],
+];
+
+/**
+ * Classifies an officer title into a canonical role class (`clerk`, `treasurer`, `collector`,
+ * `auditor`, `attorney`, `marshal`, `assessor`, or `combined`) so two distinct offices sharing one
+ * office type (for example Clerk and Treasurer) never suppress each other while synonymous rule and
+ * template titles (for example `Tax Collector` and `Collector of Taxes`, or `Clerk` and `Town
+ * Clerk`) resolve to the same class without creating duplicates.
+ */
+export function officerTitleClass(title: string, unitName = ''): OfficerTitleClass | null {
+  const norm = roleWordsOf(title, unitName);
+  if (norm === '') return null;
+  const matched: (Exclude<OfficerTitleClass, 'combined'> | 'recorder')[] = [];
+  for (const [cls, pattern] of OFFICER_CLASS_PATTERNS) {
+    if (pattern.test(norm)) {
+      matched.push(cls);
+    }
+  }
+  if (matched.length >= 2) return 'combined';
+  const [only] = matched;
+  if (only === undefined || only === 'recorder') return null;
+  return only;
+}
+
 /** Whether any existing office on the unit already serves this inventory row. */
 function isRowServed(
   row: InventoryRow,
@@ -195,12 +245,17 @@ function isRowServed(
   const sameType = existing.filter((o) => o.officeTypeId === row.office_type_id);
   if (sameType.length === 0) return false;
   if (!MIXED_ROLE_OFFICE_TYPES.has(row.office_type_id)) return true;
-  // For mixed office types (e.g. county-row-other holding Coroner and Constable on one parish),
-  // compare titles so a Coroner office never suppresses Constable offices of the same type.
+  // For mixed office types (e.g. city-officer holding Clerk and Treasurer, or county-row-other
+  // holding Coroner and Constable), compare canonical title classes rather than raw title strings.
+  const rowClass = officerTitleClass(row.title, unitName);
   const rowRole = roleWordsOf(row.title, unitName);
   if (rowRole === '') return true;
   return sameType.some((office) => {
     if (office.title === undefined) return true;
+    const officeClass = officerTitleClass(office.title, unitName);
+    if (rowClass !== null || officeClass !== null) {
+      return rowClass === officeClass;
+    }
     const officeRole = roleWordsOf(office.title, unitName);
     return (
       officeRole === rowRole ||
@@ -245,16 +300,22 @@ function chooseRows(input: InventoryOfficesInput): {
     const existing = input.unitOffices.get(unitKey) ?? [];
     const stepThree = existing.filter((o) => o.placeholder && !o.fromPlaceholderEntry);
     if (stepThree.length > 0) {
-      // (1) A unit step 3 gives a placeholder: every row, and replace each placeholder unless it is
-      // a `city-council` placeholder with no `city-council` inventory row (a mayor contest alone
-      // never drops the council).
-      const hasCouncilRow = rows.some((row) => row.office_type_id === 'city-council');
+      // (1) A unit step 3 gives a placeholder: every row not already served by a modeled
+      // non-placeholder office, and replace each placeholder unless it is a `city-council`
+      // placeholder with no `city-council` inventory row (a mayor contest alone never drops
+      // the council).
+      const nonPlaceholder = existing.filter((o) => !o.placeholder);
+      const unservedRows =
+        nonPlaceholder.length === 0
+          ? rows
+          : rows.filter((row) => !isRowServed(row, unit.name, nonPlaceholder));
+      const hasCouncilRow = unservedRows.some((row) => row.office_type_id === 'city-council');
       const replaceable = stepThree.filter(
         (o) => o.officeTypeId !== 'city-council' || hasCouncilRow,
       );
       const inherited =
         replaceable.length === 1 && replaceable[0]?.partisan != null ? replaceable[0] : null;
-      for (const row of rows) {
+      for (const row of unservedRows) {
         chosen.push({
           row,
           unit,

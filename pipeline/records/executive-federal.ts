@@ -8,13 +8,22 @@ import { appendAll } from '../lib/arrays.ts';
 import type { BillPresidentActions } from '../sources/govinfo.ts';
 import { billStatusFileUrl } from '../sources/govinfo-bill.ts';
 import type { ExecutiveOrder, OrdersSkipped } from '../sources/federal-register.ts';
+import {
+  WHITEHOUSE_JOIN_MAX_DAYS,
+  joinWhiteHouseWithFederalRegister,
+  matchesWhiteHouseAndFederalRegister,
+} from '../sources/federal-register.ts';
+import type { WhiteHouseAction } from '../sources/whitehouse-feed.ts';
 import { senatePageUrl } from '../sources/senate-lis.ts';
 import type { SenateTieBreaker } from '../sources/senate-lis.ts';
 import { buildExecutiveOutput } from './executive-holders.ts';
 import type { HolderIndex } from './executive-holders.ts';
-import type { ExecutiveDraft, ExecutiveOutput } from './executive-types.ts';
+import type { ExecutiveDraft, ExecutiveOutput, ExecutiveRow } from './executive-types.ts';
 
 const SCOPE = 'US';
+
+/** Key reference prefix for White House executive orders awaiting their Federal Register number. */
+export const WHITEHOUSE_PENDING_REF_PREFIX = 'wh-';
 
 /** `by_whom` names the Vice President (saved file: "Vice President of the United States"). */
 const VICE_PRESIDENT = /\bVice President\b/iu;
@@ -50,9 +59,20 @@ export type FederalTieBreakersInput =
       readonly unavailable?: number;
     };
 
+export type FederalWhiteHouseInput =
+  | {
+      readonly status: 'ok';
+      readonly actions: readonly WhiteHouseAction[];
+    }
+  | { readonly status: 'refused' | 'unavailable' };
+
 export type FederalExecutiveInput = {
   readonly billStatus: FederalBillStatusInput;
   readonly orders: FederalOrdersInput;
+  /** Optional White House presidential actions RSS feed (orders stored pending Federal Register print). */
+  readonly whiteHouseFeed?: FederalWhiteHouseInput;
+  /** Additional known Federal Register orders (e.g. carried from last run) for deduplicating pending White House rows. */
+  readonly knownOrders?: readonly { readonly title: string; readonly signingDate: string }[];
   readonly tieBreakers: FederalTieBreakersInput;
   readonly holders: HolderIndex;
   readonly presidentOfficeKey: string;
@@ -114,6 +134,56 @@ function orderDraft(order: ExecutiveOrder, officeKey: string): ExecutiveDraft {
   };
 }
 
+function pendingWhiteHouseOrderDraft(action: WhiteHouseAction, officeKey: string): ExecutiveDraft {
+  return {
+    scope: SCOPE,
+    kind: 'executive_order',
+    ref: `${WHITEHOUSE_PENDING_REF_PREFIX}${action.postId}`,
+    officeKey,
+    namedActor: null,
+    measureKey: null,
+    identifier: null,
+    title: action.title,
+    date: action.signingDate,
+    actionText: 'Executive Order (pending Federal Register number)',
+    number: null,
+    agreementModel: null,
+    sourceUrl: action.url,
+    documentUrl: null,
+  };
+}
+
+/** True when a row is a pending White House executive order awaiting its Federal Register number. */
+export function isPendingWhiteHouseOrderRow(row: Pick<ExecutiveRow, 'key' | 'kind'>): boolean {
+  return (
+    row.kind === 'executive_order' &&
+    row.key.startsWith(`exec:${SCOPE}:executive_order:${WHITEHOUSE_PENDING_REF_PREFIX}`)
+  );
+}
+
+/**
+ * True when a carried pending White House order has been superseded by an official Federal Register
+ * executive order (matching title case-insensitively within `maxLagDays` of signing).
+ */
+export function isSupersededPendingOrder(
+  pendingRow: Pick<ExecutiveRow, 'key' | 'kind' | 'title' | 'action_date'>,
+  officialOrders: readonly { readonly title: string; readonly signingDate: string }[],
+  maxLagDays: number = WHITEHOUSE_JOIN_MAX_DAYS,
+): boolean {
+  if (!isPendingWhiteHouseOrderRow(pendingRow)) return false;
+  return officialOrders.some((order) =>
+    matchesWhiteHouseAndFederalRegister(
+      {
+        title: pendingRow.title,
+        signingDate: pendingRow.action_date,
+        publishedDate: pendingRow.action_date,
+      },
+      order,
+      maxLagDays,
+    ),
+  );
+}
+
 function tieDraft(tie: SenateTieBreaker, officeKey: string): ExecutiveDraft | null {
   if (tie.vote === null) return null;
   return {
@@ -156,15 +226,34 @@ export function federalDrafts(input: FederalExecutiveInput): {
     appendAll(drafts, billDrafts(bill, input.presidentOfficeKey));
   }
 
+  const officialForJoin: { readonly title: string; readonly signingDate: string }[] = [
+    ...(input.knownOrders ?? []),
+  ];
   if (input.orders.status === 'ok') {
     for (const [name, count] of Object.entries(input.orders.skipped ?? {})) {
       add(`eo_${name}`, count);
     }
     for (const order of input.orders.orders) {
       drafts.push(orderDraft(order, input.presidentOfficeKey));
+      officialForJoin.push({ title: order.title, signingDate: order.signingDate });
     }
   } else {
     add(`federal_register_${input.orders.status}`, 1);
+  }
+
+  if (input.whiteHouseFeed !== undefined) {
+    if (input.whiteHouseFeed.status === 'ok') {
+      const whOrders = input.whiteHouseFeed.actions.filter(
+        (action) => action.kind === 'executive_order',
+      );
+      const joined = joinWhiteHouseWithFederalRegister(whOrders, officialForJoin);
+      for (const action of joined.pending) {
+        drafts.push(pendingWhiteHouseOrderDraft(action, input.presidentOfficeKey));
+      }
+      add('whitehouse_orders_joined', joined.matched.length);
+    } else {
+      add(`whitehouse_${input.whiteHouseFeed.status}`, 1);
+    }
   }
 
   if (input.tieBreakers.status === 'refused') {

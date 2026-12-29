@@ -76,9 +76,9 @@ describe('the squares of a grid of posts', () => {
           <div
             key={cell.id}
             data-testid={cell.kind}
-            title={cell.kind === 'photo' ? cell.alt : cell.altText}
+            title={'altText' in cell ? cell.altText : 'alt' in cell ? cell.alt : cell.text}
           >
-            {cell.kind === 'photo' ? null : cloneElement(cell.canvas, { width: 120 })}
+            {'canvas' in cell ? cloneElement(cell.canvas, { width: 120 }) : null}
           </div>
         ))}
       </>

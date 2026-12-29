@@ -112,6 +112,7 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA4S2/'
         quote: 'No person shall be eligible to the office of governor or lieutenant-governor, except a citizen of the United States, of the age of not less than thirty years, and who shall have been five years next preceding the election a resident of this state.'
         citation: 'N.Y. Const. art. IV, § 2'
+        replaces_common: true
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -192,6 +193,7 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA4S2/'
         quote: 'No person shall be eligible to the office of governor or lieutenant-governor, except a citizen of the United States, of the age of not less than thirty years, and who shall have been five years next preceding the election a resident of this state.'
         citation: 'N.Y. Const. art. IV, § 2'
+        replaces_common: true
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -279,6 +281,7 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA5S1/'
         quote: 'and shall possess the qualifications provided in section 2 of article IV.'
         citation: 'N.Y. Const. art. V, § 1; art. IV, § 2'
+        replaces_common: true
     job_restrictions: []
     district: null
     wikidata_position: null
@@ -364,6 +367,7 @@ statewide:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA5S1/'
         quote: 'and shall possess the qualifications provided in section 2 of article IV.'
         citation: 'N.Y. Const. art. V, § 1; art. IV, § 2'
+        replaces_common: true
     job_restrictions: []
     district: null
     wikidata_position: 'Q16147532'
@@ -552,6 +556,7 @@ legislature:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA3S7/'
         quote: 'No person shall serve as a member of the legislature unless he or she is a citizen of the United States'
         citation: 'N.Y. Const. art. III, § 7'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'a member elected to Congress or appointed to a civil or military office of the United States, New York or a city vacates the seat, except a member of the national guard, the naval militia or the reserve forces'
@@ -622,6 +627,7 @@ legislature:
         source_url: 'https://legislation.nysenate.gov/pdf/laws/CNSA3S7/'
         quote: 'No person shall serve as a member of the legislature unless he or she is a citizen of the United States'
         citation: 'N.Y. Const. art. III, § 7'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'a member elected to Congress or appointed to a civil or military office of the United States, New York or a city vacates the seat, except a member of the national guard, the naval militia or the reserve forces'

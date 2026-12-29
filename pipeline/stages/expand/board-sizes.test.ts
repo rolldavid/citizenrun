@@ -90,7 +90,7 @@ describe('verified board sizes', () => {
     expect(file.removals.length).toBeGreaterThanOrEqual(259);
     expect(
       file.sizes.filter((r) => r.state === 'PA' && r.office_type_id === 'county-row-other').length,
-    ).toBe(2001);
+    ).toBe(2295);
     expect(
       file.sizes.filter((r) => r.state === 'IA' && r.office_type_id === 'county-commission').length,
     ).toBe(95);
@@ -193,10 +193,37 @@ describe('verified board sizes', () => {
       expect(council?.adjust_for_elected_mayor, unitKey).toBe(true);
     }
     // Private municipal association rows from mma.org must never appear in verified board sizes.
-    expect(file.sources.some((src) => new URL(src.url).hostname.endsWith('mma.org'))).toBe(false);
+    expect(
+      file.sources.some((src) => {
+        const host = new URL(src.url).hostname;
+        return host === 'mma.org' || host.endsWith('.mma.org');
+      }),
+    ).toBe(false);
     expect(
       file.sizes.filter((r) => r.state === 'MA' && r.basis !== 'charter_or_official_record'),
     ).toEqual([]);
+    // Nebraska council repairs (four wards, two members per ward) and verified council sizes.
+    for (const [unitKey, expectedSeats] of [
+      ['census:184189', 8], // Columbus
+      ['census:208710', 8], // Fairbury
+      ['census:208727', 8], // Gering
+      ['census:204902', 8], // Seward
+      ['census:208729', 5], // Scottsbluff
+      ['census:184191', 10], // Grand Island
+      ['census:169523', 8], // Hastings
+      ['census:169656', 8], // Norfolk
+      ['census:204893', 8], // O'Neill
+      ['census:169575', 4], // Broken Bow
+      ['census:208730', 4], // Rushville
+      ['census:130277', 4], // Indianola
+      ['census:130214', 4], // Sargent
+      ['census:208705', 4], // Wymore
+    ] as const) {
+      const council = file.sizes.find(
+        (r) => r.state === 'NE' && r.unit_key === unitKey && r.office_type_id === 'city-council',
+      );
+      expect(council?.seats, unitKey).toBe(expectedSeats);
+    }
 
     const sources = await loadSources();
     const uncitable = new Set(
@@ -230,7 +257,7 @@ describe('verified board sizes', () => {
       53,
     );
     expect(file.sizes.filter((r) => r.state === 'VA' && r.mayor_in_number === true)).toHaveLength(
-      20,
+      17,
     );
     // Charles City County expanded its Board of Supervisors to 4 seats (At Large + 3 districts).
     const charlesCity = file.sizes.find(
@@ -244,6 +271,70 @@ describe('verified board sizes', () => {
     expect(file.sources[charlesCity?.source ?? -1]?.url).toBe(
       'https://www.elections.virginia.gov/media/boardpapers/calendar/2027_2031CountyBOS.pdf',
     );
+
+    // California verified five-seat public utility districts and three-seat River Pines PUD.
+    for (const [unitKey, expectedSeats] of [
+      ['census:100847', 5], // Heber PUD
+      ['census:101043', 5], // Fallbrook PUD
+      ['census:123223', 5], // South Tahoe PUD
+      ['census:137409', 5], // Tahoe City PUD
+      ['census:141886', 5], // Kirkwood Meadows PUD
+      ['census:141906', 5], // Lake Oroville Area PUD
+      ['census:142537', 5], // Donner Summit PUD
+      ['census:142606', 5], // Forest Hill PUD
+      ['census:143363', 5], // Olivehurst PUD
+      ['census:205949', 5], // Bolinas Community PUD
+      ['census:211641', 5], // Mariposa PUD
+      ['census:224700', 5], // Herlong PUD
+      ['census:100772', 3], // River Pines PUD
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) =>
+          r.state === 'CA' && r.unit_key === unitKey && r.office_type_id === 'public-power-board',
+      );
+      expect(entry?.seats, unitKey).toBe(expectedSeats);
+      expect(entry?.replaces_default, unitKey).toBe(true);
+    }
+
+    // California verified seven-seat school and special district boards (second proof, replaces_default).
+    for (const [unitKey, officeTypeId] of [
+      ['census:202969', 'school-board'], // Madera Unified
+      ['census:115904', 'school-board'], // Coachella Valley Unified
+      ['census:178342', 'school-board'], // River Delta Joint Unified
+      ['census:115948', 'school-board'], // Gilroy Unified
+      ['census:210088', 'school-board'], // Santa Clara Unified
+      ['census:141962', 'water-district-board'], // Byron-Bethany Irrigation District
+      ['census:143321', 'water-district-board'], // Ojai Valley Sanitary District
+    ] as const) {
+      const entry = file.sizes.find(
+        (r) => r.state === 'CA' && r.unit_key === unitKey && r.office_type_id === officeTypeId,
+      );
+      expect(entry?.seats, unitKey).toBe(7);
+      expect(entry?.replaces_default, unitKey).toBe(true);
+    }
+
+    // South Carolina municipal council sizes verified from MASC profiles (includes 32 added open towns).
+    const scMascSizes = file.sizes.filter(
+      (r) =>
+        r.state === 'SC' &&
+        r.office_type_id === 'city-council' &&
+        (file.sources[r.source]?.url ?? '').startsWith('https://www.masc.sc/municipality/'),
+    );
+    expect(scMascSizes.length).toBeGreaterThanOrEqual(81);
+    for (const [unitKey, expectedSeats] of [
+      ['census:112855', 4], // Donalds
+      ['census:134460', 4], // Norway
+      ['census:174930', 6], // Bishopville
+      ['census:184058', 8], // Batesburg-Leesville
+      ['census:184061', 4], // Elloree
+      ['census:202550', 6], // Mauldin
+      ['census:212110', 6], // McCormick
+      ['census:225091', 4], // Bowman
+    ] as const) {
+      const row = scMascSizes.find((r) => r.unit_key === unitKey);
+      expect(row?.seats, unitKey).toBe(expectedSeats);
+      expect(row?.mayor_in_number, unitKey).toBeUndefined();
+    }
   });
 
   it('flags every row whose derived_from or quote states + 1 mayor with mayor_in_number: true', async () => {
@@ -1173,7 +1264,7 @@ describe('verified board sizes', () => {
     expect(out.sized).toBe(1);
     expect(out.removed).toBe(1);
     expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual([
-      ['wa-central-pierce-fire-and-rescue-commissioner', 5, 5],
+      ['wa-central-pierce-fire-and-rescue-commissioner', 12, 12],
     ]);
     expect(out.removedSlugs.has('wa-eastside-fire-and-rescue-commissioner')).toBe(true);
   });
@@ -1467,6 +1558,145 @@ describe('verified board sizes', () => {
     expect(out.offices[0]?.seats).toBe(7);
     expect(out.offices[0]?.body_size).toBe(7);
     expect(out.officeRefs[0]?.seats).toBe(7);
+  });
+
+  it('graduates Michigan large-township trustees by template_key with full board body_size alongside Supervisor', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const mi = verifiedBoardSizesForState(file, 'MI');
+    expect(
+      mi.sizes.get('census:167127|township-board|mi-muni-large-township-trustees'),
+    ).toMatchObject({
+      seats: 4,
+      bodySize: 7,
+    });
+    expect(
+      mi.sizes.get('census:167062|township-board|mi-muni-large-township-trustees'),
+    ).toMatchObject({
+      seats: 2,
+      bodySize: 5,
+    });
+
+    const out = applyVerifiedBoardSizes({
+      data: mi,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'mi-macomb-township-supervisor',
+          slug: 'mi-macomb-township-supervisor',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-macomb-township-trustee',
+          slug: 'mi-macomb-township-trustee',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-napoleon-township-supervisor',
+          slug: 'mi-napoleon-township-supervisor',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'mi-napoleon-township-trustee',
+          slug: 'mi-napoleon-township-trustee',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'mi-macomb-township-supervisor',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-township-supervisor',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'mi-macomb-township-trustee',
+          jurisdiction_key: 'census:167127',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-large-township-trustees',
+          seats: 1,
+          body_size: null,
+          seat_count_known: false,
+        }),
+        sampleRef({
+          slug: 'mi-napoleon-township-supervisor',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-township-supervisor',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: 'mi-napoleon-township-trustee',
+          jurisdiction_key: 'census:167062',
+          office_type_id: 'township-board',
+          template_key: 'mi-muni-large-township-trustees',
+          seats: 1,
+          body_size: null,
+          seat_count_known: false,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(2);
+    const macombTrustee = out.offices.find((o) => o.slug === 'mi-macomb-township-trustee');
+    const napoleonTrustee = out.offices.find((o) => o.slug === 'mi-napoleon-township-trustee');
+    expect([
+      macombTrustee?.seats,
+      macombTrustee?.body_size,
+      macombTrustee?.seat_count_known,
+    ]).toEqual([4, 7, undefined]);
+    expect([
+      napoleonTrustee?.seats,
+      napoleonTrustee?.body_size,
+      napoleonTrustee?.seat_count_known,
+    ]).toEqual([2, 5, undefined]);
+    const macombSupervisor = out.offices.find((o) => o.slug === 'mi-macomb-township-supervisor');
+    expect([macombSupervisor?.seats, macombSupervisor?.body_size]).toEqual([1, null]);
+  });
+
+  it('loads Pennsylvania grade A and B municipal constable sizes from board-size-rules without disturbing held units', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const pa = verifiedBoardSizesForState(file, 'PA');
+    expect(pa.sizes.get('census:174099|county-row-other|city-constable')).toMatchObject({
+      seats: 1,
+      grade: 'A',
+    });
+    expect(pa.sizes.get('census:174015|county-row-other|city-constable')).toMatchObject({
+      seats: 19,
+      grade: 'A',
+    });
+    expect(pa.sizes.get('census:191350|county-row-other|city-constable')).toMatchObject({
+      seats: 3,
+      grade: 'B',
+    });
+    expect(pa.sizes.get('census:174551|county-row-other|township-constable')).toMatchObject({
+      seats: 1,
+      grade: 'B',
+    });
+    // Held rows (such as Abington township and Akron borough) are never loaded.
+    expect(pa.sizes.get('census:174627|county-row-other|township-constable')).toBeUndefined();
+    expect(pa.sizes.get('census:202473|county-row-other|city-constable')).toBeUndefined();
   });
 
   it('replaces an already-sized whole-body template office when replaces_default is true and never touches ward seats', () => {
@@ -3214,5 +3444,469 @@ describe('verified board sizes', () => {
       ['ct-haddam-bof', 7, 7],
       ['ct-andover-selectmen', 4, 4],
     ]);
+  });
+
+  it('loads verified West Virginia council sizes without overwriting existing entries or guessing New Cumberland', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const wv = verifiedBoardSizesForState(file, 'WV');
+    // Existing verified WV rows stay intact (Harpers Ferry 5, Huntington 11, Fairmont 8).
+    expect(wv.sizes.get('census:176982|city-council')?.seats).toBe(5);
+    expect(wv.sizes.get('census:176966|city-council')?.seats).toBe(11);
+    expect(wv.sizes.get('census:136398|city-council')?.seats).toBe(8);
+    // Newly verified WV towns from wv-municipal-councils.yaml load cleanly.
+    expect(wv.sizes.get('census:202808|city-council')?.seats).toBe(8); // Belington
+    expect(wv.sizes.get('census:136378|city-council')?.seats).toBe(5); // Philippi
+    expect(wv.sizes.get('census:184056|city-council')?.seats).toBe(12); // St. Albans
+    // New Cumberland has unverified council size/wards and must remain absent.
+    expect(wv.sizes.has('census:136386|city-council')).toBe(false);
+    expect(wv.sizes.size).toBeGreaterThanOrEqual(155);
+  });
+
+  it('graduates Massachusetts elected town boards by template_key for Freetown, Bedford, Milton, and Natick', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ma = verifiedBoardSizesForState(file, 'MA');
+    // Verify Freetown, Bedford, Milton, and Natick board sizes load under charter_or_official_record.
+    expect(
+      ma.sizesByTemplateKey?.get('census:166479|township-officer|town-planning-board')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166479|township-officer|town-water-sewer-commission')
+        ?.seats,
+    ).toBe(3);
+    expect(
+      ma.sizesByTemplateKey?.get('census:183905|township-officer|town-library-trustees')?.seats,
+    ).toBe(7);
+    expect(
+      ma.sizesByTemplateKey?.get('census:183905|township-officer|town-board-of-health')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-library-trustees')?.seats,
+    ).toBe(9);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-cemetery-commission')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166540|township-officer|town-constables')?.seats,
+    ).toBe(4);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166526|township-officer|town-parks-recreation')?.seats,
+    ).toBe(5);
+    expect(
+      ma.sizesByTemplateKey?.get('census:166526|township-officer|town-constables')?.seats,
+    ).toBe(6);
+
+    // Apply verified sizes to Milton's 7 elected town boards (32 modeled seats total).
+    const miltonSpecs = [
+      ['ma-milton-assessors', 'town-board-of-assessors', 'Milton town Board of Assessors', 3],
+      ['ma-milton-health', 'town-board-of-health', 'Milton town Board of Health', 3],
+      ['ma-milton-cemetery', 'town-cemetery-commission', 'Milton town Cemetery Commission', 5],
+      ['ma-milton-constables', 'town-constables', 'Milton town Constables', 4],
+      ['ma-milton-library', 'town-library-trustees', 'Milton town Library Trustees', 9],
+      [
+        'ma-milton-parks',
+        'town-parks-recreation',
+        'Milton town Parks and Recreation Commission',
+        3,
+      ],
+      ['ma-milton-planning', 'town-planning-board', 'Milton town Planning Board', 5],
+    ] as const;
+
+    const out = applyVerifiedBoardSizes({
+      data: ma,
+      checkedAt: '2026-12-28T12:00:00.000Z',
+      offices: miltonSpecs.map(([slug, , title]) =>
+        sampleOffice({
+          source_key: slug,
+          slug,
+          jurisdiction_key: 'census:166540',
+          office_type_id: 'township-officer',
+          title,
+          placeholder: false,
+          seat_count_known: false,
+          seats: 1,
+          body_size: null,
+        }),
+      ),
+      officeRefs: miltonSpecs.map(([slug, templateKey]) =>
+        sampleRef({
+          slug,
+          template_key: templateKey,
+          jurisdiction_key: 'census:166540',
+          office_type_id: 'township-officer',
+          seats: 1,
+          seat_count_known: false,
+        }),
+      ),
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(7);
+    expect(out.offices.map((o) => [o.slug, o.seats, o.body_size])).toEqual(
+      miltonSpecs.map(([slug, , , seats]) => [slug, seats, seats]),
+    );
+    expect(out.offices.reduce((sum, o) => sum + o.seats, 0)).toBe(32);
+  });
+
+  it('clears seats_up_next and stagger when replaces_default expands a staggered Vermont selectboard from 3 to 5 seats', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const vtData = verifiedBoardSizesForState(file, 'VT');
+    const starksboro = sampleOffice({
+      slug: 'vt-starksboro-town-selectboard',
+      jurisdiction_key: 'census:114407',
+      office_type_id: 'township-board',
+      seats: 3,
+      body_size: 3,
+      seats_up_next: 1,
+      placeholder: false,
+    });
+    const starksboroRef = sampleRef({
+      slug: 'vt-starksboro-town-selectboard',
+      jurisdiction_key: 'census:114407',
+      office_type_id: 'township-board',
+      seats: 3,
+      body_size: 3,
+      stagger: [
+        { group: 'A', seats: 1, every: 3, first: 2024 },
+        { group: 'B', seats: 1, every: 3, first: 2025 },
+        { group: 'C', seats: 1, every: 3, first: 2026 },
+      ],
+    });
+    const out = applyVerifiedBoardSizes({
+      data: vtData,
+      checkedAt: '2026-12-28T00:00:00.000Z',
+      today: '2026-12-28',
+      offices: [starksboro],
+      officeRefs: [starksboroRef],
+      officePowers: [],
+    });
+
+    expect(out.sized).toBe(1);
+    expect(out.offices[0]?.seats).toBe(5);
+    expect(out.offices[0]?.body_size).toBe(5);
+    expect(out.offices[0]?.seats_up_next).toBeNull();
+    expect(out.officeRefs[0]?.stagger).toEqual([]);
+  });
+
+  it('loads verified PA 5-supervisor townships, 69 verified First Class Townships without duplicating Mt. Lebanon/Penn Hills, and non-7 boroughs while excluding unverified Grade-B First Class Townships', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const paData = verifiedBoardSizesForState(file, 'PA');
+
+    // 233 verified 5-supervisor Second Class Townships + 67 verified township-kind First Class Townships = 300 township-board entries.
+    const paTownshipBoards = file.sizes.filter(
+      (r) => r.state === 'PA' && r.office_type_id === 'township-board',
+    );
+    expect(paTownshipBoards).toHaveLength(300);
+
+    // Cranberry Twp (Butler County, Second Class, 5 supervisors) and Bristol Twp (First Class, 7 commissioners).
+    expect(paData.sizes.get('census:174291|township-board')?.seats).toBe(5);
+    // Venango County Cranberry Twp stays at default 3, never set to 5.
+    expect(paData.sizes.get('census:174756|township-board')).toBeUndefined();
+    expect(paData.sizes.get('census:174278|township-board')?.seats).toBe(7);
+    expect(paData.sizes.get('census:133652|township-board')?.seats).toBe(5); // Aleppo Twp (First Class)
+
+    // Unlisted Second Class Township (Kilbuck census:112092) stays at default 3, never set to 5.
+    expect(paData.sizes.get('census:112092|township-board')).toBeUndefined();
+
+    // Unverified Grade-B First Class Townships (including Upper Darby, Abington, Lower Merion, Haverford, Radnor) stay out.
+    for (const unverified of [
+      'census:174437', // Upper Darby Twp
+      'census:174627', // Abington Twp
+      'census:133845', // Lower Merion Twp
+      'census:174434', // Haverford Twp
+      'census:205302', // Radnor Twp
+    ]) {
+      expect(paData.sizes.get(`${unverified}|township-board`), unverified).toBeUndefined();
+      expect(paData.sizes.get(`${unverified}|city-council`), unverified).toBeUndefined();
+    }
+
+    // Mount Lebanon (census:133655) and Penn Hills (census:174200) stand on city-council only, never township-board.
+    expect(paData.sizes.get('census:133655|township-board')).toBeUndefined();
+    expect(paData.sizes.get('census:174200|township-board')).toBeUndefined();
+    expect(paData.sizes.get('census:133655|city-council')?.seats).toBe(5);
+    expect(paData.sizes.get('census:174200|city-council')).toMatchObject({
+      seats: 5,
+      mayorInNumber: true,
+    });
+
+    // Verified non-7 borough council (New Oxford borough census:187201 -> 5 seats).
+    expect(paData.sizes.get('census:187201|city-council')).toMatchObject({
+      seats: 5,
+      replacesDefault: true,
+    });
+
+    // Apply verified sizes to template-default offices and municipality placeholders.
+    const applied = applyVerifiedBoardSizes({
+      data: paData,
+      checkedAt: '2026-12-29T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: 'pa-cranberry-board',
+          slug: 'pa-cranberry-board',
+          jurisdiction_key: 'census:174291',
+          office_type_id: 'township-board',
+          title: 'Cranberry township Board of Supervisors',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+          seats_up_next: 1,
+        }),
+        sampleOffice({
+          source_key: 'pa-bristol-board',
+          slug: 'pa-bristol-board',
+          jurisdiction_key: 'census:174278',
+          office_type_id: 'township-board',
+          title: 'Bristol township Board of Supervisors',
+          placeholder: false,
+          seats: 3,
+          body_size: 3,
+          seats_up_next: 1,
+        }),
+        sampleOffice({
+          source_key: 'pa-newoxford-council',
+          slug: 'pa-newoxford-council',
+          jurisdiction_key: 'census:187201',
+          office_type_id: 'city-council',
+          title: 'New Oxford borough Council',
+          placeholder: false,
+          seats: 7,
+          body_size: 7,
+          seats_up_next: null,
+        }),
+        sampleOffice({
+          source_key: 'pa-mt-lebanon-council',
+          slug: 'pa-mt-lebanon-council',
+          jurisdiction_key: 'census:133655',
+          office_type_id: 'city-council',
+          title: 'Mount Lebanon municipality Council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'pa-penn-hills-council',
+          slug: 'pa-penn-hills-council',
+          jurisdiction_key: 'census:174200',
+          office_type_id: 'city-council',
+          title: 'Penn Hills municipality Council',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: 'pa-penn-hills-mayor',
+          slug: 'pa-penn-hills-mayor',
+          jurisdiction_key: 'census:174200',
+          office_type_id: 'mayor',
+          title: 'Penn Hills municipality Mayor',
+          placeholder: false,
+          seats: 1,
+          body_size: 1,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: 'pa-cranberry-board',
+          jurisdiction_key: 'census:174291',
+          office_type_id: 'township-board',
+          seats: 3,
+        }),
+        sampleRef({
+          slug: 'pa-bristol-board',
+          jurisdiction_key: 'census:174278',
+          office_type_id: 'township-board',
+          seats: 3,
+        }),
+        sampleRef({
+          slug: 'pa-newoxford-council',
+          jurisdiction_key: 'census:187201',
+          office_type_id: 'city-council',
+          seats: 7,
+        }),
+        sampleRef({
+          slug: 'pa-mt-lebanon-council',
+          jurisdiction_key: 'census:133655',
+          office_type_id: 'city-council',
+          seats: 1,
+        }),
+        sampleRef({
+          slug: 'pa-penn-hills-council',
+          jurisdiction_key: 'census:174200',
+          office_type_id: 'city-council',
+          seats: 1,
+        }),
+        sampleRef({
+          slug: 'pa-penn-hills-mayor',
+          jurisdiction_key: 'census:174200',
+          office_type_id: 'mayor',
+          seats: 1,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(applied.sized).toBe(5);
+    expect(applied.offices.map((o) => [o.slug, o.seats, o.body_size, o.placeholder])).toEqual([
+      ['pa-cranberry-board', 5, 5, false],
+      ['pa-bristol-board', 7, 7, false],
+      ['pa-newoxford-council', 5, 5, false],
+      ['pa-mt-lebanon-council', 5, 5, false],
+      ['pa-penn-hills-council', 4, 4, false],
+      ['pa-penn-hills-mayor', 1, 1, false],
+    ]);
+  });
+
+  it('loads California county central committee sizes above 100 and seats exact rosters while rejecting over-capacity lists', async () => {
+    const file = await loadVerifiedBoardSizes();
+    const ca = verifiedBoardSizesForState(file, 'CA');
+
+    const expected: readonly (readonly [string, number])[] = [
+      ['party:CA:06037:democratic', 168],
+      ['party:CA:06037:republican', 168],
+      ['party:CA:06059:democratic', 54],
+      ['party:CA:06059:republican', 54],
+      ['party:CA:06073:democratic', 42],
+      ['party:CA:06073:republican', 45],
+    ];
+    for (const [unitKey, seats] of expected) {
+      expect(ca.sizes.get(`${unitKey}|party-committee`)?.seats, unitKey).toBe(seats);
+    }
+
+    const laDemSlug = 'ca-los-angeles-county-democratic-party-county-central-committee-member';
+    const ocDemSlug = 'ca-orange-county-democratic-party-county-central-committee-member';
+    const ocRepSlug = 'ca-orange-county-republican-party-county-central-committee-member';
+
+    const applied = applyVerifiedBoardSizes({
+      data: ca,
+      checkedAt: '2026-12-27T00:00:00.000Z',
+      offices: [
+        sampleOffice({
+          source_key: laDemSlug,
+          slug: laDemSlug,
+          jurisdiction_key: 'party:CA:06037:democratic',
+          district_key: 'tiger:county:06037',
+          office_type_id: 'party-committee',
+          title: 'Los Angeles County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocDemSlug,
+          slug: ocDemSlug,
+          jurisdiction_key: 'party:CA:06059:democratic',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Democratic Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+        sampleOffice({
+          source_key: ocRepSlug,
+          slug: ocRepSlug,
+          jurisdiction_key: 'party:CA:06059:republican',
+          district_key: 'tiger:county:06059',
+          office_type_id: 'party-committee',
+          title: 'Orange County Republican Party County Central Committee Member',
+          placeholder: true,
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officeRefs: [
+        sampleRef({
+          slug: laDemSlug,
+          identity: 'party:CA:06037:democratic|county-central-committee|tiger:county:06037',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06037:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06037',
+          county_geoid: '06037',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocDemSlug,
+          identity: 'party:CA:06059:democratic|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:democratic',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'democratic',
+          seats: 1,
+          body_size: null,
+        }),
+        sampleRef({
+          slug: ocRepSlug,
+          identity: 'party:CA:06059:republican|county-central-committee|tiger:county:06059',
+          template_key: 'county-central-committee',
+          office_type_id: 'party-committee',
+          jurisdiction_key: 'party:CA:06059:republican',
+          jurisdiction_kind: 'party',
+          district_key: 'tiger:county:06059',
+          county_geoid: '06059',
+          party: 'republican',
+          seats: 1,
+          body_size: null,
+        }),
+      ],
+      officePowers: [],
+    });
+
+    expect(applied.sized).toBe(3);
+    expect(applied.offices.map((o) => [o.slug, o.placeholder, o.seats, o.body_size])).toEqual([
+      [laDemSlug, false, 168, 168],
+      [ocDemSlug, false, 54, 54],
+      [ocRepSlug, false, 54, 54],
+    ]);
+
+    const makeHoldings = (officeKey: string, directory: string, count: number): RosterHolding[] =>
+      Array.from({ length: count }, (_, i) => ({
+        kind: 'directory',
+        directory,
+        officeKey,
+        name: `Member${String(i + 1)} Sample${String(i + 1)}`,
+        first: `Member${String(i + 1)}`,
+        middle: null,
+        last: `Sample${String(i + 1)}`,
+        suffix: null,
+        seatLabel: `Assembly District ${String(59 + (i % 9))}`,
+        since: null,
+        termEnd: null,
+        website: null,
+        proof: {
+          source_url: 'https://ocgop.org/leadership/',
+          quote: `Member${String(i + 1)} Sample${String(i + 1)}`,
+          confidence: 'medium',
+          checked_at: '2026-12-27T00:00:00.000Z',
+        },
+        sinceProof: null,
+        termEndProof: null,
+      }));
+
+    // 166 LA Democrats fit inside 168; 54 OC Democrats fit inside 54; 55 OC Republicans exceed 54 -> 0 seated.
+    const merged = mergeRosterHolders({
+      people: [],
+      officeholders: [],
+      holdings: [
+        ...makeHoldings(laDemSlug, 'ca-los-angeles-democratic-central-committee', 166),
+        ...makeHoldings(ocDemSlug, 'ca-orange-democratic-central-committee', 54),
+        ...makeHoldings(ocRepSlug, 'ca-orange-republican-central-committee', 55),
+      ],
+      seats: new Map([
+        [laDemSlug, 168],
+        [ocDemSlug, 54],
+        [ocRepSlug, 54],
+      ]),
+      derived: [],
+    });
+
+    expect(merged.officeholders.filter((h) => h.office_key === laDemSlug)).toHaveLength(166);
+    expect(merged.officeholders.filter((h) => h.office_key === ocDemSlug)).toHaveLength(54);
+    expect(merged.officeholders.filter((h) => h.office_key === ocRepSlug)).toHaveLength(0);
   });
 });

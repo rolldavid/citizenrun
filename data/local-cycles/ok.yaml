@@ -1,0 +1,164 @@
+# Verified municipal and local election cycles for OK.
+- state: OK
+  unit_key: census:209170
+  office_type_id: city-council
+  seat_label: Ward 5
+  first: 2027
+  every: 4
+  election_date: 2027-02-09
+  source_url: https://freepressokc.com/9-candidates-file-for-city-council-races-cooper-unopposed-for-ward-2/
+  quote: City Council elections will be held February 9
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:209170
+  office_type_id: city-council
+  seat_label: Ward 6
+  first: 2027
+  every: 4
+  election_date: 2027-02-09
+  source_url: https://freepressokc.com/9-candidates-file-for-city-council-races-cooper-unopposed-for-ward-2/
+  quote: City Council elections will be held February 9
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:209170
+  office_type_id: city-council
+  seat_label: Ward 8
+  first: 2027
+  every: 4
+  election_date: 2027-02-09
+  source_url: https://freepressokc.com/9-candidates-file-for-city-council-races-cooper-unopposed-for-ward-2/
+  quote: City Council elections will be held February 9
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:173603
+  office_type_id: city-council
+  seat_label: null
+  first: 2026
+  every: 2
+  election_date: 2028-11-07
+  source_url: https://www.cityofbartlesville.org/city-government/city-council/
+  quote: Each council member serves a term of two years with elections held in even-numbered years beginning November 2012.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: city-council
+  seat_label: Ward 1
+  first: 2025
+  every: 2
+  election_date: 2027-02-09
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: city-council
+  seat_label: Ward 2
+  first: 2026
+  every: 2
+  election_date: 2028-02-08
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: city-council
+  seat_label: Ward 3
+  first: 2025
+  every: 2
+  election_date: 2027-02-09
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: city-council
+  seat_label: Ward 4
+  first: 2026
+  every: 2
+  election_date: 2028-02-08
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: city-council
+  seat_label: Ward 5
+  first: 2025
+  every: 2
+  election_date: 2027-02-09
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: city-council
+  seat_label: Ward 6
+  first: 2026
+  every: 2
+  election_date: 2028-02-08
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: city-council
+  seat_label: Ward 7
+  first: 2025
+  every: 2
+  election_date: 2027-02-09
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: city-council
+  seat_label: Ward 8
+  first: 2026
+  every: 2
+  election_date: 2028-02-08
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:205181
+  office_type_id: mayor
+  seat_label: null
+  first: 2025
+  every: 3
+  election_date: 2028-02-08
+  source_url: https://www.normanok.gov/CCC
+  quote: At this time, elections for councilmembers are held every February with potential run-offs in April. Ward representatives serve two years terms; the Mayor serves a three-year term.
+  read_on: 2026-12-27
+- state: OK
+  unit_key: census:194958
+  office_type_id: city-council
+  seat_label: null
+  first: 2028
+  every: 4
+  election_date: 2028-02-08
+  seats_up: 3
+  source_url: https://www.oklahomacounty.org/Portals/0/DNNGalleryPro/uploads/2025/11/19/MunicipalCandidateFilingPeriodDec1-3,2025.pdf
+  quote: Councilmember Ward 1 – 4 year term
+  read_on: 2026-12-28
+- state: OK
+  unit_key: census:173553
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 4
+  election_date: 2027-02-09
+  seats_up: 2
+  source_url: https://stillwaterok.gov/285/Mayor-City-Council
+  quote: Mayor & City Council
+  read_on: 2026-12-28
+- state: OK
+  unit_key: census:133050
+  office_type_id: city-council
+  seat_label: null
+  first: 2027
+  every: 3
+  election_date: 2027-02-09
+  seats_up: 2
+  source_url: https://www.cityofowasso.com/537/Owasso-Election-Info
+  quote: City Councilors are elected to three year terms. Below is the election cycle for the Owasso City Council.
+  read_on: 2026-12-28

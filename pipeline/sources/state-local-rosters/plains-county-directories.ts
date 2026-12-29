@@ -45,6 +45,13 @@ import {
   type PdfLine,
 } from './batch23-shared.ts';
 import {
+  extractKsFranklinCityLinks,
+  MIDWEST_PLAINS_EXPLICIT_TERM_DIRS,
+  parseKsFranklinCityPageHtml,
+  parseMidwestPlainsHtml,
+  parseMidwestPlainsPdf,
+} from './midwest-plains-directories.ts';
+import {
   directoryRow,
   holderName,
   readFailure,
@@ -2868,7 +2875,8 @@ export async function parsePlainsCountyDirectoryBytes(input: {
     dir === 'ks-riley-townships-directory' ||
     dir === 'ks-dickinson-townships-directory' ||
     dir === 'ks-allen-townships-directory' ||
-    dir === 'ks-chase-townships-directory';
+    dir === 'ks-chase-townships-directory' ||
+    MIDWEST_PLAINS_EXPLICIT_TERM_DIRS.has(dir);
 
   const docDate =
     entry.format === 'pdf' && isPdfBytes(bytes) ? extractPdfMetadataDate(bytes) : null;
@@ -3080,8 +3088,11 @@ export async function parsePlainsCountyDirectoryBytes(input: {
       case 'ks-atchison-townships-directory':
         candidates = parseKsAtchisonTownshipsPdf(pages);
         break;
-      default:
+      default: {
+        const extra = parseMidwestPlainsPdf(dir, pages);
+        if (extra !== null) candidates = extra;
         break;
+      }
     }
   } else if (entry.format === 'xlsx') {
     const sheets = await readAllXlsxSheets(bytes);
@@ -3201,8 +3212,11 @@ export async function parsePlainsCountyDirectoryBytes(input: {
       case 'ks-marshall-townships-directory':
         candidates = parseKsMarshallHtml(html);
         break;
-      default:
+      default: {
+        const extra = parseMidwestPlainsHtml(dir, html);
+        if (extra !== null) candidates = extra;
         break;
+      }
     }
   }
 
@@ -3233,6 +3247,44 @@ export async function readPlainsCountyDirectory(
   const targetUrl = entry.edition_link.direct_url;
   const fetched = await streamTransient(ctx, targetUrl, entry.state, entry.max_bytes ?? undefined);
   if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
+
+  // Multi-page same-host crawl for Franklin County KS cities (`/499/Cities`).
+  if (entry.directory === 'ks-franklin-cities-directory') {
+    const freshness = resolvePlainsFreshness({
+      entry,
+      hasExplicitRowTermEnds: true,
+    });
+    if (!freshness.ok) {
+      return { kind: 'deferred', directory: entry.directory };
+    }
+    const links = extractKsFranklinCityLinks(fetched.bytes.toString('utf8'), fetched.finalUrl);
+    if (links.length === 0) {
+      return { kind: 'not_found', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const allCandidates: CandidatePlainsRow[] = [];
+    let documents = 1;
+    for (const cityUrl of links) {
+      const sub = await streamTransient(ctx, cityUrl, entry.state, entry.max_bytes ?? undefined);
+      if (sub.kind !== 'ok') continue;
+      documents += 1;
+      allCandidates.push(...parseKsFranklinCityPageHtml(sub.bytes.toString('utf8')));
+    }
+    const finalized = finalizePlainsCandidates({
+      entry,
+      candidates: allCandidates,
+      unreadLines: [],
+      sourceUrl: fetched.finalUrl,
+      readOn,
+      editionDate: freshness.editionDate,
+    });
+    return finalizeDirectoryRead(
+      entry.directory,
+      fetched.finalUrl,
+      finalized.rows,
+      documents,
+      finalized.unreadLines,
+    );
+  }
 
   const parsed = await parsePlainsCountyDirectoryBytes({
     entry,

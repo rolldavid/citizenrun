@@ -66,6 +66,8 @@ export const NE_MEDIA_LAYOUT: NeResultsLayout = {
 /** The layouts recognized in saved exports, one per layout. */
 export const NE_RESULTS_LAYOUTS: readonly NeResultsLayout[] = [NE_MEDIA_LAYOUT];
 
+const NO_CANDIDATE_FILED_RE = /^NO\s+CANDIDATE(?:S)?(?:\s+FILED)?(?:\s+ON\s+BALLOT)?$/iu;
+
 const QUESTION_CHOICES: ReadonlySet<string> = new Set([
   'YES',
   'NO',
@@ -149,7 +151,12 @@ export function parseNeText(
   };
   const contests = new Map<
     string,
-    { contest: ContestAccumulator; unit: string | null; choices: Set<string> }
+    {
+      contest: ContestAccumulator;
+      unit: string | null;
+      choices: Set<string>;
+      sawNoCandidateFiled: boolean;
+    }
   >();
   for (const rawRecord of records(text, layout.delimiter).slice(1)) {
     const record =
@@ -180,6 +187,7 @@ export function parseNeText(
         }),
         unit,
         choices: new Set<string>(),
+        sawNoCandidateFiled: false,
       };
       contests.set(key, entry);
     }
@@ -187,6 +195,9 @@ export function parseNeText(
     const cleanedChoice = cleanCell(choice).replace(/\s+/gu, ' ');
     if (cleanedChoice !== '') {
       entry.choices.add(cleanedChoice.toUpperCase());
+    }
+    if (NO_CANDIDATE_FILED_RE.test(cleanedChoice)) {
+      entry.sawNoCandidateFiled = true;
     }
     const named = layout.namedWriteIn !== null && cell(cols.writeIn) === layout.namedWriteIn.value;
     entry.contest.add({
@@ -199,11 +210,15 @@ export function parseNeText(
     });
   }
   const tallies: ContestTally[] = [];
-  for (const { contest, unit, choices } of contests.values()) {
+  for (const { contest, unit, choices, sawNoCandidateFiled } of contests.values()) {
     if (choices.size > 0 && [...choices].every((choice) => QUESTION_CHOICES.has(choice))) {
       continue;
     }
-    tallies.push(contest.tally(SOURCE_ID, unit ?? undefined));
+    const built = contest.tally(SOURCE_ID, unit ?? undefined);
+    const noBallotCandidate =
+      !built.candidates.some((candidate) => !candidate.writeIn) &&
+      (sawNoCandidateFiled || built.writeInTotal > 0 || built.candidates.length > 0);
+    tallies.push(noBallotCandidate ? { ...built, noBallotCandidate: true } : built);
   }
   return sortTallies(tallies);
 }
@@ -216,7 +231,7 @@ export const SOURCE: StateResultsSource = {
   resolver: 'inventory',
   // data/sources.yaml `certified_label`, matched with its case so that "Unofficial Results" does not match.
   certifiedLabel: 'Official Results',
-  parserVersion: 2,
+  parserVersion: 3,
 
   listDates(): Promise<readonly string[] | null> {
     return Promise.resolve(null);

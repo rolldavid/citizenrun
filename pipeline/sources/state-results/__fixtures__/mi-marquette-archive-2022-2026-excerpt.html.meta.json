@@ -1,0 +1,11 @@
+{
+  "url": "https://electionarchive.mqtco.org/eng/contests/search/year_from:2022/year_to:2026",
+  "fetchedAt": "2026-12-27T12:33:00.000Z",
+  "sha256": "e9a6726ab88ea377be8d5bd1ac48ea7f6dd11ee39695d4f2a2d326dc2aa592a0",
+  "contentType": "text/html; charset=UTF-8",
+  "originalSha256": "39cab17e3188560c8a1244d9db5e12acd87a24a5f6dabb3edd0ea0da037c483d",
+  "transformations": [
+    "Subset search_results_table to 4 real 2022-2026 general school/city rows and 1 primary row.",
+    "Normalized line endings to LF; public election results only with no personal contact details."
+  ]
+}

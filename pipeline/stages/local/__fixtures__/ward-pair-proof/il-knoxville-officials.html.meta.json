@@ -1,0 +1,10 @@
+{
+  "url": "https://kville.org/mayors-office/",
+  "fetchedAt": "2026-12-27T12:49:00.000Z",
+  "sha256": "7baee422d21525c715b93943c1a8e1fcd02c1ea2fb089058d661356313d746eb",
+  "contentType": "text/html",
+  "originalSha256": "0ffb568f3defa46c06faa1905da35a62f21517a65ee2e72b75d8c8a5761eee82",
+  "transformations": [
+    "Removed scripts, styles, and embedded assets; redacted emails, phone numbers, and street addresses."
+  ]
+}

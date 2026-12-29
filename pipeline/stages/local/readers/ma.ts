@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import {
   MA_BOSTON_COUNCIL,
   readBostonCouncil,
@@ -59,6 +60,7 @@ export const READERS: readonly DirectoryReader[] = [
   ],
   [MA_DLS_OFFICIALS.key, (ctx) => readMaDlsOfficials(ctx)],
   [MA_TOWN_BOARDS.key, (ctx) => readMaTownBoards(ctx)],
+  civicPatchVerifiedReader('MA'),
 ];
 
 export const GATED_READERS: readonly string[] = [

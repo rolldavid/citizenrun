@@ -418,10 +418,18 @@ describe('the four joins match on each pilot state fixture', () => {
     const meRows = out.filter((r) => r.fips_state === '23');
 
     // Five dissolved units are dropped; Barnwell (182724) stays active; Clarendon (994527) is added.
-    expect(scRows.map((r) => [r.pid6, r.unit_name, r.active])).toEqual([
+    const scSchoolRows = scRows.filter((r) => r.tab === 'School District');
+    expect(scSchoolRows.map((r) => [r.pid6, r.unit_name, r.active])).toEqual([
       ['182724', 'BARNWELL COUNTY SCHOOL DISTRICT', true],
       ['994527', 'Clarendon County School District', true],
     ]);
+    // Watershed conservation districts added under S.C. Code § 48-11-100 appear as active special districts.
+    const scWatershedRows = scRows.filter(
+      (r) =>
+        r.tab === 'Special District' && r.unit_name.includes('Watershed Conservation District'),
+    );
+    expect(scWatershedRows).toHaveLength(28);
+    expect(scWatershedRows.every((r) => r.active)).toBe(true);
     // South Freeport Water District (185785) moved out of SC into Maine (FIPS 23).
     expect(meRows.map((r) => [r.pid6, r.state, r.fips_state])).toEqual([['185785', 'ME', '23']]);
   });
@@ -480,5 +488,47 @@ describe('the four joins match on each pilot state fixture', () => {
     if (triTownship === undefined) throw new Error('missing Tri-Township override');
     expect(isUnitOverrideActive(triTownship, '2025-12-31')).toBe(false);
     expect(isUnitOverrideActive(triTownship, '2026-01-01')).toBe(true);
+  });
+
+  it('marks Tuxedo (NY) and the 14 proven Kansas townships active while leaving unproven inactive townships closed', async () => {
+    const overrides = await loadUnitOverrides();
+    const ksProvenPid6s = [
+      '104775',
+      '164930',
+      '127056',
+      '165142',
+      '165477',
+      '165479',
+      '165480',
+      '190281',
+      '225574',
+      '165488',
+      '104959',
+      '127174',
+      '165716',
+      '185532',
+    ];
+    const mk = (pid6: string, state: string, unit_name: string) =>
+      ({
+        pid6,
+        state,
+        unit_name,
+        web_address: null,
+        fips_place: '00000',
+        active: false,
+      }) as unknown as Parameters<typeof applyUnitOverrides>[0][number];
+    const rows = [
+      mk('170934', 'NY', 'TOWN OF TUXEDO'),
+      ...ksProvenPid6s.map((pid6) => mk(pid6, 'KS', `TOWNSHIP ${pid6}`)),
+      // Unproven inactive Kansas township (2024 vote alone): must stay closed.
+      mk('164918', 'KS', 'INDIAN CREEK TOWNSHIP'),
+    ];
+    const out = applyUnitOverrides(rows, overrides, '2026-12-28');
+    const byPid = new Map(out.map((r) => [r.pid6, r.active]));
+    expect(byPid.get('170934')).toBe(true);
+    for (const pid6 of ksProvenPid6s) {
+      expect(byPid.get(pid6), pid6).toBe(true);
+    }
+    expect(byPid.get('164918')).toBe(false);
   });
 });

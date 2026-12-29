@@ -186,6 +186,7 @@ describe('South Carolina special districts', () => {
       ['joint-municipal-water-system', false, 0],
       ['pioneer-rural-water-district', false, 0],
       ['soil-and-water-conservation-district', true, 1],
+      ['watershed-conservation-district', true, 1],
       ['housing-authority', false, 0],
       ['regional-transportation-authority', false, 0],
       ['joint-municipal-electric-agency', false, 0],

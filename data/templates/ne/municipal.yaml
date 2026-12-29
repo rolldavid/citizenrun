@@ -209,7 +209,11 @@ government_types:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.lincoln.ne.gov/City/Mayor
+          quote: The Mayor of Lincoln is elected to a four-year term.
+          citation: City of Lincoln Home Rule Charter, Art. IV
         term_limit_terms: null
         schedule: ne_muni_lincoln
         track_set: ne_muni_home_rule
@@ -239,15 +243,27 @@ government_types:
           name_pattern: ^Lincoln city$
           population_min: null
           population_max: null
-        title: '{jurisdiction} City Council'
+        title: '{jurisdiction} City Council, At Large'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 3
+            source_url: https://www.lincoln.ne.gov/City/City-Council
+            quote: The City Council consists of seven members, four elected by district and three elected at-large, serving staggered four-year terms.
+            citation: City of Lincoln Home Rule Charter, Art. IV
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 7
+          source_url: https://www.lincoln.ne.gov/City/City-Council
+          quote: The City Council consists of seven members, four elected by district and three elected at-large, serving staggered four-year terms.
+          citation: City of Lincoln Home Rule Charter, Art. IV
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: https://www.lincoln.ne.gov/City/City-Council
+          quote: The City Council consists of seven members, four elected by district and three elected at-large, serving staggered four-year terms.
+          citation: City of Lincoln Home Rule Charter, Art. IV
         term_limit_terms: null
         schedule: ne_muni_lincoln
         track_set: ne_muni_home_rule
@@ -306,7 +322,91 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        seat_count_known: false
+      - key: lincoln-city-council-districts
+        office_type: city-council
+        applies_to:
+          name_pattern: ^Lincoln city$
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} City Council, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 4
+            source_url: https://www.lincoln.ne.gov/City/City-Council
+            quote: The City Council consists of seven members, four elected by district and three elected at-large, serving staggered four-year terms.
+            citation: City of Lincoln Home Rule Charter, Art. IV
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://www.lincoln.ne.gov/City/City-Council
+          quote: The City Council consists of seven members, four elected by district and three elected at-large, serving staggered four-year terms.
+          citation: City of Lincoln Home Rule Charter, Art. IV
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.lincoln.ne.gov/City/City-Council
+          quote: The City Council consists of seven members, four elected by district and three elected at-large, serving staggered four-year terms.
+          citation: City of Lincoln Home Rule Charter, Art. IV
+        term_limit_terms: null
+        schedule: ne_muni_lincoln
+        track_set: ne_muni_home_rule
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-557
+          quote: All elective city, village, and school officers shall be nominated and elected on a nonpartisan ballot unless a city or village provides for a partisan ballot by ordinance.
+          citation: Neb. Rev. Stat. 32-557
+        powers:
+          - power: zoning-land-use
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-902
+            quote: '(1) Every city of the primary class shall have power within the corporate limits of the city or within the extraterritorial zoning jurisdiction of the city to regulate and restrict: (a) The location, height, bulk, and size of buildings and other structures; (b) the percentage of a lot that may be occupied; (c) the size of yards, courts, and other open spaces; (d) the density of population; and (e) the locations and uses of buildings, structures, and land for trade, industry, business, residences, and other purposes.'
+            citation: Neb. Rev. Stat. 15-902(1)
+          - power: building-energy-codes
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-132
+            quote: '(1) The city council of any city or board of trustees of any village may adopt by ordinance the conditions, provisions, limitations, and terms of a plumbing code, an electrical code, a fire prevention code, a building or construction code, and any other standard code which contains rules and regulations printed as a code in book, pamphlet, or electronic form, by reference to such code, or portions thereof, alone, without setting forth in the ordinance the conditions, provisions, limitations, and terms of such code.'
+            citation: Neb. Rev. Stat. 18-132(1)
+          - power: water-supply-rates
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-223
+            quote: 'A city of the primary class shall have the power to fix the rate to be paid for the use of water furnished by the city or any person or corporation by means of waterworks and provide by ordinance that any tax for the use of water furnished by such city shall be a lien upon the property where such water is furnished.'
+            citation: Neb. Rev. Stat. 15-223
+          - power: tax-abatements
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-2116
+            quote: '(1) Following the public hearings required under section 18-2115, the governing body may approve a redevelopment plan if (a) it finds and documents in writing that the plan is feasible and in conformity with the general plan for the development of the city as a whole and the plan is in conformity with the legislative declarations and determinations set forth in the Community Development Law and (b) it finds and documents in writing that, if the plan uses funds authorized in section 18-2147, (i) the redevelopment project in the plan would not be economically feasible without the use of tax-increment financing, (ii) the redevelopment project would not occur in the community redevelopment area without the use of tax-increment financing, and (iii) the costs and benefits of the redevelopment project, including costs and benefits to other affected political subdivisions, the economy of the community, and the demand for public and private services, have been analyzed by the governing body and have been found to be in the long-term best interest of the community impacted by the redevelopment project.'
+            citation: Neb. Rev. Stat. 18-2116(1)
+          - power: public-health-programs
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-236
+            quote: 'The city may create a department of health, make laws and regulations for that purpose, and enforce such ordinances, bylaws, rules, and regulations as provided in section 15-263.'
+            citation: Neb. Rev. Stat. 15-236
+          - power: local-transport-funding
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-701
+            quote: 'The city council of a city of the primary class shall have the power by ordinance to create, open, widen, or otherwise improve, vacate, control, name, and rename any street, alley, or public way or ways, including the sidewalk space within the corporate limits of the city, except that all damages sustained by the owners of the property thereon by opening or widening shall be ascertained as provided in sections 76-704 to 76-724.'
+            citation: Neb. Rev. Stat. 15-701
+          - power: property-tax-levy
+            relevance: 2
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-202
+            quote: 'A city of the primary class shall have the power to levy taxes for general revenue purposes on all property within the corporate limits of the city taxable according to the laws of Nebraska and to levy an occupation tax on public service property or corporations in such amounts as may be proper and necessary, in the judgment of the mayor and city council, for purposes of revenue.'
+            citation: Neb. Rev. Stat. 15-202
+          - power: public-employee-bargaining
+            relevance: 3
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=15-309
+            quote: '(1) Subject to subsection (2) of this section, the city council of a city of the primary class shall have the power by ordinance to fix the salaries of the officers and employees of the city and provide by ordinance for the forfeiting of the salary of any officer or employee.'
+            citation: Neb. Rev. Stat. 15-309(1)
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: first-class-mayor
         office_type: mayor
         applies_to:
@@ -693,10 +793,18 @@ government_types:
         title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: at_large
-          count: null
+          count:
+            value: 5
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-202
+            quote: board of trustees which shall consist of three or five members
+            citation: Neb. Rev. Stat. 17-202
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 5
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-202
+          quote: board of trustees which shall consist of three or five members
+          citation: Neb. Rev. Stat. 17-202
         stagger: []
         term_years:
           value: 4
@@ -782,7 +890,18 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-532
+          quote: The members of a village board of trustees shall be elected at the statewide general election as provided in section 17-202 and each four years thereafter.
+          citation: Neb. Rev. Stat. 32-532
+        legal_sizes:
+          value:
+            - 3
+            - 5
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=17-202
+          quote: board of trustees which shall consist of three or five members
+          citation: Neb. Rev. Stat. 17-202
   - key: township
     kind: township
     unit_type_codes: null

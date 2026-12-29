@@ -1,0 +1,10 @@
+{
+  "url": "https://ers.accg.org/export.php?type=results&election_id=3",
+  "fetchedAt": "2026-12-27T13:05:00.000Z",
+  "sha256": "801c9e3023fadc402e7577f7cbdd6e309a2f29be158f2a9b43297c38f45077fa",
+  "contentType": "text/csv",
+  "originalSha256": "91b65418a65f1a93936d8d706aed98c8b9d85b552685447b3203260bda724908",
+  "transformations": [
+    "kept 8 representative Superior Court and Clerk races from GA May 2026 ACCG CSV export and replaced candidate names with synthetic placeholders"
+  ]
+}

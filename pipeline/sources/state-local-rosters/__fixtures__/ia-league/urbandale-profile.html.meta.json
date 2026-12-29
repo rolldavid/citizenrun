@@ -1,0 +1,11 @@
+{
+  "url": "https://iowaleague.org/cities/964/",
+  "fetchedAt": "2026-12-27T13:03:00.000Z",
+  "sha256": "39b569c114799f99f7e782c51150f13540fac54f639a9044f7c5a4a959480e96",
+  "contentType": "text/html",
+  "originalSha256": "c2234e71e497fee298237a0a86fcf0f78afd9c7153d122febb7c5e4cf85feb09",
+  "transformations": [
+    "extracted title, City Officials table, Type of Government, and County from Urbandale profile",
+    "removed all addresses, phone/fax numbers, websites, and City Contacts"
+  ]
+}

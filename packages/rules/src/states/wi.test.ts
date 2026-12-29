@@ -566,7 +566,11 @@ describe('Wisconsin composed rules', () => {
   });
 
   it('run plan for a spring nonpartisan filer', () => {
-    expect(steps('city-council', 'nonpartisan', '2025-12-15')).toEqual(GENERIC_STEPS);
+    expect(steps('city-council', 'nonpartisan', '2025-12-15')).toEqual(
+      WITH_REGISTRATION.map((row) =>
+        row[0] === 'register_committee' ? [row[0], row[1], 'closes_on', row[3]] : row,
+      ),
+    );
   });
 
   it('run plan for a partisan primary filer', () => {

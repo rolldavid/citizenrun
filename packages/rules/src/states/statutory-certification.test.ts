@@ -9,6 +9,7 @@ import {
   deSchoolCertification,
   flCountyCertification,
   gaLocalCertification,
+  iaLocalCertification,
   inCertification,
   ksCountyCertification,
   kyLocalCertification,
@@ -71,15 +72,22 @@ describe('statutory certification dates', () => {
       '2026-05-26',
       'O.C.G.A. § 21-2-14',
     ],
+    ['IA', iaLocalCertification(general('2025-11-04')), '2025-11-18', 'Iowa Code § 50.24'],
     ['IN', inCertification(general('2026-11-03')), '2026-11-16', 'IC 3-12-5-1.5'],
     ['KS', ksCountyCertification(general('2026-11-03')), '2026-11-16', 'K.S.A. 25-3104'],
     ['KY', kyLocalCertification(general('2026-11-03')), '2026-11-16', 'KRS 118.425(2)'],
     ['MA', maStateCountyCertification(general('2026-11-03')), '2026-11-18', 'M.G.L. c. 54, § 112'],
     [
-      'MD',
+      'MD (from 2024)',
       mdLocalCertification(general('2026-11-03')),
-      '2026-11-13',
-      'Md. Code, Elec. Law § 11-308(a)',
+      '2026-12-05',
+      'Md. Code, Elec. Law § 11-503(a)',
+    ],
+    [
+      'MD (before 2024)',
+      mdLocalCertification(general('2022-11-08')),
+      '2022-12-15',
+      'Md. Code, Elec. Law § 11-503(a) (before 2024 ch. 353)',
     ],
     [
       'ME',
@@ -90,7 +98,7 @@ describe('statutory certification dates', () => {
     ['MO', moLocalCertification(general('2026-11-03')), '2026-11-17', 'RSMo 115.507.1'],
     ['NJ', njLocalCertification(general('2026-11-03')), '2026-11-18', 'N.J.S.A. 19:19-1'],
     ['NM', nmLocalCertification(general('2025-11-04')), '2025-11-25', 'NMSA 1978, § 1-13-15(A)'],
-    ['NY', nyGeneralCertification(general('2026-11-03')), '2026-11-28', 'N.Y. Elec. Law § 9-214'],
+    ['NY', nyGeneralCertification(general('2026-11-03')), '2026-12-08', 'N.Y. Elec. Law § 9-214'],
     ['OK', okLocalCertification(general('2026-11-03')), '2026-11-06', '26 O.S. § 8-108'],
     [
       'OR',
@@ -108,8 +116,8 @@ describe('statutory certification dates', () => {
     [
       'SC general',
       scLocalCertification(general('2026-11-03')),
-      '2026-11-06',
-      'S.C. Code § 7-17-10',
+      '2026-11-07',
+      'S.C. Code § 7-17-20',
     ],
     ['TN', tnLocalCertification(general('2026-08-06')), '2026-08-24', 'Tenn. Code Ann. § 2-8-101'],
     [

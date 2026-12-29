@@ -34,6 +34,10 @@ import {
   NV_LEAGUE_MUNICIPAL,
   readNvLeagueMunicipal,
 } from '../../../sources/state-local-rosters/nv-league-municipal.ts';
+import {
+  NV_CONSERVATION_REPORTS,
+  readNvConservationReports,
+} from '../../../sources/state-local-rosters/nv-conservation-reports.ts';
 
 export const READERS: readonly DirectoryReader[] = [
   [NV_CLARK_COMMISSION.key, readClarkCommission],
@@ -43,6 +47,7 @@ export const READERS: readonly DirectoryReader[] = [
   [NV_SCHOOL_WEBSITES.key, (ctx) => readNvSchoolWebsites(ctx)],
   [NV_NACO_OFFICIALS.key, (ctx) => readNvNacoOfficials(ctx)],
   [NV_LEAGUE_MUNICIPAL.key, readNvLeagueMunicipal],
+  [NV_CONSERVATION_REPORTS.key, (ctx) => readNvConservationReports(ctx)],
   [NV_DEMOCRATIC_STATE_CENTRAL_COMMITTEE.key, (ctx) => readNvDemocraticStateCentralCommittee(ctx)],
   [NV_REPUBLICAN_COUNTY_CHAIRS.key, (ctx) => readNvRepublicanCountyChairs(ctx)],
   ...NV_DOUGLAS_GID_READERS,

@@ -22,10 +22,13 @@ import {
   bodyFacts,
   bodyOfficeOf,
   canKeepNonLosingIncumbents,
+  cleanBodyMemberName,
   hasPreTermStartBaseline,
+  isUnitDirectionPlaceName,
   linkProof,
   loadStateBodies,
   memberMatchesCertifiedWinner,
+  namedSeatLabel,
   pageChangedAfterTermStart,
   payKindOf,
   placeMember,
@@ -2236,5 +2239,275 @@ describe('post-election undated-page guard', () => {
     });
     expect(retiredOut.members).toEqual([]);
     expect(retiredOut.listed).toHaveLength(5);
+  });
+
+  it('strips trailing election/term labels and glued titles from member names, and holds direction + unit-name placeholders', () => {
+    expect(cleanBodyMemberName('Jane Sample Elected')).toBe('Jane Sample');
+    expect(cleanBodyMemberName('John Sample Appointed')).toBe('John Sample');
+    expect(cleanBodyMemberName('Alex Sample Term ends 2027')).toBe('Alex Sample');
+    expect(cleanBodyMemberName('Dana SampleMayor')).toBe('Dana Sample');
+    expect(cleanBodyMemberName('Morgan SampleBoard Member')).toBe('Morgan Sample');
+    expect(cleanBodyMemberName('Pat SampleCouncilmember')).toBe('Pat Sample');
+    expect(cleanBodyMemberName('Riley SampleTrustee')).toBe('Riley Sample');
+    // Real mixed-case surnames without a trailing title are preserved untouched.
+    expect(cleanBodyMemberName('Avery McDonald')).toBe('Avery McDonald');
+    expect(cleanBodyMemberName('Casey DeVries')).toBe('Casey DeVries');
+
+    // Direction + distinctive unit-name place names are held rather than treated as people.
+    expect(isUnitDirectionPlaceName('North Kitsap', ['Kitsap County'])).toBe(true);
+    expect(isUnitDirectionPlaceName('South Kitsap', ['Kitsap County Board of Commissioners'])).toBe(
+      true,
+    );
+    expect(isUnitDirectionPlaceName('Central Kitsap', ['Kitsap County'])).toBe(true);
+    expect(isUnitDirectionPlaceName('North Sample', ['Different County'])).toBe(false);
+    expect(isUnitDirectionPlaceName('North West', ['North County'])).toBe(false);
+    expect(isUnitDirectionPlaceName('Avery Kitsap', ['Kitsap County'])).toBe(false);
+
+    // End-to-end check through bodyFacts: cleaned member names are placed; direction+unit names are held.
+    const kitsapUnit = 'census:530350';
+    const kitsapUrl = 'https://www.kitsap-fixture.example.gov/board';
+    const kitsapBody = body(
+      kitsapUnit,
+      ['county-commission'],
+      'Kitsap County Board',
+      'https://www.kitsap-fixture.example.gov/',
+      [{ url: kitsapUrl, role: 'members' }],
+    );
+    const kitsapOffice = office(
+      'wa-kitsap-fixture-board',
+      kitsapUnit,
+      'county-commission',
+      'Kitsap County Board of Commissioners',
+      5,
+    );
+    const kitsapPage = stored(
+      kitsapUrl,
+      `<main><h1>Kitsap County Board</h1><table>
+        <tr><th>Name</th><th>Title</th></tr>
+        <tr><td>North Kitsap</td><td>Commissioner</td></tr>
+        <tr><td>South Kitsap</td><td>Commissioner</td></tr>
+        <tr><td>Central Kitsap</td><td>Commissioner</td></tr>
+        <tr><td>Jordan SampleCommissioner</td><td>Commissioner</td></tr>
+        <tr><td>Taylor Sample Elected</td><td>Commissioner</td></tr>
+      </table></main>`,
+    );
+    const kitsapOut = bodyFacts({
+      bodies: [kitsapBody],
+      offices: [kitsapOffice],
+      pages: new Map([[kitsapUrl, kitsapPage]]),
+      today: TODAY,
+    });
+    expect(kitsapOut.members.map((m) => m.name)).toEqual(['Jordan Sample', 'Taylor Sample']);
+    expect(kitsapOut.counts['members_place_name_held']).toBe(3);
+  });
+});
+
+describe('unit-name seat labels, single-seat executive township guards, and same-page suffixes', () => {
+  it('ignores trailing unit names after commas in namedSeatLabel while keeping real named seats', () => {
+    // CT/AL/RI school boards, NH village/water/fire precincts, and DE park districts.
+    expect(
+      namedSeatLabel(
+        'Board of Education, Andover School District',
+        'school-board',
+        'Andover School District',
+      ),
+    ).toBeNull();
+    expect(
+      namedSeatLabel('Board of Education, Andover School District', 'school-board'),
+    ).toBeNull();
+    expect(
+      namedSeatLabel(
+        'County Board of Education, Autauga County School District',
+        'school-board',
+        'Autauga County School District',
+      ),
+    ).toBeNull();
+    expect(
+      namedSeatLabel(
+        'School Committee, Barrington School District',
+        'school-board',
+        'Barrington School District',
+      ),
+    ).toBeNull();
+    expect(
+      namedSeatLabel(
+        'Commissioner, Andover Village District',
+        'water-district-board',
+        'Andover Village District',
+      ),
+    ).toBeNull();
+    expect(
+      namedSeatLabel(
+        'Commissioner, Center Conway Fire Precinct',
+        'fire-district-board',
+        'Center Conway Fire Precinct',
+      ),
+    ).toBeNull();
+    expect(
+      namedSeatLabel(
+        'Clerk, New Hampton Village Precinct',
+        'special-district-other',
+        'New Hampton Village Precinct',
+      ),
+    ).toBeNull();
+    expect(
+      namedSeatLabel(
+        'Park commissioner, Delaware City Community Park District',
+        'special-district-other',
+        'Delaware City Community Park District',
+      ),
+    ).toBeNull();
+    // Arbitrary unit name without a standard district suffix is also rejected when unitName matches.
+    expect(
+      namedSeatLabel(
+        'Board of Trustees, Oakridge Precinct',
+        'special-district-other',
+        'Oakridge Precinct',
+      ),
+    ).toBeNull();
+
+    // Real named district and residency seats stay intact.
+    expect(
+      namedSeatLabel(
+        'Fixture County Public Schools Board, Braddock District',
+        'school-board',
+        'Fixture County Public Schools',
+      ),
+    ).toBe('Braddock District');
+    expect(
+      namedSeatLabel(
+        'Fixture County Council Member, Makawao-Haiku-Paia Residency Seat',
+        'county-commission',
+        'Fixture County',
+      ),
+    ).toBe('Makawao-Haiku-Paia Residency Seat');
+
+    // bodyOfficeOf places a CT school board member with seat: null onto the board.
+    const ctBoard = bodyOfficeOf({
+      slug: 'ct-andover-board-of-education',
+      jurisdiction_key: 'census:090901',
+      office_type_id: 'school-board',
+      seats: 7,
+      title: 'Board of Education, Andover School District',
+      district_key: 'tiger:elsd:0900090',
+      unit_name: 'Andover School District',
+    });
+    expect(ctBoard.label).toBeNull();
+    expect(placeMember({ role: 'member', seat: null }, [ctBoard], [ctBoard])).toEqual({
+      slug: ctBoard.slug,
+      seat: null,
+    });
+  });
+
+  it('requires a matching executive title when the only township-board office is a 1-seat First Selectman or Supervisor', () => {
+    const firstSelect = office(
+      'ct-fixture-first-selectman',
+      TOWN,
+      'township-board',
+      'First selectman, Fixture town',
+      1,
+    );
+    expect(
+      placeMember(
+        { role: 'member', seat: null, title: 'First Selectman' },
+        [firstSelect],
+        [firstSelect],
+      ),
+    ).toEqual({ slug: firstSelect.slug, seat: null });
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'Selectman' }, [firstSelect], [firstSelect]),
+    ).toEqual({ listed: 'no_office' });
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'Clerk' }, [firstSelect], [firstSelect]),
+    ).toEqual({ listed: 'no_office' });
+    expect(
+      placeMember({ role: 'member', seat: null, title: null }, [firstSelect], [firstSelect]),
+    ).toEqual({ listed: 'no_office' });
+
+    const supervisor = office(
+      'mi-fixture-supervisor',
+      TOWN,
+      'township-board',
+      'Fixture Township Supervisor',
+      1,
+    );
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'Supervisor' }, [supervisor], [supervisor]),
+    ).toEqual({ slug: supervisor.slug, seat: null });
+    expect(
+      placeMember(
+        { role: 'member', seat: null, title: 'Super./Treas.' },
+        [supervisor],
+        [supervisor],
+      ),
+    ).toEqual({ slug: supervisor.slug, seat: null });
+    expect(
+      placeMember({ role: 'member', seat: null, title: 'Trustee' }, [supervisor], [supervisor]),
+    ).toEqual({ listed: 'no_office' });
+    expect(
+      placeMember(
+        { role: 'member', seat: null, title: 'Deputy Supervisor' },
+        [supervisor],
+        [supervisor],
+      ),
+    ).toEqual({ listed: 'no_office' });
+
+    // Multi-seat town boards and unsized placeholder boards keep accepting plain members.
+    const boardOfThree = office(
+      'me-fixture-select-board',
+      TOWN,
+      'township-board',
+      'Fixture Select Board',
+      3,
+    );
+    expect(
+      placeMember({ role: 'member', seat: null, title: null }, [boardOfThree], [boardOfThree]),
+    ).toEqual({ slug: boardOfThree.slug, seat: null });
+
+    const unsizedStub: BodyOffice = {
+      ...office('wi-fixture-town-board', TOWN, 'township-board', 'Fixture Town Supervisor', 1),
+      placeholder: true,
+    };
+    expect(
+      placeMember(
+        { role: 'member', seat: null, title: 'Board Member' },
+        [unsizedStub],
+        [unsizedStub],
+      ),
+    ).toEqual({ slug: unsizedStub.slug, seat: null });
+  });
+
+  it('keeps father and son with distinct generational suffixes on the same body page', () => {
+    const sbUnit = 'census:230901';
+    const sbUrl = 'https://www.fixtureberwick.example.gov/select-board';
+    const sbBody = body(
+      sbUnit,
+      ['township-board'],
+      'Select Board',
+      'https://www.fixtureberwick.example.gov/',
+      [{ url: sbUrl, role: 'members' }],
+    );
+    const sbOffice = office('me-fixture-select-board', sbUnit, 'township-board', 'Select Board', 5);
+    const html = `<main><h1>Select Board</h1><table>
+      <tr><th>Name</th><th>Title</th></tr>
+      <tr><td>Arthur Lane</td><td>Selectman</td></tr>
+      <tr><td>Arthur Lane Jr.</td><td>Selectman</td></tr>
+      <tr><td>Clara Benton</td><td>Selectman</td></tr>
+      <tr><td>David Harper</td><td>Selectman</td></tr>
+      <tr><td>Fiona Reyes</td><td>Selectman</td></tr>
+    </table></main>`;
+    const out = bodyFacts({
+      bodies: [sbBody],
+      offices: [sbOffice],
+      pages: new Map([[sbUrl, { url: sbUrl, html, checkedAt: CHECKED }]]),
+      today: TODAY,
+    });
+    expect(out.members.map((m) => m.name).sort()).toEqual([
+      'Arthur Lane',
+      'Arthur Lane Jr.',
+      'Clara Benton',
+      'David Harper',
+      'Fiona Reyes',
+    ]);
   });
 });

@@ -205,31 +205,24 @@ describe('Nebraska special districts', () => {
         `county_approx:${HIDDEN_VALLEY_ROAD}`,
       ],
     ]);
-    // 31-735(1) and 31-735(2)(b): five trustees elected to two-year terms (from year eight,
-    // residents elect three of five).
-    expect(offices(DOUGLAS_SID_405)).toEqual([
-      [
-        'Douglas County Sanitary and Improvement District 405 Board of Trustees',
-        'water-district-board',
-        5,
-        false,
-        `county_approx:${DOUGLAS_SID_405}`,
-      ],
-    ]);
   });
 
   it('a landowner or appointed district gets no office and no placeholder', () => {
-    // Landowners or members vote (46-1016, 46-102, 31-306 and 31-407), or the board is
-    // appointed (23-3586, 71-1594, 3-502(4)).
+    // Landowners or property owners vote (46-1016, 46-102, 31-735(2)(b), 31-306 and 31-407), or
+    // the board is appointed (23-3586, 71-1594, 3-502(4)). Under 31-735(2)(b), even after year
+    // eight, three SID trustees are elected by legal property owners resident in the district and
+    // two by all owners of real estate, so no SID emits seats or elections.
     for (const key of [
       LANCASTER_RURAL_WATER,
       THIRTY_MILE_IRRIGATION,
+      DOUGLAS_SID_405,
       DAWSON_DRAINAGE_4,
       LANCASTER_HOSPITAL_AUTHORITY,
       LINCOLN_HOUSING,
       OMAHA_AIRPORT,
     ]) {
       expect(offices(key), key).toEqual([]);
+      expect(elections(key), key).toEqual([]);
     }
   });
 
@@ -305,7 +298,6 @@ describe('Nebraska special districts', () => {
       HALL_COUNTY_AIRPORT,
       LINCOLN_AIRPORT,
       HIDDEN_VALLEY_ROAD,
-      DOUGLAS_SID_405,
     ]) {
       expect(elections(key), key).toEqual([]);
     }
@@ -400,14 +392,6 @@ describe('Nebraska statute pass, special-district', () => {
           ['property-tax-levy', 2, 'Neb. Rev. Stat. 39-1621(1)'],
         ],
       ],
-      [
-        DOUGLAS_SID_405,
-        'sanitary-and-improvement-trustees',
-        [
-          ['local-transport-funding', 2, 'Neb. Rev. Stat. 31-740(1)'],
-          ['property-tax-levy', 2, 'Neb. Rev. Stat. 31-739(1)'],
-        ],
-      ],
     ];
     for (const [unit, key, expected] of cases) {
       const powers = entry(key).powers;
@@ -498,13 +482,29 @@ describe('Nebraska statute pass, special-district', () => {
       weekday: 'thu',
       year_offset: 1,
     });
+    for (const key of [
+      'public-power-or-irrigation-district-board',
+      'natural-resources-district-board',
+      'omaha-transit-authority-directors',
+    ]) {
+      expect(entry(key).term_start?.value, key).toEqual({
+        kind: 'on_or_after',
+        month: 1,
+        from_day: 3,
+        weekday: 'thu',
+        year_offset: 1,
+      });
+      expect(entry(key).partisan?.value, key).toBe(false);
+    }
+    expect(entry('public-power-or-irrigation-district-board').term_years?.value).toBe(6);
+    expect(entry('omaha-transit-authority-directors').seats.district_count?.value).toBe(7);
+    expect(entry('omaha-transit-authority-directors').term_years?.value).toBe(4);
     expect(entry('city-airport-authority-members').term_start?.value).toEqual({
       kind: 'window',
       not_before: { kind: 'fixed', month: 12, day: 1, year_offset: 0 },
       not_after: { kind: 'fixed', month: 12, day: 31, year_offset: 0 },
     });
     expect(entry('fire-protection-directors').term_start).toBeNull();
-    expect(entry('sanitary-and-improvement-trustees').term_start).toBeNull();
   });
 
   it('school and district pay and ceilings', () => {
@@ -519,9 +519,8 @@ describe('Nebraska statute pass, special-district', () => {
     expect(pay(GOTHENBURG_HOSPITAL)).toEqual(['none', 0, 'year', 0]);
     expect(pay(HALL_COUNTY_AIRPORT)).toEqual(['none', 0, 'year', 0]);
     expect(pay(LINCOLN_AIRPORT)).toEqual(['none', 0, 'year', 0]);
-    // 39-1606(3): five dollars a meeting; 31-733: fifteen dollars a meeting (up to 12/year).
+    // 39-1606(3): five dollars a meeting.
     expect(pay(HIDDEN_VALLEY_ROAD)).toEqual(['per_meeting', 500, 'meeting', null]);
-    expect(pay(DOUGLAS_SID_405)).toEqual(['per_meeting', 1500, 'meeting', null]);
     // 35-506(3) gives fire directors a local pay ceiling ("up to fifty dollars for each meeting"),
     // so the entry marks pay as locally set while the expanded office carries no fixed rate.
     expect(entry('fire-protection-directors').pay).toEqual({ local: true });

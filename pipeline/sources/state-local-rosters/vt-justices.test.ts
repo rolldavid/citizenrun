@@ -1,6 +1,7 @@
 import { OPEN_DATA_WORKS_OFFICIALS } from './open-data-works.ts';
 import { VT_DEMOCRATIC_STATE_COMMITTEE } from './state-party-batch19.ts';
 import { VT_NOV_2026_WINNERS_ID } from './vt-nov-2026-winners.ts';
+import { VT_SCHOOL_BOARDS_ID } from './vt-school-boards.ts';
 import { VT_CLERKS_TREASURERS } from './vt-clerks.ts';
 import { VT_SAS_STATES_ATTORNEYS } from './vt-sas-states-attorneys.ts';
 import { vtBooks } from './vt-towns.ts';
@@ -213,7 +214,8 @@ describe('Vermont justice register', () => {
     ]);
     expect(vtJusticeHoldings({ ...f, today: '2027-02-01', read: later })).toEqual([]);
     expect(justiceGroups([page(), next()], '2027-01-31')?.rows).toHaveLength(2);
-    expect(justiceGroups([page(), next()], '2027-02-01')?.rows).toHaveLength(0);
+    expect(justiceGroups([page(), next()], '2027-02-01')?.rows).toHaveLength(2);
+    expect(justiceGroups([page(), next()], '2028-02-01')?.rows).toHaveLength(0);
   });
   it('uses one weekly transient request and flags any replacement for review', async () => {
     const bucket = createMemoryBucket();
@@ -265,8 +267,10 @@ describe('Vermont justice register', () => {
         VT_SAS_STATES_ATTORNEYS.key,
         VT_DEMOCRATIC_STATE_COMMITTEE.key,
         VT_NOV_2026_WINNERS_ID,
+        VT_SCHOOL_BOARDS_ID,
         VT_TOWN_MEETINGS.key,
         OPEN_DATA_WORKS_OFFICIALS.key,
+        'civicpatch-verified-vt',
       ]),
     );
     expect(reads).toEqual([{ kind: 'format', directory: VT_JP, url: VT_JP_URL }]);

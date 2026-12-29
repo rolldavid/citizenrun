@@ -1,3 +1,4 @@
+import type { ExplorePhase } from '@citizenrun/shared';
 import type { JSX, RefObject } from 'react';
 import { View } from 'react-native';
 import type { TextInstance, ViewStyle } from 'react-native';
@@ -31,6 +32,8 @@ export type ExploreResultsBarProps = {
   headingRef: RefObject<TextInstance | null>;
   /** The place chosen on the map, which the heading then names. */
   place?: string | null;
+  /** The part of the list being read, once its heading has gone up under this one. */
+  reading?: ExplorePhase | null;
   /** On a phone: the switch between the grid and the map, unless this device cannot draw the map. */
   switches?: boolean;
 };
@@ -40,9 +43,10 @@ export function ExploreResultsHeading({
   data,
   headingRef,
   place = null,
+  reading = null,
 }: Omit<ExploreResultsBarProps, 'switches'>): JSX.Element {
   const { t, locale } = useExploreT();
-  const { title, count } = presentResultsHead(data, t, locale, place);
+  const { title, count } = presentResultsHead(data, t, locale, place, reading);
   return (
     <Text role="label" heading={1} ref={headingRef} testID={EXPLORE_TEST_IDS.resultsSentence}>
       {title}
@@ -93,12 +97,13 @@ export function ExploreModeSwitch({
 export function ExploreResultsBar({
   data,
   headingRef,
+  reading = null,
   switches = false,
 }: ExploreResultsBarProps): JSX.Element {
   return (
     <View style={switches ? BAR_WITH_SWITCH : BAR}>
       <View style={SENTENCE}>
-        <ExploreResultsHeading data={data} headingRef={headingRef} />
+        <ExploreResultsHeading data={data} headingRef={headingRef} reading={reading} />
       </View>
       {switches ? <ExploreModeSwitch data={data} /> : null}
     </View>

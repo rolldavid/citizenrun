@@ -893,7 +893,7 @@ government_types:
       - key: town-mayor
         office_type: mayor
         applies_to:
-          name_pattern: ^(?!(Abingdon|Appalachia|Ashland|Bedford|Big Stone Gap|Clifton Forge|Coeburn|Craigsville|Duffield|Fries|Montross|Orange|Port Royal|Smithfield|Warsaw|Waverly|Wise) town$).* town$
+          name_pattern: ^(?!(Abingdon|Appalachia|Ashland|Bedford|Big Stone Gap|Clifton Forge|Coeburn|Craigsville|Duffield|Fries|Montross|Orange|Port Royal|Smithfield|Warsaw|Wise) town$).* town$
           population_min: null
           population_max: null
         title: '{jurisdiction} Mayor'
@@ -1080,7 +1080,77 @@ government_types:
       - key: city-sheriff
         office_type: sheriff
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(Covington|Fairfax|Franklin|Galax|Harrisonburg|Lexington|Manassas|Manassas Park|Poquoson|Williamsburg) city$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Sheriff'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+            quote: There shall be elected by the qualified voters of each county and city a treasurer, a sheriff, an attorney for the Commonwealth, a clerk, who shall be clerk of the court in the office of which deeds are recorded, and a commissioner of revenue.
+            citation: Constitution of Virginia, Art. VII, § 4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+          quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
+          citation: Constitution of Virginia, Art. VII, § 4
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/
+          quote: All shall hold office for a term of four years beginning the January 1 next succeeding their election
+          citation: Va. Code 24.2-217
+        schedule: va_june_primary
+        track_set: va_partisan
+        partisan:
+          value: true
+          source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
+          quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
+          citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
+        powers:
+          - power: jail-and-patrol
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1609/
+            quote: He shall enforce the law or see that it is enforced in the locality from which he is elected; assist in the judicial process as provided by general law; and be charged with the custody, feeding and care of all prisoners confined in the county or city jail.
+            citation: Va. Code § 15.2-1609
+        pay:
+          rule: county_pay
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.
+            citation: Va. Const. art. VII, § 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-sheriff-shared
+        office_type: sheriff
+        applies_to:
+          name_pattern: '^(Covington|Fairfax|Franklin|Galax|Harrisonburg|Lexington|Manassas|Manassas Park|Poquoson|Williamsburg) city$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Sheriff'
@@ -1150,7 +1220,82 @@ government_types:
       - key: city-commonwealths-attorney
         office_type: district-attorney
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(Covington|Emporia|Fairfax|Falls Church|Franklin|Galax|Harrisonburg|Lexington|Manassas|Manassas Park|Norton|Poquoson|Williamsburg) city$).* city$'
+          population_min: null
+          population_max: null
+        title: "{jurisdiction} Commonwealth's Attorney"
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+            quote: There shall be elected by the qualified voters of each county and city a treasurer, a sheriff, an attorney for the Commonwealth, a clerk, who shall be clerk of the court in the office of which deeds are recorded, and a commissioner of revenue.
+            citation: Constitution of Virginia, Art. VII, § 4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+          quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
+          citation: Constitution of Virginia, Art. VII, § 4
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/
+          quote: All shall hold office for a term of four years beginning the January 1 next succeeding their election
+          citation: Va. Code 24.2-217
+        schedule: va_june_primary
+        track_set: va_partisan
+        partisan:
+          value: true
+          source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
+          quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
+          citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
+        powers:
+          - power: charging-decisions
+            relevance: 3
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1627/
+            quote: including the duty of prosecuting all warrants, indictments or informations charging a felony, and he may in his discretion, prosecute Class 1, 2 and 3 misdemeanors, or any other violation, the conviction of which carries a penalty of confinement in jail, or a fine of $500 or more, or both such confinement and fine.
+            citation: Va. Code § 15.2-1627(B)
+        pay:
+          rule: county_pay
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: other
+            value: member of the Virginia State Bar
+            source_url: https://law.lis.virginia.gov/vacode/title15.2/chapter16/section15.2-1600/
+            quote: To qualify to be elected or hold office, an attorney for the Commonwealth shall be a member of the bar of this Commonwealth.
+            citation: Va. Code § 15.2-1600
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.
+            citation: Va. Const. art. VII, § 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-commonwealths-attorney-shared
+        office_type: district-attorney
+        applies_to:
+          name_pattern: '^(Covington|Emporia|Fairfax|Falls Church|Franklin|Galax|Harrisonburg|Lexington|Manassas|Manassas Park|Norton|Poquoson|Williamsburg) city$'
           population_min: null
           population_max: null
         title: "{jurisdiction} Commonwealth's Attorney"
@@ -1225,7 +1370,77 @@ government_types:
       - key: city-treasurer
         office_type: county-treasurer
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!Williamsburg city$).* city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Treasurer'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+            quote: There shall be elected by the qualified voters of each county and city a treasurer, a sheriff, an attorney for the Commonwealth, a clerk, who shall be clerk of the court in the office of which deeds are recorded, and a commissioner of revenue.
+            citation: Constitution of Virginia, Art. VII, § 4
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+          quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
+          citation: Constitution of Virginia, Art. VII, § 4
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/
+          quote: All shall hold office for a term of four years beginning the January 1 next succeeding their election
+          citation: Va. Code 24.2-217
+        schedule: va_june_primary
+        track_set: va_partisan
+        partisan:
+          value: true
+          source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
+          quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
+          citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
+        powers:
+          - power: public-fund-investment
+            relevance: 2
+            source_url: https://law.lis.virginia.gov/vacode/title58.1/chapter31/section58.1-3158/
+            quote: No treasurer shall permit any public deposit to be deposited with any depository unless it is a "qualified public depository" as defined in § 2.2-4401.
+            citation: Va. Code § 58.1-3158
+        pay:
+          rule: county_pay
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.
+            citation: Va. Const. art. VII, § 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-treasurer-shared
+        office_type: county-treasurer
+        applies_to:
+          name_pattern: '^Williamsburg city$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Treasurer'
@@ -1365,7 +1580,7 @@ government_types:
       - key: city-clerk-of-circuit-court
         office_type: county-row-other
         applies_to:
-          name_pattern: ' city$'
+          name_pattern: '^(?!(Covington|Emporia|Fairfax|Falls Church|Franklin|Galax|Harrisonburg|Lexington|Manassas|Manassas Park|Norton|Poquoson|Williamsburg) city$).* city$'
           population_min: null
           population_max: null
         title: '{jurisdiction} Clerk of the Circuit Court'
@@ -1388,6 +1603,84 @@ government_types:
             seats: 1
             every: 8
             first: 2027
+        term_years:
+          value: 8
+          source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+          quote: The Clerk of the Circuit Court serves an eight year term. All other officers serve four year terms.
+          citation: Constitution of Virginia, Art. VII, § 4
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter2/section24.2-217/
+          quote: All shall hold office for a term of four years beginning the January 1 next succeeding their election
+          citation: Va. Code 24.2-217
+        schedule: va_june_primary
+        track_set: va_partisan
+        partisan:
+          value: true
+          source_url: https://www.elections.virginia.gov/media/candidatesandpacs/2025-candidate-bulletins/2025-11-04_Gen_Bulletin_Local_rev_12-5-2024.pdf
+          quote: Primary candidate – an individual who is seeking the nomination of a political party by running in a primary
+          citation: Department of Elections, June and November 2025 Local Offices Candidate Bulletin
+        powers:
+          - power: election-administration
+            relevance: 1
+            source_url: https://law.lis.virginia.gov/vacode/title24.2/chapter6/section24.2-668/
+            quote: The officers shall seal the envelopes and direct them to the clerk of the circuit court for the county or city.
+            citation: Va. Code § 24.2-668(A)
+        pay:
+          rule: county_pay
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: residency
+            value: resident of Virginia for the year before the election
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+          - kind: registered_voter
+            value: qualified to vote for the office
+            source_url: https://law.lis.virginia.gov/constitution/article2/section5/
+            quote: The only qualification to hold any office of the Commonwealth or of its governmental units, elective by the people, shall be that a person must have been a resident of the Commonwealth for one year next preceding his election and be qualified to vote for that office
+            citation: Va. Const. art. II, § 5
+        job_restrictions:
+          - kind: outside_employment_ban
+            value: may not at the same time hold another office named in Article VII of the Constitution (county and city officers and governing bodies), unless units share the office
+            source_url: https://law.lis.virginia.gov/constitution/article7/section6/
+            quote: Unless two or more units exercise functions jointly as authorized in Sections 3 and 4, no person shall at the same time hold more than one office mentioned in this article.
+            citation: Va. Const. art. VII, § 6
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: city-clerk-of-circuit-court-shared
+        office_type: county-row-other
+        applies_to:
+          name_pattern: '^(Covington|Emporia|Fairfax|Falls Church|Franklin|Galax|Harrisonburg|Lexington|Manassas|Manassas Park|Norton|Poquoson|Williamsburg) city$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Clerk of the Circuit Court'
+        seats:
+          arrangement: at_large
+          count:
+            value: 1
+            source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+            quote: There shall be elected by the qualified voters of each county and city a treasurer, a sheriff, an attorney for the Commonwealth, a clerk, who shall be clerk of the court in the office of which deeds are recorded, and a commissioner of revenue.
+            citation: Constitution of Virginia, Art. VII, § 4
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 1
+          source_url: https://www.scb.virginia.gov/faqsmenu.cfm
+          quote: There shall be elected by the qualified voters of each county and city a treasurer, a sheriff, an attorney for the Commonwealth, a clerk, who shall be clerk of the court in the office of which deeds are recorded, and a commissioner of revenue.
+          citation: Constitution of Virginia, Art. VII, § 4
+        stagger:
+          - group: A
+            seats: 1
+            every: 8
+            first: 2023
         term_years:
           value: 8
           source_url: https://www.scb.virginia.gov/faqsmenu.cfm

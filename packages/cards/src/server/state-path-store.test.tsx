@@ -47,3 +47,44 @@ it('loads the shapes with the first picture that needs one, and asks again after
     first.unmount();
   });
 });
+
+it('tells what waits for the shapes when they come with a later try', async () => {
+  const { loadStatePaths, useStatePaths } = await import('../art/state-path-store.ts');
+  function Shapes() {
+    return Object.keys(useStatePaths(true) ?? {}).join() || 'none';
+  }
+  const root = createRoot(host);
+  fail = true;
+  await act(async () => {
+    root.render(<Shapes />);
+    await vi.dynamicImportSettled();
+  });
+  await act(() => loadStatePaths());
+  expect(host.textContent).toBe('none');
+  fail = false;
+  await act(() => loadStatePaths());
+  expect(host.textContent).toBe('CO');
+  act(() => {
+    root.unmount();
+  });
+});
+
+it('gives a map the shapes of all the states once it wants them', async () => {
+  const { useStatePaths } = await import('../art/state-path-store.ts');
+  function Shapes({ wanted }: { wanted: boolean }) {
+    return Object.keys(useStatePaths(wanted) ?? {}).join() || 'none';
+  }
+  const root = createRoot(host);
+  const show = (wanted: boolean) =>
+    act(async () => {
+      root.render(<Shapes wanted={wanted} />);
+      await vi.dynamicImportSettled();
+    });
+  await show(false);
+  expect(host.textContent).toBe('none');
+  await show(true);
+  expect(host.textContent).toBe('CO');
+  act(() => {
+    root.unmount();
+  });
+});

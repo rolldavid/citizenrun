@@ -508,12 +508,15 @@ export const DirectoryHolderSchema = z.strictObject({
   meeting_schedule: Text(1000).nullable(),
   unit_site: SafeUrlSchema.nullable(),
   body_page: SafeUrlSchema.nullable(),
+  person_website: SafeUrlSchema.nullable().optional(),
   source_url: SafeUrlSchema,
   quote: Text(4000),
   read_on: IsoDateSchema,
   first_seen_on: IsoDateSchema.optional(),
   saved_at: IsoInstantSchema.optional(),
   as_of: z.iso.date().optional(),
+  /** True ONLY when the official directory explicitly states this seat is vacant (`name: null`). */
+  vacant: z.literal(true).optional(),
 });
 export type DirectoryHolder = z.infer<typeof DirectoryHolderSchema>;
 

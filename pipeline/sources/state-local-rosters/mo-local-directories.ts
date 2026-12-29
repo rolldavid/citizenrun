@@ -1,0 +1,2223 @@
+// Reusable Missouri county and regional local elected-officials directory reader driven by
+// `data/county-local-directories.yaml` (`shape: 'mo_local_book'`).
+//
+// Covers:
+// 1. Missouri township county directories (RSMo 65.110: 1 Trustee and Treasurer, 1 Clerk, and
+//    2 Board Members per township): Bates, Texas, Vernon, Daviess (+ Special Road Districts),
+//    and Barton (in-memory DOCX XML reader).
+// 2. Regional municipal directories (Boonslick, Meramec, Southeast Missouri, South Central Ozark):
+//    emits ONLY printed elected offices (Mayor, Chairman, Alderman, Council Member, Trustee) and
+//    strictly excludes appointed staff (Clerks, City Administrators/Managers, Attorneys, Chiefs).
+// 3. County school board, special district, and municipal directories: Jackson County school boards,
+//    Polk County special road districts, Pettis County active multi-year district seats, Audrain,
+//    Andrew, Ralls, and Carroll counties.
+//
+// Enforces zero-PII streaming (`rowCarriesContact` + `withoutContact`), RSMo 65.110 township seat
+// caps, per-row term-end filtering, and the statutory April 6, 2027 municipal turnover guard.
+import { inflateRawSync } from 'node:zlib';
+import { load } from 'cheerio';
+import type { CountyLocalDirectoryEntry } from '../../lib/data-files.ts';
+import type { RunContext } from '../../lib/runner.ts';
+import {
+  cleanHolder,
+  finalizeDirectoryRead,
+  isPdfBytes,
+  normalizeCase,
+  pdfPageLines,
+  rangeX,
+  streamTransient,
+  type PdfLine,
+} from './batch23-shared.ts';
+import {
+  directoryRow,
+  holderName,
+  officialUrl,
+  readFailure,
+  rowCarriesContact,
+  withoutContact,
+  words,
+  type DirectoryRead,
+  type DirectoryRow,
+  type DirectoryUnitKind,
+  type HolderName,
+  isTermEndBeyondReaderFloor,
+} from './types.ts';
+
+/** Next Missouri general municipal election date (1st Tuesday after 1st Monday in April, RSMo 115.121). */
+export const MO_APRIL_2027_ELECTION = '2027-04-06';
+
+/** Statutory RSMo 65.110 seat limits per Missouri organized township. */
+export const MO_TOWNSHIP_MAX_TRUSTEES = 1;
+export const MO_TOWNSHIP_MAX_CLERKS = 1;
+export const MO_TOWNSHIP_MAX_BOARD_MEMBERS = 2;
+
+const MO_APRIL_ELECTION_BY_YEAR: Readonly<Record<string, string>> = {
+  '2025': '2025-04-08',
+  '2026': '2026-04-07',
+  '2027': '2027-04-06',
+  '2028': '2028-04-04',
+  '2029': '2029-04-03',
+  '2030': '2030-04-02',
+  '2031': '2031-04-08',
+  '2032': '2032-04-06',
+};
+
+const MO_VACANT_RE =
+  /^(?:vacant|vacancy|open(?:\s+position.*)?|none|n\/a|tbd|unfilled|pending|\?+|no\s+one|mailings?)$/iu;
+
+const MO_STAFF_TITLE_RE =
+  /\b(?:clerk|city\s+administrator|administrator|city\s+manager|manager|attorney|prosecutor|police\s+chief|fire\s+chief|chief|marshal|superintendent|public\s+works|floodplain|planning|community\s+development|economic\s+developer|water\s+district\s+clerk|treasurer\/finance|finance\s+director|director\s+of\s+operations|collector|staff|contact|deputy)\b/iu;
+
+function moAprilIso(year: string): string {
+  return MO_APRIL_ELECTION_BY_YEAR[year] ?? `${year}-04-06`;
+}
+
+function parseUsDate(raw: string): string | null {
+  const m = /\b(0?[1-9]|1[0-2])\/(0?[1-9]|[12]\d|3[01])\/(20\d{2})\b/u.exec(raw);
+  if (!m?.[1] || !m[2] || !m[3]) return null;
+  return `${m[3]}-${m[1].padStart(2, '0')}-${m[2].padStart(2, '0')}`;
+}
+
+function cleanMoPerson(raw: string): HolderName | null {
+  let text = words(
+    raw
+      .replace(/\[email\s*protected\]/giu, ' ')
+      .replace(/[“”"]/gu, ' ')
+      .replace(/\s*\([^)]*\)\s*/gu, ' ')
+      .replace(/^(?:Mr\.|Mrs\.|Ms\.|Dr\.|Hon\.|Honorable)\s+/iu, '')
+      .replace(
+        /\s*[-–—]\s*(?:PRES(?:IDENT)?|VICE\s*PRES(?:IDENT)?|VP|SEC(?:RETARY)?|TREAS(?:URER)?)\s*$/iu,
+        '',
+      )
+      .replace(/,\s*(?:President|Vice\s*President|Chair(?:man|person)?|Mayor|Pro-?Tem)\s*$/iu, '')
+      .replace(/[,:;]+$/u, ''),
+  );
+  if (text === '' || MO_VACANT_RE.test(text)) return null;
+  if (/\d|@|https?:\/\/|www\./iu.test(text)) return null;
+  // Normalize ALL CAPS names while keeping mixed-case names intact
+  if (text === text.toUpperCase() && /[A-Z]{2}/u.test(text)) {
+    text = normalizeCase(text);
+  }
+  const holder = cleanHolder(text) ?? holderName(text);
+  if (holder === null || holder.first === null || holder.last === null) return null;
+  return holder;
+}
+
+function makeMoRow(opts: {
+  readonly directory: string;
+  readonly county: string | null;
+  readonly unitName: string;
+  readonly unitKind: DirectoryUnitKind;
+  readonly officeTitle: string;
+  readonly bodyName?: string | null;
+  readonly seat?: string | null;
+  readonly role?: string | null;
+  readonly holder: HolderName;
+  readonly termStart?: string | null;
+  readonly termEnd?: string | null;
+  readonly asOf?: string | null;
+  readonly readOn: string;
+  readonly sourceUrl: string;
+}): DirectoryRow | null {
+  if (isTermEndBeyondReaderFloor(opts.termEnd ?? null, opts.readOn)) {
+    return null;
+  }
+  const unitLabel =
+    opts.unitKind === 'township'
+      ? `${opts.unitName} Township`
+      : opts.unitKind === 'village'
+        ? `Village of ${opts.unitName}`
+        : opts.unitKind === 'city'
+          ? `City of ${opts.unitName}`
+          : opts.unitName;
+  const quoteParts = [unitLabel, opts.officeTitle, opts.holder.full];
+  if (opts.seat) quoteParts.push(opts.seat);
+  if (opts.termEnd) quoteParts.push(`Term ends ${opts.termEnd}`);
+  const row = directoryRow({
+    directory: opts.directory,
+    unit: { state: 'MO', kind: opts.unitKind, county: opts.county, name: opts.unitName },
+    officeTitle: opts.officeTitle,
+    bodyName: opts.bodyName ?? null,
+    seat: opts.seat ?? null,
+    role: opts.role ?? null,
+    holder: opts.holder,
+    termStart: opts.termStart ?? null,
+    termEnd: opts.termEnd ?? null,
+    asOf: opts.asOf ?? null,
+    readOn: opts.readOn,
+    sourceUrl: opts.sourceUrl,
+    quote: words(quoteParts.join(' | ')),
+  });
+  if (rowCarriesContact(row) || withoutContact([row.quote]).length !== 1) return null;
+  return row;
+}
+
+/**
+ * Deduplicates Missouri rows, removes any row carrying contact PII, and enforces RSMo 65.110
+ * township seat caps (max 1 Trustee and Treasurer, 1 Clerk, 2 Board Members per township).
+ */
+export function finalizeMoRows(rows: readonly DirectoryRow[]): DirectoryRow[] {
+  const deduped: DirectoryRow[] = [];
+  const seen = new Set<string>();
+  for (const row of rows) {
+    if (rowCarriesContact(row) || withoutContact([row.quote]).length !== 1) continue;
+    const key = [
+      row.unit.county?.toLowerCase() ?? '',
+      row.unit.kind ?? '',
+      row.unit.name.toLowerCase(),
+      row.officeTitle?.toLowerCase() ?? '',
+      row.seat?.toLowerCase() ?? '',
+      row.holder?.full.toLowerCase() ?? '',
+    ].join('|');
+    if (seen.has(key)) continue;
+    seen.add(key);
+    deduped.push(row);
+  }
+
+  // Enforce RSMo 65.110 per-township seat caps
+  const counts = new Map<string, number>();
+  for (const row of deduped) {
+    if (row.unit.kind !== 'township') continue;
+    const bucket = `${row.unit.county ?? ''}|${row.unit.name}|${row.officeTitle ?? ''}`;
+    counts.set(bucket, (counts.get(bucket) ?? 0) + 1);
+  }
+
+  return deduped.filter((row) => {
+    if (row.unit.kind !== 'township') return true;
+    const bucket = `${row.unit.county ?? ''}|${row.unit.name}|${row.officeTitle ?? ''}`;
+    const n = counts.get(bucket) ?? 0;
+    if (row.officeTitle === 'Trustee and Treasurer') return n <= MO_TOWNSHIP_MAX_TRUSTEES;
+    if (row.officeTitle === 'Clerk') return n <= MO_TOWNSHIP_MAX_CLERKS;
+    if (row.officeTitle === 'Board Member') return n <= MO_TOWNSHIP_MAX_BOARD_MEMBERS;
+    return true;
+  });
+}
+
+function isHeldByMoTurnover(readOn: string, editionDate: string | null): boolean {
+  return (
+    readOn >= MO_APRIL_2027_ELECTION &&
+    (editionDate === null || editionDate < MO_APRIL_2027_ELECTION)
+  );
+}
+
+// ============================================================================
+// Pure-Node in-memory DOCX reader (ZIP central directory + inflateRawSync)
+// ============================================================================
+
+/** Extracts paragraph text lines from a `.docx` buffer completely in memory (zero disk writes). */
+export function extractDocxParagraphs(bytes: Buffer): string[] {
+  // Locate End of Central Directory record (signature 0x06054b50)
+  let eocd = -1;
+  for (let i = bytes.length - 22; i >= Math.max(0, bytes.length - 65557); i -= 1) {
+    if (bytes.readUInt32LE(i) === 0x06054b50) {
+      eocd = i;
+      break;
+    }
+  }
+  if (eocd < 0) return [];
+  const cdCount = bytes.readUInt16LE(eocd + 10);
+  const cdOffset = bytes.readUInt32LE(eocd + 16);
+
+  let pos = cdOffset;
+  let xmlContent: string | null = null;
+  for (let i = 0; i < cdCount && pos + 46 <= bytes.length; i += 1) {
+    if (bytes.readUInt32LE(pos) !== 0x02014b50) break;
+    const method = bytes.readUInt16LE(pos + 10);
+    const compSize = bytes.readUInt32LE(pos + 20);
+    const nameLen = bytes.readUInt16LE(pos + 28);
+    const extraLen = bytes.readUInt16LE(pos + 30);
+    const commentLen = bytes.readUInt16LE(pos + 32);
+    const localHeaderOffset = bytes.readUInt32LE(pos + 42);
+    const name = bytes.subarray(pos + 46, pos + 46 + nameLen).toString('utf8');
+    pos += 46 + nameLen + extraLen + commentLen;
+
+    if (name !== 'word/document.xml') continue;
+    if (localHeaderOffset + 30 > bytes.length) break;
+    const localNameLen = bytes.readUInt16LE(localHeaderOffset + 26);
+    const localExtraLen = bytes.readUInt16LE(localHeaderOffset + 28);
+    const dataStart = localHeaderOffset + 30 + localNameLen + localExtraLen;
+    const rawSlice = bytes.subarray(dataStart, dataStart + compSize);
+    const inflated = method === 0 ? rawSlice : method === 8 ? inflateRawSync(rawSlice) : null;
+    if (inflated !== null) {
+      xmlContent = inflated.toString('utf8');
+    }
+    break;
+  }
+
+  if (xmlContent === null) return [];
+  const $ = load(xmlContent, { xmlMode: true });
+  const paragraphs: string[] = [];
+  $('w\\:p').each((_, p) => {
+    const parts: string[] = [];
+    $(p)
+      .find('w\\:t, w\\:tab')
+      .each((__, node) => {
+        if (node.tagName === 'w:tab') {
+          parts.push('\t');
+        } else {
+          parts.push($(node).text());
+        }
+      });
+    const text = parts.join('').replace(/\r/gu, '').trim();
+    if (text !== '') paragraphs.push(text);
+  });
+  return paragraphs;
+}
+
+// ============================================================================
+// 1. BATES COUNTY — Township Officials PDF
+// ============================================================================
+
+const BATES_TOWNSHIP_SKIP = new Set(['BATES COUNTY', 'ENTITY', '2025-2027', 'CLS', 'SHS']);
+
+/**
+ * Parses Bates County `TOWNSHIP-OFFICIALS-1.pdf` (24 townships, 2025-2027 term).
+ * Reads only Entity, Title, and Name columns (`x < 255`); skips Bates County commissioners,
+ * consolidated road units (`CLS`, `SHS`), `Open Position` placeholders, and all PII columns.
+ */
+export function parseMoBatesTownshipsPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-bates-townships-directory',
+  asOf: string | null = '2026-06-03',
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const rows: DirectoryRow[] = [];
+
+  for (const page of pages) {
+    for (const line of page) {
+      const entityCol = rangeX(line, 5, 72).toUpperCase();
+      const titleCol = rangeX(line, 90, 164).toUpperCase();
+      const nameCol = rangeX(line, 164, 255);
+
+      if (entityCol === '' || BATES_TOWNSHIP_SKIP.has(entityCol)) continue;
+      if (titleCol === '' || /MAILING|CORRESPONDENCE|TITLE/iu.test(titleCol)) continue;
+      if (nameCol === '' || MO_VACANT_RE.test(nameCol)) continue;
+
+      let officeTitle = '';
+      let bodyName: string | null = null;
+      let role: string | null = null;
+      if (/^TRUSTEE|^TREASURER$/iu.test(titleCol)) {
+        officeTitle = 'Trustee and Treasurer';
+      } else if (/^CLERK$/iu.test(titleCol)) {
+        officeTitle = 'Clerk';
+      } else if (/^BOARD\s+MEMBER/iu.test(titleCol)) {
+        officeTitle = 'Board Member';
+        bodyName = 'Township Board';
+        if (/PRESIDENT/iu.test(titleCol)) role = 'President';
+      } else {
+        continue;
+      }
+
+      const holder = cleanMoPerson(nameCol);
+      if (holder === null) continue;
+
+      const twpName = entityCol === 'MT PLEASANT' ? 'Mount Pleasant' : normalizeCase(entityCol);
+      const row = makeMoRow({
+        directory,
+        county: 'Bates',
+        unitName: twpName,
+        unitKind: 'township',
+        officeTitle,
+        bodyName,
+        role,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 2. TEXAS COUNTY — Township Officials PDF
+// ============================================================================
+
+/**
+ * Parses Texas County `2026-T.C.-TOWNSHIP-OFFICIALS-Publish-Copy.pdf` (17 townships).
+ * Maps printed `TREASURER` -> `Trustee and Treasurer` (RSMo 65.110), `CLERK` -> `Clerk`, and
+ * `BOARD PRESIDENT` / `BOARD MEMBER` -> `Board Member`. Reads only `x < 250` (zero PII).
+ */
+export function parseMoTexasTownshipsPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-texas-townships-directory',
+  asOf: string | null = '2026',
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const rows: DirectoryRow[] = [];
+  let currentTownship = '';
+
+  for (const page of pages) {
+    for (const line of page) {
+      const full = words(line.map((it) => it.str).join(' '));
+      const twpMatch = /^([A-Z][A-Z .'-]+?)\s+TOWNSHIP$/u.exec(full);
+      if (twpMatch?.[1] && !/TEXAS\s+COUNTY/u.test(full)) {
+        currentTownship = normalizeCase(twpMatch[1]);
+        continue;
+      }
+      if (currentTownship === '') continue;
+
+      const roleCol = rangeX(line, 10, 115).toUpperCase();
+      const nameCol = rangeX(line, 115, 250);
+      if (roleCol === '' || nameCol === '') continue;
+      if (/BOARD\s+MEETING|BOARD\s+MAILING/u.test(roleCol)) continue;
+
+      let officeTitle = '';
+      let bodyName: string | null = null;
+      let role: string | null = null;
+      if (/^(?:TREASURER|TRUSTEE)$/u.test(roleCol)) {
+        officeTitle = 'Trustee and Treasurer';
+      } else if (/^CLERK$/u.test(roleCol)) {
+        officeTitle = 'Clerk';
+      } else if (/^BOARD\s+PRESIDENT$/u.test(roleCol)) {
+        officeTitle = 'Board Member';
+        bodyName = 'Township Board';
+        role = 'President';
+      } else if (/^BOARD\s+MEMBER$/u.test(roleCol)) {
+        officeTitle = 'Board Member';
+        bodyName = 'Township Board';
+      } else {
+        continue;
+      }
+
+      const holder = cleanMoPerson(nameCol);
+      if (holder === null) continue;
+
+      const row = makeMoRow({
+        directory,
+        county: 'Texas',
+        unitName: currentTownship,
+        unitKind: 'township',
+        officeTitle,
+        bodyName,
+        role,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 3. VERNON COUNTY — Township Officers Grid PDF
+// ============================================================================
+
+function extractVernonCellName(cell: string): HolderName | null {
+  const trimmed = words(cell);
+  if (trimmed === '' || MO_VACANT_RE.test(trimmed)) return null;
+  if (/@/u.test(trimmed)) return null;
+  // Skip continuation lines (street/road/city/phone lines)
+  if (/^\d/u.test(trimmed)) return null;
+  if (
+    /^(?:Rd\.?|Hwy\.?|Overland|Stockade|Harwood|Nevada|Schell|Walker|Deerfield|Moundville|Milo|Sheldon|Bronaugh|Bronuagh|Hume|Richards|Rich\s+Hill|El\s+Dorado|Eldorado|Halley|Quail|Whitworth|Dalton|Line|Road|C\/|H\/)/iu.test(
+      trimmed,
+    )
+  ) {
+    return null;
+  }
+  // Cut before address hyphen or street number (e.g. "Jane Doe-123 Main St",
+  // "John Smith 100 Oak Hwy.", "Alex Reed - 555-555-0101 -", "Pat (Sam) Morgan-")
+  const beforeNum = trimmed
+    .replace(/\s*[-–—]\s*\d.*$/u, '')
+    .replace(/\s+\d{2,}.*$/u, '')
+    .replace(/\s*[-–—]\s*$/u, '')
+    .trim();
+  if (beforeNum === '' || MO_VACANT_RE.test(beforeNum)) return null;
+  return cleanMoPerson(beforeNum);
+}
+
+/**
+ * Parses Vernon County `Vernon-County-and-Township-Officers-Contacts-04222025.pdf` (20 townships).
+ * In this grid table, each township label sits bottom-aligned in col 0 (`x < 85`) at the end of
+ * its 4-column row block (`Trustee`, `Board Member`, `Board Member`, `Clerk`). All addresses,
+ * cities, phone numbers, and email addresses are discarded at parse time.
+ */
+export function parseMoVernonTownshipsPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-vernon-townships-directory',
+  asOf: string | null = '2025-04-22',
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const rows: DirectoryRow[] = [];
+
+  for (const page of pages) {
+    let inGrid = false;
+    let trustee: HolderName | null = null;
+    let board1: HolderName | null = null;
+    let board2: HolderName | null = null;
+    let clerk: HolderName | null = null;
+
+    const resetBlock = (): void => {
+      trustee = null;
+      board1 = null;
+      board2 = null;
+      clerk = null;
+    };
+
+    for (const line of page) {
+      const col0 = rangeX(line, 20, 85);
+      if (/^Township$/iu.test(col0)) {
+        inGrid = true;
+        resetBlock();
+        continue;
+      }
+      if (!inGrid) continue;
+      if (/^as\s+of\b/iu.test(col0)) break;
+
+      const cTrustee = rangeX(line, 85, 176);
+      const cBoard1 = rangeX(line, 176, 266);
+      const cBoard2 = rangeX(line, 266, 360);
+      const cClerk = rangeX(line, 360, 560);
+
+      if (trustee === null && cTrustee !== '') trustee = extractVernonCellName(cTrustee);
+      if (board1 === null && cBoard1 !== '') board1 = extractVernonCellName(cBoard1);
+      if (board2 === null && cBoard2 !== '') board2 = extractVernonCellName(cBoard2);
+      if (clerk === null && cClerk !== '') clerk = extractVernonCellName(cClerk);
+
+      // Township name in col0 closes the current block
+      if (col0 !== '' && /^[A-Z][A-Za-z ]+$/u.test(col0)) {
+        const twpName = words(col0);
+        const specs: readonly (readonly [string, string | null, HolderName | null])[] = [
+          ['Trustee and Treasurer', null, trustee],
+          ['Board Member', 'Township Board', board1],
+          ['Board Member', 'Township Board', board2],
+          ['Clerk', null, clerk],
+        ];
+        for (const [officeTitle, bodyName, holder] of specs) {
+          if (holder === null) continue;
+          const row = makeMoRow({
+            directory,
+            county: 'Vernon',
+            unitName: twpName,
+            unitKind: 'township',
+            officeTitle,
+            bodyName,
+            holder,
+            termEnd: MO_APRIL_2027_ELECTION,
+            asOf,
+            readOn,
+            sourceUrl,
+          });
+          if (row !== null) rows.push(row);
+        }
+        resetBlock();
+      }
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 4. DAVIESS COUNTY — Townships & Special Road Districts HTML
+// ============================================================================
+
+/**
+ * Parses Daviess County `daviesscountymo.gov/officials/` strictly from `Township Contact Info`
+ * downward (15 townships + 3 Special Road Districts), skipping all County officers above and
+ * stripping every cell/home/work phone and email address.
+ */
+export function parseMoDaviessHtml(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-daviess-local-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const prepared = html
+    .replace(/<br\s*\/?>/giu, '\n')
+    .replace(/(<\/(?:p|div|li|tr|h[1-6]|td|th)>)/giu, '\n$1');
+  const $ = load(prepared);
+  $('script, style, nav, footer, header, noscript').remove();
+  const lines = $('main, article, .entry-content, body')
+    .first()
+    .text()
+    .replace(/\u00a0/gu, ' ')
+    .replace(/\r/gu, '')
+    .split('\n')
+    .map((l) => words(l))
+    .filter((l) => l !== '');
+
+  const rows: DirectoryRow[] = [];
+  let section: 'skip' | 'township' | 'road' = 'skip';
+  let currentUnit = '';
+
+  for (const line of lines) {
+    if (/^Township\s+Contact\s+Info$/iu.test(line)) {
+      section = 'township';
+      currentUnit = '';
+      continue;
+    }
+    if (/^Special\s+Road\s+District\s+Contact\s+Info$/iu.test(line)) {
+      section = 'road';
+      currentUnit = '';
+      continue;
+    }
+    if (/^(?:Recent\s+Announcements|Archives|Contact\s+Us|Skip\s+to\s+content)$/iu.test(line)) {
+      if (section !== 'skip') break;
+      continue;
+    }
+    if (section === 'skip') continue;
+
+    if (section === 'township') {
+      const twp = /^([A-Za-z][A-Za-z .'-]+?)\s+Township$/iu.exec(line);
+      if (twp?.[1]) {
+        currentUnit = words(twp[1]);
+        continue;
+      }
+      if (currentUnit === '') continue;
+
+      const roleMatch = /^(Trustee|Director|Clerk)\s*[-–—]\s*(.+)$/iu.exec(line);
+      if (!roleMatch?.[1] || !roleMatch[2]) continue;
+
+      // Strip contact info after first comma or dash before phone digits
+      let rawName = (roleMatch[2].split(',')[0] ?? '').replace(/\s*[-–—]\s*\d.*$/u, '').trim();
+      // Repair fused name typo "JohnBohannon" -> "John Bohannon"
+      rawName = rawName.replace(/([a-z])([A-Z])/gu, '$1 $2');
+      const holder = cleanMoPerson(rawName);
+      if (holder === null) continue;
+
+      const roleWord = roleMatch[1].toLowerCase();
+      const officeTitle =
+        roleWord === 'trustee'
+          ? 'Trustee and Treasurer'
+          : roleWord === 'clerk'
+            ? 'Clerk'
+            : 'Board Member';
+      const bodyName = roleWord === 'director' ? 'Township Board' : null;
+      const row = makeMoRow({
+        directory,
+        county: 'Daviess',
+        unitName: currentUnit,
+        unitKind: 'township',
+        officeTitle,
+        bodyName,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+      continue;
+    }
+
+    if (/Special\s+Road\s+District/iu.test(line) && !/^Commissioner\b/iu.test(line)) {
+      currentUnit = words(line);
+      continue;
+    }
+    if (currentUnit === '') continue;
+    const commMatch = /^Commissioner\s*[-–—]\s*(.+)$/iu.exec(line);
+    if (!commMatch?.[1]) continue;
+    const rawName = (commMatch[1].split(',')[0] ?? '').replace(/\s*[-–—]\s*\d.*$/u, '').trim();
+    const holder = cleanMoPerson(rawName);
+    if (holder === null) continue;
+    const row = makeMoRow({
+      directory,
+      county: 'Daviess',
+      unitName: currentUnit,
+      unitKind: 'special_district',
+      officeTitle: 'Commissioner',
+      bodyName: 'Board of Commissioners',
+      holder,
+      asOf,
+      readOn,
+      sourceUrl,
+    });
+    if (row !== null) rows.push(row);
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 5. BARTON COUNTY — Township Officers DOCX
+// ============================================================================
+
+/**
+ * Parses Barton County `TOWNSHIP OFFICERS 2025.docx` paragraphs into sitting Township Trustee and
+ * Treasurer, Board Member, and Clerk rows across all Barton County organized townships.
+ */
+export function parseMoBartonTownshipsParagraphs(
+  paragraphs: readonly string[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-barton-townships-directory',
+  asOf: string | null = '2025-05',
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const rows: DirectoryRow[] = [];
+  let currentTownship = '';
+
+  for (const para of paragraphs) {
+    const cleaned = para.replace(/\t+/gu, '\t').trim();
+    if (cleaned === '') continue;
+    if (/^(?:BARTON\s+COUNTY|TOWNSHIP\s+OFFICERS|MAY\s+2025|PAGE\s+\d)/iu.test(cleaned)) {
+      continue;
+    }
+
+    // Officer lines start with TRUSTEE & TREAS., MEMBER OF BOARD, or CLERK
+    const officerMatch = /^(TRUSTEE\s*&\s*TREAS\.?|MEMBER\s+OF\s+BOARD|CLERK)\t*(.+)$/iu.exec(
+      cleaned,
+    );
+    if (officerMatch?.[1] && officerMatch[2]) {
+      if (currentTownship === '') continue;
+      const roleKey = words(officerMatch[1]).toUpperCase();
+      // Tab-separated cell 1 is the officer name; also strip any street number or PO Box if untabbed
+      const afterRole = officerMatch[2].split('\t')[0] ?? '';
+      const namePart = afterRole
+        .replace(/\s+(?:\d{1,5}\s+[A-Z0-9]|P\.?\s*O\.?\s*BOX\b).*$/iu, '')
+        .trim();
+      const holder = cleanMoPerson(namePart);
+      if (holder === null) continue;
+
+      const isTrustee = roleKey.startsWith('TRUSTEE');
+      const isBoard = roleKey.startsWith('MEMBER');
+      const row = makeMoRow({
+        directory,
+        county: 'Barton',
+        unitName: currentTownship,
+        unitKind: 'township',
+        officeTitle: isTrustee ? 'Trustee and Treasurer' : isBoard ? 'Board Member' : 'Clerk',
+        bodyName: isBoard ? 'Township Board' : null,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+      continue;
+    }
+
+    // Standalone ALL-CAPS township heading (e.g. BARTON CITY, CENTRAL, CITY, DOYLESPORT, GOLDEN CITY...)
+    const heading = words(cleaned);
+    if (/^[A-Z][A-Z ]{2,25}$/u.test(heading)) {
+      currentTownship = normalizeCase(heading);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 6. BOONSLICK REGIONAL PLANNING COMMISSION — Index + 27 Town Pages
+// ============================================================================
+
+/** Discovers `/cities/<slug>/` municipal links from the Boonslick index page. */
+export function extractBoonslickCityLinks(html: string, baseUrl: string): string[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const links: string[] = [];
+  $('a[href]').each((_, a) => {
+    const href = $(a).attr('href')?.trim();
+    if (!href) return;
+    let resolved: string;
+    try {
+      resolved = new URL(href, baseUrl).toString();
+    } catch {
+      return;
+    }
+    const safe = officialUrl(resolved);
+    if (safe === null || seen.has(safe)) return;
+    if (!/^https:\/\/(?:www\.)?boonslick\.org\/cities\/[a-z0-9-]+\/?$/iu.test(safe)) return;
+    seen.add(safe);
+    links.push(safe);
+  });
+  return links.sort();
+}
+
+/**
+ * Parses one Boonslick town page (e.g. `boonslick.org/cities/bellflower/`).
+ * Emits ONLY printed elected offices (`Mayor`, `Chairperson`, `Council Members`, `Aldermen`,
+ * `Trustees`) and stops immediately at `Meeting Dates:` or `Staff:` so zero staff names leak.
+ */
+export function parseBoonslickCityPage(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-boonslick-region-municipal-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const prepared = html
+    .replace(/<br\s*\/?>/giu, '\n')
+    .replace(/(<\/(?:p|div|li|tr|h[1-6]|td|th)>)/giu, '\n$1');
+  const $ = load(prepared);
+  $('script, style, nav, footer, header, noscript').remove();
+  const titleText = words($('h1, h2.entry-title, .entry-title').first().text());
+  const lines = $('body')
+    .text()
+    .replace(/\u00a0/gu, ' ')
+    .replace(/\r/gu, '')
+    .split('\n')
+    .map((l) => words(l))
+    .filter((l) => l !== '');
+
+  let cityName = titleText;
+  if (cityName === '') {
+    const slug = /\/cities\/([a-z0-9-]+)\/?$/iu.exec(sourceUrl)?.[1] ?? '';
+    cityName = normalizeCase(slug.replace(/-/gu, ' '));
+  }
+  cityName = words(cityName.replace(/^(?:City|Village|Town)\s+of\s+/iu, ''));
+  if (cityName === '') return [];
+
+  let county: string | null = null;
+  let unitKind: DirectoryUnitKind = 'city';
+  let mode: 'none' | 'county' | 'class' | 'mayor' | 'chair' | 'council' | 'aldermen' | 'trustees' =
+    'none';
+  const rows: DirectoryRow[] = [];
+
+  for (const line of lines) {
+    if (/^(?:Meeting\s+Dates?:?|Staff:?|Comments\s+are\s+closed|Home\s*\|)$/iu.test(line)) {
+      mode = 'none';
+      if (/^(?:Staff:?|Comments\s+are\s+closed)$/iu.test(line)) break;
+      continue;
+    }
+
+    if (/^County:?$/iu.test(line)) {
+      mode = 'county';
+      continue;
+    }
+    const inlineCounty = /^County:\s*(.+)$/iu.exec(line);
+    if (inlineCounty?.[1]) {
+      county = words(inlineCounty[1].replace(/\s+County$/iu, ''));
+      mode = 'none';
+      continue;
+    }
+    if (mode === 'county') {
+      county = words(line.replace(/\s+County$/iu, ''));
+      mode = 'none';
+      continue;
+    }
+
+    if (/^Classification:?$/iu.test(line)) {
+      mode = 'class';
+      continue;
+    }
+    const inlineClass = /^Classification:\s*(.+)$/iu.exec(line);
+    if (inlineClass?.[1]) {
+      unitKind = /village/iu.test(inlineClass[1]) ? 'village' : 'city';
+      mode = 'none';
+      continue;
+    }
+    if (mode === 'class') {
+      unitKind = /village/iu.test(line) ? 'village' : 'city';
+      mode = 'none';
+      continue;
+    }
+
+    if (/^Mayor:?$/iu.test(line)) {
+      mode = 'mayor';
+      continue;
+    }
+    if (/^(?:Chair(?:person|man)|Board\s+Chair(?:person|man)):?$/iu.test(line)) {
+      mode = 'chair';
+      continue;
+    }
+    if (/^(?:Council\s+Members?|City\s+Council|Council):?$/iu.test(line)) {
+      mode = 'council';
+      continue;
+    }
+    if (/^(?:Alderm[ae]n|Alderpersons?|Board\s+of\s+Alderm[ae]n):?$/iu.test(line)) {
+      mode = 'aldermen';
+      continue;
+    }
+    if (/^(?:Trustees?|Board\s+of\s+Trustees):?$/iu.test(line)) {
+      mode = 'trustees';
+      continue;
+    }
+
+    // Inline "Mayor: Jane Doe" or "Chairperson: Jane Doe"
+    const inlineRole = /^(Mayor|Chair(?:person|man)):\s*(.+)$/iu.exec(line);
+    if (inlineRole?.[1] && inlineRole[2]) {
+      const isChair = /chair/iu.test(inlineRole[1]);
+      const holder = cleanMoPerson(inlineRole[2]);
+      if (holder !== null) {
+        const row = makeMoRow({
+          directory,
+          county,
+          unitName: cityName,
+          unitKind: isChair ? 'village' : unitKind,
+          officeTitle: isChair ? 'Chairman' : 'Mayor',
+          bodyName: isChair ? 'Board of Trustees' : null,
+          holder,
+          termEnd: MO_APRIL_2027_ELECTION,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+      }
+      mode = 'none';
+      continue;
+    }
+
+    if (mode === 'none') continue;
+    if (/^(?:Address|Telephone|Fax|Website|Census|20\d{2}\s+Population)/iu.test(line)) {
+      mode = 'none';
+      continue;
+    }
+    if (MO_STAFF_TITLE_RE.test(line)) continue;
+
+    const holder = cleanMoPerson(line);
+    if (holder === null) continue;
+    const roleSuffix =
+      /,\s*(President|Mayor\s+Pro[- ]?Tem|Vice\s*President)$/iu.exec(line)?.[1] ?? null;
+
+    const officeTitle =
+      mode === 'mayor'
+        ? 'Mayor'
+        : mode === 'chair'
+          ? 'Chairman'
+          : mode === 'aldermen'
+            ? 'Alderman'
+            : mode === 'trustees'
+              ? 'Trustee'
+              : 'Council Member';
+    const bodyName =
+      mode === 'mayor'
+        ? null
+        : mode === 'chair' || mode === 'trustees'
+          ? 'Board of Trustees'
+          : mode === 'aldermen'
+            ? 'Board of Aldermen'
+            : 'City Council';
+
+    const row = makeMoRow({
+      directory,
+      county,
+      unitName: cityName,
+      unitKind: mode === 'chair' || mode === 'trustees' ? 'village' : unitKind,
+      officeTitle,
+      bodyName,
+      role: roleSuffix,
+      holder,
+      termEnd: MO_APRIL_2027_ELECTION,
+      asOf,
+      readOn,
+      sourceUrl,
+    });
+    if (row !== null) rows.push(row);
+
+    if (mode === 'mayor' || mode === 'chair') {
+      mode = 'none';
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 7. MERAMEC REGIONAL PLANNING COMMISSION — Index + 34 Town Pages
+// ============================================================================
+
+/** Discovers `/about-the-meramec-region/counties-cities/<slug>/` municipal links. */
+export function extractMeramecCityLinks(html: string, baseUrl: string): string[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const links: string[] = [];
+  $('a[href]').each((_, a) => {
+    const href = $(a).attr('href')?.trim();
+    if (!href) return;
+    let resolved: string;
+    try {
+      resolved = new URL(href, baseUrl).toString();
+    } catch {
+      return;
+    }
+    const safe = officialUrl(resolved);
+    if (safe === null || seen.has(safe)) return;
+    if (
+      !/^https:\/\/(?:www\.)?meramecregion\.org\/about-the-meramec-region\/counties-cities\/[a-z0-9-]+\/?$/iu.test(
+        safe,
+      )
+    ) {
+      return;
+    }
+    seen.add(safe);
+    links.push(safe);
+  });
+  return links.sort();
+}
+
+function splitMeramecNameList(raw: string): string[] {
+  const cleaned = words(raw.replace(/\[email\s*protected\]/giu, ' '));
+  if (cleaned === '') return [];
+  // Split on commas or semicolons except before generational suffixes (Jr., Sr., II, III, IV, V)
+  return cleaned
+    .split(/;\s*|,\s+(?!(?:Jr\.?|Sr\.?|II|III|IV|V)\b)/iu)
+    .map((part) => words(part))
+    .filter((part) => part !== '');
+}
+
+/**
+ * Parses one Meramec Regional Planning Commission city/village profile page.
+ * Emits ONLY printed elected offices (`Mayor`, `Chairman`/`Chairperson`, `Aldermen`, `Council`,
+ * `Councilmen`, `Trustees`) and strictly skips all appointed staff headings (`Clerk`, `City Clerk`,
+ * `City Attorney`, `City Administrator`, `Police Chief`, `Fire Chief`, `Public Works Director`, etc.).
+ */
+export function parseMeramecCityPage(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-meramec-region-municipal-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const prepared = html
+    .replace(/<br\s*\/?>/giu, '\n')
+    .replace(/(<\/(?:p|div|li|tr|h[1-6]|td|th|dt|dd)>)/giu, '\n$1');
+  const $ = load(prepared);
+  $('script, style, nav, footer, header, noscript').remove();
+  const h1 = words($('h1').first().text());
+  const lines = $('main, .entry-content, article, body')
+    .first()
+    .text()
+    .replace(/\u00a0/gu, ' ')
+    .replace(/\r/gu, '')
+    .split('\n')
+    .map((l) => words(l))
+    .filter((l) => l !== '');
+
+  let cityName = h1;
+  if (cityName === '' || /^Eight\s+counties/iu.test(cityName)) {
+    cityName = lines[0] ?? '';
+  }
+  cityName = words(cityName.replace(/^(?:City|Village|Town)\s+of\s+/iu, ''));
+  if (cityName === '') return [];
+
+  let county: string | null = null;
+  let unitKind: DirectoryUnitKind = 'city';
+  type FieldMode =
+    'none' | 'county' | 'class' | 'mayor' | 'chair' | 'aldermen' | 'council' | 'trustees';
+  let mode: FieldMode = 'none';
+  const rows: DirectoryRow[] = [];
+
+  for (const line of lines) {
+    if (/^(?:County|City)\s+located\s+in:?$/iu.test(line)) {
+      mode = 'county';
+      continue;
+    }
+    if (mode === 'county') {
+      // Take primary county (e.g., "Osage/Maries counties" -> "Osage", "Pulaski County" -> "Pulaski")
+      const primary = line.split(/[/,&]/u)[0] ?? line;
+      county = words(primary.replace(/\s+Count(?:y|ies)$/iu, ''));
+      mode = 'none';
+      continue;
+    }
+
+    if (/^Class\s+of\s+(?:city|municipality):?$/iu.test(line)) {
+      mode = 'class';
+      continue;
+    }
+    if (mode === 'class') {
+      unitKind = /village/iu.test(line) ? 'village' : 'city';
+      mode = 'none';
+      continue;
+    }
+
+    // Printed elected office headings ONLY
+    if (/^Mayor:?$/iu.test(line)) {
+      mode = 'mayor';
+      continue;
+    }
+    const inlineMayor = /^Mayor\s+([A-Z][A-Za-z .'-]+?)(?:,\s*(?:\d|\[email)|\s*$)/u.exec(line);
+    if (inlineMayor?.[1] && !/\b(?:and|&|\d)\b/iu.test(inlineMayor[1])) {
+      const holder = cleanMoPerson(inlineMayor[1]);
+      if (holder !== null) {
+        const row = makeMoRow({
+          directory,
+          county,
+          unitName: cityName,
+          unitKind,
+          officeTitle: 'Mayor',
+          holder,
+          termEnd: MO_APRIL_2027_ELECTION,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+      }
+      mode = 'none';
+      continue;
+    }
+    if (
+      /^(?:Chair(?:person|man)|Board\s+Chair(?:person|man)|Village\s+Chair(?:person|man)):?$/iu.test(
+        line,
+      )
+    ) {
+      mode = 'chair';
+      continue;
+    }
+    if (/^(?:Alderm[ae]n|Alderpersons?|Board\s+of\s+Alderm[ae]n):?$/iu.test(line)) {
+      mode = 'aldermen';
+      continue;
+    }
+    if (/^(?:Council|Councilm[ae]n|Council\s+Members?|City\s+Council):?$/iu.test(line)) {
+      mode = 'council';
+      continue;
+    }
+    if (/^(?:Trustees?|Board\s+of\s+Trustees):?$/iu.test(line)) {
+      mode = 'trustees';
+      continue;
+    }
+
+    // Any non-elected heading immediately closes the active elected mode
+    if (
+      MO_STAFF_TITLE_RE.test(line) ||
+      /^(?:Founded|Namesake|Population|Top\s+Employers|Form\s+of\s+Government|Schools|Medical|Industrial|Colleges|Attractions|Transportation|City\s+Hall|Contacts?|Contact\s+Information|Phone|Fax|Office\s+Hours|Council\s+[Mm]eets|Board\s+[Mm]eets|Police|Fire|Street|Water|Sewer|Parks|Utility|Treasurer|Collector|Marshal|Building|Zoning)/iu.test(
+        line,
+      )
+    ) {
+      mode = 'none';
+      continue;
+    }
+
+    if (mode === 'none') continue;
+
+    const candidates =
+      mode === 'mayor' || mode === 'chair'
+        ? [words(line.replace(/,\s*\[email\s*protected\].*$/iu, ''))]
+        : splitMeramecNameList(line);
+
+    const officeTitle =
+      mode === 'mayor'
+        ? 'Mayor'
+        : mode === 'chair'
+          ? 'Chairman'
+          : mode === 'aldermen'
+            ? 'Alderman'
+            : mode === 'trustees'
+              ? 'Trustee'
+              : 'Council Member';
+    const bodyName =
+      mode === 'mayor'
+        ? null
+        : mode === 'chair' || mode === 'trustees'
+          ? 'Board of Trustees'
+          : mode === 'aldermen'
+            ? 'Board of Aldermen'
+            : 'City Council';
+
+    for (const cand of candidates) {
+      const holder = cleanMoPerson(cand);
+      if (holder === null) continue;
+      const row = makeMoRow({
+        directory,
+        county,
+        unitName: cityName,
+        unitKind: mode === 'chair' || mode === 'trustees' ? 'village' : unitKind,
+        officeTitle,
+        bodyName,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+
+    if (mode === 'mayor' || mode === 'chair') {
+      mode = 'none';
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 8. SOUTHEAST MISSOURI RPC (SEMORPC) — Index + 7 County Pages
+// ============================================================================
+
+/** Discovers `/officials/<county>-county-and-municipalities-officials/` links from SEMORPC. */
+export function extractSemorpcCountyLinks(html: string, baseUrl: string): string[] {
+  const $ = load(html);
+  const seen = new Set<string>();
+  const links: string[] = [];
+  $('a[href]').each((_, a) => {
+    const href = $(a).attr('href')?.trim();
+    if (!href) return;
+    let resolved: string;
+    try {
+      resolved = new URL(href, baseUrl).toString();
+    } catch {
+      return;
+    }
+    const safe = officialUrl(resolved);
+    if (safe === null || seen.has(safe)) return;
+    if (
+      !/^https:\/\/(?:www\.)?semorpc\.org\/officials\/[a-z0-9-]+-county-and-municipalities-officials\/?$/iu.test(
+        safe,
+      )
+    ) {
+      return;
+    }
+    seen.add(safe);
+    links.push(safe);
+  });
+  return links.sort();
+}
+
+/**
+ * Parses one SEMORPC county officials table page, emitting ONLY City/Village Mayor or Board
+ * Chairman rows from the `Executive` column while skipping county rows, Clerks, and Administrators.
+ */
+export function parseSemorpcCountyPage(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-semorpc-municipal-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const $ = load(html);
+  const h1Text = words($('h1, h2').first().text());
+  const countyFromHeading = /^([A-Za-z. ]+?)\s+County\b/iu.exec(h1Text)?.[1] ?? null;
+  const countyFromSlug = /\/officials\/([a-z-]+)-county-and-municipalities/iu.exec(sourceUrl)?.[1];
+  const county =
+    countyFromHeading !== null
+      ? words(countyFromHeading)
+      : countyFromSlug !== undefined
+        ? normalizeCase(
+            countyFromSlug
+              .replace(/^ste-/iu, 'STE. ')
+              .replace(/^st-/iu, 'ST. ')
+              .replace(/-/gu, ' ')
+              .toUpperCase(),
+          )
+        : null;
+
+  const rows: DirectoryRow[] = [];
+  $('table').each((_, tbl) => {
+    let execIdx = -1;
+    let jurisIdx = 0;
+    $(tbl)
+      .find('tr')
+      .each((ri, tr) => {
+        const cells = $(tr)
+          .find('th, td')
+          .map((__, c) => {
+            const raw =
+              $(c)
+                .html()
+                ?.replace(/<br\s*\/?>/giu, '\n')
+                .replace(/<\/p>/giu, '\n') ?? $(c).text();
+            return load(raw)
+              .text()
+              .replace(/\u00a0/gu, ' ')
+              .trim();
+          })
+          .get();
+
+        if (ri === 0 || cells.some((c) => /^Jurisdiction$/iu.test(words(c)))) {
+          cells.forEach((c, idx) => {
+            const w = words(c);
+            if (/^Jurisdiction$/iu.test(w)) jurisIdx = idx;
+            if (/^Executive$/iu.test(w)) execIdx = idx;
+          });
+          return;
+        }
+        if (execIdx < 0) return;
+
+        const jurisCell = words(cells[jurisIdx] ?? '');
+        const placeMatch = /^(City|Village|Town)\s+of\s+([A-Za-z][A-Za-z .'-]+)$/iu.exec(jurisCell);
+        if (!placeMatch?.[1] || !placeMatch[2]) return;
+
+        const execLines = (cells[execIdx] ?? '')
+          .split('\n')
+          .map((l) => words(l))
+          .filter((l) => l !== '');
+        if (execLines.length < 2) return;
+
+        const roleLine = execLines.at(-1) ?? '';
+        const isMayor = /^Mayor$/iu.test(roleLine);
+        const isChair = /Chair(?:man|person)/iu.test(roleLine);
+        if (!isMayor && !isChair) return;
+
+        const nameLine = execLines.slice(0, -1).join(' ');
+        const holder = cleanMoPerson(nameLine);
+        if (holder === null) return;
+
+        const unitKind: DirectoryUnitKind =
+          placeMatch[1].toLowerCase() === 'village' || isChair ? 'village' : 'city';
+        const row = makeMoRow({
+          directory,
+          county,
+          unitName: words(placeMatch[2]),
+          unitKind,
+          officeTitle: isMayor ? 'Mayor' : 'Chairman',
+          bodyName: isChair ? 'Board of Trustees' : null,
+          holder,
+          termEnd: MO_APRIL_2027_ELECTION,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+      });
+  });
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 9. SOUTH CENTRAL OZARK COG (SCOCOG) — EDD Board Roster PDF
+// ============================================================================
+
+const SCOCOG_PLACE_COUNTY: Readonly<Record<string, string>> = {
+  ava: 'Douglas',
+  brandsville: 'Howell',
+  'mountain view': 'Howell',
+  'west plains': 'Howell',
+  'willow springs': 'Howell',
+  alton: 'Oregon',
+  koshkonong: 'Oregon',
+  thayer: 'Oregon',
+  bakersfield: 'Ozark',
+  gainesville: 'Ozark',
+  theodosia: 'Ozark',
+  'birch tree': 'Shannon',
+  eminence: 'Shannon',
+  winona: 'Shannon',
+  cabool: 'Texas',
+  houston: 'Texas',
+  licking: 'Texas',
+  plato: 'Texas',
+  raymondville: 'Texas',
+  summersville: 'Texas',
+  hartville: 'Wright',
+  mansfield: 'Wright',
+  'mountain grove': 'Wright',
+  norwood: 'Wright',
+};
+
+/**
+ * Parses SCOCOG `scocog_edd_board_membership_roster_october_2026.pdf` Section 1 (`GOVERNMENT
+ * REPRESENTATIVES`), emitting ONLY `City of ...` and `Village of ...` rows with printed elected
+ * positions (`Mayor`, `Mayor Pro-Tem`, `Chairman of the Board`). Stops at Section 2.
+ */
+export function parseScocogRosterPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-scocog-municipal-directory',
+  asOf: string | null = '2026-10',
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const rows: DirectoryRow[] = [];
+
+  for (const page of pages) {
+    for (const line of page) {
+      const full = words(line.map((it) => it.str).join(' '));
+      if (/^2\.\s+NON-GOVERNMENT\s+REPRESENTATIVES/iu.test(full)) {
+        return finalizeMoRows(rows);
+      }
+
+      const nameCol = rangeX(line, 115, 232);
+      const govCol = rangeX(line, 232, 362);
+      const posCol = rangeX(line, 362, 492);
+      if (nameCol === '' || govCol === '' || posCol === '') continue;
+
+      const placeMatch = /^(City|Village|Town)\s+of\s+([A-Za-z][A-Za-z .'-]+)$/iu.exec(govCol);
+      if (!placeMatch?.[1] || !placeMatch[2]) continue;
+
+      let officeTitle = '';
+      let bodyName: string | null = null;
+      let role: string | null = null;
+      if (/^Mayor$/iu.test(posCol)) {
+        officeTitle = 'Mayor';
+      } else if (/^Mayor\s+Pro[- ]?Tem$/iu.test(posCol)) {
+        officeTitle = 'Alderman';
+        bodyName = 'Board of Aldermen';
+        role = 'Mayor Pro-Tem';
+      } else if (/^Chair(?:man|person)(?:\s+of\s+the\s+Board)?$/iu.test(posCol)) {
+        officeTitle = 'Chairman';
+        bodyName = 'Board of Trustees';
+      } else {
+        continue;
+      }
+
+      const holder = cleanMoPerson(nameCol);
+      if (holder === null) continue;
+      const placeName = words(placeMatch[2]);
+      const county = SCOCOG_PLACE_COUNTY[placeName.toLowerCase()] ?? null;
+      const unitKind: DirectoryUnitKind =
+        placeMatch[1].toLowerCase() === 'village' ? 'village' : 'city';
+
+      const row = makeMoRow({
+        directory,
+        county,
+        unitName: placeName,
+        unitKind,
+        officeTitle,
+        bodyName,
+        role,
+        holder,
+        termEnd: MO_APRIL_2027_ELECTION,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 10. JACKSON COUNTY — School Boards PDF (2024 edition; strictly Term Ends >= 2027)
+// ============================================================================
+
+const JACKSON_SCHOOL_ALIASES: readonly (readonly [RegExp, string])[] = [
+  [
+    /JUNIOR\s+COLLEGE\s+DISTRICT.*METROPOLITAN\s+KANSAS\s+CITY/iu,
+    'Metropolitan Community College District',
+  ],
+  [/SCHOOL\s+DISTRICT\s+OF\s+THE\s+CITY\s+OF\s+INDEPENDENCE/iu, 'Independence 30 School District'],
+  [/HICKMAN\s+MILLS/iu, 'Hickman Mills C-1 School District'],
+  [/RAYTOWN/iu, 'Raytown C-2 School District'],
+  [/GRANDVIEW/iu, 'Grandview C-4 School District'],
+  [/LONE\s+JACK/iu, 'Lone Jack C-6 School District'],
+  [/FORT\s+OSAGE/iu, 'Fort Osage R-I School District'],
+  [/BLUE\s+SPRINGS/iu, 'Blue Springs R-IV School District'],
+  [/GRAIN\s+VALLEY/iu, 'Grain Valley R-V School District'],
+  [/OAK\s+GROVE/iu, 'Oak Grove R-VI School District'],
+  [/LEE'?S\s+SUMMIT/iu, "Lee's Summit R-VII School District"],
+];
+
+/**
+ * Parses Jackson County Election Board `2024-Elected-Officials-All-School-1.pdf`.
+ * Reads ONLY the `ELECTED OFFICIALS / SCHOOLS` table pages (even pages) and filters every row
+ * strictly by `Term Ends > readOn`, keeping only active 2027–2030 seats and discarding all
+ * expired 2025–2026 terms and all contact/staff odd pages.
+ */
+export function parseMoJacksonSchoolsPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-jackson-school-boards',
+  asOf: string | null = '2024-04-22',
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+
+  for (const page of pages) {
+    const headText = page
+      .slice(0, 6)
+      .map((l) => words(l.map((it) => it.str).join(' ')))
+      .join(' ');
+    if (!/ELECTED\s+OFFICIALS/iu.test(headText) || !/SCHOOLS/iu.test(headText)) continue;
+
+    // Detect page-level entity name from col 0 (x < 370)
+    const entityLines = page
+      .map((l) => rangeX(l, 50, 370))
+      .filter((s) => s !== '' && !/^(?:ENTITY|All\s+|ELECTED|\*\*)/iu.test(s));
+    const rawEntity = words(entityLines.join(' '));
+    const districtName = JACKSON_SCHOOL_ALIASES.find(([re]) => re.test(rawEntity))?.[1];
+    if (districtName === undefined) continue;
+
+    const isCollege = /Community\s+College/iu.test(districtName);
+    const pageDateMatch = /\b(\d{1,2}\/\d{1,2}\/20\d{2})\b/u.exec(headText);
+    const pageAsOf = pageDateMatch?.[1] ? (parseUsDate(pageDateMatch[1]) ?? asOf) : asOf;
+
+    for (const line of page) {
+      const officeCol = rangeX(line, 370, 445);
+      const nameCol = rangeX(line, 440, 635);
+      const electedCol = rangeX(line, 635, 690);
+      const endCol = rangeX(line, 690, 760);
+
+      if (!/^\d{2}$/u.test(endCol) || nameCol === '') continue;
+      const endYear = `20${endCol}`;
+      const termEnd = moAprilIso(endYear);
+      if (isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
+
+      const termStart = /^\d{2}$/u.test(electedCol) ? `20${electedCol}-04` : null;
+      const holder = cleanMoPerson(nameCol);
+      if (holder === null) continue;
+
+      const subMatch = /^Subdistrict\s+(\d+)$/iu.exec(officeCol);
+      const seat = subMatch?.[1] ? `Subdistrict ${subMatch[1]}` : null;
+      const roleMatch = /[-–—]\s*(PRES|VICE\s*PRES|VP|SEC)\s*$/iu.exec(nameCol)?.[1];
+      const role =
+        roleMatch === undefined
+          ? null
+          : /^PRES$/iu.test(roleMatch)
+            ? 'President'
+            : /^(?:VICE\s*PRES|VP)$/iu.test(roleMatch)
+              ? 'Vice President'
+              : 'Secretary';
+
+      const row = makeMoRow({
+        directory,
+        county: 'Jackson',
+        unitName: districtName,
+        unitKind: 'school_district',
+        officeTitle: isCollege ? 'Trustee' : 'Board Member',
+        bodyName: isCollege ? 'Board of Trustees' : 'Board of Education',
+        seat,
+        role,
+        holder,
+        termStart,
+        termEnd,
+        asOf: pageAsOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 11. POLK COUNTY — Special Road Districts PDF
+// ============================================================================
+
+/**
+ * Parses Polk County `Special-Road-District-Website.pdf` (April 2025).
+ * Strictly filters by `TERM ENDS > readOn` (dropping expired April 2026 terms and undated
+ * clerk/mailing lines) and reads only Name (`x < 140`) and Term Ends (`245..320`), zero PII.
+ */
+export function parseMoPolkSpecialRoadPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-polk-special-districts',
+  asOf: string | null = '2025-04',
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+  let currentDistrict = '';
+
+  for (const page of pages) {
+    for (const line of page) {
+      const nameCol = rangeX(line, 20, 142);
+      const termCol = rangeX(line, 245, 320);
+      const yearElectedCol = rangeX(line, 320, 375);
+
+      if (nameCol === '' || /^(?:DISTRICT|MAILINGS|SPECIAL\s+ROAD|TERM:)/iu.test(nameCol)) {
+        continue;
+      }
+
+      // District heading: ALL CAPS name with no term column (BLUE MOUND, BOLIVAR, FLEMINGTON, HUMANSVILLE, etc.)
+      if (termCol === '' && /^[A-Z][A-Z .'-]+$/u.test(nameCol)) {
+        currentDistrict = `${normalizeCase(nameCol)} Special Road District`;
+        continue;
+      }
+      if (currentDistrict === '' || termCol === '') continue;
+
+      const endYear = /April\s+(20\d{2})/iu.exec(termCol)?.[1];
+      if (!endYear) continue;
+      const termEnd = moAprilIso(endYear);
+      if (isTermEndBeyondReaderFloor(termEnd, readOn)) continue;
+
+      const holder = cleanMoPerson(nameCol);
+      if (holder === null) continue;
+      const termStart = /^20\d{2}$/u.test(yearElectedCol) ? `${yearElectedCol}-04` : null;
+
+      const row = makeMoRow({
+        directory,
+        county: 'Polk',
+        unitName: currentDistrict,
+        unitKind: 'special_district',
+        officeTitle: 'Commissioner',
+        bodyName: 'Board of Commissioners',
+        holder,
+        termStart,
+        termEnd,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 12. PETTIS COUNTY — 2022 Elected Officials PDF (strictly active Next Election > readOn)
+// ============================================================================
+
+const PETTIS_LOCAL_UNITS: readonly (readonly [
+  RegExp,
+  string,
+  DirectoryUnitKind,
+  string,
+  string,
+])[] = [
+  [
+    /State\s+Fair\s+Community\s+College/iu,
+    'State Fair Community College District',
+    'school_district',
+    'Trustee',
+    'Board of Trustees',
+  ],
+  [
+    /Lincoln\s+County\s+Fire\s+Protection\s+District/iu,
+    'Lincoln County Fire Protection District',
+    'special_district',
+    'Director',
+    'Board of Directors',
+  ],
+  [
+    /Pettis\s+County\s+Fire\s+Protection\s+District\s*1/iu,
+    'Pettis County Fire Protection District 1',
+    'special_district',
+    'Director',
+    'Board of Directors',
+  ],
+  [
+    /West\s+Central\s+Fire\s+District/iu,
+    'West Central Fire Protection District',
+    'special_district',
+    'Director',
+    'Board of Directors',
+  ],
+];
+
+/**
+ * Parses Pettis County `Elected-Officials-Contacts-12-01-22.pdf`.
+ * Because this is a December 2022 edition, emits ONLY local community college and special district
+ * rows whose printed `Next Election` date is strictly after `readOn` (6-year terms running to
+ * April 2027 or April 2028) and skips all Federal/State/Judicial/expired rows and all PII columns.
+ */
+export function parseMoPettisLocalPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-pettis-local-directory',
+  asOf: string | null = '2022-12-01',
+): DirectoryRow[] {
+  const rows: DirectoryRow[] = [];
+
+  for (const page of pages) {
+    let unitSpec: (typeof PETTIS_LOCAL_UNITS)[number] | null = null;
+
+    for (let i = 0; i < page.length; i += 1) {
+      const line = page[i];
+      if (line === undefined) continue;
+      const full = words(line.map((it) => it.str).join(' '));
+      const matchedUnit = PETTIS_LOCAL_UNITS.find(([re]) => re.test(full));
+      if (matchedUnit !== undefined) {
+        unitSpec = matchedUnit;
+        continue;
+      }
+      if (/^(?:Nursing\s+Home|Ambulance\s+Districts|FEDERAL|STATE|COUNTY)/iu.test(full)) {
+        unitSpec = null;
+        continue;
+      }
+      if (unitSpec === null) continue;
+
+      const dateCol = rangeX(line, 505, 580);
+      const nextElection = parseUsDate(dateCol);
+      if (nextElection === null || nextElection <= readOn) continue;
+
+      const officeCol = rangeX(line, 30, 115);
+      // Name can sit on the same line or split across line i-1 (first name) and line i+1 (last name)
+      const nameSame = rangeX(line, 115, 194);
+      let rawName = nameSame;
+      if (rawName === '' || !rawName.includes(' ')) {
+        const prevLine = page[i - 1];
+        const nextLine = page[i + 1];
+        const prevName = prevLine ? rangeX(prevLine, 115, 194) : '';
+        const nextName = nextLine ? rangeX(nextLine, 115, 194) : '';
+        const prevDate = prevLine ? parseUsDate(rangeX(prevLine, 505, 580)) : null;
+        const nextDate = nextLine ? parseUsDate(rangeX(nextLine, 505, 580)) : null;
+        const parts: string[] = [];
+        if (prevName !== '' && prevDate === null && !/^Name$/iu.test(prevName))
+          parts.push(prevName);
+        if (nameSame !== '') parts.push(nameSame);
+        if (nextName !== '' && nextDate === null && !/^Name$/iu.test(nextName))
+          parts.push(nextName);
+        rawName = words(parts.join(' '));
+      }
+
+      const holder = cleanMoPerson(rawName);
+      if (holder === null) continue;
+
+      const [, unitName, unitKind, officeTitle, bodyName] = unitSpec;
+      const role = /^(?:President|Vice\s+President|Secretary|Treasurer)$/iu.test(officeCol)
+        ? words(officeCol)
+        : null;
+
+      const row = makeMoRow({
+        directory,
+        county: 'Pettis',
+        unitName,
+        unitKind,
+        officeTitle,
+        bodyName,
+        role,
+        holder,
+        termEnd: nextElection,
+        asOf,
+        readOn,
+        sourceUrl,
+      });
+      if (row !== null) rows.push(row);
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 13. AUDRAIN COUNTY — Communities HTML (Mayors & Village Board Chairs)
+// ============================================================================
+
+/**
+ * Parses Audrain County `audraincounty.org/communities` HTML.
+ * Emits ONLY printed `Mayor` and `Board of Trustees Chairman` names across 8 municipalities;
+ * skips City Managers, City Administrators, City Clerks, addresses, and phone numbers.
+ */
+export function parseMoAudrainMunicipalHtml(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-audrain-municipal-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const prepared = html
+    .replace(/<br\s*\/?>/giu, '\n')
+    .replace(/(<\/(?:p|div|li|tr|h[1-6]|td|th)>)/giu, '\n$1');
+  const $ = load(prepared);
+  $('script, style, nav, footer, header, noscript').remove();
+  const lines = $('body')
+    .text()
+    .replace(/\u00a0/gu, ' ')
+    .replace(/\r/gu, '')
+    .split('\n')
+    .map((l) => words(l))
+    .filter((l) => l !== '');
+
+  const rows: DirectoryRow[] = [];
+  let currentPlace = '';
+
+  for (const line of lines) {
+    // Handles both split-line format ("Mexico (Audrain County Seat)" then "Mayor: Vicki Briggs")
+    // and merged block lines ("VandaliaFounded: 1871Population: 2,683Mayor: Ralph KudaCity Administrator:...")
+    const placeInline = /^([A-Z][A-Za-z .'-]+?)(?:\s*\([^)]*\))?\s*Founded:/u.exec(line);
+    if (placeInline?.[1]) {
+      currentPlace = words(placeInline[1].replace(/\s+Village$/iu, ''));
+    } else if (
+      /^([A-Z][A-Za-z .'-]+?)(?:\s*\(Audrain\s+County\s+Seat\))?$/u.test(line) &&
+      !/^(?:Top|DIRECTORY|Founded|Population|Mayor|Board|City|Phone|P\.?O\.?)/iu.test(line)
+    ) {
+      currentPlace = words(line.replace(/\s*\([^)]*\)/gu, '').replace(/\s+Village$/iu, ''));
+    }
+
+    const electedMatch =
+      /(Mayor|Board\s+of\s+Trustees\s+Chairman):\s*([A-Z][A-Za-z .'-]+?)(?=(?:City\s+(?:Manager|Administrator|Clerk)|P\.?\s*O\.?\s*Box|\d{1,5}\s+[A-Z]|Phone:|$))/u.exec(
+        line,
+      );
+    if (!electedMatch?.[1] || !electedMatch[2] || currentPlace === '') continue;
+
+    const isChair = /Chairman/iu.test(electedMatch[1]);
+    const holder = cleanMoPerson(electedMatch[2]);
+    if (holder === null) continue;
+
+    const row = makeMoRow({
+      directory,
+      county: 'Audrain',
+      unitName: currentPlace,
+      unitKind: isChair ? 'village' : 'city',
+      officeTitle: isChair ? 'Chairman' : 'Mayor',
+      bodyName: isChair ? 'Board of Trustees' : null,
+      holder,
+      termEnd: MO_APRIL_2027_ELECTION,
+      asOf,
+      readOn,
+      sourceUrl,
+    });
+    if (row !== null) rows.push(row);
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 14. ANDREW COUNTY — Cities and Villages HTML Table (Mayors only)
+// ============================================================================
+
+/**
+ * Parses Andrew County `andrewcounty.org/about-us/cities-and-villages/` table.
+ * Reads ONLY the `Mayor` column (col 1); rows with an empty Mayor cell (Cosby, Country Club,
+ * Rea) emit nothing so Clerks in col 2 are NEVER misread as elected officers.
+ */
+export function parseMoAndrewMunicipalHtml(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-andrew-municipal-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const $ = load(html);
+  const rows: DirectoryRow[] = [];
+
+  $('table').each((_, tbl) => {
+    let mayorIdx = -1;
+    let placeIdx = 0;
+    $(tbl)
+      .find('tr')
+      .each((ri, tr) => {
+        const cells = $(tr)
+          .find('th, td')
+          .map((__, c) => words($(c).text()))
+          .get();
+        if (ri === 0 || cells.some((c) => /^Mayor$/iu.test(c))) {
+          cells.forEach((c, idx) => {
+            if (/^Cities$/iu.test(c)) placeIdx = idx;
+            if (/^Mayor$/iu.test(c)) mayorIdx = idx;
+          });
+          return;
+        }
+        if (mayorIdx < 0) return;
+
+        const place = cells[placeIdx] ?? '';
+        const mayorCell = cells[mayorIdx] ?? '';
+        if (place === '' || /^Cities$/iu.test(place) || mayorCell === '') return;
+
+        const holder = cleanMoPerson(mayorCell);
+        if (holder === null) return;
+
+        const row = makeMoRow({
+          directory,
+          county: 'Andrew',
+          unitName: place,
+          unitKind: 'city',
+          officeTitle: 'Mayor',
+          holder,
+          termEnd: MO_APRIL_2027_ELECTION,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+      });
+  });
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 15. RALLS COUNTY — Communities HTML (Mayors only)
+// ============================================================================
+
+/**
+ * Parses Ralls County `rallscountymo.gov/communities/` HTML.
+ * Emits ONLY printed `Mayor` names (Center, New London, Perry, Hannibal, Monroe City);
+ * skips Rensselaer (`Contact:` only, not an elected office), City Managers, Clerks, and phones.
+ */
+export function parseMoRallsMunicipalHtml(
+  html: string,
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-ralls-municipal-directory',
+  asOf: string | null = null,
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const prepared = html
+    .replace(/<br\s*\/?>/giu, '\n')
+    .replace(/(<\/(?:p|div|li|tr|h[1-6]|td|th|section|article)>)/giu, '\n$1');
+  const $ = load(prepared);
+  $('script, style, nav, footer, header, noscript').remove();
+  const lines = $('main, article, .entry-content, body')
+    .first()
+    .text()
+    .replace(/\u00a0/gu, ' ')
+    .replace(/\r/gu, '')
+    .split('\n')
+    .map((l) => words(l))
+    .filter((l) => l !== '');
+
+  const rows: DirectoryRow[] = [];
+  let currentCity = '';
+
+  for (const rawLine of lines) {
+    const line = words(rawLine.replace(/^Skip\s+to\s+content/iu, ''));
+    if (line === '') continue;
+    // City names appear as ALL CAPS headings (CENTER, NEW LONDON, PERRY, HANNIBAL, MONROE CITY, RENSSELAER)
+    const upperHeading = /^([A-Z][A-Z ]{2,25})$/u.exec(line);
+    if (upperHeading?.[1] && !/^(?:SKIP|POPULATION|MAYOR|CLERK|CONTACT)/u.test(upperHeading[1])) {
+      currentCity = normalizeCase(upperHeading[1]);
+      continue;
+    }
+
+    // Fallback when blocks are concatenated inline: "CENTERPopulation: 538Mayor: Dennis McMillenClerk:..."
+    const mergedMatches = [
+      ...line.matchAll(
+        /([A-Z][A-Z ]{2,20})Population:\s*[\d,]+\s*Mayor:\s*([A-Z][A-Za-z .'-]+?)(?=(?:City\s+Manager|Clerk|Contact|P\.?\s*O\.?\s*Box|\d{2,}|$))/gu,
+      ),
+    ];
+    if (mergedMatches.length > 0) {
+      for (const m of mergedMatches) {
+        const city = normalizeCase(words(m[1] ?? ''));
+        const holder = cleanMoPerson(m[2] ?? '');
+        if (city === '' || holder === null) continue;
+        const row = makeMoRow({
+          directory,
+          county: 'Ralls',
+          unitName: city,
+          unitKind: 'city',
+          officeTitle: 'Mayor',
+          holder,
+          termEnd: MO_APRIL_2027_ELECTION,
+          asOf,
+          readOn,
+          sourceUrl,
+        });
+        if (row !== null) rows.push(row);
+      }
+      continue;
+    }
+
+    if (currentCity === '') continue;
+    const mayorMatch = /^Mayor:\s*(.+)$/iu.exec(line);
+    if (!mayorMatch?.[1]) continue;
+    const holder = cleanMoPerson(mayorMatch[1]);
+    if (holder === null) continue;
+
+    const row = makeMoRow({
+      directory,
+      county: 'Ralls',
+      unitName: currentCity,
+      unitKind: 'city',
+      officeTitle: 'Mayor',
+      holder,
+      termEnd: MO_APRIL_2027_ELECTION,
+      asOf,
+      readOn,
+      sourceUrl,
+    });
+    if (row !== null) rows.push(row);
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// 16. CARROLL COUNTY — City Officials 3-Column PDF (Mayors only)
+// ============================================================================
+
+/**
+ * Parses Carroll County `2025-Carroll-County-City-Officials.pdf` (3-column layout, 7 cities:
+ * Bogard, DeWitt, Norborne, Bosworth, Hale, Tina, Carrollton).
+ * Emits ONLY `Mayor:` entries and skips appointed `Clerk:` entries, addresses, phones, and emails.
+ */
+export function parseMoCarrollMunicipalPdfPages(
+  pages: readonly (readonly PdfLine[])[],
+  sourceUrl: string,
+  readOn: string,
+  directory = 'mo-carroll-municipal-directory',
+  asOf: string | null = '2025-06-17',
+): DirectoryRow[] {
+  if (isHeldByMoTurnover(readOn, asOf)) return [];
+  const rows: DirectoryRow[] = [];
+  const columns: readonly (readonly [number, number])[] = [
+    [20, 215],
+    [215, 405],
+    [405, 620],
+  ];
+
+  for (const page of pages) {
+    let detectedAsOf = asOf;
+    for (const line of page) {
+      const full = words(line.map((it) => it.str).join(' '));
+      const upd = /Updated:\s*(\d{1,2}\/\d{1,2}\/20\d{2})/iu.exec(full);
+      if (upd?.[1]) detectedAsOf = parseUsDate(upd[1]) ?? detectedAsOf;
+    }
+
+    for (const [xMin, xMax] of columns) {
+      let currentCity = '';
+      for (const line of page) {
+        const cell = rangeX(line, xMin, xMax);
+        if (cell === '') continue;
+        if (/^(?:Carroll\s+County|Updated:|Clerk\s*:|P\.?\s*O\.?\s*Box|\d|.*@)/iu.test(cell)) {
+          continue;
+        }
+        const mayorMatch = /^Mayor:\s*(.+)$/iu.exec(cell);
+        if (mayorMatch?.[1]) {
+          if (currentCity === '') continue;
+          const holder = cleanMoPerson(mayorMatch[1]);
+          if (holder === null) continue;
+          const row = makeMoRow({
+            directory,
+            county: 'Carroll',
+            unitName: currentCity,
+            unitKind: 'city',
+            officeTitle: 'Mayor',
+            holder,
+            termEnd: null,
+            asOf: detectedAsOf,
+            readOn,
+            sourceUrl,
+          });
+          if (row !== null) rows.push(row);
+          continue;
+        }
+        // Standalone city heading (Bogard, DeWitt, Norborne, Bosworth, Hale, Tina, Carrollton)
+        if (/^[A-Z][A-Za-z ]{2,25}$/u.test(cell) && !/^(?:Street|nd|rd|th|st|fax)$/iu.test(cell)) {
+          currentCity = words(cell);
+        }
+      }
+    }
+  }
+
+  return finalizeMoRows(rows);
+}
+
+// ============================================================================
+// Networked dispatcher for `shape: 'mo_local_book'`
+// ============================================================================
+
+/** Reads a Missouri county or regional local directory entry transiently in memory. */
+export async function readMoLocalDirectory(
+  ctx: RunContext,
+  entry: CountyLocalDirectoryEntry,
+): Promise<DirectoryRead> {
+  const readOn = ctx.now.toISOString().slice(0, 10);
+  if (entry.effective_from !== null && entry.effective_from > readOn) {
+    return { kind: 'deferred', directory: entry.directory };
+  }
+  if (
+    entry.turnover_hold_on !== null &&
+    readOn >= entry.turnover_hold_on &&
+    (entry.edition_date === null || entry.edition_date < entry.turnover_hold_on)
+  ) {
+    return finalizeDirectoryRead(entry.directory, entry.edition_link.direct_url, [], 0, []);
+  }
+
+  const fetched = await streamTransient(
+    ctx,
+    entry.edition_link.direct_url,
+    'MO',
+    entry.max_bytes ?? undefined,
+  );
+  if (fetched.kind !== 'ok') return readFailure(entry.directory, fetched);
+
+  // Multi-page regional directories (Boonslick, Meramec, SEMORPC)
+  if (
+    entry.directory === 'mo-boonslick-region-municipal-directory' ||
+    entry.directory === 'mo-meramec-region-municipal-directory' ||
+    entry.directory === 'mo-semorpc-municipal-directory'
+  ) {
+    const indexHtml = fetched.bytes.toString('utf8');
+    const subLinks =
+      entry.directory === 'mo-boonslick-region-municipal-directory'
+        ? extractBoonslickCityLinks(indexHtml, fetched.finalUrl)
+        : entry.directory === 'mo-meramec-region-municipal-directory'
+          ? extractMeramecCityLinks(indexHtml, fetched.finalUrl)
+          : extractSemorpcCountyLinks(indexHtml, fetched.finalUrl);
+
+    if (subLinks.length === 0) {
+      return { kind: 'not_found', directory: entry.directory, url: fetched.finalUrl };
+    }
+
+    const allRows: DirectoryRow[] = [];
+    let documents = 1;
+    for (const subUrl of subLinks) {
+      const sub = await streamTransient(ctx, subUrl, 'MO', entry.max_bytes ?? undefined);
+      if (sub.kind !== 'ok') continue;
+      documents += 1;
+      const subHtml = sub.bytes.toString('utf8');
+      const subRows =
+        entry.directory === 'mo-boonslick-region-municipal-directory'
+          ? parseBoonslickCityPage(
+              subHtml,
+              sub.finalUrl,
+              readOn,
+              entry.directory,
+              entry.edition_date,
+            )
+          : entry.directory === 'mo-meramec-region-municipal-directory'
+            ? parseMeramecCityPage(
+                subHtml,
+                sub.finalUrl,
+                readOn,
+                entry.directory,
+                entry.edition_date,
+              )
+            : parseSemorpcCountyPage(
+                subHtml,
+                sub.finalUrl,
+                readOn,
+                entry.directory,
+                entry.edition_date,
+              );
+      allRows.push(...subRows);
+    }
+    const clean = finalizeMoRows(allRows);
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, clean, documents, []);
+  }
+
+  // DOCX directory (Barton County)
+  if (entry.format === 'docx') {
+    const paragraphs = extractDocxParagraphs(fetched.bytes);
+    if (paragraphs.length === 0) {
+      return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+    }
+    const rows = parseMoBartonTownshipsParagraphs(
+      paragraphs,
+      fetched.finalUrl,
+      readOn,
+      entry.directory,
+      entry.edition_date,
+    );
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1, []);
+  }
+
+  // Single-page HTML directories (Daviess, Audrain, Andrew, Ralls)
+  if (entry.format === 'html') {
+    const html = fetched.bytes.toString('utf8');
+    let rows: DirectoryRow[];
+    switch (entry.directory) {
+      case 'mo-daviess-local-directory':
+        rows = parseMoDaviessHtml(
+          html,
+          fetched.finalUrl,
+          readOn,
+          entry.directory,
+          entry.edition_date,
+        );
+        break;
+      case 'mo-audrain-municipal-directory':
+        rows = parseMoAudrainMunicipalHtml(
+          html,
+          fetched.finalUrl,
+          readOn,
+          entry.directory,
+          entry.edition_date,
+        );
+        break;
+      case 'mo-andrew-municipal-directory':
+        rows = parseMoAndrewMunicipalHtml(
+          html,
+          fetched.finalUrl,
+          readOn,
+          entry.directory,
+          entry.edition_date,
+        );
+        break;
+      case 'mo-ralls-municipal-directory':
+        rows = parseMoRallsMunicipalHtml(
+          html,
+          fetched.finalUrl,
+          readOn,
+          entry.directory,
+          entry.edition_date,
+        );
+        break;
+      default:
+        rows = [];
+    }
+    return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1, []);
+  }
+
+  // Single-document PDF directories (Bates, Texas, Vernon, SCOCOG, Jackson Schools, Polk Road, Pettis, Carroll)
+  if (!isPdfBytes(fetched.bytes)) {
+    return { kind: 'format', directory: entry.directory, url: fetched.finalUrl };
+  }
+  const pages = await pdfPageLines(fetched.bytes);
+  let rows: DirectoryRow[];
+  switch (entry.directory) {
+    case 'mo-bates-townships-directory':
+      rows = parseMoBatesTownshipsPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'mo-texas-townships-directory':
+      rows = parseMoTexasTownshipsPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'mo-vernon-townships-directory':
+      rows = parseMoVernonTownshipsPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'mo-scocog-municipal-directory':
+      rows = parseScocogRosterPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'mo-jackson-school-boards':
+      rows = parseMoJacksonSchoolsPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'mo-polk-special-districts':
+      rows = parseMoPolkSpecialRoadPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'mo-pettis-local-directory':
+      rows = parseMoPettisLocalPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    case 'mo-carroll-municipal-directory':
+      rows = parseMoCarrollMunicipalPdfPages(
+        pages,
+        fetched.finalUrl,
+        readOn,
+        entry.directory,
+        entry.edition_date,
+      );
+      break;
+    default:
+      rows = [];
+  }
+  return finalizeDirectoryRead(entry.directory, fetched.finalUrl, rows, 1, []);
+}

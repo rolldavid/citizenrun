@@ -78,6 +78,12 @@ export type AssembleOptions = {
   readonly seats: number | null;
 };
 
+export type AssembledAttendance = {
+  readonly present: readonly string[];
+  readonly absent: readonly string[];
+  readonly quote: string;
+};
+
 export type AssembledText = {
   readonly items: readonly AssembledItem[];
   readonly dropped: Readonly<Partial<Record<MinutesDropReason, number>>>;
@@ -87,6 +93,8 @@ export type AssembledText = {
   readonly agreed: boolean;
   /** The meeting date used, or null. */
   readonly meetingDate: string | null;
+  /** The two-pass agreed, quote-grounded attendance block for the meeting, or null. */
+  readonly attendance: AssembledAttendance | null;
 };
 
 function bump(counts: Record<string, number>, key: string, by = 1): void {
@@ -122,12 +130,6 @@ function meetingDateOf(
   return inWindow(options.documentDate) ? options.documentDate : null;
 }
 
-type Attendance = {
-  readonly present: readonly string[];
-  readonly absent: readonly string[];
-  readonly quote: string;
-};
-
 function nameSet(names: readonly string[]): string {
   return [...new Set(names.map(minutesNameKey))].sort().join('\u0000');
 }
@@ -138,7 +140,7 @@ function attendanceOf(
   b: MinutesOutput,
   keys: TextKeys,
   counts: Record<string, number>,
-): Attendance | null {
+): AssembledAttendance | null {
   if (a.attendance === null && b.attendance === null) return null;
   if (a.attendance === null || b.attendance === null) {
     bump(counts, 'attendance_one_pass');
@@ -243,7 +245,7 @@ function pairItems(
 }
 
 /** V4: a unanimous item's rows from the attendance: present `yes`, absent `absent`, named abstainers as printed. */
-function unanimousVotes(item: MinutesItem, attendance: Attendance): AssembledVote[] {
+function unanimousVotes(item: MinutesItem, attendance: AssembledAttendance): AssembledVote[] {
   const named = new Map(item.votes.map((vote) => [minutesNameKey(vote.name), vote]));
   const out: AssembledVote[] = [];
   const seen = new Set<string>();
@@ -272,7 +274,7 @@ type Judged = { readonly kept: AssembledItem } | { readonly dropped: MinutesDrop
 /** V3 to V9 on one agreed pair; V1 and V2 are the caller's. */
 function judgePair(
   a: MinutesItem,
-  attendance: Attendance | null,
+  attendance: AssembledAttendance | null,
   meetingDate: string | null,
   options: AssembleOptions,
   counts: Record<string, number>,
@@ -353,7 +355,7 @@ export function assembleMinutes(
   };
   if (ocrSuspect(text)) {
     drop('ocr_suspect');
-    return { items: [], dropped, counts, agreed: false, meetingDate: null };
+    return { items: [], dropped, counts, agreed: false, meetingDate: null, attendance: null };
   }
   const keys = textKeys(text);
   const meetingDate = meetingDateOf(findingsA, findingsB, keys, options);
@@ -385,5 +387,5 @@ export function assembleMinutes(
     }
     items.push(judged.kept);
   }
-  return { items, dropped, counts, agreed, meetingDate };
+  return { items, dropped, counts, agreed, meetingDate, attendance };
 }

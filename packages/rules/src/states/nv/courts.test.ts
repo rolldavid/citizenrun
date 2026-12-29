@@ -448,6 +448,59 @@ describe('Nevada courts part', () => {
     expect(rules.filingTracks({ office: municipal, contest: primary('2026-06-09') })).toEqual([]);
   });
 
+  it('charter municipal judges return June primaries and November generals on their 6-year charter cycles', () => {
+    const charterJudge = (templateKey: string) => ({
+      ...municipal,
+      templateKey,
+      termYears: 6,
+    });
+    const dates = (templateKey: string, year: number) =>
+      rules.contests({ office: charterJudge(templateKey), year }).map((c) => [c.kind, c.date]);
+
+    // Henderson: Dept 2 (2022/2028), Dept 3 (2024/2030), Dept 1 (2026/2032).
+    expect(dates('henderson-municipal-judge', 2028)).toEqual([
+      ['primary', '2028-06-13'],
+      ['general', '2028-11-07'],
+    ]);
+    expect(dates('henderson-municipal-judge', 2030)).toEqual([
+      ['primary', '2030-06-11'],
+      ['general', '2030-11-05'],
+    ]);
+    expect(dates('henderson-municipal-judge', 2027)).toEqual([]);
+
+    // Las Vegas: Depts 1, 4, 6 (2022/2028) and Depts 2, 3, 5 (2024/2030); none in 2026.
+    expect(dates('las-vegas-municipal-judge', 2026)).toEqual([]);
+    expect(dates('las-vegas-municipal-judge', 2028)).toEqual([
+      ['primary', '2028-06-13'],
+      ['general', '2028-11-07'],
+    ]);
+    expect(dates('las-vegas-municipal-judge', 2030)).toEqual([
+      ['primary', '2030-06-11'],
+      ['general', '2030-11-05'],
+    ]);
+
+    // North Las Vegas: 2022 + 6k (2028).
+    expect(dates('north-las-vegas-municipal-judge', 2026)).toEqual([]);
+    expect(dates('north-las-vegas-municipal-judge', 2028)).toEqual([
+      ['primary', '2028-06-13'],
+      ['general', '2028-11-07'],
+    ]);
+
+    // Reno: 2002 + 6k (2026/2032) and 2004 + 6k (2028/2034); none in 2030.
+    expect(dates('reno-municipal-judge', 2028)).toEqual([
+      ['primary', '2028-06-13'],
+      ['general', '2028-11-07'],
+    ]);
+    expect(dates('reno-municipal-judge', 2030)).toEqual([]);
+
+    // Sparks: Dept 2 (2006 + 6k -> 2024/2030) and Dept 1 (2008 + 6k -> 2026/2032); none in 2028.
+    expect(dates('sparks-municipal-judge', 2028)).toEqual([]);
+    expect(dates('sparks-municipal-judge', 2030)).toEqual([
+      ['primary', '2030-06-11'],
+      ['general', '2030-11-05'],
+    ]);
+  });
+
   it('the state canvass certifies the general of a state-canvassed judge', () => {
     const general = { date: '2026-11-03', kind: 'general', party: null } as const;
     const cert = rules.certificationDate({ office: clark1, contest: general });

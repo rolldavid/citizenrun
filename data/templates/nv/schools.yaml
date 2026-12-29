@@ -164,22 +164,42 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-      # Every other county school district: NRS 386.120 sets five or seven trustees by the pupils enrolled the year
-      # before each general election, and NRS 386.200 and 386.205 let a district elect from areas; no
-      # entry can narrow by enrollment, so each such board is the placeholder office (PIPE-expand step 2).
-      - key: 'school-board-placeholder'
+      # County school districts with 1,500–25,000 pupils in counties of 20,000–99,999 population:
+      # seven trustees (NRS 386.120(1)(b)), 4-year staggered terms starting the first Monday of
+      # January (NRS 386.160(3), 386.165(7)), salary $400/month (NRS 386.320(2)).
+      - key: 'county-school-board-seven-medium'
         office_type: 'school-board'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(?:Carson City|Churchill County|Douglas County|Elko County|Lyon County|Nye County) School District$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Board of Trustees'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 7
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'If 1,000 or more but not more than 75,000 pupils were enrolled during the school year next preceding any general election, the board of trustees consists of seven members.'
+            citation: 'NRS 386.120(1)(b)'
           district_count: null
           label_pattern: null
-        body_size: null
+        body_size:
+          value: 7
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'If 1,000 or more but not more than 75,000 pupils were enrolled during the school year next preceding any general election, the board of trustees consists of seven members.'
+          citation: 'NRS 386.120(1)(b)'
         stagger: []
-        term_years: null
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of each person elected to the office of school trustee is 4 years.'
+          citation: 'NRS 386.160(3)'
         term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of office of a school trustee is 4 years, commencing on the first Monday of January thereafter next following the election of the trustee.'
+          citation: 'NRS 386.165(7); NRS 386.300'
         schedule: 'nv_school_trustee'
         track_set: 'nv_school_nonpartisan'
         partisan:
@@ -199,7 +219,237 @@ government_types:
             quote: 'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.'
             citation: 'NRS 391.120(1)'
         pay:
-          local: true
+          kind: 'salary'
+          amount_cents: 40000
+          period: 'month'
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'Each member of the board of trustees of a school district in a county whose population is 20,000 or more but less than 100,000 must receive a salary of $400 per month.'
+          citation: 'NRS 386.320(2)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered to vote in the county school district'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'Be registered to vote in the county school district required for the office for which he or she seeks election.'
+            citation: 'NRS 386.240(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of each person elected to the office of school trustee is 4 years.'
+          citation: 'NRS 386.160(3)'
+      # Humboldt County School District: 1,500+ pupils (7 trustees, NRS 386.120(1)(b)) in a county
+      # under 20,000 population ($250/month, NRS 386.320(1)).
+      - key: 'county-school-board-seven-small'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^Humboldt County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'If 1,000 or more but not more than 75,000 pupils were enrolled during the school year next preceding any general election, the board of trustees consists of seven members.'
+            citation: 'NRS 386.120(1)(b)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'If 1,000 or more but not more than 75,000 pupils were enrolled during the school year next preceding any general election, the board of trustees consists of seven members.'
+          citation: 'NRS 386.120(1)(b)'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of each person elected to the office of school trustee is 4 years.'
+          citation: 'NRS 386.160(3)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of office of a school trustee is 4 years, commencing on the first Monday of January thereafter next following the election of the trustee.'
+          citation: 'NRS 386.165(7); NRS 386.300'
+        schedule: 'nv_school_trustee'
+        track_set: 'nv_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'The board of trustees of a school district that is located in a county whose population is less than 100,000 may: (a) Employ any person the board of trustees of the school district determines is qualified to serve as superintendent of schools of the school district.'
+            citation: 'NRS 391.110(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.'
+            citation: 'NRS 391.120(1)'
+        pay:
+          kind: 'salary'
+          amount_cents: 25000
+          period: 'month'
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'Each member of the board of trustees of a school district in a county whose population is less than 20,000 must receive a salary of $250 per month.'
+          citation: 'NRS 386.320(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered to vote in the county school district'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'Be registered to vote in the county school district required for the office for which he or she seeks election.'
+            citation: 'NRS 386.240(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of each person elected to the office of school trustee is 4 years.'
+          citation: 'NRS 386.160(3)'
+      # County school districts with fewer than 1,000 pupils (all in counties under 20,000
+      # population): five trustees (NRS 386.120(1)(c)), 4-year staggered terms (3 and 2,
+      # NRS 386.160), starting first Monday of January, salary $250/month (NRS 386.320(1)).
+      - key: 'county-school-board-five-small'
+        office_type: 'school-board'
+        applies_to:
+          name_pattern: '^(?:Esmeralda|Eureka|Lincoln|Mineral|Pershing|Storey) County School District$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'If fewer than 1,000 pupils were enrolled during the school year next preceding any general election, the board of trustees consists of five members.'
+            citation: 'NRS 386.120(1)(c)'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 5
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'If fewer than 1,000 pupils were enrolled during the school year next preceding any general election, the board of trustees consists of five members.'
+          citation: 'NRS 386.120(1)(c)'
+        stagger:
+          - group: 'A'
+            seats: 3
+            every: 4
+            first: 2024
+          - group: 'B'
+            seats: 2
+            every: 4
+            first: 2022
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of each person elected to the office of school trustee is 4 years.'
+          citation: 'NRS 386.160(3)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of office of a school trustee is 4 years, commencing on the first Monday of January thereafter next following the election of the trustee.'
+          citation: 'NRS 386.165(7); NRS 386.300'
+        schedule: 'nv_school_trustee'
+        track_set: 'nv_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'The board of trustees of a school district that is located in a county whose population is less than 100,000 may: (a) Employ any person the board of trustees of the school district determines is qualified to serve as superintendent of schools of the school district.'
+            citation: 'NRS 391.110(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.'
+            citation: 'NRS 391.120(1)'
+        pay:
+          kind: 'salary'
+          amount_cents: 25000
+          period: 'month'
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'Each member of the board of trustees of a school district in a county whose population is less than 20,000 must receive a salary of $250 per month.'
+          citation: 'NRS 386.320(1)'
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'registered_voter'
+            value: 'registered to vote in the county school district'
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+            quote: 'Be registered to vote in the county school district required for the office for which he or she seeks election.'
+            citation: 'NRS 386.240(3)'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      # Remaining county school districts (Lander and White Pine, 1,000 to 1,499 pupils): NRS
+      # 386.120(1)(d) allows the board to choose five or seven members by resolution, so seat
+      # count stays unsized while term, start rule, legal sizes, and statutory $250/month pay apply.
+      - key: 'school-board-placeholder'
+        office_type: 'school-board'
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: 'at_large'
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of each person elected to the office of school trustee is 4 years.'
+          citation: 'NRS 386.160(3)'
+        term_limit_terms: null
+        term_start:
+          value: { month: 1, day: null, nth_weekday: { n: 1, weekday: mon }, year_offset: 1 }
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of office of a school trustee is 4 years, commencing on the first Monday of January thereafter next following the election of the trustee.'
+          citation: 'NRS 386.165(7); NRS 386.300'
+        schedule: 'nv_school_trustee'
+        track_set: 'nv_school_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-293.html'
+          quote: 'Judicial offices, school offices, the office of county sheriff, the Board of Regents of the University of Nevada, city and town officers, the office of constable, the State Board of Education and members of boards of hospital trustees of public hospitals are hereby designated nonpartisan offices.'
+          citation: 'NRS 293.195(1)'
+        powers:
+          - power: 'school-governance'
+            relevance: 3
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'The board of trustees of a school district that is located in a county whose population is less than 100,000 may: (a) Employ any person the board of trustees of the school district determines is qualified to serve as superintendent of schools of the school district.'
+            citation: 'NRS 391.110(5)(a)'
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://www.leg.state.nv.us/NRS/NRS-391.html'
+            quote: 'Boards of trustees of the school districts in this State may employ legally qualified teachers and other licensed personnel and may determine their salaries and the length of the term of school for which they are employed.'
+            citation: 'NRS 391.120(1)'
+        pay:
+          kind: 'salary'
+          amount_cents: 25000
+          period: 'month'
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'Each member of the board of trustees of a school district in a county whose population is less than 20,000 must receive a salary of $250 per month.'
+          citation: 'NRS 386.320(1)'
         pay_range: null
         benefits: null
         eligibility: []
@@ -207,7 +457,19 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 5
+            - 7
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'If 1,000 or more, but fewer than 1,500 pupils were enrolled during the school year next preceding any general election, the board of trustees consists of seven members unless the board, on or before December 1 in any year before a general election will be held, adopts a resolution specifying that the board will consist of five members.'
+          citation: 'NRS 386.120(1)(d)'
+        elected_in_part:
+          value: true
+          source_url: 'https://www.leg.state.nv.us/NRS/NRS-386.html'
+          quote: 'The term of each person elected to the office of school trustee is 4 years.'
+          citation: 'NRS 386.160(3)'
 statewide:
   - key: 'state-board-of-education-district-1'
     office_type: 'state-education-board'

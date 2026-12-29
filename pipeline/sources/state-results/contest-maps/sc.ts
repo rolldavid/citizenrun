@@ -10,13 +10,21 @@
 // the date's year. The presidential ticket, a straight-party line and a ballot question name no
 // office of the state and place nothing.
 import type { AllowedFilingRow } from '@citizenrun/shared';
-import { isSubUnitDistrictKey } from '../../../lib/district-keys.ts';
+import { isSubUnitDistrictKey, matchesSubDistrictKey } from '../../../lib/district-keys.ts';
 import {
   resolveOffice as resolveListOffice,
   scCountyKey,
 } from '../../../filings/adapters/sc-ec/contest-map.ts';
 import { normaliseOfficeText } from '../../../filings/filing-key.ts';
 import type { ContestJurisdiction, ContestOffice, ParseContext } from '../../../filings/types.ts';
+import {
+  isAbolishedScSchoolOffice,
+  parseScSchoolOfficeLabel,
+} from '../../state-local-rosters/sc-school-labels.ts';
+import {
+  parseScSpdOffice,
+  parseScWatershedOffice,
+} from '../../state-local-rosters/sc-water-districts.ts';
 import { senateSeatOfYear } from './senate.ts';
 
 /** `<County> County <office>`. */
@@ -91,7 +99,10 @@ function canonicalScOffice(officeText: string): string {
 
 /** Places Soil and Water Conservation District Commission contests by their reporting or named county. */
 function resolveScConservation(listed: AllowedFilingRow, parse: ParseContext): string | null {
-  if (!SC_SOIL_WATER.test(normaliseOfficeText(listed.office_text))) return null;
+  const norm = normaliseOfficeText(listed.office_text);
+  // Watershed conservation districts are distinct units under S.C. Code § 48-11-100 and must
+  // never land on the county Soil & Water Conservation District board.
+  if (/\bwatershed\b/u.test(norm) || !SC_SOIL_WATER.test(norm)) return null;
   const county = listed.jurisdiction_text;
   if (county === null || scCountyKey(county, parse) === null) return null;
   const names = new Set(
@@ -114,6 +125,105 @@ function resolveScConservation(listed: AllowedFilingRow, parse: ParseContext): s
     listed,
     parse,
   );
+}
+
+/** Places SC Watershed Conservation District and elected SPD commissioner contests. */
+function resolveScWatershedOrSpd(listed: AllowedFilingRow, parse: ParseContext): string | null {
+  const counties = listed.jurisdiction_text ?? '';
+  const watershed = parseScWatershedOffice(listed.office_text, counties);
+  if (watershed !== null) {
+    const wanted = plain(watershed.unitName);
+    const units = parse.jurisdictions.filter(
+      (unit) => unit.kind === 'special_district' && plain(unit.name) === wanted,
+    );
+    const [unit] = units;
+    if (units.length !== 1 || unit === undefined) return null;
+    return pickOne(
+      parse.offices.filter((office) => !office.placeholder && office.jurisdictionKey === unit.key),
+      listed,
+      parse,
+    );
+  }
+  const spd = parseScSpdOffice(listed.office_text, counties);
+  if (spd !== null) {
+    const wantedNames = new Set([plain(spd.unitName), ...spd.aliases.map((a) => plain(a))]);
+    const units = parse.jurisdictions.filter(
+      (unit) => unit.kind === 'special_district' && wantedNames.has(plain(unit.name)),
+    );
+    const [unit] = units;
+    if (units.length !== 1 || unit === undefined) return null;
+    const offices = parse.offices.filter(
+      (office) => !office.placeholder && office.jurisdictionKey === unit.key,
+    );
+    if (!spd.isAtLarge) {
+      const seatSlug = spd.seat.toLowerCase().replace(/\s+/gu, '-');
+      const bySeat = offices.filter(
+        (office) =>
+          matchesSubDistrictKey(office.districtKey, unit.key, seatSlug) ||
+          plain(office.title).endsWith(plain(spd.seat)),
+      );
+      if (bySeat.length > 0) return pickOne(bySeat, listed, parse);
+    }
+    return pickOne(offices, listed, parse);
+  }
+  return null;
+}
+
+/**
+ * Places South Carolina school trustee contests using the canonical office-text mapping table
+ * (handling two-digit district+area codes in Dorchester, Richland, Spartanburg, and Florence;
+ * Greenwood 50 vs 52; Anderson County Board of Education vs Districts 1–5; Greenville Areas
+ * 17–28; York named districts; Laurens 55/56; Lexington 1–5; and Saluda 1).
+ */
+function resolveScSchool(listed: AllowedFilingRow, parse: ParseContext): string | null {
+  if (isAbolishedScSchoolOffice(listed.office_text)) return null;
+  const parsed = parseScSchoolOfficeLabel(listed.office_text, listed.jurisdiction_text ?? '');
+  if (parsed === null) return null;
+
+  const aliasSet = new Set([plain(parsed.districtName), ...parsed.aliases.map((a) => plain(a))]);
+  const units = parse.jurisdictions.filter(
+    (unit) => unit.kind === parsed.unitKind && aliasSet.has(plain(unit.name)),
+  );
+  const [unit] = units;
+  if (units.length !== 1 || unit === undefined) return null;
+
+  const offices = parse.offices.filter(
+    (office) =>
+      !office.placeholder &&
+      office.jurisdictionKey === unit.key &&
+      office.officeTypeId === 'school-board',
+  );
+  if (offices.length === 0) return null;
+
+  if (parsed.isAtLarge) {
+    const atLarge = offices.filter(
+      (office) =>
+        !isSubUnitDistrictKey(office.districtKey) || /\bat[- ]large\b/iu.test(office.title),
+    );
+    return pickOne(atLarge, listed, parse);
+  }
+
+  const numMatch = /(\d{1,2})$/u.exec(parsed.seat);
+  if (numMatch?.[1] !== undefined) {
+    const n = String(Number(numMatch[1]));
+    const labels = [`district-${n}`, `seat-${n}`, `area-${n}`];
+    const matched = offices.filter(
+      (office) =>
+        labels.some((label) => matchesSubDistrictKey(office.districtKey, unit.key, label)) ||
+        plain(office.title).endsWith(plain(parsed.seat)) ||
+        plain(office.title).endsWith(`district ${n}`) ||
+        plain(office.title).endsWith(`seat ${n}`) ||
+        plain(office.title).endsWith(`area ${n}`),
+    );
+    if (matched.length > 0) return pickOne(matched, listed, parse);
+  }
+
+  if (parsed.seat === 'Chair') {
+    const chairs = offices.filter((office) => /\bchair(?:man|person)?\b/iu.test(office.title));
+    if (chairs.length > 0) return pickOne(chairs, listed, parse);
+  }
+
+  return null;
 }
 
 function scMunicipality(
@@ -230,6 +340,11 @@ export function scListRow(row: AllowedFilingRow): AllowedFilingRow {
 /** The slug of the one office a contest places; null when it places none or several fit. */
 export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): string | null {
   const listed = scListRow(row);
+  if (isAbolishedScSchoolOffice(listed.office_text)) return null;
+  // Resolve multi-district and two-digit SC school codes BEFORE the generic list map so
+  // Dorchester 21 / Richland 11 / Spartanburg 52 / Greenwood 52 never mis-resolve.
+  const school = resolveScSchool(listed, parse);
+  if (school !== null) return school;
   const normalized: AllowedFilingRow = {
     ...listed,
     office_text: canonicalScOffice(listed.office_text),
@@ -239,5 +354,9 @@ export function resolveOffice(row: AllowedFilingRow, parse: ParseContext): strin
   if (US_SENATE.test(normaliseOfficeText(normalized.office_text))) {
     return senateSeatOfYear(row, parse);
   }
-  return resolveScConservation(listed, parse) ?? resolveScMunicipal(row, parse);
+  return (
+    resolveScWatershedOrSpd(listed, parse) ??
+    resolveScConservation(listed, parse) ??
+    resolveScMunicipal(row, parse)
+  );
 }

@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import type { OfficeRef } from '../../types.ts';
 import { ohRules } from '../oh.ts';
 import { CHARTER_KEY_CYCLES, OH_CITY_CHARTER } from './charter-cities.ts';
+import { OH_CITY_OFFICER_FIRST_YEAR } from './cycle-data.ts';
 
 function office(templateKey: string, officeTypeId = 'city-council'): OfficeRef {
   return {
@@ -125,5 +126,32 @@ describe('Ohio charter cities', () => {
     expect(
       ohRules.certificationDate({ office: office('columbus-council-district-2'), contest })?.value,
     ).toBe('2027-11-23');
+  });
+
+  it('all 16 Ohio city law directors use city-director-of-law and receive November 2027 or 2029 contests', () => {
+    const lawDirectorEntries = [...OH_CITY_OFFICER_FIRST_YEAR.entries()].filter(([key]) =>
+      key.endsWith('|city-director-of-law'),
+    );
+    expect(lawDirectorEntries).toHaveLength(16);
+    expect(OH_CITY_OFFICER_FIRST_YEAR.has('census:172564|city-director-of-law')).toBe(false);
+    expect(OH_CITY_OFFICER_FIRST_YEAR.has('census:172564|city-law-director')).toBe(false);
+    for (const [mapKey, first] of lawDirectorEntries) {
+      const jurisdictionKey = mapKey.slice(0, mapKey.indexOf('|'));
+      const expectedYear = first === 2023 ? 2027 : 2029;
+      const expectedDate = expectedYear === 2027 ? '2027-11-02' : '2029-11-06';
+      const ref: OfficeRef = {
+        ...office('city-director-of-law', 'city-officer'),
+        jurisdictionKey,
+        schedule: 'oh_municipal_primary',
+        trackSet: 'oh_municipal_partisan',
+        partisan: true,
+      };
+      const otherYear = expectedYear === 2027 ? 2029 : 2027;
+      const general = ohRules
+        .contests({ office: ref, year: expectedYear })
+        .find((c) => c.kind === 'general');
+      expect(general?.date, mapKey).toBe(expectedDate);
+      expect(ohRules.contests({ office: ref, year: otherYear }), mapKey).toEqual([]);
+    }
   });
 });

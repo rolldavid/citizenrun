@@ -46,6 +46,14 @@ describe('createFlightGoal', () => {
     expect(goal.stepped(-1)?.zoom).toBe(MIN_ZOOM);
   });
 
+  it('goes out to the whole country where the map does, and from it to the numbers', () => {
+    const goal = createFlightGoal();
+    goal.sentTo({ ...PLACE, zoom: 3.6 }, FLIGHT_MS);
+    expect(goal.stepped(-1, 2.2)?.zoom).toBe(2.2);
+    goal.sentTo({ ...PLACE, zoom: 2.2 }, FLIGHT_MS);
+    expect(goal.stepped(1, 2.2)?.zoom).toBe(3.2);
+  });
+
   it('holds the newest goal alone', () => {
     const goal = createFlightGoal();
     goal.sentTo(PLACE, FLIGHT_MS);

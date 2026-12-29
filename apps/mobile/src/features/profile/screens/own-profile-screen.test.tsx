@@ -724,10 +724,8 @@ describe('OwnProfileScreenView', () => {
         .filter((link) => !screen.getByTestId('profile.header').contains(link)),
     ).toHaveLength(7);
     expect(seven.querySelectorAll('svg text')).toHaveLength(0);
-    // The last words of a line are kept together by a space that does not break.
-    expect(nativeWords(seven).replaceAll('\u00a0', ' ')).toContain(
-      'Filing closes: date unavailable',
-    );
+    // A card says what is known; what is not known yet stands on the office's page.
+    expect(nativeWords(seven).replaceAll('\u00a0', ' ')).not.toContain('not known yet');
   });
 
   it('bookmarks as thumbnails on a wide grid', () => {

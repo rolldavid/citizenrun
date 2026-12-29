@@ -340,12 +340,6 @@ describe('MapSheet', () => {
         // What stands under the box is added after the last row, so every row can be scrolled to.
         const hidden = TOPS[props.initialDetent ?? 'half'];
         expect(part(testID, 'foot').style.height, state).toBe(`${String(hidden)}px`);
-        // Who to confirm with is said of offices: not while none has come, nor where there is none.
-        if (props.status !== 'ready') {
-          expect(root.textContent, state).not.toContain(props.caution);
-        } else {
-          expect(root.textContent, state).toContain(props.caution);
-        }
       }
       expect(errors).not.toHaveBeenCalled();
       expect(warnings).not.toHaveBeenCalled();
@@ -366,11 +360,6 @@ describe('MapSheet', () => {
         // As high as what it holds, and never higher than its column.
         expect(panel.style.flexGrow, state).toBe('');
         expect(panel.style.flexShrink, state).toBe('1');
-        if (props.status !== 'ready') {
-          expect(panel.textContent, state).not.toContain(props.caution);
-        } else {
-          expect(panel.textContent, state).toContain(props.caution);
-        }
       }
       expect(errors).not.toHaveBeenCalled();
       expect(warnings).not.toHaveBeenCalled();
@@ -410,10 +399,11 @@ describe('MapSheet', () => {
     expect(STATES.wonByUnofficial.offices[0].win).toBe(
       'Won by 12.8 points (530 votes) in 2024, unofficial.',
     );
-    // Every place is invented: a place of the state ZZ, or the invented nation.
+    // Every place is invented: a place of the state ZZ, or the invented nation. It stands alone where no
+    // pay is known.
     for (const state of STATE_NAMES) {
       for (const office of ALL[state].offices) {
-        expect(office.line, state).toMatch(/^Fixture (.+, ZZ|Nation, US) · /);
+        expect(office.line, state).toMatch(/^Fixture (.+, ZZ|Nation, US)( · |$)/);
         expect(office.href, state).toMatch(/^\/office\/fixture-/);
       }
       // A row is keyed by its office: no sheet lists one twice.
@@ -615,8 +605,8 @@ describe('MapSheet', () => {
     const { testID } = STATES.half;
     await open(STATES.half);
     const water = part(testID, 'fixture-office-3');
-    // An unknown pay and an unknown deadline are said, never left out and never guessed.
-    expect(water.textContent).toContain('pay not known yet');
+    // An unknown deadline is said and never guessed; an unknown pay is left out.
+    expect(water.textContent).not.toMatch(/pay/iu);
     expect(water.textContent).toContain('Filing closes: date unavailable');
     // A day count never stands without its date.
     for (const state of ['half', 'myIssues', 'longTitles'] as const) {
@@ -635,7 +625,7 @@ describe('MapSheet', () => {
   });
 
   it('rows', async () => {
-    const { testID, offices, caution } = STATES.half;
+    const { testID, offices } = STATES.half;
     await open(STATES.half);
     const links = rows(testID);
     expect(links.map((link) => link.getAttribute('data-testid'))).toEqual(
@@ -674,13 +664,6 @@ describe('MapSheet', () => {
     expect(window.getComputedStyle(within(first).getByText(officeAt(0).title)).whiteSpace).not.toBe(
       'nowrap',
     );
-    // The caution line closes the list.
-    const last = links.at(-1);
-    const closing = within(part(testID, 'list')).getByText(caution);
-    if (last === undefined) {
-      throw new Error('the sheet draws no row');
-    }
-    expect(last.compareDocumentPosition(closing) & Node.DOCUMENT_POSITION_FOLLOWING).not.toBe(0);
   });
 
   it('the result line under the row line', async () => {
@@ -869,8 +852,6 @@ describe('MapSheet', () => {
       expect(within(list).getByText(text), state).toBeTruthy();
       expect(rows(STATES[state].testID), state).toHaveLength(0);
       expect(within(list).queryAllByRole('progressbar'), state).toHaveLength(0);
-      // With no office there is nothing to confirm.
-      expect(within(list).queryByText(STATES[state].caution), state).toBeNull();
     }
 
     // A ready place with no office says the same.
@@ -1498,7 +1479,6 @@ describe('MapSheet', () => {
       expect(screen.getByTestId(`${testID}-group-special`).textContent).toContain(
         'Placed approximately',
       );
-      expect(root.textContent).toContain(props.caution);
     }
   });
 
@@ -1652,16 +1632,6 @@ describe('MapSheet', () => {
     } finally {
       window.removeEventListener('keydown', heard);
     }
-  });
-
-  it('the panel says who to confirm with once, after the last row that scrolls', () => {
-    draw(STATES.byLevel, EXPANDED);
-    const panel = screen.getByTestId(STATES.byLevel.testID);
-    const { caution } = STATES.byLevel;
-    expect(panel.textContent.split(caution)).toHaveLength(2);
-    expect(panel.textContent.endsWith(caution)).toBe(true);
-    // The rows and the words are in the one part that scrolls.
-    expect(panel.lastElementChild?.textContent).toContain('County Treasurer');
   });
 
   it('leads back to the larger place in words, and says which to a screen reader', async () => {

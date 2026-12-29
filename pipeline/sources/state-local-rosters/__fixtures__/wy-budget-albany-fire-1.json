@@ -1,0 +1,133 @@
+[
+  [
+    [
+      {
+        "x": 93,
+        "y": 752,
+        "str": "FY 7/1/26-6/30/27"
+      }
+    ],
+    [
+      {
+        "x": 243,
+        "y": 745,
+        "str": "Proposed Budget"
+      }
+    ],
+    [
+      {
+        "x": 237,
+        "y": 723,
+        "str": "ALBANY COUNTY FIRE DISTRICT 1"
+      }
+    ],
+    [
+      {
+        "x": 410,
+        "y": 710,
+        "str": "Budget Hearing Information"
+      }
+    ],
+    [
+      {
+        "x": 353,
+        "y": 691,
+        "str": "Date:"
+      },
+      {
+        "x": 372,
+        "y": 691,
+        "str": "5/27/2026"
+      }
+    ],
+    [
+      {
+        "x": 101,
+        "y": 665,
+        "str": "Albany County"
+      },
+      {
+        "x": 304,
+        "y": 665,
+        "str": "Budget Prepared by:"
+      }
+    ],
+    [
+      {
+        "x": 204,
+        "y": 331,
+        "str": "Date of End"
+      }
+    ],
+    [
+      {
+        "x": 106,
+        "y": 322,
+        "str": "Names of Board Members"
+      },
+      {
+        "x": 210,
+        "y": 322,
+        "str": "of Term"
+      },
+      {
+        "x": 264,
+        "y": 322,
+        "str": "Phone no."
+      },
+      {
+        "x": 411,
+        "y": 322,
+        "str": "Email:"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 313,
+        "str": "Matthew Burkhart"
+      },
+      {
+        "x": 208,
+        "y": 313,
+        "str": "12/31/26"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 304,
+        "str": "Jon Essley"
+      },
+      {
+        "x": 208,
+        "y": 304,
+        "str": "12/31/28"
+      }
+    ],
+    [
+      {
+        "x": 93,
+        "y": 296,
+        "str": "James Jackson"
+      },
+      {
+        "x": 208,
+        "y": 296,
+        "str": "12/31/28"
+      }
+    ],
+    [
+      {
+        "x": 186,
+        "y": 201,
+        "str": "Does the district have regular office hours exceeding 20 hours per week?"
+      },
+      {
+        "x": 441,
+        "y": 200,
+        "str": "No"
+      }
+    ]
+  ]
+]

@@ -152,4 +152,72 @@ describe('Illinois judicial retention and judicial contests', () => {
       ).not.toContain('incumbent');
     });
   });
+
+  it('verified elected clerks and treasurers inherit the mayor or president cycle while doubtful and Cicero entries stay closed', () => {
+    const baseMuni = {
+      state: 'IL' as const,
+      jurisdictionKind: 'city' as const,
+      officeTypeId: 'city-officer',
+      schedule: 'il_consolidated',
+      trackSet: 'il_consolidated_nonpartisan',
+      seats: 1,
+      termYears: null,
+      partisan: false,
+      staggerGroup: null,
+      population: 30_000,
+      derivedCycle: null,
+      countyGeoid: null,
+      payAnnualCents: null,
+    };
+
+    // Danville city clerk (census:102859): mayor is 2027 in IL_MUNI_FIRST_YEAR -> clerk inherits 2027.
+    const danvilleClerk = {
+      ...baseMuni,
+      jurisdictionKey: 'census:102859',
+      templateKey: 'city-clerk',
+    };
+    expect(ilBaseRules.contests({ office: danvilleClerk, year: 2027 }).map((c) => c.date)).toEqual([
+      '2027-04-06',
+    ]);
+    expect(ilBaseRules.contests({ office: danvilleClerk, year: 2029 })).toEqual([]);
+
+    // Small-city treasurer (population <= 10,000) stays held under 65 ILCS 5/3.1-15-5 even when listed.
+    const smallTreasurer = {
+      ...baseMuni,
+      jurisdictionKey: 'census:162667',
+      templateKey: 'city-treasurer',
+      population: 8_639,
+    };
+    expect(ilBaseRules.contests({ office: smallTreasurer, year: 2029 })).toEqual([]);
+
+    // Appointed / unproven clerk (e.g. Rockford census:102882) does not inherit a cycle.
+    const rockfordClerk = {
+      ...baseMuni,
+      jurisdictionKey: 'census:102882',
+      templateKey: 'city-clerk',
+      population: 147_486,
+    };
+    expect(ilBaseRules.contests({ office: rockfordClerk, year: 2027 })).toEqual([]);
+    expect(ilBaseRules.contests({ office: rockfordClerk, year: 2029 })).toEqual([]);
+
+    // Town of Cicero (census:162237) votes on the February primary day and must not get April dates.
+    const ciceroClerk = {
+      ...baseMuni,
+      jurisdictionKey: 'census:162237',
+      templateKey: 'town-clerk',
+      population: 82_090,
+    };
+    expect(ilBaseRules.contests({ office: ciceroClerk, year: 2027 })).toEqual([]);
+    expect(ilBaseRules.contests({ office: ciceroClerk, year: 2029 })).toEqual([]);
+
+    // Dropped doubtful entries (Sterling clerk/treasurer, Roscoe village clerk) emit no contests.
+    const sterlingClerk = {
+      ...baseMuni,
+      jurisdictionKey: 'census:125084',
+      templateKey: 'city-clerk',
+      population: 14_535,
+    };
+    expect(ilBaseRules.contests({ office: sterlingClerk, year: 2027 })).toEqual([]);
+    expect(ilBaseRules.contests({ office: sterlingClerk, year: 2029 })).toEqual([]);
+  });
 });

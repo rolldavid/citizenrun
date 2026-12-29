@@ -1,6 +1,13 @@
+import { loadKeyRing } from '@citizenrun/shared/crypto';
 import { describe, expect, it } from 'vitest';
 import { decodeCursor, encodeCursor } from '../../lib/cursor.ts';
-import { ExploreCursorSchema, explorePhases, slotKind } from './explore-grid.ts';
+import { signCountedCursor } from '../../lib/counted-cursor.ts';
+import {
+  EXPLORE_CURSOR_LENGTH,
+  ExploreCursorSchema,
+  explorePhases,
+  slotKind,
+} from './explore-grid.ts';
 import type { ExploreCursor } from './explore-grid.ts';
 
 // L-explore-mix's pure parts: the phases, the pattern and the cursor.
@@ -77,5 +84,41 @@ describe('L-explore-mix', () => {
     ).toBe(true);
     // An office list cursor alone is not an Explore cursor.
     expect(ExploreCursorSchema.safeParse(cursor.o).success).toBe(false);
+  });
+
+  it("the longest cursor of the first offices is read again, a visitor's signed one too", () => {
+    const id = '0192f0a4-7c1e-7d2b-9a3c-1234567890ab';
+    const cursor: ExploreCursor = {
+      v: 1,
+      ph: 'nation',
+      slot: 5,
+      o: {
+        v: 1,
+        s: 'opportunity',
+        k: Number('0.12345678901234567'),
+        id,
+        p: false,
+        w: 480,
+        b: { n: 'past', r: '0123456789abcdef' },
+      },
+      oEnd: false,
+      c: { k: '2027-03-05T12:00:00.123456Z', id, n: 160, from: '2027-03-05T12:00:00.123456Z' },
+      cEnd: false,
+      p: { k: Number('0.12345678901234567'), id },
+      pEnd: false,
+    };
+    const encoded = encodeCursor(ExploreCursorSchema, cursor);
+    expect(encoded.length).toBeLessThanOrEqual(EXPLORE_CURSOR_LENGTH);
+    expect(decodeCursor(ExploreCursorSchema, encoded, EXPLORE_CURSOR_LENGTH)).toEqual(cursor);
+    const ring = loadKeyRing('ab'.repeat(32), null);
+    const now = new Date('2027-03-05T12:00:00.000Z');
+    const signed = signCountedCursor(
+      ring,
+      { list: 'explore' },
+      { cursor: encoded, taken: 456 },
+      now,
+    );
+    // The longest cursor a page may carry (ExploreItemPage).
+    expect(signed.length).toBeLessThanOrEqual(1024);
   });
 });

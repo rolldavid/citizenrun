@@ -119,10 +119,12 @@ describe('Massachusetts municipal family', () => {
 
   it('each saved unit expands to its offices', () => {
     // Nantucket: the town clerk, treasurer and tree warden c. 41, § 1 elects (one each), the
-    // moderator of c. 39, § 14, and the select board's placeholder office ("Three or more
-    // selectmen": no general-law count).
+    // moderator of c. 39, § 14, the select board's placeholder office ("Three or more
+    // selectmen": no general-law count), and its elected planning board (unsized until board-size
+    // rules apply its verified five-seat count).
     expect(rows(NANTUCKET_TOWN)).toEqual([
       ['Nantucket town Moderator', 'township-officer', 1, null, false],
+      ['Nantucket town Planning Board', 'township-officer', 1, null, false],
       ['Nantucket town Select Board', 'township-board', 1, null, true],
       ['Nantucket town Town Clerk', 'township-officer', 1, null, false],
       ['Nantucket town Town Treasurer', 'township-officer', 1, null, false],
@@ -219,6 +221,7 @@ describe('Massachusetts municipal family', () => {
 type PowerRow = [power: string, relevance: number];
 
 const GENERAL_LAWS = 'https://malegislature.gov/Laws/GeneralLaws/PartI/';
+const SPRINGFIELD_ACT = 'https://malegislature.gov/Laws/SessionLaws/Acts/2007/Chapter125';
 const BOSTON_CHARTER =
   'https://www.boston.gov/sites/default/files/file/2025/07/City%20Charter%20PDF%20Update.pdf';
 const WORCESTER_CHARTER = 'https://www.worcesterma.gov/city-clerk/document-center/city-charter.pdf';
@@ -255,11 +258,18 @@ const STATUTE_POWERS: Readonly<Record<string, readonly PowerRow[]>> = {
   'worcester-mayor': [['school-governance', 2]],
   'worcester-council-at-large': OTHER_COUNCIL,
   'worcester-council-district': OTHER_COUNCIL,
+  'springfield-mayor': [
+    ['property-tax-levy', 2],
+    ['public-employee-bargaining', 2],
+    ['school-governance', 2],
+  ],
   'springfield-council-at-large': OTHER_COUNCIL,
   'springfield-council-ward': OTHER_COUNCIL,
   'cambridge-council': OTHER_COUNCIL,
   'lowell-council-at-large': OTHER_COUNCIL,
   'lowell-council-district': OTHER_COUNCIL,
+  'somerville-council-at-large': OTHER_COUNCIL,
+  'somerville-council-ward': OTHER_COUNCIL,
   'city-council': [
     ['zoning-land-use', 2],
     ['property-tax-levy', 2],
@@ -353,6 +363,7 @@ describe('Massachusetts statute pass, municipal', () => {
           expect(p.citation.trim(), `${o.key} ${p.power}`).not.toBe('');
           expect(
             p.source_url.startsWith(GENERAL_LAWS) ||
+              p.source_url === SPRINGFIELD_ACT ||
               p.source_url === BOSTON_CHARTER ||
               p.source_url === WORCESTER_CHARTER,
             p.source_url,
@@ -466,6 +477,7 @@ describe('Massachusetts statute pass, municipal', () => {
       'worcester-mayor',
       'worcester-council-at-large',
       'worcester-council-district',
+      'springfield-mayor',
       'springfield-council-at-large',
       'springfield-council-ward',
       'cambridge-council',
@@ -496,6 +508,7 @@ describe('Massachusetts statute pass, municipal', () => {
         .sort(),
     ).toEqual([
       ['Nantucket town Moderator', 1, false],
+      ['Nantucket town Planning Board', 1, false],
       ['Nantucket town Town Clerk', 1, false],
       ['Nantucket town Town Treasurer', 1, false],
       ['Nantucket town Tree Warden', 1, false],
@@ -514,5 +527,33 @@ describe('Massachusetts statute pass, municipal', () => {
     expect(entry('worcester-council-at-large').body_size?.value).toBe(11);
     expect(entry('worcester-council-district').seats.district_count?.value).toBe(5);
     expect(entry('worcester-council-district').body_size?.value).toBe(11);
+  });
+
+  it('models Natick elected Planning Board Associate Member for a five-year term and elected town boards for Freetown, Bedford, and Milton', () => {
+    const natickAssoc = entry('natick-planning-board-associate');
+    expect(natickAssoc.applies_to?.unit_keys).toEqual(['census:166526']);
+    expect(natickAssoc.seats.count?.value).toBe(1);
+    expect(natickAssoc.term_years?.value).toBe(5);
+
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:166479'); // Freetown
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:183905'); // Bedford
+    expect(entry('town-planning-board').applies_to?.unit_keys).toContain('census:166540'); // Milton
+    expect(entry('town-water-sewer-commission').applies_to?.unit_keys).toContain('census:166479');
+    expect(entry('town-cemetery-commission').applies_to?.unit_keys).toContain('census:166540');
+    expect(entry('town-library-trustees').applies_to?.unit_keys).toContain('census:183905');
+  });
+
+  it('models Springfield Mayor with four-year term and excludes Natick appointed Town Clerk', () => {
+    const springfieldMayor = entry('springfield-mayor');
+    expect([
+      springfieldMayor.office_type,
+      springfieldMayor.applies_to?.name_pattern,
+      springfieldMayor.seats.count?.value,
+      springfieldMayor.term_years?.value,
+    ]).toEqual(['mayor', '^Springfield city$', 1, 4]);
+
+    // Natick Home Rule Charter § 6-5 (Amendment 48, March 2023) makes the Town Clerk appointed by
+    // the Town Administrator rather than elected (superseding § 3-1).
+    expect(entry('town-clerk').applies_to?.exclude_unit_keys).toContain('census:166526');
   });
 });

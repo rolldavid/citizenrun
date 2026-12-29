@@ -1,4 +1,5 @@
 import type { DirectoryReader } from './types.ts';
+import { civicPatchVerifiedReader } from '../../../sources/state-local-rosters/civicpatch-verified.ts';
 import { countyLocalDirectoryReaders } from '../../../sources/state-local-rosters/county-local-directories.ts';
 import {
   ID_TRIAL_JUDGES,
@@ -85,6 +86,7 @@ export const READERS: readonly DirectoryReader[] = [
   [ID_EV_PRECINCT_COMMITTEEMEN.key, (ctx) => readIdEvPrecinctCommitteemen(ctx)],
   [ID_SOIL_WATER.key, (ctx) => readIdSoilWater(ctx)],
   ...countyLocalDirectoryReaders('ID'),
+  civicPatchVerifiedReader('ID'),
 ];
 
 export const GATED_READERS: readonly string[] = [

@@ -9,6 +9,7 @@
 // polygon geometries are never fetched. Zero contact data exists and every row passes `cleanRows`.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { fetchLaRegisterUnitTermEnds } from './la-officials.ts';
 import {
   cleanRows,
   countsOf,
@@ -18,6 +19,7 @@ import {
   holderName,
   readFailure,
   words,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
@@ -96,7 +98,7 @@ export const LA_EBR_COUNCILS: DirectorySource = {
     sentence: 'The datasets specify licenseId PUBLIC_DOMAIN.',
     readOn: '2026-12-22',
   },
-  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'selection'],
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termEnd', 'selection'],
   notes:
     'Public Domain Open Data BR datasets listing sitting council members for Baton Rouge (Districts 1-12), Central (Districts 1-5 and 2 At-Large), Zachary (Districts 1-5), and Baker (Districts 1-5); zero contact data.',
 };
@@ -122,6 +124,7 @@ export function parseEbrCouncilDataset(
   spec: EbrCouncilDatasetSpec,
   jsonText: string,
   readOn: string,
+  termEnd: string | null = null,
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!/^20\d\d-\d\d-\d\d$/u.test(readOn)) return null;
 
@@ -171,6 +174,7 @@ export function parseEbrCouncilDataset(
             bodyName: spec.bodyName,
             seat,
             holder,
+            termEnd,
             selection: 'elected',
             sourceUrl,
             quote: `${spec.unitName} ${spec.bodyName} ${seat}: ${holder.full}`,
@@ -206,6 +210,7 @@ export function parseEbrCouncilDataset(
             bodyName: spec.bodyName,
             seat: 'At-Large',
             holder,
+            termEnd,
             selection: 'elected',
             sourceUrl,
             quote: `${spec.unitName} ${spec.bodyName} At-Large: ${holder.full}`,
@@ -225,7 +230,10 @@ export function parseEbrCouncilDataset(
   return { rows, unread };
 }
 
-export async function readLaEbrCouncils(ctx: RunContext): Promise<DirectoryRead> {
+export async function readLaEbrCouncils(
+  ctx: RunContext,
+  opts?: { readonly termEndsByUnit?: ReadonlyMap<string, string> },
+): Promise<DirectoryRead> {
   const directory = LA_EBR_COUNCILS.key;
   const results = await Promise.all(
     LA_EBR_COUNCIL_DATASETS.map(async (spec) => {
@@ -234,6 +242,15 @@ export async function readLaEbrCouncils(ctx: RunContext): Promise<DirectoryRead>
       return { spec, url, res };
     }),
   );
+
+  const termEndsByUnit =
+    opts?.termEndsByUnit ??
+    (await fetchLaRegisterUnitTermEnds(
+      ctx,
+      ['245_0', '308_0', '310_0'],
+      (row) =>
+        row.unit.county === 'East Baton Rouge' || row.unit.name.toLowerCase() === 'baton rouge',
+    ));
 
   const decoder = new TextDecoder('utf-8', { fatal: true });
   const allRows: DirectoryRow[] = [];
@@ -249,7 +266,8 @@ export async function readLaEbrCouncils(ctx: RunContext): Promise<DirectoryRead>
     } catch {
       return { kind: 'format', directory, url };
     }
-    const parsed = parseEbrCouncilDataset(spec, text, ctx.today);
+    const termEnd = termEndsByUnit.get(spec.unitName.toLowerCase()) ?? null;
+    const parsed = parseEbrCouncilDataset(spec, text, ctx.today, termEnd);
     if (parsed === null || parsed.rows.length === 0) {
       return { kind: 'format', directory, url };
     }
@@ -257,10 +275,8 @@ export async function readLaEbrCouncils(ctx: RunContext): Promise<DirectoryRead>
     allUnread.push(...parsed.unread);
   }
 
-  const { rows, droppedContact } = cleanRows(allRows);
-  if (rows.length === 0) {
-    return { kind: 'format', directory, url: LA_EBR_COUNCILS.url };
-  }
+  const active = allRows.filter((row) => !isTermEndBeyondReaderFloor(row.termEnd, ctx.today));
+  const { rows, droppedContact } = cleanRows(active);
 
   return {
     kind: 'ok',

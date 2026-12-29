@@ -7,6 +7,7 @@
 // metadata. Zero contact data exists in the dataset and every row passes `cleanRows`.
 import { z } from 'zod';
 import type { RunContext } from '../../lib/runner.ts';
+import { fetchLaRegisterUnitTermEnds } from './la-officials.ts';
 import {
   cleanRows,
   countsOf,
@@ -16,6 +17,7 @@ import {
   holderName,
   readFailure,
   words,
+  isTermEndBeyondReaderFloor,
 } from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 
@@ -42,7 +44,7 @@ export const LA_EBR_SCHOOL_BOARDS: DirectorySource = {
     sentence: 'The dataset metadata specifies licenseId PUBLIC_DOMAIN.',
     readOn: '2026-12-22',
   },
-  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'selection'],
+  fields: ['officeTitle', 'bodyName', 'seat', 'holder', 'termEnd', 'selection'],
   notes:
     'Public Domain Socrata dataset listing all sitting school board members across East Baton Rouge Parish, Baker, Central, and Zachary school systems. Requests only school_system, district_no, and school_board_mem with zero contact data.',
 };
@@ -81,7 +83,11 @@ export function normalizeEbrSchoolSystem(raw: string): string | null {
 /** Parses Open Data BR `xsvu-n9w3` JSON rows into `DirectoryRow` school board entries. */
 export function parseLaEbrSchoolBoards(
   jsonText: string,
-  source: { readonly sourceUrl: string; readonly readOn: string },
+  source: {
+    readonly sourceUrl: string;
+    readonly readOn: string;
+    readonly termEndsByUnit?: ReadonlyMap<string, string>;
+  },
 ): { readonly rows: readonly DirectoryRow[]; readonly unread: readonly string[] } | null {
   if (!/^20\d\d-\d\d-\d\d$/u.test(source.readOn)) return null;
 
@@ -127,6 +133,12 @@ export function parseLaEbrSchoolBoards(
       continue;
     }
 
+    const termEnd =
+      source.termEndsByUnit?.get(unitName.toLowerCase()) ??
+      (unitName === 'East Baton Rouge Parish School System'
+        ? (source.termEndsByUnit?.get('east baton rouge parish school board') ?? null)
+        : null);
+
     rows.push(
       directoryRow({
         directory: LA_EBR_SCHOOL_BOARDS.key,
@@ -140,6 +152,7 @@ export function parseLaEbrSchoolBoards(
         bodyName: 'School Board',
         seat,
         holder,
+        termEnd,
         selection: 'elected',
         sourceUrl: source.sourceUrl,
         quote: `${unitName} ${rawDistrict}: ${holder.full}`,
@@ -154,7 +167,10 @@ export function parseLaEbrSchoolBoards(
   return { rows, unread };
 }
 
-export async function readLaEbrSchoolBoards(ctx: RunContext): Promise<DirectoryRead> {
+export async function readLaEbrSchoolBoards(
+  ctx: RunContext,
+  opts?: { readonly termEndsByUnit?: ReadonlyMap<string, string> },
+): Promise<DirectoryRead> {
   const directory = LA_EBR_SCHOOL_BOARDS.key;
   const res = await fetchBody(ctx, LA_EBR_SCHOOL_BOARDS_URL, {
     class: 'api',
@@ -170,16 +186,25 @@ export async function readLaEbrSchoolBoards(ctx: RunContext): Promise<DirectoryR
     return { kind: 'format', directory, url: LA_EBR_SCHOOL_BOARDS_URL };
   }
 
+  const termEndsByUnit =
+    opts?.termEndsByUnit ??
+    (await fetchLaRegisterUnitTermEnds(
+      ctx,
+      ['255_0'],
+      (row) => row.unit.kind === 'school_district' && row.unit.county === 'East Baton Rouge',
+    ));
+
   const parsed = parseLaEbrSchoolBoards(text, {
     sourceUrl: LA_EBR_SCHOOL_BOARDS_SOURCE_PAGE,
     readOn: ctx.today,
+    termEndsByUnit,
   });
   if (parsed === null || parsed.rows.length === 0) {
     return { kind: 'format', directory, url: LA_EBR_SCHOOL_BOARDS_URL };
   }
 
-  const { rows, droppedContact } = cleanRows(parsed.rows);
-  if (rows.length === 0) return { kind: 'format', directory, url: LA_EBR_SCHOOL_BOARDS_URL };
+  const active = parsed.rows.filter((row) => !isTermEndBeyondReaderFloor(row.termEnd, ctx.today));
+  const { rows, droppedContact } = cleanRows(active);
 
   return {
     kind: 'ok',

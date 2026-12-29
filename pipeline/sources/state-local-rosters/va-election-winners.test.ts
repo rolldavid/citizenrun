@@ -1327,4 +1327,658 @@ describe('over-capacity special-election boards and vacated-class holdback', () 
       true,
     );
   });
+
+  it('holds an independent city appearing in two distinct joint contests regardless of row order while keeping each county', () => {
+    const carrollRows = [
+      row(
+        '',
+        'CARROLL COUNTY, GALAX CITY',
+        "Commonwealth's Attorney (Carroll County, Galax City)",
+        'Alex Mercer',
+        1,
+      ),
+      row(
+        '',
+        'CARROLL COUNTY, GALAX CITY',
+        'Clerk of Court (Carroll County, Galax City)',
+        'Jordan Vale',
+        1,
+      ),
+      row(
+        '',
+        'CARROLL COUNTY, GALAX CITY',
+        'Sheriff (Carroll County, Galax City)',
+        'Morgan Hale',
+        1,
+      ),
+    ];
+    const graysonRows = [
+      row(
+        '',
+        'GRAYSON COUNTY, GALAX CITY',
+        "Commonwealth's Attorney (Grayson County, Galax City)",
+        'Taylor Brooks',
+        1,
+      ),
+      row(
+        '',
+        'GRAYSON COUNTY, GALAX CITY',
+        'Clerk of Court (Grayson County, Galax City)',
+        'Casey Quinn',
+        1,
+      ),
+      row(
+        '',
+        'GRAYSON COUNTY, GALAX CITY',
+        'Sheriff (Grayson County, Galax City)',
+        'Riley Vance',
+        1,
+      ),
+    ];
+
+    const forward = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [makeFile('2023-Nov-Gen', '2023-11-07', [...carrollRows, ...graysonRows])],
+    });
+    const reversed = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [makeFile('2023-Nov-Gen', '2023-11-07', [...graysonRows, ...carrollRows])],
+    });
+
+    for (const out of [forward, reversed]) {
+      expect(findRows(out.rows, 'Galax', "Commonwealth's Attorney", 'city')).toEqual([]);
+      expect(findRows(out.rows, 'Galax', 'Clerk of the Circuit Court', 'city')).toEqual([]);
+      expect(findRows(out.rows, 'Galax', 'Sheriff', 'city')).toEqual([]);
+      expect(
+        findRows(out.rows, 'Carroll', "Commonwealth's Attorney", 'county')[0]?.holder?.full,
+      ).toBe('Alex Mercer');
+      expect(
+        findRows(out.rows, 'Grayson', "Commonwealth's Attorney", 'county')[0]?.holder?.full,
+      ).toBe('Taylor Brooks');
+      expect(
+        findRows(out.rows, 'Carroll', 'Clerk of the Circuit Court', 'county')[0]?.holder?.full,
+      ).toBe('Jordan Vale');
+      expect(
+        findRows(out.rows, 'Grayson', 'Clerk of the Circuit Court', 'county')[0]?.holder?.full,
+      ).toBe('Casey Quinn');
+    }
+  });
+
+  it('applies odd-year rest-of-term to shared contests and counties while keeping solo city cycles intact', () => {
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2023-Nov-Gen', '2023-11-07', [
+          row(
+            '',
+            'ROCKBRIDGE COUNTY, LEXINGTON CITY',
+            'Sheriff (Rockbridge County, Lexington City)',
+            'Avery Stone',
+            1,
+          ),
+          row('EMPORIA CITY', 'EMPORIA CITY', 'Sheriff (Emporia City)', 'Devon Park', 1),
+        ]),
+        makeFile('2025-November-General', '2025-11-04', [
+          row(
+            '',
+            'ROCKBRIDGE COUNTY, LEXINGTON CITY',
+            'Sheriff (Rockbridge County, Lexington City)',
+            'Quinn Reed',
+            1,
+          ),
+          row('EMPORIA CITY', 'EMPORIA CITY', 'Sheriff (Emporia City)', 'Skyler Lane', 1),
+          row(
+            'FALLS CHURCH CITY',
+            'FALLS CHURCH CITY',
+            'Sheriff (Falls Church City)',
+            'Rowan Shaw',
+            1,
+          ),
+          row('NORTON CITY', 'NORTON CITY', 'Sheriff (Norton City)', 'Parker Cole', 1),
+        ]),
+      ],
+    });
+
+    // Shared Rockbridge/Lexington 2025 election fills the remainder of the 2023-2027 county term.
+    expect(findRows(out.rows, 'Rockbridge', 'Sheriff', 'county')[0]).toMatchObject({
+      holder: { full: 'Quinn Reed' },
+      termEnd: '2027-12-31',
+    });
+    expect(findRows(out.rows, 'Lexington', 'Sheriff', 'city')[0]).toMatchObject({
+      holder: { full: 'Quinn Reed' },
+      termEnd: '2027-12-31',
+    });
+
+    // Solo independent cities keep the 2025-2029 city cycle even if an earlier odd-year row existed.
+    expect(findRows(out.rows, 'Emporia', 'Sheriff', 'city')[0]).toMatchObject({
+      holder: { full: 'Skyler Lane' },
+      termEnd: '2029-12-31',
+    });
+    expect(findRows(out.rows, 'Falls Church', 'Sheriff', 'city')[0]).toMatchObject({
+      holder: { full: 'Rowan Shaw' },
+      termEnd: '2029-12-31',
+    });
+    expect(findRows(out.rows, 'Norton', 'Sheriff', 'city')[0]).toMatchObject({
+      holder: { full: 'Parker Cole' },
+      termEnd: '2029-12-31',
+    });
+  });
+
+  it('emits Town Public Schools names for West Point and Colonial Beach and separates Roanoke county and city soil directors', () => {
+    const out = buildVirginiaWinnersRoster({
+      readOn: '2027-01-02',
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2023-Nov-Gen', '2023-11-07', [
+          row(
+            'ROANOKE COUNTY',
+            'ROANOKE COUNTY',
+            'Soil and Water Conservation Director Blue Ridge (Roanoke County)',
+            'Alex One',
+            2,
+          ),
+          row(
+            'ROANOKE COUNTY',
+            'ROANOKE COUNTY',
+            'Soil and Water Conservation Director Blue Ridge (Roanoke County)',
+            'Alex Two',
+            2,
+          ),
+          row(
+            'ROANOKE CITY',
+            'ROANOKE CITY',
+            'Soil and Water Conservation Director Blue Ridge (Roanoke City)',
+            'Jamie One',
+            2,
+          ),
+          row(
+            'ROANOKE CITY',
+            'ROANOKE CITY',
+            'Soil and Water Conservation Director Blue Ridge (Roanoke City)',
+            'Jamie Two',
+            2,
+          ),
+        ]),
+        makeFile('2024NovemberGeneral', '2024-11-05', [
+          row(
+            'KING WILLIAM COUNTY',
+            'TOWN OF WEST POINT',
+            'Member School Board (Town of West Point)',
+            'Sam Alpha',
+            2,
+          ),
+          row(
+            'KING WILLIAM COUNTY',
+            'TOWN OF WEST POINT',
+            'Member School Board (Town of West Point)',
+            'Sam Beta',
+            2,
+          ),
+        ]),
+        makeFile('2026-November-General', '2026-11-03', [
+          row(
+            'KING WILLIAM COUNTY',
+            'TOWN OF WEST POINT',
+            'Member School Board (Town of West Point)',
+            'Sam Gamma',
+            3,
+          ),
+          row(
+            'KING WILLIAM COUNTY',
+            'TOWN OF WEST POINT',
+            'Member School Board (Town of West Point)',
+            'Sam Delta',
+            3,
+          ),
+          row(
+            'KING WILLIAM COUNTY',
+            'TOWN OF WEST POINT',
+            'Member School Board (Town of West Point)',
+            'Sam Epsilon',
+            3,
+          ),
+          row(
+            'WESTMORELAND COUNTY',
+            'TOWN OF COLONIAL BEACH',
+            'Member School Board (Town of Colonial Beach)',
+            'Pat First',
+            3,
+          ),
+          row(
+            'WESTMORELAND COUNTY',
+            'TOWN OF COLONIAL BEACH',
+            'Member School Board (Town of Colonial Beach)',
+            'Pat Second',
+            3,
+          ),
+          row(
+            'WESTMORELAND COUNTY',
+            'TOWN OF COLONIAL BEACH',
+            'Member School Board (Town of Colonial Beach)',
+            'Pat Third',
+            3,
+          ),
+        ]),
+      ],
+    });
+
+    const westPoint = findRows(
+      out.rows,
+      'West Point Town Public Schools',
+      'School Board',
+      'school_district',
+    );
+    expect(westPoint).toHaveLength(5);
+
+    const colonialBeach = findRows(
+      out.rows,
+      'Colonial Beach Town Public Schools',
+      'School Board',
+      'school_district',
+    );
+    expect(colonialBeach).toHaveLength(3);
+
+    const blueRidge = findRows(
+      out.rows,
+      'Blue Ridge Soil and Water Conservation District',
+      'Soil and Water Conservation District Directors',
+      'special_district',
+    );
+    expect(blueRidge).toHaveLength(4);
+    expect(blueRidge.map((r) => [r.seat, r.holder?.full]).sort()).toEqual([
+      ['Roanoke City', 'Jamie One'],
+      ['Roanoke City', 'Jamie Two'],
+      ['Roanoke County', 'Alex One'],
+      ['Roanoke County', 'Alex Two'],
+    ]);
+  });
+
+  it('ends prior 2-year full-turnover classes cleanly with 2-year term ends for Port Royal (5), Fries (7), Waverly (5), and Fairfax City (6) while keeping staggered 4-year councils as two classes', () => {
+    const out = buildVirginiaWinnersRoster({
+      readOn: READ_ON,
+      vacatedHolds: [],
+      generalFiles: [
+        makeFile('2024NovemberGeneral', '2024-11-05', [
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'Old Port One',
+            5,
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'Old Port Two',
+            5,
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'Old Port Three',
+            5,
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'Old Port Four',
+            5,
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'Old Port Five',
+            5,
+          ),
+          row('GRAYSON COUNTY', 'FRIES', 'Member Town Council (Town of Fries)', 'Old Fries One', 7),
+          row('GRAYSON COUNTY', 'FRIES', 'Member Town Council (Town of Fries)', 'Old Fries Two', 7),
+          row(
+            'GRAYSON COUNTY',
+            'FRIES',
+            'Member Town Council (Town of Fries)',
+            'Old Fries Three',
+            7,
+          ),
+          row(
+            'GRAYSON COUNTY',
+            'FRIES',
+            'Member Town Council (Town of Fries)',
+            'Old Fries Four',
+            7,
+          ),
+          row(
+            'GRAYSON COUNTY',
+            'FRIES',
+            'Member Town Council (Town of Fries)',
+            'Old Fries Five',
+            7,
+          ),
+          row('GRAYSON COUNTY', 'FRIES', 'Member Town Council (Town of Fries)', 'Old Fries Six', 7),
+          row(
+            'GRAYSON COUNTY',
+            'FRIES',
+            'Member Town Council (Town of Fries)',
+            'Old Fries Seven',
+            7,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'Old Waverly One',
+            5,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'Old Waverly Two',
+            5,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'Old Waverly Three',
+            5,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'Old Waverly Four',
+            5,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'Old Waverly Five',
+            5,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'Old Fairfax One',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'Old Fairfax Two',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'Old Fairfax Three',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'Old Fairfax Four',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'Old Fairfax Five',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'Old Fairfax Six',
+            6,
+          ),
+          // Chesapeake City Council: 8-seat staggered 4-year council (3 in 2024 + 5 in 2026)
+          row(
+            'CHESAPEAKE CITY',
+            'CHESAPEAKE CITY',
+            'Member City Council (Chesapeake City)',
+            'Alice Adams',
+            3,
+          ),
+          row(
+            'CHESAPEAKE CITY',
+            'CHESAPEAKE CITY',
+            'Member City Council (Chesapeake City)',
+            'Ben Baker',
+            3,
+          ),
+          row(
+            'CHESAPEAKE CITY',
+            'CHESAPEAKE CITY',
+            'Member City Council (Chesapeake City)',
+            'Clara Clark',
+            3,
+          ),
+        ]),
+        makeFile('2026-November-General', '2026-11-03', [
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'New Port One',
+            5,
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'New Port Two',
+            5,
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'New Port Three',
+            5,
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'New Port Four',
+            5,
+          ),
+          row(
+            'CAROLINE COUNTY',
+            'PORT ROYAL',
+            'Member Town Council (Town of Port Royal)',
+            'New Port Five',
+            5,
+          ),
+          row('GRAYSON COUNTY', 'FRIES', 'Member Town Council (Town of Fries)', 'New Fries One', 7),
+          row('GRAYSON COUNTY', 'FRIES', 'Member Town Council (Town of Fries)', 'New Fries Two', 7),
+          row(
+            'GRAYSON COUNTY',
+            'FRIES',
+            'Member Town Council (Town of Fries)',
+            'New Fries Three',
+            7,
+          ),
+          row(
+            'GRAYSON COUNTY',
+            'FRIES',
+            'Member Town Council (Town of Fries)',
+            'New Fries Four',
+            7,
+          ),
+          row(
+            'GRAYSON COUNTY',
+            'FRIES',
+            'Member Town Council (Town of Fries)',
+            'New Fries Five',
+            7,
+          ),
+          row('GRAYSON COUNTY', 'FRIES', 'Member Town Council (Town of Fries)', 'New Fries Six', 7),
+          row(
+            'GRAYSON COUNTY',
+            'FRIES',
+            'Member Town Council (Town of Fries)',
+            'New Fries Seven',
+            7,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'New Waverly One',
+            5,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'New Waverly Two',
+            5,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'New Waverly Three',
+            5,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'New Waverly Four',
+            5,
+          ),
+          row(
+            'SUSSEX COUNTY',
+            'WAVERLY',
+            'Member Town Council (Town of Waverly)',
+            'New Waverly Five',
+            5,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'New Fairfax One',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'New Fairfax Two',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'New Fairfax Three',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'New Fairfax Four',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'New Fairfax Five',
+            6,
+          ),
+          row(
+            'FAIRFAX CITY',
+            'FAIRFAX CITY',
+            'Member City Council (Fairfax City)',
+            'New Fairfax Six',
+            6,
+          ),
+          row(
+            'CHESAPEAKE CITY',
+            'CHESAPEAKE CITY',
+            'Member City Council (Chesapeake City)',
+            'David Davis',
+            5,
+          ),
+          row(
+            'CHESAPEAKE CITY',
+            'CHESAPEAKE CITY',
+            'Member City Council (Chesapeake City)',
+            'Elena Evans',
+            5,
+          ),
+          row(
+            'CHESAPEAKE CITY',
+            'CHESAPEAKE CITY',
+            'Member City Council (Chesapeake City)',
+            'Frank Foster',
+            5,
+          ),
+          row(
+            'CHESAPEAKE CITY',
+            'CHESAPEAKE CITY',
+            'Member City Council (Chesapeake City)',
+            'Grace Grant',
+            5,
+          ),
+          row(
+            'CHESAPEAKE CITY',
+            'CHESAPEAKE CITY',
+            'Member City Council (Chesapeake City)',
+            'Henry Hayes',
+            5,
+          ),
+        ]),
+      ],
+    });
+
+    const portRoyal = findRows(out.rows, 'Port Royal', 'Town Council', 'town');
+    expect(portRoyal).toHaveLength(5);
+    expect(portRoyal.every((r) => r.termStart === '2027-01-01' && r.termEnd === '2028-12-31')).toBe(
+      true,
+    );
+
+    const fries = findRows(out.rows, 'Fries', 'Town Council', 'town');
+    expect(fries).toHaveLength(7);
+    expect(fries.every((r) => r.termStart === '2027-01-01' && r.termEnd === '2028-12-31')).toBe(
+      true,
+    );
+
+    const waverly = findRows(out.rows, 'Waverly', 'Town Council', 'town');
+    expect(waverly).toHaveLength(5);
+    expect(waverly.every((r) => r.termStart === '2027-01-01' && r.termEnd === '2028-12-31')).toBe(
+      true,
+    );
+
+    const fairfaxCity = findRows(out.rows, 'Fairfax', 'City Council', 'city');
+    expect(fairfaxCity).toHaveLength(6);
+    expect(
+      fairfaxCity.every((r) => r.termStart === '2027-01-01' && r.termEnd === '2028-12-31'),
+    ).toBe(true);
+
+    // Chesapeake retains both 4-year classes (3 from 2024 ending 2028 + 5 from 2026 ending 2030).
+    const chesapeake = findRows(out.rows, 'Chesapeake', 'City Council', 'city');
+    expect(chesapeake).toHaveLength(8);
+    expect(chesapeake.filter((r) => r.termEnd === '2028-12-31')).toHaveLength(3);
+    expect(chesapeake.filter((r) => r.termEnd === '2030-12-31')).toHaveLength(5);
+  });
 });

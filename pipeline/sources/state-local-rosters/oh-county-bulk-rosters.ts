@@ -15,7 +15,15 @@ import {
   streamPdfPages,
   titleCasePlace,
 } from './pdf-roster-helpers.ts';
-import { cleanRows, countsOf, directoryRow, readFailure, withoutContact, words } from './types.ts';
+import {
+  cleanRows,
+  countsOf,
+  directoryRow,
+  isTermEndBeyondReaderFloor,
+  readFailure,
+  withoutContact,
+  words,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 import type { PdfItem } from './va.ts';
 
@@ -194,7 +202,7 @@ export function parseOhStarkOfficialsPdf(
       }
 
       const { termStart, termEnd } = parseStarkTerm(termText);
-      if (termEnd !== null && termEnd < source.readOn) continue;
+      if (isTermEndBeyondReaderFloor(termEnd, source.readOn)) continue;
 
       if (isPlaceOffice) {
         const ward = /\b(\d+)(?:st|nd|rd|th)\s+Ward$/iu.exec(officeText);
@@ -629,7 +637,7 @@ export function parseOhMedinaOfficialsPdf(
         if (nameCell === '' || nameCell.includes('@') || /\d/.test(nameCell)) continue;
         const termCell = lineSlice(line, 500, 565);
         const termEnd = /^20\d\d$/u.test(termCell) ? termCell : null;
-        if (termEnd !== null && termEnd < source.readOn.slice(0, 4)) continue;
+        if (isTermEndBeyondReaderFloor(termEnd, source.readOn)) continue;
 
         const cleanedName = nameCell
           .replace(
@@ -685,7 +693,7 @@ export function parseOhMedinaOfficialsPdf(
         if (nameCell === '' || nameCell.includes('@') || /\d/.test(nameCell)) continue;
         const termCell = lineSlice(line, 505, 565);
         const termEnd = /^20\d\d$/u.test(termCell) ? termCell : null;
-        if (termEnd !== null && termEnd < source.readOn.slice(0, 4)) continue;
+        if (isTermEndBeyondReaderFloor(termEnd, source.readOn)) continue;
 
         const holder = parseRosterPerson(nameCell);
         if (holder === null) {

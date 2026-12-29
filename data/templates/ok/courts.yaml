@@ -2837,6 +2837,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -2942,6 +2943,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3047,6 +3049,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3152,6 +3155,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3262,6 +3266,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3372,6 +3377,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3482,6 +3488,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3592,6 +3599,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3702,6 +3710,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3812,6 +3821,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -3922,6 +3932,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4027,6 +4038,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4132,6 +4144,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4237,6 +4250,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4342,6 +4356,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4452,6 +4467,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4562,6 +4578,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4667,6 +4684,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4777,6 +4795,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4887,6 +4906,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -4997,6 +5017,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5107,6 +5128,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5217,6 +5239,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5327,6 +5350,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5437,6 +5461,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5547,6 +5572,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5657,6 +5683,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5767,6 +5794,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5877,6 +5905,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -5987,6 +6016,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6097,6 +6127,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6202,6 +6233,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6307,6 +6339,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6412,6 +6445,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6522,6 +6556,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6632,6 +6667,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6742,6 +6778,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6852,6 +6889,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -6962,6 +7000,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7072,6 +7111,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7182,6 +7222,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7292,6 +7333,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7402,6 +7444,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7512,6 +7555,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7622,6 +7666,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7732,6 +7777,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7842,6 +7888,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -7952,6 +7999,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -8062,6 +8110,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -8167,6 +8216,7 @@ statewide:
         source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
         quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
         citation: '26 O.S. § 5-105a(A)'
+        replaces_common: true
     job_restrictions:
       - kind: 'outside_employment_ban'
         value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -8503,6 +8553,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -8615,6 +8666,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -8727,6 +8779,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -8839,6 +8892,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -8951,6 +9005,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -9063,6 +9118,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -9175,6 +9231,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -9282,6 +9339,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -9394,6 +9452,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -9501,6 +9560,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -9608,6 +9668,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -9715,6 +9776,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'
@@ -9818,6 +9880,7 @@ government_types:
             source_url: 'https://oklegislature.gov/OK_Statutes/CompleteTitles/os26.pdf'
             quote: 'shall not be eligible to be a candidate for or to be elected to any state, county, municipal, judicial or school office or any other elective office of any political subdivision of this state for a period of fifteen (15) years following completion of his sentence'
             citation: '26 O.S. § 5-105a(A)'
+            replaces_common: true
         job_restrictions:
           - kind: 'outside_employment_ban'
             value: 'may not practice law or hold any other office or position of profit, nor hold office in a political party'

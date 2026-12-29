@@ -1,0 +1,11 @@
+{
+  "url": "https://www.ecwestmetrodistricts.org/board-members",
+  "fetchedAt": "2026-12-27T11:54:01.495Z",
+  "sha256": "9f01cd4f71f2ee47f77e5e80f80cf664306311909942f7993db55f57f108490e",
+  "contentType": "text/html; charset=utf-8",
+  "originalSha256": "fa20fdceb233747ccc1c8d0b81245c1f447f6d931775b60f7eb242f2d23767ff",
+  "transformations": [
+    "Removed script, style, noscript, svg, iframe, meta, link, and comment elements while preserving real page HTML structure.",
+    "Redacted all email addresses, phone numbers, and street or mailing addresses to ensure zero PII in the saved fixture."
+  ]
+}

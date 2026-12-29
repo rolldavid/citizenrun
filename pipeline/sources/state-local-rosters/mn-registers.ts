@@ -111,9 +111,8 @@ export function polk(pages: readonly Line[]) {
         if (!match?.[1] || !match[2]) continue;
         board.push({ town, name: match[1], title: match[2], years: cell(row, 538) });
       }
-      if (board.length !== 3) continue;
+      if (board.length <= 3) entries.push(...board);
       entries.push(
-        ...board,
         { town, title: 'Clerk', name: cell(first, 100), years: cell(first, 206) },
         { town, title: 'Treasurer', name: cell(first, 240), years: cell(first, 368) },
       );
@@ -122,13 +121,12 @@ export function polk(pages: readonly Line[]) {
   return entries;
 }
 
-// A complete three-year rotation and two separately identified officers
-// on the March schedule (Minn. Stat. 367.03 subds. 1, 4 and 5).
+// March-schedule township terms (Minn. Stat. 367.03 subds. 1, 4 and 5):
+// supervisors serve three-year terms and clerks and treasurers serve two-year terms.
 export function registerYear(county: 'Norman' | 'Polk', title: string, years: string) {
   const value = county === 'Norman' ? /^End of Term: 03\/(202[7-9])$/.exec(years)?.[1] : years;
   if (!value) return null;
-  if (title === 'Clerk') return value === '2028' ? value : null;
-  if (title === 'Treasurer') return value === '2027' ? value : null;
+  if (title === 'Clerk' || title === 'Treasurer') return /^202[78]$/.test(value) ? value : null;
   return (title === 'Supervisor' || title === (county === 'Norman' ? 'Chairman' : 'Chairperson')) &&
     /^202[7-9]$/.test(value)
     ? value

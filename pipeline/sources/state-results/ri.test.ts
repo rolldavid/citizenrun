@@ -835,4 +835,122 @@ describe('ri-boe-results Enhanced Voting portal', () => {
     expect(intervening.has('north smithfield')).toBe(false);
     expect(intervening.has('warwick')).toBe(false);
   });
+
+  it('drops temporary Charter Review Commission contests and holds write-in displaced seats and cutoff ties', () => {
+    const payload = makeEnhancedPayload({
+      isOfficialResults: true,
+      ballotItems: [
+        {
+          name: enText('Warren: Non-Partisan Charter Review Commission'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 9'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Alex Rivera', 2063, 'NON'),
+              { name: enText('Write-in'), voteCount: 278, isWriteIn: true },
+            ],
+          },
+        },
+        {
+          name: enText('Foster: Town Council'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 5'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Casey Monroe (Ind)', 1001, 'Ind'),
+              makeCandidateOption('Pat Avery (REP)', 884, 'REP'),
+              makeCandidateOption('Jordan Patino (REP)', 798, 'REP'),
+              makeCandidateOption('Morgan Quinn (REP)', 758, 'REP'),
+              makeCandidateOption('Taylor Brooks (REP)', 697, 'REP'),
+              { name: enText('Write-in'), voteCount: 2953, isWriteIn: true },
+            ],
+          },
+        },
+        {
+          name: enText('Glocester: Non-Partisan School Committee'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 3'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [
+              makeCandidateOption('Robin Ellis', 2057, 'NON'),
+              makeCandidateOption('Drew Harper', 1406, 'NON'),
+              makeCandidateOption('Samir Patel', 1293, 'NON'),
+              makeCandidateOption('Jamie Lane', 1293, 'NON'),
+              { name: enText('Write-in'), voteCount: 77, isWriteIn: true },
+            ],
+          },
+        },
+        {
+          name: enText('Tiverton: Non-Partisan Budget Committee'),
+          contestType: 'Candidate',
+          voteFor: enText('Vote for 4'),
+          partyName: 'NONPARTISAN',
+          summaryResults: {
+            ballotOptions: [{ name: enText('Write-in'), voteCount: 260, isWriteIn: true }],
+          },
+        },
+      ],
+    });
+
+    const tallies = parseRiEnhancedData(payload);
+    // Temporary Charter Review Commission is excluded (sorted by contestName).
+    expect(tallies.map((t) => [t.jurisdictionText, t.contestName])).toEqual([
+      ['Tiverton', 'Budget Committee'],
+      ['Glocester', 'School Committee'],
+      ['Foster', 'Town Council'],
+    ]);
+
+    const runTally = (tally: ContestTally, officeSlug: string) =>
+      tallyToResult({
+        tally,
+        officeSlug,
+        electionDate: '2026-11-03',
+        kind: 'general',
+        party: null,
+        magnitude: tally.magnitude,
+        electionKey: null,
+        turnoutClass: 'midterm_general',
+        certified: true,
+        sourceUrl: riElectionDataUrl('2026StatewideGeneralElection'),
+        checkedAt: '2026-12-29T00:00:00.000Z',
+      });
+
+    const [tivertonTally, glocesterTally, fosterTally] = tallies;
+    if (tivertonTally === undefined || glocesterTally === undefined || fosterTally === undefined) {
+      throw new Error('expected 3 parsed contests');
+    }
+
+    const tiverton = runTally(tivertonTally, 'ri-tiverton-budget');
+    expect('skipped' in tiverton).toBe(false);
+    if (!('skipped' in tiverton)) {
+      // Write-in-only contest: no named winners emitted.
+      expect(tiverton.candidates?.filter((c) => c.winner) ?? []).toEqual([]);
+    }
+
+    const glocester = runTally(glocesterTally, 'ri-glocester-school');
+    expect('skipped' in glocester).toBe(false);
+    if (!('skipped' in glocester)) {
+      // Tied cutoff at 3rd seat (1293-1293): top 2 clear winners kept, tied 3rd seat held.
+      expect(glocester.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+        'Robin Ellis',
+        'Drew Harper',
+      ]);
+      expect(glocester.margin_votes).toBeNull();
+    }
+
+    const foster = runTally(fosterTally, 'ri-foster-council');
+    expect('skipped' in foster).toBe(false);
+    if (!('skipped' in foster)) {
+      // With 2,953 aggregate write-ins across 5 seats, at most 3 write-ins can pass 884 votes:
+      // the top 2 printed candidates are mathematically safe, while seats 3-5 are held for the
+      // certified local canvassers' write-in tally.
+      expect(foster.candidates?.filter((c) => c.winner).map((c) => c.name)).toEqual([
+        'Casey Monroe',
+        'Pat Avery',
+      ]);
+    }
+  });
 });

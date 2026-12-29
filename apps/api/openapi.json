@@ -822,6 +822,9 @@
           },
           "office": {
             "$ref": "#/components/schemas/OfficeSummary"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ExplorePhase"
           }
         },
         "required": [
@@ -836,6 +839,40 @@
           "districts",
           "state",
           "nation"
+        ]
+      },
+      "ChangeIssuesBody": {
+        "type": "object",
+        "properties": {
+          "changes": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "properties": {
+                "issueId": {
+                  "type": "string",
+                  "minLength": 1,
+                  "maxLength": 64,
+                  "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
+                },
+                "liked": {
+                  "type": "boolean"
+                },
+                "starred": {
+                  "type": "boolean"
+                }
+              },
+              "required": [
+                "issueId",
+                "liked"
+              ]
+            },
+            "minItems": 1,
+            "maxItems": 100
+          }
+        },
+        "required": [
+          "changes"
         ]
       },
       "ClaimCategory": {
@@ -3946,11 +3983,31 @@
               "null"
             ],
             "maxLength": 1024
+          },
+          "standIn": {
+            "type": "boolean",
+            "enum": [
+              true
+            ]
+          },
+          "state": {
+            "type": [
+              "string",
+              "null"
+            ]
           }
         },
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "ExplorePhase": {
+        "type": "string",
+        "enum": [
+          "mine",
+          "state",
+          "nation"
         ]
       },
       "ExportDownload": {
@@ -6544,6 +6601,20 @@
         "required": [
           "items",
           "nextCursor"
+        ]
+      },
+      "IssuePicks": {
+        "type": "object",
+        "properties": {
+          "issues": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/UserIssue"
+            }
+          }
+        },
+        "required": [
+          "issues"
         ]
       },
       "JurisdictionKind": {
@@ -14014,6 +14085,9 @@
           },
           "office": {
             "$ref": "#/components/schemas/OfficeSummary"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ExplorePhase"
           }
         },
         "required": [
@@ -17880,6 +17954,9 @@
           },
           "post": {
             "$ref": "#/components/schemas/PostView"
+          },
+          "phase": {
+            "$ref": "#/components/schemas/ExplorePhase"
           }
         },
         "required": [
@@ -18333,6 +18410,9 @@
             "type": "string",
             "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
           },
+          "allIssues": {
+            "type": "boolean"
+          },
           "cursor": {
             "type": "string",
             "maxLength": 1024
@@ -18382,7 +18462,7 @@
               "pattern": "^[a-z0-9]+(-[a-z0-9]+)*$"
             },
             "minItems": 1,
-            "maxItems": 10
+            "maxItems": 19
           },
           "level": {
             "type": "array",
@@ -30515,6 +30595,18 @@
             "schema": {
               "type": "string",
               "enum": [
+                "true",
+                "false"
+              ]
+            },
+            "required": false,
+            "name": "allIssues",
+            "in": "query"
+          },
+          {
+            "schema": {
+              "type": "string",
+              "enum": [
                 "mine",
                 "state",
                 "nation"
@@ -31552,7 +31644,7 @@
           {
             "schema": {
               "type": "string",
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$"
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,18}$"
             },
             "required": false,
             "name": "issue",
@@ -33466,6 +33558,104 @@
             }
           }
         }
+      },
+      "patch": {
+        "operationId": "changeIssues",
+        "tags": [
+          "me"
+        ],
+        "x-route": {
+          "auth": "user",
+          "rateLimit": "me.issues"
+        },
+        "x-errors": [
+          "invalid_request",
+          "unauthenticated",
+          "origin_rejected",
+          "account_suspended",
+          "unknown_issue",
+          "rate_limited"
+        ],
+        "security": [
+          {
+            "bearer": []
+          },
+          {
+            "cookie": []
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/ChangeIssuesBody"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Every issue pick of the account as it stands now.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/IssuePicks"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "The request is not valid.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No valid session.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "The request-forgery check failed, or the account is suspended.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "An issue id is not known.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Too many requests.",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorEnvelope"
+                }
+              }
+            }
+          }
+        }
       }
     },
     "/v1/me/location": {
@@ -34787,7 +34977,7 @@
           {
             "schema": {
               "type": "string",
-              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,9}$"
+              "pattern": "^[a-z0-9]+(-[a-z0-9]+)*(,[a-z0-9]+(-[a-z0-9]+)*){0,18}$"
             },
             "required": false,
             "name": "issue",

@@ -1,0 +1,30 @@
+# Statute pay file for New Jersey. Each entry is read on its official page and its quotes are
+# grounded by the pay stage; a statutory minimum is recorded in pay_min and is never actual pay.
+schema_version: 1
+state: NJ
+entries:
+  - key: nj-county-constitutional-officers-floor
+    office_types:
+      - county-clerk
+      - sheriff
+      - county-row-other
+    applies_to:
+      jurisdiction_kind: county
+      template_key_pattern: '^(?:county-clerk|county-sheriff|county-surrogate|county-registrar-of-deeds-[a-z-]+)$'
+      special_district_functions: null
+      name_pattern: null
+      population_min: null
+      population_max: null
+    pay: null
+    pay_max: null
+    pay_min:
+      amount_cents: 13806964
+      period: year
+      annual_floor_cents: 13806964
+      source_url: 'https://nj.gov/dca/dlgs/lfns/2026/2026-20.pdf'
+      quote: 'Statutory salaries versus baseline amounts are as follows: 2026 Salary Baseline County Prosecutor $212,414.83 $100,000* Other Constitutional Officers $138,069.64 $96,850**'
+      citation: 'NJ Division of Local Government Services, Local Finance Notice 2026-20 (Dec. 1, 2026); N.J.S.A. 40A:9-76, 40A:9-92, 40A:9-104, 2B:14-3 (P.L.2001, c.370; P.L.2023, c.349; P.L.2024, c.56), 65% statutory minimum for county clerks, sheriffs, surrogates, and registers of deeds'
+    benefits: null
+    full_time: null
+    hours_per_week: null
+    note: '2026 statutory minimum salary ($138,069.64, equal to 65% of a Superior Court Judge salary) for NJ county clerks, sheriffs, surrogates, and registers of deeds; counties may pay above the floor.'

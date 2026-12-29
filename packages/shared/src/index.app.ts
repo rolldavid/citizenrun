@@ -66,6 +66,7 @@ export type { OfficeDetailPublic, PersonDetailPublic, PublicPageData } from './s
 export * from './schemas/common.ts';
 export * from './schemas/auth.ts';
 export * from './schemas/me.ts';
+export type { ChangeIssuesBody, IssuePicks, SetIssuesBody } from './schemas/me-issues.ts';
 export * from './schemas/reference.ts';
 export * from './schemas/safety.ts';
 export * from './schemas/uploads.ts';
@@ -74,6 +75,7 @@ export * from './office/index.ts';
 // The Explore grid's items moved beside the post shape they embed; the app reads them as types.
 export type {
   ExploreItem,
+  ExplorePhase,
   ExploreItemPage,
   LandingHighlights,
   LandingStripItem,

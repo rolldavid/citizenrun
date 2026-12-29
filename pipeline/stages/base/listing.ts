@@ -252,7 +252,8 @@ export function isUnitEndedOn(override: UnitOverride, today?: string): boolean {
 
 /**
  * Applies data/unit-overrides.yaml by PID6: `ended_on` drops the unit once `today >= ended_on`;
- * `exclude` drops the unit when active; `name`, `website`, `fips_state`, `fips_county` and
+ * `exclude` drops the unit when active; `active: true` marks a Census-inactive unit active when
+ * official records prove it operates; `name`, `website`, `fips_state`, `fips_county` and
  * `fips_place` replace (D-887; the stage refuses a place code TIGER does not have); `add` inserts
  * a unit absent from the Census listing.
  */
@@ -295,7 +296,9 @@ export function applyUnitOverrides(
       fips_county: override.fips_county ?? row.fips_county,
       fips_place: override.fips_place ?? row.fips_place,
       county_area_name: override.county_area_name ?? row.county_area_name,
+      function_name: override.function_name ?? row.function_name,
       school_level_description: override.school_level_description ?? row.school_level_description,
+      active: override.active ?? row.active,
     });
   }
   for (const override of overrides) {
@@ -327,7 +330,7 @@ export function applyUnitOverrides(
       fips_place: override.fips_place ?? null,
       county_area_name: override.county_area_name ?? null,
       active: true,
-      function_name: null,
+      function_name: override.function_name ?? null,
       school_enrollment: null,
       enrollment_year: null,
       school_level_description: override.school_level_description ?? null,

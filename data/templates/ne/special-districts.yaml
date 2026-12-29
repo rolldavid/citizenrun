@@ -306,7 +306,7 @@ special_districts:
       quote: 'The board of trustees shall have five members except as provided in subsection (2) of this section.'
       citation: 'Neb. Rev. Stat. 31-735(1)'
     elected:
-      value: true
+      value: false
       source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-735'
       quote: 'At the election held eight years after the first election of trustees and at each election thereafter, three members of the board of trustees shall be elected by the legal property owners resident within such sanitary and improvement district and two members shall be elected by all of the owners of real estate located in the district pursuant to this section.'
       citation: 'Neb. Rev. Stat. 31-735(2)(b)'
@@ -324,66 +324,7 @@ special_districts:
         - census:218294
         - census:218299
         - census:218302
-    offices:
-      - key: 'sanitary-and-improvement-trustees'
-        office_type: 'water-district-board'
-        applies_to: null
-        title: '{jurisdiction} Board of Trustees'
-        seats:
-          arrangement: 'at_large'
-          count:
-            value: 5
-            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-735'
-            quote: 'The board of trustees shall have five members except as provided in subsection (2) of this section.'
-            citation: 'Neb. Rev. Stat. 31-735(1)'
-          district_count: null
-          label_pattern: null
-        body_size:
-          value: 5
-          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-735'
-          quote: 'The board of trustees shall have five members except as provided in subsection (2) of this section.'
-          citation: 'Neb. Rev. Stat. 31-735(1)'
-        stagger: []
-        term_years:
-          value: 2
-          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-735'
-          quote: "Each member elected to the board of trustees shall be elected to a term of two years and shall hold office until such member's successor is elected and qualified."
-          citation: 'Neb. Rev. Stat. 31-735(1)'
-        term_limit_terms: null
-        term_start: null
-        schedule: 'ne_district_sid'
-        track_set: 'ne_district_sid_trustee'
-        partisan: null
-        powers:
-          - power: 'local-transport-funding'
-            relevance: 2
-            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-740'
-            quote: '(1) The board of trustees or the administrator of any district organized under sections 31-727 to 31-762 shall have power to provide for establishing, maintaining, and constructing gas and electric service lines and conduits, an emergency management warning system, water mains, sewers, and disposal plants and disposing of drainage, waste, and sewage of such district in a satisfactory manner; for establishing, maintaining, and constructing sidewalks, public roads, streets, and highways, including grading, changing grade, paving, repaving, graveling, regraveling, widening, or narrowing roads, resurfacing or relaying existing pavement, or otherwise improving any road, street, or highway within the district'
-            citation: 'Neb. Rev. Stat. 31-740(1)'
-          - power: 'property-tax-levy'
-            relevance: 2
-            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-739'
-            quote: '(1) The district may borrow money for corporate purposes and issue its general obligation bonds therefor and shall annually levy a tax on the taxable value of the taxable property in the district sufficient to pay the interest and principal on the bonds.'
-            citation: 'Neb. Rev. Stat. 31-739(1)'
-        pay:
-          kind: 'per_meeting'
-          amount_cents: 1500
-          period: 'meeting'
-          source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-733'
-          quote: 'Each trustee shall be paid fifteen dollars for each meeting of the board which he or she attends, except that each trustee shall be paid for no more than twelve meetings in each calendar year.'
-          citation: 'Neb. Rev. Stat. 31-733'
-        pay_range: null
-        benefits: null
-        eligibility:
-          - kind: 'other'
-            value: 'owner of real estate in the district or designated representative of an entity owning real estate in the district'
-            source_url: 'https://nebraskalegislature.gov/laws/statutes.php?statute=31-735'
-            quote: 'A trustee shall be an owner of real estate located in the district or shall be a person designated to serve as a representative on the board of trustees if the real estate is owned by a limited partnership, a general partnership, a limited liability company, a public, private, or municipal corporation, an estate, or a trust.'
-            citation: 'Neb. Rev. Stat. 31-735(1)'
-        job_restrictions: []
-        district: null
-        wikidata_position: null
-        roster_url: null
+    offices: []
   - key: 'housing-agency'
     enabling_statute:
       value: 'Neb. Rev. Stat. 71-1594 (local housing agencies)'
@@ -897,7 +838,13 @@ special_districts:
           label_pattern: null
         body_size: null
         stagger: []
-        term_years: null
+        term_years:
+          value: 6
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote:
+            The term of each elected director shall be not more than six years and until his or her successor is elected
+            and qualified.
+          citation: Neb. Rev. Stat. 32-512
         term_limit_terms: null
         term_start:
           value:
@@ -911,7 +858,11 @@ special_districts:
           citation: 'Neb. Const. art. XVII, sec. 5'
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
         powers: []
         pay: null
         pay_range: null
@@ -922,6 +873,11 @@ special_districts:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-512
+          quote: their successors shall be nominated and elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-512
   - key: natural-resources-district
     enabling_statute:
       value: Neb. Rev. Stat. 32-513; 2-3213 (natural resources district)
@@ -999,7 +955,11 @@ special_districts:
           citation: 'Neb. Const. art. XVII, sec. 5'
         schedule: ne_district_primary_general
         track_set: ne_district_nonpartisan
-        partisan: null
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote: candidates for the board of directors of natural resources districts shall be elected on the nonpartisan ballot
+          citation: Neb. Rev. Stat. 32-513
         powers: []
         pay: null
         pay_range: null
@@ -1010,6 +970,27 @@ special_districts:
         wikidata_position: null
         roster_url: null
         seat_count_known: false
+        elected_in_part:
+          value: true
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-513
+          quote:
+            candidates for the board of directors of natural resources districts shall be elected for four-year terms at
+            the statewide general election
+          citation: Neb. Rev. Stat. 32-513
+        legal_sizes:
+          value:
+            - 5
+            - 7
+            - 9
+            - 11
+            - 13
+            - 15
+            - 17
+            - 19
+            - 21
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=2-3213
+          quote: each district shall be governed by a board of directors of five, seven, nine, eleven, thirteen, fifteen, seventeen, nineteen, or twenty-one members.
+          citation: Neb. Rev. Stat. 2-3213
   - key: dike-levee-or-drainage-district
     enabling_statute:
       value: Neb. Rev. Stat. 31-301 and after (dike, levee or drainage district)
@@ -1042,3 +1023,74 @@ special_districts:
         - census:202135
         - census:218306
     offices: []
+  - key: regional-metropolitan-transit-authority
+    enabling_statute:
+      value: Neb. Rev. Stat. 18-808 and 32-551 (regional metropolitan transit authority)
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+      quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+      citation: Neb. Rev. Stat. 18-808
+    elected:
+      value: true
+      source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+      quote: Candidates for the board of directors of a regional metropolitan transit authority shall be nominated at the statewide primary election and elected at the statewide general election on the nonpartisan ballot.
+      citation: Neb. Rev. Stat. 32-551
+    classifier:
+      function_names:
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+      name_patterns:
+        - '^omaha metropolitan transit authority$'
+      unit_keys:
+        - census:151676
+    offices:
+      - key: omaha-transit-authority-directors
+        office_type: transit-board
+        applies_to: null
+        title: '{jurisdiction} Board of Directors, {label}'
+        seats:
+          arrangement: by_district
+          count: null
+          district_count:
+            value: 7
+            source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+            quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+            citation: Neb. Rev. Stat. 18-808
+          label_pattern: District {n}
+        body_size:
+          value: 7
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=18-808
+          quote: the election commissioner or county clerk shall divide the territory of the regional metropolitan transit authority into seven numbered districts for the purpose of electing members to the board
+          citation: Neb. Rev. Stat. 18-808
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Members elected in all subsequent elections shall serve four-year terms and until their successors are elected and qualified.
+          citation: Neb. Rev. Stat. 32-551
+        term_limit_terms: null
+        term_start:
+          value:
+            kind: on_or_after
+            month: 1
+            from_day: 3
+            weekday: thu
+            year_offset: 1
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Members shall take office on the first Thursday after the first Tuesday in January following their election.
+          citation: Neb. Rev. Stat. 32-551
+        schedule: ne_district_primary_general
+        track_set: ne_district_nonpartisan
+        partisan:
+          value: false
+          source_url: https://nebraskalegislature.gov/laws/statutes.php?statute=32-551
+          quote: Candidates for the board of directors of a regional metropolitan transit authority shall be nominated at the statewide primary election and elected at the statewide general election on the nonpartisan ballot.
+          citation: Neb. Rev. Stat. 32-551
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

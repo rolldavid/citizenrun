@@ -15,7 +15,7 @@ import { personTakenDown } from './taken-down.ts';
 // The one rule for a seat that is known to be open (L-office-summary step 8): the seat up next is
 // vacant, else its holder has reached the term limit, else its holder is known not to run again, and voters have not yet chosen who follows. It is
 // the shared openSeatOf as an expression, and a test holds the two to one answer. The answer of an
-// office, the list's filter and the map's tiles all read it here. No row says that a seat
+// office reads it here; the list's filter and the map's tiles read the vacancies in it. No row says that a seat
 // is not open: an office the rule finds nothing for is one whose seat is not known to be open.
 
 export type { OpenSeatReason };
@@ -144,6 +144,11 @@ function holderUpNext(now: Date): SQL {
              and ${holderAwaitsChoiceSql('oh', now)}`;
 }
 
+/** Whether a source says that the seat up next of the office `o` is vacant, with the vote on it still to come. */
+function vacantSql(now: Date): SQL {
+  return sql`(coalesce(o.vacant_seats_up_next, 0) >= 1 and ${vacancyAwaitsChoiceSql(now)})`;
+}
+
 /**
  * Why the seat up next of the office `o` in the jurisdiction `j` is open on `now`, an OpenSeatReason;
  * null where it is not known to be. A government that ended has no seat to call open (D-1111).
@@ -154,28 +159,28 @@ export function openSeatSql(now: Date): SQL {
   const holder = (says: SQL): SQL =>
     sql`exists (select 1 from officeholders oh where ${says} and ${holderUpNext(now)})`;
   return sql`(case when (${ended}) is not null then null
-                   when coalesce(o.vacant_seats_up_next, 0) >= 1 and ${vacancyAwaitsChoiceSql(now)} then 'vacant'
+                   when ${vacantSql(now)} then 'vacant'
                    when ${holder(sql`oh.term_limited and ${termLimitStandsSql('oh', now)}`)} then 'term_limited'
                    when ${holder(sql`oh.not_running`)} then 'not_running' end)`;
 }
 
-/** `what` of every office `o` whose seat is known to be open on `now`. */
+/** `what` of every office `o` whose seat a source says is open on `now`. */
 function openOfficeRows(what: SQL, now: Date): SQL {
-  // index: offices_vacant, officeholders_leaving, offices_pkey, jurisdictions_pkey
+  const ended = governmentEndedOnSql('j', officeTodaySql(sql`j.timezone`, now));
+  // index: offices_vacant, offices_pkey, jurisdictions_pkey
   return sql`select ${what}
-             from (select v.id from offices v where v.vacant_seats_up_next >= 1
-                   union
-                   select l.office_id from officeholders l
-                   where l.until is null and (l.term_limited or l.not_running)) named
+             from (select v.id from offices v where v.vacant_seats_up_next >= 1) named
              cross join lateral (select * from offices x where x.id = named.id offset 0) o
              cross join lateral (select * from jurisdictions y where y.id = o.jurisdiction_id offset 0) j
-             where ${openSeatSql(now)} is not null`;
+             where (${ended}) is null and ${vacantSql(now)}`;
 }
 
 /**
- * The ids of every office whose seat is known to be open on `now`. The rule is asked only of the
- * offices that one of its three facts names, which are few: a list or a map tile that asks for open
- * seats reads these and never the whole table. The fences keep both rows looked up by id.
+ * The ids of every office whose seat is certain to be open on `now` (the shared openSeatCertainty): a
+ * vacancy that a source states. A term limit of our own count and a name missing from a list of
+ * candidates make a seat likely open, and the filter does not ask for those. The rule is asked only of
+ * the offices with a vacant seat, which are few: a list or a map tile that asks for open seats reads
+ * these and never the whole table. The fences keep both rows looked up by id.
  */
 export function openOfficeIdsSql(now: Date): SQL {
   return openOfficeRows(sql`o.id`, now);

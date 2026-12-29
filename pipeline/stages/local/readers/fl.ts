@@ -147,6 +147,10 @@ import {
   readLeeDemocraticCommittee,
 } from '../../../sources/state-local-rosters/fl-party-batch2.ts';
 import {
+  FL_ENR_PARTY_ROSTERS,
+  readFlEnrPartyRosters,
+} from '../../../sources/state-local-rosters/fl-enr-party-rosters.ts';
+import {
   FL_DOS_ELECTED,
   readFlDosElected,
 } from '../../../sources/state-local-rosters/fl-dos-elected.ts';
@@ -191,9 +195,11 @@ export const READERS: readonly DirectoryReader[] = [
   [FL_SPECIAL_DISTRICT_NOTICES.key, (ctx) => readFlSpecialDistrictNotices(ctx)],
   [FL_ETHICS_DISTRICTS.key, (ctx) => readFlEthicsSpecialDistricts(ctx)],
   [FL_DOS_ELECTED.key, (ctx) => readFlDosElected(ctx)],
+  [FL_ENR_PARTY_ROSTERS.key, (ctx) => readFlEnrPartyRosters(ctx)],
 ];
 
 export const GATED_READERS: readonly string[] = [
   FL_BROWARD_DEMOCRATIC_COMMITTEE.key,
   FL_BROWARD_REPUBLICAN_COMMITTEE.key,
+  FL_ENR_PARTY_ROSTERS.key,
 ];
