@@ -147,6 +147,24 @@ describe('exploreView', () => {
     }
   });
 
+  it('has the topics in rows of their own under the controls, and tells only a visitor how they work', () => {
+    const hint = CTX.t('explore:topics.hint');
+    for (const viewer of ['visitor', 'account'] as const) {
+      const html = exploreView({ viewer, cells }, CTX);
+      const [, issues = ''] =
+        /<div class="os-explore__issues" aria-hidden="true">(.*?)<div class="os-explore__panes">/.exec(
+          html,
+        ) ?? [];
+      const order = [CTX.t('explore:topics.label'), 'os-explore__topics', 'All topics'];
+      const places = order.map((part) => issues.indexOf(part));
+      expect(places).toEqual([...places].sort((a, b) => a - b));
+      expect(places).not.toContain(-1);
+      expect(html.indexOf('os-explore__controls')).toBeLessThan(html.indexOf(issues));
+      // Whether a person with an account still needs it, the app alone knows.
+      expect(issues.includes(hint)).toBe(viewer === 'visitor');
+    }
+  });
+
   it('every class it writes stands in the stylesheet', () => {
     const html =
       exploreView({ viewer: 'visitor', cells }, CTX) +

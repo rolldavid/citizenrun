@@ -197,12 +197,18 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
     '<div class="os-explore__controls" aria-hidden="true">' +
     `<div class="os-explore__field">${serverIcon('search', MEDIUM)}<span class="os-explore__short">${words('explore:search.shortPlaceholder')}</span>` +
     `<span class="os-explore__long">${words(visitor ? 'explore:search.visitorPlaceholder' : 'explore:search.placeholder')}</span></div>` +
-    '<div class="os-explore__topics os-explore__topics--row"><i></i><i></i><i></i></div>' +
     `<div class="os-explore__button">${serverIcon('sort', MEDIUM)}<span class="os-explore__word">${escapeHtml(
       t('explore:sort.button', { order: t('explore:sort.opportunity') }),
     )}</span><b class="os-explore__word">${serverIcon('chevronDown', SMALL)}</b></div>` +
-    `<div class="os-explore__button">${serverIcon('filter', MEDIUM)}<span class="os-explore__word">${words('explore:filters.button')}</span></div></div>` +
-    '<div class="os-explore__topics" aria-hidden="true"><i></i><i></i><i></i></div>';
+    `<div class="os-explore__button">${serverIcon('filter', MEDIUM)}<span class="os-explore__word">${words('explore:filters.button')}</span></div></div>`;
+  // Which topics somebody likes the app alone knows, and with it whether they still need the hint.
+  const issues =
+    '<div class="os-explore__issues" aria-hidden="true">' +
+    `<p class="os-explore__issues-name">${words('explore:topics.label')}</p>` +
+    '<div class="os-explore__topics"><i></i><i></i><i></i></div>' +
+    `<span class="os-explore__issues-all">${words('explore:topics.open')}</span>` +
+    (visitor ? `<p class="os-explore__hint">${words('explore:topics.hint')}</p>` : '') +
+    '</div>';
   const line =
     `<div class="os-explore__line"><h1 class="os-explore__title">${words('explore:results.nation')}</h1>` +
     `<div class="os-explore__views" aria-hidden="true"><span class="os-explore__view--on">${serverIcon('grid', SMALL)}${words('explore:mode.grid')}</span>` +
@@ -222,7 +228,7 @@ export function exploreView(input: ExploreViewInput, ctx: PageContext): string {
       ? `<a class="os-explore__enter" href="${escapeHtml(SIGN_IN)}" aria-label="${words('common:ui.visitor.signUp')}">${serverIcon('profile', STANDARD)}</a>` +
         `<div class="os-explore__card"><p>${words('common:ui.visitor.prompt')}</p>${ways(t, ['sign-up', 'sign-in'])}</div>`
       : '') +
-    `</nav><div class="os-explore__main">${controls}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
+    `</nav><div class="os-explore__main">${controls}${issues}<div class="os-explore__panes"><div class="os-explore__map"></div>` +
     `<div class="os-explore__results">${visitor ? line + ask : '<div class="os-explore__line"></div>'}<ul class="os-explore__grid">${cells}</ul></div></div></div></div>` +
     (visitor
       ? ''
