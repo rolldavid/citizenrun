@@ -205,3 +205,25 @@ it("has no back button in the app's own tabs", async () => {
   await screen.findByTestId('explore.search-field');
   expect(screen.queryByTestId('shell.app-bar-back')).toBeNull();
 });
+
+it('stays the page it is while a tile has the pointer or the focus', async () => {
+  useRoutes(json(200, PAGE));
+  open(1440, 900);
+  await screen.findByTestId('explore.search-field');
+  await gridDrawn();
+  const [first, second] = OFFICES.map(({ id }) => screen.getByTestId(`explore.grid-${id}`));
+  if (first === undefined || second === undefined) throw new Error('the grid has no two tiles');
+  // Each tells the map its district, which draws the page again. With tiles that are new at every
+  // drawing it would never end: React says so once, and that ends it here.
+  const errors = vi.spyOn(console, 'error').mockImplementation((message: unknown) => {
+    if (String(message).includes('Maximum update depth')) throw new Error(String(message));
+  });
+  fireEvent.mouseEnter(first);
+  fireEvent.mouseLeave(first);
+  act(() => {
+    second.focus();
+  });
+  errors.mockRestore();
+  expect(document.activeElement).toBe(second);
+  expect(screen.getByTestId('explore.search-field')).toBeTruthy();
+});
