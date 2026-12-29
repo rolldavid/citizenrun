@@ -60,10 +60,14 @@ const FIXTURE_CONTACTS: BrandContacts = {
   childSafetyContact: { name: 'Fixture Safety Lead', email: 'safety@example.test' },
 };
 // The placeholders that render the pending sentence while their contact is null.
-// The two required sentences that hold the support address inside a sentence (L-legal-docs).
+// The sentences that hold the support address inside them, and go while there is none (L-legal-docs).
 const INLINE_CONTACT_SENTENCES: readonly string[] = [
   'You can also email {{supportEmail}}.',
   'If you cannot sign in, email {{supportEmail}} from the address on the account.',
+  'To have a post, a repost or a comment of yours deleted, write to {{supportEmail}} from the email address on your account.',
+  'A post, a repost or a comment that you ask us at {{supportEmail}} to delete: until we have deleted it.',
+  'To have one deleted sooner, email {{supportEmail}} from the address on your account.',
+  'You can appeal a decision by email to {{supportEmail}}.',
 ];
 const CONTACT_PLACEHOLDERS = [
   'supportEmail',
@@ -122,6 +126,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Original uploads:', '24 hours'],
   ['Image checks (scores and content hashes):', 'as long as the photo or video'],
   ['Comments:', '30 days'],
+  ['A post, a repost or a comment that you ask us at', 'until we have deleted it'],
   ['Direct messages, with their photos, videos and files:', '14 days'],
   ['Messages you write in discussions and groups:', '14 days'],
   ['Copies of messages taken for a report:', '90 days after the decision'],
@@ -554,16 +559,16 @@ describe('contacts', () => {
     expect(privacy).not.toContain('<b>x</b>');
   });
 
-  it('each contact placeholder stands alone on a list line, after its label', () => {
+  it('each contact placeholder stands alone on a list line, after its label, or in a named sentence', () => {
     const contactNames = PLACEHOLDER_NAMES.filter(
       (name) => name !== 'appName' && name !== 'publicUrl',
     );
     for (const page of LEGAL_PAGES) {
-      for (const line of draft(page.file).split('\n')) {
-        // The two sentences the child-safety and deletion pages must state as written.
-        if (INLINE_CONTACT_SENTENCES.includes(line)) {
-          continue;
-        }
+      for (const written of draft(page.file).split('\n')) {
+        const line = INLINE_CONTACT_SENTENCES.reduce(
+          (rest, said) => rest.replace(said, ''),
+          written,
+        );
         if (contactNames.some((name) => line.includes(`{{${name}}}`))) {
           expect(line, page.file).toMatch(/^- (?:[A-Z][a-z]+(?: [a-z]+)*: )?\{\{[A-Za-z]+\}\}$/);
         }
@@ -942,10 +947,33 @@ describe('what the documents say without the feed', () => {
     expect(picks[0]).not.toContain('feed');
   });
 
-  it('promises a deletion on request only for what one can be carried out for', () => {
-    const kept = section(draft('privacy.md'), 'How long we keep data');
-    const onRequest = items(kept).filter((item) => item.includes('deleted at your request'));
-    expect(onRequest.map((item) => item.split(':')[0])).toEqual(['Posts and reposts', 'Comments']);
+  it('promises a deletion on request only where the address to ask at is given', () => {
+    const asked = {
+      privacy: [
+        'To have a post, a repost or a comment of yours deleted, write to support@example.test',
+        'A post, a repost or a comment that you ask us at support@example.test to delete',
+        'its id or its link, or its date and its words',
+      ],
+      terms: ['To have one deleted sooner, email support@example.test'],
+      'content-policy': ['You can appeal a decision by email to support@example.test.'],
+    } as const;
+    const given = loadWith(FIXTURE_CONTACTS).html;
+    const without = loadWith(NULL_CONTACTS).html;
+    for (const id of ['privacy', 'terms', 'content-policy'] as const) {
+      for (const text of asked[id]) {
+        expect(given[id], id).toContain(text);
+      }
+      // No address, no promise, and nobody is sent to one that is not there.
+      expect(without[id], id).not.toMatch(
+        /deleted sooner|at your request|ask us at|appeal a decision|its id or its link/,
+      );
+      expect(given[id], id).not.toMatch(/support address (?:below|at the top)/);
+      expect(without[id], id).not.toMatch(/support address (?:below|at the top)/);
+      // What stays true without it.
+      expect(without[id].replaceAll(/<[^>]*>/g, ''), id).toMatch(/shown to no one/);
+    }
+    expect(without.privacy).toContain('deleted with your account');
+    expect(draft('privacy.md')).not.toContain('deleted at your request');
     // deleteForAuthor keeps what is reported, asked to be removed or held by law, and the text says so.
     expect(draft('privacy.md')).toContain(
       'We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.',

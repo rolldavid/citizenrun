@@ -219,6 +219,23 @@ describe('without the feed', () => {
     );
     // The answer is the same for a post nobody has.
     await refused(await post(`/v1/posts/${newId()}/like`, viewer.auth), 'posting_paused');
+    // And for a new post or share under an id somebody else's post has.
+    const takenId = idAt(testApp.deps.clock.now());
+    await insertPost(db(), { id: takenId });
+    before[0] = (before[0] ?? 0) + 1;
+    for (const [path, body] of [
+      ['/v1/posts', { caption: 'Fixture caption.', media: [{ uploadKey: upload.key }] }],
+      ['/v1/shares', { type: 'office', key: office.id }],
+    ] as const) {
+      const answers = new Set<string>();
+      for (const at of [takenId, id]) {
+        const response = await post(path, viewer.auth, { ...body, id: at });
+        expect(response.status).toBe(403);
+        answers.add((await response.text()).replaceAll(/"requestId":"[^"]*"/g, ''));
+      }
+      expect(answers.size, path).toBe(1);
+      expect([...answers][0]).toContain('posting_paused');
+    }
 
     expect(
       await Promise.all((['posts', 'comments', 'likes', 'uploads'] as const).map(countOf)),

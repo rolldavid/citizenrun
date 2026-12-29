@@ -1,4 +1,4 @@
-import { attachReportContext } from '@citizenrun/db';
+import { attachReportContext, lockItem } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { ModeratedTextKind, ReportInput } from '@citizenrun/shared';
 import { enqueueOf } from '../../deps.ts';
@@ -136,6 +136,7 @@ export async function createReport(
   const note = normalizeSocialText(body.note);
   const enqueue = enqueueOf(deps);
   const id = await deps.db.transaction(async (tx) => {
+    // The person before the item, as a deletion takes them.
     await countInTurn(tx, viewer.userId);
     if ((await existingReport(tx, viewer.userId, target)) !== null) {
       return null;
@@ -143,6 +144,13 @@ export async function createReport(
     const allowed = await checkDailyLimit(tx, 'reports', viewer, now);
     if (!allowed.ok) {
       throw new ApiError('daily_limit_reached', { retryAfterSeconds: allowed.retryAfterSeconds });
+    }
+    // No deletion takes the item away from under the report.
+    if (
+      (target.type === 'post' || target.type === 'comment') &&
+      !(await lockItem(tx, { type: target.type, id: target.id }))
+    ) {
+      throw new ApiError('not_found');
     }
     const reportId = await insertReportRow(tx, {
       reporter: viewer,

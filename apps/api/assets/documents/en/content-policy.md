@@ -62,7 +62,7 @@ Posting someone else's work without permission where the law does not allow it. 
 
 ## Child safety
 
-We have zero tolerance for child sexual abuse and exploitation. We remove it, close the accounts involved and report it to NCMEC, as the law requires. To report it, use Report in the app or write to the support address below. [Child safety](/child-safety) has the full standards.
+We have zero tolerance for child sexual abuse and exploitation. We remove it, close the accounts involved and report it to NCMEC, as the law requires. To report it, use Report in the app. You can also email {{supportEmail}}. [Child safety](/child-safety) has the full standards.
 
 ## Intimate images
 
@@ -91,7 +91,7 @@ False information about how, when or where to vote, and manipulated media of rea
 - Anthropic's AI model screens public posts, comments and bios that the keyword filter holds, that someone reports or that come from a new account, and some photos the automatic check is unsure about. Direct messages are never screened with AI. The [privacy policy](/privacy) says what is sent.
 - When three different people report a post or comment, it is hidden until an admin reviews it. One report about child safety or an intimate image can hide a post with a photo or video.
 - We decide on every report within 24 hours, and we tell the person who reported and the author the outcome. When the report is about child safety or an intimate image, we do not tell the author, and we do not notify the sender of a removed direct message.
-- You can appeal a decision by email to the support address below.
+- You can appeal a decision by email to {{supportEmail}}.
 
 ## New accounts
 

@@ -25,7 +25,8 @@ We collect only what the service needs to work:
 - **Issue picks.** The issues you choose during sign-up. They help choose which offices and campaigns come first in Explore, and which votes you are told about.
 - **Districts and location precision.** The districts you live in and how precisely you set your location. If you let the app use your device's location, it is used once to find your districts and then discarded. If you type an address, the text is sent to Geoapify for suggestions and to the US Census Geocoder to find your districts, with no identifier attached, and it is not stored.
 - **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); reports you file; offers to help a candidate; and the posts, comments, likes and reposts you made while the service had them.
-- **Earlier posts.** The service no longer has posts, comments, likes and reposts, and takes no new ones. Those you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. They are in your data export and are deleted with your account. To have a post, a repost or a comment deleted sooner, write to the support address at the top of this page from the address on your account. We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.
+- **Earlier posts.** The service no longer has posts, comments, likes and reposts, and takes no new ones. Those you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. They are in your data export and are deleted with your account.
+- **Having one of them deleted sooner.** To have a post, a repost or a comment of yours deleted, write to {{supportEmail}} from the email address on your account. Tell us which one: its id or its link, or its date and its words. Your data export lists them. We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
 - **Direct messages.** The messages, photos, videos and files you send and receive.
@@ -141,11 +142,12 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 
 ### Posts, photos and messages
 
-- Posts and reposts: until they are deleted at your request, or until deletion. When a moderator removes a post, its text stays hidden until deletion, and its photos and videos stay for 30 days so that a mistake can be undone.
+- Posts and reposts: until deletion. When a moderator removes a post, its text stays hidden until deletion, and its photos and videos stay for 30 days so that a mistake can be undone.
 - Link-preview images: 30 days, then up to 7 days in the holding area described below.
 - Original uploads: until they are processed, 24 hours if they are never used, and as long as an item is held for review. They then stay for up to 7 days in the holding area. Two kinds never enter it: an upload refused because it matches an image removed after an intimate-image request is deleted at once, and the original of a photo, video or file blocked in a message is deleted after 24 hours.
 - Image checks (scores and content hashes): as long as the photo or video.
-- Comments: until they are deleted at your request or with the post, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
+- Comments: until the post is deleted, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
+- A post, a repost or a comment that you ask us at {{supportEmail}} to delete: until we have deleted it.
 - Direct messages, with their photos, videos and files: until you delete them, or until either account is deleted. Removed content is cleared after 14 days, or 30 days after the decision if the conversation was reported. Its photos can then stay for up to 7 days in the holding area. Blocked photos, videos and files are deleted after 24 hours, with no copy in the holding area.
 - Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A photo, video or file with it goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A private group that nobody is in any more is deleted after 30 days, with everything in it.
 
@@ -253,7 +255,7 @@ When we make a material change, we tell you in the app and ask you to agree agai
 
 ## Reviewing and correcting your data
 
-You can see and correct your profile and settings in the app at any time. You can download the data listed under "Exporting your data". For anything else, write to the support address at the top of this page, or see [Support](/support).
+You can see and correct your profile and settings in the app at any time. You can download the data listed under "Exporting your data". For anything else, see [Support](/support). You can also email {{supportEmail}}.
 
 ## Your state privacy rights
 

@@ -3,7 +3,7 @@ import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { createEnqueue } from '../queue/enqueue.ts';
 import type { Enqueue } from '../queue/enqueue.ts';
-import { adminActions } from '../schema/moderation.ts';
+import { adminActions, reports } from '../schema/moderation.ts';
 import { comments, likes, postMedia, postTags, posts } from '../schema/social.ts';
 import {
   createTestBoss,
@@ -20,8 +20,10 @@ import {
   insertUpload,
   insertUser,
 } from '../testing/index.ts';
+import type { Tx } from '../client.ts';
 import { deleteForAuthor } from './delete-for-author.ts';
 import type { AuthorDeletion, AuthorDeletionTarget } from './delete-for-author.ts';
+import { lockItem } from './lock-item.ts';
 
 // The deletion an author asks the support address for: one post or one comment is gone for good, with
 // what hung on it, unless it is still needed.
@@ -317,6 +319,223 @@ describe('deleteForAuthor', () => {
     expect(await idsOf(comments)).toEqual([w.commentId, w.replyId].sort());
     expect(await db().select().from(adminActions)).toEqual([]);
     expect(await jobs()).toEqual([]);
+  });
+
+  function askForHold(tx: Tx, type: string, id: string, holdId = newId()): Promise<unknown> {
+    return tx.insert(adminActions).values({
+      id: newId(),
+      adminId: ADMIN,
+      action: 'legal_hold.request',
+      target: { type, id, reason: 'preservation_request', hold_id: holdId },
+    });
+  }
+
+  it.each([
+    ['post', 'itself', (w: World) => ['post', w.postId]],
+    ['post', 'itself', (w: World) => ['post_media', w.mediaId]],
+    ['post', 'itself', (w: World) => ['user', w.authorId]],
+    ['post', 'attached', (w: World) => ['comment', w.replyId]],
+    ['comment', 'itself', (w: World) => ['comment', w.commentId]],
+    ['comment', 'attached', (w: World) => ['comment', w.replyId]],
+  ] as const)(
+    'keeps a %s while a hold was asked for on what lies on it %s and none was made',
+    async (type, of, held) => {
+      const w = await world();
+      const [heldType, heldId] = held(w) as [string, string];
+      const holdId = newId();
+      await db().transaction((tx) => askForHold(tx, heldType, heldId, holdId));
+      const author = type === 'post' ? w.authorId : w.commenterId;
+      const target = { type, id: type === 'post' ? w.postId : w.commentId };
+      expect(await deleteAs(author, target)).toEqual({ deleted: false, reason: 'legal_hold', of });
+      // Made and over: its material was kept as long as it had to be.
+      await insertLegalHold(db(), {
+        id: holdId,
+        targetType: heldType,
+        targetId: heldId,
+        status: 'destroyed',
+      });
+      expect(await deleteAs(author, target)).toMatchObject({ deleted: true });
+    },
+  );
+
+  it('keeps a post whose hold failed for good', async () => {
+    const w = await world();
+    await enqueue('legal.hold', {
+      holdId: newId(),
+      reason: 'preservation_request',
+      targetType: 'post',
+      targetId: w.postId,
+      adminId: ADMIN,
+    });
+    await db().execute(sql`update pgboss.job set state = 'failed' where name = 'legal.hold'`);
+    expect(await deleteAs(w.authorId, { type: 'post', id: w.postId })).toEqual({
+      deleted: false,
+      reason: 'legal_hold',
+      of: 'itself',
+    });
+  });
+
+  /** Runs `write` in a transaction that goes on, and ends, only when the deletion waits for it. */
+  async function deletionMeets(
+    write: (tx: Tx) => Promise<unknown>,
+    goOn: (tx: Tx) => Promise<unknown>,
+    remove: () => Promise<AuthorDeletion>,
+  ): Promise<{ waited: boolean; result: AuthorDeletion }> {
+    const sent: Promise<AuthorDeletion>[] = [];
+    let waited = false;
+    await db().transaction(async (tx) => {
+      await write(tx);
+      sent.push(remove());
+      for (let round = 0; round < 200 && !waited; round += 1) {
+        const [row] = await db().execute<{ n: number }>(
+          sql`select count(*)::int as n from pg_stat_activity
+              where datname = current_database() and wait_event_type = 'Lock'`,
+          'objects',
+        );
+        waited = (row?.n ?? 0) > 0;
+        await new Promise((resolve) => setTimeout(resolve, 10));
+      }
+      await goOn(tx);
+    });
+    const [result] = await Promise.all(sent);
+    if (result === undefined) {
+      throw new Error('The deletion was never started.');
+    }
+    return { waited, result };
+  }
+
+  const openReport = (tx: Tx, type: string, id: string) =>
+    tx.insert(reports).values({ id: newId(), targetType: type, targetId: id, reason: 'spam' });
+
+  type Meeting = [
+    string,
+    'post' | 'comment',
+    (tx: Tx, w: World) => Promise<unknown>,
+    'legal_hold' | 'open_report',
+    'itself' | 'attached',
+    ((tx: Tx, w: World) => Promise<unknown>)?,
+  ];
+  const MEETINGS: Meeting[] = [
+    [
+      'a hold of the post',
+      'post',
+      async (tx, w) => {
+        await lockItem(tx, { type: 'post', id: w.postId });
+        await askForHold(tx, 'post', w.postId);
+      },
+      'legal_hold',
+      'itself',
+    ],
+    [
+      'a hold of its photo',
+      'post',
+      async (tx, w) => {
+        await lockItem(tx, { type: 'post_media', id: w.mediaId });
+        await askForHold(tx, 'post_media', w.mediaId);
+      },
+      'legal_hold',
+      'itself',
+    ],
+    [
+      'a hold of the account',
+      'comment',
+      async (tx, w) => {
+        await lockItem(tx, { type: 'user', id: w.commenterId });
+        await askForHold(tx, 'user', w.commenterId);
+      },
+      'legal_hold',
+      'itself',
+    ],
+    [
+      'a report of the post',
+      'post',
+      async (tx, w) => {
+        await lockItem(tx, { type: 'post', id: w.postId });
+        await openReport(tx, 'post', w.postId);
+      },
+      'open_report',
+      'itself',
+    ],
+    [
+      'a report that hides a comment under the post and lowers its count',
+      'post',
+      async (tx, w) => {
+        await lockItem(tx, { type: 'comment', id: w.commentId });
+        await openReport(tx, 'comment', w.commentId);
+        await tx.update(comments).set({ status: 'held' }).where(eq(comments.id, w.commentId));
+      },
+      'open_report',
+      'attached',
+      (tx, w) =>
+        tx
+          .update(posts)
+          .set({ commentCount: 1, rankedCommentCount: 1 })
+          .where(eq(posts.id, w.postId)),
+    ],
+    [
+      'a report of a repost',
+      'post',
+      async (tx, w) => {
+        await lockItem(tx, { type: 'post', id: w.repostId });
+        await openReport(tx, 'post', w.repostId);
+      },
+      'open_report',
+      'attached',
+    ],
+    [
+      'a reply that is written and reported',
+      'comment',
+      async (tx, w) => {
+        const id = newId();
+        await tx.insert(comments).values({
+          id,
+          postId: w.postId,
+          parentId: w.commentId,
+          authorId: w.authorId,
+          body: 'Fixture reply.',
+          status: 'live',
+        });
+        await openReport(tx, 'comment', id);
+      },
+      'open_report',
+      'attached',
+    ],
+  ];
+
+  it.each(MEETINGS)('waits for %s at the same moment, and then keeps the item', async (...args) => {
+    const [, type, write, reason, of, goOn] = args;
+    const w = await world();
+    const author = type === 'post' ? w.authorId : w.commenterId;
+    const target = { type, id: type === 'post' ? w.postId : w.commentId };
+    const { waited, result } = await deletionMeets(
+      (tx) => write(tx, w),
+      async (tx) => goOn?.(tx, w),
+      () => deleteAs(author, target),
+    );
+    expect(waited).toBe(true);
+    expect(result).toEqual({ deleted: false, reason, of });
+    expect(await idsOf(posts)).toEqual([w.postId, w.repostId].sort());
+    expect(await idsOf(comments)).toEqual(expect.arrayContaining([w.commentId, w.replyId]));
+  });
+
+  it('whoever comes after the deletion finds the item gone', async () => {
+    const w = await world();
+    let found: Promise<boolean>[] = [];
+    await db().transaction(async (tx) => {
+      const result = await deleteForAuthor(
+        tx,
+        { adminId: ADMIN, authorId: w.authorId, target: { type: 'post', id: w.postId } },
+        { enqueue },
+      );
+      expect(result).toMatchObject({ deleted: true });
+      found = [db().transaction((later) => lockItem(later, { type: 'post_media', id: w.mediaId }))];
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    });
+    expect(await Promise.all(found)).toEqual([false]);
+    await db().transaction(async (tx) => {
+      expect(await lockItem(tx, { type: 'comment', id: w.commentId })).toBe(false);
+      expect(await lockItem(tx, { type: 'user', id: w.commenterId })).toBe(true);
+    });
   });
 
   it('a hold or a report of the post does not keep a comment on it', async () => {
