@@ -1,5 +1,5 @@
 import { posts } from '@citizenrun/db';
-import { insertOffice, insertRateCounter, insertUser } from '@citizenrun/db/testing';
+import { insertOffice, insertRateCounter, insertUser, withFeedOpen } from '@citizenrun/db/testing';
 import { ERROR_CODES, ErrorEnvelopeSchema, LIMITS, PostViewSchema } from '@citizenrun/shared';
 import type { ErrorCode, JobName, PostView } from '@citizenrun/shared';
 import { marker } from '@citizenrun/shared/testing';
@@ -10,6 +10,9 @@ import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import { queuedJobs } from '../../testing/jobs.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-POST-09: TEST-api-OFF (shares) for POST /v1/offices/:id/share.
 const SECOND_MS = 1000;

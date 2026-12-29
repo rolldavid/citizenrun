@@ -181,8 +181,8 @@ export { officeZoneSql, stateZoneSql } from './sql/office-zone.ts';
 export { ENDED_TERM_SHOWN_DAYS, endedTermSql, officeTodaySql } from './sql/ended-term.ts';
 export { holdsNowSql, termNotRunSql } from './sql/holds-now.ts';
 export { periodLinkWithdrawnSql } from './sql/withdrawn-links.ts';
+export { feedOpen } from './feed-gate.ts';
 export {
-  FEED_NOTICES_LISTED,
   FEED_NOTIFICATION_TYPES,
   OLDER_APP,
   addedDiscussionsSql,

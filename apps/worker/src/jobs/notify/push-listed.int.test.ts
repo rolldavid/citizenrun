@@ -25,6 +25,7 @@ import {
   insertPushToken,
   insertUser,
   insertVoteLoads,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { sql } from 'drizzle-orm';
@@ -198,6 +199,17 @@ describe('J-notify.push and the rows Activity lists', () => {
       },
     ],
     [
+      'a run that is no longer public',
+      async () => {
+        const made = await declared();
+        const hide = sql`update declarations set is_public = false where id = ${made.declarationId}::uuid`;
+        return { ...made, hide };
+      },
+    ],
+  ];
+
+  const CASES_OF_POSTS: typeof CASES = [
+    [
       'a like of a removed post',
       async () => {
         const made = await liked();
@@ -213,22 +225,24 @@ describe('J-notify.push and the rows Activity lists', () => {
         return { ...made, hide };
       },
     ],
-    [
-      'a run that is no longer public',
-      async () => {
-        const made = await declared();
-        const hide = sql`update declarations set is_public = false where id = ${made.declarationId}::uuid`;
-        return { ...made, hide };
-      },
-    ],
   ];
 
-  it.each(CASES)('%s is not pushed, and was before', async (_, scene) => {
+  async function pushedOnlyBefore(scene: () => Promise<Scene & { hide: SQL }>): Promise<void> {
     const shown = await scene();
     expect(await pushed(shown.userId, shown.id, shown.type)).toBe(2);
     const { hide, ...row } = await scene();
     await db().execute(hide);
     expect(await pushed(row.userId, row.id, row.type)).toBe(0);
+  }
+
+  it.each(CASES)('%s is not pushed, and was before', (_, scene) => pushedOnlyBefore(scene));
+
+  describe('with the feed open', () => {
+    withFeedOpen();
+
+    it.each(CASES_OF_POSTS)('%s is not pushed, and was before', (_, scene) =>
+      pushedOnlyBefore(scene),
+    );
   });
 });
 

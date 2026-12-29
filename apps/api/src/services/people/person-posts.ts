@@ -1,4 +1,4 @@
-import { establishedAuthor, posts, users, visiblePost } from '@citizenrun/db';
+import { establishedAuthor, feedOpen, posts, users, visiblePost } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { ListPersonPostsQuery, Page, PostView } from '@citizenrun/shared';
@@ -91,6 +91,9 @@ export async function listPersonPosts(
   const person = await resolvePerson(db, personId);
   if (person === null) {
     throw new ApiError('not_found');
+  }
+  if (!feedOpen()) {
+    return { items: [], nextCursor: null };
   }
   const after =
     query.cursor === undefined ? null : decodeCursor(TaggedPostCursorSchema, query.cursor).id;

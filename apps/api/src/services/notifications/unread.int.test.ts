@@ -17,6 +17,7 @@ import {
   insertNotification,
   insertOffice,
   insertUser,
+  setFeedOpen,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { eq, sql } from 'drizzle-orm';
@@ -35,13 +36,18 @@ async function counted() {
   const other = await insertUser(db);
   const unread = [];
   for (let index = 0; index < 3; index += 1) {
-    unread.push(await insertNotification(db, { userId: user.id, type: 'like', target: null }));
+    unread.push(await insertNotification(db, { userId: user.id, type: 'follow', target: null }));
   }
   for (let index = 0; index < 2; index += 1) {
-    await insertNotification(db, { userId: user.id, type: 'like', target: null, readAt: READ_AT });
+    await insertNotification(db, {
+      userId: user.id,
+      type: 'follow',
+      target: null,
+      readAt: READ_AT,
+    });
   }
   for (let index = 0; index < 4; index += 1) {
-    await insertNotification(db, { userId: other.id, type: 'like', target: null });
+    await insertNotification(db, { userId: other.id, type: 'follow', target: null });
   }
   return { db, user, other, unread };
 }
@@ -102,7 +108,7 @@ describe('countUnreadNotifications', () => {
     const user = await insertUser(db);
     await db.execute(
       sql`insert into notifications (id, user_id, type, target)
-          select gen_random_uuid(), ${user.id}::uuid, 'like', null
+          select gen_random_uuid(), ${user.id}::uuid, 'follow', null
           from generate_series(1, 1005)`,
     );
     expect(await countUnreadNotifications(db, user.id, SWITCHES)).toBe(1000);
@@ -122,11 +128,23 @@ describe('countUnreadNotifications', () => {
     expect(await countUnreadNotifications(db, user.id, SWITCHES)).toBe(2);
   });
 
+  it('a like is counted while the feed is open, and not with it closed', async () => {
+    const { db, user } = await counted();
+    await insertNotification(db, { userId: user.id, type: 'like', target: null });
+    expect(await countUnreadNotifications(db, user.id, SWITCHES)).toBe(3);
+    setFeedOpen(true);
+    try {
+      expect(await countUnreadNotifications(db, user.id, SWITCHES)).toBe(4);
+    } finally {
+      setFeedOpen(null);
+    }
+  });
+
   it('an admin alert is never counted', async () => {
     const db = getTestDb();
     const admin = await insertUser(db, { role: 'admin' });
     await insertNotification(db, { userId: admin.id, type: 'admin_alert', target: null });
-    await insertNotification(db, { userId: admin.id, type: 'like', target: null });
+    await insertNotification(db, { userId: admin.id, type: 'follow', target: null });
     expect(await countUnreadNotifications(db, admin.id, SWITCHES)).toBe(1);
   });
 
@@ -194,7 +212,7 @@ describe('countUnreadNotifications', () => {
       type: 'deadline_reminder',
       target: { type: 'election', id: 'not-a-uuid', office_id: 'not-a-uuid' },
     });
-    await insertNotification(db, { userId: viewer.id, type: 'like', target: null });
+    await insertNotification(db, { userId: viewer.id, type: 'follow', target: null });
     expect(await countUnreadNotifications(db, viewer.id, SWITCHES)).toBe(1);
   });
 

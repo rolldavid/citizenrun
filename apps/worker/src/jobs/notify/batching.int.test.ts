@@ -12,6 +12,7 @@ import {
   insertPost,
   insertPushToken,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { newId } from '@citizenrun/shared';
 import { FakeClock } from '@citizenrun/shared/testing';
@@ -257,6 +258,8 @@ describe('push batching', () => {
 });
 
 describe('push batching of likes', () => {
+  withFeedOpen();
+
   // The author of one post with a device in Chicago (noon: awake).
   async function author() {
     const db = getTestDb();
@@ -387,5 +390,81 @@ describe('which push goes first', () => {
       enqueuePushFor(enqueue, tx, { id: newId(), userId: user.id, type }),
     );
     expect(await peekPriorities('notify.push')).toEqual([priority]);
+  });
+});
+
+// The same slots with a type that is told without the feed.
+describe('push batching of follows', () => {
+  async function followed(): Promise<string> {
+    const db = getTestDb();
+    const user = await insertUser(db);
+    await insertPushToken(db, { userId: user.id, timezone: 'America/Chicago' });
+    return user.id;
+  }
+
+  async function follow(targetId: string, handle: string): Promise<void> {
+    const db = getTestDb();
+    const follower = await insertUser(db, { handle });
+    await insertFollow(db, { followerId: follower.id, targetType: 'user', targetId });
+    const result = await runJob(
+      notifyEvent,
+      { event: 'follow', followerId: follower.id, targetType: 'user', targetId },
+      { clock: clock() },
+    );
+    expect(result.outcome, String(result.error)).toBe('completed');
+  }
+
+  // The job due now and the next slot's, if any.
+  async function slots(userId: string) {
+    const jobs = (await peekQueue('notify.push'))
+      .filter((job) => job.singletonKey === pushDebounceKey(userId, 'follow'))
+      .sort((a, b) => a.startAfter.getTime() - b.startAfter.getTime());
+    const [now, next] = jobs;
+    if (now === undefined) {
+      throw new Error('A push job was expected.');
+    }
+    return { now, next, count: jobs.length };
+  }
+
+  it('three follows within 10 minutes queue one push job', async () => {
+    const userId = await followed();
+    await follow(userId, 'test_a');
+    await follow(userId, 'test_b');
+    await follow(userId, 'test_c');
+    const { now, next, count } = await slots(userId);
+    expect(count).toBeLessThanOrEqual(2);
+    expect(now.singletonKey).toBe(`${userId}:follow`);
+    expect(now.data).toEqual({ kind: 'group', userId, type: 'follow', sessionIds: null });
+    expect(now.startAfter.getTime()).toBeLessThanOrEqual(Date.now() + SLOT_TOLERANCE_MS);
+    if (next !== undefined) {
+      expect(next.startAfter.getTime() - now.startAfter.getTime()).toBeLessThanOrEqual(
+        SLOT_MS + SLOT_TOLERANCE_MS,
+      );
+    }
+    const push = new FakePush();
+    await runPush(now.data, push);
+    expect(push.messages.map((message) => message.body)).toEqual([
+      '@test_c and 2 other people followed you.',
+    ]);
+    expect(push.messages[0]?.collapseId).toBe('n:follow');
+  });
+
+  it('a follow after the first push goes alone in the push of the next slot', async () => {
+    const userId = await followed();
+    await follow(userId, 'test_a');
+    await follow(userId, 'test_b');
+    const first = await slots(userId);
+    const push = new FakePush();
+    await runPush(first.now.data, push);
+    expect(push.messages).toHaveLength(1);
+
+    await follow(userId, 'test_d');
+    const { next } = await slots(userId);
+    expect(next).toBeDefined();
+    await runPush(next?.data, push);
+    expect(push.messages.map((message) => message.body)).toEqual([
+      '@test_b and 1 other person followed you.',
+      '@test_d followed you.',
+    ]);
   });
 });

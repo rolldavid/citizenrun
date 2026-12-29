@@ -9,6 +9,7 @@ import {
   insertPostTag,
   insertReport,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import { LandingHighlightsSchema } from '@citizenrun/shared';
 import type { LandingHighlights } from '@citizenrun/shared';
@@ -27,6 +28,9 @@ import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
 import { signIn } from '../../testing/auth.ts';
 import type { TestAuth } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-EXP-07 GET /v1/landing, on factory rows of the fixture state ZZ.
 

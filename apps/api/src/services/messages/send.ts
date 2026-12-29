@@ -1,6 +1,7 @@
 import {
   activePeople,
   emitEvent,
+  feedOpen,
   insertMessage,
   people,
   posts,
@@ -155,6 +156,13 @@ export async function assertNotWrittenMeanwhile(tx: Tx, id: string): Promise<voi
 export async function requireDmsOpen(deps: Deps): Promise<void> {
   if (!(await flagsOf(deps).isOn('dms_open'))) {
     throw new ApiError('dms_paused');
+  }
+}
+
+/** 422 shared_item_unavailable for a post while the feed is not part of the app. */
+export function requireShareable(shared: { type: SharedType; id: string } | null): void {
+  if (shared?.type === 'post' && !feedOpen()) {
+    throw new ApiError('shared_item_unavailable');
   }
 }
 
@@ -480,6 +488,7 @@ export async function sendMessage(
       return { httpStatus: 200, message: await messageViewFor(deps, viewerId, message.id) };
     }
     await requireDmsOpen(deps);
+    requireShareable(message.shared);
     try {
       await deps.db.transaction(async (tx) => {
         const row = await loadConversationForViewer(tx, {

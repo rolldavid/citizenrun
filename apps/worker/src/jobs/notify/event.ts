@@ -6,6 +6,7 @@ import {
   commentRow,
   deadlineChangedRow,
   electionStandsSql,
+  feedOpen,
   followRow,
   governmentEndedOnSql,
   governmentEndSourceSql,
@@ -22,7 +23,12 @@ import {
 } from '@citizenrun/db';
 import type { Db, NotificationInsert, NotificationRowInput, Tx } from '@citizenrun/db';
 import { assertNever, newId, noticeWanted, resolveNotificationSetting } from '@citizenrun/shared';
-import type { DeadlineChange, FollowedEvent, JobPayload } from '@citizenrun/shared';
+import type {
+  AccountNoticeKind,
+  DeadlineChange,
+  FollowedEvent,
+  JobPayload,
+} from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { JobContext } from '../../context.ts';
 import { QUEUE_OPTIONS } from '../../queue-options.ts';
@@ -1125,6 +1131,55 @@ async function followedNews(payload: FollowedEvent, ctx: JobContext): Promise<vo
   finish(ctx, event, totals);
 }
 
+// Whether an event tells of a post, or of what was done with one. Each has its line, so that a new
+// one is decided on before it is sent.
+const TELLS_OF_A_POST: Record<Exclude<NotifyEventPayload['event'], 'account_notice'>, boolean> = {
+  like: true,
+  comment_live: true,
+  repost: true,
+  post_live: true,
+  follow: false,
+  help_offer: false,
+  new_candidacy: false,
+  new_registration: false,
+  public_declaration: false,
+  deadline_changed: false,
+  claim_decided: false,
+  report_decided: false,
+  admin_alert: false,
+  new_votes: false,
+  new_money: false,
+  government_ends: false,
+  office_news: false,
+  candidacy_changed: false,
+  chat_started: false,
+  discussion_added: false,
+  group_invited: false,
+  room_reply: false,
+  group_active: false,
+};
+
+// The same of the notices about an account. A removal is told whatever was removed.
+const NOTICE_TELLS_OF_A_POST: Record<AccountNoticeKind, boolean> = {
+  post_failed: true,
+  suspended: false,
+  restored: false,
+  content_removed: false,
+  export_ready: false,
+  profile_reset: false,
+  links_approved: false,
+  links_rejected: false,
+  chat_removed: false,
+  chat_read_only: false,
+};
+
+/** Whether the event is told only while the feed is part of the app. */
+function isOfTheFeed(payload: NotifyEventPayload): boolean {
+  return payload.event === 'account_notice'
+    ? NOTICE_TELLS_OF_A_POST[payload.kind]
+    : TELLS_OF_A_POST[payload.event];
+}
+
 /**
  * J-notify.event: turns one domain event into notification rows, with the push of each inserted
  * row and its email where the type has one, in the transaction that writes the row. Social rows
@@ -1139,6 +1194,10 @@ export const notifyEvent: JobDefinition<'notify.event'> = {
   async handle(payload, ctx) {
     const now = ctx.now();
     if ('bundleId' in payload && !(await bundleAllows(ctx, payload, now))) {
+      return;
+    }
+    if (isOfTheFeed(payload) && !feedOpen()) {
+      drop(ctx, payload.event, 'feed_closed');
       return;
     }
     switch (payload.event) {

@@ -1,6 +1,6 @@
 import { appEvents, issues, userConsents, users } from '@citizenrun/db';
 import { LocationResultSchema } from '@citizenrun/shared';
-import { getTestDb, insertUser } from '@citizenrun/db/testing';
+import { getTestDb, insertUser, itWithFeedOpen } from '@citizenrun/db/testing';
 import { FeedPageSchema, LEGAL_VERSIONS, MeSchema } from '@citizenrun/shared';
 import type { Me } from '@citizenrun/shared';
 import { asc, eq, sql } from 'drizzle-orm';
@@ -213,7 +213,7 @@ describe('L-onboarding', () => {
     expect(me.onboardingStep).toBe('done');
   });
 
-  it('ends on the feed', async () => {
+  itWithFeedOpen('ends on the feed', async () => {
     const user = await insertUser(testApp.deps.db, {
       onboardingStep: 'location',
       onboardedAt: null,

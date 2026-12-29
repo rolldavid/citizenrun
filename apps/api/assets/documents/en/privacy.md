@@ -22,9 +22,10 @@ We collect only what the service needs to work:
 - **Sign-in methods and sessions.** Which sign-in methods your account uses. Session tokens are kept only as hashes, never in readable form. On Android phones that support it, also the public half of a key that signs you in again on a new phone.
 - **Age record.** How your age was checked and when, and, when your device's app store gave an age signal, the result and where it came from. We never ask for your birth date and never store the raw age signal.
 - **Agreements.** Which versions of these documents you agreed to and when.
-- **Issue picks.** The issues you choose during sign-up, used to rank your feed.
+- **Issue picks.** The issues you choose during sign-up. They help choose which offices and campaigns come first in Explore, and which votes you are told about.
 - **Districts and location precision.** The districts you live in and how precisely you set your location. If you let the app use your device's location, it is used once to find your districts and then discarded. If you type an address, the text is sent to Geoapify for suggestions and to the US Census Geocoder to find your districts, with no identifier attached, and it is not stored.
-- **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); posts, comments, likes, reposts and reports you file; and offers to help a candidate.
+- **Your activity.** Follows, bookmarks, accounts you block and the offices you say you are running for ("Running"); reports you file; offers to help a candidate; and the posts, comments, likes and reposts you made while the service had them.
+- **Earlier posts.** The service no longer has posts, comments, likes and reposts, and takes no new ones. Those you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. They are in your data export and are deleted with your account. To have a post, a repost or a comment deleted sooner, write to the support address at the top of this page from the address on your account. We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.
 - **Claims of a candidate page.** If you ask to claim a candidate's page: what you send as evidence, the campaign website and the address you write from. If the claim is approved, the photo and the replies you add to that page.
 - **Requests from people without an account.** The name, contact details and statement sent with a removal, correction or intimate-image request.
 - **Direct messages.** The messages, photos, videos and files you send and receive.
@@ -38,7 +39,7 @@ We collect only what the service needs to work:
 
 ## What is public and what is never public
 
-Public: your handle, name, bio, link and profile photo; your posts, comments and reposts; the people and accounts you follow; the offices you are running for, when you choose to make them public; and, if you have claimed a candidate page, your replies on it.
+Public: your handle, name, bio, link and profile photo; the people and accounts you follow; the offices you are running for, when you choose to make them public; and, if you have claimed a candidate page, your replies on it.
 
 A discussion has no list of its members and no count. Nobody is told that you are in it, came or left. Once you write in it, any signed-in member who is in it can see your message with your handle, name and profile photo. The people in a private group see who else is in it.
 
@@ -46,7 +47,7 @@ Never public: your issue picks, your location and districts, offices you are run
 
 ## How we use data
 
-We use data to run the service: to show you the offices and people on your ballot, to rank your feed, to deliver messages and reminders, to keep the service safe and to fix problems.
+We use data to run the service: to show you the offices and people on your ballot, to deliver messages and reminders, to keep the service safe and to fix problems.
 
 - Your data is never sold.
 - It is never used for advertising.
@@ -94,7 +95,7 @@ A small number of admins run the service. They can see account email addresses, 
 
 ## Search engines
 
-Search engines index our pages about offices, officials, candidates, political committees and public records. Account pages and post pages are not indexed.
+Search engines index our pages about offices, officials, candidates, political committees and public records. Account pages are not indexed. The page of an earlier post says only that it is not available, and is not indexed either.
 
 ## How long we keep data
 
@@ -121,7 +122,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 ### Your choices and activity
 
 - Issue picks: until you change them, or until deletion.
-- Feed weights, which rank your feed: until deletion. They fade by 2% a day.
+- Feed weights, which ranked your feed: until deletion. They fade by 2% a day, and nothing adds to them.
 - Districts and how precisely you set your location: until you change them, or until deletion.
 - Exact location and typed addresses: not stored.
 - The map area you view: not stored by us.
@@ -136,15 +137,15 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - Group invitations: open for 30 days, then deleted 30 days after they end, or at deletion.
 - Limits placed on you in a chat: 1 year after they are lifted, or until deletion.
 - Accounts you block: until you unblock them, or until either account is deleted.
-- Likes: until you unlike, or until deletion.
+- Likes: until the post is deleted, or until deletion.
 
 ### Posts, photos and messages
 
-- Posts and reposts: until you delete them, or until deletion. When a moderator removes a post, its text stays hidden until deletion, and its photos and videos stay for 30 days so that a mistake can be undone.
+- Posts and reposts: until they are deleted at your request, or until deletion. When a moderator removes a post, its text stays hidden until deletion, and its photos and videos stay for 30 days so that a mistake can be undone.
 - Link-preview images: 30 days, then up to 7 days in the holding area described below.
 - Original uploads: until they are processed, 24 hours if they are never used, and as long as an item is held for review. They then stay for up to 7 days in the holding area. Two kinds never enter it: an upload refused because it matches an image removed after an intimate-image request is deleted at once, and the original of a photo, video or file blocked in a message is deleted after 24 hours.
 - Image checks (scores and content hashes): as long as the photo or video.
-- Comments: until you or the post's author deletes them, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
+- Comments: until they are deleted at your request or with the post, or until deletion. A comment a moderator removes stays hidden, and can be restored for 30 days.
 - Direct messages, with their photos, videos and files: until you delete them, or until either account is deleted. Removed content is cleared after 14 days, or 30 days after the decision if the conversation was reported. Its photos can then stay for up to 7 days in the holding area. Blocked photos, videos and files are deleted after 24 hours, with no copy in the holding area.
 - Messages you write in discussions and groups: until you or an admin of the group deletes them, or until deletion. Leaving a chat does not delete them. Removed content is cleared after 14 days, or 30 days after the decision if the message was reported. A photo, video or file with it goes at the same time, with no copy in the holding area. A blocked one is deleted after 24 hours. An empty place stays where the message was. A private group that nobody is in any more is deleted after 30 days, with everything in it.
 
@@ -167,7 +168,7 @@ Our cleanup runs every hour for some kinds of data and every night for the rest,
 - The list of items already shown to you: 30 days.
 - Items you hide: until deletion.
 - The numbers used to rank items: 180 days after the end of the month they were recorded in.
-- Suggestions of accounts and offices to follow: replaced every night.
+- Suggestions of accounts and offices to follow: until deletion. No new ones are made.
 - Search queries: 90 days, with no user id.
 - The product event log: 180 days after the end of the month it was recorded in.
 - Error reports: 14 days, with no user id.

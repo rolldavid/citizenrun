@@ -1,4 +1,4 @@
-import { establishedAuthor, posts, users, visiblePost } from '@citizenrun/db';
+import { establishedAuthor, feedOpen, posts, users, visiblePost } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { ListOfficePostsQuery, Page, PostView } from '@citizenrun/shared';
@@ -83,6 +83,9 @@ export async function listOfficePosts(
   );
   if (offices.length === 0) {
     throw new ApiError('not_found');
+  }
+  if (!feedOpen()) {
+    return { items: [], nextCursor: null };
   }
   return listTaggedPosts(deps, {
     viewerId: viewer?.userId ?? null,

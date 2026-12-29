@@ -33,11 +33,12 @@ import {
   insertMoneySurfaceFixture,
   insertOffice,
   insertPerson,
-  insertRecordSurfaceFixture,
   insertPost,
+  insertRecordSurfaceFixture,
   insertRoom,
   insertUpload,
   insertUser,
+  itWithFeedOpen,
   registerScanValue,
 } from '@citizenrun/db/testing';
 import type { MoneySurfaceFixture, RecordSurfaceFixture } from '@citizenrun/db/testing';
@@ -3847,7 +3848,7 @@ describe('the API privacy suite', () => {
     ]);
   });
 
-  it('captions, comments, bios and report notes are not logged', async () => {
+  itWithFeedOpen('captions, comments, bios and report notes are not logged', async () => {
     const testApp = await createTestApp();
     const { db, clock } = testApp.deps;
     // A day-old account, so its caption, comment and bio are each queued for screening.
@@ -3942,7 +3943,7 @@ describe('the API privacy suite', () => {
     await expectNothingLeaked(testApp, []);
   });
 
-  it('feed events and hides are not logged', async () => {
+  itWithFeedOpen('feed events and hides are not logged', async () => {
     const testApp = await createTestApp();
     await getTestDb().execute(sql`select os_ensure_month_partitions('feed_events', 2)`);
     const { userId, auth } = await unmarkedUserWithId(testApp);
@@ -4228,11 +4229,15 @@ describe('the API privacy suite', () => {
     expect(takesText(document, operations.get('getReadyz') ?? {})).toBe(false);
   });
 
-  it('SENSITIVE_INPUTS run three ways', async () => {
-    for (const input of Object.values(SENSITIVE_INPUTS)) {
-      await runSuccess(input);
-      await runValidationFailures(input);
-      await runInnerFailure(input);
-    }
-  }, 60_000);
+  itWithFeedOpen(
+    'SENSITIVE_INPUTS run three ways',
+    async () => {
+      for (const input of Object.values(SENSITIVE_INPUTS)) {
+        await runSuccess(input);
+        await runValidationFailures(input);
+        await runInnerFailure(input);
+      }
+    },
+    60_000,
+  );
 });

@@ -2,6 +2,8 @@ import { CopyObjectCommand } from '@aws-sdk/client-s3';
 import {
   comments,
   earlyMedia,
+  eraseComment,
+  erasePost,
   postMedia,
   posts,
   recordSystemAdminAction,
@@ -281,6 +283,42 @@ export function createReconcileStore(deps: {
     return 'applied' as const;
   }
 
+  async function postDeleted(tx: Tx, postId: string, apply: boolean): Promise<ModerationOutcome> {
+    const [row] = await tx
+      .select({ id: posts.id, status: posts.status, repostOf: posts.repostOf })
+      .from(posts)
+      .where(eq(posts.id, postId))
+      .for('update');
+    if (row === undefined) {
+      return 'target_missing';
+    }
+    if (apply) {
+      await erasePost(tx, row, enqueue);
+      await audit(tx, 'post', postId);
+    }
+    return 'applied';
+  }
+
+  async function commentDeleted(
+    tx: Tx,
+    commentId: string,
+    apply: boolean,
+  ): Promise<ModerationOutcome> {
+    const [row] = await tx
+      .select({ id: comments.id, postId: comments.postId })
+      .from(comments)
+      .where(eq(comments.id, commentId))
+      .for('update');
+    if (row === undefined) {
+      return 'target_missing';
+    }
+    if (apply) {
+      await eraseComment(tx, row);
+      await audit(tx, 'comment', commentId);
+    }
+    return 'applied';
+  }
+
   async function userSuspended(
     tx: Tx,
     userId: string,
@@ -465,6 +503,10 @@ export function createReconcileStore(deps: {
             return entry.targetId === null
               ? 'target_missing'
               : postRestored(tx, entry.targetId, apply);
+          case 'post_deleted':
+            return entry.targetId === null
+              ? 'target_missing'
+              : postDeleted(tx, entry.targetId, apply);
           case 'comment_removed':
             return entry.targetId === null
               ? 'target_missing'
@@ -473,6 +515,10 @@ export function createReconcileStore(deps: {
             return entry.targetId === null
               ? 'target_missing'
               : commentRestored(tx, entry.targetId, apply);
+          case 'comment_deleted':
+            return entry.targetId === null
+              ? 'target_missing'
+              : commentDeleted(tx, entry.targetId, apply);
           case 'user_suspended':
             return userId === null ? 'target_missing' : userSuspended(tx, userId, at, entry, apply);
           case 'user_restored':

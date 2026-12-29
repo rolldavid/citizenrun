@@ -16,6 +16,7 @@ import {
   setOfficeIssues,
   setUserDistricts,
   setUserIssues,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import type { OsEventCapture } from '@citizenrun/db/testing';
 import {
@@ -35,6 +36,9 @@ import type { TestApp } from '../../testing/app.ts';
 import { blockBetween, buildBlockWorld, unblockBetween } from '../../testing/block-world.ts';
 import type { BlockWorld, WorldUser } from '../../testing/block-world.ts';
 import type { TestAuth, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // TEST-social-block-pairs (TEST-block-visibility): for a blocked pair, in both
 // directions, neither signed-in side sees the other in any list or read (rule 1); a third user, and

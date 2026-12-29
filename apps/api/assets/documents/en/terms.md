@@ -18,7 +18,7 @@ You may use a pseudonym: your handle and name do not have to be your legal name.
 
 ## Your content
 
-You own what you post. By posting, you give us a worldwide, non-exclusive, royalty-free licence to host, store, copy, show and share your content as part of running the service, including photos a claimed candidate uploads to their page. The licence ends when you delete the content or your account, except for copies we must keep as the privacy policy explains.
+You own what you post. {{appName}} no longer takes posts and comments. Posts and comments you made before are shown to no one else, except that the author of a post can still see its comments in an older version of the app. The privacy policy says how long posts and comments are kept and how to have one deleted. By posting, you give us a worldwide, non-exclusive, royalty-free licence to host, store, copy, show and share your content as part of running the service, including photos a claimed candidate uploads to their page. The licence ends when you delete the content or your account, except for copies we must keep as the privacy policy explains.
 
 ## The content policy
 
@@ -30,7 +30,7 @@ We may remove content, suspend an account or end an account that breaks these te
 
 ## Reporting, blocking and appeals
 
-You can report a post, comment, message or account in the app, and you can block anyone. We aim to decide on every report within 24 hours. [Child safety](/child-safety) explains how to report the sexual abuse or exploitation of a child. If you think we got a decision wrong, you can appeal by email:
+You can report a message or an account in the app, and you can block anyone. We aim to decide on every report within 24 hours. [Child safety](/child-safety) explains how to report the sexual abuse or exploitation of a child. If you think we got a decision wrong, you can appeal by email:
 
 - Email: {{supportEmail}}
 

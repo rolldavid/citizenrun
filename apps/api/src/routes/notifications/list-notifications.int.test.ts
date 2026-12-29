@@ -48,6 +48,7 @@ import {
   insertRepost,
   insertResult,
   insertUser,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -1064,6 +1065,8 @@ describe('GET /v1/notifications', () => {
 });
 
 describe('GET /v1/notifications, social rows', () => {
+  withFeedOpen();
+
   function likeOf(postId: string, actorId: string, at: Date): NotificationRowInput {
     return likeRow({ postId, actorId, utcDate: utcDate(at) });
   }
@@ -1379,6 +1382,8 @@ describe('GET /v1/notifications, social rows', () => {
 });
 
 describe('GET /v1/notifications, repost rows', () => {
+  withFeedOpen();
+
   /** One repost row for each actor on `original`, an hour apart on the day `daysAgo`, as J-notify.event writes them. */
   async function reposts(viewerId: string, originalId: string, actors: string[], daysAgo = 1) {
     const ids: string[] = [];

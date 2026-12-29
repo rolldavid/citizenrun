@@ -1,5 +1,6 @@
 import { NotificationTypeSchema } from '@citizenrun/shared';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+import { setFeedOpen } from '../feed-gate.ts';
 import {
   FEED_NOTIFICATION_TYPES,
   OLDER_APP,
@@ -10,6 +11,10 @@ import {
 const WITH_CHATS = { hasChats: true };
 
 describe('the types Activity lists', () => {
+  afterEach(() => {
+    setFeedOpen(null);
+  });
+
   it('an older app is given no type it cannot draw, and its pushes leave that type out too', () => {
     expect(unlistedNotificationTypes(OLDER_APP, true)).toContain('candidacy_changed');
     expect(unlistedNotificationTypes(WITH_CHATS, true)).not.toContain('candidacy_changed');
@@ -40,5 +45,16 @@ describe('the types Activity lists', () => {
         expect(without).not.toContain(kept);
       }
     }
+  });
+
+  it('leaves out the notices of the feed while the feed is not part of the app', () => {
+    const closed = unlistedNotificationTypes(WITH_CHATS);
+    expect(closed).toEqual(['admin_alert', ...FEED_NOTIFICATION_TYPES]);
+    expect(unlistedNotificationTypes(OLDER_APP)).toEqual(expect.arrayContaining([...closed]));
+  });
+
+  it('leaves out an admin alert alone with the feed open', () => {
+    setFeedOpen(true);
+    expect(unlistedNotificationTypes(WITH_CHATS)).toEqual(['admin_alert']);
   });
 });

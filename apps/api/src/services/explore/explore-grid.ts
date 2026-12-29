@@ -1,3 +1,4 @@
+import { feedOpen } from '@citizenrun/db';
 import { ApiError, isIssueId, localDateTimeIn } from '@citizenrun/shared';
 import type { ExploreItem, IssueId, OfficeListQuery } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -273,7 +274,9 @@ async function gridPage(
   let candidatesLeft = !start.cEnd;
   // The last post placed, and whether the phase's post stream has more.
   let postAt: PostStreamCursor | null = start.p;
-  let postsLeft = !start.pEnd;
+  // Without the feed the post stream counts as ended, and offices and candidates take its places.
+  const feed = feedOpen();
+  let postsLeft = feed && !start.pEnd;
   while (filled.length < target) {
     const phase = phases[phaseAt];
     if (phase === undefined) {
@@ -425,7 +428,7 @@ async function gridPage(
     candidateAt = null;
     candidatesLeft = true;
     postAt = null;
-    postsLeft = true;
+    postsLeft = feed;
   }
 
   const page = filled.slice(0, limit);

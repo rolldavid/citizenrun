@@ -21,8 +21,8 @@ import {
   insertFeedHide,
   insertFeedSnapshot,
   insertJurisdiction,
-  insertOfficeholder,
   insertOffice,
+  insertOfficeholder,
   insertPerson,
   insertPost,
   insertRecordBody,
@@ -32,6 +32,7 @@ import {
   insertSuggestion,
   insertUser,
   makePost,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   FEED_CONSTANTS,
@@ -61,6 +62,9 @@ import { filedCounts } from './read-page-facts.ts';
 import { readFeedPage } from './read-page.ts';
 import { recordFeedEvents } from './record-events.ts';
 import { buildSuggestionViews } from './suggestion-views.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // L-feed-page on factory rows: snapshots are stored as built items, then read back page by page.
 // What the SQL compares with now() is set in the past or changed in place between two reads.

@@ -2,6 +2,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import type { CandidacyNews, CandidacyStatus } from '@citizenrun/shared';
 import { alias } from 'drizzle-orm/pg-core';
+import { feedOpen } from '../feed-gate.ts';
 import type { StoredNotificationType } from '../notifications/storage.ts';
 import { users } from '../schema/accounts.ts';
 import { roomMessages } from '../schema/rooms.ts';
@@ -151,7 +152,7 @@ function newsStands(own: SQL): SQL {
   return sql`case when n.target ? 'summary' then exists ${standingNewsSql()} else ${own} end`;
 }
 
-/** The notices of the feed: they leave Activity with it. */
+/** The notices of the feed: they leave Activity, its count and the pushes with it. */
 export const FEED_NOTIFICATION_TYPES = [
   'like',
   'comment',
@@ -159,9 +160,6 @@ export const FEED_NOTIFICATION_TYPES = [
   'repost',
   'tag',
 ] as const satisfies readonly StoredNotificationType[];
-
-/** False from the release that takes the feed out: its notices are listed, counted and sent no more. */
-export const FEED_NOTICES_LISTED: boolean = true;
 
 /** The types an app from before Chats has no words for: it would count them and draw nothing. */
 const NEWER_TYPES = [
@@ -189,7 +187,7 @@ export function drawnByEveryApp(type: string): boolean {
 /** The types Activity does not list for the app: an admin alert goes by email only (D-801). */
 export function unlistedNotificationTypes(
   reader: NoticeReader,
-  feedListed: boolean = FEED_NOTICES_LISTED,
+  feedListed: boolean = feedOpen(),
 ): readonly StoredNotificationType[] {
   return [
     'admin_alert',
@@ -306,7 +304,11 @@ export function listedNotificationSql(viewerId: string, reader: NoticeReader): S
   // index: users_pkey, blocks_pkey, posts_pkey, comments_pkey, offices_pkey, people_pkey,
   // declarations_pkey, candidacies_pkey, elections_pkey, reports_target, jurisdictions_pkey, results_contest_key, officeholders_person,
   // conversations_pkey, messages_thread, room_members_user, room_messages_pkey, room_invitations_pkey
-  return sql`(${listedTypeSql(sql`n.type`, reader)}
+  // A post that failed is told to nobody who can post no other.
+  const failedPost = feedOpen()
+    ? sql``
+    : sql`and (n.type <> 'account_notice' or (n.target ->> 'notice') is distinct from 'post_failed')`;
+  return sql`(${listedTypeSql(sql`n.type`, reader)} ${failedPost}
     and (n.actor_id is null
          or (exists (select 1 from users lst_a where lst_a.id = n.actor_id and lst_a.status = 'active')
              and ${visibleTo(viewerId, sql`n.actor_id`)}))

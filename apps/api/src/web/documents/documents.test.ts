@@ -101,7 +101,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['Keyed hashes of a suspended identity:', '1 year'],
   ["Keyed hash of a deleted account's handle:", '90 days'],
   ['Issue picks:', 'until deletion'],
-  ['Feed weights, which rank your feed:', '2% a day'],
+  ['Feed weights, which ranked your feed:', '2% a day'],
   ['Districts and how precisely you set your location:', 'until deletion'],
   ['Exact location and typed addresses:', 'not stored'],
   ['The map area you view:', 'not stored'],
@@ -138,7 +138,7 @@ const RETENTION: readonly (readonly [start: string, period: string])[] = [
   ['The list of items already shown to you:', '30 days'],
   ['Items you hide:', 'until deletion'],
   ['The numbers used to rank items:', '180 days after the end of the month'],
-  ['Suggestions of accounts and offices to follow:', 'every night'],
+  ['Suggestions of accounts and offices to follow:', 'until deletion'],
   ['Search queries:', '90 days'],
   ['The product event log:', '180 days after the end of the month'],
   ['Error reports:', '14 days'],
@@ -918,6 +918,41 @@ describe('required content', () => {
   });
 });
 
+describe('what the documents say without the feed', () => {
+  const EXCEPTION =
+    'except that the author of a post can still see its comments in an older version of the app';
+
+  it('each says who still sees earlier posts, with the one exception', () => {
+    for (const file of ['privacy.md', 'content-policy.md', 'terms.md']) {
+      const said = draft(file)
+        .split('\n')
+        .filter((line) => /shown to no one/.test(line));
+      expect(said, file).toHaveLength(1);
+      expect(said[0], file).toContain(EXCEPTION);
+    }
+  });
+
+  it('the issue picks order offices and campaigns, and no feed', () => {
+    const picks = draft('privacy.md')
+      .split('\n')
+      .filter((line) => line.startsWith('- **Issue picks.**'));
+    expect(picks).toHaveLength(1);
+    expect(picks[0]).toContain('which offices and campaigns come first in Explore');
+    expect(picks[0]).toContain('which votes you are told about');
+    expect(picks[0]).not.toContain('feed');
+  });
+
+  it('promises a deletion on request only for what one can be carried out for', () => {
+    const kept = section(draft('privacy.md'), 'How long we keep data');
+    const onRequest = items(kept).filter((item) => item.includes('deleted at your request'));
+    expect(onRequest.map((item) => item.split(':')[0])).toEqual(['Posts and reposts', 'Comments']);
+    // deleteForAuthor keeps what is reported, asked to be removed or held by law, and the text says so.
+    expect(draft('privacy.md')).toContain(
+      'We keep one that was reported, or that we were asked to remove, until that is decided, and one the law requires us to preserve for as long as it does.',
+    );
+  });
+});
+
 describe('start-up', () => {
   function capture(): { logger: ReturnType<typeof createLogger>; lines: string[] } {
     const lines: string[] = [];
@@ -1333,7 +1368,7 @@ describe('the information pages', () => {
     const page = loadWith(PAGE_CONTACTS).html['child-safety'];
     expect(page).toContain(APP_NAME);
     expect(page).toContain(
-      'To report, use Report on any post, profile, comment or message and choose the child safety reason.',
+      'To report, use Report on any profile or message and choose the child safety reason.',
     );
     expect(page).toContain('You can also email support@example.test.');
     expect(page).toContain('<li>Fixture Safety Lead</li>');

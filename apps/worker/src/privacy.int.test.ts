@@ -51,6 +51,7 @@ import {
   insertSessionRow,
   insertUpload,
   insertUser,
+  itWithFeedOpen,
   listTestKeys,
   noJobs,
   putTestObject,
@@ -2721,7 +2722,7 @@ describe('worker privacy', () => {
     await runCovered('record-reports.sla');
   });
 
-  it('the suggestions build never logs a caption, a handle or a user', async () => {
+  itWithFeedOpen('the suggestions build never logs a caption, a handle or a user', async () => {
     await runCovered('suggestions.build');
   });
 

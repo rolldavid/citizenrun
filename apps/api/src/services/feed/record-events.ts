@@ -1,4 +1,4 @@
-import { feedEvents, feedSeen } from '@citizenrun/db';
+import { feedEvents, feedOpen, feedSeen } from '@citizenrun/db';
 import type { NewFeedEventRow } from '@citizenrun/db';
 import type { AffinityEvent, FeedEventInput, RecordFeedEventsBody } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
@@ -27,6 +27,10 @@ export async function recordFeedEvents(
   body: RecordFeedEventsBody,
   platform: Platform,
 ): Promise<{ accepted: number; dropped: number }> {
+  if (!feedOpen()) {
+    // Events of a feed that is gone: taken without an error, so the app does not send them again.
+    return { accepted: 0, dropped: body.events.length };
+  }
   const eventsOn = await flagsOf(deps).isOn('feed_events_on');
   const accepted = await deps.db.transaction(async (tx) => {
     // 1 and 2.

@@ -1,7 +1,7 @@
 import {
-  FEED_NOTICES_LISTED,
   FEED_NOTIFICATION_TYPES,
   emitEvent,
+  feedOpen,
   insertNotificationRows,
 } from '@citizenrun/db';
 import type { NotificationRowInput, Tx } from '@citizenrun/db';
@@ -45,6 +45,7 @@ export type DropReason =
   | 'already_read'
   | 'reported'
   | 'switch_off'
+  | 'feed_closed'
   | 'withdrawn'
   | 'unclaimed';
 
@@ -88,9 +89,9 @@ export type EmailFor = (
 
 export const NO_EMAIL: EmailFor = () => null;
 
-/** False for a notice of the feed once the feed has left Activity. */
+/** False for a notice of the feed while the feed is not part of the app. */
 function stillTold(type: string): boolean {
-  return FEED_NOTICES_LISTED || !(FEED_NOTIFICATION_TYPES as readonly string[]).includes(type);
+  return feedOpen() || !(FEED_NOTIFICATION_TYPES as readonly string[]).includes(type);
 }
 
 /**

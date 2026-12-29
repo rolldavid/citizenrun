@@ -34,7 +34,7 @@ async function write(db: Db, userId: string, rows: readonly Made[]): Promise<str
   const values = rows.map((row) => ({
     id: idAt(new Date(row.at)),
     userId,
-    type: 'like',
+    type: 'follow',
     target: null,
     groupKey: row.groupKey ?? null,
     createdAt: new Date(row.at),
@@ -84,7 +84,7 @@ describe('marking groups read', () => {
     const { db } = recorded;
     const user = await insertUser(db);
     const other = await insertUser(db);
-    const [a, b] = [`like:${newId()}`, `like:${newId()}`];
+    const [a, b] = [`follow:${newId()}`, `follow:${newId()}`];
     const midnight = TODAY - 2 * DAY_MS;
     const [beforeA, firstA, lastA, afterA, sameDayB, single, singleToo] = await write(db, user.id, [
       { at: midnight - 1, groupKey: a },
@@ -131,7 +131,7 @@ describe('marking groups read', () => {
   it('a row that joins the group between the list and the call stays unread', async () => {
     const { db } = recorded;
     const user = await insertUser(db);
-    const groupKey = `like:${newId()}`;
+    const groupKey = `follow:${newId()}`;
     const [seen] = await write(db, user.id, [{ at: TODAY + MINUTE_MS, groupKey }]);
     const [joined] = await write(db, user.id, [{ at: TODAY + 2 * MINUTE_MS, groupKey }]);
     expect(await mark(user.id, [String(seen)])).toEqual({ unread: 1 });
@@ -150,7 +150,7 @@ describe('marking groups read', () => {
     const { db } = recorded;
     for (const turn of [(ids: string[]) => ids, (ids: string[]) => [...ids].reverse()]) {
       const user = await insertUser(db);
-      const groupKey = `like:${newId()}`;
+      const groupKey = `follow:${newId()}`;
       const [a, b, c, later] = await write(
         db,
         user.id,
@@ -164,7 +164,7 @@ describe('marking groups read', () => {
   it.each(['ids', 'upTo'] as const)('locks the rows oldest first, by %s', async (by) => {
     const { db } = recorded;
     const user = await insertUser(db);
-    const groupKey = `like:${newId()}`;
+    const groupKey = `follow:${newId()}`;
     // Stored newest first, so that the order of the ids is not the order of the table.
     const ids = (
       await write(
@@ -200,7 +200,7 @@ describe('marking groups read', () => {
   it('two devices that mark the same groups in opposite order both finish', async () => {
     const { db } = recorded;
     const user = await insertUser(db);
-    const keys = Array.from({ length: 50 }, () => `like:${newId()}`);
+    const keys = Array.from({ length: 50 }, () => `follow:${newId()}`);
     const ids = await write(
       db,
       user.id,

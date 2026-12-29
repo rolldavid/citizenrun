@@ -7,6 +7,7 @@ import {
   insertRateCounter,
   insertUser,
   insertUserAffinity,
+  withFeedOpen,
 } from '@citizenrun/db/testing';
 import {
   ERROR_CODES,
@@ -32,6 +33,9 @@ import {
   spotlightSnapshotItem,
 } from '../../testing/feed-items.ts';
 import type { TestAuth, TestRequestOptions, TestResponse } from '../../testing/request.ts';
+
+// What the app does with the feed open; feed-closed.int.test.ts holds what it does without.
+withFeedOpen();
 
 // E-FEED-02 (TEST-feed-events, TEST-api-FEED, CTL-55): events are matched to the viewer's stored
 // items by snapshot and position; what does not match is dropped and counted. Snapshots

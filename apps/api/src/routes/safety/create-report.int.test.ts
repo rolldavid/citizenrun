@@ -18,6 +18,7 @@ import {
   insertRateCounter,
   insertReport,
   insertUser,
+  itWithFeedOpen,
   makeReport,
 } from '@citizenrun/db/testing';
 import {
@@ -147,7 +148,7 @@ async function threeReports(postId: string, reasons: readonly ReportReason[]): P
 }
 
 describe('POST /v1/reports', () => {
-  it('ok', async () => {
+  itWithFeedOpen('ok', async () => {
     const viewer = await member();
     const post = await insertPost(testApp.deps.db);
     const id = await created(await report(onPost(post.id), { auth: viewer.auth }));
@@ -167,7 +168,7 @@ describe('POST /v1/reports', () => {
     expect(rows[0]?.createdAt.toISOString()).toBe(testApp.deps.clock.now().toISOString());
   });
 
-  it('rejects invalid input', async () => {
+  itWithFeedOpen('rejects invalid input', async () => {
     const viewer = await member();
     const post = await insertPost(testApp.deps.db);
     const cases: [unknown, string][] = [
@@ -204,7 +205,7 @@ describe('POST /v1/reports', () => {
     expect((await reportRows(viewer.id))[0]).toMatchObject({ status: 'open', context: null });
   });
 
-  it('envelope on every error', async () => {
+  itWithFeedOpen('envelope on every error', async () => {
     const viewer = await member();
     const own = await insertPost(testApp.deps.db, { authorId: viewer.id });
     await expectEnvelope(await report(onPost(own.id)), 'unauthenticated');
@@ -226,7 +227,7 @@ describe('POST /v1/reports', () => {
     expect(await reportRows(row.id)).toHaveLength(0);
   });
 
-  it('checks origin on cookie writes', async () => {
+  itWithFeedOpen('checks origin on cookie writes', async () => {
     const post = await insertPost(testApp.deps.db);
     const viewer = await member(30 * DAY_MS, {}, 'cookie');
     const body = onPost(post.id);
@@ -248,7 +249,7 @@ describe('POST /v1/reports', () => {
     await created(await report(body, { auth: bearer.auth, origin: null }));
   });
 
-  it('suspended accounts cannot write', async () => {
+  itWithFeedOpen('suspended accounts cannot write', async () => {
     const post = await insertPost(testApp.deps.db);
     const viewer = await member(30 * DAY_MS, {
       status: 'suspended',
@@ -261,7 +262,7 @@ describe('POST /v1/reports', () => {
     expect(read.status).toBe(200);
   });
 
-  it('hides what the viewer may not see', async () => {
+  itWithFeedOpen('hides what the viewer may not see', async () => {
     const viewer = await member();
     const blocked = await member();
     await insertBlock(testApp.deps.db, { blockerId: viewer.id, blockedId: blocked.id });
@@ -311,7 +312,7 @@ describe('POST /v1/reports', () => {
     expect(await reportRows(viewer.id)).toHaveLength(0);
   });
 
-  it('repeat is safe', async () => {
+  itWithFeedOpen('repeat is safe', async () => {
     const viewer = await member();
     const post = await insertPost(testApp.deps.db);
     const first = await created(await report(onPost(post.id), { auth: viewer.auth }));
@@ -324,7 +325,7 @@ describe('POST /v1/reports', () => {
     expect(await jobsNaming('moderate.text', post.id)).toHaveLength(1);
   });
 
-  it('each reason of 02 is accepted', async () => {
+  itWithFeedOpen('each reason of 02 is accepted', async () => {
     const reporters = [await member(), await member()];
     for (const [index, reason] of REPORT_REASONS.entries()) {
       const post = await insertPost(testApp.deps.db);
@@ -339,7 +340,7 @@ describe('POST /v1/reports', () => {
     expect(REPORT_REASONS).toHaveLength(14);
   });
 
-  it('a report creates one open row and a repeat returns the same id', async () => {
+  itWithFeedOpen('a report creates one open row and a repeat returns the same id', async () => {
     const viewer = await member();
     const post = await insertPost(testApp.deps.db);
     const first = await created(await report(onPost(post.id), { auth: viewer.auth }));
@@ -350,7 +351,7 @@ describe('POST /v1/reports', () => {
     expect(rows.map((row) => [row.id, row.status])).toEqual([[first, 'open']]);
   });
 
-  it('the 21st report in 24 hours is 429', async () => {
+  itWithFeedOpen('the 21st report in 24 hours is 429', async () => {
     const viewer = await member();
     const now = testApp.deps.clock.now();
     const oldest = new Date(now.getTime() - 23 * HOUR_MS);
@@ -371,39 +372,42 @@ describe('POST /v1/reports', () => {
     expect(await reportRows(viewer.id)).toHaveLength(LIMITS.reportsPerDay);
   });
 
-  it("reporting one's own post, comment, profile, claimed person or declaration is 422 cannot_report_self", async () => {
-    const viewer = await member();
-    const own: Body[] = [
-      onPost((await insertPost(testApp.deps.db, { authorId: viewer.id })).id),
-      {
-        targetType: 'comment',
-        targetId: (await insertComment(testApp.deps.db, { authorId: viewer.id })).id,
-        reason: 'spam',
-      },
-      { targetType: 'user', targetId: viewer.id, reason: 'impersonation' },
-      {
-        targetType: 'person',
-        targetId: (await insertPerson(testApp.deps.db, { claimedBy: viewer.id })).id,
-        reason: 'impersonation',
-      },
-      {
-        targetType: 'declaration',
-        targetId: (await insertDeclaration(testApp.deps.db, { userId: viewer.id, public: true }))
-          .id,
-        reason: 'other',
-      },
-    ];
-    for (const body of own) {
-      await expectEnvelope(await report(body, { auth: viewer.auth }), 'cannot_report_self');
-    }
-    expect(await reportRows(viewer.id)).toHaveLength(0);
-    const other = await member();
-    for (const body of own) {
-      await created(await report(body, { auth: other.auth }));
-    }
-  });
+  itWithFeedOpen(
+    "reporting one's own post, comment, profile, claimed person or declaration is 422 cannot_report_self",
+    async () => {
+      const viewer = await member();
+      const own: Body[] = [
+        onPost((await insertPost(testApp.deps.db, { authorId: viewer.id })).id),
+        {
+          targetType: 'comment',
+          targetId: (await insertComment(testApp.deps.db, { authorId: viewer.id })).id,
+          reason: 'spam',
+        },
+        { targetType: 'user', targetId: viewer.id, reason: 'impersonation' },
+        {
+          targetType: 'person',
+          targetId: (await insertPerson(testApp.deps.db, { claimedBy: viewer.id })).id,
+          reason: 'impersonation',
+        },
+        {
+          targetType: 'declaration',
+          targetId: (await insertDeclaration(testApp.deps.db, { userId: viewer.id, public: true }))
+            .id,
+          reason: 'other',
+        },
+      ];
+      for (const body of own) {
+        await expectEnvelope(await report(body, { auth: viewer.auth }), 'cannot_report_self');
+      }
+      expect(await reportRows(viewer.id)).toHaveLength(0);
+      const other = await member();
+      for (const body of own) {
+        await created(await report(body, { auth: other.auth }));
+      }
+    },
+  );
 
-  it('a post the reporter cannot see is 404', async () => {
+  itWithFeedOpen('a post the reporter cannot see is 404', async () => {
     const viewer = await member();
     const blocker = await member();
     await insertBlock(testApp.deps.db, { blockerId: blocker.id, blockedId: viewer.id });
@@ -478,7 +482,7 @@ describe('POST /v1/reports', () => {
     expect(await queuedJobs(testApp.deps.db, 'moderate.text')).toHaveLength(0);
   });
 
-  it(
+  itWithFeedOpen(
     'a candidacy report pulls the new-filing card until it is dismissed',
     async () => {
       const { db } = testApp.deps;
@@ -601,7 +605,7 @@ describe('POST /v1/reports', () => {
     expect(await reportRows(viewer.id)).toHaveLength(LIMITS.reportsPerDay);
   });
 
-  it('three reports from three users at three addresses hold a live post', async () => {
+  itWithFeedOpen('three reports from three users at three addresses hold a live post', async () => {
     const post = await insertPost(testApp.deps.db);
     const [, , third] = await threeReports(post.id, ['harassment', 'spam', 'violence']);
     expect(await postStatus(post.id)).toBe('held');
@@ -627,7 +631,7 @@ describe('POST /v1/reports', () => {
     expect(new Set(hashes).size).toBe(hashes.length);
   });
 
-  it('three reports from one address do not hide', async () => {
+  itWithFeedOpen('three reports from one address do not hide', async () => {
     const post = await insertPost(testApp.deps.db);
     for (let index = 0; index < 3; index += 1) {
       const reporter = await member();
@@ -639,7 +643,7 @@ describe('POST /v1/reports', () => {
     expect(new Set(rows.map((row) => row.reporterAddrHash)).size).toBe(1);
   });
 
-  it('a 6-day-old reporter does not count', async () => {
+  itWithFeedOpen('a 6-day-old reporter does not count', async () => {
     const post = await insertPost(testApp.deps.db);
     for (const ip of [ADDRESSES[0], ADDRESSES[1]]) {
       const reporter = await member();
@@ -652,7 +656,7 @@ describe('POST /v1/reports', () => {
     expect(await postStatus(post.id)).toBe('live');
   });
 
-  it('a reporter with three dismissals in 30 days does not count', async () => {
+  itWithFeedOpen('a reporter with three dismissals in 30 days does not count', async () => {
     const post = await insertPost(testApp.deps.db);
     const serial = await member();
     for (let index = 0; index < 3; index += 1) {
@@ -687,7 +691,7 @@ describe('POST /v1/reports', () => {
     expect(kept?.countsTowardHide).toBe(true);
   });
 
-  it('one child_safety report on media hides it', async () => {
+  itWithFeedOpen('one child_safety report on media hides it', async () => {
     const reporter = await member();
     const post = await insertPost(testApp.deps.db);
     await insertPostMedia(testApp.deps.db, { postId: post.id });
@@ -704,18 +708,21 @@ describe('POST /v1/reports', () => {
     );
   });
 
-  it('one intimate_image report on a photo post holds it, and one on a post without media does not', async () => {
-    const reporter = await member();
-    const photo = await insertPost(testApp.deps.db);
-    await insertPostMedia(testApp.deps.db, { postId: photo.id });
-    const plain = await insertPost(testApp.deps.db);
-    await created(await report(onPost(photo.id, 'intimate_image'), { auth: reporter.auth }));
-    await created(await report(onPost(plain.id, 'intimate_image'), { auth: reporter.auth }));
-    expect(await postStatus(photo.id)).toBe('held');
-    expect(await postStatus(plain.id)).toBe('live');
-  });
+  itWithFeedOpen(
+    'one intimate_image report on a photo post holds it, and one on a post without media does not',
+    async () => {
+      const reporter = await member();
+      const photo = await insertPost(testApp.deps.db);
+      await insertPostMedia(testApp.deps.db, { postId: photo.id });
+      const plain = await insertPost(testApp.deps.db);
+      await created(await report(onPost(photo.id, 'intimate_image'), { auth: reporter.auth }));
+      await created(await report(onPost(plain.id, 'intimate_image'), { auth: reporter.auth }));
+      expect(await postStatus(photo.id)).toBe('held');
+      expect(await postStatus(plain.id)).toBe('live');
+    },
+  );
 
-  it('a threat report alerts but does not hide', async () => {
+  itWithFeedOpen('a threat report alerts but does not hide', async () => {
     const reporter = await member();
     const post = await insertPost(testApp.deps.db);
     const id = await created(await report(onPost(post.id, 'threat'), { auth: reporter.auth }));
@@ -726,23 +733,26 @@ describe('POST /v1/reports', () => {
     ]);
   });
 
-  it('a child_safety report enqueues an admin alert with the report id only', async () => {
-    const reporter = await member();
-    const post = await insertPost(testApp.deps.db);
-    const id = await created(
-      await report(
-        { ...onPost(post.id, 'child_safety'), note: 'Fixture note for the alert case' },
-        { auth: reporter.auth },
-      ),
-    );
-    const alerts = (await queuedJobs(testApp.deps.db, 'notify.event')).map((job) => job.data);
-    expect(alerts).toEqual([
-      { event: 'admin_alert', kind: 'child_safety_report', subjectType: 'report', subjectId: id },
-    ]);
-    expect(await postStatus(post.id)).toBe('live');
-  });
+  itWithFeedOpen(
+    'a child_safety report enqueues an admin alert with the report id only',
+    async () => {
+      const reporter = await member();
+      const post = await insertPost(testApp.deps.db);
+      const id = await created(
+        await report(
+          { ...onPost(post.id, 'child_safety'), note: 'Fixture note for the alert case' },
+          { auth: reporter.auth },
+        ),
+      );
+      const alerts = (await queuedJobs(testApp.deps.db, 'notify.event')).map((job) => job.data);
+      expect(alerts).toEqual([
+        { event: 'admin_alert', kind: 'child_safety_report', subjectType: 'report', subjectId: id },
+      ]);
+      expect(await postStatus(post.id)).toBe('live');
+    },
+  );
 
-  it('a held comment lowers comment_count', async () => {
+  itWithFeedOpen('a held comment lowers comment_count', async () => {
     const post = await insertPost(testApp.deps.db);
     const comment = await insertComment(testApp.deps.db, { postId: post.id });
     for (const ip of ADDRESSES.slice(0, 3)) {
@@ -770,34 +780,37 @@ describe('POST /v1/reports', () => {
     ]);
   });
 
-  it('a reported caption enqueues one screen with reason report, and a second report within 24 hours enqueues none', async () => {
-    const post = await insertPost(testApp.deps.db);
-    const first = await member();
-    await created(await report(onPost(post.id), { auth: first.auth, ip: ADDRESSES[0] }));
-    expect(await jobsNaming('moderate.text', post.id)).toEqual([
-      { kind: 'caption', targetId: post.id, reason: 'report' },
-    ]);
-    const second = await member();
-    await created(await report(onPost(post.id), { auth: second.auth, ip: ADDRESSES[1] }));
-    expect(await jobsNaming('moderate.text', post.id)).toHaveLength(1);
-    const keys = (await queuedJobs(testApp.deps.db, 'moderate.text')).map(
-      (job) => job.singletonKey,
-    );
-    expect(keys).toEqual([`moderate.text:report:caption:${post.id}`]);
+  itWithFeedOpen(
+    'a reported caption enqueues one screen with reason report, and a second report within 24 hours enqueues none',
+    async () => {
+      const post = await insertPost(testApp.deps.db);
+      const first = await member();
+      await created(await report(onPost(post.id), { auth: first.auth, ip: ADDRESSES[0] }));
+      expect(await jobsNaming('moderate.text', post.id)).toEqual([
+        { kind: 'caption', targetId: post.id, reason: 'report' },
+      ]);
+      const second = await member();
+      await created(await report(onPost(post.id), { auth: second.auth, ip: ADDRESSES[1] }));
+      expect(await jobsNaming('moderate.text', post.id)).toHaveLength(1);
+      const keys = (await queuedJobs(testApp.deps.db, 'moderate.text')).map(
+        (job) => job.singletonKey,
+      );
+      expect(keys).toEqual([`moderate.text:report:caption:${post.id}`]);
 
-    const captionless = await insertPost(testApp.deps.db, { caption: null });
-    await insertPostMedia(testApp.deps.db, { postId: captionless.id });
-    await created(await report(onPost(captionless.id), { auth: first.auth }));
-    expect(await jobsNaming('moderate.text', captionless.id)).toHaveLength(0);
+      const captionless = await insertPost(testApp.deps.db, { caption: null });
+      await insertPostMedia(testApp.deps.db, { postId: captionless.id });
+      await created(await report(onPost(captionless.id), { auth: first.auth }));
+      expect(await jobsNaming('moderate.text', captionless.id)).toHaveLength(0);
 
-    // The words of a slide are screened as a caption is.
-    const slide = await insertPost(testApp.deps.db, { caption: null });
-    await insertPostMedia(testApp.deps.db, { postId: slide.id, slide: slideDesign('Words') });
-    await created(await report(onPost(slide.id), { auth: first.auth }));
-    expect(await jobsNaming('moderate.text', slide.id)).toEqual([
-      { kind: 'caption', targetId: slide.id, reason: 'report' },
-    ]);
-  });
+      // The words of a slide are screened as a caption is.
+      const slide = await insertPost(testApp.deps.db, { caption: null });
+      await insertPostMedia(testApp.deps.db, { postId: slide.id, slide: slideDesign('Words') });
+      await created(await report(onPost(slide.id), { auth: first.auth }));
+      expect(await jobsNaming('moderate.text', slide.id)).toEqual([
+        { kind: 'caption', targetId: slide.id, reason: 'report' },
+      ]);
+    },
+  );
 
   it('a reported held bio and a reported person enqueue no screen', async () => {
     const viewer = await member();
@@ -829,7 +842,7 @@ describe('POST /v1/reports', () => {
     ]);
   });
 
-  it('the note and the address are stored and never returned', async () => {
+  itWithFeedOpen('the note and the address are stored and never returned', async () => {
     const viewer = await member();
     const post = await insertPost(testApp.deps.db);
     const marker = `report-note-marker-${post.id}`;

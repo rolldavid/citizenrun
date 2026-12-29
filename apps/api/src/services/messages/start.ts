@@ -28,6 +28,7 @@ import {
   normaliseMessageInput,
   planFromExisting,
   requireDmsOpen,
+  requireShareable,
   runSendCore,
   startLimitRetryAfter,
 } from './send.ts';
@@ -177,6 +178,7 @@ export async function startConversation(
     if (recipientId === viewerId) {
       throw new ApiError('cannot_message_self');
     }
+    requireShareable(message.shared);
     let outcome: { conversationId: string; created: boolean };
     try {
       outcome = await deps.db.transaction(async (tx) => {

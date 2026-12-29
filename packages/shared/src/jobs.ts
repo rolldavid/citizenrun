@@ -190,8 +190,11 @@ export type OpsAlertKind = z.infer<typeof OpsAlertKindSchema>;
 export const ReplayKindSchema = z.enum([
   'post_removed',
   'post_restored',
+  // Deleted for good at its author's request; nothing restores it.
+  'post_deleted',
   'comment_removed',
   'comment_restored',
+  'comment_deleted',
   'user_suspended',
   'user_restored',
   'room_message_removed',

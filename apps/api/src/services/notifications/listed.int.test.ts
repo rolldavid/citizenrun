@@ -47,6 +47,7 @@ import {
   insertRoomMember,
   insertRoomMessage,
   insertUser,
+  itWithFeedOpen,
   updateRoomMember,
 } from '@citizenrun/db/testing';
 import {
@@ -509,29 +510,32 @@ describe('the other rows in the list and the count', () => {
     expect(await shown(me)).toEqual(NOTHING);
   });
 
-  it('a like of a removed post and a row of a blocked user are in neither', async () => {
-    const me = await viewer();
-    const [liker, commenter] = [await insertUser(db()), await insertUser(db())];
-    const post = await insertPost(db(), { authorId: me.id });
-    const comment = await insertComment(db(), { postId: post.id, authorId: commenter.id });
-    await write(me.id, likeRow({ postId: post.id, actorId: liker.id, utcDate: '2027-03-01' }));
-    await write(
-      me.id,
-      commentRow({
-        commentId: comment.id,
-        postId: post.id,
-        actorId: commenter.id,
-        utcDate: '2027-03-01',
-      }),
-    );
-    expect((await shown(me)).unread).toBe(2);
-    await insertBlock(db(), { blockerId: me.id, blockedId: commenter.id });
-    expect(await shown(me)).toEqual({ listed: [['like', 1]], unread: 1 });
-    await run(sql`update posts set status = 'removed' where id = ${post.id}::uuid`);
-    expect(await shown(me)).toEqual(NOTHING);
-  });
+  itWithFeedOpen(
+    'a like of a removed post and a row of a blocked user are in neither',
+    async () => {
+      const me = await viewer();
+      const [liker, commenter] = [await insertUser(db()), await insertUser(db())];
+      const post = await insertPost(db(), { authorId: me.id });
+      const comment = await insertComment(db(), { postId: post.id, authorId: commenter.id });
+      await write(me.id, likeRow({ postId: post.id, actorId: liker.id, utcDate: '2027-03-01' }));
+      await write(
+        me.id,
+        commentRow({
+          commentId: comment.id,
+          postId: post.id,
+          actorId: commenter.id,
+          utcDate: '2027-03-01',
+        }),
+      );
+      expect((await shown(me)).unread).toBe(2);
+      await insertBlock(db(), { blockerId: me.id, blockedId: commenter.id });
+      expect(await shown(me)).toEqual({ listed: [['like', 1]], unread: 1 });
+      await run(sql`update posts set status = 'removed' where id = ${post.id}::uuid`);
+      expect(await shown(me)).toEqual(NOTHING);
+    },
+  );
 
-  it('a removed comment leaves its group, and the others stay', async () => {
+  itWithFeedOpen('a removed comment leaves its group, and the others stay', async () => {
     const me = await viewer();
     const post = await insertPost(db(), { authorId: me.id });
     const made = [];
