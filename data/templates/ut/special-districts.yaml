@@ -161,10 +161,8 @@ special_districts:
         - census:158535
         - census:158546
         - census:158548
-        - census:158575
         - census:158602
         - census:158605
-        - census:158611
         - census:158625
         - census:187823
         - census:192300
@@ -270,6 +268,79 @@ special_districts:
           source_url: https://le.utah.gov/xcode/Title17D/
           quote: members of the board may be appointed in accordance with the terms of the governing document and this section
           citation: Utah Code 17D-4-202 (appointed first; moves to election as the governing document says)
+        term_limit_terms: null
+        schedule: ut_district_local
+        track_set: ut_district_local
+        partisan: null
+        powers: []
+        pay: null
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+  - key: elected-local-district
+    enabling_statute:
+      value: Utah Code 17B-1-306, 20A-1-206 (special districts proven elected by cancelled-election notices or elected-board minutes)
+      source_url: https://le.utah.gov/xcode/Title17B/Chapter1/17B-1-S306.html
+      quote: Except as provided in Subsection (2), each elected board member shall be selected as provided in this section.
+      citation: Utah Code 17B-1-306
+    elected:
+      value: true
+      source_url: https://le.utah.gov/xcode/Title20A/Chapter1/20A-1-S206.html
+      quote: A municipal legislative body or local district board may cancel a local election if the number of candidates does not exceed the number of open offices and declare each candidate elected.
+      citation: Utah Code 20A-1-206
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+        - 61 - PARKS AND RECREATION
+        - 64 - IRRIGATION
+        - 80 - SEWERAGE
+        - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+      name_patterns: []
+      unit_keys:
+        - census:114364
+        - census:114365
+        - census:114366
+        - census:135866
+        - census:135903
+        - census:135907
+        - census:135921
+        - census:158478
+        - census:158504
+        - census:158551
+        - census:158575
+        - census:158586
+        - census:158587
+        - census:158588
+        - census:158611
+        - census:158631
+        - census:158636
+        - census:187819
+        - census:192979
+        - census:202717
+        - census:207279
+    offices:
+      - key: elected-local-district-board
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Board of Trustees'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: https://le.utah.gov/xcode/Title17B/Chapter1/17B-1-S303.html
+          quote: Except as otherwise provided in this section, the term of each member of a board of trustees shall begin at noon on the January 1 following the member's election or appointment and shall be four years.
+          citation: Utah Code 17B-1-303
         term_limit_terms: null
         schedule: ut_district_local
         track_set: ut_district_local

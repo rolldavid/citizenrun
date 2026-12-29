@@ -2556,6 +2556,7 @@ export const SOURCE_CADENCES: Readonly<Record<'daily' | 'weekly' | 'monthly' | '
     'https://www.txcourts.gov/supreme/about-the-court/justices/',
     'https://www.udel.edu/academics/colleges/biden-school/research-public-service/ipa/people/delaware-municipal-officials/',
     'https://www.unioncountyohio.gov/media/Officials/Engineer/home/townshipdirectory.pdf',
+    'https://www.utah.gov/pmn/list/entities.html?id=3',
     'https://www.utahdemocrats.org/county-parties',
     'https://www.utcourts.gov/en/courts/other-court-info/judges-bios/appellate-courts/supreme-court.html',
     'https://www.vacourts.gov/static/directories/circ.pdf',

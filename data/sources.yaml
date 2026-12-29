@@ -42858,6 +42858,32 @@
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
+- id: ut-pmn-minutes
+  kind: crawl_host
+  name: 'Utah Public Notice Website Meeting Minutes Roll-Call Reader'
+  publisher: 'Utah Division of Archives and Records Service'
+  url: https://www.utah.gov/pmn/list/entities.html?id=3
+  terms_url: https://www.utah.gov/disclaimer.html
+  terms_read_on: 2026-12-29
+  basis: 'Official Utah Public Notice Website meeting minutes for municipalities and elected special districts; State of Utah disclaimer permits viewing, copying, and distributing public web page information without restriction on automated reading.'
+  licence_spdx: null
+  attribution: 'Utah Division of Archives and Records Service'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: UT
+  hosts: [www.utah.gov]
+  robots_decisions:
+    - {
+        url: 'https://www.utah.gov/pmn/list/entities.html?id=3',
+        decision: allowed,
+        rule: null,
+        checked_on: 2026-12-29,
+      }
+  fetch_class: adapter
+  notes: 'Verified 2026-12-29: reads newest Meeting Minutes attachments on Utah PMN public body pages for open towns and elected special districts, extracting elected roll-call members with meeting dates while excluding staff, guests, partial-name roll calls, and clerk contact data.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
 - id: ak-juneau-assembly
   kind: crawl_host
   name: 'City and Borough of Juneau Assembly Members'

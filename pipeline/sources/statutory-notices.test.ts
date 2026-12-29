@@ -1044,4 +1044,90 @@ describe('New York fire district annual election notices (Column API)', () => {
     expect(mergeNyFireDistrictNotices(initial, null)).toEqual(initial);
     expect(mergeNyFireDistrictNotices(initial, [])).toEqual(initial);
   });
+
+  it('parses Dolores School District RE-4A C.R.S. 1-5-208 cancellation notice for its two winners and enforces the odd-year watch window', async () => {
+    const {
+      CO_SCHOOL_CANCELLATION_WATCH_WINDOW,
+      coSchoolCancellationWatchWindowForYear,
+      extractCoSchoolBoardCancellationNotice,
+      extractUtahCancelledElectionNotice,
+      isCoSchoolCancellationWatchActive,
+    } = await import('./statutory-notices.ts');
+
+    const doloresNotice = `
+      NOTICE OF CANCELLATION OF REGULAR BIENNIAL SCHOOL ELECTION
+      DOLORES SCHOOL DISTRICT RE-4A
+      MONTEZUMA COUNTY, COLORADO
+      Pursuant to C.R.S. 1-5-208(1.5), notice is hereby given that the regular biennial school election
+      scheduled for November 4, 2025 is hereby cancelled because there were not more candidates than
+      offices to be filled.
+      The following candidates are hereby deemed elected to the Board of Education for four-year terms (2025-2029):
+      - Jordan Sample, District A, 4-Year Term (2025-2029)
+      - Morgan Sample, At-Large, 4-Year Term (2025-2029)
+      Dated this 8th day of September, 2025.
+      Signed by: Riley Official, Designated Election Official, 970-555-0188, deo@example.invalid
+    `;
+
+    const parsedCo = extractCoSchoolBoardCancellationNotice({
+      title: 'Notice of Cancellation of Election - Dolores School District RE-4A',
+      text: doloresNotice,
+      publishedDate: '2025-09-08',
+      readOn: '2026-12-29',
+      sourceUrl:
+        'https://montezumacounty.org/wp-content/uploads/2025/09/Re-4A-Notice-of-election-cancellation-.-9-2025.pdf',
+    });
+    expect(parsedCo.accepted).toBe(true);
+    expect(parsedCo.district).toBe('Dolores School District RE-4A');
+    expect(parsedCo.electionYear).toBe(2025);
+    expect(parsedCo.winners.map((w) => [w.name, w.seatLabel, w.termYears, w.termEnd])).toEqual([
+      ['Jordan Sample', 'District A', 4, '2029-11-30'],
+      ['Morgan Sample', 'At-Large', 4, '2029-11-30'],
+    ]);
+    // Designated Election Official and contact info must never appear
+    expect(JSON.stringify(parsedCo.winners)).not.toContain('Riley Official');
+    expect(JSON.stringify(parsedCo.winners)).not.toContain('970-555-0188');
+    expect(JSON.stringify(parsedCo.winners)).not.toContain('deo@example.invalid');
+
+    // Scheduled C.R.S. 1-5-208 odd-year watch window (Aug 25 - Sep 30, starting 2027)
+    expect(CO_SCHOOL_CANCELLATION_WATCH_WINDOW).toMatchObject({
+      state: 'CO',
+      statute: 'C.R.S. 1-5-208',
+      cadence: 'daily',
+      firstWindowStart: '2027-08-25',
+      firstWindowEnd: '2027-09-30',
+    });
+    expect(coSchoolCancellationWatchWindowForYear(2027)).toEqual({
+      start: '2027-08-25',
+      end: '2027-09-30',
+    });
+    expect(coSchoolCancellationWatchWindowForYear(2028)).toBeNull();
+    expect(coSchoolCancellationWatchWindowForYear(2025)).toBeNull();
+    expect(isCoSchoolCancellationWatchActive('2027-08-24')).toBe(false);
+    expect(isCoSchoolCancellationWatchActive('2027-08-25')).toBe(true);
+    expect(isCoSchoolCancellationWatchActive('2027-09-30')).toBe(true);
+    expect(isCoSchoolCancellationWatchActive('2027-10-01')).toBe(false);
+    expect(isCoSchoolCancellationWatchActive('2029-09-10')).toBe(true);
+
+    // Utah 2023 2-year cancelled-election winner is dropped by the 1-year reader floor on 2027-01-08,
+    // while 4-year 2023 winners (ending 2027-12-31) are retained.
+    const utExpiredCheck = extractUtahCancelledElectionNotice({
+      bodyName: 'Town of Sample',
+      title: 'Notice of Cancellation of 2023 Municipal Election',
+      text: `
+        Pursuant to Utah Code 20A-1-206, the 2023 election is cancelled.
+        Town Council:
+        4-Year Term - Casey Sample
+        2-Year Term - Pat Expired
+      `,
+      electionYear: 2023,
+      publishedDate: '2023-09-15',
+      readOn: '2027-01-08',
+      sourceUrl: 'https://www.utah.gov/pmn/sitemap/notice/866919.html',
+    });
+    expect(utExpiredCheck.status).toBe('extracted');
+    expect(utExpiredCheck.winners.map((w) => [w.name, w.termEnd])).toEqual([
+      ['Casey Sample', '2027-12-31'],
+    ]);
+    expect(utExpiredCheck.droppedExpiredCount).toBe(1);
+  });
 });

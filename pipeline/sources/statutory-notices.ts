@@ -4,6 +4,7 @@
 // Incumbent Directors) with strict full-name/surname-only rejection, county+state disambiguation,
 // freshness enforcement (publishedDate >= lastElectionDate), and in-memory PII stripping.
 import { hasOrganisationWord, looksPersonal, parseName } from '@citizenrun/shared';
+import { isTermEndBeyondReaderFloor } from '../stages/derive/local-term-hold.ts';
 
 export const SOURCE_IDS = ['statutory-notices'] as const;
 
@@ -779,6 +780,8 @@ const PII_RESIDING_AT_RE =
   /,?\s*\b(?:residing\s+at|address\s*:?|of|located\s+at)\s+\d{1,6}\s+[^,;\n]{3,80}(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
 const PII_STREET_RE =
   /,?\s*\b\d{1,6} (?!will\s+take\s+place\b|shall\s+take\s+place\b|took\s+place\b)(?:[NSEW]\.? |(?:north|south|east|west) )?(?:(?:[A-Za-z'.-]+|\d+(?:st|nd|rd|th)) ){1,4}(?:st|street|ave|avenue|rd|road|dr|drive|ln|lane|blvd|boulevard|ct|court|pl|place|way|hwy|highway|pkwy|parkway|cir|circle|ter|terrace|trl|trail|loop|pike)\b\.?(?:,?\s*(?:suite|ste\.?|apt\.?|unit|#)\s*[A-Za-z0-9-]+)?(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
+const PII_UTAH_GRID_ADDRESS_RE =
+  /,?\s*\b\d{1,5}\s+(?:[NSEW]\.?|North|South|East|West)\s+\d{1,5}\s+(?:[NSEW]\.?|North|South|East|West)\b(?:\s*(?:#|Apt\.?|Unit|Suite|Ste\.?)\s*[A-Za-z0-9-]+)?(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
 const PII_PO_BOX_RE =
   /,?\s*\bp\.?\s*o\.?\s*box\s+\d+(?:,\s*[A-Za-z.\s]+,?\s*[A-Z]{2}\s*\d{5}(?:-\d{4})?)?/giu;
 const PII_EMAIL_RE = /\b[a-z0-9._%+-]+@[a-z0-9.-]+\.[a-z]{2,}\b/giu;
@@ -908,6 +911,7 @@ export function stripNoticePii(raw: string): {
     PII_URL_RE,
     PII_RESIDING_AT_RE,
     PII_PO_BOX_RE,
+    PII_UTAH_GRID_ADDRESS_RE,
     PII_STREET_RE,
     PII_PHONE_RE,
     PII_CITY_STATE_ZIP_TAIL_RE,
@@ -5159,3 +5163,771 @@ export const VERIFIED_PA_TAX_COLLECTOR_APPOINTMENT_MARKS: readonly PaTaxCollecto
         'Doylestown Township (Bucks County) notice requesting Tax Collector applications for 2027 without stating an elected seat vacancy; held pending confirmation from minutes or county records.',
     },
   ]);
+
+// --- Utah PMN Cancelled-Election Notice Extractor (Utah Code 20A-1-206) -------------------------
+
+export type UtahCancelledBodyKind = 'city' | 'town' | 'special_district';
+
+export type UtahCancelledElectionWinner = {
+  readonly state: 'UT';
+  readonly body: string;
+  readonly bodyKind: UtahCancelledBodyKind;
+  readonly office: string;
+  readonly seat: string | null;
+  readonly name: string;
+  readonly first: string;
+  readonly middle: string | null;
+  readonly last: string;
+  readonly electionYear: number;
+  readonly termYears: 2 | 4 | null;
+  readonly termEnd: IsoDate | null;
+  readonly sourceUrl: string | null;
+  readonly publishedDate: IsoDate | null;
+  readonly quote: string;
+};
+
+export type UtahCancelledElectionStatus =
+  | 'extracted'
+  | 'no_candidates_named'
+  | 'scan_attachment_only'
+  | 'draft_or_unconfirmed'
+  | 'not_cancellation';
+
+export type UtahCancelledElectionResult = {
+  readonly status: UtahCancelledElectionStatus;
+  readonly body: string;
+  readonly bodyKind: UtahCancelledBodyKind;
+  readonly electionYear: number | null;
+  readonly winners: readonly UtahCancelledElectionWinner[];
+  readonly droppedExpiredCount: number;
+  readonly piiTokensStripped: number;
+  readonly sourceUrl: string | null;
+};
+
+const UT_CANCEL_TRIGGER_RE =
+  /\b(?:20A-1-206|cancell?(?:ed|ation)\s+of\s+(?:the\s+)?(?:20\d{2}\s+)?(?:municipal|general|local|regular|special\s+district|board|trustee)?\s*election|election\s+(?:has\s+been\s+|is\s+(?:hereby\s+)?)?cancell?ed|considered\s+(?:to\s+be\s+)?elected|declared\s+elected\s+without\s+(?:an\s+)?election|unopposed\s+candidates?\s+(?:are\s+)?(?:considered|declared|deemed)\s+elected)\b/iu;
+
+const UT_CANCEL_DRAFT_RE =
+  /\b(?:draft\s+resolution|proposed\s+resolution|to\s+consider\s+cancell?(?:ing|ation)|discussion\s+and\s+possible\s+action\s+to\s+cancel|public\s+hearing\s+to\s+consider\s+cancell?ing)\b/iu;
+
+const UT_CANCEL_ENACTED_RE =
+  /\b(?:hereby\s+cancell?(?:s|ed)|has\s+been\s+cancell?ed|is\s+(?:hereby\s+)?cancell?ed|declared\s+elected|considered\s+(?:to\s+be\s+)?elected|deemed\s+elected|will\s+be\s+filled\s+(?:on\s+[^.\n]{0,40}\s+)?by\b)\b/iu;
+
+const UT_CANCEL_CONTESTED_SPLIT_RE =
+  /\b(?:contested\s+(?:races?|offices?|elections?)|remaining\s+on\s+the\s+ballot|offices?\s+on\s+the\s+ballot|election\s+will\s+(?:still\s+)?be\s+held\s+for)\b/iu;
+
+const UT_CANCEL_STAFF_RE =
+  /\b(?:(?:city|town|village|district|board|deputy|county)\s+(?:clerk|recorder|secretary|attorney|manager|administrator)|clerk\s*\/\s*recorder|recorder\s*\/\s*clerk|elections?\s+officer|attest(?:ed)?\s*:|posted\s+by|published\s+by|submitted\s+by|signed\s+by|certified\s+by|for\s+(?:questions|information|accommodations)\s+contact)\b/iu;
+
+const UT_CANCEL_HEADING_RE =
+  /^(?:(?:CANDIDATES?\s+)?(?:DECLARED\s+ELECTED|CONSIDERED\s+ELECTED|ELECTED\s+UNOPPOSED|UNOPPOSED)\s+(?:TO\s+)?(?:THE\s+)?(?:OFFICE\s+OF\s+)?(?<off1>[A-Za-z0-9 /&#-]{3,75})|(?:THE\s+)?OFFICE\s+OF\s+(?<off2>[A-Za-z0-9 /&#-]{3,75})|(?<off3>(?:MAYOR|TOWN\s+COUNCIL(?:\s+MEMBERS?)?|CITY\s+COUNCIL(?:\s+MEMBERS?)?|COUNCIL\s*MEMBERS?|BOARD\s+OF\s+TRUSTEES|TRUSTEES?|BOARD\s+MEMBERS?|DIRECTORS?)(?:\s*\([^)]*\))?))\s*:?\s*$/iu;
+
+const UT_CANCEL_INLINE_OFFICE_NAME_RE =
+  /^(?:[-*•]\s*)?(?<office>Mayor|City\s+Council\s+Member|Town\s+Council\s+Member|Council\s*Member|Town\s+Council|City\s+Council|Board\s+of\s+Trustees|Board\s+Member|Board\s+Trustee|Trustee(?:\s+(?:District|Division|Seat)\s+[A-Z0-9-]+)?)\s*[:–—-]?\s+(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})(?:\s*\((?<term>\d)[-\s]?year(?:\s+term)?\))?\.?$/u;
+
+const UT_CANCEL_NAME_DASH_OFFICE_RE =
+  /^(?:[-*•]\s*)?(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s*[-–—:,|]\s*(?<office>Mayor|City\s+Council(?:\s+Member)?|Town\s+Council(?:\s+Member)?|Council\s*Member|Council|Board\s+of\s+Trustees|Board\s+Member|Board\s+Trustee|Trustee(?:\s+(?:District|Division|Seat)\s+[A-Z0-9-]+)?)(?:\s*[-–—,(]\s*(?<term>\d|two|four)[-\s]?year(?:\s+term)?\)?)?[^.\n]*$/iu;
+
+const UT_CANCEL_TERM_PREFIX_RE =
+  /^(?:[-*•]\s*)?(?<years>\d|two|four)\s*[-\s]?year(?:\s+term)?\s*[:–—-]\s*(?<rest>.+)$/iu;
+
+const UT_CANCEL_PAREN_LIST_RE =
+  /(?:considered\s+(?:to\s+be\s+)?elected|declared\s+elected|elected\s+unopposed|deemed\s+elected)[^:\n]{0,70}:\s*(?<list>[^\n]+)/giu;
+
+const UT_CANCEL_PAREN_ITEM_RE =
+  /(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s*\(\s*(?<office>[A-Za-z0-9 /&#-]{3,55})\s*\)/gu;
+
+const UT_CANCEL_PROSE_ELECTED_RE =
+  /\b(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s+(?:is|has\s+been)\s+(?:hereby\s+)?(?:declared|considered|deemed)\s+(?:to\s+be\s+)?elected\s+(?:to\s+)?(?:the\s+)?(?:office\s+of\s+)?(?<office>Mayor|City\s+Council(?:\s+Member)?|Town\s+Council(?:\s+Member)?|Council\s*Member|Board\s+of\s+Trustees|Board\s+Member|Trustee(?:\s+(?:District|Division|Seat)\s+[A-Z0-9-]+)?)\b/gu;
+
+const UT_CANCEL_FILLED_BY_RE =
+  /\b(?:The\s+|One\s+|Two\s+|Three\s+|Four\s+|\d+\s+)?(?<office>Mayoral|Mayor|Council\s*Member|Town\s+Council|City\s+Council|Board\s+Member|Trustee)\s+seats?\s+will\s+be\s+filled\s+(?:on\s+[A-Z][a-z]+\.?\s+\d{1,2},?\s+20\d{2}\s+)?by\s*:\s*(?<names>(?:\b[A-Z]\.|[^.\n])+)/giu;
+
+function inferUtahBodyKind(body: string, text: string): UtahCancelledBodyKind {
+  if (
+    /\b(?:district|service\s+area|authority|reclamation|sanitation|sewer|water|fire|parks?\s+and\s+recreation|improvement)\b/iu.test(
+      body,
+    )
+  ) {
+    return 'special_district';
+  }
+  if (/\btown\b/iu.test(body) || /\btown\s+(?:council|of)\b/iu.test(text.slice(0, 600))) {
+    return 'town';
+  }
+  return 'city';
+}
+
+function parseTermYears2Or4(raw: string | undefined): 2 | 4 | null {
+  if (raw === undefined) return null;
+  const low = raw.trim().toLowerCase();
+  if (low === '2' || low === 'two') return 2;
+  if (low === '4' || low === 'four') return 4;
+  return null;
+}
+
+function normalizeUtahCancelledOffice(raw: string): {
+  readonly office: string;
+  readonly seat: string | null;
+} | null {
+  const cleaned = raw
+    .replace(/\([^)]*\)/gu, ' ')
+    .replace(/\b(?:\d|two|four)[-\s]+year\s+term\b/giu, ' ')
+    .replace(/^the\s+office\s+of\s+/iu, '')
+    .replace(/^office\s+of\s+/iu, '')
+    .replace(/\s+/gu, ' ')
+    .replace(/[:;.,-]+$/u, '')
+    .trim();
+  if (cleaned === '' || UT_CANCEL_STAFF_RE.test(cleaned)) return null;
+
+  const seatMatch = /\b((?:District|Division|Seat|Ward)\s+[A-Z0-9-]+|At[-\s]Large)\b/iu.exec(
+    cleaned,
+  );
+  const seat = seatMatch?.[1]?.replace(/\s+/gu, ' ').trim() ?? null;
+
+  if (/\bmayor(?:al)?\b/iu.test(cleaned)) return { office: 'Mayor', seat: null };
+  if (/\b(?:city\s+council|town\s+council|council\s*members?|council)\b/iu.test(cleaned)) {
+    return { office: 'Council Member', seat };
+  }
+  if (
+    /\b(?:board\s+of\s+trustees|board\s+trustee|trustees?|board\s+members?|directors?)\b/iu.test(
+      cleaned,
+    )
+  ) {
+    return { office: 'Board of Trustees', seat };
+  }
+  return null;
+}
+
+function sliceUtahPmnDescription(raw: string): string {
+  let text = raw;
+  const startIdx = text.search(/\bDescription\s*\/\s*Agenda\b/iu);
+  if (startIdx !== -1) {
+    text = text.slice(startIdx).replace(/^Description\s*\/\s*Agenda\s*:?\s*/iu, '');
+  }
+  const endIdx = text.search(
+    /\b(?:Notice\s+of\s+Special\s+Accommodations|Notice\s+of\s+Electronic\s+or\s+Telephone\s+Participation|Notice\s+of\s+Public\s+Notice\s+Website|Contact\s+Information)\b/iu,
+  );
+  if (endIdx !== -1) {
+    text = text.slice(0, endIdx);
+  }
+  return text;
+}
+
+function inferUtahElectionYear(
+  title: string,
+  body: string,
+  publishedDate: IsoDate | null | undefined,
+  explicitYear?: number | null,
+): number | null {
+  if (
+    explicitYear !== undefined &&
+    explicitYear !== null &&
+    explicitYear >= 2019 &&
+    explicitYear <= 2099
+  ) {
+    return explicitYear;
+  }
+  const headerYear =
+    /\b(202[13579]|203[13579])\s+(?:municipal|general|local|regular|special\s+district)?\s*election\b/iu.exec(
+      `${title}\n${body.slice(0, 600)}`,
+    );
+  if (headerYear?.[1] !== undefined) return Number(headerYear[1]);
+  const novYear = /\bNovember\s+\d{1,2},?\s+(20\d{2})\b/iu.exec(body);
+  if (novYear?.[1] !== undefined) return Number(novYear[1]);
+  if (publishedDate && isValidIsoDate(publishedDate)) {
+    return Number(publishedDate.slice(0, 4));
+  }
+  return null;
+}
+
+function cleanUtahCandidateToken(raw: string): {
+  readonly full: string;
+  readonly first: string;
+  readonly middle: string | null;
+  readonly last: string;
+} | null {
+  const cleaned = raw
+    .replace(HONORIFIC_OR_TITLE_PREFIX_RE, '')
+    .replace(/\([^)]*\)/gu, ' ')
+    .replace(
+      /\b(?:unopposed|incumbent|write[-\s]?in|4[-\s]?year\s+term|2[-\s]?year\s+term)\b/giu,
+      ' ',
+    )
+    .replace(/^[-*•\d.)\s]+/u, '')
+    .replace(/[,;:\s-]+$/u, '')
+    .replace(/\s+/gu, ' ')
+    .trim();
+  if (
+    cleaned === '' ||
+    cleaned.length > 70 ||
+    /\d/u.test(cleaned) ||
+    looksPersonal(cleaned) ||
+    hasOrganisationWord(cleaned) ||
+    UT_CANCEL_STAFF_RE.test(cleaned) ||
+    /\b(?:notice|election|cancel|pursuant|resolution|dated|posted|signed|hereby|utah|code|accommodations|vacant|none|no\s+candidates?)\b/iu.test(
+      cleaned,
+    )
+  ) {
+    return null;
+  }
+  if (!PERSON_NAME_RE.test(cleaned)) return null;
+  const tokens = cleaned.split(' ');
+  if (tokens.length < 2 || tokens.length > 5) return null;
+  const parts = parseName(cleaned, 'first_last');
+  if (!parts.first || !parts.last) return null;
+  return { full: cleaned, first: parts.first, middle: parts.middle, last: parts.last };
+}
+
+/**
+ * Extracts cancelled-election winners from a Utah Public Notice Website (PMN) notice under
+ * Utah Code 20A-1-206 (2025 and 2023 elections across towns, cities, and special districts).
+ *
+ * Enforces:
+ * - Strips residential home addresses (including Utah grid addresses like Maeser UT) and clerk
+ *   contact tokens at parse time before extraction.
+ * - Rejects draft/proposed resolutions and contested-race sections.
+ * - Returns `no_candidates_named` for notices cancelling an election without listing names, and
+ *   `scan_attachment_only` when names live only in a scanned PDF attachment.
+ * - Computes statutory Utah term ends (`YYYY-12-31`) and drops expired terms beyond the one-year
+ *   reader floor (`isTermEndBeyondReaderFloor`).
+ */
+export function extractUtahCancelledElectionNotice(input: {
+  readonly bodyName: string;
+  readonly bodyKind?: UtahCancelledBodyKind;
+  readonly title: string;
+  readonly text: string;
+  readonly electionYear?: number | null;
+  readonly publishedDate?: IsoDate | null;
+  readonly readOn?: IsoDate | null;
+  readonly sourceUrl?: string | null;
+  readonly hasScanAttachment?: boolean;
+}): UtahCancelledElectionResult {
+  const scoped = sliceUtahPmnDescription(input.text);
+  const { cleaned: scrubbed, strippedCount } = stripNoticePii(`${input.title}\n${scoped}`);
+  const bodyKind = input.bodyKind ?? inferUtahBodyKind(input.bodyName, scrubbed);
+  const electionYear = inferUtahElectionYear(
+    input.title,
+    scrubbed,
+    input.publishedDate,
+    input.electionYear,
+  );
+  const sourceUrl = input.sourceUrl?.trim() || null;
+
+  if (!UT_CANCEL_TRIGGER_RE.test(scrubbed)) {
+    return {
+      status: 'not_cancellation',
+      body: input.bodyName,
+      bodyKind,
+      electionYear,
+      winners: [],
+      droppedExpiredCount: 0,
+      piiTokensStripped: strippedCount,
+      sourceUrl,
+    };
+  }
+
+  if (UT_CANCEL_DRAFT_RE.test(scrubbed) && !UT_CANCEL_ENACTED_RE.test(scrubbed)) {
+    return {
+      status: 'draft_or_unconfirmed',
+      body: input.bodyName,
+      bodyKind,
+      electionYear,
+      winners: [],
+      droppedExpiredCount: 0,
+      piiTokensStripped: strippedCount,
+      sourceUrl,
+    };
+  }
+
+  if (electionYear === null) {
+    return {
+      status: 'draft_or_unconfirmed',
+      body: input.bodyName,
+      bodyKind,
+      electionYear: null,
+      winners: [],
+      droppedExpiredCount: 0,
+      piiTokensStripped: strippedCount,
+      sourceUrl,
+    };
+  }
+
+  const cancelPortion = scrubbed.split(UT_CANCEL_CONTESTED_SPLIT_RE)[0] ?? scrubbed;
+  const noticeWideTermMatch = /\bfor\s+a\s+(2|4|two|four)[-\s]?year\s+term\b/iu.exec(cancelPortion);
+  const defaultTermYears: 2 | 4 = parseTermYears2Or4(noticeWideTermMatch?.[1]) ?? 4;
+
+  const winners: UtahCancelledElectionWinner[] = [];
+  const seen = new Set<string>();
+  let droppedExpiredCount = 0;
+
+  const pushWinner = (
+    rawOffice: string,
+    rawName: string,
+    termYears: 2 | 4 | null,
+    quoteLine: string,
+  ): void => {
+    const normOffice = normalizeUtahCancelledOffice(rawOffice);
+    if (normOffice === null) return;
+    const person = cleanUtahCandidateToken(rawName);
+    if (person === null) return;
+    const effectiveTerm: 2 | 4 = termYears ?? defaultTermYears;
+    const termEnd: IsoDate = `${String(electionYear + effectiveTerm)}-12-31`;
+    if (
+      input.readOn &&
+      !isTermEndBeyondReaderFloor(termEnd, input.readOn, { state: 'UT', unitKind: bodyKind })
+    ) {
+      droppedExpiredCount += 1;
+      return;
+    }
+    const dedupeKey = `${normOffice.office.toLowerCase()}|${(normOffice.seat ?? '').toLowerCase()}|${person.full.toLowerCase()}`;
+    if (seen.has(dedupeKey)) return;
+    seen.add(dedupeKey);
+    const safeQuote = stripNoticePii(quoteLine).cleaned.replace(/\s+/gu, ' ').trim().slice(0, 220);
+    if (looksPersonal(safeQuote)) return;
+    winners.push({
+      state: 'UT',
+      body: input.bodyName,
+      bodyKind,
+      office: normOffice.office,
+      seat: normOffice.seat,
+      name: person.full,
+      first: person.first,
+      middle: person.middle,
+      last: person.last,
+      electionYear,
+      termYears: effectiveTerm,
+      termEnd,
+      sourceUrl,
+      publishedDate:
+        input.publishedDate && isValidIsoDate(input.publishedDate) ? input.publishedDate : null,
+      quote: safeQuote,
+    });
+  };
+
+  // Running-text parenthesized lists: `considered elected: Jane Sample (Mayor), Alex Sample (Council)`
+  UT_CANCEL_PAREN_LIST_RE.lastIndex = 0;
+  for (const m of cancelPortion.matchAll(UT_CANCEL_PAREN_LIST_RE)) {
+    const list = m.groups?.['list'] ?? '';
+    UT_CANCEL_PAREN_ITEM_RE.lastIndex = 0;
+    for (const item of list.matchAll(UT_CANCEL_PAREN_ITEM_RE)) {
+      if (item.groups?.['name'] && item.groups['office']) {
+        pushWinner(item.groups['office'], item.groups['name'], defaultTermYears, m[0]);
+      }
+    }
+  }
+
+  // Running-text `filled by:` declarations
+  UT_CANCEL_FILLED_BY_RE.lastIndex = 0;
+  for (const m of cancelPortion.matchAll(UT_CANCEL_FILLED_BY_RE)) {
+    const off = m.groups?.['office'];
+    const namesRaw = m.groups?.['names'];
+    if (!off || !namesRaw) continue;
+    for (const piece of namesRaw.split(/\s*(?:,|;|\band\b)\s*/iu)) {
+      if (piece.trim() !== '') {
+        pushWinner(off, piece.trim(), defaultTermYears, m[0]);
+      }
+    }
+  }
+
+  // Prose sentences (`Jane Sample is hereby declared elected to the office of Mayor`)
+  UT_CANCEL_PROSE_ELECTED_RE.lastIndex = 0;
+  for (const m of cancelPortion.matchAll(UT_CANCEL_PROSE_ELECTED_RE)) {
+    if (m.groups?.['name'] && m.groups['office']) {
+      const termM = /\b(2|4|two|four)[-\s]?year\b/iu.exec(m[0]);
+      pushWinner(m.groups['office'], m.groups['name'], parseTermYears2Or4(termM?.[1]), m[0]);
+    }
+  }
+
+  let currentHeadingOffice: string | null = null;
+  let currentHeadingTerm: 2 | 4 | null = defaultTermYears;
+
+  for (const rawLine of cancelPortion.split('\n')) {
+    const line = rawLine.replace(/\s+/gu, ' ').trim();
+    if (line === '') continue;
+    if (UT_CANCEL_STAFF_RE.test(line)) {
+      currentHeadingOffice = null;
+      continue;
+    }
+
+    const headingMatch = UT_CANCEL_HEADING_RE.exec(line);
+    if (headingMatch?.groups !== undefined) {
+      const rawOff =
+        headingMatch.groups['off1'] ?? headingMatch.groups['off2'] ?? headingMatch.groups['off3'];
+      if (rawOff !== undefined && normalizeUtahCancelledOffice(rawOff) !== null) {
+        const termInHeading = /\b(2|4|two|four)[-\s]?year\b/iu.exec(rawOff);
+        currentHeadingTerm = parseTermYears2Or4(termInHeading?.[1]) ?? defaultTermYears;
+        currentHeadingOffice = rawOff;
+        continue;
+      }
+    }
+
+    const termPrefix = UT_CANCEL_TERM_PREFIX_RE.exec(line);
+    if (
+      termPrefix?.groups?.['years'] !== undefined &&
+      termPrefix.groups['rest'] !== undefined &&
+      currentHeadingOffice !== null
+    ) {
+      const years = parseTermYears2Or4(termPrefix.groups['years']);
+      for (const piece of termPrefix.groups['rest'].split(/\s*(?:;|,\s*(?=[A-Z])|\band\b)\s*/iu)) {
+        pushWinner(currentHeadingOffice, piece, years, line);
+      }
+      continue;
+    }
+
+    const nameDash = UT_CANCEL_NAME_DASH_OFFICE_RE.exec(line);
+    if (nameDash?.groups?.['name'] && nameDash.groups['office']) {
+      pushWinner(
+        nameDash.groups['office'],
+        nameDash.groups['name'],
+        parseTermYears2Or4(nameDash.groups['term']),
+        line,
+      );
+      continue;
+    }
+
+    const inlineOffice = UT_CANCEL_INLINE_OFFICE_NAME_RE.exec(line);
+    if (inlineOffice?.groups?.['office'] && inlineOffice.groups['name']) {
+      pushWinner(
+        inlineOffice.groups['office'],
+        inlineOffice.groups['name'],
+        parseTermYears2Or4(inlineOffice.groups['term']),
+        line,
+      );
+      continue;
+    }
+
+    if (currentHeadingOffice !== null && !line.includes(':')) {
+      const termM = /\b(2|4|two|four)[-\s]?year\b/iu.exec(line);
+      pushWinner(
+        currentHeadingOffice,
+        line,
+        parseTermYears2Or4(termM?.[1]) ?? currentHeadingTerm,
+        line,
+      );
+    }
+  }
+
+  if (winners.length === 0 && droppedExpiredCount === 0) {
+    return {
+      status: input.hasScanAttachment ? 'scan_attachment_only' : 'no_candidates_named',
+      body: input.bodyName,
+      bodyKind,
+      electionYear,
+      winners: [],
+      droppedExpiredCount: 0,
+      piiTokensStripped: strippedCount,
+      sourceUrl,
+    };
+  }
+
+  return {
+    status: 'extracted',
+    body: input.bodyName,
+    bodyKind,
+    electionYear,
+    winners,
+    droppedExpiredCount,
+    piiTokensStripped: strippedCount,
+    sourceUrl,
+  };
+}
+
+// --- Colorado School-Board Cancellation Notice Extractor & Watch Window (C.R.S. 1-5-208) -------
+
+export type CoSchoolCancellationWinner = {
+  readonly state: 'CO';
+  readonly district: string;
+  readonly office: 'Board of Education';
+  readonly seatLabel: string | null;
+  readonly name: string;
+  readonly first: string;
+  readonly middle: string | null;
+  readonly last: string;
+  readonly electionYear: number;
+  readonly termYears: 2 | 4;
+  readonly termEnd: IsoDate;
+  readonly statute: 'C.R.S. 1-5-208';
+  readonly sourceUrl: string | null;
+  readonly publishedDate: IsoDate | null;
+  readonly quote: string;
+};
+
+export type CoSchoolCancellationResult = {
+  readonly accepted: boolean;
+  readonly district: string | null;
+  readonly electionYear: number | null;
+  readonly winners: readonly CoSchoolCancellationWinner[];
+  readonly droppedExpiredCount: number;
+  readonly piiTokensStripped: number;
+  readonly sourceUrl: string | null;
+};
+
+const CO_CRS_15208_TRIGGER_RE =
+  /\b(?:1-5-208|notice\s+of\s+cancell?ation\s+of\s+(?:regular\s+)?(?:biennial\s+)?(?:school\s+)?election|regular\s+biennial\s+school\s+election\s+(?:is\s+)?(?:hereby\s+)?cancell?ed|cancell?ation\s+of\s+election\s+and\s+declaration\s+deeming\s+candidates?\s+elected)\b/iu;
+
+const CO_SCHOOL_DISTRICT_IN_NOTICE_RE =
+  /(?:^|[\n:–—]| - )\s*([A-Z][A-Za-z0-9'.&]*(?:(?:\s+|-(?=[A-Za-z0-9]))[A-Za-z0-9'.&]+){0,6}\s+School\s+District(?:\s+(?:No\.?\s*)?[A-Z0-9-]+)?)\b/u;
+
+const CO_DEO_OR_STAFF_RE =
+  /\b(?:designated\s+election\s+official|\bDEO\b|county\s+clerk|clerk\s+and\s+recorder|superintendent|board\s+secretary|secretary\s+to\s+the\s+board|notary\s+public|attested\s+by|signed\s+by|posted\s+by|published\s+by)\b/iu;
+
+const CO_DECLARED_LINE_RE =
+  /^(?:[-*•\d.)]+\s*)?(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})(?:\s*[-–—,:]\s*(?<detail>.+))?$/u;
+
+const CO_PROSE_DEEMED_ELECTED_RE =
+  /\b(?<name>[A-Z][A-Za-z.'’-]+(?:\s+[A-Z]\.?)?(?:\s+[A-Z][A-Za-z.'’-]+){1,3})\s+(?:is|has\s+been)\s+(?:hereby\s+)?(?:deemed|declared)\s+elected(?:\s+to\s+(?:the\s+)?(?:board\s+of\s+education|school\s+board|office\s+of\s+(?:school\s+)?director))?(?:[^.\n]{0,80})/gu;
+
+/**
+ * Extracts unopposed school-board directors declared elected in a Colorado `C.R.S. 1-5-208`
+ * Notice of Cancellation of Regular Biennial School Election (such as Dolores School District
+ * RE-4A's September 2025 cancellation notice declaring two directors elected to 2025-2029 terms).
+ *
+ * Excludes Designated Election Officials (DEOs), superintendents, clerks, and secretaries, strips
+ * all personal contact tokens at parse time, and applies the one-year reader floor
+ * (`isTermEndBeyondReaderFloor`).
+ */
+export function extractCoSchoolBoardCancellationNotice(input: {
+  readonly title: string;
+  readonly text: string;
+  readonly districtHint?: string | null;
+  readonly electionYear?: number | null;
+  readonly publishedDate?: IsoDate | null;
+  readonly readOn?: IsoDate | null;
+  readonly sourceUrl?: string | null;
+}): CoSchoolCancellationResult {
+  const { cleaned: scrubbed, strippedCount } = stripNoticePii(`${input.title}\n${input.text}`);
+  const sourceUrl = input.sourceUrl?.trim() || null;
+
+  if (!CO_CRS_15208_TRIGGER_RE.test(scrubbed)) {
+    return {
+      accepted: false,
+      district: input.districtHint ?? null,
+      electionYear: null,
+      winners: [],
+      droppedExpiredCount: 0,
+      piiTokensStripped: strippedCount,
+      sourceUrl,
+    };
+  }
+
+  const districtMatch = CO_SCHOOL_DISTRICT_IN_NOTICE_RE.exec(scrubbed);
+  const district = input.districtHint?.trim() || districtMatch?.[1]?.trim() || null;
+  if (district === null) {
+    return {
+      accepted: false,
+      district: null,
+      electionYear: null,
+      winners: [],
+      droppedExpiredCount: 0,
+      piiTokensStripped: strippedCount,
+      sourceUrl,
+    };
+  }
+
+  const yearMatch =
+    /\bNovember\s+\d{1,2},?\s+(20\d{2})\b/iu.exec(scrubbed) ??
+    /\b(202[13579]|203[13579])\s+(?:regular\s+)?(?:biennial\s+)?school\s+election\b/iu.exec(
+      scrubbed,
+    ) ??
+    /\b(202[13579]|203[13579])\s*[-–—]\s*(202[579]|203[13579])\b/u.exec(scrubbed);
+  const electionYear =
+    input.electionYear ??
+    (yearMatch?.[1] !== undefined
+      ? Number(yearMatch[1])
+      : input.publishedDate && isValidIsoDate(input.publishedDate)
+        ? Number(input.publishedDate.slice(0, 4))
+        : null);
+
+  if (electionYear === null) {
+    return {
+      accepted: false,
+      district,
+      electionYear: null,
+      winners: [],
+      droppedExpiredCount: 0,
+      piiTokensStripped: strippedCount,
+      sourceUrl,
+    };
+  }
+
+  const defaultTermYears: 2 | 4 =
+    /\b(?:2|two)[-\s]+year\s+term\b/iu.test(scrubbed) &&
+    !/\b(?:4|four)[-\s]+year\s+term\b/iu.test(scrubbed)
+      ? 2
+      : 4;
+
+  const winners: CoSchoolCancellationWinner[] = [];
+  const seen = new Set<string>();
+  let droppedExpiredCount = 0;
+
+  const pushDirector = (rawName: string, detail: string, quoteLine: string): void => {
+    if (CO_DEO_OR_STAFF_RE.test(rawName) || CO_DEO_OR_STAFF_RE.test(detail)) return;
+    const person = cleanUtahCandidateToken(rawName);
+    if (person === null) return;
+    const termM = /\b(2|4|two|four)[-\s]+year(?:\s+term)?\b/iu.exec(detail);
+    const spanM = /\b(20\d{2})\s*[-–—]\s*(20\d{2})\b/u.exec(detail);
+    let termYears: 2 | 4 = parseTermYears2Or4(termM?.[1]) ?? defaultTermYears;
+    let endYear = electionYear + termYears;
+    if (spanM?.[1] !== undefined && spanM[2] !== undefined) {
+      const diff = Number(spanM[2]) - Number(spanM[1]);
+      if (diff === 2 || diff === 4) {
+        termYears = diff;
+        endYear = Number(spanM[2]);
+      }
+    }
+    const termEnd: IsoDate = `${String(endYear)}-11-30`;
+    if (
+      input.readOn &&
+      !isTermEndBeyondReaderFloor(termEnd, input.readOn, {
+        state: 'CO',
+        unitKind: 'school_district',
+      })
+    ) {
+      droppedExpiredCount += 1;
+      return;
+    }
+    const seatM = /\b((?:Director\s+)?District\s+[A-Z0-9-]+|At[-\s]Large)\b/iu.exec(detail);
+    const seatLabel =
+      seatM?.[1]
+        ?.replace(/^Director\s+/iu, '')
+        .replace(/\s+/gu, ' ')
+        .trim() ?? null;
+    const key = person.full.toLowerCase();
+    if (seen.has(key)) return;
+    seen.add(key);
+    const safeQuote = stripNoticePii(quoteLine).cleaned.replace(/\s+/gu, ' ').trim().slice(0, 220);
+    if (looksPersonal(safeQuote)) return;
+    winners.push({
+      state: 'CO',
+      district,
+      office: 'Board of Education',
+      seatLabel,
+      name: person.full,
+      first: person.first,
+      middle: person.middle,
+      last: person.last,
+      electionYear,
+      termYears,
+      termEnd,
+      statute: 'C.R.S. 1-5-208',
+      sourceUrl,
+      publishedDate:
+        input.publishedDate && isValidIsoDate(input.publishedDate) ? input.publishedDate : null,
+      quote: safeQuote,
+    });
+  };
+
+  // Prose `Jane Sample is hereby deemed elected ...`
+  CO_PROSE_DEEMED_ELECTED_RE.lastIndex = 0;
+  for (const m of scrubbed.matchAll(CO_PROSE_DEEMED_ELECTED_RE)) {
+    if (m.groups?.['name']) {
+      pushDirector(m.groups['name'], m[0], m[0]);
+    }
+  }
+
+  let inDeclaredBlock = false;
+  for (const rawLine of scrubbed.split('\n')) {
+    const line = rawLine.replace(/\s+/gu, ' ').trim();
+    if (line === '') continue;
+    if (CO_DEO_OR_STAFF_RE.test(line)) {
+      inDeclaredBlock = false;
+      continue;
+    }
+    if (
+      /\b(?:following\s+(?:candidates?|persons?|individuals?)[^:\n]{0,80}(?:deemed|declared)\s+elected|candidates?\s+(?:deemed|declared)\s+elected|elected\s+by\s+acclamation)\b/iu.test(
+        line,
+      )
+    ) {
+      inDeclaredBlock = true;
+      const afterColon = line.split(':').slice(1).join(':').trim();
+      if (afterColon !== '') {
+        for (const piece of afterColon.split(/\s*(?:;|,\s*(?=[A-Z])|\band\b)\s*/iu)) {
+          const itemMatch = CO_DECLARED_LINE_RE.exec(piece.trim());
+          if (itemMatch?.groups?.['name']) {
+            pushDirector(itemMatch.groups['name'], itemMatch.groups['detail'] ?? line, line);
+          }
+        }
+      }
+      continue;
+    }
+    if (inDeclaredBlock) {
+      if (
+        /^(?:dated|signed|posted|published|attested|pursuant|whereas|notice\s+is\s+hereby)\b/iu.test(
+          line,
+        )
+      ) {
+        inDeclaredBlock = false;
+        continue;
+      }
+      const itemMatch = CO_DECLARED_LINE_RE.exec(line);
+      if (itemMatch?.groups?.['name']) {
+        pushDirector(itemMatch.groups['name'], itemMatch.groups['detail'] ?? '', line);
+      }
+    }
+  }
+
+  return {
+    accepted: winners.length > 0 || droppedExpiredCount > 0,
+    district,
+    electionYear,
+    winners,
+    droppedExpiredCount,
+    piiTokensStripped: strippedCount,
+    sourceUrl,
+  };
+}
+
+export type CoSchoolCancellationWatchWindow = {
+  readonly id: 'co-crs-1-5-208-school-cancellations';
+  readonly state: 'CO';
+  readonly statute: 'C.R.S. 1-5-208';
+  readonly cadence: 'daily';
+  readonly oddYearsOnly: true;
+  readonly startMonthDay: '08-25';
+  readonly endMonthDay: '09-30';
+  readonly firstWindowStart: '2027-08-25';
+  readonly firstWindowEnd: '2027-09-30';
+  readonly targets: readonly ['county_clerks', 'school_districts'];
+  readonly purpose: string;
+};
+
+/**
+ * Scheduled daily watch window for Colorado school-board election cancellation notices under
+ * C.R.S. 1-5-208 (`Aug 25` through `Sep 30` in odd-numbered years, starting 2027). Newspapers
+ * remove cancellation notices within a year, so county clerk and district notice pages must be
+ * archived daily during the 63-day pre-election cancellation period.
+ */
+export const CO_SCHOOL_CANCELLATION_WATCH_WINDOW: CoSchoolCancellationWatchWindow = Object.freeze({
+  id: 'co-crs-1-5-208-school-cancellations',
+  state: 'CO',
+  statute: 'C.R.S. 1-5-208',
+  cadence: 'daily',
+  oddYearsOnly: true,
+  startMonthDay: '08-25',
+  endMonthDay: '09-30',
+  firstWindowStart: '2027-08-25',
+  firstWindowEnd: '2027-09-30',
+  targets: ['county_clerks', 'school_districts'],
+  purpose:
+    'Capture Colorado county clerk and school district C.R.S. 1-5-208 election cancellation notices daily in odd years before newspapers remove them.',
+});
+
+/** Returns the `[start, end]` ISO dates of the Colorado school cancellation watch window for an odd year >= 2027, or null. */
+export function coSchoolCancellationWatchWindowForYear(
+  year: number,
+): { readonly start: IsoDate; readonly end: IsoDate } | null {
+  if (!Number.isInteger(year) || year < 2027 || year % 2 === 0) return null;
+  return {
+    start: `${String(year)}-${CO_SCHOOL_CANCELLATION_WATCH_WINDOW.startMonthDay}`,
+    end: `${String(year)}-${CO_SCHOOL_CANCELLATION_WATCH_WINDOW.endMonthDay}`,
+  };
+}
+
+/** True when `dateIso` falls inside an active odd-year Colorado C.R.S. 1-5-208 cancellation watch window (starting 2027-08-25). */
+export function isCoSchoolCancellationWatchActive(dateIso: IsoDate): boolean {
+  if (!isValidIsoDate(dateIso)) return false;
+  const year = Number(dateIso.slice(0, 4));
+  const window = coSchoolCancellationWatchWindowForYear(year);
+  if (window === null) return false;
+  return dateIso >= window.start && dateIso <= window.end;
+}
