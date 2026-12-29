@@ -732,7 +732,7 @@ describe('FundingSection', () => {
       ...STATES.covered,
       period: {
         ...STATES.covered.period,
-        figures: null,
+        glance: null,
         gifts: null,
         totals: [],
         groups: [],

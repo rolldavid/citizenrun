@@ -363,6 +363,11 @@ export type NotificationView =
       /** @nullable */
       asOf: string | null;
       /** @nullable */
+      before: {
+        totalReceiptsCents: number;
+        asOf: string;
+      } | null;
+      /** @nullable */
       sourceUrl: string | null;
     }
   | {

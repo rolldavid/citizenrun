@@ -48,6 +48,13 @@ import {
   TRACK_NOT_KNOWN,
   TRACK_STATE,
 } from '@/lib/view-models/__fixtures__/track-record';
+import {
+  CAMPAIGNS_KNOWN,
+  CAMPAIGNS_MIXED,
+  CAMPAIGNS_NOT_KNOWN,
+  SEAT_KNOWN,
+  SEAT_UNPROVEN,
+} from '@/lib/view-models/__fixtures__/race-campaigns';
 import { runStateFor } from '@/lib/view-models/run-state';
 
 import type { PublicPageChrome } from '@/features/nudges';
@@ -632,6 +639,8 @@ const OFFICE: OfficeDetail = {
   noDate: null,
   incomingWinners: null,
   lastBallot: null,
+  raceCampaigns: { status: 'not_known', measure: 'raised', campaigns: [], unread: 0 },
+  seatCampaigns: { measure: 'raised', races: [] },
   raceOutside: {
     status: 'not_known',
     candidates: [],
@@ -2691,6 +2700,44 @@ export const officeTrackRecords: OfficeViewModel = withDepth(
 export const officeRaceOutside: OfficeViewModel = withDepth([TRACK_KNOWN, TRACK_STATE], RACE_KNOWN);
 export const officeRaceOutsideMany: OfficeViewModel = withDepth([TRACK_KNOWN], RACE_MANY);
 export const officeRaceOutsideNotKnown: OfficeViewModel = withDepth([], RACE_NOT_KNOWN);
+
+/** The same office with the campaign money of its race and of its last races as given. */
+function withCampaigns(
+  base: OfficeViewModel,
+  raceCampaigns: OfficeDetail['raceCampaigns'],
+  seatCampaigns: OfficeDetail['seatCampaigns'],
+): OfficeViewModel {
+  const data = dataOf(base);
+  // The people of the race are those the page lists, under the ids it knows them by.
+  const known = [CAROL_WYNN, LUIS_MARRERO, DANA_OKAFOR];
+  const campaigns = raceCampaigns.campaigns.map((each) => ({
+    ...each,
+    personId: known.find(({ name }) => name === each.name)?.id ?? each.personId,
+  }));
+  return ready({
+    ...data,
+    office: { ...data.office, raceCampaigns: { ...raceCampaigns, campaigns }, seatCampaigns },
+  });
+}
+
+// Everyone in the race side by side, what others spent under it, and what the last races cost; then
+// a race nothing is known of, where one line speaks for both.
+export const officeRaceMoney: OfficeViewModel = withCampaigns(
+  officeRaceOutside,
+  CAMPAIGNS_KNOWN,
+  SEAT_KNOWN,
+);
+/** Money that is not of this race alone, people who no longer run, and no known last winner. */
+export const officeRaceMoneyMixed: OfficeViewModel = withCampaigns(
+  officeRaceOutside,
+  CAMPAIGNS_MIXED,
+  SEAT_UNPROVEN,
+);
+export const officeRaceMoneyNotKnown: OfficeViewModel = withCampaigns(
+  officeRaceOutsideNotKnown,
+  CAMPAIGNS_NOT_KNOWN,
+  { measure: 'raised', races: [] },
+);
 
 export const officeMapStill = ready(officeReadyData, false, true);
 export const officeMapApproximate = ready(

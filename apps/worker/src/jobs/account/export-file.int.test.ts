@@ -1,12 +1,18 @@
+import { mkdtemp, open, readFile, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   bookmarks,
   districts,
   fieldReports,
   issues,
+  markAccountDeleting,
   offices,
+  READ_PAGE_ROWS,
   userDistricts,
   users,
 } from '@citizenrun/db';
+import type { Db } from '@citizenrun/db';
 import {
   getTestBucket,
   getTestDb,
@@ -14,29 +20,64 @@ import {
   insertDeclaration,
   insertFeedHide,
   insertOffice,
+  insertPost,
   insertUser,
   insertUserAffinity,
   resetStorage,
 } from '@citizenrun/db/testing';
 import { ExportFileSchema, resolveNotificationSettings } from '@citizenrun/shared';
+import type { ExportFile } from '@citizenrun/shared';
 import { loadKeyRing } from '@citizenrun/shared/crypto';
 import type { KeyRing } from '@citizenrun/shared/crypto';
 import { mediaUrl } from '@citizenrun/shared/storage';
 import { FakeClock, marker } from '@citizenrun/shared/testing';
-import { asc, eq } from 'drizzle-orm';
+import { asc, eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it } from 'vitest';
+import type { Bucket } from '../../lib/storage.ts';
 import { testWorkerEnv } from '../../testing/env.ts';
 import { insertEveryKind } from '../../testing/every-kind.ts';
-import { buildExportFile } from './export-file.ts';
+import { ExportOwnerGoneError, writeExportFile } from './export-file.ts';
 import type { FeatureSections } from './export-file.ts';
 
 // The feature's sections, which J-account.export reads; these cases read the launch tables only.
 const NO_FEATURE_ROWS: FeatureSections = {
   recordReportsFiled: [],
   repliesWritten: [],
-  conversations: [],
+  conversations: () => Promise.resolve(),
   rooms: [],
 };
+
+const TEXT = 'Fixture \u00e9 \u6f22\u5b57 \ud83d\uddf3 "quoted" \\ and\nthe next line';
+
+// Writes the file as the job does and reads it back.
+async function buildExportFile(
+  db: Db,
+  media: Bucket,
+  userId: string,
+  now: Date,
+  feature: FeatureSections,
+  onPage: () => Promise<void> = () => Promise.resolve(),
+): Promise<ExportFile> {
+  const dir = await mkdtemp(join(tmpdir(), 'export-test-'));
+  try {
+    const path = join(dir, 'export.json');
+    const file = await open(path, 'wx');
+    let size: number;
+    try {
+      size = await writeExportFile(file, { db, media, userId, now, onPage }, feature);
+    } finally {
+      await file.close();
+    }
+    const text = await readFile(path, 'utf8');
+    expect(size).toBe(Buffer.byteLength(text));
+    const parsed = ExportFileSchema.parse(JSON.parse(text));
+    // Nothing is in the file that the schema does not name, and its sections are in its order.
+    expect(JSON.stringify(parsed)).toBe(text);
+    return parsed;
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+}
 
 function testKeys(): KeyRing {
   const env = testWorkerEnv();
@@ -56,6 +97,79 @@ beforeEach(async () => {
 });
 
 describe('the export file', () => {
+  it('holds every row of a history longer than a page, once and in order', async () => {
+    const db = getTestDb();
+    const media = await getTestBucket('media');
+    const now = new FakeClock().now();
+    const user = await insertUser(db);
+    const other = await insertUser(db);
+    const host = await insertPost(db, { authorId: other.id });
+    const rows = 2 * READ_PAGE_ROWS + 1;
+    const ids = (group: string): string[] =>
+      Array.from(
+        { length: rows },
+        (_, i) => `${i.toString(16).padStart(8, '0')}-${group}-7000-8000-${user.id.slice(-12)}`,
+      );
+    const [postIds, commentIds] = [ids('0001'), ids('0002')];
+    await db.execute(
+      sql`insert into posts (id, author_id, kind, caption, status)
+          select unnest(${sql.param(postIds)}::uuid[]), ${user.id}::uuid, 'post', ${TEXT}, 'live'`,
+    );
+    await db.execute(
+      sql`insert into comments (id, post_id, author_id, body, status)
+          select unnest(${sql.param(commentIds)}::uuid[]), ${host.id}::uuid, ${user.id}::uuid,
+                 ${TEXT}, 'live'`,
+    );
+    await db.execute(
+      sql`insert into likes (user_id, post_id, created_at)
+          select ${user.id}::uuid, unnest(${sql.param(postIds)}::uuid[]), ${now.toISOString()}::timestamptz`,
+    );
+    // Tags of a post on each page.
+    const tagged = [0, READ_PAGE_ROWS, rows - 1].map((i) => postIds[i] ?? '');
+    for (const postId of tagged) {
+      await db.execute(
+        sql`insert into post_tags (post_id, target_type, target_id)
+            values (${postId}::uuid, 'user', ${other.id}::uuid)`,
+      );
+    }
+    let pages = 0;
+
+    const file = await buildExportFile(db, media, user.id, now, NO_FEATURE_ROWS, () => {
+      pages += 1;
+      return Promise.resolve();
+    });
+
+    expect(file.posts.map((post) => post.id)).toEqual(postIds);
+    expect(file.posts.filter((post) => post.tags.length > 0).map((post) => post.id)).toEqual(
+      tagged,
+    );
+    expect(file.comments.map((comment) => comment.id)).toEqual(commentIds);
+    expect(new Set(file.comments.map((comment) => comment.body))).toEqual(new Set([TEXT]));
+    expect(file.likes.map((like) => like.postId)).toEqual(postIds);
+    expect(pages).toBeGreaterThanOrEqual(9);
+  });
+
+  it('stops at the next page once the account is being deleted', async () => {
+    const db = getTestDb();
+    const media = await getTestBucket('media');
+    const user = await insertUser(db);
+    await insertPost(db, { authorId: user.id });
+    let pages = 0;
+    const writing = buildExportFile(
+      db,
+      media,
+      user.id,
+      new FakeClock().now(),
+      NO_FEATURE_ROWS,
+      async () => {
+        pages += 1;
+        await db.transaction((tx) => markAccountDeleting(tx, user.id));
+      },
+    );
+    await expect(writing).rejects.toThrow(ExportOwnerGoneError);
+    expect(pages).toBe(1);
+  });
+
   it('maps the account from its columns', async () => {
     const now = new FakeClock().now();
     const media = await getTestBucket('media');

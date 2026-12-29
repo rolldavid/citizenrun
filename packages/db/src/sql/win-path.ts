@@ -691,6 +691,7 @@ export type WinPathPersonCycleRow = {
   cycle: number;
   electionId: string | null;
   candidateIds: string[];
+  linkedCommittees: unknown;
   campaignReportFiled: boolean;
   totalReceiptsCents: number | null;
   typeBreakdown: unknown;
@@ -738,6 +739,7 @@ type PersonCycleDbRow = {
   cycle: number;
   election_id: string | null;
   candidate_ids: string[];
+  linked_committees: unknown;
   campaign_report_filed: boolean;
   total_receipts_cents: number | string | null;
   type_breakdown: unknown;
@@ -801,7 +803,8 @@ async function personCycleRows(
             as ps(person_id, scope)
         )
         select pc.person_id, pc.scope, pc.cycle, pc.election_id, pc.candidate_ids,
-               pc.campaign_report_filed, pc.total_receipts_cents::float8 as total_receipts_cents,
+               pc.linked_committees, pc.campaign_report_filed,
+               pc.total_receipts_cents::float8 as total_receipts_cents,
                pc.type_breakdown, pc.individual_itemised_cents::float8 as individual_itemised_cents,
                pc.individual_unitemised_cents::float8 as individual_unitemised_cents,
                pc.candidate_contributions_cents::float8 as candidate_contributions_cents,
@@ -818,6 +821,7 @@ async function personCycleRows(
     cycle: row.cycle,
     electionId: row.election_id,
     candidateIds: row.candidate_ids,
+    linkedCommittees: row.linked_committees,
     campaignReportFiled: row.campaign_report_filed,
     totalReceiptsCents: cents(row.total_receipts_cents),
     typeBreakdown: row.type_breakdown,
@@ -903,6 +907,9 @@ export type WinBenchmarkRead = {
   cycles: number[];
   sample: number;
   medianReceiptsCents: number | null;
+  /** What the winners spent in the middle, and how many of them it is of; null under five. */
+  medianSpentCents: number | null;
+  spentSample: number | null;
   groupLevel: string;
   checkedAt: Date;
 };
@@ -915,6 +922,8 @@ type BenchmarkDbRow = {
   cycles: Array<number | string>;
   sample: number;
   median_receipts_cents: number | string | null;
+  median_spent_cents: number | string | null;
+  spent_sample: number | null;
   group_level: string;
   checked_at: Date | string;
 };
@@ -949,7 +958,8 @@ export async function winBenchmarkRows(
         )
         select distinct on (g.n)
                g.n, b.scope, b.office_type_id, b.state::text as state, b.cycles, b.sample,
-               b.median_receipts_cents::float8 as median_receipts_cents, b.group_level,
+               b.median_receipts_cents::float8 as median_receipts_cents,
+               b.median_spent_cents::float8 as median_spent_cents, b.spent_sample, b.group_level,
                b.checked_at
         from g
         join money_win_benchmarks b on b.scope = g.scope and b.office_type_id = g.office_type_id
@@ -969,6 +979,8 @@ export async function winBenchmarkRows(
       cycles: row.cycles.map(Number),
       sample: row.sample,
       medianReceiptsCents: cents(row.median_receipts_cents),
+      medianSpentCents: cents(row.median_spent_cents),
+      spentSample: row.spent_sample,
       groupLevel: row.group_level,
       checkedAt: instant(row.checked_at),
     });

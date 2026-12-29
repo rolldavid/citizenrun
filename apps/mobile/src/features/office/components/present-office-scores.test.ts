@@ -504,6 +504,8 @@ describe('what Ease is worked out from', () => {
     });
     const benchmark = {
       medianReceiptsCents: 10_000_000,
+      medianSpentCents: null,
+      spentSample: null,
       sample: 7,
       cycles: [2024, 2022],
       groupLevel: 'state' as const,

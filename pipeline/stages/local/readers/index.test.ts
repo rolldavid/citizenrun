@@ -719,6 +719,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'mo-jackson-central-committee',
     'mo-greene-central-committee',
     'mo-edcounsel-school-boards',
+    'mo-auditor-afr',
   ],
   MS: [
     'ms-sos-county-officials',

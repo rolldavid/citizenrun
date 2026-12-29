@@ -149,6 +149,21 @@ describe('GET /c/:slug/funding', () => {
     );
   });
 
+  it('the total of a person with several campaigns never stands without saying that some may be missing', async () => {
+    await app.deps.db.execute(
+      sql`update money_person_cycles set candidate_ids = array['H9ZZ00001', 'S6ZZ00001']
+          where person_id = ${fixture.personIds[0] ?? ''}::uuid`,
+    );
+    const said =
+      'Raised $4,000,000 in 2025-26. Some of their campaigns in this period may not be in these amounts.';
+    for (const path of [`/c/${holderSlug()}/funding`, `/c/${holderSlug()}`]) {
+      const head = headOf(await okPage(await get(path)));
+      // The description, and what a link preview shows of it.
+      expect(head.split('Raised $4,000,000').length, path).toBeGreaterThan(1);
+      expect(head.split(said).length, path).toBe(head.split('Raised $4,000,000').length);
+    }
+  });
+
   it('a total that is not known is said in words, never as a figure', async () => {
     const path = `/c/${holderSlug()}/funding`;
     await app.deps.db.execute(

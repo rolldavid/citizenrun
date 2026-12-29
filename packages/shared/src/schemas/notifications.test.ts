@@ -160,6 +160,7 @@ const VIEWS: {
     cycle: 2026,
     totalReceiptsCents: 12_345_600,
     asOf: '2027-01-15',
+    before: { totalReceiptsCents: 9_000_000, asOf: '2026-12-31' },
     sourceUrl: 'https://filings.example.test/fixture/1',
   },
   government_ends: {

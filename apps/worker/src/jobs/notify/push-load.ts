@@ -971,6 +971,7 @@ export async function loadPushRows(
             totalReceiptsCents: total.totalReceiptsCents,
             cycle: row.cycle,
             asOf: total.asOf,
+            before: total.before,
           });
         }
         break;

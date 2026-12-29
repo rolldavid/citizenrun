@@ -64,6 +64,10 @@ import {
   readMoMcmeaCoroners,
 } from '../../../sources/state-local-rosters/mo-mcmea-coroners.ts';
 import {
+  MO_AUDITOR_AFR,
+  readMoAuditorAfrs,
+} from '../../../sources/audit-rosters/mo-auditor-afr.ts';
+import {
   MO_MCTA_TREASURERS,
   readMoMctaTreasurers,
 } from '../../../sources/state-local-rosters/mo-mcta-treasurers.ts';
@@ -102,6 +106,14 @@ export const READERS: readonly DirectoryReader[] = [
   [MO_JACKSON_CENTRAL_COMMITTEE.key, (ctx) => readMoJacksonCentralCommittee(ctx)],
   [MO_GREENE_CENTRAL_COMMITTEE.key, (ctx) => readMoGreeneCentralCommittee(ctx)],
   [MO_EDCOUNSEL_SCHOOL_BOARDS.key, (ctx) => readMoEdcounselSchoolBoards(ctx)],
+  [
+    MO_AUDITOR_AFR.key,
+    (ctx) =>
+      readMoAuditorAfrs(ctx, {
+        districtSubtypes: ['e911'],
+        enforceElectedE911Guard: true,
+      }),
+  ],
 ];
 
 export const GATED_READERS: readonly string[] = [

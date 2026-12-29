@@ -486,6 +486,21 @@ describe('POST /v1/shares: what may be shared', () => {
     }
   });
 
+  it('refuses the total of a person with several campaigns, and an earlier share says no amount', async () => {
+    const as = await member();
+    const money = await funded();
+    const { post: earlier } = await share(as, 'money', money.key);
+    await db.execute(
+      sql`update money_person_cycles set candidate_ids = array['H9ZZ97001', 'S6ZZ97001']
+          where person_id = ${money.person.id}::uuid`,
+    );
+    const response = await post(as, { id: idAt(now()), type: 'money', key: money.key });
+    await expectEnvelope(response, 'shared_item_unavailable');
+    const shown = await preview(null, 'money', money.key);
+    expect(shown.refusal).toBe('not_shareable');
+    expect(JSON.stringify([shown, await sharedOf(null, earlier.id)])).not.toContain('400000000');
+  });
+
   it('refuses a withdrawn vote, a total with no day and an office out of use', async () => {
     const as = await member();
     const money = await funded();

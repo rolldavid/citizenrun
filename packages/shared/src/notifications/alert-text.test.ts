@@ -83,6 +83,23 @@ describe('newMoneySentence', () => {
     ).toBe('Fixture Holder has raised $1,234,568 in 2025-26, as of Jan 31, 2027.');
   });
 
+  it('names the total before the newest report with its own day', () => {
+    const total = {
+      person: 'Fixture Holder',
+      totalReceiptsCents: 123_456_789,
+      cycle: 2026,
+      asOf: '2026-09-30',
+      before: { totalReceiptsCents: 90_000_000, asOf: '2026-06-30' },
+    };
+    expect(newMoneySentence(total, t, 'en')).toBe(
+      'Fixture Holder has raised $1,234,568 in 2025-26, as of Sep 30, 2026. It was $900,000 as of Jun 30, 2026.',
+    );
+    // An answer from before the field says what it always said.
+    expect(newMoneySentence({ ...total, before: undefined }, t, 'en')).toBe(
+      'Fixture Holder has raised $1,234,568 in 2025-26, as of Sep 30, 2026.',
+    );
+  });
+
   it('names no day where the report states none', () => {
     const undated = {
       person: 'Fixture Holder',

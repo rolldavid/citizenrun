@@ -41,10 +41,11 @@ export function federalFunding(over: Partial<FundingPeriod> = {}): TrackRecord['
       from: '2025-01-01',
       to: '2026-12-31',
       through: THROUGH,
-      raisedCents: 412_345_600,
+        raisedCents: 412_345_600,
       smallDonorShareBp: 2500,
       giftCount: 9_480,
       averageGiftCents: 19_432,
+      severalCampaigns: false,
       ...over,
     },
   };

@@ -11,7 +11,12 @@ import {
   notificationDeepLink,
   peopleNamed,
 } from '@citizenrun/shared';
-import type { CandidacyNews, TFunction as FormatT, SuspendedReason } from '@citizenrun/shared';
+import type {
+  CandidacyNews,
+  TFunction as FormatT,
+  MoneyBefore,
+  SuspendedReason,
+} from '@citizenrun/shared';
 import type { NotificationsT } from '../email/render.ts';
 import type { PushMessage } from '../push.ts';
 import { groupInvitedText, roomReplyText } from './chats.ts';
@@ -189,6 +194,8 @@ export type PushRow =
       cycle: number;
       /** The calendar date the total is as of; null where the reports state none. */
       asOf: string | null;
+      /** The total before the newest report and its day; null where the reports do not say it. */
+      before: MoneyBefore | null;
     }
   | {
       type: 'result_certified';

@@ -11,6 +11,10 @@ export type WinBenchmark = {
   medianReceiptsCents: number | null;
   /** @minimum 0 */
   sample: number;
+  /** @nullable */
+  medianSpentCents: number | null;
+  /** @nullable */
+  spentSample: number | null;
   cycles: number[];
   groupLevel: WinBenchmarkGroupLevel;
   checkedAt: string;

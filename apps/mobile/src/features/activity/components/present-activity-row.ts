@@ -6,10 +6,12 @@ import {
   formatDate,
   formatLocalTime,
   localDateTimeIn,
+  moneyBeforeSentence,
   newMoneySentence,
   newVoteNote,
   newVoteSentence,
   relativeAge,
+  sentOrNull,
 } from '@citizenrun/shared';
 import type { NotificationView, TFunction, UserSummary } from '@citizenrun/shared';
 import { createElement } from 'react';
@@ -463,6 +465,8 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
     }
     case 'new_money': {
       const { totalReceiptsCents, asOf, cycle } = n;
+      // An older answer does not send it.
+      const before = sentOrNull(n.before);
       if (totalReceiptsCents === null) {
         return null;
       }
@@ -471,12 +475,19 @@ function partsOf(row: ActivityRow, t: TFunction, ctx: ActivityRowCtx): Parts | n
         ...noted(
           sentence((name) =>
             newMoneySentence(
-              { person: name(n.person.name), totalReceiptsCents, cycle, asOf },
+              {
+                person: name(n.person.name),
+                totalReceiptsCents,
+                cycle,
+                asOf,
+              },
               t,
               ctx.locale,
             ),
           ),
           [
+            // In the note, which is drawn whole: the sentence is cut after three lines.
+            before === null || asOf === null ? null : moneyBeforeSentence(before, t, ctx.locale),
             alertOfficeNote(n.office.title, t),
             n.count > 1 ? t('notifications:newMoney.rowMore', { count: n.count - 1 }) : null,
             sourceNote(n.sourceUrl, t),

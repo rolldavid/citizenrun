@@ -1268,6 +1268,61 @@ export const fundingCampaignMoney: FundingSectionModel = sectionReady(
   }),
 );
 
+/** The same campaign with its own summary: what it spent, its cash and debts, and where gifts came from. */
+export const fundingCampaignTotals: FundingSectionModel = (() => {
+  const { data } = fundingCampaignMoney;
+  return {
+    ...fundingCampaignMoney,
+    data: {
+      ...data,
+      money: {
+        ...data.money,
+        periods: data.money.periods.map((period) => ({
+          ...period,
+          totals: {
+            spentCents: 197_163_000,
+            cashCents: 51_230_000,
+            cashBelowZero: false,
+            debtsCents: 12_000_000,
+            balancesAsOf: FIXTURE_THROUGH,
+            coveredFrom: '2025-01-01',
+            loansRepaidCents: 3_000_000,
+            homeStateShareBp: 6_400,
+            homeDistrictShareBp: 3_800,
+            districtUnsureShareBp: 450,
+          },
+        })),
+      },
+    },
+  };
+})();
+
+/** The money of a person with several campaigns, whose cash was filed below zero. */
+export const fundingSeveralCampaigns: FundingSectionModel = (() => {
+  const { data } = fundingCampaignTotals;
+  return {
+    ...fundingCampaignTotals,
+    data: {
+      ...data,
+      money: {
+        ...data.money,
+        periods: data.money.periods.map((period) => ({
+          ...period,
+          severalCampaigns: true,
+          raised:
+            period.raised === null
+              ? null
+              : { ...period.raised, template: 'money.raised_campaigns' as const },
+          totals:
+            period.totals == null
+              ? null
+              : { ...period.totals, cashCents: null, cashBelowZero: true },
+        })),
+      },
+    },
+  };
+})();
+
 /** Too few people gave for their industries to be shown, and the person put nothing in. */
 export const fundingFewGivers: FundingSectionModel = sectionReady(
   personMoney({

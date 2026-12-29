@@ -590,6 +590,16 @@ describe('loadPushRows, the social and account notice types', () => {
     expect(await read()).toEqual(['new_money']);
     // The report states no last day, and the day it was read is not said in its place.
     expect(await load()).toMatchObject([{ totalReceiptsCents: 1_000_000, asOf: null }]);
+    // Of a person with several campaigns nobody knows which ones the total holds.
+    const campaigns = (ids: string[]) =>
+      db.execute(
+        sql`update money_person_cycles set candidate_ids = ${sql.param(ids)}::text[]
+            where person_id = ${holder.id}::uuid`,
+      );
+    await campaigns(['H6ZZ00001', 'S6ZZ00001']);
+    expect(await read()).toEqual([]);
+    await campaigns(['H6ZZ00001']);
+    expect(await read()).toEqual(['new_money']);
     await insertRecordOverride(db, {
       targetType: 'finance_link',
       targetKey: link.sourceKey,

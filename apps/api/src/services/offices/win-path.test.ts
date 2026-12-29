@@ -735,6 +735,8 @@ describe('buildWinPath', () => {
       holders: [],
       benchmark: {
         medianReceiptsCents: null,
+        medianSpentCents: null,
+        spentSample: null,
         sample: 3,
         cycles: [2024, 2022],
         groupLevel: 'state',

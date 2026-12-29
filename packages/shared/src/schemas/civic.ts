@@ -35,7 +35,12 @@ import {
   sourcedSchema,
 } from './common.ts';
 import { MoneyCoverageSchema } from './money-coverage.ts';
-import { RaceOutsideMoneySchema, TrackRecordFundingSchema } from './race-money.ts';
+import {
+  RaceCampaignsSchema,
+  RaceOutsideMoneySchema,
+  SeatCampaignsSchema,
+  TrackRecordFundingSchema,
+} from './race-money.ts';
 import { PersonRecordCoverageSchema } from './record-coverage.ts';
 import { MemberVoteOptionSchema, RenderedLineSchema } from './record-line.ts';
 import { UserSummarySchema } from './users.ts';
@@ -1238,6 +1243,9 @@ export const WinBenchmarkSchema = z
     /** null when the sample is under five. */
     medianReceiptsCents: nullableInt,
     sample: z.number().int().min(0),
+    /** What the winners spent in the middle, and how many of them it is of; null under five. An older answer sends neither. */
+    medianSpentCents: nullableInt,
+    spentSample: nullableInt,
     /** The cycles read, newest first. */
     cycles: z.array(z.number().int()),
     groupLevel: z.enum(['state', 'national']),
@@ -1819,6 +1827,13 @@ export const OfficeDetailSchema = OfficeSummarySchema.extend({
   candidatesCount: z.number().int().min(0),
   /** Outside spending in the race, of everyone in it, in the candidate list's order (D-1117). */
   raceOutside: RaceOutsideMoneySchema,
+  /**
+   * What everyone in the race raised, spent and had left, in the candidate list's order. An older
+   * answer sends neither this nor the next.
+   */
+  raceCampaigns: RaceCampaignsSchema,
+  /** The money of the winner and the runner-up in the last races of the seat. */
+  seatCampaigns: SeatCampaignsSchema,
   declaredRunners: z.array(PublicDeclarationViewSchema),
   declaredRunnersCount: z.number().int().min(0),
   /** The campaign-finance reports due from today for the office's level, type and upcoming elections; at most 12. */
