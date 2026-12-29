@@ -15,6 +15,8 @@ sources:
     quote: 'Northwest Arctic Borough Assembly official member roster (11 assembly seats A through K).'
   - url: https://www.denaliborough.org/assembly_officials
     quote: 'Denali Borough Assembly official member roster (7 assembly seats A through G).'
+  - url: https://www.coldbayak.org/mayor_council
+    quote: 'City of Cold Bay Mayor & City Council official page listing seven second-class council seats A through G under AS 29.20.130 (Seat C vacant).'
 sizes:
   - state: AK
     unit_key: census:100209
@@ -196,4 +198,14 @@ sizes:
     derived_from: 'Alaska DCRA Elected Officials City Councils and Borough Assemblies layers: 6 assembly seats for City and Borough of Wrangell.'
     grade: A
     as_of: 2026
+  - state: AK
+    unit_key: census:137163
+    office_type_id: city-council
+    seats: 7
+    basis: charter_or_official_record
+    source: 6
+    derived_from: 'City of Cold Bay official council page (7 second-class council seats A through G under AS 29.20.130; Seat C open).'
+    grade: A
+    as_of: 2026
+    replaces_default: true
 removals: []

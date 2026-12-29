@@ -4084,13 +4084,13 @@ describe('data/county-local-directories.yaml', () => {
     const ks = byState('KS');
     const oh = byState('OH');
     const mo = byState('MO');
-    expect(entries).toHaveLength(470);
+    expect(entries).toHaveLength(476);
     expect(ca).toHaveLength(16);
     expect(wi).toHaveLength(39);
     expect(ny).toHaveLength(33);
     expect(mi).toHaveLength(28);
     expect(il).toHaveLength(43);
-    expect(mn).toHaveLength(48);
+    expect(mn).toHaveLength(54);
     expect(nd).toHaveLength(25);
     expect(sd).toHaveLength(17);
     expect(ks).toHaveLength(37);
@@ -4116,7 +4116,7 @@ describe('data/county-local-directories.yaml', () => {
     expect(byState('LA')).toHaveLength(1);
     expect(byState('MS')).toHaveLength(1);
     expect(byState('TN')).toHaveLength(18);
-    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(470);
+    expect(new Set(entries.map((entry) => entry.directory)).size).toBe(476);
     expect(entries.filter((entry) => entry.shape === 'plains_county_book')).toHaveLength(79);
     expect(entries.filter((entry) => entry.shape === 'oh_county_book')).toHaveLength(32);
     expect(entries.filter((entry) => entry.shape === 'midwest_local_book')).toHaveLength(2);
@@ -4215,6 +4215,7 @@ describe('data/county-local-directories.yaml', () => {
     ).toBe(true);
     expect(mn.filter((entry) => entry.shape === 'town_pages').map((e) => e.county)).toEqual([
       'Otter Tail',
+      'Cottonwood',
       'Aitkin',
       'McLeod',
       'Grant',

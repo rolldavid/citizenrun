@@ -10,6 +10,8 @@ import { DIRECTORY_READERS, GATED_DIRECTORY_READERS } from './index.ts';
 const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
   AK: [
     'ak-dcra-city-councils',
+    'ak-local-councils',
+    'ak-local-school-boards',
     'ak-aml-municipal-websites',
     'ak-courts-judges',
     'ak-juneau-assembly',
@@ -771,6 +773,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     ...countyLocalDirectoryReaders('MN').map(([key]) => key),
     'mn-paper-town-notices',
     'mn-town-board-pages',
+    'mn-goodhue-townships',
+    'mn-st-louis-townships',
   ],
   MO: [
     'mo-sos-county-officials',
@@ -922,6 +926,8 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'nv-naco-officials',
     'nv-league-municipal',
     'nv-dcnr-conservation-reports',
+    'nv-mineral-district-results',
+    'nv-eureka-districts',
     'nv-democratic-state-central-committee',
     'nv-republican-county-chairs',
     'nv-douglas-unopposed-2026',
@@ -1253,6 +1259,7 @@ const EXPECTED_READERS: Readonly<Record<string, readonly string[]>> = {
     'sd-sos-auditors',
     'sd-sos-registers-of-deeds',
     ...countyLocalDirectoryReaders('SD').map(([key]) => key),
+    'sd-tripp-township-bond-minutes',
     'sd-vacancy-notices',
   ],
   TN: [

@@ -78680,3 +78680,272 @@
   notes: 'Queries Montana LGS portal Aura endpoints for school and special-district audits with period end June 2026 or later, batches CombinedAttachments lookups, streams PDF/XLSX files transiently in memory with scan-only OCR fallback, excludes hired staff, and reconciles re-elected and newly elected school trustees with the Montana OPI trustee directory.'
   cadence: weekly
   schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-local-councils
+  kind: crawl_host
+  name: 'Alaska Small City Council Official Pages'
+  publisher: 'Alaska Municipalities'
+  url: https://www.coldbayak.org/mayor_council
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Alaska municipal council pages for Cold Bay, King Cove, Whale Pass, and Kwethluk; public officeholder facts only with contact fields dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska Municipalities'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AK
+  hosts:
+    - www.coldbayak.org
+    - cityofkingcove.com
+    - cityofwhalepass.com
+    - cityofkwethluk.com
+  fetch_class: adapter
+  notes: 'Reads four Alaska small-city council pages (Cold Bay, King Cove, Whale Pass, Kwethluk); drops expired terms and vacant seats.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: ak-local-school-boards
+  kind: crawl_host
+  name: 'Alaska Borough and City School Board Official Pages'
+  publisher: 'Alaska School Districts'
+  url: https://nwarctic.org/school_board/members
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Alaska school district board pages for Northwest Arctic, Denali, Ketchikan, Kodiak, Sitka, Lake and Peninsula, and Bristol Bay; public officeholder facts only with contact fields dropped at parse.'
+  licence_spdx: null
+  attribution: 'Alaska School Districts'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: AK
+  hosts:
+    - nwarctic.org
+    - www.denaliborough.org
+    - www.kgbsd.org
+    - www.kibsd.org
+    - www.sitkaschools.org
+    - www.lpsd.com
+    - www.bristolbayboroughak.us
+  fetch_class: adapter
+  notes: 'Reads seven Alaska school board pages; drops expired terms, clerks, student representatives, and Coast Guard liaisons.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-mineral-district-results
+  kind: crawl_host
+  name: 'Mineral County Clerk-Treasurer Election Results (TV and Water Districts)'
+  publisher: 'Mineral County Clerk-Treasurer'
+  url: https://www.mineralcountynv.us/government/clerk_treasurer/election.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Mineral County Clerk-Treasurer election results page; public record election outcomes only.'
+  licence_spdx: null
+  attribution: 'Mineral County Clerk-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NV
+  county_geoid: '32021'
+  hosts: [www.mineralcountynv.us]
+  fetch_class: adapter
+  notes: 'Reads official Mineral County general election results for Mineral Television District 1 (3 seats) and Walker Lake General Improvement District (2 seats).'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: nv-eureka-districts
+  kind: crawl_host
+  name: 'Eureka County Television and Conservation District Boards'
+  publisher: 'Eureka County, Nevada'
+  url: https://www.eurekacountynv.gov/departments/tv-district/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Eureka County Television District page and Eureka County Boards list PDF; public record names, boards, and term years only with private emails, phones, and addresses dropped in memory.'
+  licence_spdx: null
+  attribution: 'Eureka County, Nevada'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: NV
+  county_geoid: '32011'
+  hosts: [www.eurekacountynv.gov]
+  fetch_class: adapter
+  notes: 'Reads Eureka County Television District trustees (5 seats) and active Eureka Conservation District supervisors (2027+ terms); excludes ex-officio Devil''s Gate GID and all contact details.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-goodhue-townships
+  kind: crawl_host
+  name: 'Goodhue County Township Officers Map Layer'
+  publisher: 'Goodhue County Auditor-Treasurer'
+  url: https://services5.arcgis.com/zCDVc272xQCnwjzc/arcgis/rest/services/Township_Election_Management/FeatureServer/0
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Goodhue County ArcGIS FeatureServer queried with a strict non-PII outFields allowlist (town, officer name, and term expiration only); home addresses, phones, and emails are never requested.'
+  licence_spdx: null
+  attribution: 'Goodhue County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27049'
+  hosts: [services5.arcgis.com]
+  fetch_class: adapter
+  notes: 'Reads Goodhue County township supervisors, clerks, and treasurers across 21 townships; skips Red Wing and drops expired terms.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-st-louis-townships
+  kind: crawl_host
+  name: 'St. Louis County Township Officers Map Layer'
+  publisher: 'St. Louis County Auditor'
+  url: https://services3.arcgis.com/PBz5hDp35DPCX9Xs/arcgis/rest/services/Township_and_City_Officers/FeatureServer/0
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official St. Louis County Auditor ArcGIS FeatureServer queried with a strict non-PII outFields allowlist (jurisdiction and officer name fields only); stops gracefully if sign-in is required.'
+  licence_spdx: null
+  attribution: 'St. Louis County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27137'
+  hosts: [services3.arcgis.com]
+  fetch_class: adapter
+  notes: 'Reads organized St. Louis County township officers (73 towns) while dropping unorganized areas and stopping gracefully when authentication is required.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: sd-tripp-township-bond-minutes
+  kind: crawl_host
+  name: 'Tripp County Commission Minutes (Township Clerk and Treasurer Bonds)'
+  publisher: 'Tripp County Auditor'
+  url: https://trippcounty.us/trippcountyminutes.html
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Tripp County Commission meeting minutes PDFs approving township clerk and treasurer bonds; public record facts only.'
+  licence_spdx: null
+  attribution: 'Tripp County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: SD
+  county_geoid: '46123'
+  hosts: [trippcounty.us]
+  fetch_class: adapter
+  notes: 'Scans April 1 to June 10 Tripp County Commission minutes PDFs mentioning Twp and Bonds, extracting all 86 Clerk and Treasurer rows across 43 organized townships while preserving dual-post holders.'
+  cadence: weekly
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-swift-townships-directory
+  kind: crawl_host
+  name: 'Swift County Township Officials Directory'
+  publisher: 'Swift County Auditor'
+  url: https://swiftcounty.gov/index.asp?SEC=7283B0CD-FCCB-4D37-BE20-F401CC9913A7
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Swift County Auditor HTML directory of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Swift County Auditor'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27151'
+  hosts: [swiftcounty.gov]
+  fetch_class: adapter
+  notes: 'Swift County township officials HTML tables covering 21 townships; drops expired March 2026 terms and preserves Supervisor vs Chair titles.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-cottonwood-townships-directory
+  kind: crawl_host
+  name: 'Cottonwood County Township Officials Directory'
+  publisher: 'Cottonwood County Auditor-Treasurer'
+  url: https://www.cottonwoodcountymn.gov/government/township_officials/
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Cottonwood County Auditor-Treasurer per-township HTML pages; public record facts only with contact details stripped in memory.'
+  licence_spdx: null
+  attribution: 'Cottonwood County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27033'
+  hosts: [www.cottonwoodcountymn.gov]
+  fetch_class: adapter
+  notes: 'Cottonwood County 18-page township officials directory; handles run-together role labels and strips contact fields.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-kanabec-townships-directory
+  kind: crawl_host
+  name: 'Kanabec County Township Information Directory'
+  publisher: 'Kanabec County Auditor-Treasurer'
+  url: https://www.kanabeccounty.org/community/township_information/index.php
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Kanabec County Auditor-Treasurer township directory HTML page; public record facts only.'
+  licence_spdx: null
+  attribution: 'Kanabec County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27065'
+  hosts: [www.kanabeccounty.org]
+  fetch_class: adapter
+  notes: 'Kanabec County 2026 township directory covering 15 townships while excluding listed cities.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-watonwan-townships-directory
+  kind: crawl_host
+  name: 'Watonwan County Township Officials Directory'
+  publisher: 'Watonwan County Auditor-Treasurer'
+  url: https://www.watonwancountymn.gov/122/Township-Officials
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Watonwan County Auditor-Treasurer HTML directory of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Watonwan County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27165'
+  hosts: [www.watonwancountymn.gov]
+  fetch_class: adapter
+  notes: 'Watonwan County April 2026 township officials HTML directory covering 12 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-dodge-townships-directory
+  kind: crawl_host
+  name: 'Dodge County Officials Listing (Townships)'
+  publisher: 'Dodge County Administration'
+  url: https://cms4files.revize.com/dodgecountymn/Administration/2026%20County%20Officials%20Listing.pdf
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Dodge County Officials Listing PDF; public record facts only with contact fields stripped in memory.'
+  licence_spdx: null
+  attribution: 'Dodge County Administration'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27039'
+  hosts: [cms4files.revize.com]
+  fetch_class: adapter
+  notes: 'Dodge County May 2026 officials listing PDF covering 12 townships; drops expired 2026 terms.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
+
+- id: mn-mille-lacs-townships-directory
+  kind: crawl_host
+  name: 'Mille Lacs County Cities and Townships Directory'
+  publisher: 'Mille Lacs County Auditor-Treasurer'
+  url: https://www.millelacs.mn.gov/2335/Cities-Townships
+  terms_url: null
+  terms_read_on: 2026-12-29
+  basis: 'Official Mille Lacs County Auditor-Treasurer HTML directory table of township officers; public record facts only.'
+  licence_spdx: null
+  attribution: 'Mille Lacs County Auditor-Treasurer'
+  robots_checked_on: 2026-12-29
+  ci_status: unknown
+  state: MN
+  county_geoid: '27095'
+  hosts: [www.millelacs.mn.gov]
+  fetch_class: adapter
+  notes: 'Mille Lacs County 2026 township matrix table covering 17 townships.'
+  cadence: daily
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }

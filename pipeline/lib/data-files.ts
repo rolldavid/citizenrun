@@ -962,6 +962,7 @@ export const UnitOverrideSchema = z
     tab: z
       .enum(['General Purpose', 'Special District', 'School District', 'DEP School Dist'])
       .optional(),
+    unit_type: z.enum(['1 - COUNTY', '2 - MUNICIPAL', '3 - TOWNSHIP']).optional(),
     county_area_name: text(200).optional(),
     school_level_description: text(200).optional(),
     add: z.literal(true).optional(),
@@ -1005,6 +1006,10 @@ export const UnitOverrideSchema = z
       row.add !== true ||
       (row.name !== undefined && row.fips_state !== undefined && row.tab !== undefined),
     'an added unit override requires name, fips_state and tab',
+  )
+  .refine(
+    (row) => !(row.add === true && row.tab === 'General Purpose' && row.unit_type === undefined),
+    'an added General Purpose unit override requires unit_type',
   )
   .refine(
     (row) =>

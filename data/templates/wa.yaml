@@ -6943,9 +6943,12 @@ special_districts:
       function_names:
         - 92 - ELECTRIC POWER UTILITY
         - 91 - WATER SUPPLY UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
         - 99 - OTHER MULTI-FUNCTION DISTRICTS
       name_patterns:
         - \bpublic utility district\b
+      extra_unit_keys:
+        - census:114809
     offices:
       - key: pud-commissioner
         office_type: public-power-board
@@ -7146,6 +7149,12 @@ special_districts:
         - \bwater district\b
         - \bwater-sewer district\b
         - \bsewer district\b
+      extra_unit_keys:
+        - census:136139
+        - census:136312
+        - census:158831
+        - census:158983
+        - census:159023
     offices:
       - key: water-sewer-commissioner
         office_type: water-district-board
@@ -7234,6 +7243,17 @@ special_districts:
         - 40 - HOSPITALS
       name_patterns:
         - \bhospital district\b
+      extra_unit_keys:
+        - census:114701
+        - census:114778
+        - census:136169
+        - census:136237
+        - census:140735
+        - census:158866
+        - census:159355
+        - census:191772
+        - census:250025
+        - census:250026
     offices:
       - key: public-hospital-district-board
         office_type: hospital-district-board
@@ -7375,13 +7395,21 @@ special_districts:
         - ^port of\b
       extra_unit_keys:
         - census:114703
+        - census:114840
+        - census:136164
         - census:136184
         - census:136185
+        - census:158844
         - census:158889
         - census:158890
         - census:158891
+        - census:159047
         - census:159121
+        - census:159295
         - census:192995
+        - census:193012
+        - census:205626
+        - census:207350
     offices:
       - key: port-commissioner
         office_type: special-district-other
@@ -7612,13 +7640,16 @@ special_districts:
       extra_unit_keys:
         - census:114712
         - census:136170
+        - census:136280
         - census:136350
         - census:158817
         - census:158904
+        - census:159142
         - census:159156
         - census:159357
         - census:159358
         - census:191801
+        - census:202783
         - census:217228
         - census:217262
         - census:217268
@@ -8186,6 +8217,276 @@ special_districts:
           source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=57.12&full=true
           quote: Three initial district commissioners shall be elected at the same election at which the proposition is submitted to the voters as to whether such district shall be formed.
           citation: RCW 57.12
+  - key: airport-district
+    enabling_statute:
+      value: Chapter 14.08 RCW
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=14.08.304
+      quote: The board of airport district commissioners shall consist of three members.
+      citation: RCW 14.08.304
+    elected:
+      value: true
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=14.08.304
+      quote: At the next general district election, held as provided in RCW 29A.04.330, three airport district commissioners shall be elected.
+      citation: RCW 14.08.304
+    classifier:
+      function_names:
+        - 01 - AIR TRANSPORTATION
+      name_patterns: []
+      unit_keys:
+        - census:136182
+    offices:
+      - key: airport-district-commissioner
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count:
+            value: 3
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=14.08.304
+            quote: The board of airport district commissioners shall consist of three members.
+            citation: RCW 14.08.304
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 3
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=14.08.304
+          quote: The board of airport district commissioners shall consist of three members.
+          citation: RCW 14.08.304
+        stagger: []
+        term_years:
+          value: 2
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=14.08.304
+          quote: The terms of office of airport district commissioners shall be two years, or until their successors are elected and qualified and have assumed office in accordance with RCW 29A.60.280.
+          citation: RCW 14.08.304
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the county, district, municipality or other subdivision of the office
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+  - key: regional-fire-authority
+    enabling_statute:
+      value: Chapter 52.26 RCW
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.26.080
+      quote: A regional fire protection service authority plan may create one or more regional fire protection service authority commissioner positions to serve on a governing board.
+      citation: RCW 52.26.080(3)(a)
+    elected:
+      value: true
+      source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.26.080
+      quote: A regional fire protection service authority plan may create one or more regional fire protection service authority commissioner positions to serve on a governing board.
+      citation: RCW 52.26.080(3)(a)
+    classifier:
+      function_names:
+        - 24 - LOCAL FIRE PROTECTION
+      name_patterns: []
+      unit_keys:
+        - census:158775
+        - census:159045
+        - census:235965
+        - census:245485
+        - census:251244
+    offices:
+      - key: regional-fire-authority-commissioner
+        office_type: special-district-other
+        applies_to: null
+        title: '{jurisdiction} Commissioner'
+        seats:
+          arrangement: at_large
+          count: null
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 6
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.14&full=true
+          quote: The term of office of each subsequent commissioner shall be six years.
+          citation: RCW 52.14.060
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.60.280
+          quote: the term commences immediately after December 31st following the election
+          citation: RCW 29A.60.280(2)
+        schedule: wa_local_odd_year
+        track_set: wa_filing_week
+        partisan:
+          value: false
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=29A.52.231
+          quote: All city, town, and special purpose district elective offices shall be nonpartisan and the candidates therefor shall be nominated and elected as such.
+          citation: RCW 29A.52.231
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: registered_voter
+            value: elector of the county, district, municipality or other subdivision of the office
+            source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=42.04.020
+            quote: That no person shall be competent to qualify for or hold any elective public office within the state of Washington, or any county, district, precinct, school district, municipal corporation or other district or political subdivision, unless he or she be a citizen of the United States and state of Washington and an elector of such county, district, precinct, school district, municipality or other district or political subdivision.
+            citation: RCW 42.04.020
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        seat_count_known: false
+        legal_sizes:
+          value:
+            - 3
+            - 5
+            - 7
+          source_url: https://app.leg.wa.gov/RCW/default.aspx?cite=52.26.080
+          quote: A regional fire protection service authority plan may create one or more regional fire protection service authority commissioner positions to serve on a governing board.
+          citation: RCW 52.26.080(3)(a)
+  - key: appointed-special-district
+    enabling_statute:
+      value: Washington State Auditor Financial Intelligence Tool local governments register (governingBodyOriginsDesc = Appointed)
+      source_url: https://portal.sao.wa.gov/FIT/api/LocalGovernments
+      quote: governingBodyOriginsDesc = Appointed
+      citation: Washington State Auditor FIT Local Governments Register
+    elected:
+      value: false
+      source_url: https://portal.sao.wa.gov/FIT/api/LocalGovernments
+      quote: governingBodyOriginsDesc = Appointed
+      citation: Washington State Auditor FIT Local Governments Register
+    classifier:
+      function_names:
+        - 01 - AIR TRANSPORTATION
+        - 03 - MISCELLANEOUS COMMERCIAL ACTIVITIES
+        - 09 - EDUCATION
+        - 32 - HEALTH
+        - 52 - LIBRARIES
+        - 59 - OTHER NATURAL RESOURCES
+        - 61 - PARKS AND RECREATION
+        - 62 - POLICE PROTECTION
+        - 81 - SOLID WASTE MANAGEMENT
+        - 87 - SEA AND INLAND PORT FACILITIES
+        - 89 - OTHER SINGLE FUNCTION DISTRICTS
+        - 91 - WATER SUPPLY UTILITY
+        - 92 - ELECTRIC POWER UTILITY
+        - 94 - PUBLIC MASS TRANSIT UTILITY
+        - 98 - SEWERAGE AND WATER SUPPLY
+        - 99 - OTHER MULTI-FUNCTION DISTRICTS
+      name_patterns: []
+      unit_keys:
+        - census:114681
+        - census:114704
+        - census:114803
+        - census:114831
+        - census:136149
+        - census:136219
+        - census:136359
+        - census:158783
+        - census:158784
+        - census:158842
+        - census:158848
+        - census:159217
+        - census:159250
+        - census:159289
+        - census:159311
+        - census:187924
+        - census:191775
+        - census:196047
+        - census:202788
+        - census:205622
+        - census:207334
+        - census:207373
+        - census:216446
+        - census:216448
+        - census:217207
+        - census:217230
+        - census:217279
+        - census:217313
+        - census:217516
+        - census:217517
+        - census:217520
+        - census:217525
+        - census:217527
+        - census:217528
+        - census:217536
+        - census:220827
+        - census:220828
+        - census:224860
+        - census:224861
+        - census:224862
+        - census:224865
+        - census:224866
+        - census:224868
+        - census:224869
+        - census:224870
+        - census:224871
+        - census:224872
+        - census:224873
+        - census:224874
+        - census:224876
+        - census:236081
+        - census:236110
+        - census:237152
+        - census:237170
+        - census:237173
+        - census:237179
+        - census:237559
+        - census:237560
+        - census:237564
+        - census:237566
+        - census:237568
+        - census:237570
+        - census:237573
+        - census:237577
+        - census:240194
+        - census:240197
+        - census:240202
+        - census:241343
+        - census:245468
+        - census:245472
+        - census:245473
+        - census:245480
+        - census:245482
+        - census:245484
+        - census:245631
+        - census:245732
+        - census:245736
+        - census:248969
+        - census:248970
+        - census:248971
+        - census:248972
+        - census:248973
+        - census:251337
+        - census:251564
+        - census:251565
+    offices: []
   - key: irrigation-and-reclamation-district-appointed
     enabling_statute:
       value: chapter named in the state register (see the units file) (irrigation and reclamation district)

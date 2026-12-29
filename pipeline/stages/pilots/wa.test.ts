@@ -8,6 +8,11 @@ import { beforeAll, describe, expect, it } from 'vitest';
 import { readTemplateFile } from '../../templates/load.ts';
 import type { StateTemplate } from '../../templates/schema.ts';
 import { validateTemplateText } from '../../templates/validate.ts';
+import {
+  applyVerifiedBoardSizes,
+  loadVerifiedBoardSizes,
+  verifiedBoardSizesForState,
+} from '../expand/board-sizes.ts';
 import { buildKnownBodies } from '../s02-known.ts';
 import type { KnownOutput } from '../s02-known.ts';
 import { district, fixtureLegislator, knownInput } from '../s02-known.fixtures.ts';
@@ -63,12 +68,22 @@ function officesByName(name: string) {
 
 /** The captured units whose block is appointed (`elected: false`): no office and no placeholder. */
 const NOT_ELECTED = [
+  'Association of Washington Cities Risk Management Service Agency', // appointed-special-district
+  'Capital Area Regional Public Facilities District', // appointed-special-district
   'Chambers Lake Drainage District 3', // landowner-elected drainage district
+  'Coalition for Clean Water', // appointed-special-district
   'Hopkins Drainage District 2', // landowner-elected drainage district
+  'Law Enforcement Record Management System', // appointed-special-district
   'Mason County Housing Authority', // housing-authority: RCW 35.82.040
+  'Olympic Region Clean Air Agency', // appointed-special-district
+  'Pacific Mountain Workforce Development Council', // appointed-special-district
   'Thurston County (scott Lake) Drainage District 11', // landowner-elected drainage district
   'Thurston County Housing Authority', // housing-authority: RCW 35.82.040
+  'Thurston-mason Behavioral Health Organization', // appointed-special-district
   'Timberland Regional Library District', // library-district: RCW 27.12.190
+  'Washington Counties Insurance Fund', // appointed-special-district
+  'Washington Counties Risk Pool', // appointed-special-district
+  'Washington State Transit Insurance Pool', // appointed-special-district
 ];
 
 /** Code cities under 5,000 inhabitants: RCW 35A.12.010 / 35A.13.010 allow either five or seven councilmembers. */
@@ -80,23 +95,12 @@ const CITY_PLACEHOLDERS = ['Rainier city', 'Tenino city'];
  */
 const SPECIAL_DISTRICT_PLACEHOLDERS = [
   'Association of Washington Cities Employee Benefit Trust Health Care',
-  'Association of Washington Cities Risk Management Service Agency',
-  'Capital Area Regional Public Facilities District',
-  'Coalition for Clean Water',
   'Intercity Transit Authority',
-  'Law Enforcement Record Management System',
   'Lott Alliance',
   'Mason County Public Transportation Benefit Authority',
-  'North Mason Regional Fire Authority',
-  'Olympic Region Clean Air Agency',
-  'Pacific Mountain Workforce Development Council',
   'Southeast Thurston Fire Authority',
   'Thurston 911 Communications (TCOMM911)',
   'Thurston County Narcotics Task Force',
-  'Thurston-mason Behavioral Health Organization',
-  'Washington Counties Insurance Fund',
-  'Washington Counties Risk Pool',
-  'Washington State Transit Insurance Pool',
   'West Thurston Regional Fire Protection Authority',
 ];
 
@@ -220,7 +224,7 @@ describe('WA pilot expansion', () => {
     expect(placeholderCount(run, 'county')).toBe(2);
     expect(placeholderCount(run, 'city')).toBe(9);
     expect(placeholderCount(run, 'school_district')).toBe(0);
-    expect(placeholderCount(run, 'special_district')).toBe(19);
+    expect(placeholderCount(run, 'special_district')).toBe(8);
     // The fire, water-sewer, port, park and cemetery blocks place their districts by function and name.
     expect(
       officesByName('Mason County Fire Protection District 5').map((o) => [o.title, o.seats]),
@@ -1066,11 +1070,13 @@ describe('WA statute powers and trial courts', () => {
         source_key: `county_approx:census:${id}`,
         jurisdiction_key: `census:${id}`,
         name,
+        geometry_quality: 'exact' as const,
       },
       listing: {
         ...sampleListing,
         pid6: id,
         unit_name: name,
+        function_name: functionName,
       },
     });
 
@@ -1107,5 +1113,125 @@ describe('WA statute powers and trial courts', () => {
         key,
       ).toEqual([]);
     }
+  });
+
+  it('gives offices to all 33 verified elected WA special districts (including North County RFA = 7 seats) and marks the 85 appointed boards non-elected', async () => {
+    const template = await fullTemplate();
+    const appointedBlock = template.special_districts.find(
+      (b) => b.key === 'appointed-special-district',
+    );
+    expect(appointedBlock?.elected.value).toBe(false);
+    expect(appointedBlock?.offices).toEqual([]);
+    expect(appointedBlock?.classifier.unit_keys?.length).toBe(85);
+
+    const sampleJurisdiction = units.jurisdictions.find((j) => j.kind === 'special_district');
+    const sampleDistrict = units.districts.find((d) => d.level === 'special');
+    const sampleListing = units.listing.find((l) => l.tab === 'Special District');
+    if (
+      sampleJurisdiction === undefined ||
+      sampleDistrict === undefined ||
+      sampleListing === undefined
+    ) {
+      throw new Error('expected captured special district fixture rows');
+    }
+
+    const mkSpecial = (id: string, name: string, functionName: string) => ({
+      jurisdiction: {
+        ...sampleJurisdiction,
+        source_key: `census:${id}`,
+        name,
+        parent_key: 'census:wa-state',
+        geoid: null,
+        fips: null,
+        census_id: id,
+        population: null,
+        website: null,
+        attributes: {
+          census_id: id,
+          unit_type_code: '4',
+          function_code: functionName.split(' ')[0] ?? '99',
+          function_name: functionName,
+          census_county_fips: '53067',
+          census_county_name: 'Thurston',
+          census_active: true,
+        },
+      },
+      district: {
+        ...sampleDistrict,
+        source_key: `county_approx:census:${id}`,
+        jurisdiction_key: `census:${id}`,
+        name,
+        geometry_quality: 'exact' as const,
+      },
+      listing: {
+        ...sampleListing,
+        pid6: id,
+        unit_name: name,
+        function_name: functionName,
+      },
+    });
+
+    const extras = [
+      mkSpecial('136182', 'Grant County Airport District 1', '01 - AIR TRANSPORTATION'),
+      mkSpecial('235965', 'North County Regional Fire Authority', '24 - LOCAL FIRE PROTECTION'),
+      mkSpecial('251244', 'South Beach Regional Fire Authority', '24 - LOCAL FIRE PROTECTION'),
+      mkSpecial('136169', 'Douglas County Public Hospital District 2', '32 - HEALTH'),
+      mkSpecial('159047', 'Port of Centralia', '41 - INDUSTRIAL DEVELOPMENT'),
+      mkSpecial('159295', 'Wahkiakum County Port District 1', '61 - PARKS AND RECREATION'),
+      mkSpecial('202783', 'Tacoma Metropolitan Park District', '61 - PARKS AND RECREATION'),
+      mkSpecial('158983', 'Northshore Utility District', '99 - OTHER MULTI-FUNCTION DISTRICTS'),
+      mkSpecial(
+        '114809',
+        'Stevens County Public Utility District 1',
+        '98 - SEWERAGE AND WATER SUPPLY',
+      ),
+      mkSpecial('159250', 'Spokane Airport Board', '01 - AIR TRANSPORTATION'),
+      mkSpecial('205622', 'Spokane Transit Authority', '94 - PUBLIC MASS TRANSIT UTILITY'),
+    ];
+    const sampleCountyGeom = units.geometry.find((g) => g.source_key === 'tiger:county:53067');
+    if (sampleCountyGeom === undefined) throw new Error('expected Thurston County geometry');
+    const extraGeoms = extras.map((e) => ({
+      ...sampleCountyGeom,
+      source_key: e.district.source_key,
+    }));
+    const expanded = await runPilotExpansion({
+      templatePath: TEMPLATE,
+      rules: waRules,
+      units: {
+        ...units,
+        jurisdictions: [...units.jurisdictions, ...extras.map((e) => e.jurisdiction)],
+        districts: [...units.districts, ...extras.map((e) => e.district)],
+        geometry: [...units.geometry, ...extraGeoms],
+        listing: [...units.listing, ...extras.map((e) => e.listing)],
+      },
+      today: TODAY,
+      now: NOW,
+    });
+
+    const boardSized = applyVerifiedBoardSizes({
+      offices: expanded.expand.offices,
+      officeRefs: expanded.expand.officeRefs,
+      officePowers: expanded.expand.officePowers,
+      data: verifiedBoardSizesForState(await loadVerifiedBoardSizes(repoRoot()), 'WA'),
+      checkedAt: NOW.toISOString(),
+      today: TODAY,
+    });
+
+    const totalSeats = (key: string) =>
+      boardSized.offices
+        .filter((o) => o.jurisdiction_key === key && !o.placeholder)
+        .reduce((sum, o) => sum + o.seats, 0);
+
+    expect(totalSeats('census:136182')).toBe(3);
+    expect(totalSeats('census:235965')).toBe(7);
+    expect(totalSeats('census:251244')).toBe(5);
+    expect(totalSeats('census:136169')).toBe(3);
+    expect(totalSeats('census:159047')).toBe(3);
+    expect(totalSeats('census:159295')).toBe(3);
+    expect(totalSeats('census:202783')).toBe(5);
+    expect(totalSeats('census:158983')).toBe(5);
+    expect(totalSeats('census:114809')).toBe(3);
+    expect(boardSized.offices.filter((o) => o.jurisdiction_key === 'census:159250')).toEqual([]);
+    expect(boardSized.offices.filter((o) => o.jurisdiction_key === 'census:205622')).toEqual([]);
   });
 });

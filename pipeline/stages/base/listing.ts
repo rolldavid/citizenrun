@@ -304,6 +304,9 @@ export function applyUnitOverrides(
     if (override.add !== true || seen.has(override.pid6)) {
       continue;
     }
+    if (!isUnitOverrideActive(override, today)) {
+      continue;
+    }
     if (
       override.tab === undefined ||
       override.name === undefined ||
@@ -315,7 +318,7 @@ export function applyUnitOverrides(
       tab: override.tab,
       pid6: override.pid6,
       unit_name: override.name,
-      unit_type: null,
+      unit_type: override.unit_type ?? null,
       title: null,
       city: null,
       state: STATE_CODE_BY_FIPS.get(override.fips_state) ?? null,

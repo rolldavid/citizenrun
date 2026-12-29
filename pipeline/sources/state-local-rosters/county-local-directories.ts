@@ -276,6 +276,12 @@ export const SOURCE_IDS = [
   'mn-red-lake-local-directory',
   'mn-traverse-local-directory',
   'mn-rock-local-directory',
+  'mn-swift-townships-directory',
+  'mn-cottonwood-townships-directory',
+  'mn-kanabec-townships-directory',
+  'mn-watonwan-townships-directory',
+  'mn-dodge-townships-directory',
+  'mn-mille-lacs-townships-directory',
   'mn-rock-cities-directory',
   'mn-crow-wing-cities-directory',
   'mn-freeborn-cities-directory',
@@ -1248,6 +1254,7 @@ export function classifyUnitHeading(
       /\s*\((?:landowner|pop\.?|population|est\.?|town\s+hall|village\s+hall|city\s+hall)[^)]*\)\s*/giu,
       ' ',
     )
+    .replace(/\s+\b(?:meets?|meetings?)\b.*$/iu, '')
     .replace(/\s+board\s+of\s+(?:commissioner\s*s|directors?|trustees?)\s*$/iu, '')
     .replace(/\s+governing\s+board\s*$/iu, '')
     .replace(/[:\-–—•*]+$/u, '')
@@ -1316,6 +1323,19 @@ export function classifyUnitHeading(
                 ? 'city'
                 : 'town';
       return { kind: 'unit', name: normalizeCase(rawName), unitKind };
+    }
+  }
+
+  // 3b. Uppercase MN township headings with public-land-survey range numbers (e.g. Steele County
+  // `AURORA T105 R19`, `BERLIN (105-20)`, `SOMERSET T106N R20W`).
+  const rangeTown =
+    /^([A-Z][A-Z .'-]{1,40}?)\s*(?:[-–—(]?\s*(?:T\.?\s*1\d{2}[NS]?\s*[-/]?\s*R\.?\s*\d{1,2}[EW]?|1\d{2}\s*[-/]\s*\d{1,2})\s*\)?)$/u.exec(
+      text,
+    );
+  if (rangeTown?.[1] !== undefined) {
+    const placeName = normalizeCase(rangeTown[1].replace(/\s+(?:township|twp\.?)$/iu, '').trim());
+    if (placeName !== '' && !NON_PLACE_UNIT_NAME_RE.test(placeName)) {
+      return { kind: 'unit', name: placeName, unitKind: 'township' };
     }
   }
 
@@ -1457,13 +1477,13 @@ export function classifyOfficeHeading(
     return { kind: 'closed', reason: text };
   }
 
-  // Town Board Chair / Chairperson / Chairman (`CDM-14`), plus bare Chair/Chairman/Chairperson in towns.
+  // Town Board Chair / Chairperson / Chairman (`CDM-14`), plus bare Chair/Chairman/Chairperson/CHM in towns.
   if (
     /^(?:town\s+board\s+chair(?:person|man|woman)?|town\s+chair(?:person|man|woman)?)$/iu.test(
       text,
     ) ||
     ((unitKind === 'town' || unitKind === 'township') &&
-      /^(?:(?:board\s+)?chair(?:person|man|woman)?)$/iu.test(text))
+      /^(?:(?:board\s+)?chair(?:person|man|woman)?|chm\.?)$/iu.test(text))
   ) {
     return {
       kind: 'elected',
@@ -1554,7 +1574,11 @@ export function classifyOfficeHeading(
     };
   }
 
-  if (/\b(?:township\s+)?(?:board\s+of\s+)?supervisors?\b/iu.test(text)) {
+  if (
+    /\b(?:township\s+)?(?:board\s+of\s+)?supervisors?\b/iu.test(text) ||
+    ((unitKind === 'town' || unitKind === 'township') &&
+      /^(?:supv\.?|sup\.?)(?:\s+[A-E1-5])?$/iu.test(text))
+  ) {
     const st = state?.toUpperCase();
     const isSingleSeatSupervisor =
       unitKind === 'township' &&
@@ -1565,7 +1589,12 @@ export function classifyOfficeHeading(
       : unitKind === 'town'
         ? 'Town Board'
         : 'Board of Supervisors';
-    return { kind: 'elected', officeTitle: 'Supervisor', bodyName, seat, role: null };
+    const role = /\bvice[\s-]+chair\b/iu.test(text)
+      ? 'Vice Chair'
+      : /\b(?:chair(?:person|man|woman)?|chm\.?)\b/iu.test(text)
+        ? 'Chair'
+        : null;
+    return { kind: 'elected', officeTitle: 'Supervisor', bodyName, seat, role };
   }
 
   if (
@@ -1674,7 +1703,7 @@ export function classifyOfficeHeading(
     }
     return { kind: 'elected', officeTitle: 'Clerk', bodyName: null, seat, role: null };
   }
-  if (/^(?:town|village|city|borough|township)?\s*treasurer$/iu.test(text)) {
+  if (/^(?:town|village|city|borough|township)?\s*(?:treasurer|treas\.?)$/iu.test(text)) {
     if (state?.toUpperCase() === 'MN' && unitKind === 'city') {
       return { kind: 'closed', reason: text };
     }
@@ -3321,6 +3350,33 @@ export function parseCountyLocalDirectory(
       }
     }
 
+    // Inline space-separated MN township abbreviation or role-before-name line
+    // (e.g. Steele `CHM Alex Meadow 123 Main St 507-555-0100 2028`, Traverse `Sup. Bailey Brook`,
+    // `Clerk Casey Ridge`, `Treas. Devin Valley`).
+    if (currentUnit.kind === 'township' || currentUnit.kind === 'town') {
+      const spacePrefixed =
+        /^(CHM\.?|SUPV\.?|Supv\.?|Sup\.?|Chair(?:person|man|woman)?|CHAIR(?:PERSON|MAN|WOMAN)?|Supervisor(?:\s+[A-E1-5])?|SUPERVISOR(?:\s+[A-E1-5])?|Clerk\s*[-/]\s*Treasurer|CLERK\s*[-/]\s*TREASURER|Clerk|CLERK|TREAS\.?|Treas\.?|Treasurer|TREASURER)\s+([A-Z][A-Za-z.'-]+(?:\s+[A-Za-z.'-]+){1,3}\b.*)$/u.exec(
+          line,
+        );
+      if (spacePrefixed?.[1] !== undefined && spacePrefixed[2] !== undefined) {
+        const prefixOffice = classifyOfficeHeading(
+          spacePrefixed[1],
+          currentUnit.kind,
+          entry.skip_words,
+          entry.state,
+        );
+        if (prefixOffice?.kind === 'elected') {
+          const rest = words(spacePrefixed[2]);
+          if (!/\(\s*(?:appointed|appt\.?)\s*\)|\bappointed\b/iu.test(rest)) {
+            currentOffice = prefixOffice;
+            emitHolder(currentUnit, prefixOffice, rest);
+            pendingTermEnd = null;
+            continue;
+          }
+        }
+      }
+    }
+
     // Standalone office heading (closes previous board immediately!).
     const standaloneOffice = classifyOfficeHeading(
       line,
@@ -3741,7 +3797,9 @@ export function overlayCertifiedWinners(
 /** Extracts ordered text lines from HTML while keeping table rows pipe-delimited. */
 export function extractHtmlLines(html: string): string[] {
   const $ = load(html);
-  $('script, style, noscript, nav, footer, header').remove();
+  $(
+    'script, style, noscript, nav, footer, header, [role="navigation"], .nav, .navbar, .menu, .breadcrumb, .breadcrumbs, .sidebar, .mega-menu',
+  ).remove();
   const lines: string[] = [];
 
   const pushText = (raw: string) => {
@@ -3749,6 +3807,15 @@ export function extractHtmlLines(html: string): string[] {
       const clean = words(part);
       if (clean !== '') lines.push(clean);
     }
+  };
+
+  const BLOCK_CHILD_SELECTOR = 'h1, h2, h3, h4, h5, h6, p, li, ul, ol, dl, dt, dd, tr, table, div';
+
+  const extractOwnInlineText = (el: Parameters<typeof $>[0]): string => {
+    const clone = $(el).clone();
+    clone.children(BLOCK_CHILD_SELECTOR).remove();
+    clone.find('ul, ol, table, nav, footer, header, form, button, script, style').remove();
+    return clone.text();
   };
 
   $('h1, h2, h3, h4, h5, h6, p, li, tr, dt, dd, div').each((_idx, el) => {
@@ -3768,11 +3835,24 @@ export function extractHtmlLines(html: string): string[] {
     }
     if (
       tag === 'div' &&
-      $(el).children('h1, h2, h3, h4, h5, h6, p, li, tr, table, div').length > 0
+      $(el).children('h1, h2, h3, h4, h5, h6, p, li, tr, table, div, ul, ol').length > 0
     ) {
+      pushText(extractOwnInlineText(el));
       return;
     }
     if (tag === 'li' && $(el).children('ul, ol, table').length > 0) {
+      const ownRaw = extractOwnInlineText(el);
+      const ownClean = words(ownRaw);
+      // Guard against dropdown navigation menus (`<li><a href="...">Menu</a><ul><li><a>...</a></li></ul></li>`).
+      const directLinks = $(el).children('a');
+      const nestedLinks = $(el).children('ul, ol').find('a');
+      const isPureNavLink =
+        directLinks.length === 1 &&
+        nestedLinks.length >= 2 &&
+        words(directLinks.first().text()) === ownClean;
+      if (!isPureNavLink) {
+        pushText(ownRaw);
+      }
       return;
     }
     pushText($(el).text());
@@ -3970,6 +4050,16 @@ export function extractPdfTextLines(
   return lines;
 }
 
+/** Extracts text lines directly from raw PDF bytes using `pdfPageLines` and `extractPdfTextLines`. */
+export async function extractPdfLinesFromBytes(
+  bytes: Uint8Array,
+  columnSplit = false,
+  tabular = false,
+): Promise<string[]> {
+  const pages = await pdfPageLines(bytes);
+  return extractPdfTextLines(pages, columnSplit, tabular);
+}
+
 const XLSX_CONTACT_HEADER_RE =
   /\b(?:address|street|mailing|zip|phone|tel|cell|fax|email|e-mail|voter\s*(?:id|no\.?|#|number)|city\/?state|state\/?zip|home\s*city)\b/iu;
 
@@ -4121,16 +4211,36 @@ export async function extractXlsxLines(bytes: Uint8Array): Promise<string[]> {
   const lines: string[] = [];
   let currentSheet: string | null = null;
   let colMap: SheetColumnMap | null = null;
+  let lastUnit = '';
+
+  const isLikelyHeaderRow = (cells: readonly string[]): boolean => {
+    let hits = 0;
+    for (const c of cells) {
+      if (
+        /^(?:township|town|city|municipality|unit|jurisdiction|place|office|title|position|role|name|full\s*name|first\s*name|last\s*name|official|officer|term(?:\s+ends?)?|expir\w*)$/iu.test(
+          words(c),
+        )
+      ) {
+        hits += 1;
+      }
+    }
+    return hits >= 2;
+  };
 
   for await (const row of readXlsxSheets(Readable.from([Buffer.from(bytes)]), {})) {
     if (row.sheet !== currentSheet) {
       currentSheet = row.sheet;
       colMap = null;
+      lastUnit = '';
     }
     const rawCells = row.values.map((v) => (v === null ? '' : words(String(v))));
     if (rawCells.every((c) => c === '')) continue;
 
     if (colMap === null) {
+      // Skip banner/title lines above the real spreadsheet header row (e.g. Itasca County XLSX).
+      if (rawCells.filter((c) => c !== '').length === 1 && !isLikelyHeaderRow(rawCells)) {
+        continue;
+      }
       colMap = buildSheetColumnMap(rawCells);
       continue;
     }
@@ -4146,6 +4256,17 @@ export async function extractXlsxLines(bytes: Uint8Array): Promise<string[]> {
       }
       return words(String(val));
     });
+
+    // Carry forward the township/unit name on continuation rows where the town stands only in its first row.
+    if (activeMap.unitCol >= 0) {
+      const cellUnit = words(formattedCells[activeMap.unitCol] ?? '');
+      if (cellUnit !== '' && !/^upd\.?\b/iu.test(cellUnit)) {
+        lastUnit = cellUnit;
+      } else if (cellUnit === '' && lastUnit !== '') {
+        formattedCells[activeMap.unitCol] = lastUnit;
+      }
+    }
+
     const line = formatStructuredSheetRow(formattedCells, activeMap);
     if (line !== null) lines.push(line);
   }
