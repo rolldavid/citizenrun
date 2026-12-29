@@ -1,4 +1,10 @@
-import { deadlineReminderRow, elections, filingTracks, notifications } from '@citizenrun/db';
+import {
+  deadlineReminderRow,
+  declarations,
+  elections,
+  filingTracks,
+  notifications,
+} from '@citizenrun/db';
 import {
   getTestDb,
   insertDeclaration,
@@ -238,6 +244,64 @@ describe('a reminder of the closing day', () => {
     expect(await pushes(id, NOON_PAST)).toEqual([
       `Filing for ${s.office.title} closes in 16 days.`,
     ]);
+  });
+
+  it.each([
+    ['a minute before', '2027-01-04T21:59:00.000Z', '17:00', 60],
+    ['half a second before', '2027-01-04T21:59:59.500Z', '17:00', 1],
+    ['three hours before', '2027-01-04T19:00:00.000Z', '17:00', 3 * 3600],
+    ['two days before', '2027-01-02T22:00:00.000Z', '17:00', 86_400],
+    ['the last evening, with no closing hour', '2027-01-05T03:00:00.000Z', null, 2 * 3600],
+  ])('is kept by the push service until the closing minute: %s', async (_, at, time, seconds) => {
+    const s = await scene({
+      tracks: [{ track: 'nonpartisan', closesOn: DAY, closesTime: time }],
+    });
+    const client = new FakePush();
+    expect(await pushes(await waiting(s, DAY, time), at, client)).toHaveLength(1);
+    expect(client.messages[0]?.ttl).toBe(seconds);
+  });
+
+  it('is kept over the night clocks change', async () => {
+    const s = await scene({
+      tracks: [{ track: 'nonpartisan', closesOn: '2027-03-14', closesTime: '17:00' }],
+    });
+    const client = new FakePush();
+    // 23:00 the evening before: 18 hours by the wall clock, one of which the night leaves out.
+    expect(
+      await pushes(await waiting(s, '2027-03-14'), '2027-03-14T04:00:00.000Z', client),
+    ).toHaveLength(1);
+    expect(client.messages[0]?.ttl).toBe(17 * 3600);
+  });
+
+  it('is chosen for a run begun again before the reminder of the first one went out', async () => {
+    const s = await scene();
+    const at = '2027-01-04T19:00:00.000Z';
+    expect(await chosen(s, at)).toHaveLength(1);
+    const db = getTestDb();
+    await db
+      .update(declarations)
+      .set({ endedAt: new Date(at) })
+      .where(eq(declarations.id, s.run.id));
+    const again = await insertDeclaration(db, {
+      userId: s.user.id,
+      officeId: s.office.id,
+      electionId: s.election.id,
+      nameInAlerts: true,
+    });
+    expect(await chosen(s, at)).toHaveLength(2);
+    expect(await chosen(s, at)).toHaveLength(2);
+    const rows = await db
+      .select({ id: notifications.id, target: notifications.target })
+      .from(notifications)
+      .where(eq(notifications.userId, s.user.id));
+    const client = new FakePush();
+    for (const row of rows) {
+      await pushes(row.id, at, client);
+    }
+    expect(client.messages).toHaveLength(1);
+    expect(rows.map((row) => row.target?.declaration_id)).toEqual(
+      expect.arrayContaining([s.run.id, again.id]),
+    );
   });
 
   it('is not sent of an election that was retired', async () => {

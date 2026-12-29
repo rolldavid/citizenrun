@@ -205,7 +205,7 @@ async function changedScene(timezone = 'America/Chicago') {
     changedTarget(target.id, ownRun),
     DAY,
   );
-  return { office: target, user, device, notification };
+  return { office: target, user, device, ownRun, notification };
 }
 
 describe('J-notify.push', () => {
@@ -295,14 +295,14 @@ describe('J-notify.push', () => {
   });
 
   it('changed deadlines ignore quiet hours', async () => {
-    const { office: target, notification } = await changedScene('America/Chicago');
+    const { ownRun, notification } = await changedScene('America/Chicago');
     const push = new FakePush();
     await run(single(notification.id), '2027-03-02T03:30:00.000Z', push);
     expect(push.messages).toHaveLength(1);
     expect(push.messages[0]).toMatchObject({
       priority: 'high',
       ttl: 604_800,
-      collapseId: `n:deadline_changed:${target.id}`,
+      collapseId: `n:deadline_changed:${ownRun}`,
       channelId: 'deadlines',
     });
     expect(await peekQueue('notify.push')).toEqual([]);
@@ -578,7 +578,11 @@ describe('J-notify.push', () => {
       opensOn: null,
       closesOn: '2027-03-08',
     });
-    await insertDeclaration(db, { userId: user.id, officeId: target.id, nameInAlerts: true });
+    const own = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: target.id,
+      nameInAlerts: true,
+    });
     const reminder = await row(
       user.id,
       'deadline_reminder',
@@ -588,7 +592,7 @@ describe('J-notify.push', () => {
     const push = new FakePush();
     await run(single(reminder.id), DAY, push);
     expect(push.messages.map((message) => [message.body, message.collapseId])).toEqual([
-      [`Filing for ${target.title} closes in 6 days.`, `n:deadline:${election.id}:2027-03-08`],
+      [`Filing for ${target.title} closes in 6 days.`, `n:deadline:${own.id}:2027-03-08`],
     ]);
   });
 

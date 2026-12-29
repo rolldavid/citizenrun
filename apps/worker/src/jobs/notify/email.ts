@@ -1,4 +1,4 @@
-import { AdminAlertTargetSchema, notifications, users } from '@citizenrun/db';
+import { AdminAlertTargetSchema, notifications, reminderClosed, users } from '@citizenrun/db';
 import {
   BRAND,
   LIMITS,
@@ -26,7 +26,6 @@ import {
   loadRemovalOutcomeFacts,
 } from './email-data.ts';
 import type { AccountNoticeEmailFacts, DeadlineEmailFacts } from './email-data.ts';
-import { reminderClosed } from './reminder-deadline.ts';
 
 type EmailPayload = JobPayload<'notify.email'>;
 type SigninMethodAdded = Extract<EmailPayload, { template: 'signin_method_added' }>;
