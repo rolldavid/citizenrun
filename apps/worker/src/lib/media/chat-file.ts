@@ -1,3 +1,4 @@
+import { isUtf8 } from 'node:buffer';
 import { constants, inflateRawSync } from 'node:zlib';
 import { refusalOfFormula, refusalOfLines } from './chat-formula.ts';
 import type { FormulaRefusal } from './chat-formula.ts';
@@ -176,43 +177,91 @@ function packedOf(file: Buffer, entry: Entry): Buffer {
   return file.subarray(from, from + entry.packed);
 }
 
-/** So much of a part that nothing calls XML is unpacked to see how it begins. */
+/**
+ * So much of a part that nothing calls XML is unpacked to see how it begins, and so far its first name is
+ * read: one that reaches further is one.
+ */
 const LOOK_BYTES = 1024;
 /** `<?xm` as the letters of old mainframes. */
 const OTHER_LETTERS = Buffer.from('4c6fa794', 'hex');
 
-/** Whether bytes begin like XML, in any encoding a program may take; null while they say nothing. */
-function beginsLikeXml(bytes: Buffer): boolean | null {
+/**
+ * Whether bytes are XML by their beginning: nothing but spaces so far, more needed to tell, or one of the
+ * two. What comes later does not matter: some programs read on over a mistake.
+ */
+type Beginning = 'blank' | 'more' | 'xml' | 'other';
+
+const NAME_START =
+  ':A-Z_a-z\\u00C0-\\u00D6\\u00D8-\\u00F6\\u00F8-\\u02FF\\u0370-\\u037D\\u037F-\\u1FFF\\u200C\\u200D\\u2070-\\u218F\\u2C00-\\u2FEF\\u3001-\\uD7FF\\uF900-\\uFDCF\\uFDF0-\\uFFFD\\u{10000}-\\u{EFFFF}';
+const NAME = `[${NAME_START}][${NAME_START}\\-.0-9\\u00B7\\u0300-\\u036F\\u203F\\u2040]*`;
+/** A declaration, a remark, a document type, or an element with a name. */
+const BEGINS_XML = new RegExp(`^<(?:\\?[${NAME_START}]|!--|!DOCTYPE|${NAME}[\\s/>])`, 'iu');
+const MAY_BEGIN_XML = new RegExp(`^<(?:\\?|!-?|!D[A-Z]{0,6}|${NAME})?$`, 'iu');
+/** What no text holds. */
+const CONTROLS = /[^\P{Cc}\s]/u;
+
+/** The text of bytes with two or four of them for a letter. */
+function wide(bytes: Buffer, size: 2 | 4, order: 'LE' | 'BE'): string {
+  let text = '';
+  for (let at = 0; at + size <= bytes.length; at += size) {
+    const code =
+      size === 2
+        ? bytes[`readUInt16${order}`](at)
+        : Math.min(bytes[`readUInt32${order}`](at), 0x110000);
+    text +=
+      code > 0x10ffff ? '\0' : size === 2 ? String.fromCharCode(code) : String.fromCodePoint(code);
+  }
+  return text.replace(/^\uFEFF?\s+|^\uFEFF/u, '');
+}
+
+function beginningOf(bytes: Buffer): Beginning {
   if (bytes.subarray(0, 4).equals(OTHER_LETTERS)) {
-    return true;
+    return 'xml';
   }
-  const mark = [
-    Buffer.from([0xef, 0xbb, 0xbf]),
-    Buffer.from([0xff, 0xfe]),
-    Buffer.from([0xfe, 0xff]),
-  ];
-  let at = 0;
-  for (const sign of mark) {
-    at = at === 0 && bytes.subarray(0, sign.length).equals(sign) ? sign.length : at;
-  }
-  // The zeros of an encoding with two or four bytes for a letter.
+  const marks = ['efbbbf', 'fffe0000', '0000feff', 'fffe', 'feff'];
+  const mark = marks.find((sign) => bytes.toString('hex', 0, sign.length / 2) === sign);
+  let at = (mark?.length ?? 0) / 2;
+  // Spaces, with the zeros of the letters that have two or four bytes.
   while (at < bytes.length && [0x20, 0x09, 0x0a, 0x0d, 0].includes(bytes[at] ?? 0)) {
     at += 1;
   }
-  return at < bytes.length ? bytes[at] === 0x3c : null;
+  if (at >= bytes.length) {
+    return 'blank';
+  }
+  if (bytes[at] !== 0x3c) {
+    return 'other';
+  }
+  const isWide = bytes[at + 1] === 0 || (at > 0 && bytes[at - 1] === 0);
+  const sizes = isWide ? ([2, 4] as const) : [];
+  const texts = sizes.flatMap((size) =>
+    (['LE', 'BE'] as const).map((order) =>
+      wide(bytes.subarray(at - (at % 4), at + LOOK_BYTES), size, order),
+    ),
+  );
+  const head = bytes.subarray(at, at + LOOK_BYTES);
+  const plain = head.toString('utf8');
+  // A name in letters of another encoding, which some programs take as they are, only in a text.
+  const name = head.subarray(0, Math.max(0, head.toString('latin1').search(/[\s/>]/u)));
+  if (isUtf8(name) || !CONTROLS.test(plain)) {
+    texts.push(plain);
+  }
+  if (texts.some((text) => BEGINS_XML.test(text))) {
+    return 'xml';
+  }
+  return texts.some((text) => MAY_BEGIN_XML.test(text)) ? 'more' : 'other';
 }
 
-/** The same of a part, from its first bytes; null too when they cannot be unpacked by themselves. */
-function startsLikeXml(file: Buffer, entry: Entry): boolean | null {
+/** The same of a part, from its first bytes; `more` too when they cannot be unpacked by themselves. */
+function beginningOfPart(file: Buffer, entry: Entry): Beginning {
   const start = packedOf(file, entry).subarray(0, LOOK_BYTES);
   if (entry.method === 0) {
-    return beginsLikeXml(start);
+    return beginningOf(start);
   }
   try {
     const options = { finishFlush: constants.Z_SYNC_FLUSH, maxOutputLength: PART_MAX };
-    return beginsLikeXml(inflateRawSync(start, options));
+    return beginningOf(inflateRawSync(start, options));
   } catch {
-    return null;
+    return 'more';
   }
 }
 
@@ -286,8 +335,8 @@ const STARTS_DDE = /^[\s"\\]*DDE(?:AUTO)?(?![\p{L}\p{N}_])/iu;
 /** Fields that put something from elsewhere into the text, by their names of today and of before. */
 const LOADS =
   /^[\s"\\]*(?:INCLUDETEXT|INCLUDEPICTURE|INCLUDE|IMPORT|LINK|DATABASE|RD)(?![\p{L}\p{N}_])/iu;
-/** The name of another computer, or an address but that of a picture in the same mail or in itself. */
-const ELSEWHERE = /\/\/|(?:^|[\s"])\\{2}|(?<![\p{L}\p{N}])(?!cid:|data:)[a-z][a-z0-9+.-]{1,20}:/iu;
+/** The name of another computer, or an address but that of a picture in the same mail. */
+const ELSEWHERE = /\/\/|(?:^|[\s"])\\{2}|(?<![\p{L}\p{N}])(?!cid:)[a-z][a-z0-9+.-]{1,20}:/iu;
 const FIELD_TEXT = new Set(['instrText']);
 const FIELD_PARTS = new Set(['fldChar', 'fldSimple', 'instrText']);
 /** So many fields in one another no real text has. */
@@ -443,7 +492,9 @@ function refusalOfParts(bytes: Buffer, links: ReadonlySet<string>): Contents {
   if (bytes.includes('src') || bytes.includes('href')) {
     for (const { name, attributes } of xmlElements(xml, DRAWN)) {
       for (const [key, value] of attributes) {
-        const from = DRAWN_FROM.includes(key.slice(key.indexOf(':') + 1));
+        // A picture may stand in the attribute itself.
+        const from =
+          DRAWN_FROM.includes(key.slice(key.indexOf(':') + 1)) && !/^\s*data:image\//iu.test(value);
         // On a drawn image too `href` alone is a link; with its prefix it is where the image lies.
         if (from && ELSEWHERE.test(value) && !(name === 'image' && key === 'href')) {
           return 'outside_link';
@@ -502,6 +553,9 @@ function typeOf(attributes: ReadonlyMap<string, string>, name: string): string {
 }
 
 const MACRO_PART = /vbaproject|vbadata|macrosheets\/|\/activex\//iu;
+/** Some programs take a part with this ending as the binary form of a table. An honest table has two. */
+const BINARY_TARGET = /\.bin\s*(?:[?#]|$)/iu;
+const BINARY_TYPE = /\/(?:printerSettings|customProperty)$/iu;
 const EMBEDDED_PART = /\/embeddings\/|oleobject/iu;
 
 function checkOffice(file: Buffer, main: { part: string; type: string }): void {
@@ -535,6 +589,14 @@ function checkOffice(file: Buffer, main: { part: string; type: string }): void {
   if (declared.some((type) => /\.externallink\+xml$/iu.test(type))) {
     throw new Refused('outside_link');
   }
+  const isTable = main.part.startsWith('xl/');
+  if (
+    isTable &&
+    declared.some((type) => /^application\/vnd\.ms-excel\..*(?<!\+xml)$/iu.test(type))
+  ) {
+    // A part in the binary form of tables, which is not read here.
+    throw new Refused('bad_type');
+  }
   // The main part has a type of its own, or the one of every part with its ending.
   const own = overrides.filter((one) => one.get('PartName') === `/${main.part}`);
   const said = own.length > 0 ? own : defaults.filter((one) => one.get('Extension') === 'xml');
@@ -567,6 +629,9 @@ function checkOffice(file: Buffer, main: { part: string; type: string }): void {
         throw new Refused('outside_link');
       }
       const target = link.get('Target') ?? '';
+      if (isTable && BINARY_TARGET.test(decoded(target)) && !BINARY_TYPE.test(type)) {
+        throw new Refused('bad_type');
+      }
       if (inside && (ELSEWHERE.test(target) || /^\s*[\\/]{2}/u.test(target))) {
         // Some programs go by the address and not by what is said of it.
         throw new Refused('outside_link');
@@ -617,13 +682,13 @@ function checkWords(
     }
     // Some programs go by how a part begins, so one that nothing calls XML is looked at too.
     const isCalled = isXml || parts.has(`/${name}`);
-    const starts = isCalled || startsLikeXml(file, entry);
-    if (starts === false) {
+    if (!isCalled && beginningOfPart(file, entry) === 'other') {
       continue;
     }
     const bytes = unpackPart(file, entry, Math.min(WORDS_MAX, left));
     left -= bytes.length;
-    if (starts === null && beginsLikeXml(bytes) !== true) {
+    // What only looked like it, such as the first byte of a font or of a film, is none.
+    if (!isCalled && ['other', 'blank'].includes(beginningOf(bytes))) {
       continue;
     }
     if (!isPlainXml(bytes)) {

@@ -585,6 +585,118 @@ describe('what a file in a chat is', () => {
     expect(refusalOfChatFile(officeFile('docx', all), docx)).toBeNull();
   });
 
+  it('takes a font or a film whose first byte only looks like XML', () => {
+    const noise = Buffer.from(Array.from({ length: 5_000 }, (_, n) => (n * 7919) % 251));
+    for (const [name, start] of [
+      ['word/fonts/font1.odttf', '3c'],
+      ['word/fonts/font2.odttf', '3c00'],
+      ['word/fonts/font3.odttf', '3c61ff01'],
+      ['word/fonts/font4.odttf', '3cc3a9ff003e'],
+      ['word/media/a.mp4', '0000003c6674797069736f6d00000200'],
+      ['word/media/b.bin', '003c0100'],
+      ['word/media/c.bin', '3c31'],
+      ['word/media/d.bin', '3c20'],
+    ] as const) {
+      for (const stored of [false, true]) {
+        const bytes = Buffer.concat([Buffer.from(start, 'hex'), noise]);
+        const file = officeFile('docx', [{ name, bytes, stored }]);
+        expect(refusalOfChatFile(file, docx), `${name} ${start}`).toBeNull();
+      }
+    }
+    const zeros = { name: 'word/media/e.bin', bytes: Buffer.alloc(5_000) };
+    expect(refusalOfChatFile(officeFile('docx', [zeros]), docx)).toBeNull();
+  });
+
+  it('refuses a part that begins like XML and has a mistake later', () => {
+    const dde = field(run('DDEAUTO a b'));
+    const head = '<w:hdr xmlns:w="a">';
+    const four = (text: string) =>
+      Buffer.concat([...text].map((sign) => Buffer.from([0, 0, 0, sign.charCodeAt(0)])));
+    for (const [what, text] of [
+      ['no end', `${head}${dde}<w:p`],
+      ['a wrong end', `${head}${dde}</w:ftr>`],
+      ['a zero at its end', `${head}${dde}</w:hdr>\0`],
+      ['a sign that is no text', `${head}<w:t>\u0001</w:t>${dde}</w:hdr>`],
+      ['a tag without quotes', `<w:hdr a=b>${dde}</w:hdr>`],
+      ['a long name', `<${'a'.repeat(3_000)}>${dde}`],
+      ['a very long name', `<${'a'.repeat(100_000)}>${dde}`],
+      ['another letter', `<\u00e9:hdr>${dde}`],
+      ['a remark', `<!-- a -->${dde}\0`],
+      ['a declaration', `<?xml version="1.0"?>${dde}\0`],
+      ['a document type', `<!DOCTYPE a>${dde}`],
+    ] as const) {
+      const text8 = Buffer.from(text, 'utf8');
+      // The same in letters of one, two and four bytes.
+      const kinds = [text8, Buffer.from(text, 'latin1'), Buffer.from(text, 'utf16le'), four(text)];
+      for (const [n, bytes] of kinds.entries()) {
+        const file = officeFile('docx', [{ name: 'word/h.png', bytes }]);
+        expect(['macros', 'broken'], `${what} ${String(n)}`).toContain(
+          refusalOfChatFile(file, docx),
+        );
+      }
+    }
+  });
+
+  it('takes a picture in its own attribute, and nowhere else', () => {
+    const data = 'data:image/png;base64,AA//';
+    const svg = `<svg><image xlink:href="${data}"/></svg>`;
+    const drawn = officeFile('docx', [{ name: 'word/media/a.svg', text: svg }]);
+    expect(refusalOfChatFile(drawn, docx)).toBeNull();
+    const text = field(run(` INCLUDEPICTURE "data:image/png,a" `));
+    expect(refusalOfChatFile(textFile('word/header1.xml', text), docx)).toBe('outside_link');
+    const inside = relationsPart(RELS, relation('image', 'data:image/png,a'));
+    expect(refusalOfChatFile(officeFile('docx', [inside]), docx)).toBe('outside_link');
+  });
+
+  it('refuses a table with a sheet in the binary form', () => {
+    const rels = 'xl/_rels/workbook.xml.rels';
+    const sheet = { name: 'xl/worksheets/sheet1.bin', bytes: Buffer.from('8101', 'hex') };
+    for (const [type, target] of [
+      ['worksheet', 'worksheets/sheet1.bin'],
+      ['worksheet', 'worksheets/sheet1.BIN'],
+      ['worksheet', 'worksheets/sheet1%2Ebin'],
+      ['sharedStrings', 'sharedStrings.bin'],
+    ] as const) {
+      const file = officeFile('xlsx', [relationsPart(rels, relation(type, target)), sheet]);
+      expect(refusalOfChatFile(file, xlsx), target).toBe('bad_type');
+    }
+    const root = relationsPart(
+      'xl/_rels/a.xml.rels',
+      relation('officeDocument', 'xl/workbook.bin'),
+    );
+    expect(refusalOfChatFile(officeFile('xlsx', [root]), xlsx)).toBe('bad_type');
+    const main = { name: 'xl/workbook.xml', text: '<x/>' };
+    const described = (type: string) =>
+      zipOf([
+        typesPart('xlsx', `<Override PartName="/xl/s.dat" ContentType="${type}"/>`),
+        main,
+        { ...sheet, name: 'xl/s.dat' },
+      ]);
+    for (const type of ['worksheet', 'sheet.binary.main', 'sharedStrings; a=b']) {
+      expect(refusalOfChatFile(described(`application/vnd.ms-excel.${type}`), xlsx), type).toBe(
+        'bad_type',
+      );
+    }
+    const settings = [
+      relationsPart(
+        'xl/worksheets/_rels/sheet1.xml.rels',
+        relation('printerSettings', '../printerSettings/printerSettings1.bin'),
+      ),
+      relationsPart(rels, relation('customProperty', 'customProperty1.bin')),
+      { ...sheet, name: 'xl/printerSettings/printerSettings1.bin' },
+    ];
+    expect(refusalOfChatFile(officeFile('xlsx', settings), xlsx)).toBeNull();
+    const slicer = zipOf([
+      typesPart(
+        'xlsx',
+        '<Override PartName="/xl/a.xml" ContentType="application/vnd.ms-excel.slicer+xml"/>',
+      ),
+      main,
+      { name: 'xl/a.xml', text: '<a/>' },
+    ]);
+    expect(refusalOfChatFile(slicer, xlsx)).toBeNull();
+  });
+
   it('refuses a relation that leads outside and does not say so', () => {
     const image = (target: string, mode?: string) =>
       refusalOfChatFile(
