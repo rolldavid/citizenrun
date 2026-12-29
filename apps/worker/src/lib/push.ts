@@ -244,7 +244,7 @@ function giveUp(part: Part, failure: Error): void {
     return;
   }
   part.settled = true;
-  if (part.tickets.every((ticket) => ticket === null)) {
+  if (part.tickets.every((ticket) => ticket?.status !== 'ok')) {
     part.reject(failure);
   } else {
     part.resolve(part.tickets.map((ticket) => ticket ?? LOST));

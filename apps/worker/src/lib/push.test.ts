@@ -467,6 +467,23 @@ describe('the Expo push client', () => {
       expect(sizes.length).toBeLessThanOrEqual(15);
     });
 
+    it('a job whose own device got nothing is tried again, also beside one of another project', async () => {
+      const expo = fixtureExpo();
+      const details = { [OURS]: [token(1)], '@fixture/other': [token(2)] };
+      vi.spyOn(expo, 'sendPushNotificationsAsync').mockImplementation((chunk) =>
+        Promise.reject(
+          Object.assign(
+            new Error('fixture'),
+            chunk.length === 2 ? { statusCode: 400, ...mixed(details) } : { statusCode: 503 },
+          ),
+        ),
+      );
+      const client = createExpoPushClient(expo, { project: OURS });
+      expect(
+        await rejectionOf(client.send([message(1), message(2)], new AbortController().signal)),
+      ).toMatchObject({ reason: 'push_unavailable' });
+    });
+
     it("a refused device of a job leaves the job's other device its push", async () => {
       const { client } = refusingExpo([token(2)]);
       const tickets = await client.send([message(1), message(2)], new AbortController().signal);
