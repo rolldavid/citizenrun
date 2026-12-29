@@ -4,10 +4,6 @@ import type { CampaignMoneyProps } from './campaign-money';
 import type { InteractionPreviewState } from './pressable';
 
 // Every figure here is invented.
-const CASH_SOURCE = {
-  text: 'Source of the cash on hand: fec.gov',
-  url: 'https://www.fec.gov/data/candidate/H6ZZ00001/',
-};
 const PURPOSES = {
   labels: { open: 'See what it was spent on', close: 'Hide what it was spent on' },
   columns: { purpose: 'Purpose', amount: 'Amount' },
@@ -46,18 +42,8 @@ export const STATES = {
       lines: [
         "A further $84,120 appears in the campaign's report summaries without itemized detail.",
       ],
-      source: { ...CASH_SOURCE, testID: 'gallery.campaign-money-default-cash-source' },
     },
-    purposes: {
-      ...PURPOSES,
-      sources: [
-        {
-          text: "See the payments on the filing agency's site: www.fec.gov",
-          url: 'https://www.fec.gov/data/disbursements/',
-          testID: 'gallery.campaign-money-default-spending-source',
-        },
-      ],
-    },
+    purposes: PURPOSES,
     own: {
       figures: [
         { id: 'given', label: 'Own gifts', value: '$25,000', said: 'Own gifts: $25,000.' },
@@ -80,7 +66,6 @@ export const STATES = {
         },
       ],
       lines: [],
-      source: null,
     },
     purposes: null,
     own: {
@@ -89,13 +74,12 @@ export const STATES = {
     },
     testID: 'gallery.campaign-money-cash-alone',
   },
-  // A loan is on file, and whether anything was given is not.
+  // Only a loan is on file.
   loanAlone: {
     spent: null,
     purposes: null,
     own: {
       figures: [
-        { id: 'given', label: 'Own gifts', value: null, said: null },
         { id: 'lent', label: 'Own loans', value: '$150,000', said: 'Own loans: $150,000.' },
       ],
       line: "Dana Fixture's own money, as reported. A loan may be paid back later.",

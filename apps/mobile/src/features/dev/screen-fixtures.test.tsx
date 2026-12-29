@@ -222,6 +222,15 @@ function insideTranslatedSentence(node: Node, root: Node, data: ReadonlySet<stri
 /** Between two facts on one line, as a handle and an age are drawn. */
 const FACT_SEPARATOR = ' · ';
 
+/** True when each line of the text is wholly translated, one of the `data` strings, or facts of both. */
+function linesOfData(text: string, data: ReadonlySet<string>): boolean {
+  const lines = text.split('\n').map((line) => line.trim());
+  return (
+    lines.length > 1 &&
+    lines.every((line) => whollyBracketed(line) || data.has(line) || factsOfData(line, data))
+  );
+}
+
 /** True when the text is facts on one line, each wholly translated or one of the `data` strings. */
 function factsOfData(text: string, data: ReadonlySet<string>): boolean {
   const facts = text.split(FACT_SEPARATOR).map((fact) => fact.trim());
@@ -251,6 +260,7 @@ function untranslatedText(root: Node, data: ReadonlySet<string> = new Set()): st
       !BRACKETED.test(text) &&
       !data.has(text) &&
       !factsOfData(text, data) &&
+      !linesOfData(text, data) &&
       !insideTranslatedSentence(node, root, data)
     ) {
       found.push(text);
@@ -547,6 +557,15 @@ describe('pseudo-locale renders', () => {
     expect(untranslatedText(container, data)).toContain('Typed by hand');
     container.innerHTML = `<p>${sentence} typed<span>\n[Source: laws.example.test~~~]</span></p>`;
     expect(untranslatedText(container, data)).toContain('ends.~~~~] typed');
+  });
+
+  it('accepts facts under one another, and no line among them typed by hand', () => {
+    const container = document.createElement('div');
+    const data = new Set(['Fixture Treasurer']);
+    container.innerHTML = '<p>[Board president · [Since~~]~~]\nFixture Treasurer</p>';
+    expect(untranslatedText(container, data)).toEqual([]);
+    container.innerHTML = '<p>[Board president~~]\nTyped by hand</p>';
+    expect(untranslatedText(container, data)).toHaveLength(1);
   });
 
   it("accepts the two lines of an address suggestion's label", () => {

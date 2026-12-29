@@ -855,12 +855,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-field-proof-sheet',
-    path: '/dev/gallery?only=field-proof-sheet',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-prose',
     path: '/dev/gallery?only=prose',
     auth: 'none',
@@ -891,26 +885,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-deal-line',
-    path: '/dev/gallery?only=deal-line',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-meter',
     path: '/dev/gallery?only=meter',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-meter-inputs',
-    path: '/dev/gallery?only=meter-inputs',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-win-path',
-    path: '/dev/gallery?only=win-path',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1353,18 +1329,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-money-row-detail',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-receipt-links',
-    path: '/dev/gallery?only=receipt-links',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-funding-footer',
     path: '/dev/gallery?only=funding-footer',
     auth: 'none',
@@ -1403,12 +1367,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-track-record',
     path: '/dev/gallery?only=track-record',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-funding-pointer',
-    path: '/dev/gallery?only=funding-pointer',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1541,12 +1499,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-reply-editor',
     path: '/dev/gallery?only=reply-editor',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-record-pointer',
-    path: '/dev/gallery?only=record-pointer',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -1973,12 +1925,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-field-proof-sheet-x130',
-    path: '/dev/gallery?only=field-proof-sheet&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-prose-x130',
     path: '/dev/gallery?only=prose&textScale=1.3',
     auth: 'none',
@@ -2009,26 +1955,8 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-deal-line-x130',
-    path: '/dev/gallery?only=deal-line&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-meter-x130',
     path: '/dev/gallery?only=meter&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-meter-inputs-x130',
-    path: '/dev/gallery?only=meter-inputs&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-win-path-x130',
-    path: '/dev/gallery?only=win-path&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2471,18 +2399,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: waitForGallerySection,
   },
   {
-    id: 'dev-gallery-section-money-row-detail-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-receipt-links-x130',
-    path: '/dev/gallery?only=receipt-links&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
     id: 'dev-gallery-section-funding-footer-x130',
     path: '/dev/gallery?only=funding-footer&textScale=1.3',
     auth: 'none',
@@ -2521,12 +2437,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-track-record-x130',
     path: '/dev/gallery?only=track-record&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-funding-pointer-x130',
-    path: '/dev/gallery?only=funding-pointer&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2659,12 +2569,6 @@ export const SCREENS: ScreenEntry[] = [
   {
     id: 'dev-gallery-section-reply-editor-x130',
     path: '/dev/gallery?only=reply-editor&textScale=1.3',
-    auth: 'none',
-    prepare: waitForGallerySection,
-  },
-  {
-    id: 'dev-gallery-section-record-pointer-x130',
-    path: '/dev/gallery?only=record-pointer&textScale=1.3',
     auth: 'none',
     prepare: waitForGallerySection,
   },
@@ -2827,36 +2731,6 @@ export const SCREENS: ScreenEntry[] = [
     prepare: openGallerySelect('gallery.select-long-list'),
   },
   // The detail sheet of a money row and the report sheet, each state open over its section.
-  {
-    id: 'dev-gallery-money-row-detail-raw',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-raw'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-bulk',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-bulk'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-small-group',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-small-group'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-no-page',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-no-page'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-logged-out',
-    path: '/dev/gallery?only=money-row-detail',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-logged-out'),
-  },
   // Each overlay again at 130% text: the section entries at that size show only its opener.
   {
     id: 'dev-gallery-sheet-open-x130',
@@ -2953,36 +2827,6 @@ export const SCREENS: ScreenEntry[] = [
     path: '/dev/gallery?only=select&textScale=1.3',
     auth: 'none',
     prepare: openGallerySelect('gallery.select-long-list'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-raw-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-raw'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-bulk-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-bulk'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-small-group-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-small-group'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-no-page-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-no-page'),
-  },
-  {
-    id: 'dev-gallery-money-row-detail-logged-out-x130',
-    path: '/dev/gallery?only=money-row-detail&textScale=1.3',
-    auth: 'none',
-    prepare: openGalleryOverlay('money-row-detail-logged-out'),
   },
   {
     id: 'root-layout-root-starting',
@@ -4029,36 +3873,14 @@ export const SCREENS: ScreenEntry[] = [
     auth: 'none',
   },
   {
-    id: 'office-slug-office-council-listed-proof',
-    path: '/dev/screens/office-slug/officeCouncilListed',
-    auth: 'none',
-    prepare: async (page) => {
-      await page.getByTestId('office.unnamed-seats-1').click();
-      await layerAtRest(page.getByTestId('office.proof-sheet'));
-    },
-  },
-  {
     id: 'office-slug-office-vacant',
     path: '/dev/screens/office-slug/officeVacant',
     auth: 'none',
   },
   {
-    id: 'office-slug-office-vacant-proof',
-    path: '/dev/screens/office-slug/officeVacant',
-    auth: 'none',
-    prepare: async (page) => {
-      await page.getByTestId('office.unnamed-seats-1').click();
-      await layerAtRest(page.getByTestId('office.proof-sheet'));
-    },
-  },
-  {
-    id: 'office-slug-office-vacant-no-quote-proof',
+    id: 'office-slug-office-vacant-no-quote',
     path: '/dev/screens/office-slug/officeVacantNoQuote',
     auth: 'none',
-    prepare: async (page) => {
-      await page.getByTestId('office.unnamed-seats-1').click();
-      await layerAtRest(page.getByTestId('office.proof-sheet'));
-    },
   },
   {
     id: 'office-slug-office-incoming',

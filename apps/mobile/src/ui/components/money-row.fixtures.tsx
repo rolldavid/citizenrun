@@ -3,13 +3,11 @@ import type { ColorToken } from '@/ui/tokens';
 import type { MoneyRowProps } from './money-row';
 import type { InteractionPreviewState } from './pressable';
 
-const open = (): void => undefined;
-
 // Every committee and every person here is invented.
-const RECEIPT = {
-  label: 'Filings · reports through Wednesday, September 30, 2026',
-  accessibilityLabel: 'Filings · reports through Wednesday, September 30, 2026, for this row',
-  onPress: open,
+const COMMITTEE = {
+  label: 'About this committee',
+  said: 'About this committee: Fixture Committee A PAC',
+  href: '/committees/C00000001',
 };
 const DIRECT =
   'Fixture Committee A PAC gave $10,000 to Fixture for Congress in 2025-26, net of refunds and voided contributions.';
@@ -24,8 +22,7 @@ const DATES = 'Tuesday, July 1, 2025 to Wednesday, December 31, 2025';
 const FILED = {
   sideLine: null,
   notes: [],
-  receipt: RECEIPT,
-  underReview: false,
+  committee: null,
   focused: false,
 };
 
@@ -36,8 +33,7 @@ export const STATES = {
     line: DIRECT,
     sideLine: null,
     notes: [],
-    receipt: RECEIPT,
-    underReview: false,
+    committee: COMMITTEE,
     focused: false,
     testID: 'gallery.money-row-default',
   },
@@ -47,8 +43,7 @@ export const STATES = {
     line: DIRECT,
     sideLine: LIMIT,
     notes: [],
-    receipt: RECEIPT,
-    underReview: false,
+    committee: COMMITTEE,
     focused: false,
     testID: 'gallery.money-row-with-side-line',
   },
@@ -61,8 +56,7 @@ export const STATES = {
       'Fixture for Congress reported refunding $1,000 to Fixture Committee A PAC in 2025-26.',
       'Fixture Committee A PAC reported receiving a refund of $1,000 from Fixture for Congress in 2025-26.',
     ],
-    receipt: RECEIPT,
-    underReview: false,
+    committee: COMMITTEE,
     focused: false,
     testID: 'gallery.money-row-with-notes',
   },
@@ -73,8 +67,7 @@ export const STATES = {
     line: 'Individuals gave to Fixture for Congress in fewer than 5 contributions earmarked through Fixture Committee C, 2025-26. The amount is not shown for a group this small.',
     sideLine: null,
     notes: [],
-    receipt: { ...RECEIPT, label: 'Filings' },
-    underReview: false,
+    committee: null,
     focused: false,
     testID: 'gallery.money-row-small-group',
   },
@@ -84,21 +77,9 @@ export const STATES = {
     line: 'Fixture Committee D PAC gave under $1,000 to Fixture for Congress in 2025-26.',
     sideLine: null,
     notes: [],
-    receipt: RECEIPT,
-    underReview: false,
+    committee: COMMITTEE,
     focused: false,
     testID: 'gallery.money-row-under-floor',
-  },
-  underReview: {
-    name: null,
-    figure: null,
-    line: 'Under review',
-    sideLine: null,
-    notes: [],
-    receipt: null,
-    underReview: true,
-    focused: false,
-    testID: 'gallery.money-row-under-review',
   },
   // Reached by a deep link. The gallery draws it at rest: focus moves once, where a screen mounts it.
   focused: {
@@ -107,8 +88,7 @@ export const STATES = {
     line: DIRECT,
     sideLine: LIMIT,
     notes: [],
-    receipt: RECEIPT,
-    underReview: false,
+    committee: COMMITTEE,
     focused: true,
     testID: 'gallery.money-row-focused',
   },
@@ -118,8 +98,7 @@ export const STATES = {
     line: `${LONG_COMMITTEE} gave $12,345,678 to Fixture for Congress in 2025-26, net of refunds and voided contributions.`,
     sideLine: `${LONG_COMMITTEE} is registered as a multicandidate committee, which may give a candidate $5,000 per election.`,
     notes: [],
-    receipt: RECEIPT,
-    underReview: false,
+    committee: COMMITTEE,
     focused: false,
     testID: 'gallery.money-row-long',
   },
@@ -136,14 +115,6 @@ export const STATES = {
     figure: { text: '$8,000', share: 0.64 },
     line: `Fixture Organization B reported spending $8,000 opposing Dana Fixture, ${DATES}. Independent spending is not a contribution to any candidate.`,
     testID: 'gallery.money-row-state-ie',
-  },
-  matchedByName: {
-    ...FILED,
-    name: 'Fixture Organization A',
-    figure: { text: '$12,500', share: null },
-    line: STATE_ROW,
-    notes: ['Matched to this person by name, office and district.'],
-    testID: 'gallery.money-row-matched-by-name',
   },
   bundled: {
     ...FILED,
@@ -164,7 +135,6 @@ export const STATES = {
     name: null,
     figure: null,
     line: `Fixture for Congress reported contributions bundled by fewer than 5 registered lobbyists, ${DATES} (FEC Form 3L).`,
-    receipt: { label: 'Filings', accessibilityLabel: 'Filings, for this row', onPress: open },
     testID: 'gallery.money-row-bundled-people-small',
   },
 } as const satisfies Readonly<Record<string, MoneyRowProps>>;

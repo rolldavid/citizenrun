@@ -11,15 +11,22 @@ type OpeningFacts = TabFacts & Pick<PersonReadyData, 'posts'>;
 /** The coverages with votes to read; every other one is a sentence that says why there are none. */
 const WITH_VOTES: readonly PersonRecordCoverage[] = ['covered', 'incomplete', 'prior_office_only'];
 
+/** Whether a period of campaign money is on file: the one the page opens on, or an earlier one. */
+function hasMoney({ funding, trackRecord }: TabFacts['person']): boolean {
+  return funding !== null && (funding.cycle !== null || trackRecord.funding.status === 'known');
+}
+
 /**
- * The page's sections, in order: Record and Funding only where they stand on this screen, and the
- * filings only where a race or an office is on file.
+ * The page's sections, in order: Record and Funding only where they stand on this screen, Funding
+ * only with a period on file, and the filings only where a race or an office is on file.
  */
 export function personTabsOf(data: TabFacts): readonly PersonTab[] {
   return [
     'posts',
     ...(data.record !== null && data.record.section !== null ? (['record'] as const) : []),
-    ...(data.funding !== null && data.funding.section !== null ? (['funding'] as const) : []),
+    ...(data.funding !== null && data.funding.section !== null && hasMoney(data.person)
+      ? (['funding'] as const)
+      : []),
     ...(data.person.seats.length > 0 || data.person.candidacies.length > 0
       ? (['filings'] as const)
       : []),

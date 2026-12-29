@@ -1,7 +1,7 @@
 import { assertNever, sentOrNull } from '@citizenrun/shared';
 import type { ErrorCode, MoneyGroupName, MoneyRow } from '@citizenrun/shared';
 import type { RenderedLine } from '@citizenrun/shared/record';
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useLayoutEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
@@ -9,58 +9,42 @@ import type { ViewInstance, ViewStyle } from 'react-native';
 import { useShareOffer } from '@/lib/shares-open';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FundingSection } from '@/ui/components/funding-section';
-import { MoneyRowDetail } from '@/ui/components/money-row-detail';
 import { Screen } from '@/ui/components/screen';
 import { SectionHeader } from '@/ui/components/section-header';
 import {
-  COVERAGE_LINK_ID,
   presentFundingPeriod,
   presentFundingScope,
   presentLobbyingGroup,
-  presentLobbyingRowDetail,
-  presentMoneyRowDetail,
   presentPeriodSources,
-  presentSpendingRowDetail,
 } from '@/ui/present/present-funding';
-import type {
-  FundingT,
-  ShowAllState,
-  SpendingRowShape,
-  TopicRowsGroupState,
-} from '@/ui/present/present-funding';
+import type { FundingT, ShowAllState, TopicRowsGroupState } from '@/ui/present/present-funding';
 import { presentLine } from '@/ui/present/present-line';
-import {
-  periodName,
-  presentCoverageLink,
-  presentMoneyHistory,
-} from '@/ui/present/present-money-depth';
+import { periodName, presentMoneyHistory } from '@/ui/present/present-money-depth';
 import { space } from '@/ui/tokens';
 
-import { FUNDING_TEST_IDS, SOURCES_METHOD_HREF } from '../components/funding-ids';
+import { FUNDING_TEST_IDS } from '../components/funding-ids';
 import { FundingLoading, SECTION } from '../components/funding-section-loading';
 import { errorSentence, useFundingWords } from '../components/funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from '../components/land-once';
 import { canShareMoney, MoneyShare } from '../components/money-share';
 import { MoneySources } from '../components/money-sources';
 import { FUNDING_GROUPS } from '../view-models/constants';
-import { allKey, historyOf, levelOf } from '../view-models/funding-section.build';
+import {
+  allKey,
+  historyOf,
+  holdsMoney,
+  levelOf,
+  noReportLine,
+} from '../view-models/funding-section.build';
 import type { FundingSectionData, FundingSectionModel } from '../view-models/funding-section.types';
 import { FUNDING_DEPTH_TEST_IDS } from '../view-models/test-ids';
 import { useFundingSection } from '../view-models/use-funding-section';
 
-/**
- * The detail that is shown: a money row's, a payment's or a lobbying report's, by the key of its
- * row; `open` false while the sheet leaves. One at a time.
- */
-type ShownDetail = { kind: 'row' | 'payment' | 'lobbying'; key: string; open: boolean };
-
 const PAGE: ViewStyle = { paddingTop: space.x4, paddingBottom: space.x12 };
 
 const PART_TEST_IDS = {
-  method: FUNDING_TEST_IDS.methodLink,
   scope: 'funding.scope',
   period: FUNDING_TEST_IDS.period,
-  notShown: FUNDING_TEST_IDS.notShown,
   footer: FUNDING_TEST_IDS.footer,
 } as const;
 
@@ -94,57 +78,11 @@ function worded(line: RenderedLine | null, t: FundingT): { text: string | null; 
   return { text, dropped: text === null ? 1 : 0 };
 }
 
-/** The row with this key among the rows the section holds: a short list, a group's loaded pages, or named topic rows. */
-function findRow(data: FundingSectionData, key: string): MoneyRow | null {
-  for (const period of data.money.periods) {
-    for (const group of period.groups) {
-      const row = group.rows.find((each) => each.key === key);
-      if (row !== undefined) return row;
-    }
-  }
-  for (const entry of Object.values(data.all)) {
-    const row = entry.rows.find((each) => each.key === key);
-    if (row !== undefined) return row;
-  }
-  if (data.committees !== null) {
-    for (const entry of Object.values(data.committees.rows)) {
-      const row = entry.rows.find((each) => each.key === key);
-      if (row !== undefined) return row;
-    }
-  }
-  return null;
-}
-
-/** The row a link into the page names, once it is among the rows held and has a detail to open. */
-function focusedRow(data: FundingSectionData): MoneyRow | null {
-  if (data.focus?.param !== 'row') {
-    return null;
-  }
-  const row = findRow(data, data.focus.value);
-  return row === null || row.underReview ? null : row;
-}
-
-/** The payment row with this key and the heading of the spending it stands under, in any period. */
-function findPayment(
-  data: FundingSectionData,
-  key: string,
-): { row: SpendingRowShape; heading: RenderedLine } | null {
-  for (const period of data.money.periods) {
-    for (const purpose of period.spending?.purposes ?? []) {
-      const row = purpose.rows.find((each) => each.key === key);
-      if (row !== undefined && period.spending !== null) {
-        return { row, heading: period.spending.heading };
-      }
-    }
-  }
-  return null;
-}
-
 const nothing = (): void => undefined;
 
 /**
  * The section with its answer: every line as the server sent it, in its order. The screen holds
- * what is visual only: which groups stand open and which row's detail is shown.
+ * what is visual only: which groups stand open.
  */
 function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
   const { t, funding, ctx } = useFundingWords();
@@ -167,36 +105,19 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
   const [expanded, setExpanded] = useState<ReadonlySet<string>>(
     () => new Set(Object.keys(data.all)),
   );
-  // The row whose detail is shown; `open` false while the sheet leaves.
+  // The row a link into the page names is focused where it stands.
   const canLand = !hasChosenScope && !periodLoading;
-  const landing = canLand ? focusedRow(data) : null;
-  const [detail, setDetail] = useState<ShownDetail | null>(() =>
-    landing === null ? null : { kind: 'row', key: landing.key, open: true },
-  );
+  const landingKey = canLand && focus?.param === 'row' ? focus.value : null;
   // The hook drops the open groups on selection, even if the last answer stays on screen.
   const [previousScope, setPreviousScope] = useState(requestedScope);
   if (previousScope !== requestedScope) {
     setPreviousScope(requestedScope);
     setExpanded(new Set());
-    setDetail(null);
   }
-  // A link into the page lands once: its row's detail opens when the row first arrives, and a later
-  // answer never opens it again.
-  const landed = useRef(landing !== null);
-  const landingKey = landing?.key ?? null;
-  useEffect(() => {
-    if (landingKey === null || landed.current) return;
-    landed.current = true;
-    setDetail({ kind: 'row', key: landingKey, open: true });
-  }, [landingKey]);
   // A link to a line with no row of its own lands on the section.
   const frame = useRef<ViewInstance>(null);
   const landsOnSection = focus?.param === 'link' || focus?.param === 'none';
   useLandOnce(frame, landsOnSection);
-
-  const closeDetail = (): void => {
-    setDetail((current) => (current === null ? null : { ...current, open: false }));
-  };
 
   const period = money.periods.find((each) => each.cycle === selectedCycle) ?? null;
   const level = levelOf(money);
@@ -204,30 +125,20 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
   /** The days of a period of this scope, as the history has them; null from an older answer. */
   const daysOf = (cycle: number): { from: string | null; to: string | null } | null =>
     onRecord.find((each) => each.scope === money.scope && each.cycle === cycle) ?? null;
-  // Where the selected period's money comes from, with the filing the breakdown was read from.
+  // Where the selected period's money comes from.
   const sources =
     period === null || period.coverageLine !== null
       ? { props: null, dropped: 0 }
       : presentPeriodSources(
           {
             individuals: sentOrNull(period.sourceLines),
-            withheld: sentOrNull(period.sourcesWithheld),
             committees: sentOrNull(period.committeeSourceLines),
           },
           funding,
-          ctx,
-          {
-            methodHref: SOURCES_METHOD_HREF,
-            receipt: period.sources,
-            testID: FUNDING_DEPTH_TEST_IDS.sources,
-          },
+          { testID: FUNDING_DEPTH_TEST_IDS.sources },
         );
   // The reports filed with the state about the person belong to the scope, not to a period.
-  const lobbying = presentLobbyingGroup(money.lobbying, funding, ctx, {
-    onOpenRow: (key) => {
-      setDetail({ kind: 'lobbying', key, open: true });
-    },
-  });
+  const lobbying = presentLobbyingGroup(money.lobbying, funding, ctx);
   const sharesOpen = useShareOffer();
   let periodProps = null;
   let periodDropped = 0;
@@ -268,15 +179,7 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
       defaultCycle: money.defaultCycle,
       stateSummary: money.stateSummary,
       cash: sentOrNull(money.cash),
-      asFiled: money.asFiled,
-      stateSiteUrl: money.stateSiteUrl,
       focusedRowKey: landingKey ?? firstTopicRowKey,
-      onOpenRow: (row) => {
-        setDetail({ kind: 'row', key: row.key, open: true });
-      },
-      onOpenPayment: (key) => {
-        setDetail({ kind: 'payment', key, open: true });
-      },
       showAll,
       expanded: open,
       onShowAll: (group) => {
@@ -290,7 +193,6 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
         const key = allKey(cycle, group);
         setExpanded((current) => new Set([...current].filter((each) => each !== key)));
       },
-      noneReport: () => null,
       topicRows,
       onClearTopicRows: data.committees?.onClear ?? nothing,
     });
@@ -321,7 +223,7 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
     const name = periodName({ level, cycle, ...daysOf(cycle) }, funding, ctx);
     return { cycle, label: soFar ? t('funding:ui.period.soFar', { period: name }) : name };
   });
-  const coverage = worded(money.coverageLine, funding);
+  const reason = worded(noReportLine(money), funding);
   const seat = worded(money.seat?.line ?? null, funding);
   const history = presentMoneyHistory(
     onRecord,
@@ -332,56 +234,15 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
       : { scope: money.scope, cycle: period.cycle, ...periodTotal },
     FUNDING_DEPTH_TEST_IDS.history,
   );
-  const notShown = worded(money.notShown, funding);
   const footer = worded(money.footer, funding);
   const dropped =
     periodDropped +
     sources.dropped +
     lobbying.dropped +
     history.dropped +
-    coverage.dropped +
+    reason.dropped +
     seat.dropped +
-    notShown.dropped +
     footer.dropped;
-
-  const row = periodLoading || detail?.kind !== 'row' ? null : findRow(data, detail.key);
-  const rowDetail =
-    row === null || row.underReview || detail === null
-      ? null
-      : presentMoneyRowDetail(row, funding, ctx, {
-          open: detail.open,
-          onClose: closeDetail,
-          onOpenLink: data.onOpenLink,
-          report: null,
-          // No share control: the app has no share menu to offer the row's link from.
-          share: null,
-          testID: FUNDING_TEST_IDS.detail,
-        });
-  // A payment's or a lobbying report's detail: its sentence again and the filing it was read from.
-  const filedBind =
-    periodLoading || detail === null
-      ? null
-      : {
-          open: detail.open,
-          onClose: closeDetail,
-          onOpenLink: data.onOpenLink,
-          testID: FUNDING_TEST_IDS.detail,
-        };
-  const payment =
-    filedBind === null || detail?.kind !== 'payment' ? null : findPayment(data, detail.key);
-  const report =
-    filedBind === null || detail?.kind !== 'lobbying'
-      ? undefined
-      : money.lobbying.find((each) => each.key === detail.key);
-  const detailProps =
-    rowDetail ??
-    (filedBind === null
-      ? null
-      : payment !== null
-        ? presentSpendingRowDetail(payment.row, payment.heading, funding, filedBind)
-        : report !== undefined
-          ? presentLobbyingRowDetail(report, funding, ctx, filedBind)
-          : null);
 
   return (
     <View
@@ -391,16 +252,10 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
     >
       <FundingSection
         title={t('funding:ui.section.title')}
-        method={{ label: t('funding:ui.section.method'), href: data.methodHref }}
         {...(scope === undefined ? {} : { scope })}
         lobbying={lobbying.group}
         periodLoading={periodLoading}
-        coverageLine={coverage.text}
-        coverageLink={
-          coverage.text === null
-            ? null
-            : presentCoverageLink(money.coverageLine, money.coverageUrl, funding, COVERAGE_LINK_ID)
-        }
+        coverageLine={reason.text ?? (holdsMoney(money) ? null : t('funding:ui.nothing'))}
         seatLine={seat.text}
         periods={periods}
         periodsLabel={t('funding:ui.screen.title')}
@@ -417,14 +272,12 @@ function FundingReady({ data }: { data: FundingSectionData }): JSX.Element {
                 testID: FUNDING_DEPTH_TEST_IDS.historyLink,
               }
         }
-        notShown={notShown.text === null ? null : { text: notShown.text, href: data.notShownHref }}
         footer={footer.text ?? ''}
         newerLines={dropped > 0 ? t('funding:ui.newerLines') : null}
         partTestIDs={PART_TEST_IDS}
         headingLevel={2}
         testID={FUNDING_TEST_IDS.section}
       />
-      {detailProps === null ? null : <MoneyRowDetail {...detailProps} />}
     </View>
   );
 }
@@ -469,12 +322,12 @@ export function FundingSectionForPerson({
   onAnswered,
 }: {
   personId: string;
-  /** Called before the answer is seen: whether the section has come, or failed or is not sent. */
+  /** Called before the answer is seen: whether the section has something to read. */
   onAnswered?: (came: boolean) => void;
 }): JSX.Element | null {
   const model = useFundingSection({ personId, shown: true, focus: null, cycle: null });
   const answered = model?.status !== 'loading';
-  const came = model?.status === 'ready';
+  const came = model?.status === 'ready' && holdsMoney(model.data.money);
   useLayoutEffect(() => {
     if (answered) onAnswered?.(came);
   }, [answered, came, onAnswered]);

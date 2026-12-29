@@ -302,7 +302,6 @@ describe('nothing leaks to other surfaces', () => {
           ? [
               'personFundingInline',
               'personFundingDonate',
-              'personFundingNotCovered',
               'personSectionsInline',
               'personTrackRecord',
               'personTrackRecordState',

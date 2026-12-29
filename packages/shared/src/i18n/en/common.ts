@@ -51,13 +51,10 @@ export const common = {
     rolePay: '{{amount}} a year',
   },
   source: {
-    line: '{{domain}}. Checked {{date}}.',
     // The day in words that end without a full stop, and below them a range that ends with one.
     lineDay: '{{domain}}. {{day}}.',
     lineRuleDay: '{{citation}}. {{day}}.',
     lineNoLinkDay: 'No link to the source. {{day}}.',
-    // A holder's name worked out from who won: no page names the holder.
-    lineResult: 'From the election result. {{day}}.',
     lineChecked: '{{domain}}. {{checked}}',
     lineRuleChecked: '{{citation}}. {{checked}}',
     lineNoLinkChecked: 'No link to the source. {{checked}}',
@@ -319,66 +316,18 @@ export const common = {
     green: 'Green',
     independent: 'Independent',
     nonpartisan: 'Nonpartisan',
-    unknown: 'Party not known yet',
-    noneListed: 'No party listed',
-    sourcesDiffer: 'Sources differ on party.',
     fusionJoin: ', ',
     lines: '{{parties}}',
   },
   proof: {
-    hint: 'Shows the source',
     checked: 'Checked {{date}}',
     checkedToday: 'Checked today',
     lastConfirmed: 'Last confirmed {{date}}',
-    // The names stand on a list of an earlier month or year: its day first, then the day it was read.
-    listToday: 'List of {{list}}, checked today.',
-    listChecked: 'List of {{list}}, checked {{date}}.',
-    listConfirmed: 'List of {{list}}, last confirmed {{date}}.',
-    // In the sheet, over the day of the check: what states the day of the list, the list or its file.
-    listPrinted: 'List dated {{date}}. {{checked}}',
-    listFile: 'File of the list dated {{date}}. {{checked}}',
     checkedRange: 'Checked {{from}} to {{to}}.',
     checkedDays: 'Checked {{from}} to {{to}}',
-    noSource: 'A default value with no source yet',
-    withheld: 'Address not shown because it holds personal details',
-    report: 'Report a mistake',
-    disputed: 'These sources disagree. We show both until one is corrected.',
-    holderNamed: 'Named as the holder',
-    // The name was worked out from a result: no page says that this person holds the office.
-    holderWon: 'Named as the winner',
-    holderDisputed: 'Sources differ on who holds this office.',
-    // A date in the sheet of a name, with how it was worked out: "Term ends Jan 4, 2027. Worked out ..."
-    workedOut: '{{said}}. {{derived}}',
-    derived: {
-      result: 'Worked out from the {{year}} result.',
-      resultUndated: 'Worked out from an election result.',
-      termCount: 'Worked out by counting the terms served against the limit set by law.',
-      candidateList: 'Worked out from the {{year}} candidate list.',
-      candidateListUndated: 'Worked out from the candidate list.',
-    },
-    cadence: {
-      nightly: 'Checked every night',
-      hourlyInFilingWindow: 'Checked every hour while filing is open',
-      daily: 'Checked daily',
-      weekly: 'Checked weekly',
-      monthly: 'Checked monthly',
-      onPublication: 'Checked when the source publishes',
-      yearly: 'Updated each year',
-    },
     stale: 'Last confirmed {{date}}, not confirmed since',
     staleDays: 'Last confirmed {{from}} to {{to}}, not confirmed since',
     someStale: 'Some facts are out of date ·',
-  },
-  mark: {
-    derived: {
-      result: 'From the {{year}} result.',
-      resultUndated: 'From an election result.',
-      termCount: 'From the terms served.',
-      candidateList: 'From the {{year}} candidate list.',
-      candidateListUndated: 'From the candidate list.',
-    },
-    disputed: 'Sources differ.',
-    stale: 'Last confirmed {{date}}.',
   },
   position: {
     quotes: 'In their own words',
@@ -386,9 +335,7 @@ export const common = {
   },
   qualifier: {
     upTo: 'up to',
-    upToValue: 'up to {{value}}',
     atLeast: 'at least',
-    atLeastValue: 'at least {{value}}',
   },
   ui: {
     loading: 'Loading',
@@ -439,7 +386,6 @@ export const common = {
     factRow: { label: '{{label}}: {{value}}' },
     factTile: { withCaption: '{{name}}. {{caption}}' },
     sources: { quote: '“{{quote}}”' },
-    deal: { opensInputs: 'Shows how this is worked out' },
     meter: { outOfTen: '{{name}}: {{phrase}}. {{count}} of 10.' },
     closing: {
       closes: 'Filing closes {{date}}. Confirm with your election office.',

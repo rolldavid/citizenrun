@@ -1,11 +1,4 @@
-import {
-  formatDate,
-  formatMoney,
-  formatNumber,
-  formatShare,
-  parseSafeUrl,
-  SOURCE_URL_MAX,
-} from '@citizenrun/shared';
+import { formatDate, formatMoney, formatNumber, formatShare } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import { cycleLabel, SMALL_DONOR_LIMIT_CENTS } from '@citizenrun/shared/funding';
 import type { RenderedLine } from '@citizenrun/shared/record';
@@ -14,7 +7,6 @@ import type { SetFigure } from '@/ui/components/figure-set';
 import type { GiftFiguresProps } from '@/ui/components/gift-figures';
 import type { MoneyHistoryEntryProps, MoneyHistoryProps } from '@/ui/components/money-history';
 import type { OutsideKind, OutsideTotalsProps } from '@/ui/components/outside-totals';
-import type { SourceLineProps } from '@/ui/components/source-line';
 
 import type { FundingT, PresentCtx } from './present-funding';
 import { presentLine, presentLines } from './present-line';
@@ -36,7 +28,6 @@ export type GiftsShape = {
     giftCount: number;
     averageCents: number;
     medianCents: number;
-    thresholdUrl: string | null;
     lines: { donors: RenderedLine; average: RenderedLine; covered: RenderedLine };
   } | null;
   smallDonors?: { cents: number; shareBp: number | null; line: RenderedLine } | null;
@@ -54,19 +45,13 @@ export type HistoryEntryShape = {
   office: { title: string; slug: string } | null;
   coverage: string;
   coverageLine: RenderedLine | null;
-  coverageUrl: string | null;
   raisedCents: number | null;
   raisedNotKnown: RenderedLine | null;
-  totalsConflict: boolean;
   /** The total may not hold every campaign of the person; an older answer does not say. */
   severalCampaigns?: boolean | undefined;
   smallDonors: { cents: number; shareBp: number | null } | null;
   gifts: { giftCount: number; averageCents: number; covered: RenderedLine } | null;
   outside: readonly Omit<OutsideTotalShape, 'line'>[];
-  /** Whether a side with no total was looked at; an older answer does not say. */
-  outsideChecked?: boolean | undefined;
-  outsideNone: RenderedLine | null;
-  sourceUrl: string | null;
 };
 
 /** The campaign period an amount is of. Outside the federal level `cycle` is an election year. */
@@ -77,15 +62,10 @@ export type PeriodShape = {
   to?: string | null | undefined;
 };
 
-const IE_UNCHECKED = 'money.ie_unchecked';
 /** The order the sides of a kind stand in, everywhere. */
 const SIDES: readonly string[] = ['support', 'oppose', 'none'];
-/** How many people of a race stand before "Show all". */
-const RACE_FIRST = 8;
-/** Said of a person of a race about whom no spending is reported. */
-const NONE_REPORTED: readonly string[] = ['money.ie_none', 'money.race_outside_none'];
-const RACE_REVIEW = 'money.race_outside_counted_review';
-const RACE_STATE = 'money.race_outside_state';
+/** What every sentence of a period nobody filed a report for starts with. */
+export const NO_REPORT = 'money.no_report_';
 
 /** A period's days as people write them; the server sends a calendar date. */
 function day(date: string, ctx: PresentCtx): string {
@@ -104,53 +84,6 @@ export function periodName(period: PeriodShape, t: FundingT, ctx: PresentCtx): s
   return typeof from === 'string' && typeof to === 'string'
     ? t('funding:ui.outside.span', { from: day(from, ctx), to: day(to, ctx) })
     : t('funding:ui.outside.year', { year: period.cycle });
-}
-
-/** The link to an official page, by its site; null for an address the app does not open. */
-export function presentSourceLine(
-  url: string | null | undefined,
-  t: FundingT,
-  testID: string,
-  words: 'source' | 'rule' | 'cash' | 'agrees' | ((host: string) => string) = 'source',
-): SourceLineProps | null {
-  if (url === null || url === undefined) {
-    return null;
-  }
-  const parsed = parseSafeUrl(url, SOURCE_URL_MAX);
-  if (parsed === null) {
-    return null;
-  }
-  const host = parsed.domain;
-  if (typeof words === 'function') {
-    return { text: words(host), url, testID };
-  }
-  const text = {
-    source: () => t('funding:ui.source', { host }),
-    rule: () => t('funding:ui.gifts.rule', { host }),
-    cash: () => t('funding:ui.campaign.cashSource', { host }),
-    agrees: () => t('funding:ui.agrees', { host }),
-  }[words]();
-  return { text, url, testID };
-}
-
-const COVERED_HREF = '/how-we-count#places';
-const NOT_COVERED = 'money.not_covered';
-
-/** The way from a money line that is not known yet to the places whose campaign money is covered. */
-export function presentCoveredLink(t: FundingT, testID: string): SourceLineProps {
-  return { text: t('funding:ui.whereCovered'), url: COVERED_HREF, inApp: true, testID };
-}
-
-/** The page behind a coverage line: its official one, or, where the money is not covered, our list. */
-export function presentCoverageLink(
-  line: RenderedLine | null,
-  url: string | null | undefined,
-  t: FundingT,
-  testID: string,
-): SourceLineProps | null {
-  return line?.template === NOT_COVERED
-    ? presentCoveredLink(t, testID)
-    : presentSourceLine(url, t, testID);
 }
 
 /** Small-donor money and the gift figures of a period; null when neither is known. */
@@ -216,7 +149,6 @@ export function presentGiftFigures(
             ),
           ],
           lines: lines.texts,
-          rule: presentSourceLine(gifts.thresholdUrl, t, `${testID}-rule`, 'rule'),
         };
   return {
     props:
@@ -287,57 +219,30 @@ function periodOf(line: RenderedLine | null, t: FundingT, ctx: PresentCtx): stri
   return typeof year === 'number' ? t('funding:ui.outside.year', { year }) : null;
 }
 
-type Side = 'support' | 'oppose';
-
-/** The words in the place of a side with no amount: that none is listed, or null for not known yet. */
-function emptySide(
-  side: Side,
-  checked: boolean,
-  words: Readonly<Record<Side, string>>,
-  kind: string,
-  t: FundingT,
-): SetFigure {
-  const label = sideLabel(side, t);
-  return checked
-    ? {
-        id: side,
-        label,
-        value: null,
-        none: words[side],
-        said: t('funding:ui.outside.sideSaid', { kind, side: label, words: words[side] }),
-      }
-    : { id: side, label, value: null, said: null };
-}
-
 /**
- * The totals by kind, for before against. Kinds stand in the order sent. The filing behind one side
- * of a kind holds the other too, so a side with no total says that none is listed; it says that it
- * is not known yet where `checked` is false, where a total of it was sent that this build cannot
- * word, and for a state, whose file may hold spenders nobody has identified. `period` names the
- * period of totals sent with no line of their own.
+ * The totals by kind, for before against. Kinds stand in the order sent, and a side with no total has
+ * no place: it is never said that nothing was spent. `named` is the period of totals sent with no
+ * line of their own.
  */
 export function presentOutsideKinds(
   totals: readonly (Omit<OutsideTotalShape, 'line'> & { line?: RenderedLine })[],
   t: FundingT,
   ctx: PresentCtx,
-  { checked, period: named = null }: { checked: boolean; period?: string | null },
+  named: string | null = null,
 ): { kinds: OutsideKind[]; dropped: number } {
   let dropped = 0;
-  const kinds = new Map<KindId, { label: string; name: string; sides: SetFigure[] }>();
-  const unworded = new Set<string>();
+  const kinds = new Map<KindId, { label: string; sides: SetFigure[] }>();
   for (const total of totals) {
     const kind = kindOf(total.channel);
     const said = total.line === undefined ? undefined : presentLine(total.line, t);
     if (kind === null || said === null) {
       dropped += 1;
-      if (kind !== null) unworded.add(`${kind}:${String(total.position)}`);
       continue;
     }
     const name = kindLabel(kind, t);
     const period = periodOf(total.line ?? null, t, ctx) ?? named;
     const held = kinds.get(kind) ?? {
       label: period === null ? name : t('funding:ui.outside.period', { kind: name, period }),
-      name,
       sides: [],
     };
     const side = sideLabel(total.position, t);
@@ -349,18 +254,6 @@ export function presentOutsideKinds(
       said: said ?? t('funding:ui.outside.said', { kind: name, side, amount }),
     });
     kinds.set(kind, held);
-  }
-  const words = {
-    support: t('funding:ui.outside.noneFor'),
-    oppose: t('funding:ui.outside.noneAgainst'),
-  };
-  for (const [kind, { name, sides }] of kinds) {
-    if (kind === 'naming') continue;
-    for (const side of ['support', 'oppose'] as const) {
-      if (sides.some((each) => each.id === side)) continue;
-      const read = checked && kind !== 'independentSoFar' && !unworded.has(`${kind}:${side}`);
-      sides.push(emptySide(side, read, words, name, t));
-    }
   }
   const place = (side: { id: string }): number => SIDES.indexOf(side.id);
   return {
@@ -378,10 +271,9 @@ export function presentOutsideTotals(
   totals: readonly OutsideTotalShape[] | undefined,
   t: FundingT,
   ctx: PresentCtx,
-  bind: { checked: boolean; sourceUrl: string | null | undefined; testID: string },
+  testID: string,
 ): { props: OutsideTotalsProps | null; dropped: number } {
-  const { testID } = bind;
-  const { kinds, dropped } = presentOutsideKinds(totals ?? [], t, ctx, { checked: bind.checked });
+  const { kinds, dropped } = presentOutsideKinds(totals ?? [], t, ctx);
   return {
     props:
       kinds.length === 0
@@ -390,7 +282,6 @@ export function presentOutsideTotals(
             title: t('funding:ui.outside.title'),
             note: t('funding:ui.outside.note'),
             kinds,
-            source: presentSourceLine(bind.sourceUrl, t, `${testID}-source`),
             testID,
           },
     dropped,
@@ -431,20 +322,19 @@ function amountLine(entry: HistoryEntryShape, t: FundingT, ctx: PresentCtx): str
   return t('funding:ui.history.contributions');
 }
 
-/** The period a page shows over its history: the total that stands there, and whether a conflict is said. */
+/** The period a page shows over its history, and the total that stands there. */
 export type ShownPeriod = {
   scope: string;
   cycle: number;
   /** Null where no total stands. */
   cents: number | null;
-  conflict: boolean;
 };
 
 function presentEntry(
   entry: HistoryEntryShape,
   t: FundingT,
   ctx: PresentCtx,
-  above: ShownPeriod | null,
+  isAbove: boolean,
   testID: string,
 ): { props: MoneyHistoryEntryProps; dropped: number } {
   const covered = entry.coverage === 'covered';
@@ -454,11 +344,14 @@ function presentEntry(
     dropped += line !== null && rendered === null ? 1 : 0;
     return rendered;
   };
-  const first = covered
-    ? entry.raisedCents === null
-      ? text(entry.raisedNotKnown)
-      : amountLine(entry, t, ctx)
-    : text(entry.coverageLine);
+  // Why there is no report is said; that a total is not known is not.
+  const reason = covered ? entry.raisedNotKnown : entry.coverageLine;
+  const first =
+    covered && entry.raisedCents !== null
+      ? amountLine(entry, t, ctx)
+      : reason?.template.startsWith(NO_REPORT) === true
+        ? text(reason)
+        : null;
   const heading = t('funding:ui.history.heading', {
     period: periodName(entry, t, ctx),
     place: placeOf(entry, t),
@@ -472,19 +365,16 @@ function presentEntry(
     outsideLabel: t('funding:ui.history.byOthers'),
     testID,
   };
-  if (above !== null) {
+  if (isAbove) {
     return {
       props: {
         ...head,
         shownAbove: t('funding:ui.history.shownAbove'),
         office: null,
-        // That the reports disagree is said once: above, or else here.
-        lines: entry.totalsConflict && !above.conflict ? [t('funding:ui.history.conflict')] : [],
+        lines: [],
         figures: [],
         covered: null,
         outside: [],
-        outsideNone: null,
-        source: null,
       },
       dropped,
     };
@@ -525,12 +415,14 @@ function presentEntry(
       ),
     );
   }
-  const outside = presentOutsideKinds(entry.outside, t, ctx, {
-    checked: entry.outsideChecked === true,
+  const outside = presentOutsideKinds(
+    entry.outside,
+    t,
+    ctx,
     // The days of a state's or a place's period are those of the money raised, so its spending is
     // named by the election.
-    period: entry.level === 'federal' ? null : t('funding:ui.outside.year', { year: entry.cycle }),
-  });
+    entry.level === 'federal' ? null : t('funding:ui.outside.year', { year: entry.cycle }),
+  );
   dropped += outside.dropped;
   return {
     props: {
@@ -549,24 +441,17 @@ function presentEntry(
         ...(amount !== null && entry.severalCampaigns === true
           ? [t('funding:ui.glance.someMissing')]
           : []),
-        ...(covered && entry.totalsConflict ? [t('funding:ui.history.conflict')] : []),
       ],
       figures,
       covered: giftsCovered,
       outside: outside.kinds,
-      outsideNone: outside.kinds.length > 0 ? null : text(entry.outsideNone),
-      source: presentSourceLine(
-        covered ? entry.sourceUrl : (entry.coverageUrl ?? entry.sourceUrl),
-        t,
-        `${testID}-source`,
-      ),
     },
     dropped,
   };
 }
 
 /**
- * Every period on record, in the order sent; null with none, or from a server that sends none. The
+ * Every period with something to say, in the order sent; null with none. The
  * entry of the period the page shows above, found by its scope and period, is its head alone where
  * its amount stands there.
  */
@@ -587,10 +472,23 @@ export function presentMoneyHistory(
     entry.coverage === 'covered' &&
     entry.raisedCents !== null &&
     entry.raisedCents === above.cents;
-  const entries = history.map((entry, index) =>
-    presentEntry(entry, t, ctx, isAbove(entry) ? above : null, `${testID}-${String(index)}`),
+  const presented = history.map((entry, index) => ({
+    entry,
+    ...presentEntry(entry, t, ctx, isAbove(entry), `${testID}-${String(index)}`),
+  }));
+  const dropped = presented.reduce((sum, each) => sum + each.dropped, 0);
+  const shown = presented.filter(
+    ({ props }) =>
+      props.amount !== null ||
+      props.lines.length > 0 ||
+      props.figures.length > 0 ||
+      props.outside.length > 0,
   );
-  const whole = history.filter((entry) => !isAbove(entry));
+  if (shown.length === 0) {
+    return { props: null, dropped };
+  }
+  const entries = shown.map(({ props }) => props);
+  const whole = shown.flatMap(({ entry }) => (isAbove(entry) ? [] : [entry]));
   return {
     props: {
       title: t('funding:ui.history.title'),
@@ -610,12 +508,12 @@ export function presentMoneyHistory(
           ? [t('funding:ui.history.noteOutside')]
           : []),
       ],
-      entries: entries.map(({ props }) => props),
+      entries,
       showAll: t('funding:ui.history.showAll', { count: entries.length }),
       showFewer: t('funding:ui.showFewer'),
       toggleTestID: `${testID}-all`,
       testID,
     },
-    dropped: entries.reduce((sum, each) => sum + each.dropped, 0),
+    dropped,
   };
 }

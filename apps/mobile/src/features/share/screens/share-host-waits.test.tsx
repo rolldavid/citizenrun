@@ -10,8 +10,7 @@ import { askedCodeSettles, forgetLoadedCode } from '@/test/on-demand';
 import { renderWithProviders, setViewport } from '@/test/render';
 import { WithTestClient } from '@/test/render-hook';
 import { routerModule } from '@/test/router-mock';
-import { FieldProofSheet } from '@/ui/components/field-proof-sheet';
-import { STATES as PROOFS } from '@/ui/components/field-proof-sheet.fixtures';
+import { Sheet } from '@/ui/components/sheet';
 import { ToastHost } from '@/ui/components/toast';
 import { VoteRowDetail } from '@/ui/components/vote-row-detail';
 import { STATES as VOTES } from '@/ui/components/vote-row-detail.fixtures';
@@ -59,7 +58,6 @@ vi.mock('@citizenrun/shared', async (importOriginal) => ({
 }));
 
 const VOTE = VOTES.full;
-const PROOF = PROOFS.single.proof;
 const targetOf = (key: string): { type: 'office'; key: string } => ({ type: 'office', key });
 
 beforeEach(() => {
@@ -82,7 +80,7 @@ afterEach(() => {
   showSharesOpen(null);
 });
 
-/** A page with two share icons, an open vote and the open footing of a result, each with its own share. */
+/** A page with two share icons, an open vote and the open sheet of a result, each with its own share. */
 function Page({ holds }: { holds: 'vote' | 'result' | null }): JSX.Element {
   const [open, setOpen] = useState(true);
   const close = (): void => {
@@ -109,24 +107,9 @@ function Page({ holds }: { holds: 'vote' | 'result' | null }): JSX.Element {
             }}
           />
         ) : holds === 'result' ? (
-          <FieldProofSheet
-            proof={
-              open
-                ? {
-                    ...PROOF,
-                    onClose: close,
-                    action: (
-                      <ShareButton
-                        target={targetOf('result')}
-                        onStands={close}
-                        testID="page.sheet-share"
-                      />
-                    ),
-                  }
-                : null
-            }
-            testID="page.sheet"
-          />
+          <Sheet open={open} onClose={close} label="Result" testID="page.sheet">
+            <ShareButton target={targetOf('result')} onStands={close} testID="page.sheet-share" />
+          </Sheet>
         ) : null}
         <ShareHost />
       </ToastHost>

@@ -59,7 +59,7 @@ test('a page with no posts opens once, on what it has', async ({ page }) => {
   await page.goto(`/c/${holder().person}`);
   const filings = page.getByTestId(person.tab.id('filings'));
   await expect(filings).toHaveAttribute('aria-selected', 'true');
-  await expect(page.getByTestId(person.facts)).toBeVisible();
+  await expect(page.getByTestId(person.office)).toBeVisible();
   await page.waitForLoadState('networkidle');
   const seen = await page.evaluate(() => (window as unknown as { __seen: Seen }).__seen);
   expect(seen.tabs).toEqual(['Filings']);

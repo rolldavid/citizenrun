@@ -95,16 +95,6 @@ function follows(before: Element, after: Element): boolean {
   return (before.compareDocumentPosition(after) & Node.DOCUMENT_POSITION_FOLLOWING) !== 0;
 }
 
-/** Keeps the test page where it is while `press` follows links: the page under test has nowhere to go. */
-function withoutLeaving(press: () => void): void {
-  const stay = (event: Event): void => {
-    event.preventDefault();
-  };
-  window.addEventListener('click', stay, true);
-  press();
-  window.removeEventListener('click', stay, true);
-}
-
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
 beforeAll(async () => {
   await loadPersonFundingPage();
@@ -291,10 +281,6 @@ describe('PersonFundingScreenView', () => {
     view.rerender(frame(withData(vm, { publicPage: { ...publicPageVisitor, onReady } })));
     expect(onReady).toHaveBeenCalledTimes(1);
 
-    withoutLeaving(() => {
-      fireEvent.click(screen.getByTestId('funding.group-campaign-row-0-receipt'));
-    });
-    expect(screen.getByTestId('funding.detail').textContent).not.toMatch(/report a problem/iu);
     // Nothing asks the visitor to do anything for the person.
     for (const control of controls()) {
       expect(nameOf(control)).not.toMatch(/^(?:I'll help|Message|Claim|Run|Donate|Volunteer)\b/iu);
@@ -306,21 +292,11 @@ describe('PersonFundingScreenView', () => {
     expect(onReady).not.toHaveBeenCalled();
   });
 
-  it('a link to a row opens its detail', () => {
+  it('a link to a row lands on it', () => {
     setViewport(...COMPACT);
     draw(fixtures.personFundingRowLink);
-    const detail = screen.getByTestId('funding.detail');
-    const row = readyOf(fixtures.personFundingRowLink).data.section;
-    if (row.status !== 'ready') {
-      throw new Error('the fixture has no ready section');
-    }
-    const first = row.data.money.periods[0]?.groups[0]?.rows[0];
-    if (first === undefined) {
-      throw new Error('the fixture has no row');
-    }
-    expect(within(detail).getByRole('heading', { name: first.committee.name })).toBeTruthy();
-    draw(fixtures.personFundingReady);
-    expect(screen.queryByTestId('funding.detail')).toBeNull();
+    expect(document.activeElement).toBe(screen.getByTestId('funding.group-campaign-row-0'));
+    expect(screen.queryByRole('dialog')).toBeNull();
   });
 
   it('not found', () => {

@@ -33,10 +33,7 @@ const SMALL = [360, 740] as const;
 // no person is named.
 const READY: MoneySourcesProps = {
   title: 'Where the money comes from',
-  lines: [
-    '72.0% of itemized receipts could be classified.',
-    'Named gifts to this committee: $1,842,200.',
-  ],
+  lines: ['Named gifts to this committee: $1,842,200.'],
   columns: { group: 'Group', share: 'Share' },
   groups: [
     { id: 'health', name: 'Health care', share: '22.0%' },
@@ -46,15 +43,6 @@ const READY: MoneySourcesProps = {
     { id: 'not_classified', name: 'Not classified', share: '28.0%' },
   ],
   basis: null,
-  method: {
-    text: 'Grouped by employer and occupation; some with an AI model.',
-    label: 'How donors are grouped',
-    href: '/how-we-count#sources',
-  },
-  receipt: {
-    text: 'disclosure.example.org. Checked Oct 30.',
-    url: 'https://disclosure.example.org/filings/summary',
-  },
   testID: TEST_ID,
 };
 
@@ -63,10 +51,7 @@ const STATES = {
   // Few contributions could be placed: the not-classified share is the largest row, and still last.
   fewClassified: {
     ...READY,
-    lines: [
-      '18.0% of itemized receipts could be classified.',
-      'Named gifts to this committee: $1,842,200.',
-    ],
+    lines: ['Named gifts to this committee: $1,842,200.'],
     groups: [
       { id: 'agriculture', name: 'Agriculture', share: '11.0%' },
       { id: 'construction', name: 'Construction', share: '7.0%' },
@@ -156,7 +141,6 @@ describe('MoneySources', () => {
 
   it('fewClassified: the same table, the not-classified share last as given', () => {
     const root = draw(STATES.fewClassified);
-    expect(root.textContent).toContain('18.0% of itemized receipts could be classified.');
     expect(rowsOf(root)).toEqual([
       ['Agriculture', '11.0%'],
       ['Construction', '7.0%'],

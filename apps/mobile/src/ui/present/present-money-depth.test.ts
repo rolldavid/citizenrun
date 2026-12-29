@@ -9,21 +9,13 @@ import { line } from '@citizenrun/shared/record';
 import { FakeClock } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
 
-import {
-  noneReported,
-  outsideTotal,
-  RACE_KNOWN,
-  RACE_MANY,
-  RACE_NOT_KNOWN,
-  racePerson,
-} from '@/lib/view-models/__fixtures__/track-record';
+import { outsideTotal } from '@/lib/view-models/__fixtures__/track-record';
 
 import {
   periodName,
   presentGiftFigures,
   presentMoneyHistory,
   presentOutsideTotals,
-  presentSourceLine,
 } from './present-money-depth';
 import type { HistoryEntryShape } from './present-money-depth';
 
@@ -48,7 +40,16 @@ if (known === null) throw new Error('the figures are known');
 const GIFTS = { ...known, thresholdUrl: 'https://www.fec.gov/rule/', lines: giftLines(known) };
 const SMALL = { cents: 61_480_000, baseCents: 245_700_000, shareBp: 2502 };
 
-function entry(over: Partial<HistoryEntryShape> = {}): HistoryEntryShape {
+/** A period as the API sends it: what the presenter reads, and more. */
+type SentEntry = HistoryEntryShape & {
+  coverageUrl: string | null;
+  totalsConflict: boolean;
+  outsideChecked: boolean;
+  outsideNone: null;
+  sourceUrl: string | null;
+};
+
+function entry(over: Partial<SentEntry> = {}): SentEntry {
   return {
     scope: 'federal',
     level: 'federal',
@@ -76,7 +77,7 @@ function entry(over: Partial<HistoryEntryShape> = {}): HistoryEntryShape {
 
 const history = (...entries: HistoryEntryShape[]) =>
   presentMoneyHistory(entries, t, ctx, null, 'funding.history');
-const one = (over: Partial<HistoryEntryShape> = {}) => {
+const one = (over: Partial<SentEntry> = {}) => {
   const { props } = history(entry(over));
   const first = props?.entries[0];
   if (first === undefined) throw new Error('the entry is drawn');
@@ -107,7 +108,6 @@ describe('small donors and gifts', () => {
       'Median gift: $100.',
     ]);
     expect(props?.gifts?.lines.join(' ')).toContain('more than $200');
-    expect(props?.gifts?.rule?.url).toBe('https://www.fec.gov/rule/');
   });
 
   it('a share too small to round to a figure is said to be under one', () => {
@@ -171,11 +171,8 @@ describe('the name of a period', () => {
 });
 
 describe('outside spending', () => {
-  const SOURCE = 'https://www.fec.gov/data/candidate/H6ZZ00001/';
-  const totals = (
-    sent: Parameters<typeof presentOutsideTotals>[0],
-    { checked = true, sourceUrl = SOURCE }: { checked?: boolean; sourceUrl?: string | null } = {},
-  ) => presentOutsideTotals(sent, t, ctx, { checked, sourceUrl, testID: 'funding.outside' });
+  const totals = (sent: Parameters<typeof presentOutsideTotals>[0]) =>
+    presentOutsideTotals(sent, t, ctx, 'funding.outside');
 
   it('keeps the kinds and sides apart, with the period in the words, and adds nothing', () => {
     const { props } = totals([
@@ -193,55 +190,26 @@ describe('outside spending', () => {
     ]);
     expect(props?.kinds[0]?.sides[0]?.said).toContain(NAME);
     expect(props?.kinds[1]?.sides.map((side) => side.label)).toEqual(['Side not stated']);
-    expect(props?.source).toEqual({
-      text: 'Source: fec.gov',
-      url: SOURCE,
-      testID: 'funding.outside-source',
-    });
   });
 
-  it('a side with no total says that none is listed where the file was read', () => {
+  it('a side with no total has no place, and it is never said that nothing was spent', () => {
     const { props } = totals([outsideTotal('ie_support', 'support', 500, NAME)]);
-    expect(props?.kinds[0]?.sides[1]).toEqual({
-      id: 'oppose',
-      label: 'Against',
-      value: null,
-      none: 'No spending against this person is listed',
-      said: 'Independent spending. Against: No spending against this person is listed.',
-    });
-    const against = totals([outsideTotal('ie_oppose', 'oppose', 500, NAME)]).props;
-    expect(against?.kinds[0]?.sides[0]).toMatchObject({
-      id: 'support',
-      none: 'No spending for this person is listed',
-    });
+    expect(props?.kinds[0]?.sides.map(({ id }) => id)).toEqual(['support']);
+    const against = totals([outsideTotal('state_ie', 'oppose', 500, NAME, { year: 2024 })]).props;
+    expect(against?.kinds[0]?.sides.map(({ id }) => id)).toEqual(['oppose']);
+    expect(JSON.stringify([props, against])).not.toMatch(/is listed|not known/u);
     expect(totals([]).props).toBeNull();
     expect(totals(undefined).props).toBeNull();
-    expect(
-      totals([outsideTotal('ec', null, 1, NAME)], { sourceUrl: null }).props?.source,
-    ).toBeNull();
   });
 
-  it('a side with no total is not known where it was not checked, or in a state', () => {
-    const unknown = { id: 'oppose', label: 'Against', value: null, said: null };
-    const federal = [outsideTotal('ie_support', 'support', 500, NAME)];
-    expect(totals(federal, { checked: false }).props?.kinds[0]?.sides[1]).toEqual(unknown);
-    const state = [outsideTotal('state_ie', 'support', 500, NAME, { year: 2024 })];
-    expect(totals(state).props?.kinds[0]?.sides[1]).toEqual(unknown);
-  });
-
-  it('a side whose total this build cannot word is not known, never none', () => {
+  it('a side whose total this build cannot word is left out and counted', () => {
     const newer = { template: 'money.newer', values: {} } as never;
     const { props, dropped } = totals([
       outsideTotal('ie_support', 'support', 500, NAME),
       { ...outsideTotal('ie_oppose', 'oppose', 300, NAME), line: newer },
     ]);
     expect(dropped).toBe(1);
-    expect(props?.kinds[0]?.sides[1]).toEqual({
-      id: 'oppose',
-      label: 'Against',
-      value: null,
-      said: null,
-    });
+    expect(props?.kinds[0]?.sides.map(({ id }) => id)).toEqual(['support']);
   });
 });
 
@@ -255,8 +223,7 @@ describe('every campaign on record', () => {
     expect(one()).toMatchObject({
       heading: '2023-24 · Federal',
       amount: '$2,876,109',
-      lines: ['Raised, in reports through Dec 31, 2024'],
-      source: { text: 'Source: fec.gov' },
+      lines: ['Raised, through Dec 31, 2024'],
     });
     expect(
       one({ scope: 'WA', level: 'state', from: '2023-02-03', to: '2024-11-20' }),
@@ -285,16 +252,12 @@ describe('every campaign on record', () => {
     );
   });
 
-  it('a side with no total is denied only where the server says it was looked at', () => {
+  it('a side with no total has no place, whatever was looked at', () => {
     const outside = [{ channel: 'ie_support', position: 'support', cents: 500 }] as const;
-    const against = (over: Partial<HistoryEntryShape>) =>
-      one({ outside, ...over }).outside[0]?.sides[1];
-    expect(against({})?.none).toBe('No spending against this person is listed');
-    const unknown = { id: 'oppose', label: 'Against', value: null, said: null };
-    // A row under review, or a file nobody read; an older answer does not say.
-    expect(against({ outsideChecked: false })).toEqual(unknown);
-    const { outsideChecked: _checked, ...older } = entry({ outside });
-    expect(history(older).props?.entries[0]?.outside[0]?.sides[1]).toEqual(unknown);
+    for (const outsideChecked of [true, false]) {
+      const [kind] = one({ outside, outsideChecked }).outside;
+      expect(kind?.sides.map(({ id }) => id)).toEqual(['support']);
+    }
   });
 
   it('the period shown above is found by its scope and period, and is its head alone', () => {
@@ -306,7 +269,7 @@ describe('every campaign on record', () => {
       [federal, state],
       t,
       ctx,
-      { scope: 'federal', cycle: 2024, cents: 287_610_900, conflict: false },
+      { scope: 'federal', cycle: 2024, cents: 287_610_900 },
       'funding.history',
     );
     expect(props?.entries.map((each) => each.shownAbove)).toEqual(['Shown above', null]);
@@ -316,15 +279,14 @@ describe('every campaign on record', () => {
       lines: [],
       figures: [],
       outside: [],
-      source: null,
     });
     // Nothing drawn needs a note.
     expect(props?.notes).toEqual([]);
   });
 
   it('an entry is shortened only where its amount stands above', () => {
-    const drawn = (over: Partial<HistoryEntryShape>, cents: number | null, conflict = false) => {
-      const above = { scope: 'federal', cycle: 2024, cents, conflict };
+    const drawn = (over: Partial<SentEntry>, cents: number | null) => {
+      const above = { scope: 'federal', cycle: 2024, cents };
       const { props } = presentMoneyHistory([entry(over)], t, ctx, above, 'funding.history');
       return props?.entries[0];
     };
@@ -332,34 +294,30 @@ describe('every campaign on record', () => {
     for (const cents of [null, 1]) {
       expect(drawn({}, cents)).toMatchObject({
         shownAbove: null,
-        lines: ['Raised, in reports through Dec 31, 2024'],
-        source: { text: 'Source: fec.gov' },
+        lines: ['Raised, through Dec 31, 2024'],
       });
     }
+    expect(drawn({}, 287_610_900)).toMatchObject({ shownAbove: 'Shown above', lines: [] });
+  });
+
+  it('a period with nothing to say is not drawn, and one with something keeps its place', () => {
     const unknown = { raisedCents: null, raisedNotKnown: line('money.total_not_known', {}) };
-    expect(drawn(unknown, null)).toMatchObject({
-      shownAbove: null,
-      lines: ['The total raised is not known yet.'],
-    });
-    // That the reports disagree is said above, or else here.
-    const conflict = "The reports' own summary pages state another total.";
-    expect(drawn({ totalsConflict: true }, 287_610_900, true)).toMatchObject({
-      shownAbove: 'Shown above',
-      lines: [],
-    });
-    expect(drawn({ totalsConflict: true }, 287_610_900, false)).toMatchObject({
-      shownAbove: 'Shown above',
-      lines: [conflict],
-    });
+    const outside = [{ channel: 'ie_support', position: 'support', cents: 500 }] as const;
+    const { props, dropped } = history(
+      entry({ ...unknown, cycle: 2026 }),
+      entry({ ...unknown, cycle: 2024, outside }),
+      entry({ cycle: 2022 }),
+    );
+    expect(dropped).toBe(0);
+    expect(props?.entries.map((each) => each.id)).toEqual(['federal:2024', 'federal:2022']);
+    expect(props?.entries[0]).toMatchObject({ amount: null, lines: [] });
+    expect(props?.showAll).toContain('2');
+    expect(JSON.stringify(props)).not.toMatch(/not known/u);
+    // Nothing at all to say: no list and no heading.
+    expect(history(entry(unknown)).props).toBeNull();
   });
 
-  it('an amount that is not known keeps its place and says why', () => {
-    const none = one({ raisedCents: null, raisedNotKnown: line('money.total_not_known', {}) });
-    expect(none).toMatchObject({ amount: null });
-    expect(none.lines).toHaveLength(1);
-  });
-
-  it('a period with no report has its reason and its page, and no amount', () => {
+  it('a period with no report has its reason, and no amount', () => {
     const none = one({
       coverage: 'no_report',
       coverageLine: line('money.no_report_declared', { thresholdCents: 100_000 }),
@@ -369,9 +327,9 @@ describe('every campaign on record', () => {
     });
     expect(none).toMatchObject({
       amount: null,
-      source: { url: 'https://disclosure.example.org/declared' },
+      lines: ['The campaign declared it would stay under $1,000.'],
     });
-    expect(none.lines).toHaveLength(1);
+    expect(JSON.stringify(none)).not.toContain('disclosure.example.org');
   });
 
   it('a total of a person with several campaigns says that some may not be in it', () => {
@@ -379,22 +337,23 @@ describe('every campaign on record', () => {
     expect(one({ severalCampaigns: true }).lines[1]).toBe(some);
     expect(one({}).lines).not.toContain(some);
     // Without an amount there is nothing it could be missing from.
-    expect(one({ severalCampaigns: true, raisedCents: null }).lines).not.toContain(some);
+    const outside = [{ channel: 'ie_support', position: 'support', cents: 500 }] as const;
+    const none = one({ severalCampaigns: true, raisedCents: null, outside });
+    expect(none.lines).not.toContain(some);
   });
 
-  it('a total its own reports dispute says so, and gifts carry what they cover', () => {
+  it('gifts carry what they cover, and a side with no amount is not there', () => {
     const full = one({
       totalsConflict: true,
       smallDonors: { cents: 1, shareBp: 5000 },
       gifts: { giftCount: 9_480, averageCents: 19_432, covered: giftsCoveredLine(20_000) },
       outside: [{ channel: 'ie_oppose', position: 'oppose', cents: 500 }],
     });
-    expect(full.lines).toHaveLength(2);
+    expect(full.lines).toEqual(['Raised, through Dec 31, 2024']);
     expect(full.figures.map((each) => each.value)).toEqual(['$0.01', '9,480', '$194.32']);
     expect(full.figures[0]?.detail).toBe('50% of the money from individuals');
     expect(full.covered).toContain('more than $200');
     expect(full.outside[0]?.sides.map((side) => side.said)).toEqual([
-      'Independent spending. For: No spending for this person is listed.',
       'Independent spending. Against: $5.',
     ]);
   });
@@ -414,13 +373,5 @@ describe('every campaign on record', () => {
   it('keeps the order sent', () => {
     const { props } = history(entry({ cycle: 2020 }), entry({ cycle: 2026 }));
     expect(props?.entries.map((each) => each.id)).toEqual(['federal:2020', 'federal:2026']);
-  });
-});
-
-describe('the official page', () => {
-  it('is named by its site, and an address the app does not open is left out', () => {
-    expect(presentSourceLine('https://www.fec.gov/x', t, 'a.b')?.text).toBe('Source: fec.gov');
-    expect(presentSourceLine('javascript:alert(1)', t, 'a.b')).toBeNull();
-    expect(presentSourceLine(undefined, t, 'a.b')).toBeNull();
   });
 });

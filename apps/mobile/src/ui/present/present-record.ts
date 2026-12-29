@@ -412,32 +412,6 @@ export function presentReplyBlock(
   };
 }
 
-/**
- * The one record line under a person's row on an office page, with the page it leads to. Null
- * where the person has none, or where this build has no words for it. It reads the two counts and
- * nothing else of the person, so equal counts give equal words.
- */
-export function presentRecordPointer(
-  item: { recordPointer: { countedVotes: number; issuesCounted: number | null } | null },
-  slug: string,
-  t: RecordT,
-): { text: string; href: string } | null {
-  const pointer = item.recordPointer;
-  if (pointer === null) {
-    return null;
-  }
-  const text = presentLine(
-    pointer.issuesCounted === null
-      ? { template: 'record.office_pointer_no_issues', values: { count: pointer.countedVotes } }
-      : {
-          template: 'record.office_pointer',
-          values: { count: pointer.countedVotes, issues: pointer.issuesCounted },
-        },
-    t,
-  );
-  return text === null ? null : { text, href: `/c/${slug}/record` };
-}
-
 /** The translate function the section's presenters read the record and funding catalogs with. */
 export type RecordSectionT = TFunction<readonly ['common', 'record', 'funding']>;
 

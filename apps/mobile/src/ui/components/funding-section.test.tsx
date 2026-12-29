@@ -38,7 +38,7 @@ type StateName = keyof typeof STATES;
 
 const STATE_NAMES = [
   'covered',
-  'notCovered',
+  'noReport',
   'onePeriod',
   'manyPeriods',
   'scoped',
@@ -171,14 +171,12 @@ describe('FundingSection', () => {
           // One column, no wider than a column of long-form text.
           expect(root.style.maxWidth, name).toBe(`${String(size.longForm)}px`);
           expect(root.style.width, name).toBe('100%');
-          // The heading is the eyebrow of every section of the page, with the method link beside it.
+          // The heading is the eyebrow of every section of the page.
           const heading = inside.getByRole('heading', { level: 2 });
           expect(heading.textContent, name).toBe(fixture.title);
           expect(heading.style.textTransform, name).toBe('uppercase');
-          const method = inside.getByTestId(fixture.partTestIDs.method);
-          expect(heading.parentElement?.parentElement?.contains(method), name).toBe(true);
-          // Then the coverage line in body, or the seat line in the secondary caption.
-          let last: Element = method;
+          // Then why there is no report in body, or the seat line in the secondary caption.
+          let last: Element = heading;
           if (fixture.scope !== undefined) {
             const scope = inside.getByTestId(fixture.partTestIDs.scope);
             expect(follows(last, scope), name).toBe(true);
@@ -199,7 +197,7 @@ describe('FundingSection', () => {
             expect(line.style.color, name).toBe(written(color[theme].textSecondary));
             last = line;
           }
-          // Then the period control, the period, the not-shown line and the footer.
+          // Then the period control, the period and the footer.
           const control = inside.queryByTestId(fixture.partTestIDs.period);
           expect(control !== null, name).toBe(fixture.periods.length >= 2);
           if (control !== null) {
@@ -214,16 +212,6 @@ describe('FundingSection', () => {
             expect(follows(last, body), name).toBe(true);
             expect(body.parentElement?.style.marginTop, name).toBe(`${String(space.x4)}px`);
             last = body;
-          }
-          if (fixture.notShown !== null) {
-            const link = inside.getByTestId(fixture.partTestIDs.notShown);
-            expect(follows(last, link), name).toBe(true);
-            const line = link.querySelector<HTMLElement>('[dir="auto"]');
-            expect(line?.style.fontSize, name).toBe('13px');
-            // Nothing is pressed near it: what its line lacks is taken over and under it alike.
-            const reach = link.firstElementChild as HTMLElement;
-            expect([reach.style.top, reach.style.bottom], name).toEqual(['-13px', '-13px']);
-            last = link;
           }
           const footer = inside.getByTestId(fixture.partTestIDs.footer);
           expect(follows(last, footer), name).toBe(true);
@@ -245,29 +233,23 @@ describe('FundingSection', () => {
       const fixture = ALL[state];
       expect(fixture.testID, state).toBe(`gallery.funding-section-${kebab(state)}`);
       expect(fixture.headingLevel, state).toBe(2);
-      expect(Object.keys(fixture.partTestIDs), state).toEqual([
-        'method',
-        'scope',
-        'period',
-        'notShown',
-        'footer',
-      ]);
+      expect(Object.keys(fixture.partTestIDs), state).toEqual(['scope', 'period', 'footer']);
       // The periods stand newest first.
       const cycles = fixture.periods.map((period) => period.cycle);
       expect(cycles, state).toEqual([...cycles].sort((a, b) => b - a));
     }
     expect(STATES.covered.periods).toHaveLength(2);
-    expect(STATES.notCovered.periods).toHaveLength(0);
-    expect(STATES.notCovered.period).toBeNull();
+    expect(STATES.noReport.periods).toHaveLength(0);
+    expect(STATES.noReport.period).toBeNull();
     expect(STATES.onePeriod.periods).toHaveLength(1);
     expect(STATES.manyPeriods.periods).toHaveLength(5);
-    // No id stands twice on a page that draws every state, but the one every held item shares.
+    // No id stands twice on a page that draws every state.
     setViewport(...COMPACT);
     const ids = STATE_NAMES.flatMap((state) =>
       [draw(ALL[state]), ...draw(ALL[state]).querySelectorAll('[data-testid]')].map(
         (part) => part.getAttribute('data-testid') ?? '',
       ),
-    ).filter((id) => id !== 'funding.under-review');
+    );
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids) {
       expect(id).toMatch(TEST_ID);
@@ -285,9 +267,6 @@ describe('FundingSection', () => {
       // The whole section is a region named by its heading.
       expect(screen.getByRole('region', { name: fixture.title }), state).toBe(root);
       expect(inside.getByRole('heading', { level: 2, name: fixture.title }), state).toBeDefined();
-      // The method link is a link named by its words.
-      const method = inside.getByRole('link', { name: fixture.method.label });
-      expect(method.getAttribute('href'), state).toBe(fixture.method.href);
       if (fixture.periods.length >= 2 && fixture.periods.length <= 4) {
         // Two to four periods: cells side by side, each a radio named by its period.
         const group = inside.getByRole('radiogroup', { name: fixture.periodsLabel });
@@ -318,10 +297,6 @@ describe('FundingSection', () => {
         expect(inside.queryByRole('radiogroup'), state).toBeNull();
         expect(inside.queryByRole('combobox'), state).toBeNull();
       }
-      if (fixture.notShown !== null) {
-        const link = inside.getByRole('link', { name: fixture.notShown.text });
-        expect(link.getAttribute('href'), state).toBe(fixture.notShown.href);
-      }
     }
   });
 
@@ -334,7 +309,6 @@ describe('FundingSection', () => {
       expect(fixture.testID, state).toMatch(TEST_ID);
       expect(root.getAttribute('data-testid'), state).toBe(fixture.testID);
       // The parts take the ids they are given, and a period cell an id built on the control's.
-      expect(inside.getByTestId(fixture.partTestIDs.method), state).toBeDefined();
       expect(inside.getByTestId(fixture.partTestIDs.footer), state).toBeDefined();
       if (fixture.periods.length >= 2 && fixture.periods.length <= 4) {
         for (const period of fixture.periods) {
@@ -351,20 +325,16 @@ describe('FundingSection', () => {
     const page = draw({
       ...STATES.covered,
       partTestIDs: {
-        method: 'funding.method-link',
         scope: 'funding.scope',
         period: 'funding.period',
-        notShown: 'funding.not-shown',
         footer: 'funding.footer',
       },
       testID: 'funding.section',
     });
     for (const id of [
-      'funding.method-link',
       'funding.period',
       'funding.period-2026',
       'funding.period-2024',
-      'funding.not-shown',
       'funding.footer',
     ]) {
       expect(within(page).getByTestId(id), id).toBeDefined();
@@ -372,7 +342,7 @@ describe('FundingSection', () => {
   });
 
   it('no scope, no control', () => {
-    for (const state of ['covered', 'notCovered', 'onePeriod', 'manyPeriods'] as const) {
+    for (const state of ['covered', 'noReport', 'onePeriod', 'manyPeriods'] as const) {
       const fixture = ALL[state];
       const partTestIDs = { ...fixture.partTestIDs, scope: 'funding.scope' };
       const root = draw({ ...fixture, partTestIDs });
@@ -397,33 +367,13 @@ describe('FundingSection', () => {
     expect(within(select).queryByRole('radiogroup')).toBeNull();
   });
 
-  it('the system a scope is filed with stands under the control', () => {
-    for (const theme of ['light', 'dark'] as const) {
-      const partTestIDs = { ...STATES.scopeLobbying.partTestIDs, scope: 'funding.scope' };
-      const root = draw({ ...STATES.scopeLobbying, partTestIDs }, { theme });
-      const line = within(root).getByTestId('funding.scope-system');
-      expect(line.textContent).toBe('Filed with Fixture County Elections Office');
-      // A quiet caption after the control, and no control of its own.
-      const words = within(line).getByText('Filed with Fixture County Elections Office');
-      expect(parseFloat(words.style.fontSize)).toBe(13);
-      expect(words.style.color).toBe(written(color[theme].textSecondary));
-      expect(line.querySelector(PRESSABLE)).toBeNull();
-      const control = within(root).getByRole('radiogroup', { name: 'Funding' });
-      expect(control.compareDocumentPosition(line)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
-      // The scope under the name it was given, a county's as a state's.
-      expect(within(control).getByRole('radio', { name: 'Fixture County', checked: true })).toBe(
-        screen.getByTestId('funding.scope-WA-FIXCO'),
-      );
-    }
-    // No system named: no line, and no room kept for one.
-    const bare = draw(STATES.scopeSelect);
-    expect(bare.querySelector('[data-testid$="-scope-system"]')).toBeNull();
-    // The line stays while another scope's periods load.
-    const loading = draw(STATES.scopeSwitching);
+  it('a scope stands under the name it was given, and nothing says whom it is filed with', () => {
+    const root = draw(STATES.scopeLobbying);
+    const control = within(root).getByRole('radiogroup', { name: 'Funding' });
     expect(
-      within(loading).getByTestId('gallery.funding-section-scope-switching-scope-system')
-        .textContent,
-    ).toBe('Filed with Fixture Disclosure Commission');
+      within(control).getByRole('radio', { name: 'Fixture County', checked: true }),
+    ).toBeDefined();
+    expect(root.textContent).not.toContain('Filed with');
   });
 
   it("the scope's own group follows the period's groups, and stands alone with no period", () => {
@@ -447,15 +397,15 @@ describe('FundingSection', () => {
       ),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     // No period is drawn: the group still stands, between the one line and the footer.
-    const bare = draw({ ...STATES.notCovered, lobbying });
+    const bare = draw({ ...STATES.noReport, lobbying });
     const alone = within(bare).getByTestId(lobbying.testID);
     expect(
       within(bare)
-        .getByText('Funding for this office is not covered yet.')
+        .getByText('The campaign declared it would stay under $1,000.')
         .compareDocumentPosition(alone),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     expect(
-      alone.compareDocumentPosition(within(bare).getByTestId(STATES.notCovered.partTestIDs.footer)),
+      alone.compareDocumentPosition(within(bare).getByTestId(STATES.noReport.partTestIDs.footer)),
     ).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
     // While another scope loads, the group of the scope that was answered is not drawn.
     const loading = draw({ ...STATES.scopeLobbying, periodLoading: true });
@@ -514,7 +464,6 @@ describe('FundingSection', () => {
       period: STATES.covered.period,
       periods: STATES.covered.periods,
       seatLine: STATES.covered.seatLine,
-      notShown: STATES.covered.notShown,
     };
     const view = renderWithProviders(<FundingSection {...props} />);
     const root = screen.getByTestId(props.testID);
@@ -527,12 +476,7 @@ describe('FundingSection', () => {
     const bars = within(root).getAllByRole('progressbar');
     expect(bars).toHaveLength(3);
     for (const bar of bars) expect(bar.getAttribute('aria-busy')).toBe('true');
-    for (const id of [
-      'funding.period',
-      'funding.raised',
-      props.period.testID,
-      props.partTestIDs.notShown,
-    ]) {
+    for (const id of ['funding.period', 'funding.raised', props.period.testID]) {
       expect(within(root).queryByTestId(id)).toBeNull();
     }
     expect(
@@ -593,12 +537,8 @@ describe('FundingSection', () => {
       const fixture = ALL[state];
       const root = draw(fixture);
       const inside = within(root);
-      // The method link, each period cell and the list's control are pressed a target high.
-      const controls = [
-        inside.getByTestId(fixture.partTestIDs.method),
-        ...inside.queryAllByRole('radio'),
-        ...inside.queryAllByRole('combobox'),
-      ];
+      // Each period cell and the list's control are pressed a target high.
+      const controls = [...inside.queryAllByRole('radio'), ...inside.queryAllByRole('combobox')];
       for (const control of controls) {
         expect(
           targetHeight(control),
@@ -750,19 +690,17 @@ describe('FundingSection', () => {
     expect(within(alone).queryByTestId(historyLink.testID)).toBeNull();
   });
 
-  it('no covered period: the one line and the footer, and nothing between them', () => {
+  it('no report: the one line and the footer, and nothing between them', () => {
     setViewport(...COMPACT);
-    const root = draw(STATES.notCovered);
+    const root = draw(STATES.noReport);
     expect(words(root).map((node) => node.textContent)).toEqual([
       'Funding',
-      'How this is counted',
-      'Funding for this office is not covered yet.',
-      STATES.notCovered.footer,
+      'The campaign declared it would stay under $1,000.',
+      STATES.noReport.footer,
     ]);
-    // The method link is the only thing to press.
-    expect(root.querySelectorAll(PRESSABLE)).toHaveLength(1);
-    // A coverage line stands in place of the seat line, never beside it.
-    const both = draw({ ...STATES.notCovered, seatLine: "This seat's next election is in 2030." });
+    expect(root.querySelectorAll(PRESSABLE)).toHaveLength(0);
+    // That line stands in place of the seat line, never beside it.
+    const both = draw({ ...STATES.noReport, seatLine: "This seat's next election is in 2030." });
     expect(within(both).queryByText("This seat's next election is in 2030.")).toBeNull();
   });
 
@@ -777,14 +715,11 @@ describe('FundingSection', () => {
           : within(root).getByTestId(fixture.period.testID);
       const allowed = new Set<string | null>([
         fixture.title,
-        fixture.method.label,
         fixture.coverageLine,
         fixture.seatLine,
         fixture.periodsLabel,
         ...(fixture.scope?.options.map(({ label }) => label) ?? []),
-        fixture.scope?.system ?? null,
         ...fixture.periods.map((period) => period.label),
-        fixture.notShown?.text ?? null,
         fixture.footer,
         fixture.newerLines,
       ]);

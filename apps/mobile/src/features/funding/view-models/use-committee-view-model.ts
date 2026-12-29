@@ -4,7 +4,6 @@ import { useCallback } from 'react';
 import type { ItemFocus } from '@/features/record';
 import { querySource, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { ViewState } from '@/lib/view-state';
-import { links } from '@/platform/links';
 
 import { useCommitteeQuery } from '../data/committee';
 import { useFundingLinkShare } from '../data/share';
@@ -29,9 +28,6 @@ export function useCommitteeViewModel(input: {
   const onSharePage = useCallback(() => {
     if (name !== null) onShare(`/committees/${fecId}`, name);
   }, [name, onShare, fecId]);
-  const onOpenLink = useCallback((url: string) => {
-    void links.openExternal(url);
-  }, []);
   const onRefresh = useCallback(() => {
     void refetch();
   }, [refetch]);
@@ -59,7 +55,6 @@ export function useCommitteeViewModel(input: {
       shareMenu: share.menu,
       // The public-page chrome comes from the nudges feature, which does not exist yet.
       publicPage: null,
-      onOpenLink,
       onRefresh,
     },
   });

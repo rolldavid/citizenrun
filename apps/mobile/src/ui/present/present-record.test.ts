@@ -21,7 +21,6 @@ import { describe, expect, expectTypeOf, it, vi } from 'vitest';
 import type { FamilyLinesProps } from '@/ui/components/family-lines';
 import type { LargerBillsProps } from '@/ui/components/larger-bills';
 import type { MoneyRowProps } from '@/ui/components/money-row';
-import type { MoneyRowDetailProps } from '@/ui/components/money-row-detail';
 import type { OwnWordsProps } from '@/ui/components/own-words';
 import type { PartyTalliesProps } from '@/ui/components/party-tallies';
 import type { ReplyBlockProps } from '@/ui/components/reply-block';
@@ -38,7 +37,6 @@ import {
   presentFamilyLines,
   presentOwnWords,
   presentRecordLens,
-  presentRecordPointer,
   presentRecordSection,
   presentRecordService,
   presentRecordTopic,
@@ -714,51 +712,6 @@ describe('presentReplyBlock', () => {
   });
 });
 
-describe('presentRecordPointer', () => {
-  it('pointer text is identical for equal numbers', () => {
-    const pointer = { countedVotes: 12, issuesCounted: 3 };
-    const dana = presentRecordPointer({ recordPointer: pointer }, 'dana-fixture', t);
-    const lee = presentRecordPointer({ recordPointer: { ...pointer } }, 'lee-fixture', t);
-    expect(dana).toEqual({
-      text: 'Voting record: 12 votes counted on 3 of your issues. See record.',
-      href: '/c/dana-fixture/record',
-    });
-    // Two people with equal counts get equal words: nothing else of a person is read.
-    expect(lee?.text).toBe(dana?.text);
-    expect(lee?.href).toBe('/c/lee-fixture/record');
-    // A person with no pointer has no line.
-    expect(presentRecordPointer({ recordPointer: null }, 'dana-fixture', t)).toBeNull();
-  });
-
-  it('pointer without issues uses the no-issues line', () => {
-    expect(
-      presentRecordPointer(
-        { recordPointer: { countedVotes: 12, issuesCounted: null } },
-        'dana-fixture',
-        t,
-      ),
-    ).toEqual({
-      text: 'Voting record: 12 votes counted. See record.',
-      href: '/c/dana-fixture/record',
-    });
-    expect(
-      presentRecordPointer(
-        { recordPointer: { countedVotes: 1, issuesCounted: null } },
-        'dana-fixture',
-        t,
-      )?.text,
-    ).toBe('Voting record: 1 vote counted. See record.');
-    // Zero issues counted is a number, and is said as one.
-    expect(
-      presentRecordPointer(
-        { recordPointer: { countedVotes: 12, issuesCounted: 0 } },
-        'dana-fixture',
-        t,
-      )?.text,
-    ).toBe('Voting record: 12 votes counted on 0 of your issues. See record.');
-  });
-});
-
 describe('the lines of the record', () => {
   it('a line is never built here', () => {
     const MARKER = '‹line›';
@@ -810,16 +763,6 @@ describe('the lines of the record', () => {
       }).props;
       expect(words?.line).toBe(MARKER);
       expect(words?.source.label).not.toContain(MARKER);
-
-      for (const issuesCounted of [3, null]) {
-        expect(
-          presentRecordPointer(
-            { recordPointer: { countedVotes: 12, issuesCounted } },
-            'dana-fixture',
-            i18n.t,
-          )?.text,
-        ).toBe(MARKER);
-      }
     } finally {
       i18n.addResourceBundle('en', 'record', { record: lines }, true, true);
     }
@@ -859,7 +802,6 @@ describe('the props of the record components', () => {
       AnyBoth<
         [
           MoneyRowProps,
-          MoneyRowDetailProps,
           VoteRowProps,
           VoteRowDetailProps,
           FamilyLinesProps,

@@ -229,8 +229,6 @@ describe('useFundingSection', () => {
     expect(data.selectedCycle).toBe(2026);
     expect(data.all).toEqual({});
     expect(data.focus).toBeNull();
-    expect(data.methodHref).toBe('/how-we-count#money');
-    expect(data.notShownHref).toBe('/how-we-count#not-shown');
     // The query asks for every period at once: no cycle, no scope.
     expect(requests(MONEY_PATH)[0]?.query).toEqual({});
   });
@@ -1597,8 +1595,8 @@ describe('useFundingSection', () => {
 
     function expectHeldCampaign(hook: Hook) {
       const view = renderWithProviders(<FundingSectionBlock model={hook.result.current} />);
-      expect(view.getByTestId('funding.group-campaign-row-0').textContent).toBe('Under review');
-      expect(view.queryByTestId('funding.group-campaign-row-0-receipt')).toBeNull();
+      // The held row is not drawn, and nothing says so.
+      expect(view.getByTestId('funding.group-campaign').textContent).not.toMatch(/under review/iu);
       expect(view.getByTestId('funding.group-campaign').textContent).not.toContain('$9,000');
       view.unmount();
     }
@@ -1955,7 +1953,7 @@ describe('useFundingSection', () => {
         const hook = render();
         await atScope(hook, 'federal');
         await returnToFederal(hook);
-        const targetKey = noneTarget(claim)?.targetKey ?? '';
+        const targetKey = noneTarget(claim).targetKey;
         const scope = parseFundingNoneKey(targetKey)?.scope ?? null;
         await hold(hook, targetKey, scope, { scope: 'federal' }, apiError(500, 'internal'));
         const expected = periods.map((period) =>
@@ -1976,7 +1974,12 @@ describe('useFundingSection', () => {
         await returnToFederal(reopened);
         expect(readyOf(reopened.result.current).money.periods).toEqual(expected);
         const view = renderWithProviders(<FundingSectionBlock model={reopened.result.current} />);
-        expect(view.getByTestId('funding.under-review').textContent).toBe('Under review');
+        // Neither the held line nor that it is held is drawn.
+        expect(view.container.textContent).not.toMatch(/under review/iu);
+        // The other line of the period is not held: a zero the campaign reported stays.
+        expect(view.container.textContent.includes('No committee money in 2025-26.')).toBe(
+          field !== 'noCommitteeMoney',
+        );
         view.unmount();
         expect(requests(MONEY_PATH)).toHaveLength(4);
       },

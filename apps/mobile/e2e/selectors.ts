@@ -241,7 +241,6 @@ export const SELECTORS = {
     electoral: 'office.electoral',
     resultTurnout: 'office.result-turnout',
     resultRetention: 'office.result-retention',
-    holderTerm: 'office.holder-term',
     noticePartySeat: 'office.notice-party-seat',
   },
   run: {
@@ -464,7 +463,6 @@ export const SELECTORS = {
   },
   person: {
     trackRecord: 'person.track-record',
-    facts: 'person.facts',
     miniMap: 'person.mini-map',
     miniMapPart: derived(
       'person.mini-map',
@@ -672,9 +670,7 @@ export const SELECTORS = {
   funding: {
     // The section, inline on a person's page or on its own screen.
     section: 'funding.section',
-    methodLink: 'funding.method-link',
     scope: 'funding.scope',
-    stateSeeAll: 'funding.state-see-all',
     // The period control, and each of its cells by cycle.
     period: 'funding.period',
     periodCell: derived('funding.period', (cycle: string) => `funding.period-${cycle}`),
@@ -682,26 +678,21 @@ export const SELECTORS = {
     // The type breakdown's rows of a period, by position.
     typeBreakdown: derived('funding.type-breakdown', (n: string) => `funding.type-breakdown-${n}`),
     // Each group of a period by its name; a row of it by the group's name and its position from 0
-    // (`campaign:0`), and the row's receipt.
+    // (`campaign:0`), and its link to the committee.
     group: derived('funding.group', (group: string) => `funding.group-${group}`),
     groupRow: derived('funding.group', (at: `${string}:${number}`) => {
       const [group, n] = at.split(':');
       return `funding.group-${group ?? ''}-row-${n ?? ''}`;
     }),
-    groupRowReceipt: derived('funding.group', (at: `${string}:${number}`) => {
+    groupRowCommittee: derived('funding.group', (at: `${string}:${number}`) => {
       const [group, n] = at.split(':');
-      return `funding.group-${group ?? ''}-row-${n ?? ''}-receipt`;
+      return `funding.group-${group ?? ''}-row-${n ?? ''}-committee`;
     }),
     // A group's Show all, Show more and Show fewer, by the group's name.
     showAll: derived('funding.show-all', (group: string) => `funding.show-all-${group}`),
     showMore: derived('funding.show-more', (group: string) => `funding.show-more-${group}`),
     showFewer: derived('funding.show-fewer', (group: string) => `funding.show-fewer-${group}`),
     topicRows: derived('funding.topic-rows', (group: string) => `funding.topic-rows-${group}`),
-    ieNone: 'funding.ie-none',
-    ieNoneReport: 'funding.ie-none-report',
-    ieUnchecked: 'funding.ie-unchecked',
-    noCommitteeMoneyReport: 'funding.no-committee-money-report',
-    notShown: 'funding.not-shown',
     footer: 'funding.footer',
     // The campaign's own spending as filed, the state lobbying reports and where the money comes from.
     groupSpending: 'funding.group-spending',
@@ -709,16 +700,8 @@ export const SELECTORS = {
     sources: 'funding.sources',
     gifts: 'funding.gifts',
     outside: 'funding.outside',
-    coverageLink: 'funding.coverage-link',
     history: 'funding.history',
     historyLink: 'funding.history-link',
-    underReview: 'funding.under-review',
-    // A row's detail sheet: its links by position, its committee page, its report and its share.
-    detail: 'funding.detail',
-    detailLink: derived('funding.detail', (n: string) => `funding.detail-link-${n}`),
-    detailCommittee: derived<'committee'>('funding.detail', () => 'funding.detail-committee'),
-    detailReport: derived<'report'>('funding.detail', () => 'funding.detail-report'),
-    detailShare: derived<'share'>('funding.detail', () => 'funding.detail-share'),
     // The person's own Funding screen.
     screen: 'funding.screen',
     person: 'funding.person',
@@ -736,7 +719,6 @@ export const SELECTORS = {
     reach: 'committee.reach',
     transfers: 'committee.transfers',
     registrant: 'committee.registrant',
-    links: 'committee.links',
     notFound: 'committee.not-found',
     // The topic lists the committee is on, each by position from 0: its row, its topic name's link
     // and its report control.

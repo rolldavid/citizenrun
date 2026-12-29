@@ -4,13 +4,12 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 
 import type { ItemFocus, ReceiptShare } from '@/features/record';
 import { failureCode, readApiFailure, useIsOnline } from '@/lib/view-models/query';
-import { links } from '@/platform/links';
 
 import { useMoneyRowsPages, useTopicRowsPages } from '../data/money-rows';
 import { cachedReceiptScope, cachedScope, usePersonMoneyQuery } from '../data/person-money';
 import { useFundingLinkShare } from '../data/share';
 
-import { FEDERAL_SCOPE, FUNDING_GROUPS, METHOD_HREF, NOT_SHOWN_HREF } from './constants';
+import { FEDERAL_SCOPE, FUNDING_GROUPS } from './constants';
 import {
   allKey,
   focusScope,
@@ -439,9 +438,6 @@ export function useFundingSection(input: {
           },
     [name, onShare],
   );
-  const onOpenLink = useCallback((url: string) => {
-    void links.openExternal(url);
-  }, []);
 
   if (!active) {
     return null;
@@ -486,9 +482,6 @@ export function useFundingSection(input: {
       focus,
       share: receiptShare,
       shareMenu: share.menu,
-      onOpenLink,
-      methodHref: METHOD_HREF,
-      notShownHref: NOT_SHOWN_HREF,
     },
     refreshing: isSwitching || moneyQuery.fetchStatus === 'fetching',
     stale: !online,

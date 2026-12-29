@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { createElement } from 'react';
 import type { ReactElement } from 'react';
 import { SafeAreaInsetsContext } from 'react-native-safe-area-context';
@@ -40,7 +40,6 @@ import * as deadlineBlockFixtures from '@/ui/components/deadline-block.fixtures'
 import * as deadlineCardFixtures from '@/ui/components/deadline-card.fixtures';
 import * as deadlineLineFixtures from '@/ui/components/deadline-line.fixtures';
 import * as deadlineRingFixtures from '@/ui/components/deadline-ring.fixtures';
-import * as dealLineFixtures from '@/ui/components/deal-line.fixtures';
 import * as dialogFixtures from '@/ui/components/dialog.fixtures';
 import * as electionOfficeRowFixtures from '@/ui/components/election-office-row.fixtures';
 import * as officialLinkFixtures from '@/ui/components/official-link.fixtures';
@@ -50,7 +49,6 @@ import * as emptyChairFixtures from '@/ui/components/empty-chair.fixtures';
 import * as emptyStateFixtures from '@/ui/components/empty-state.fixtures';
 import * as factRowFixtures from '@/ui/components/fact-row.fixtures';
 import * as feedRuleFixtures from '@/ui/components/feed-rule.fixtures';
-import * as fieldProofSheetFixtures from '@/ui/components/field-proof-sheet.fixtures';
 import * as filingCardFixtures from '@/ui/components/filing-card.fixtures';
 import * as filingTimelineFixtures from '@/ui/components/filing-timeline.fixtures';
 import * as filterSheetFixtures from '@/ui/components/filter-sheet.fixtures';
@@ -59,7 +57,6 @@ import * as followButtonFixtures from '@/ui/components/follow-button.fixtures';
 import * as formFieldFixtures from '@/ui/components/form-field.fixtures';
 import * as fundingFooterFixtures from '@/ui/components/funding-footer.fixtures';
 import * as fundingPeriodFixtures from '@/ui/components/funding-period.fixtures';
-import * as fundingPointerFixtures from '@/ui/components/funding-pointer.fixtures';
 import * as fundingSectionFixtures from '@/ui/components/funding-section.fixtures';
 import * as gradientSurfaceFixtures from '@/ui/components/gradient-surface.fixtures';
 import * as handleFieldFixtures from '@/ui/components/handle-field.fixtures';
@@ -73,7 +70,6 @@ import * as labelChangeRowFixtures from '@/ui/components/label-change-row.fixtur
 import * as linkFixtures from '@/ui/components/link.fixtures';
 import * as listRowFixtures from '@/ui/components/list-row.fixtures';
 import * as listFixtures from '@/ui/components/list.fixtures';
-import * as meterInputsFixtures from '@/ui/components/meter-inputs.fixtures';
 import * as methodSectionFixtures from '@/ui/components/method-section.fixtures';
 import * as methodTableFixtures from '@/ui/components/method-table.fixtures';
 import * as familyLinesFixtures from '@/ui/components/family-lines.fixtures';
@@ -98,7 +94,6 @@ import * as compositionLineFixtures from '@/ui/components/composition-line.fixtu
 import * as recordCoverageFixtures from '@/ui/components/record-coverage.fixtures';
 import * as topicMoneyLineFixtures from '@/ui/components/topic-money-line.fixtures';
 import * as replyEditorFixtures from '@/ui/components/reply-editor.fixtures';
-import * as recordPointerFixtures from '@/ui/components/record-pointer.fixtures';
 import * as meterFixtures from '@/ui/components/meter.fixtures';
 import * as factTileFixtures from '@/ui/components/fact-tile.fixtures';
 import * as featuredCardFixtures from '@/ui/components/featured-card.fixtures';
@@ -112,7 +107,6 @@ import * as mediaStripFixtures from '@/ui/components/media-strip.fixtures';
 import * as menuFixtures from '@/ui/components/menu.fixtures';
 import * as messageBubbleFixtures from '@/ui/components/message-bubble.fixtures';
 import * as moneyGroupHeadingFixtures from '@/ui/components/money-group-heading.fixtures';
-import * as moneyRowDetailFixtures from '@/ui/components/money-row-detail.fixtures';
 import * as campaignMoneyFixtures from '@/ui/components/campaign-money.fixtures';
 import * as giftFiguresFixtures from '@/ui/components/gift-figures.fixtures';
 import * as moneyHistoryFixtures from '@/ui/components/money-history.fixtures';
@@ -152,7 +146,6 @@ import * as qrCodeFixtures from '@/ui/components/qr-code.fixtures';
 import * as qrPopoverFixtures from '@/ui/components/qr-popover.fixtures';
 import * as radioGroupFixtures from '@/ui/components/radio-group.fixtures';
 import * as radioFixtures from '@/ui/components/radio.fixtures';
-import * as receiptLinksFixtures from '@/ui/components/receipt-links.fixtures';
 import * as reportSheetFixtures from '@/ui/components/report-sheet.fixtures';
 import * as ruleFixtures from '@/ui/components/rule.fixtures';
 import * as screenFixtures from '@/ui/components/screen.fixtures';
@@ -370,11 +363,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   },
   { id: 'C-SourceLink', slug: 'source-link', states: Object.keys(sourceLinkFixtures.STATES) },
   { id: 'C-SourcesSheet', slug: 'sources-sheet', states: Object.keys(sourcesSheetFixtures.STATES) },
-  {
-    id: 'C-FieldProofSheet',
-    slug: 'field-proof-sheet',
-    states: Object.keys(fieldProofSheetFixtures.STATES),
-  },
   { id: 'C-Prose', slug: 'prose', states: Object.keys(proseFixtures.STATES) },
   { id: 'C-PhotoCredit', slug: 'photo-credit', states: Object.keys(photoCreditFixtures.STATES) },
   { id: 'C-StatRow', slug: 'stat-row', states: Object.keys(statRowFixtures.STATES) },
@@ -384,9 +372,7 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(filingTimelineFixtures.STATES),
   },
   { id: 'C-BigNumber', slug: 'big-number', states: Object.keys(bigNumberFixtures.STATES) },
-  { id: 'C-DealLine', slug: 'deal-line', states: Object.keys(dealLineFixtures.STATES) },
   { id: 'C-Meter', slug: 'meter', states: Object.keys(meterFixtures.STATES) },
-  { id: 'C-MeterInputs', slug: 'meter-inputs', states: Object.keys(meterInputsFixtures.STATES) },
   {
     id: 'C-PositionSummary',
     slug: 'position-summary',
@@ -583,12 +569,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
   },
   { id: 'C-MoneyRow', slug: 'money-row', states: Object.keys(moneyRowFixtures.STATES) },
   {
-    id: 'C-MoneyRowDetail',
-    slug: 'money-row-detail',
-    states: Object.keys(moneyRowDetailFixtures.STATES),
-  },
-  { id: 'C-ReceiptLinks', slug: 'receipt-links', states: Object.keys(receiptLinksFixtures.STATES) },
-  {
     id: 'C-FundingFooter',
     slug: 'funding-footer',
     states: Object.keys(fundingFooterFixtures.STATES),
@@ -611,11 +591,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(outsideTotalsFixtures.STATES),
   },
   { id: 'C-TrackRecord', slug: 'track-record', states: Object.keys(trackRecordFixtures.STATES) },
-  {
-    id: 'C-FundingPointer',
-    slug: 'funding-pointer',
-    states: Object.keys(fundingPointerFixtures.STATES),
-  },
   { id: 'C-UnderReview', slug: 'under-review', states: Object.keys(underReviewFixtures.STATES) },
   {
     id: 'C-CommitteeHeader',
@@ -686,11 +661,6 @@ const COMPONENTS: readonly { id: string; slug: string; states: readonly string[]
     states: Object.keys(topicMoneyLineFixtures.STATES),
   },
   { id: 'C-ReplyEditor', slug: 'reply-editor', states: Object.keys(replyEditorFixtures.STATES) },
-  {
-    id: 'C-RecordPointer',
-    slug: 'record-pointer',
-    states: Object.keys(recordPointerFixtures.STATES),
-  },
 ];
 
 /** The civic components, in the order of the design system, and the still of the mini map after them. */
@@ -706,9 +676,7 @@ const CIVIC_SLUGS = [
   'sources-sheet',
   'photo-credit',
   'big-number',
-  'deal-line',
   'meter',
-  'meter-inputs',
   'deadline-ring',
   'deadline-block',
   'deadline-line',
@@ -908,15 +876,12 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-ConfidenceBadge',
       'C-SourceLink',
       'C-SourcesSheet',
-      'C-FieldProofSheet',
       'C-Prose',
       'C-PhotoCredit',
       'C-StatRow',
       'C-FilingTimeline',
       'C-BigNumber',
-      'C-DealLine',
       'C-Meter',
-      'C-MeterInputs',
       'C-PositionSummary',
       'C-DeadlineRing',
       'C-DeadlineBlock',
@@ -993,8 +958,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-FundingPeriod',
       'C-MoneyGroupHeading',
       'C-MoneyRow',
-      'C-MoneyRowDetail',
-      'C-ReceiptLinks',
       'C-FundingFooter',
       'C-CampaignTotals',
       'C-CampaignMoney',
@@ -1002,7 +965,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-MoneyHistory',
       'C-OutsideTotals',
       'C-TrackRecord',
-      'C-FundingPointer',
       'C-UnderReview',
       'C-CommitteeHeader',
       'C-CommitteeFacts',
@@ -1025,7 +987,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
       'C-RecordCoverage',
       'C-TopicMoneyLine',
       'C-ReplyEditor',
-      'C-RecordPointer',
     ]);
     expect(COMPONENTS.map((component) => component.id)).toEqual(sectionHeadings());
     // The gallery's own heading is the page's, and the page has one main landmark of its own, which
@@ -1064,7 +1025,7 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
   });
 
   it('every civic component has its section', () => {
-    expect(CIVIC_SLUGS).toHaveLength(23);
+    expect(CIVIC_SLUGS).toHaveLength(21);
     // Each has exactly one section, and the 23 stand in this order among the others.
     const slugs = COMPONENTS.map((component) => component.slug);
     for (const slug of CIVIC_SLUGS) {
@@ -1539,19 +1500,6 @@ describe('GalleryScreen', { timeout: 20_000 }, () => {
     await drawRoute({});
     expect(pressed('gallery.text-100')).toBe('true');
     expect(pressed('gallery.text-130')).toBe('false');
-  });
-
-  it('a proof sheet opens from its button and closes again', async () => {
-    draw({ only: 'field-proof-sheet' });
-    expect(screen.queryByTestId('gallery.field-proof-sheet-single')).toBeNull();
-    press('gallery.open-field-proof-sheet-single');
-    expect(screen.getByTestId('gallery.field-proof-sheet-single')).toBeDefined();
-    fireEvent.keyDown(document, { key: 'Escape' });
-    fireEvent.keyUp(document.activeElement ?? document.body, { key: 'Escape' });
-    // The sheet stays drawn while it leaves.
-    await waitFor(() => {
-      expect(screen.queryByTestId('gallery.field-proof-sheet-single')).toBeNull();
-    });
   });
 
   it('the quotes of a position open and close when pressed', () => {

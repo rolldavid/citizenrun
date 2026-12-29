@@ -11,7 +11,6 @@ export type CommitteeReadyData = {
   share: (() => void) | null; // the page link (link items only)
   shareMenu: ShareMenuViewModel; // that menu: open, or closed
   publicPage: PublicPageChrome | null;
-  onOpenLink: (url: string) => void; // links.openExternal
   onRefresh: () => void;
 };
 

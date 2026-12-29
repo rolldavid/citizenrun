@@ -7,7 +7,6 @@ import { CommitteeFacts } from '@/ui/components/committee-facts';
 import { CommitteeHeader } from '@/ui/components/committee-header';
 import { CommitteeTotals } from '@/ui/components/committee-totals';
 import { FactRow } from '@/ui/components/fact-row';
-import { ReceiptLinks } from '@/ui/components/receipt-links';
 import { RowsCard } from '@/ui/components/rows-card';
 import { SectionHeader } from '@/ui/components/section-header';
 import { Text } from '@/ui/components/text';
@@ -24,7 +23,7 @@ import {
   CommitteeTransfers,
 } from './committee-money';
 import { CommitteeTopics } from './committee-topics';
-import { COMMITTEE_TEST_IDS, SOURCES_METHOD_HREF } from './funding-ids';
+import { COMMITTEE_TEST_IDS } from './funding-ids';
 import { useFundingWords } from './funding-words';
 import { LANDING, LANDING_STYLE, useLandOnce } from './land-once';
 import { usePublicPageReady } from './public-page';
@@ -50,12 +49,9 @@ const TOTALS_TEST_IDS = {
  */
 export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
   const { t, funding, ctx } = useFundingWords();
-  const { committee, focus, publicPage, onOpenLink } = vm.data;
+  const { committee, focus, publicPage } = vm.data;
   usePublicPageReady(publicPage);
-  const page = presentCommittee(committee, funding, ctx, {
-    onOpenLink,
-    sourcesMethodHref: SOURCES_METHOD_HREF,
-  });
+  const page = presentCommittee(committee, funding, ctx);
   const topics = presentCommitteeTopics(committee.topics, funding);
 
   // A link into the page lands once, on the block that holds what it names; an item the page does
@@ -146,14 +142,6 @@ export function CommitteePage({ vm }: { vm: ReadyCommittee }): JSX.Element {
             {registrant.rows.map((row) => (
               <FactRow key={row.testID} {...row} />
             ))}
-          </RowsCard>
-        </View>
-      )}
-
-      {page.links.links.length === 0 ? null : (
-        <View style={BLOCK} testID={COMMITTEE_TEST_IDS.links}>
-          <RowsCard>
-            <ReceiptLinks {...page.links} testID={COMMITTEE_TEST_IDS.links} />
           </RowsCard>
         </View>
       )}

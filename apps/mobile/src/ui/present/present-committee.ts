@@ -8,7 +8,6 @@ import type { CommitteeFactsProps } from '@/ui/components/committee-facts';
 import type { CommitteeHeaderProps } from '@/ui/components/committee-header';
 import type { CommitteeTotalsProps } from '@/ui/components/committee-totals';
 import type { MethodTableProps } from '@/ui/components/method-table';
-import type { ReceiptLinksProps } from '@/ui/components/receipt-links';
 import type { DisplayValue } from '@/ui/display-value';
 
 import { formatList } from './list';
@@ -65,7 +64,6 @@ export type CommitteePresentation = {
     rows: readonly { label: string; value: DisplayValue; testID: string }[];
     testID: string;
   } | null;
-  links: Omit<ReceiptLinksProps, 'testID'>;
   /** How many lines and rows were left out because this build has no words for them. */
   dropped: number;
 };
@@ -108,10 +106,7 @@ function presentCommitteeLobbying(
   ctx: PresentCtx,
 ): CommitteePresentation['lobbying'] {
   const money = (cents: number | null): DisplayValue =>
-    // In words of its own: the outlined tag has no room in a column this narrow at large text.
-    known(
-      cents === null ? t('funding:ui.committee.lobbyingNotKnown') : formatMoney(cents, ctx.locale),
-    );
+    known(cents === null ? t('funding:ui.committee.blank') : formatMoney(cents, ctx.locale));
   const byEmployer = new Map<string, { first: LobbyingYear; rows: LobbyingYear[] }>();
   for (const row of sent) {
     const key = `${row.scope}|${row.employerName}`;
@@ -150,7 +145,7 @@ function presentCommitteeLobbying(
 
 /**
  * A committee's page from the API's shape: what it is in the FEC's terms, its reported facts, its
- * totals, its transfers and its links. Everything stands in the
+ * totals and its transfers. Everything stands in the
  * order sent. Nothing is sorted, added up or compared, and no row is made that was not sent. The only
  * person named is the one whose own campaign committee it is.
  */
@@ -158,17 +153,12 @@ export function presentCommittee(
   detail: CommitteeDetail,
   t: FundingT,
   ctx: PresentCtx,
-  bind: {
-    onOpenLink: (url: string) => void;
-    /** Where the page says how donors are grouped. */
-    sourcesMethodHref: string;
-  },
 ): CommitteePresentation {
   let dropped = 0;
   const money = (cents: number | null): DisplayValue =>
-    cents === null ? UNKNOWN : known(formatMoney(cents, ctx.locale));
+    known(cents === null ? t('funding:ui.committee.blank') : formatMoney(cents, ctx.locale));
   const date = (day: string | null): DisplayValue =>
-    day === null ? UNKNOWN : known(t('common:date', { date: day }));
+    known(day === null ? t('funding:ui.committee.blank') : t('common:date', { date: day }));
   const count = (value: number): DisplayValue => known(formatNumber(value, ctx.locale));
   const yesNo = (value: boolean | null): DisplayValue =>
     value === null ? UNKNOWN : known(value ? t('common:yes') : t('common:no'));
@@ -297,11 +287,7 @@ export function presentCommittee(
   };
 
   const sources = (sentOrNull(detail.sourceLines) ?? []).flatMap((entry) => {
-    const view = presentPeriodSources(entry, t, ctx, {
-      methodHref: bind.sourcesMethodHref,
-      receipt: detail.sources.find((each) => each.cycle === entry.cycle) ?? null,
-      testID: SOURCES_ID,
-    });
+    const view = presentPeriodSources(entry, t, { testID: SOURCES_ID });
     dropped += view.dropped;
     return view.props === null
       ? []
@@ -382,16 +368,6 @@ export function presentCommittee(
     };
   }
 
-  const links: ReceiptLinksProps['links'][number][] = [];
-  detail.links.forEach((link, index) => {
-    const label = presentLine(link.label, t);
-    if (label === null) {
-      dropped += 1;
-    } else {
-      links.push({ id: String(index), label, url: link.url });
-    }
-  });
-
   return {
     header: {
       name: detail.name,
@@ -419,7 +395,6 @@ export function presentCommittee(
     lobbying: presentCommitteeLobbying(detail.stateLobbying, t, ctx),
     transfers,
     registrant,
-    links: { form: 'list', links, onOpen: bind.onOpenLink },
     dropped,
   };
 }

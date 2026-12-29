@@ -29,7 +29,6 @@ import type { RenderedLine } from '@citizenrun/shared/record';
 import type { SectionState } from '@/features/record';
 import { noop } from '@/lib/view-models/__fixtures__/common';
 
-import { METHOD_HREF, NOT_SHOWN_HREF } from './constants';
 import type { FundingSectionData, ShowAllEntry } from './funding-section.types';
 import type { ShareMenuViewModel } from './share-menu.types';
 
@@ -704,9 +703,6 @@ export function sectionData(
     focus: null,
     share: { onShare: noop },
     shareMenu: SHARE_MENU_CLOSED,
-    onOpenLink: noop,
-    methodHref: METHOD_HREF,
-    notShownHref: NOT_SHOWN_HREF,
     ...over,
   };
 }

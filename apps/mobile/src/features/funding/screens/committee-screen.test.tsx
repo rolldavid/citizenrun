@@ -1,4 +1,4 @@
-import { cleanup, fireEvent, screen, within } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, within } from '@testing-library/react';
 import type { JSX } from 'react';
 import { beforeAll, describe, expect, it, vi } from 'vitest';
 
@@ -90,8 +90,6 @@ const BLOCKS = [
   'committee.totals',
   'committee.transfers',
   'committee.registrant',
-  'committee.links',
-  'committee.links-0',
 ] as const;
 
 // What draws the loaded screen arrives on demand: loaded first, every case draws it at once.
@@ -226,12 +224,11 @@ describe('CommitteeScreenView', () => {
     expect(older.textContent).not.toContain('$4,150,000');
   });
 
-  it('gives the reason and no table where too few donors can be grouped, and no block without any', () => {
+  it('says nothing of donors too few to group, and draws no block without any', () => {
     draw(fixtures.committeeFewDonors);
-    const block = screen.getByTestId('committee.sources');
-    expect(block.textContent).toContain('Too few donors in any one industry to show this.');
-    expect(screen.queryByTestId('committee.sources-table')).toBeNull();
-    expect(screen.queryByTestId('committee.sources-period')).toBeNull();
+    // What committees gave is known, and stands alone.
+    expect(screen.getByTestId('committee.sources').textContent).toContain('$920,000');
+    expect(document.body.textContent).not.toMatch(/too few/iu);
     draw(fixtures.committeeReady);
     expect(screen.queryByTestId('committee.sources')).toBeNull();
     expect(screen.queryByTestId('committee.lobbying')).toBeNull();
@@ -267,7 +264,8 @@ describe('CommitteeScreenView', () => {
       expect(within(table).getByRole('columnheader', { name })).toBeTruthy();
     }
     expect(table.textContent).toContain('$182,500');
-    expect(table.textContent).toContain('Not known yet');
+    // An amount nobody filed is a blank in its column.
+    expect(within(table).getByText('–')).toBeTruthy();
   });
 
   it('opens with 20 transfers and brings more when asked, the first new one with the focus', () => {
@@ -285,9 +283,8 @@ describe('CommitteeScreenView', () => {
     expect(screen.queryByTestId('committee.transfers-more')).toBeNull();
   });
 
-  it('the registration stands before the links', () => {
-    const ids = idsIn(draw(fixtures.committeeRegistrant));
-    expect(ids.indexOf('committee.links')).toBeGreaterThan(ids.indexOf('committee.registrant'));
+  it('the registration of a committee of lobbyists', () => {
+    draw(fixtures.committeeRegistrant);
     const block = screen.getByTestId('committee.registrant');
     expect(within(block).getByRole('heading', { name: 'Lobbying registration' })).toBeTruthy();
     const name = within(block).getByTestId('committee.registrant-name');
@@ -349,12 +346,11 @@ describe('CommitteeScreenView', () => {
     expect(root.textContent).not.toMatch(/not known yet|\$0/u);
     expect(screen.queryByTestId('committee.facts')).toBeNull();
     expect(screen.queryByTestId('committee.transfers')).toBeNull();
-    // What is known still stands: its name and its official page.
+    // What is known still stands: its name.
     expect(screen.getByTestId('committee.header')).toBeTruthy();
-    expect(screen.getByTestId('committee.links-0')).toBeTruthy();
   });
 
-  it('reported totals stand in blocks on a wide window, each unknown value a whole tag', () => {
+  it('reported totals stand in blocks on a wide window, each unknown value a blank', () => {
     setViewport(...EXPANDED);
     const ready = readyOf(fixtures.committeeReady);
     const [first, ...rest] = ready.data.committee.reported;
@@ -373,7 +369,7 @@ describe('CommitteeScreenView', () => {
     expect(within(reported).queryAllByRole('columnheader')).toHaveLength(0);
     const periods = readyOf(fixtures.committeeReady).data.committee.reported.length;
     expect(within(reported).getAllByRole('listitem')).toHaveLength(periods);
-    expect(within(reported).getAllByText('not known yet').length).toBeGreaterThanOrEqual(1);
+    expect(within(reported).getAllByText('–').length).toBeGreaterThanOrEqual(1);
     // The table of four columns stays a table.
     expect(screen.getByTestId('committee.reach').getAttribute('role')).toBe('table');
     setViewport(...COMPACT);
@@ -436,7 +432,9 @@ describe('CommitteeScreenView', () => {
     expect(document.activeElement?.contains(facts)).toBe(true);
     expect(document.activeElement).not.toBe(document.body);
     // A later answer does not move the reader back.
-    screen.getByTestId('committee.links-0').focus();
+    act(() => {
+      (document.activeElement as HTMLElement).blur();
+    });
     view.rerender(
       frame(
         withData(base, {
@@ -445,7 +443,7 @@ describe('CommitteeScreenView', () => {
         }),
       ),
     );
-    expect(document.activeElement).toBe(screen.getByTestId('committee.links-0'));
+    expect(document.activeElement).toBe(document.body);
 
     // A link that names the committee itself opens its page at the top.
     draw(withData(base, { focus: { param: 'platform', value: '' } }));
@@ -503,10 +501,12 @@ describe('CommitteeScreenView', () => {
     expect(document.activeElement).toBe(screen.getByTestId('committee.topic-1'));
     expect(document.activeElement?.textContent).toBe('Fixture Topic B');
     // A later answer does not move the reader back.
-    screen.getByTestId('committee.links-0').focus();
+    act(() => {
+      (document.activeElement as HTMLElement).blur();
+    });
     const focused = readyOf(fixtures.committeeTopicFocus);
     view.rerender(frame(withData(focused, { committee: { ...focused.data.committee } })));
-    expect(document.activeElement).toBe(screen.getByTestId('committee.links-0'));
+    expect(document.activeElement).toBe(document.body);
 
     // A topic the committee is not on is ignored.
     draw(withData(focused, { focus: { param: 'topic', value: 'transit' } }));

@@ -13,13 +13,6 @@ type Group = FundingPeriodProps['groups'][number];
 const press = (): void => undefined;
 
 // Every committee, person and amount here is invented.
-const RECEIPT = {
-  label: 'Filings · reports through Wednesday, September 30, 2026',
-  accessibilityLabel: 'Filings · reports through Wednesday, September 30, 2026, for this row',
-  onPress: press,
-};
-const REPORT = { label: 'Report a problem', onPress: press };
-
 const RAISED = "Dana Fixture's campaign reported raising $1,250,000 in 2025-26.";
 const INDIVIDUALS =
   'Individuals gave $700,000 in itemized contributions and $150,000 in unitemized contributions in 2025-26, as the campaign reported them.';
@@ -36,10 +29,7 @@ function total(id: Total['id'], text: string, over: Partial<Total> = {}): Total 
     id,
     text,
     quiet: false,
-    report: null,
-    underReview: false,
     testID: null,
-    reportTestID: null,
     ...over,
   };
 }
@@ -79,11 +69,11 @@ function glanceOf(
     value?: string;
     lines?: readonly string[];
     beside?: CampaignTotalsProps['beside'];
-    committees?: string | null;
-    individuals?: string | null;
+    committees?: string;
+    individuals?: string;
   } = {},
 ): CampaignTotalsProps {
-  const fact = (id: string, label: string, value: string | null | undefined): MoneyFact[] =>
+  const fact = (id: string, label: string, value: string | undefined): MoneyFact[] =>
     value === undefined ? [] : [{ id, label, value, testID: idOf(state, `from-${id}`) }];
   const facts = [
     ...fact('committees', 'Committees', over.committees),
@@ -96,12 +86,11 @@ function glanceOf(
       { id: 'cash', label: 'Cash on hand', value: '$344,700', said: 'Cash on hand: $344,700' },
     ],
     lines: [],
-    day: 'From reports through Wed, Sep 30, 2026',
+    day: 'Through Wed, Sep 30, 2026',
     detail: {
       groups: facts.length === 0 ? [] : [{ id: 'from', heading: 'Where it came from', facts }],
       lines: over.lines ?? [RAISED],
-      sources: [],
-      labels: { open: 'What is behind these amounts', close: 'Hide what is behind these amounts' },
+      labels: { open: 'See the details', close: 'Hide the details' },
     },
     testID: idOf(state, 'raised'),
   };
@@ -120,26 +109,9 @@ function row(
     line,
     sideLine,
     notes,
-    receipt: RECEIPT,
-    underReview: false,
+    committee: null,
     focused: false,
     testID: idOf(state, `group-${group}-row-${String(index)}`),
-  };
-}
-
-/** A row of a filed fact with no comparison: its receipt opens the filing, and a total has none. */
-function filed(
-  state: string,
-  group: string,
-  index: number,
-  line: string,
-  receipt = true,
-): MoneyRowProps {
-  return {
-    ...row(state, group, index, line),
-    receipt: receipt
-      ? { label: 'Filings', accessibilityLabel: 'Filings, for this row', onPress: press }
-      : null,
   };
 }
 
@@ -147,9 +119,6 @@ function group(state: string, id: string, heading: Group['heading'], over: Parti
   return {
     id,
     heading,
-    siteLink: null,
-    noneLine: null,
-    uncheckedLine: null,
     topicRows: null,
     showAll: null,
     more: null,
@@ -157,9 +126,6 @@ function group(state: string, id: string, heading: Group['heading'], over: Parti
       showAll: idOf(state, `show-all-${id}`),
       showMore: idOf(state, `show-more-${id}`),
       showFewer: idOf(state, `show-fewer-${id}`),
-      noneLine: idOf(state, 'ie-none'),
-      noneReport: idOf(state, 'ie-none-report'),
-      unchecked: idOf(state, 'ie-unchecked'),
       topicRows: idOf(state, `topic-rows-${id}`),
     },
     testID: idOf(state, `group-${id}`),
@@ -250,36 +216,20 @@ function openGroup(
 
 const SUMMARY =
   "From Wednesday, January 1, 2025 to Wednesday, September 30, 2026, Dana Fixture's campaign reported $184,500 in contributions to the Fixture Disclosure Commission: 30% from organizations, 10% from party and caucus committees and 60% from individuals, by the categories the campaign filed. Organizational contributors of $1,000 or more, by reviewed donor name, in alphabetical order:";
-const AS_FILED = total('stateAsFiled', 'Totals for this state are shown as filed.', {
-  quiet: true,
-});
-
-function stateGroup(state: string, matched: boolean): Group {
-  const host = matched ? 'ethics.example.org' : 'disclosure.example.org';
+function stateGroup(state: string): Group {
   const lines = [
     ROWS.stateRow.line,
     'Fixture Organization B $4,000 (5 contributions)',
     'Fixture Organization C $5,000 (6 contributions)',
+    'Fixture Organization D $6,000 (7 contributions)',
+    'Fixture Organization E reported spending $8,000 supporting Dana Fixture, Tuesday, July 1, 2025 to Wednesday, December 31, 2025. Independent spending is not a contribution to any candidate.',
   ];
-  if (!matched) {
-    lines.push(
-      'Fixture Organization D $6,000 (7 contributions)',
-      'Fixture Organization E reported spending $8,000 supporting Dana Fixture, Tuesday, July 1, 2025 to Wednesday, December 31, 2025. Independent spending is not a contribution to any candidate.',
-    );
-  }
-  const notes = matched ? ROWS.matchedByName.notes : [];
   return group(
     state,
     'state',
     { text: 'Organizations, as filed with the state', sentence: false },
     {
-      rows: lines.map((line, index) => row(state, 'state', index, line, null, notes)),
-      siteLink: {
-        label: 'See all on the state site',
-        host,
-        url: `https://${host}/search`,
-        testID: idOf(state, 'state-see-all'),
-      },
+      rows: lines.map((line, index) => row(state, 'state', index, line)),
     },
   );
 }
@@ -337,15 +287,16 @@ export const STATES = {
     ],
     testID: 'gallery.funding-period-covered',
   },
-  notCovered: {
+  // Why the period has no report.
+  noReport: {
     totals: [],
-    coverageLine: 'Funding for this office is not covered yet.',
+    coverageLine: 'The campaign declared it would stay under $1,000.',
     groups: [],
-    testID: 'gallery.funding-period-not-covered',
+    testID: 'gallery.funding-period-no-report',
   },
   // The lead line of committee money, then one quiet line for each kind, in the order sent.
   typeBreakdown: {
-    glance: glanceOf('type-breakdown', { committees: '$180,000', individuals: null }),
+    glance: glanceOf('type-breakdown', { committees: '$180,000' }),
     totals: [
       total(
         'typeBreakdown',
@@ -374,44 +325,12 @@ export const STATES = {
     groups: [campaignGroup('type-breakdown', { showAll: null })],
     testID: 'gallery.funding-period-type-breakdown',
   },
-  // A held "none" in the totals and a held "none" under the heading of spending by others.
-  noneHeld: {
-    glance: glanceOf('none-held'),
-    totals: [
-      total('noCommitteeMoney', 'Under review', { underReview: true }),
-      total('individualsTotal', INDIVIDUALS),
-    ],
-    coverageLine: null,
-    groups: [
-      group(
-        'none-held',
-        'others',
-        { text: OTHERS_HEADING, sentence: true },
-        { noneLine: { text: 'Under review', report: null, underReview: true } },
-      ),
-    ],
-    testID: 'gallery.funding-period-none-held',
-  },
-  // The short list with "Show all", and the one "none" a group may carry, with its report control.
+  // The short list with "Show all".
   groupShort: {
     glance: glanceOf('group-short'),
     totals: [],
     coverageLine: null,
-    groups: [
-      campaignGroup('group-short'),
-      group(
-        'group-short',
-        'others',
-        { text: OTHERS_HEADING, sentence: true },
-        {
-          noneLine: {
-            text: "No independent spending naming Dana Fixture appears in the FEC's processed data or its 24- and 48-hour notices through Wednesday, September 30, 2026. Reports the FEC has not yet processed are not included.",
-            report: REPORT,
-            underReview: false,
-          },
-        },
-      ),
-    ],
+    groups: [campaignGroup('group-short')],
     testID: 'gallery.funding-period-group-short',
   },
   // "Show all" open: the pages so far, rows under the floor in their places, and more to load.
@@ -436,26 +355,16 @@ export const STATES = {
     groups: [openGroup('group-more-failed', 'failed', 3)],
     testID: 'gallery.funding-period-group-more-failed',
   },
-  // Committee money at zero, with its report control; spending by others that could not be checked.
-  groupUnchecked: {
-    glance: glanceOf('group-unchecked'),
+  // Committee money at zero, as the reports say it.
+  noCommitteeMoney: {
+    glance: glanceOf('no-committee-money'),
     totals: [
-      total('noCommitteeMoney', 'No committee money in 2025-26.', {
-        report: REPORT,
-        reportTestID: idOf('group-unchecked', 'no-committee-money-report'),
-      }),
+      total('noCommitteeMoney', 'No committee money in 2025-26.'),
       total('individualsTotal', INDIVIDUALS),
     ],
     coverageLine: null,
-    groups: [
-      group(
-        'group-unchecked',
-        'others',
-        { text: OTHERS_HEADING, sentence: true },
-        { uncheckedLine: 'Spending by others for this period could not be checked yet.' },
-      ),
-    ],
-    testID: 'gallery.funding-period-group-unchecked',
+    groups: [],
+    testID: 'gallery.funding-period-no-committee-money',
   },
   // Opened from a topic line: the named committees' rows, the note under them, and Show all.
   groupTopicRows: {
@@ -480,26 +389,8 @@ export const STATES = {
     }),
     totals: [],
     coverageLine: null,
-    groups: [stateGroup('state-scope', false)],
+    groups: [stateGroup('state-scope')],
     testID: 'gallery.funding-period-state-scope',
-  },
-  stateAsFiled: {
-    glance: glanceOf('state-as-filed', {
-      label: 'Contributions reported',
-      value: '$184,500',
-      lines: [SUMMARY],
-      beside: [],
-    }),
-    totals: [AS_FILED],
-    coverageLine: null,
-    groups: [stateGroup('state-as-filed', true)],
-    testID: 'gallery.funding-period-state-as-filed',
-  },
-  stateAsFiledNoSummary: {
-    totals: [AS_FILED],
-    coverageLine: null,
-    groups: [stateGroup('state-as-filed-no-summary', true)],
-    testID: 'gallery.funding-period-state-as-filed-no-summary',
   },
   bundled: {
     totals: [],
@@ -547,27 +438,27 @@ export const STATES = {
         { text: 'How the campaign spent, as filed', sentence: false },
         {
           rows: [
-            filed('spending', 'spending', 0, 'Advertising: $15,620 in total.', false),
-            filed(
+            row('spending', 'spending', 0, 'Advertising: $15,620 in total.'),
+            row(
               'spending',
               'spending',
               1,
               'Fixture Media Group: $12,500 for Advertising, Monday, September 14, 2026.',
             ),
-            filed(
+            row(
               'spending',
               'spending',
               2,
               'Fixture Print Shop: $3,120 for Advertising, Sunday, August 30, 2026.',
             ),
-            filed('spending', 'spending', 3, 'Staff, salaries and overhead: $960 in total.', false),
-            filed(
+            row('spending', 'spending', 3, 'Staff, salaries and overhead: $960 in total.'),
+            row(
               'spending',
               'spending',
               4,
               'Fixture Office Leasing: $960 for Staff, salaries and overhead, Tuesday, September 1, 2026.',
             ),
-            filed('spending', 'spending', 5, 'Payments to people: $18,400.', false),
+            row('spending', 'spending', 5, 'Payments to people: $18,400.'),
           ],
           parts: [0, 3, 5],
         },
@@ -575,14 +466,12 @@ export const STATES = {
     ],
     testID: 'gallery.funding-period-spending',
   },
-  // The largest and the smallest amounts beside each other, under the longest name, and one of the
-  // two sources not known.
+  // The largest and the smallest amounts beside each other, under the longest name.
   extremes: {
     glance: glanceOf('extremes', {
       value: '$1,250,000,000',
       lines: ["Dana Fixture's campaign reported raising $1,250,000,000 in 2025-26."],
       committees: '$180,000,000',
-      individuals: null,
     }),
     totals: [],
     coverageLine: null,
@@ -598,10 +487,10 @@ export const STATES = {
     ],
     testID: 'gallery.funding-period-extremes',
   },
-  // A period that is not covered still draws the group that belongs to the scope.
+  // A period with no report still draws the group that belongs to the scope.
   scopeGroup: {
     totals: [],
-    coverageLine: 'Funding for this office is not covered yet.',
+    coverageLine: 'The campaign declared it would stay under $1,000.',
     groups: [],
     scopeGroups: [
       group(
@@ -610,13 +499,13 @@ export const STATES = {
         { text: 'Reported by lobbyists to Washington State', sentence: false },
         {
           rows: [
-            filed(
+            row(
               'scope-group',
               'lobbying',
               0,
               'Fixture Growers Council reported spending $480 related to Dana Fixture in 2025.',
             ),
-            filed(
+            row(
               'scope-group',
               'lobbying',
               1,

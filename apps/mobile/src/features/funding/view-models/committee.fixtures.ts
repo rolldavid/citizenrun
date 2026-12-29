@@ -229,7 +229,6 @@ const READY_DATA: CommitteeReadyData = {
   share: noop,
   shareMenu: SHARE_MENU_CLOSED,
   publicPage: null,
-  onOpenLink: noop,
   onRefresh: noop,
 };
 
