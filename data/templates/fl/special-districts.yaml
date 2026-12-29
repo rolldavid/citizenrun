@@ -475,7 +475,12 @@ special_districts:
             source_url: 'https://laws.flrules.org/2004/421'
             quote: 'shall consist of five commissioners who shall be qualified residing in the district.'
             citation: 'ch. 2004-421, s. 3(4), Laws of Fla.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null
@@ -548,7 +553,12 @@ special_districts:
             source_url: 'https://laws.flrules.org/2003/382'
             quote: 'The governing body of the Indian River County Hospital District shall consist of seven trustees who shall be qualified electors and freeholders residing in said district.'
             citation: 'ch. 2003-382, s. 3, Laws of Fla.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null
@@ -620,7 +630,12 @@ special_districts:
             source_url: 'https://laws.flrules.org/2014/241'
             quote: 'Each Commissioner Port District shall be a residency district for all elections hereunder.'
             citation: 'ch. 2014-241, art. V, s. 2(a), Laws of Fla.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null
@@ -641,7 +656,12 @@ special_districts:
       quote: 'Board members shall be elected on a nonpartisan basis by a majority of the qualified electors of the District voting at the election to be held in both Indian River and Brevard Counties'
       citation: 'ch. 2003-373, s. 3(b), Laws of Fla.'
     classifier:
-      function_names: ['87 - SEA AND INLAND PORT FACILITIES', '59 - OTHER NATURAL RESOURCES', '89 - OTHER SINGLE FUNCTION DISTRICTS']
+      function_names:
+        [
+          '87 - SEA AND INLAND PORT FACILITIES',
+          '59 - OTHER NATURAL RESOURCES',
+          '89 - OTHER SINGLE FUNCTION DISTRICTS',
+        ]
       name_patterns: ['^sebastian inlet( tax)? district$']
     offices:
       - key: 'sebastian-inlet-district-commissioners'
@@ -692,7 +712,12 @@ special_districts:
             source_url: 'https://laws.flrules.org/2003/373'
             quote: 'Each member shall be a qualified elector and resident within the District'
             citation: 'ch. 2003-373, s. 3(a), Laws of Fla.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null
@@ -713,7 +738,8 @@ special_districts:
       quote: 'Members shall be elected by a majority of their electors in partisan elections'
       citation: 'ch. 2001-324, s. 4(a), Laws of Fla.'
     classifier:
-      function_names: ['98 - SEWERAGE AND WATER SUPPLY', '91 - WATER SUPPLY UTILITY', '80 - SEWERAGE']
+      function_names:
+        ['98 - SEWERAGE AND WATER SUPPLY', '91 - WATER SUPPLY UTILITY', '80 - SEWERAGE']
       name_patterns: ['^(emerald coast|escambia county) utilities authority$']
     offices:
       - key: 'emerald-coast-utilities-authority-board'
@@ -764,7 +790,12 @@ special_districts:
             source_url: 'https://laws.flrules.org/2001/324'
             quote: 'Each member shall be an elector of the district from which he or she is elected and shall be elected by the qualified electors of that respective district.'
             citation: 'ch. 2001-324, s. 4(b), Laws of Fla.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null
@@ -832,7 +863,12 @@ special_districts:
             source_url: 'https://laws.flrules.org/2003/354'
             quote: 'The governing body of the District shall be a board of five Commissioners elected pursuant to chapter 189, Florida Statutes, by the electors of the District'
             citation: 'ch. 2003-354, s. 3(1), Laws of Fla.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null
@@ -853,7 +889,8 @@ special_districts:
       quote: 'district commissioners shall be registered voters and residents of the district and elected at large by nonpartisan plurality vote'
       citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
     classifier:
-      function_names: ['51 - DRAINAGE', '99 - OTHER MULTI-FUNCTION DISTRICTS', '91 - WATER SUPPLY UTILITY']
+      function_names:
+        ['51 - DRAINAGE', '99 - OTHER MULTI-FUNCTION DISTRICTS', '91 - WATER SUPPLY UTILITY']
       name_patterns: ['^lehigh acres municipal services improvement district$']
     offices:
       - key: 'lehigh-acres-msid-commissioners'
@@ -911,7 +948,12 @@ special_districts:
             source_url: 'https://laws.flrules.org/2015/202'
             quote: 'district commissioners shall be registered voters and residents of the district and elected at large by nonpartisan plurality vote'
             citation: 'ch. 2015-202, s. 4(4), Laws of Fla.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null
@@ -934,7 +976,8 @@ special_districts:
       quote: 'Two board members shall be elected by qualified electors, as defined in section 97.041, Florida Statutes, who are residents of the district.'
       citation: 'ch. 2007-315, s. 1 (amending s. 9(1)), Laws of Fla.'
     classifier:
-      function_names: ['51 - DRAINAGE', '63 - FLOOD CONTROL', '64 - IRRIGATION', '91 - WATER SUPPLY UTILITY']
+      function_names:
+        ['51 - DRAINAGE', '63 - FLOOD CONTROL', '64 - IRRIGATION', '91 - WATER SUPPLY UTILITY']
       name_patterns: ['^central county water control district$']
     offices:
       - key: 'central-county-wcd-popular-supervisors'
@@ -992,7 +1035,12 @@ special_districts:
             source_url: 'https://laws.flrules.org/2007/315'
             quote: 'Two board members shall be elected by qualified electors, as defined in section 97.041, Florida Statutes, who are residents of the district.'
             citation: 'ch. 2007-315, s. 1 (amending s. 9(1)), Laws of Fla.'
-        job_restrictions: []
+        job_restrictions:
+          - kind: 'resign_to_run'
+            value: 'an officer resigns to qualify for another state, district, county or municipal office whose term overlaps'
+            source_url: 'https://www.flsenate.gov/Laws/Statutes/2025/99.012'
+            quote: 'No officer may qualify as a candidate for another state, district, county, or municipal public office if the terms or any part thereof run concurrently with each other without resigning from the office he or she presently holds.'
+            citation: 's. 99.012(3)(a), F.S.'
         district: null
         wikidata_position: null
         roster_url: null

@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { composeStateRules, federalHolidays } from '@citizenrun/rules';
 import type { StateRules, StateRulesPart } from '@citizenrun/rules';
 import { flRules } from '@citizenrun/rules/states/fl';
+import { FL_COUNTY_PARTISAN, flCountiesPart } from '@citizenrun/rules/states/fl/counties';
 import { flSpecialDistrictsPart } from '@citizenrun/rules/states/fl/special-districts';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { checkFragment } from '../../templates/fragments.ts';
@@ -58,8 +59,8 @@ let run: PilotRun;
  * nothing, so the lone fragment validates.
  */
 function rulesWithStubs(named: readonly { schedule: string; track_set: string }[]): StateRules {
-  const schedules = new Set(flSpecialDistrictsPart.schedules);
-  const trackSets = new Set(flSpecialDistrictsPart.trackSets);
+  const schedules = new Set([...flSpecialDistrictsPart.schedules, ...flCountiesPart.schedules]);
+  const trackSets = new Set([...flSpecialDistrictsPart.trackSets, ...flCountiesPart.trackSets]);
   const stub: StateRulesPart = {
     family: 'stubbed-sections',
     schedules: [...new Set(named.map((e) => e.schedule))].filter((id) => !schedules.has(id)),
@@ -73,7 +74,7 @@ function rulesWithStubs(named: readonly { schedule: string; track_set: string }[
   return composeStateRules({
     state: 'FL',
     holidays: (year) => ({ state: 'FL', year, holidays: federalHolidays(year) }),
-    parts: [flSpecialDistrictsPart, stub],
+    parts: [flSpecialDistrictsPart, flCountiesPart, stub],
   });
 }
 
@@ -137,10 +138,10 @@ describe('Florida special districts', () => {
     const { template } = await fragmentTemplateForTest(FRAGMENT);
     const entries = template.special_districts.flatMap((b) => b.offices);
     expect([...new Set(entries.map((o) => o.schedule))].sort()).toEqual(
-      [...flSpecialDistrictsPart.schedules].sort(),
+      [...flSpecialDistrictsPart.schedules, FL_COUNTY_PARTISAN].sort(),
     );
     expect([...new Set(entries.map((o) => o.track_set))].sort()).toEqual(
-      [...flSpecialDistrictsPart.trackSets].sort(),
+      [...flSpecialDistrictsPart.trackSets, FL_COUNTY_PARTISAN].sort(),
     );
   });
 
@@ -153,6 +154,14 @@ describe('Florida special districts', () => {
       ['soil-and-water-conservation-district', true],
       ['mosquito-control-district', true],
       ['mobile-home-park-recreation-district', true],
+      ['west-volusia-hospital-authority', true],
+      ['indian-river-county-hospital-district', true],
+      ['canaveral-port-authority', true],
+      ['sebastian-inlet-district', true],
+      ['emerald-coast-utilities-authority', true],
+      ['homosassa-special-water-district', true],
+      ['lehigh-acres-municipal-services-improvement-district', true],
+      ['central-county-water-control-district', true],
       ['housing-authority', false],
       ['local-workforce-development-board', false],
       ['housing-finance-authority', false],
@@ -262,6 +271,12 @@ describe('Florida special districts', () => {
       'fire-control-district-commissioners',
       'soil-water-conservation-district-supervisors',
       'mosquito-control-district-commissioners',
+      'west-volusia-hospital-authority-commissioners',
+      'indian-river-county-hospital-district-trustees',
+      'sebastian-inlet-district-commissioners',
+      'homosassa-special-water-district-commissioners',
+      'lehigh-acres-msid-commissioners',
+      'central-county-wcd-popular-supervisors',
     ]);
     for (const o of qualifying) {
       expect(

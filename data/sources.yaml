@@ -72214,7 +72214,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27 across all 23 Wyoming counties; walks robots-allowed /drive/folders/ listings at 1s Crawl-delay pacing, downloads PDFs transiently via drive.usercontent.google.com/download, reads newest FY budget forms (Amended/Final before Proposed), drops contact columns by x-coordinate at parse time, and takes precedence over WY county directories.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: wy-carbon-local-directory
   kind: crawl_host
@@ -72274,7 +72274,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27 (HTTP 200 across district PDFs; robots.txt Disallow: / for * recorded under crawl policy); enforces 2025+ printed date per PDF and filters expired terms.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: wy-platte-local-directory
   kind: crawl_host
@@ -72374,7 +72374,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27 (HTTP 200 on index and 7 elected district PDFs); enforces 2025+ dates and appointee election caps, drops Address column at parse time, and filters expired terms.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: wy-johnson-local-directory
   kind: crawl_host
@@ -72434,7 +72434,7 @@
   fetch_class: adapter
   notes: 'Auglaize County Township Trustees index linking to 14 same-host township pages.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-belmont-townships-directory
   kind: crawl_host
@@ -72454,7 +72454,7 @@
   fetch_class: adapter
   notes: 'Belmont County October 1, 2026 Township Directory PDF covering all 16 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-brown-townships-directory
   kind: crawl_host
@@ -72474,7 +72474,7 @@
   fetch_class: adapter
   notes: 'Brown County Township Officials page (modified 2024-09-05); held under the pre-election freshness guard.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-clinton-townships-directory
   kind: crawl_host
@@ -72494,7 +72494,7 @@
   fetch_class: adapter
   notes: 'Clinton County 2026 Township Officials PDF covering all 13 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-coshocton-townships-directory
   kind: crawl_host
@@ -72514,7 +72514,7 @@
   fetch_class: adapter
   notes: 'Coshocton County 2026 Township Trustees and Fiscal Officers PDF covering all 22 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-defiance-townships-directory
   kind: crawl_host
@@ -72534,7 +72534,7 @@
   fetch_class: adapter
   notes: 'Defiance County 2026 Township Directory three-column PDF covering all 12 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-hardin-townships-directory
   kind: crawl_host
@@ -72554,7 +72554,7 @@
   fetch_class: adapter
   notes: 'Hardin County Current Township Officials PDF (November 9, 2026) covering all 15 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-hocking-townships-directory
   kind: crawl_host
@@ -72574,7 +72574,7 @@
   fetch_class: adapter
   notes: 'Hocking County 2026 Township Trustee Brochure PDF covering all 11 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-holmes-townships-directory
   kind: crawl_host
@@ -72594,7 +72594,7 @@
   fetch_class: adapter
   notes: 'Holmes County Engineer Township Trustees page covering all 14 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-huron-townships-directory
   kind: crawl_host
@@ -72614,7 +72614,7 @@
   fetch_class: adapter
   notes: 'Huron County Township Trustees page covering all 19 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-jackson-townships-directory
   kind: crawl_host
@@ -72634,7 +72634,7 @@
   fetch_class: adapter
   notes: 'Jackson County 2026 Revised Township Official List PDF covering all 12 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-knox-local-directory
   kind: crawl_host
@@ -72654,7 +72654,7 @@
   fetch_class: adapter
   notes: 'Knox County Township, City, Village, and Zoning Officials PDF (updated 2026-12-14).'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-logan-townships-directory
   kind: crawl_host
@@ -72674,7 +72674,7 @@
   fetch_class: adapter
   notes: 'LUC Regional Planning Commission Logan County Townships index and same-host township pages.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-marion-townships-directory
   kind: crawl_host
@@ -72694,7 +72694,7 @@
   fetch_class: adapter
   notes: 'Marion County Townships index linking to all 15 same-host township pages.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-putnam-townships-directory
   kind: crawl_host
@@ -72714,7 +72714,7 @@
   fetch_class: adapter
   notes: 'Putnam County 2026 Township Trustee Contacts PDF covering all 15 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-scioto-townships-directory
   kind: crawl_host
@@ -72734,7 +72734,7 @@
   fetch_class: adapter
   notes: 'Scioto County Engineer Townships page covering all 16 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-union-townships-directory
   kind: crawl_host
@@ -72754,7 +72754,7 @@
   fetch_class: adapter
   notes: 'Union County Engineer Township Directory PDF (September 22, 2026) covering all 14 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-vinton-townships-directory
   kind: crawl_host
@@ -72774,7 +72774,7 @@
   fetch_class: adapter
   notes: 'Vinton County Engineer Township Information page covering all 12 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-warren-local-directory
   kind: crawl_host
@@ -72794,7 +72794,7 @@
   fetch_class: adapter
   notes: 'Warren County Public Officials Directory PDF covering all 11 townships, 9 cities, 7 villages, and 11 school boards.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-washington-townships-directory
   kind: crawl_host
@@ -72814,7 +72814,7 @@
   fetch_class: adapter
   notes: 'Washington County 2026 Trustees and Fiscal Officers CSV covering townships with term ranges and meeting schedules.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-barton-cities-directory
   kind: crawl_host
@@ -72834,7 +72834,7 @@
   fetch_class: adapter
   notes: 'Barton County City Officials HTML directory covering 9 cities; skips Hospital District and strips all contact PII.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-bourbon-local-directory
   kind: crawl_host
@@ -72854,7 +72854,7 @@
   fetch_class: adapter
   notes: 'Bourbon County Elected Officials page (updated 2026-10-15) covering 6 cities, USD 234 & USD 235, and 11 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-ellsworth-townships-directory
   kind: crawl_host
@@ -72874,7 +72874,7 @@
   fetch_class: adapter
   notes: 'Ellsworth County Townships HTML page covering all 19 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-ford-townships-directory
   kind: crawl_host
@@ -72894,7 +72894,7 @@
   fetch_class: adapter
   notes: 'Ford County Township Officers PDF (Updated January 2025) covering all 14 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-franklin-townships-directory
   kind: crawl_host
@@ -72914,7 +72914,7 @@
   fetch_class: adapter
   notes: 'Franklin County Township Boards HTML table covering all 16 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-franklin-cities-directory
   kind: crawl_host
@@ -72934,7 +72934,7 @@
   fetch_class: adapter
   notes: 'Franklin County Cities index and per-city official pages (Lane, Ottawa, Pomona, Princeton, Rantoul, Richmond, Wellsville, Williamsburg).'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-nemaha-townships-directory
   kind: crawl_host
@@ -72954,7 +72954,7 @@
   fetch_class: adapter
   notes: 'Nemaha County Township Officers PDF (updated 2026-04-16) covering all 20 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-pratt-local-directory
   kind: crawl_host
@@ -72974,7 +72974,7 @@
   fetch_class: adapter
   notes: 'Pratt County Elected Officials HTML table covering USD 382, USD 438, Townships 6-12, and 7 cities.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-smith-townships-directory
   kind: crawl_host
@@ -72994,7 +72994,7 @@
   fetch_class: adapter
   notes: 'Smith County Township Officers HTML page covering all 25 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-stafford-townships-directory
   kind: crawl_host
@@ -73014,7 +73014,7 @@
   fetch_class: adapter
   notes: 'Stafford County Township Officers matrix PDF (uploaded 2026-12-09) covering all 21 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-sumner-townships-directory
   kind: crawl_host
@@ -73034,7 +73034,7 @@
   fetch_class: adapter
   notes: 'Sumner County Township Officers PDF (updated 2026-04-17) covering all 30 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ks-thomas-townships-directory
   kind: crawl_host
@@ -73054,7 +73054,7 @@
   fetch_class: adapter
   notes: 'Thomas County Township Officers HTML page (Effective January 2025) covering all 13 townships; clerks held on 2027-01-11.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-clay-townships-directory
   kind: crawl_host
@@ -73074,7 +73074,7 @@
   fetch_class: adapter
   notes: 'Clay County 2025 Township Officers PDF covering 12 townships; pre-March-2026 clerks/treasurers held while active supervisors stay attributed to 2025-05-07.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-davison-townships-directory
   kind: crawl_host
@@ -73094,7 +73094,7 @@
   fetch_class: adapter
   notes: 'Davison County Township Board Members HTML tables covering all 12 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-deuel-townships-directory
   kind: crawl_host
@@ -73114,7 +73114,7 @@
   fetch_class: adapter
   notes: 'Deuel County 2026 Township Officers PDF (updated 2026-04-30) covering all 16 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-grant-townships-directory
   kind: crawl_host
@@ -73134,7 +73134,7 @@
   fetch_class: adapter
   notes: 'Grant County 2025 Revised Township Officers PDF (last-modified 2026-02-12) covering all 17 townships; pre-March-2026 clerks/treasurers held while active supervisors stay attributed.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-kingsbury-townships-directory
   kind: crawl_host
@@ -73154,7 +73154,7 @@
   fetch_class: adapter
   notes: 'Kingsbury County Townships HTML page covering all 13 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-lake-townships-directory
   kind: crawl_host
@@ -73174,7 +73174,7 @@
   fetch_class: adapter
   notes: 'Lake County 2025-2026 Township Officer List PDF (updated 2026-04-28) covering all 16 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-lincoln-townships-directory
   kind: crawl_host
@@ -73194,7 +73194,7 @@
   fetch_class: adapter
   notes: 'Lincoln County CivicPlus Staff Directory (/m/directory/department?did=30) covering all 16 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-mccook-townships-directory
   kind: crawl_host
@@ -73214,7 +73214,7 @@
   fetch_class: adapter
   notes: 'McCook County 2026 Township Officers PDF (updated 2026-04-10) covering all 16 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: sd-miner-townships-directory
   kind: crawl_host
@@ -73234,7 +73234,7 @@
   fetch_class: adapter
   notes: 'Miner County 2026-2027 Township Officers HTML page covering all 16 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: nd-burke-townships-directory
   kind: crawl_host
@@ -73254,7 +73254,7 @@
   fetch_class: adapter
   notes: 'Burke County 2026-2027 Township Officer List PDF covering 29 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: nd-eddy-townships-directory
   kind: crawl_host
@@ -73274,7 +73274,7 @@
   fetch_class: adapter
   notes: 'Eddy County Township Boards HTML page covering all 18 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: nd-renville-townships-directory
   kind: crawl_host
@@ -73294,7 +73294,7 @@
   fetch_class: adapter
   notes: 'Renville County Directory HTML township table covering all 24 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: nd-towner-townships-directory
   kind: crawl_host
@@ -73314,7 +73314,7 @@
   fetch_class: adapter
   notes: 'Towner County Township Officers HTML page covering all 28 townships.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: nd-walsh-cities-directory
   kind: crawl_host
@@ -73334,7 +73334,7 @@
   fetch_class: adapter
   notes: 'Walsh County City Officials 2025 PDF (deferred by freshness guard until a post-June-2026 edition is published).'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: nd-ward-local-directory
   kind: crawl_host
@@ -73354,7 +73354,7 @@
   fetch_class: adapter
   notes: 'Ward County CivicPlus Staff Directory (/m/directory/department?did=41) covering townships and cities.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-butler-local-directory
   kind: crawl_host
@@ -73374,7 +73374,7 @@
   fetch_class: adapter
   notes: 'Butler County Board of Elections Elected Officials PDF (printed 2026-07-27) covering cities, villages, townships, and school districts.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-gallia-local-directory
   kind: crawl_host
@@ -73394,7 +73394,7 @@
   fetch_class: adapter
   notes: 'Gallia County Trustees & Villages HTML page covering all 15 townships and 5 villages with sanitized meeting schedules.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-muskingum-villages-directory
   kind: crawl_host
@@ -73414,7 +73414,7 @@
   fetch_class: adapter
   notes: 'Muskingum County Village Contacts HTML page covering all 10 villages with term end years.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-noble-townships-directory
   kind: crawl_host
@@ -73434,7 +73434,7 @@
   fetch_class: adapter
   notes: 'Noble County Township Officials 2026 HTML page covering all 15 townships with sanitized meeting schedules.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-paulding-townships-directory
   kind: crawl_host
@@ -73454,7 +73454,7 @@
   fetch_class: adapter
   notes: 'Paulding County Engineer Townships HTML page covering all 12 townships with sanitized meeting schedules.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-wayne-townships-directory
   kind: crawl_host
@@ -73474,7 +73474,7 @@
   fetch_class: adapter
   notes: 'Wayne County Townships HTML tables covering all 16 townships with sanitized meeting schedules.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-wyandot-townships-directory
   kind: crawl_host
@@ -73494,7 +73494,7 @@
   fetch_class: adapter
   notes: 'Wyandot County Township Trustees PDF covering all 13 townships; drops expired 2025-12-31 terms and retains active 2027-12-31 trustees and 2028-03-31 fiscal officers.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-knox-municipal-directory
   kind: crawl_host
@@ -73514,7 +73514,7 @@
   fetch_class: adapter
   notes: 'Knox County Missouri Towns & Villages HTML page covering Baring, Edina, Hurdland, Knox City, Newark, and Novelty; held on 2027-04-06 MO municipal election turnover.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mn-olmsted-march-2024-townships
   kind: crawl_host
@@ -73534,7 +73534,7 @@
   fetch_class: adapter
   notes: 'Olmsted County March 12, 2024 Township Elections block (Supervisor winners only; excludes November-voting Oronoco Township and holds on 2027-03-09).'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-mahoning-local-directory
   kind: crawl_host
@@ -73554,7 +73554,7 @@
   fetch_class: adapter
   notes: 'Mahoning County Current Elected Officials HTML directory covering 11 municipalities, 14 townships, and K-12 public school boards.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-morrow-local-directory
   kind: crawl_host
@@ -73574,7 +73574,7 @@
   fetch_class: adapter
   notes: 'Morrow County 2026 Township Trustees PDF (16 townships) paired with 2026 Village Officials PDF (7 villages).'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-ottawa-local-directory
   kind: crawl_host
@@ -73594,7 +73594,7 @@
   fetch_class: adapter
   notes: 'Ottawa County Board of Elections Elected Officials PDF discovered from boe.ottawa.oh.gov/elected-officials/ covering 12 townships, 7 villages, Port Clinton, and 7 K-12 school districts.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-sandusky-villages-directory
   kind: crawl_host
@@ -73614,7 +73614,7 @@
   fetch_class: adapter
   notes: 'Sandusky County Village Officials PDF (updated 11/25/25) covering Helena, Lindsey, Burgoon, Gibsonburg, Woodville, and Green Springs.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: oh-trumbull-school-boards
   kind: crawl_host
@@ -73634,7 +73634,7 @@
   fetch_class: adapter
   notes: 'Trumbull County Board of Elections Office Holder Details PDF (12/22/2026) scoped to 20 K-12 public school districts.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-bates-townships-directory
   kind: crawl_host
@@ -73654,7 +73654,7 @@
   fetch_class: adapter
   notes: 'Bates County 2025-2027 Township Officials PDF held on 2027-04-06 MO municipal election turnover.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-texas-townships-directory
   kind: crawl_host
@@ -73674,7 +73674,7 @@
   fetch_class: adapter
   notes: 'Texas County 2026 Township Officials PDF held on 2027-04-06 MO municipal election turnover.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-vernon-townships-directory
   kind: crawl_host
@@ -73694,7 +73694,7 @@
   fetch_class: adapter
   notes: 'Vernon County 2025 Township Officers PDF held on 2027-04-06 MO municipal election turnover.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-daviess-local-directory
   kind: crawl_host
@@ -73714,7 +73714,7 @@
   fetch_class: adapter
   notes: 'Daviess County Officials HTML page scoped to 15 townships and 3 Special Road Districts; held on 2027-04-06.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-barton-townships-directory
   kind: crawl_host
@@ -73734,7 +73734,7 @@
   fetch_class: adapter
   notes: 'Barton County April 2025 Township Officers DOCX held on 2027-04-06 MO municipal election turnover.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-boonslick-region-municipal-directory
   kind: crawl_host
@@ -73754,7 +73754,7 @@
   fetch_class: adapter
   notes: 'Boonslick Regional Planning Commission municipal index and 27 city/village pages held on 2027-04-06.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-meramec-region-municipal-directory
   kind: crawl_host
@@ -73774,7 +73774,7 @@
   fetch_class: adapter
   notes: 'Meramec Regional Planning Commission municipal index and 34 city/village pages held on 2027-04-06.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-semorpc-municipal-directory
   kind: crawl_host
@@ -73794,7 +73794,7 @@
   fetch_class: adapter
   notes: 'SEMORPC regional municipal officials directory across 7 Southeast Missouri counties; held on 2027-04-06.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-scocog-municipal-directory
   kind: crawl_host
@@ -73814,7 +73814,7 @@
   fetch_class: adapter
   notes: 'SCOCOG October 2026 EDD Board Membership Roster PDF (Section 1 municipal executives only); held on 2027-04-06.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-jackson-school-boards
   kind: crawl_host
@@ -73834,7 +73834,7 @@
   fetch_class: adapter
   notes: 'Jackson County Election Board School Districts PDF filtered strictly to active 2027-2030 terms.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-polk-special-districts
   kind: crawl_host
@@ -73854,7 +73854,7 @@
   fetch_class: adapter
   notes: 'Polk County Special Road District Commissioners PDF (April 2025) filtered strictly to active April 2027 and April 2028 terms.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-pettis-local-directory
   kind: crawl_host
@@ -73874,7 +73874,7 @@
   fetch_class: adapter
   notes: 'Pettis County 2022 Elected Officials PDF emitting only active 6-year district terms through April 2027-2028.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-audrain-municipal-directory
   kind: crawl_host
@@ -73894,7 +73894,7 @@
   fetch_class: adapter
   notes: 'Audrain County Communities HTML directory held on 2027-04-06 MO municipal election turnover.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-andrew-municipal-directory
   kind: crawl_host
@@ -73914,7 +73914,7 @@
   fetch_class: adapter
   notes: 'Andrew County Cities and Villages HTML table (Mayors column only); held on 2027-04-06.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-ralls-municipal-directory
   kind: crawl_host
@@ -73934,7 +73934,7 @@
   fetch_class: adapter
   notes: 'Ralls County Communities HTML directory (Mayors only); held on 2027-04-06.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: mo-carroll-municipal-directory
   kind: crawl_host
@@ -73954,7 +73954,7 @@
   fetch_class: adapter
   notes: 'Carroll County City Officials PDF (updated 6/17/2025, Mayors only); held on 2027-04-06.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ca-contra-costa-local-directory
   kind: crawl_host
@@ -73974,7 +73974,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27: public JSONP feed returns HTTP 200; robots.txt returns HTTP 202 empty. Filters out federal, state, county, judicial, vacant, and expired November 2026 terms per row.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ca-shasta-local-directory
   kind: crawl_host
@@ -73994,7 +73994,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27: public JSON feed returns HTTP 200; robots.txt returns HTTP 202 empty. Filters out federal, state, county, appointed, vacant, and expired 2024/2026 terms per row.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ca-san-bernardino-local-directory
   kind: crawl_host
@@ -74014,7 +74014,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27: elections.sbcounty.gov robots.txt disallows only /wp-admin/ and query-param calendar links; uploads.rov.sbcounty.gov robots.txt returns 404. Undated HTML rows wait for at least three new November 3, 2026 winners/appointees before admission; verified Appointments in Lieu notices win on matching seats.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ca-sacramento-local-directory
   kind: crawl_host
@@ -74034,7 +74034,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27: elections.saccounty.gov robots.txt returns 404 (absent, allowed); all 12 category HTML pages return HTTP 200.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ca-santa-cruz-local-directory
   kind: crawl_host
@@ -74054,7 +74054,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27: votescount.santacruzcountyca.gov robots.txt returns 404 (absent, allowed); all 8 category pages and 47 board pages return HTTP 200.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: ca-sonoma-special-district-directory
   kind: crawl_host
@@ -74074,7 +74074,7 @@
   fetch_class: adapter
   notes: 'Verified 2026-12-27: sonomacounty.gov robots.txt returns HTTP 200 with Crawl-delay: 10 (single PDF fetch per weekly run); Updated March 2026 edition returns HTTP 200.'
   cadence: weekly
-  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * 1' }
+  schedule: { workflow: pipeline-local.yml, job: local-bodies, cron: '17 3 * * *' }
 
 - id: fl-palm-beach-league-cities
   kind: crawl_host

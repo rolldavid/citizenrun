@@ -434,6 +434,7 @@ describe('Arizona, the merged template', () => {
     );
     expect(placeholders).toEqual([
       ['county', 'county-commission-placeholder', 'county-commission'],
+      ['county', 'constable-placeholder', 'county-row-other'],
       ['county', 'justice-of-the-peace-placeholder', 'justice-of-the-peace'],
     ]);
     // D-321's order: fire, water, hospital; the landowner-voter and appointed boards elect none.
