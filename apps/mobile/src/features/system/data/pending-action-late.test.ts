@@ -35,8 +35,9 @@ const code = vi.hoisted(() => ({
 
 vi.mock('expo-router', async () => (await import('@/test/router-mock')).routerModule);
 vi.mock('expo-constants', () => ({ default: { expoConfig: null } }));
-// The file that carries a press out: it does not come, and then it does.
-vi.mock('./pending-action-perform', () => {
+
+/** The file that carries a press out: it does not come, and then it does. */
+function performFile(): unknown {
   code.asked += 1;
   if (code.missing) throw new Error('Loading module failed.');
   return {
@@ -48,7 +49,7 @@ vi.mock('./pending-action-perform', () => {
       return { ok: true, opens: null };
     },
   };
-});
+}
 
 const ACTION = {
   kind: 'follow_office',
@@ -63,6 +64,8 @@ const OTHER = {
 } as const;
 
 beforeEach(() => {
+  // Anew for each case: a file that has come once stays.
+  vi.doMock('./pending-action-perform', performFile);
   linksFake.reset();
   code.asked = 0;
   code.missing = true;
@@ -110,7 +113,6 @@ function sessionIsReplaced(): void {
 
 const NEXT_PERSON = fixtureMe({ id: '01890000-0000-7000-8000-000000009903' });
 
-// The tests without the file come first: once it is here it stays.
 it('a press whose code is gone with an older release stays kept, and the page loads again', async () => {
   pressAndSignIn('/');
   await runPendingAction(fixtureMe(), new QueryClient());
