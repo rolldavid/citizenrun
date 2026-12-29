@@ -3,6 +3,8 @@ import {
   candidacies,
   comments,
   declarations,
+  feedOpen,
+  ownPost,
   people,
   postMedia,
   posts,
@@ -60,6 +62,10 @@ async function resolvePost(
   reporterId: string,
   targetId: string,
 ): Promise<ResolvedTarget> {
+  // Without the feed nobody is shown a post of somebody else, so there is none to report.
+  if (!feedOpen()) {
+    return notFound();
+  }
   // index: posts primary key; post_media_position_key
   const [row] = await db
     .select({
@@ -90,7 +96,16 @@ async function resolveComment(
     .select({ id: c.id, authorId: c.authorId })
     .from(c)
     .innerJoin(cu, eq(cu.id, c.authorId))
-    .where(and(eq(c.id, targetId), visibleComment(reporterId, c, cu)));
+    .where(
+      and(
+        eq(c.id, targetId),
+        visibleComment(reporterId, c, cu),
+        // Without the feed a comment is shown to the author of its post alone.
+        feedOpen()
+          ? undefined
+          : sql`exists (select 1 from ${posts} ${p} where ${p.id} = ${c.postId} and ${ownPost(reporterId, p)})`,
+      ),
+    );
   if (row === undefined) {
     return notFound();
   }

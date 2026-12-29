@@ -153,7 +153,7 @@ describe('DELETE /v1/posts/:id/tags/me', () => {
     expect(await tagsOf(post.id)).toHaveLength(1);
   });
 
-  it('repeat is safe', async () => {
+  itWithFeedOpen('repeat is safe', async () => {
     const { userId, auth } = await member();
     const post = await taggedPost(userId);
     for (let call = 0; call < 3; call += 1) {
@@ -217,7 +217,7 @@ describe('DELETE /v1/posts/:id/tags/me', () => {
     );
   });
 
-  it('a repeat is 204', async () => {
+  itWithFeedOpen('a repeat is 204', async () => {
     const { userId, auth } = await member();
     const post = await taggedPost(userId);
     await expectGone(await untag(post.id, { auth }));

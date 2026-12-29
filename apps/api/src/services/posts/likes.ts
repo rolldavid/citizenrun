@@ -1,4 +1,4 @@
-import { likes, ownPost, posts, users, visiblePost } from '@citizenrun/db';
+import { feedOpen, likes, ownPost, posts, users, visiblePost } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { ApiError } from '@citizenrun/shared';
 import type { LikePostResponse, UnlikePostResponse } from '@citizenrun/shared';
@@ -109,7 +109,14 @@ export async function likePost(
   return { liked: true, likeCount };
 }
 
-/** E-POST-05. */
+/** The viewer likes the post, or the original of a repost. */
+function likedBy(viewerId: string): SQL {
+  // index: likes primary key
+  return sql`exists (select 1 from ${likes} lk_own
+    where lk_own.user_id = ${viewerId} and lk_own.post_id = coalesce(${posts.repostOf}, ${posts.id}))`;
+}
+
+/** E-POST-05. Without the feed only a post the viewer likes, or their own, is there to take a like from. */
 export async function unlikePost(
   deps: Deps,
   viewer: Viewer,
@@ -119,7 +126,10 @@ export async function unlikePost(
   const effective = await effectivePost(
     deps.db,
     postId,
-    or(visiblePost(viewerId, posts, users), ownPost(viewerId, posts)),
+    or(
+      and(visiblePost(viewerId, posts, users), feedOpen() ? undefined : likedBy(viewerId)),
+      ownPost(viewerId, posts),
+    ),
   );
   const likeCount = await deps.db.transaction(async (tx) => {
     // The take-away runs the ranked test on the like's stored created_at, as the add did.

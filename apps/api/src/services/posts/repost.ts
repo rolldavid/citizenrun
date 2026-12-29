@@ -1,4 +1,12 @@
-import { activeOffices, moderationFlags, offices, posts, users, visiblePost } from '@citizenrun/db';
+import {
+  activeOffices,
+  feedOpen,
+  moderationFlags,
+  offices,
+  posts,
+  users,
+  visiblePost,
+} from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
 import { ApiError, newId } from '@citizenrun/shared';
 import type { PostView, ShareType } from '@citizenrun/shared';
@@ -359,6 +367,9 @@ export async function unrepostPost(
         await moveRepostCounters(tx, repost.id, -1);
       }
       await tx.delete(posts).where(eq(posts.id, repost.id));
+    } else if (!feedOpen()) {
+      // Without the feed nobody who has nothing to take back is told that the post is there.
+      throw new ApiError('not_found');
     }
     // 3. The original's count after the change.
     // index: posts primary key

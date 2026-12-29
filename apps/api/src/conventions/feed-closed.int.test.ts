@@ -287,10 +287,77 @@ describe('without the feed', () => {
     const [row] = await db().select().from(comments).where(eq(comments.id, comment.id));
     expect(row?.status).not.toBe('live');
     // Another's post stays another's.
-    expect((await del(`/v1/posts/${original.id}`, viewer.auth)).status).toBe(403);
+    expect((await del(`/v1/posts/${original.id}`, viewer.auth)).status).toBe(404);
     expect(await db().select().from(uploads).where(eq(uploads.id, upload.id))).not.toMatchObject([
       { status: 'pending' },
     ]);
+  });
+
+  it('answers a call on a post or a comment of somebody else as one on an id that never was', async () => {
+    const author = await member();
+    const viewer = await member();
+    const live = await insertPost(db(), { authorId: author.id });
+    const repost = await insertRepost(db(), { original: live, authorId: author.id });
+    const comment = await insertComment(db(), { postId: live.id, authorId: author.id });
+    const calls: [string, (id: string) => Promise<TestResponse>][] = [
+      ['unlike', (id) => del(`/v1/posts/${id}/like`, viewer.auth)],
+      ['unrepost', (id) => del(`/v1/posts/${id}/repost`, viewer.auth)],
+      ['untag', (id) => del(`/v1/posts/${id}/tags/me`, viewer.auth)],
+      ['delete a post', (id) => del(`/v1/posts/${id}`, viewer.auth)],
+      ['delete a comment', (id) => del(`/v1/comments/${id}`, viewer.auth)],
+      [
+        'report a post',
+        (id) =>
+          post('/v1/reports', viewer.auth, { targetType: 'post', targetId: id, reason: 'spam' }),
+      ],
+      [
+        'report a comment',
+        (id) =>
+          post('/v1/reports', viewer.auth, { targetType: 'comment', targetId: id, reason: 'spam' }),
+      ],
+    ];
+    for (const [name, call] of calls) {
+      const bodies = new Set<string>();
+      for (const id of [live.id, repost.id, comment.id, newId()]) {
+        const response = await call(id);
+        expect(response.status, name).toBe(404);
+        bodies.add((await response.text()).replaceAll(/"requestId":"[^"]*"/g, ''));
+      }
+      expect(bodies.size, name).toBe(1);
+    }
+    expect(await countOf('posts')).toBe(2);
+    expect(await countOf('comments')).toBe(1);
+    // Its own author may still report no one but somebody else: a comment on the author's post.
+    const reply = await insertComment(db(), { postId: live.id });
+    const reported = await post('/v1/reports', author.auth, {
+      targetType: 'comment',
+      targetId: reply.id,
+      reason: 'harassment',
+    });
+    expect(reported.status).toBe(201);
+    // And deletes it.
+    expect((await del(`/v1/comments/${reply.id}`, author.auth)).status).toBe(204);
+  });
+
+  it('takes a like back through a repost, and a tag of the person the viewer owns', async () => {
+    const viewer = await member();
+    const original = await insertPost(db());
+    const repost = await insertRepost(db(), { original });
+    await insertLike(db(), { userId: viewer.id, postId: original.id });
+    expect((await del(`/v1/posts/${repost.id}/like`, viewer.auth)).status).toBe(200);
+    expect(await countOf('likes')).toBe(0);
+    // Nothing is left to take back, so the post is not there any more.
+    expect((await del(`/v1/posts/${repost.id}/like`, viewer.auth)).status).toBe(404);
+
+    const person = await insertPerson(db(), { claimedBy: viewer.id });
+    await insertPostTag(db(), {
+      postId: original.id,
+      targetType: 'person',
+      targetId: person.id,
+    });
+    expect((await del(`/v1/posts/${original.id}/tags/me`, viewer.auth)).status).toBe(204);
+    expect(await db().select().from(postTags)).toEqual([]);
+    expect((await del(`/v1/posts/${original.id}/tags/me`, viewer.auth)).status).toBe(404);
   });
 
   it('answers the feed empty and at its end, for the first page and for a later one', async () => {
@@ -549,6 +616,14 @@ describe('without the feed', () => {
     }
     expect(bodies.size).toBe(1);
     expect((await get(`/p/${live.id}`, author.cookie)).status).toBe(410);
+    // The same address with a slash at its end is the same page.
+    for (const id of [live.id, newId()]) {
+      const response = await get(`/p/${id}/`);
+      expect(response.status).toBe(410);
+      expect(response.headers.get('x-robots-tag')).toBe('noindex');
+      bodies.add((await response.text()).replaceAll(/nonce="[^"]*"/g, ''));
+    }
+    expect(bodies.size).toBe(1);
   });
 
   it('serves no preview and no file of a post, and still every other picture', async () => {

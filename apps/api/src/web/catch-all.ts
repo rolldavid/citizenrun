@@ -179,6 +179,8 @@ async function viewerOf(c: Context<RouterEnv>, deps: Deps): Promise<Viewer | nul
 
 // `/office/<seg>`, `/c/<seg>`, `/u/<seg>` and `/p/<seg>`: the four public pages (E-WEB-15 to E-WEB-18).
 const PUBLIC_PAGE_PATH = /^\/(office|c|u|p)\/([^/]+)$/;
+// A post's address with a slash at the end, which its route class takes too: the same answer (D-1176).
+const POST_PATH_WITH_SLASH = /^\/(p)\/([^/]+)\/$/;
 
 /** The page of a public path other than `/`, for this viewer; null for `/explore`, which has no page data. */
 function publicPageOf(
@@ -186,7 +188,7 @@ function publicPageOf(
   path: string,
   viewer: Viewer | null,
 ): Promise<PublicPageResult> | null {
-  const match = PUBLIC_PAGE_PATH.exec(path);
+  const match = PUBLIC_PAGE_PATH.exec(path) ?? POST_PATH_WITH_SLASH.exec(path);
   const kind = match?.[1];
   const segment = match?.[2];
   if (kind === undefined || segment === undefined) {

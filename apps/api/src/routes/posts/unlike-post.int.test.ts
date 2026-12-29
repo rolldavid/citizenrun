@@ -128,7 +128,7 @@ describe('DELETE /v1/posts/:id/like', () => {
     expect(await likeRows(post.id)).toHaveLength(1);
   });
 
-  it('checks origin on cookie writes', async () => {
+  itWithFeedOpen('checks origin on cookie writes', async () => {
     const post = await insertPost(testApp.deps.db);
     const { userId, auth } = await member(30 * DAY_MS, {}, 'cookie');
     await insertLike(testApp.deps.db, { userId, postId: post.id });
@@ -173,7 +173,7 @@ describe('DELETE /v1/posts/:id/like', () => {
     expect(await likeRows(post.id)).toHaveLength(1);
   });
 
-  it('repeat is safe', async () => {
+  itWithFeedOpen('repeat is safe', async () => {
     const post = await insertPost(testApp.deps.db);
     const { userId, auth } = await member();
     await insertLike(testApp.deps.db, { userId, postId: post.id });
@@ -184,7 +184,7 @@ describe('DELETE /v1/posts/:id/like', () => {
     expect(await counters(post.id)).toEqual({ likes: 1, ranked: 1 });
   });
 
-  it('hides what the viewer may not see', async () => {
+  itWithFeedOpen('hides what the viewer may not see', async () => {
     const { userId, auth } = await member();
     const held = await insertPost(testApp.deps.db, { status: 'held' });
     const blocker = await insertUser(testApp.deps.db);
@@ -205,7 +205,7 @@ describe('DELETE /v1/posts/:id/like', () => {
     expect(await likeRows(post.id)).toHaveLength(0);
   });
 
-  it('a repeat is 200 with the same count', async () => {
+  itWithFeedOpen('a repeat is 200 with the same count', async () => {
     const post = await insertPost(testApp.deps.db);
     await insertLike(testApp.deps.db, { postId: post.id });
     const { auth } = await member();

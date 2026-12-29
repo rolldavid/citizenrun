@@ -215,7 +215,7 @@ describe('DELETE /v1/posts/:id/repost', () => {
     expect(await counters(original.id)).toEqual({ plain: 1, ranked: 1 });
   });
 
-  it("another user's repost is untouched", async () => {
+  itWithFeedOpen("another user's repost is untouched", async () => {
     const original = await insertPost(testApp.deps.db);
     const theirs = await insertRepost(testApp.deps.db, { original });
     const { userId, auth } = await member();
