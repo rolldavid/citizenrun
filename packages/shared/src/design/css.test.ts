@@ -5,7 +5,6 @@ import {
   EMAIL_STYLES,
   EXPLORE_HERO_CSS,
   FONT_FACE_CSS,
-  LANDING_HERO_CSS,
   NO_SCROLLBAR_CSS,
   PUBLIC_HERO_CSS,
   SHELL_CSS,
@@ -386,7 +385,6 @@ describe('server CSS from tokens', () => {
       tokensCss(),
       DOCUMENT_PAGE_CSS,
       PUBLIC_HERO_CSS,
-      LANDING_HERO_CSS,
       EXPLORE_HERO_CSS,
       ...Object.values(EMAIL_STYLES),
     ];
@@ -458,21 +456,6 @@ describe('server CSS from tokens', () => {
     }
     // The rules name colors only through the custom properties.
     expect(publicHeroRules()).not.toMatch(/#[0-9A-Fa-f]{3,8}\b|rgba?\(|hsla?\(/);
-  });
-
-  it('LANDING_HERO_CSS sets the headline as the app does and hands over as the other heroes do', () => {
-    expect(LANDING_HERO_CSS.startsWith(tokensCss())).toBe(true);
-    const rules = LANDING_HERO_CSS.slice(tokensCss().length + 1);
-    expect(rules).toContain(
-      '.os-landing__title{font:700 36px/40px var(--font-sans);letter-spacing:-0.025em}',
-    );
-    expect(rules).toContain(
-      '.os-landing__title{font:700 56px/60px var(--font-sans);letter-spacing:-0.03em}',
-    );
-    // The words stand beside the card from 696: twice the narrowest card, the gap and the sides.
-    expect(rules).toContain('@media (min-width:696px)');
-    const handOver = publicHeroRules().split('\n').slice(-4);
-    expect(rules.split('\n').slice(-4)).toEqual(handOver);
   });
 
   it('EXPLORE_HERO_CSS hides the app beneath the view, and draws what only the app answers as not ready', () => {
@@ -600,13 +583,6 @@ describe('server CSS from tokens', () => {
     expect(publicHeroRules().split('\n')).toContain(
       `#os-hero[data-app-bar]{padding-top:${String(size.getAppBar + band)}px}`,
     );
-    const landing = LANDING_HERO_CSS.split('\n');
-    expect(landing).toContain(`#os-hero[data-app-bar]{--bar:${String(size.getAppBar)}px}`);
-    expect(landing.find((line) => line.startsWith('#os-hero{box-sizing'))).toMatch(
-      /padding-top:var\(--bar\);.*;--bar:0px;/,
-    );
-    // The card beside the words is as high as the window lets it, less the bar where there is one.
-    expect(LANDING_HERO_CSS).toContain('(100vh - var(--bar) - ');
     // The column at expanded starts where the app's page block does: right of the rail, centered in the rest.
     expect(PUBLIC_HERO_CSS).toContain(
       `padding-left:calc(${String(size.rail)}px + max(${String(gutter.regular)}px,(100vw - ${String(size.rail)}px - ${String(size.pageBlock)}px)/2))`,

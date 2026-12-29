@@ -61,12 +61,6 @@ export {
   runAgainstAltText,
 } from './model/run-against.ts';
 export type { RunAgainstData, RunAgainstModel } from './model/run-against.ts';
-export { LandingCardCanvas } from './templates/landing-card.tsx';
-export {
-  buildLandingCardModel,
-  landingCanvasHeight,
-  landingCardSteps,
-} from './model/landing-card.ts';
 export { buildOfficeHeroModel } from './model/office-hero.ts';
 export type { OfficeTopModel } from './model/region-models.ts';
 export {

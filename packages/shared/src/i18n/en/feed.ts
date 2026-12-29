@@ -29,19 +29,5 @@ export const feed = {
   },
   landing: {
     title: 'See the offices you could run for.',
-    promisePay: 'Get paid <n>{{pay}}</n> {{period}}.',
-    promisePayHours_one: 'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hour a week.',
-    promisePayHours_other: 'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hours a week.',
-    promisePayImpact: 'Get paid <n>{{pay}}</n> {{period}}, to have {{impact}} impact on {{issue}}.',
-    promiseFull_one:
-      'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hour a week, to have {{impact}} impact on {{issue}}.',
-    promiseFull_other:
-      'Get paid <n>{{pay}}</n> {{period}}, for about {{count}} hours a week, to have {{impact}} impact on {{issue}}.',
-    // Its last words stay together, so none stands alone on a line.
-    promiseVotes: 'It takes about <n>{{votes}}</n> votes\u00a0to\u00a0win.',
-    promiseSource: 'That is {{office}}, {{place}}.',
-    promiseSources: '<src>See\u00a0pay\u00a0and\u00a0deadline\u00a0sources</src>.',
-    promisePlain:
-      'See what each office pays, what it decides and how many votes it takes. Then follow the people running, or run.',
   },
 } as const;

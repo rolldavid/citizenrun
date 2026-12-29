@@ -1,6 +1,6 @@
+import type { OfficeSummary } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
-import type { OfficeSummary } from '../schemas/civic.ts';
-import { featuredFirst } from './landing-promise.ts';
+import { featuredFirst } from './landing.ts';
 
 type Known = Pick<
   OfficeSummary,
@@ -26,7 +26,7 @@ function order(offices: readonly OfficeSummary[]): string[] {
 }
 
 describe('featuredFirst', () => {
-  it('puts the office with the most of its sentence known first and keeps the others in order', () => {
+  it('puts the office with the most of its facts known first and keeps the others in order', () => {
     const some = office('b', { hoursPerWeek: 12 });
     const most = office('c', { hoursPerWeek: 12, votesToWin: 2100 });
     expect(order([office('a'), some, most, office('d')])).toEqual(['c', 'a', 'b', 'd']);
@@ -38,7 +38,7 @@ describe('featuredFirst', () => {
     expect(order([])).toEqual([]);
   });
 
-  it('counts a score on the main issue only, as the sentence says no other', () => {
+  it('counts a score on the main issue only', () => {
     const issue = { headlineIssueId: 'zoning', impact: 0.9 };
     const other = office('b', { ...issue, impactIssueId: 'schools' });
     expect(order([office('a'), other])).toEqual(['a', 'b']);

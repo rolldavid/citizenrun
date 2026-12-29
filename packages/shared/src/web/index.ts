@@ -45,5 +45,3 @@ export { safeInternalPath, signInPath } from './sign-in-path.ts';
 export { movedPath, RETIRED_CREATE_PATH, START_PATH } from './moved-paths.ts';
 export { contactLinkLabel, contactPlaceOf } from './contact-place.ts';
 export type { ContactPlace } from './contact-place.ts';
-export { featuredFirst, landingPromise, sentenceRuns } from './landing-promise.ts';
-export type { IssueNamer, LandingPromise, SentenceRun } from './landing-promise.ts';

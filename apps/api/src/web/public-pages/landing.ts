@@ -2,7 +2,7 @@
 // one first, with the default preview's image, cached one hour per app (plan choice 39). Office cards
 // only, never a post. When the offices cannot be read, the page still opens: with the last sample, or
 // with none.
-import { featuredFirst } from '@citizenrun/shared';
+import { impactLevel } from '@citizenrun/shared';
 import type { OfficeSummary, PageImage } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import type { ApiEnv } from '../../env.ts';
@@ -36,6 +36,26 @@ type Entry = {
 
 // One source per deps object, so each app, and each test app, has its own cache.
 const sources = new WeakMap<Deps, LandingSource>();
+
+/** How many of its first facts beside the pay an office has: the hours, the impact, the votes. */
+function knownParts(office: OfficeSummary): number {
+  const { headlineIssueId, hoursPerWeek, impact, impactIssueId, votesToWin } = office;
+  // Any other score is about several issues and is not said of one.
+  const isOnMainIssue = headlineIssueId !== null && impactIssueId === headlineIssueId;
+  const level = isOnMainIssue ? impactLevel(impact) : null;
+  return [hoursPerWeek, level, votesToWin].filter((part) => part !== null).length;
+}
+
+/** The offices with the most completely known one first, the earliest of equals; the others keep their order. */
+export function featuredFirst(offices: readonly OfficeSummary[]): OfficeSummary[] {
+  const [first, ...rest] = offices;
+  if (first === undefined) return [];
+  const featured = rest.reduce(
+    (best, next) => (knownParts(next) > knownParts(best) ? next : best),
+    first,
+  );
+  return [featured, ...offices.filter((office) => office !== featured)];
+}
 
 async function officesOf(deps: Deps, ids: readonly string[], now: Date): Promise<OfficeSummary[]> {
   const summaries = await loadOfficeSummaries(deps.db, {

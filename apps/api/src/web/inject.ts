@@ -4,7 +4,6 @@ import {
   EXPLORE_HERO_CSS,
   OFFICE_USER_CONTENT_KEYS,
   PERSON_USER_CONTENT_KEYS,
-  LANDING_HERO_CSS,
   PUBLIC_HERO_CSS,
   PublicPageDataSchema,
 } from '@citizenrun/shared';
@@ -147,10 +146,8 @@ function metaTag(attribute: 'name' | 'property', key: string, content: string): 
 }
 
 /** The stylesheet of a page's first view: the four public pages share one. */
-function heroCssOf(page: true | 'landing' | 'explore'): string {
+function heroCssOf(page: true | 'explore'): string {
   switch (page) {
-    case 'landing':
-      return LANDING_HERO_CSS;
     case 'explore':
       return EXPLORE_HERO_CSS;
     case true:
@@ -170,7 +167,7 @@ export function renderHeadTags(
     preloadSrc: string | null;
     /** The picture of the dark scheme, where the hero has one: each browser then loads its own. */
     preloadDarkSrc?: string | null;
-    heroCss: boolean | 'landing' | 'explore';
+    heroCss: boolean | 'explore';
   },
 ): string {
   const lines = [
