@@ -534,6 +534,7 @@ export const common = {
       joined: 'Following. Discussion added to Chats.',
       pending: 'Following. Adding chat …',
       full: 'Following. This discussion is full.',
+      chatLimit: 'Following. You are in as many chats as we allow.',
       paused: 'Following. Joining discussions is paused right now.',
       left: 'Following. You left this discussion.',
       noChat: "Following. The discussion can't be added right now.",

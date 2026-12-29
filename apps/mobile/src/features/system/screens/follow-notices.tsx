@@ -29,6 +29,8 @@ function followedText(state: string, t: TFunction): string {
       return t('common:ui.followed.pending');
     case 'full':
       return t('common:ui.followed.full');
+    case 'chat_limit':
+      return t('common:ui.followed.chatLimit');
     case 'paused':
       return t('common:ui.followed.paused');
     case 'left':

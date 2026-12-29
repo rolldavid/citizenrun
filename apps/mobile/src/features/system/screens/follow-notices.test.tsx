@@ -64,9 +64,10 @@ describe('FollowNotices', () => {
   it.each([
     ['pending', 'Following. Adding chat …'],
     ['full', 'Following. This discussion is full.'],
+    ['chat_limit', 'Following. You are in as many chats as we allow.'],
     ['paused', 'Following. Joining discussions is paused right now.'],
     ['left', 'Following. You left this discussion.'],
-    ['chat_limit', "Following. The discussion can't be added right now."],
+    ['unavailable', "Following. The discussion can't be added right now."],
     ['a state of a later server', "Following. The discussion can't be added right now."],
   ])('a follow whose discussion is %s says so and offers no chat', (state, text) => {
     say(true, { following: true, chat: { state, roomId: null } });
