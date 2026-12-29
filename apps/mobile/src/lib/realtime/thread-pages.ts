@@ -1,15 +1,9 @@
+import { idTime } from '@citizenrun/shared';
 import type { ListMessagesResponse } from '@citizenrun/shared';
-import type { QueryFunctionContext } from '@tanstack/react-query';
+import type { Query, QueryFunctionContext } from '@tanstack/react-query';
 
-import {
-  MARK_SPACING,
-  STRETCH_COUNT,
-  dataOf,
-  historyOf,
-  newestOf,
-  placeOf,
-} from './thread-history';
-import type { Mark, ThreadData, ThreadPage } from './thread-history';
+import { MARK_SPACING, STRETCH_COUNT, dataOf, historyOf, placeOf } from './thread-history';
+import type { History, Mark, Run, ThreadData, ThreadPage } from './thread-history';
 
 // L-realtime-dispatch, "Thread pages": a thread that is read again reads its newest page and keeps
 // the older ones it holds.
@@ -39,35 +33,92 @@ function replaced(
   };
 }
 
+/**
+ * The newest message up to which the thread is known. One whose id lies ahead of the newest time the
+ * server gave, from a device with a fast clock, says nothing about what sorts below it.
+ */
+function knownTo(page: ThreadPage | undefined): string | null {
+  const items = page?.items ?? [];
+  const latest = Math.max(...items.map((item) => Date.parse(item.createdAt)));
+  return (items.find((item) => idTime(item.id) <= latest) ?? items.at(-1))?.id ?? null;
+}
+
+/** A sent message is about to be put in: what came before it may not have been read yet. */
+export function noteInserted(query: Query): void {
+  const history = historyOf(query);
+  if (history.readTo === undefined) history.readTo = knownTo(dataOf(query)?.pages[0]);
+}
+
+/** Takes on what is due. A run that comes to nothing gives it back, whichever of its pages it was at. */
+function beginRun(history: History, signal: AbortSignal, recent: boolean): Run {
+  const run: Run = {
+    asked: [...history.due],
+    recent,
+    readTo: undefined,
+    checked: [],
+    isOver: false,
+    below: null,
+    ids: [],
+  };
+  history.due.clear();
+  history.run = run;
+  signal.addEventListener(
+    'abort',
+    () => {
+      giveBack(history, run);
+    },
+    { once: true },
+  );
+  return run;
+}
+
+function giveBack(history: History, run: Run): void {
+  if (run.isOver) return;
+  run.isOver = true;
+  for (const id of run.asked) history.due.add(id);
+  history.recentAsked ||= run.recent;
+  if (run.readTo !== undefined) history.readTo = run.readTo;
+  for (const cursor of run.checked) history.checked.delete(cursor);
+}
+
 /** The query function of a thread's pages. */
 export function threadPageFn(
-  read: ReadPage,
+  ask: ReadPage,
 ): (context: QueryFunctionContext<readonly unknown[], string | undefined>) => Promise<ThreadPage> {
   return async (context) => {
     const { client, queryKey, pageParam } = context;
     const { signal } = context;
     const query = client.getQueryCache().find({ queryKey, exact: true });
-    if (query === undefined) return read({}, signal);
+    if (query === undefined) return ask({}, signal);
     const history = historyOf(query);
-    const { due } = history;
     const startedAt = Date.now();
 
+    // An answer that comes after the read was cancelled changes nothing here either.
+    const read = async (params: Parameters<ReadPage>[0]): Promise<ListMessagesResponse> => {
+      const answer = await ask(params, signal);
+      signal.throwIfAborted();
+      return answer;
+    };
+    const check = (run: Run, cursor: string): void => {
+      history.checked.set(cursor, startedAt);
+      run.checked.push(cursor);
+    };
     const readStretch = async (
+      run: Run,
       page: ThreadPage,
       cursor: string,
       above: string | null,
       ids: readonly string[],
     ): Promise<ThreadPage> => {
-      const until = ids.reduce((low, id) => (id < low ? id : low));
+      const until = lowestOf(ids) ?? '';
       const rows: ListMessagesResponse['items'] = [];
       let next: string | null = cursor;
       while (next !== null && (rows.at(-1)?.id ?? '~') > until) {
-        const answer = await read({ cursor: next, limit: STRETCH_COUNT }, signal);
+        const answer = await read({ cursor: next, limit: STRETCH_COUNT });
         rows.push(...answer.items);
         next = answer.nextCursor;
       }
-      history.checked.set(cursor, startedAt);
-      for (const id of ids) due.delete(id);
+      check(run, cursor);
       return replaced(page, above, rows, next === null);
     };
 
@@ -77,20 +128,26 @@ export function threadPageFn(
       const at = run === null ? -1 : (held?.pageParams.indexOf(pageParam) ?? -1);
       const page = held?.pages[at];
       if (held === null || run === null || page === undefined) {
-        const answer = await read({ cursor: pageParam }, signal);
+        const answer = await read({ cursor: pageParam });
         history.checked.set(pageParam, startedAt);
         return answer;
       }
       const { below } = run;
-      const kept =
-        below !== null && page.items.some((item) => item.id >= below)
-          ? { ...page, items: page.items.filter((item) => item.id < below) }
-          : page;
+      const older = (rows: ThreadPage): ThreadPage =>
+        below !== null && rows.items.some((item) => item.id >= below)
+          ? { ...rows, items: rows.items.filter((item) => item.id < below) }
+          : rows;
       const ids = run.ids.filter((id) => {
         const place = placeOf(held, id);
         return place?.kind === 'stretch' && place.cursor === pageParam;
       });
-      return ids.length === 0 ? kept : readStretch(kept, pageParam, null, ids);
+      if (ids.length === 0) return older(page);
+      try {
+        return older(await readStretch(run, page, pageParam, null, ids));
+      } catch (error) {
+        giveBack(history, run);
+        throw error;
+      }
     }
 
     const { recentAsked } = history;
@@ -100,53 +157,62 @@ export function threadPageFn(
     const held = dataOf(query);
     if (held === null) {
       history.run = null;
-      due.clear();
-      return read({}, signal);
+      history.readTo = undefined;
+      history.due.clear();
+      return read({});
     }
 
-    try {
-      const stretches = new Map<Mark, string[]>();
-      const ids: string[] = [];
-      let wide = false;
-      let older = false;
-      for (const id of due) {
-        const place = placeOf(held, id);
-        if (place?.kind === 'wide') wide = true;
-        if (place?.kind !== 'stretch') continue;
-        older = true;
-        if (place.mark === null) ids.push(id);
-        else stretches.set(place.mark, [...(stretches.get(place.mark) ?? []), id]);
+    // Which read answers each message that is due.
+    const top: string[] = [];
+    const ids: string[] = [];
+    const stretches = new Map<Mark, string[]>();
+    let wide = false;
+    for (const id of history.due) {
+      const place = placeOf(held, id);
+      if (place === null) continue;
+      if (place.kind !== 'stretch') {
+        wide ||= place.kind === 'wide';
+        top.push(id);
+      } else if (place.mark === null) {
+        ids.push(id);
+      } else {
+        stretches.set(place.mark, [...(stretches.get(place.mark) ?? []), id]);
       }
-      const asked = [...due];
-      let below: string | null = null;
+    }
+    const recent = !olderOnly || top.length > 0 || stretches.size + ids.length === 0;
+    const run = beginRun(history, signal, recent);
+    run.ids = ids;
+    try {
       let page = held.pages[0] ?? { items: [], nextCursor: null };
-      if (!olderOnly || wide || !older) {
-        const known = history.readTo === undefined ? newestOf(page) : history.readTo;
-        const fresh = await readRecent(known, wide, (params) => read(params, signal));
-        // With more to read, this read may still come to nothing.
-        if (stretches.size + ids.length === 0) history.readTo = undefined;
-        if (wide) history.checked.set('', startedAt);
+      if (recent) {
+        const known = history.readTo === undefined ? knownTo(page) : history.readTo;
+        const fresh = await readRecent(known, lowestOf(top), wide, read);
+        run.readTo = history.readTo;
+        history.readTo = undefined;
+        if (wide) check(run, '');
         // A message sent meanwhile has been put in.
-        const now = dataOf(query) ?? held;
-        page = mergeRecent(now, fresh);
-        below = fresh.at(-1)?.items.at(-1)?.id ?? null;
-        for (const id of asked) if (placeOf(held, id)?.kind !== 'stretch') due.delete(id);
+        page = mergeRecent(dataOf(query) ?? held, fresh);
+        run.below = fresh.at(-1)?.items.at(-1)?.id ?? null;
       }
       for (const [mark, named] of stretches) {
-        page = await readStretch(page, mark.cursor, mark.below, named);
+        page = await readStretch(run, page, mark.cursor, mark.below, named);
       }
-      history.run = { below, ids };
       return page;
     } catch (error) {
-      if (!signal.aborted) history.recentAsked ||= recentAsked;
+      giveBack(history, run);
       throw error;
     }
   };
 }
 
-/** The newest page, and as many after it as reach what an earlier read answered. */
+function lowestOf(ids: readonly string[]): string | null {
+  return ids.reduce<string | null>((low, id) => (low === null || id < low ? id : low), null);
+}
+
+/** The newest page, and as many after it as reach what is known and the lowest message asked for. */
 async function readRecent(
   known: string | null,
+  lowest: string | null,
   wide: boolean,
   read: (params: { cursor?: string; limit?: number }) => Promise<ListMessagesResponse>,
 ): Promise<ListMessagesResponse[]> {
@@ -154,7 +220,8 @@ async function readRecent(
   const pages = [page];
   while (page.nextCursor !== null) {
     const oldest = page.items.at(-1)?.id;
-    if (known !== null && oldest !== undefined && oldest <= known) break;
+    const reached = (id: string): boolean => oldest !== undefined && oldest <= id;
+    if (known !== null && reached(known) && (lowest === null || reached(lowest))) break;
     page = await read({ cursor: page.nextCursor, limit: STRETCH_COUNT });
     pages.push(page);
   }

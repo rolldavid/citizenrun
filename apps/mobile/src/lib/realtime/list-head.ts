@@ -5,6 +5,8 @@ import type { Query } from '@tanstack/react-query';
 
 export type Head = {
   want: 'head' | 'full' | null;
+  /** The read of the first page that failed, by its signal: it may be tried again. */
+  signal: AbortSignal | null;
   /** Rows an event named. */
   named: Set<string>;
   /** What the read under way leaves of the pages it does not read; null when it reads them all. */
@@ -15,7 +17,7 @@ const heads = new WeakMap<Query, Head>();
 export function headOf(query: Query): Head {
   let head = heads.get(query);
   if (head === undefined) {
-    head = { want: null, named: new Set(), settle: null };
+    head = { want: null, signal: null, named: new Set(), settle: null };
     heads.set(query, head);
   }
   return head;

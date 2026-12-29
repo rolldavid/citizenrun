@@ -1,6 +1,8 @@
 import type { ListMessagesResponse } from '@citizenrun/shared';
 import type { InfiniteData, Query, QueryClient } from '@tanstack/react-query';
 
+import { holdLive } from './live-session';
+
 // L-realtime-dispatch, "Thread pages": what a cached thread holds and which of it has to be read
 // again. thread-pages.ts reads it; this part is loaded with the app, so it stays small. Message ids
 // sort by time, and a page holds the newest first.
@@ -25,8 +27,21 @@ export const MARK_SPACING = STRETCH_COUNT - RECENT_COUNT;
 type Place =
   { kind: 'recent' } | { kind: 'wide' } | { kind: 'stretch'; cursor: string; mark: Mark | null };
 
-type History = {
-  /** Messages in older pages that have to be read again. */
+/** One read of a thread, from its newest page to its last. */
+export type Run = {
+  /** What it has taken on: due again, all of it, when it is cancelled or fails. */
+  asked: readonly string[];
+  recent: boolean;
+  readTo: string | null | undefined;
+  checked: string[];
+  isOver: boolean;
+  /** What it does with the older pages: they keep what is older than this, and read these again. */
+  below: string | null;
+  ids: readonly string[];
+};
+
+export type History = {
+  /** Messages an event named, and shown ones it may have missed: to be read again. */
   due: Set<string>;
   recentAsked: boolean;
   olderOnly: boolean;
@@ -35,12 +50,12 @@ type History = {
   readTo: string | null | undefined;
   /** When each older stretch was last read, by its cursor. */
   checked: Map<string, number>;
-  /** What the read under way does with the older pages; null for a first load. */
-  run: { below: string | null; ids: readonly string[] } | null;
+  /** The read under way, or the last one; null for a first load. */
+  run: Run | null;
 };
 
 const histories = new WeakMap<Query, History>();
-const gaps = new WeakMap<QueryClient, number>();
+const gaps = new WeakMap<QueryClient, { at: number; isLive: () => boolean }>();
 
 export function historyOf(query: Query): History {
   let history = histories.get(query);
@@ -65,22 +80,17 @@ export function dataOf(query: Query): ThreadData | null {
   return data?.pages?.[0] === undefined ? null : (data as ThreadData);
 }
 
-/** A sent message is about to be put in: what came before it may not have been read yet. */
-export function noteInserted(query: Query): void {
-  const history = historyOf(query);
-  if (history.readTo === undefined) history.readTo = newestOf(dataOf(query)?.pages[0]);
-}
-
-export function newestOf(page: ThreadPage | undefined): string | null {
-  return page?.items[0]?.id ?? null;
+/** The loaded page a message belongs to; -1 when it is older than everything loaded. */
+export function pageAt(data: ThreadData, id: string): number {
+  return data.pages.findIndex((page) => {
+    const oldest = page.items.at(-1)?.id;
+    return page.nextCursor === null || (oldest !== undefined && id >= oldest);
+  });
 }
 
 /** Which read answers a message; null when it is older than everything loaded. */
 export function placeOf(data: ThreadData, id: string): Place | null {
-  const at = data.pages.findIndex((page) => {
-    const oldest = page.items.at(-1)?.id;
-    return page.nextCursor === null || (oldest !== undefined && id >= oldest);
-  });
+  const at = pageAt(data, id);
   if (at === -1) return null;
   const cursor = data.pageParams[at];
   if (cursor !== undefined) return { kind: 'stretch', cursor, mark: null };
@@ -90,17 +100,24 @@ export function placeOf(data: ThreadData, id: string): Place | null {
   return mark === undefined ? { kind: 'wide' } : { kind: 'stretch', cursor: mark.cursor, mark };
 }
 
+/** True while an older page is asked for, and after it came until the next read. */
+export function isOlderPageRead(query: Query): boolean {
+  return query.state.fetchMeta?.fetchMore !== undefined;
+}
+
 /** What an event about a message asks of a cached thread; null names no message. */
 export function noteMessage(query: Query, messageId: string | null): 'recent' | 'older' | 'none' {
   const history = historyOf(query);
   const data = dataOf(query);
-  const place = data === null || messageId === null ? null : placeOf(data, messageId);
-  if (data !== null && messageId !== null) {
-    if (place === null) return 'none';
-    if (place.kind !== 'recent') {
-      history.due.add(messageId);
-      return 'older';
+  if (messageId !== null) {
+    const place = data === null ? null : placeOf(data, messageId);
+    if (data !== null && place === null) {
+      // The page it stands in may be on its way, answered before the event.
+      if (query.state.fetchStatus === 'idle' || !isOlderPageRead(query)) return 'none';
     }
+    // A recent one too: what comes before the read starts pushes it down, out of the newest page.
+    history.due.add(messageId);
+    if (data !== null && place?.kind !== 'recent') return 'older';
   }
   history.recentAsked = true;
   return 'recent';
@@ -113,7 +130,7 @@ export function readOlderOnly(query: Query): void {
 
 /** Events may have been missed until now: an older stretch is read once more when it is on screen. */
 export function noteGap(client: QueryClient): void {
-  gaps.set(client, Date.now());
+  gaps.set(client, { at: Date.now(), isLive: holdLive() });
 }
 
 /** True when a stretch on screen has not been read since events may have been missed. */
@@ -122,13 +139,13 @@ export function checkShown(client: QueryClient, query: Query, ids?: readonly str
   if (ids !== undefined) history.shown = ids;
   const data = dataOf(query);
   const gap = gaps.get(client);
-  if (data === null || gap === undefined) return false;
+  if (data === null || gap?.isLive() !== true) return false;
   let found = false;
   for (const id of history.shown) {
     const place = placeOf(data, id);
     if (place === null || place.kind === 'recent') continue;
     const cursor = place.kind === 'wide' ? '' : place.cursor;
-    if ((history.checked.get(cursor) ?? 0) >= gap) continue;
+    if ((history.checked.get(cursor) ?? 0) >= gap.at) continue;
     history.due.add(id);
     found = true;
   }

@@ -2,6 +2,8 @@ import type { Me, WsServerFrame } from '@citizenrun/shared';
 import type { UnreadMessageCounts } from '@citizenrun/shared/api';
 import type { Query, QueryClient, QueryKey } from '@tanstack/react-query';
 
+import { isGone } from './live-reads';
+import { holdLive } from './live-session';
 import type { LiveThread } from './live-thread';
 import { liveKeys } from './query-keys';
 import {
@@ -56,8 +58,20 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
     if (queryClient.isFetching({ queryKey, exact: true }) > 0) invalidate(queryKey);
   };
 
+  let isLive = holdLive();
+  let messageAt = -Infinity;
   let wholeListsAt = -Infinity;
   let wholeListsTimer: ReturnType<typeof setTimeout> | null = null;
+  // What was kept of the last session says nothing in this one.
+  const startAnew = (): void => {
+    if (isLive()) return;
+    isLive = holdLive();
+    messageAt = -Infinity;
+    wholeListsAt = -Infinity;
+    if (wholeListsTimer !== null) clearTimeout(wholeListsTimer);
+    wholeListsTimer = null;
+  };
+
   const readLists = (): void => {
     const wait = wholeListsAt + WHOLE_LISTS_MS - Date.now();
     if (wait <= 0) {
@@ -67,7 +81,9 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
     }
     refreshConversationLists(queryClient, null);
     refreshNotifications(queryClient);
+    const mine = isLive;
     wholeListsTimer ??= setTimeout(() => {
+      if (!mine()) return;
       wholeListsTimer = null;
       wholeListsAt = Date.now();
       refreshWholeLists(queryClient);
@@ -75,6 +91,7 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
   };
 
   const resync = (): void => {
+    startAnew();
     noteGap(queryClient);
     invalidate(liveKeys.unreadCounts());
     readLists();
@@ -92,18 +109,23 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
     }
   };
 
-  let messageAt = -Infinity;
-  // A block and an account that goes send `unread` alone, and leave the count as it is when the
-  // thread was read: the open thread asks whether it is still there.
-  const checkOpenThread = (counts: UnreadMessageCounts): void => {
+  // A block and an account that goes send `unread` alone: the open thread asks whether it is still
+  // there, and the lists may hold the row anywhere.
+  const checkAccess = (): void => {
+    if (Date.now() - messageAt < COMPANION_MS) return;
     const open = liveThread.get();
-    const held = queryClient.getQueryData<UnreadMessageCounts>(liveKeys.unreadCounts());
-    if (open === null || Date.now() - messageAt < COMPANION_MS) return;
-    if (held?.messages !== counts.messages || held.requests !== counts.requests) return;
-    refreshConversation(queryClient, open);
+    const isLost =
+      open !== null &&
+      queryClient
+        .getQueryCache()
+        .findAll({ queryKey: liveKeys.conversation(open) })
+        .some(isGone);
+    if (open !== null && !isLost) refreshConversation(queryClient, open);
+    readLists();
   };
 
   const dispatch = (frame: WsServerFrame): void => {
+    startAnew();
     switch (frame.type) {
       case 'message':
       case 'request':
@@ -128,7 +150,7 @@ export function createDispatcher(queryClient: QueryClient, liveThread: LiveThrea
         refreshNotifications(queryClient);
         return;
       case 'unread':
-        checkOpenThread(frame);
+        checkAccess();
         queryClient.setQueryData<UnreadMessageCounts>(liveKeys.unreadCounts(), {
           messages: frame.messages,
           requests: frame.requests,

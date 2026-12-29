@@ -2,6 +2,8 @@ import { ApiError } from '@citizenrun/shared';
 import type { Query, QueryClient, QueryKey } from '@tanstack/react-query';
 
 import { readHeadOnly } from './list-head';
+import { holdLive } from './live-session';
+import { isOlderPageRead } from './thread-history';
 
 // L-realtime-dispatch: when a read that an event asks for starts. The first starts at once. A burst
 // is read together, a read is started over at most once, and an older page on its way is left to
@@ -19,8 +21,10 @@ export const LIST_PACE: Pace = { burst: 10, gapMs: 5_000 };
 const PACE_WINDOW_MS = 60_000;
 /** A read that has not answered for this long no longer holds back the next. */
 export const READ_WAIT_MS = 10_000;
-/** The pause after a 429 that names no time. */
+/** The pause after a 429 that names no time, and the shortest and the longest one: the limit counts by the minute. */
 const LIMIT_PAUSE_MS = 5_000;
+const LIMIT_MIN_MS = 1_000;
+const LIMIT_MAX_MS = 60_000;
 
 /** A message query, by its path. social-cache's filter would load that module on every page. */
 function isMessageRead({ queryKey }: Query): boolean {
@@ -31,17 +35,19 @@ function isMessageRead({ queryKey }: Query): boolean {
 
 type Reading = {
   starts: number[];
+  /** Counts the starts, so that a read knows whether another has followed it. */
+  turn: number;
   restarted: boolean;
   again: boolean;
   timer: ReturnType<typeof setTimeout> | null;
 };
 const readings = new WeakMap<Query, Reading>();
-const limits = new WeakMap<QueryClient, number>();
+const limits = new WeakMap<QueryClient, { until: number; isLive: () => boolean }>();
 
 function readingOf(query: Query): Reading {
   let reading = readings.get(query);
   if (reading === undefined) {
-    reading = { starts: [], restarted: false, again: false, timer: null };
+    reading = { starts: [], turn: 0, restarted: false, again: false, timer: null };
     readings.set(query, reading);
   }
   return reading;
@@ -49,22 +55,26 @@ function readingOf(query: Query): Reading {
 
 /** How long the message endpoints' limit still holds, in milliseconds. */
 export function limitedFor(client: QueryClient): number {
-  return Math.max(0, (limits.get(client) ?? 0) - Date.now());
+  const limit = limits.get(client);
+  return limit?.isLive() === true ? Math.max(0, limit.until - Date.now()) : 0;
 }
 
 /** Keeps a 429's Retry-After; when it is over, every message query on screen is read again. */
 export function noteLimit(client: QueryClient, error: unknown): void {
   if (!(error instanceof ApiError) || error.status !== 429) return;
-  const wait = error.retryAfterSeconds === null ? LIMIT_PAUSE_MS : error.retryAfterSeconds * 1_000;
-  const waiting = limitedFor(client) > 0;
-  limits.set(client, Math.max(limits.get(client) ?? 0, Date.now() + wait));
-  if (!waiting) setTimeout(resume, limitedFor(client), client);
+  const named = error.retryAfterSeconds === null ? LIMIT_PAUSE_MS : error.retryAfterSeconds * 1_000;
+  const wait = Math.min(LIMIT_MAX_MS, Math.max(LIMIT_MIN_MS, named));
+  const left = limitedFor(client);
+  const isLive = holdLive();
+  limits.set(client, { until: Date.now() + Math.max(left, wait), isLive });
+  if (left === 0) setTimeout(resume, wait, client, isLive);
 }
 
-function resume(client: QueryClient): void {
+function resume(client: QueryClient, isLive: () => boolean): void {
+  if (!isLive()) return;
   const left = limitedFor(client);
   if (left > 0) {
-    setTimeout(resume, left, client);
+    setTimeout(resume, left, client, isLive);
     return;
   }
   for (const query of client
@@ -86,8 +96,9 @@ function paceWait({ starts }: Reading, pace: Pace): number {
   return Math.max(0, last + pace.gapMs - now);
 }
 
-function isOlderPageRead(query: Query): boolean {
-  return query.state.fetchMeta?.fetchMore !== undefined;
+/** True for what the viewer may not read any more, or never could: only an event or the person asks again. */
+export function isGone({ state }: Query): boolean {
+  return state.data === undefined && state.error instanceof ApiError && state.error.status === 404;
 }
 
 /** Marks what is cached under a key as out of date and reads nothing. */
@@ -128,10 +139,16 @@ export function askRead(
     options.before?.();
     reading.restarted = restarted;
     reading.starts.push(Date.now());
+    reading.turn += 1;
+    const { turn } = reading;
     const settled = (): void => {
       reading.restarted = false;
     };
-    query.fetch(undefined, { cancelRefetch: true }).then(settled, settled);
+    query.fetch(undefined, { cancelRefetch: true }).then(() => {
+      settled();
+      // An older page the reader asked for meanwhile took its place.
+      if (reading.turn === turn && isOlderPageRead(query)) askRead(client, query, pace, options);
+    }, settled);
   };
 
   const busy = query.state.fetchStatus !== 'idle';

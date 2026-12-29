@@ -135,6 +135,10 @@ export function useConversationActions(conversationId: string | null): Conversat
       },
       markRead: async (messageId) => {
         await markConversationRead(id, { messageId });
+        // A read under way may be older than the mark, and would take it back: once more after it.
+        const isRead = (queryKey: QueryKey): boolean => client.isFetching({ queryKey }) > 0;
+        const readsConversation = isRead(liveKeys.conversation(id));
+        const readsLists = liveKeys.conversationLists().some(isRead);
         // The answer says all that changed, so nothing is read for it.
         client.setQueryData<ConversationView>(liveKeys.conversation(id), (held) =>
           held === undefined ? held : readUpTo(held, messageId),
@@ -144,6 +148,8 @@ export function useConversationActions(conversationId: string | null): Conversat
           patchRow<ConversationView>(client, queryKey, id, (row) => readUpTo(row, messageId));
           markStale(client, queryKey);
         }
+        if (readsConversation) refreshConversation(client, id);
+        if (readsLists) refreshConversationLists(client, id);
         invalidate(client, liveKeys.unreadCounts());
       },
     };

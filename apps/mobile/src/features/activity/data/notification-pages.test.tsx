@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { liveThread } from '@/lib/realtime';
 import { WHOLE_LISTS_MS, createDispatcher } from '@/lib/realtime/dispatch';
+import { endLive } from '@/lib/realtime/live-session';
 import { fixtureUser } from '@/lib/view-models/__fixtures__/social';
 import { queryClient } from '@/platform/query-client';
 import { configureTestApiClient, installApiStub, json } from '@/test/api-stub';
@@ -134,5 +135,71 @@ describe('the reads of Activity', () => {
     await advance(WHOLE_LISTS_MS);
     expect(stub.requests).toHaveLength(4);
     expect(shown().every((row) => row.read)).toBe(true);
+  });
+
+  it('what one session put off is not read in the next', async () => {
+    await open(3);
+    const dispatcher = createDispatcher(queryClient.get(), liveThread);
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    stub.requests.length = 0;
+    endLive();
+    await advance(WHOLE_LISTS_MS);
+    expect(stub.requests).toHaveLength(0);
+    // The next session's first reconnect is whole at once.
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    expect(stub.requests).toHaveLength(3);
+  });
+
+  it("a failed read of the first page leaves the next whole, and an event's is tried again alone", async () => {
+    // Tried again as the app's own client does.
+    queryClient
+      .get()
+      .setDefaultOptions({ queries: { retry: 2, retryDelay: 1_000, gcTime: Infinity } });
+    await open(3);
+    const { fetch: answered } = globalThis;
+    let fails = 1;
+    vi.stubGlobal('fetch', (...args: Parameters<typeof fetch>) => {
+      if (fails === 0) return answered(...args);
+      fails -= 1;
+      stub.requests.push({
+        method: 'GET',
+        path: LIST,
+        query: {},
+        body: undefined,
+        hasSignal: true,
+      });
+      return Promise.reject(new TypeError('network'));
+    });
+    const dispatcher = createDispatcher(queryClient.get(), liveThread);
+    const notify = (): void => {
+      act(() => {
+        dispatcher.dispatch({ type: 'notification', unreadNotifications: 71 });
+      });
+    };
+    notify();
+    await advance(10_000);
+    expect(stub.requests).toHaveLength(2);
+
+    // Failed for good.
+    fails = 10;
+    notify();
+    await advance(30_000);
+    fails = 0;
+    stub.requests.length = 0;
+    act(() => {
+      void queryClient.get().invalidateQueries();
+    });
+    await advance(0);
+    expect(stub.requests).toHaveLength(3);
   });
 });

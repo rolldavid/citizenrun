@@ -10,6 +10,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { liveThread } from '@/lib/realtime';
 import { createDispatcher } from '@/lib/realtime/dispatch';
 import type { Dispatcher } from '@/lib/realtime/dispatch';
+import { endLive } from '@/lib/realtime/live-session';
 import { liveSocket } from '@/lib/realtime/live-thread';
 import { createPoller } from '@/lib/realtime/polling';
 import type { Poller } from '@/lib/realtime/polling';
@@ -242,12 +243,54 @@ function expectComplete(hook: Hook): void {
   expect(shown(hook)).toEqual(expected(hook));
 }
 
-async function event(messageId: string): Promise<void> {
+/** What the socket says, in one turn and with nothing awaited. */
+function tell(...messageIds: string[]): void {
   act(() => {
-    dispatcher.dispatch({ type: 'message', conversationId: ID, messageId });
+    for (const messageId of messageIds) {
+      dispatcher.dispatch({ type: 'message', conversationId: ID, messageId });
+    }
   });
+}
+async function event(messageId: string): Promise<void> {
+  tell(messageId);
   await advance(0);
 }
+const bodyShown = (hook: Hook, id: string): string | null | undefined =>
+  shown(hook).find((each) => each.id === id)?.body;
+
+/** The thread's own answer as it is now, sent when `ready` resolves. */
+function heldPage(request: RecordedRequest, ready: Promise<void>): StubReply {
+  const before = request.query['cursor']?.replace('below:', '');
+  const rows = newestFirst().filter((each) => before === undefined || each.id < before);
+  const limit = Number(request.query['limit'] ?? PAGE);
+  return { kind: 'held', ready, reply: pageOf(rows, limit, (each) => `below:${each.id}`) };
+}
+function gate(): { ready: Promise<void>; release: () => void } {
+  let release = (): void => undefined;
+  const ready = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  return { ready, release };
+}
+
+const rowId = (at: number): string =>
+  `01890000-0000-7000-8000-0000000060${String(at).padStart(2, '0')}`;
+/** An inbox of sixty, the newest last in number, all of it loaded beside a thread of three. */
+async function openInbox(): Promise<Hook> {
+  fill(3);
+  inbox = Array.from({ length: 60 }, (_, at) => conversation(rowId(at + 1), at + 1));
+  const hook = await open(1, 'inbox');
+  for (let page = 1; page < 3; page += 1) {
+    await act(async () => {
+      await hook.result.current.list.fetchNextPage();
+    });
+  }
+  await advance(0);
+  expect(rowIds(hook)).toHaveLength(60);
+  return hook;
+}
+const rowIds = (hook: Hook): string[] =>
+  (hook.result.current.list.data?.pages ?? []).flatMap((page) => page.items.map(({ id }) => id));
 
 beforeEach(() => {
   vi.useFakeTimers({ now: START + 86_400_000 });
@@ -602,6 +645,277 @@ describe('nothing is lost', () => {
     expectComplete(hook);
   });
 
+  it.each([28, 30])(
+    'a removal %i messages deep is read although new ones push it further down',
+    async (deep) => {
+      fill(10 * PAGE);
+      const hook = await open(3);
+      const victim = idAt(10 * PAGE - deep);
+      change(victim, REMOVED);
+      for (let at = 0; at < 5; at += 1) store(message(90_000 + at));
+      tell(...[0, 1, 2, 3, 4].map((at) => idAt(90_000 + at)), victim);
+      await advance(60_000);
+      expect(bodyShown(hook, victim)).toBeNull();
+      expectComplete(hook);
+    },
+  );
+
+  it('a removal 45 messages deep, told of while a limit holds, is read after it', async () => {
+    fill(10 * PAGE);
+    const hook = await open(2);
+    for (let at = 0; at < 18; at += 1) {
+      store(message(90_000 + at));
+      await event(idAt(90_000 + at));
+    }
+    await advance(61_000);
+    instead = () => apiError(429, 'rate_limited', { retryAfterSeconds: 20 });
+    for (let at = 0; at < 10; at += 1) {
+      store(message(91_000 + at));
+      await event(idAt(91_000 + at));
+    }
+    const victim = shown(hook).at(-45)?.id ?? '';
+    change(victim, REMOVED);
+    await event(victim);
+    instead = null;
+    await advance(120_000);
+    expect(bodyShown(hook, victim)).toBeNull();
+    expectComplete(hook);
+  });
+
+  it.each(['cancelled by a new message', 'refused once'])(
+    'older removals whose read is %s are read again',
+    async (how) => {
+      fill(10 * PAGE);
+      const hook = await open(8);
+      const victims = [130, 70, 190].map((deep) => idAt(10 * PAGE - deep));
+      for (const id of victims) change(id, REMOVED);
+      const { ready, release } = gate();
+      let older = 0;
+      instead = (request) => {
+        if (request.path !== MESSAGES_PATH || request.query['cursor'] === undefined) return null;
+        older += 1;
+        if (older !== 3) return null;
+        return how === 'refused once'
+          ? apiError(429, 'rate_limited', { retryAfterSeconds: 5 })
+          : heldPage(request, ready);
+      };
+      tell(...victims);
+      await advance(200);
+      store(message(90_000));
+      await event(idAt(90_000));
+      release();
+      await advance(60_000);
+      expect(older).toBeGreaterThanOrEqual(3);
+      expect(victims.map((id) => bodyShown(hook, id))).toEqual([null, null, null]);
+      expectComplete(hook);
+    },
+  );
+
+  it('a new message whose read hangs is not forgotten for an older one', async () => {
+    fill(5 * PAGE);
+    const hook = await open(4);
+    instead = (request) =>
+      request.path === MESSAGES_PATH && request.query['cursor'] === undefined
+        ? { kind: 'hang' }
+        : null;
+    store(message(90_000));
+    await event(idAt(90_000));
+    change(idAt(45), REMOVED);
+    await event(idAt(45));
+    instead = null;
+    await advance(20_000);
+    expectComplete(hook);
+  });
+
+  it('an older page asked for while an event is read does not take its place', async () => {
+    fill(5 * PAGE);
+    const hook = await open(2);
+    store(message(90_000));
+    act(() => {
+      dispatcher.dispatch({ type: 'message', conversationId: ID, messageId: idAt(90_000) });
+      void hook.result.current.messages.fetchNextPage();
+    });
+    await advance(5_000);
+    expect(hook.result.current.messages.data?.pages).toHaveLength(3);
+    expectComplete(hook);
+  });
+
+  it('a removal in an older page that is on its way is read after it', async () => {
+    fill(5 * PAGE);
+    const hook = await open(2);
+    const { ready, release } = gate();
+    instead = (request) =>
+      request.query['cursor'] === undefined || request.query['limit'] !== undefined
+        ? null
+        : heldPage(request, ready);
+    act(() => {
+      void hook.result.current.messages.fetchNextPage();
+    });
+    await advance(0);
+    const victim = idAt(5 * PAGE - 75);
+    change(victim, REMOVED);
+    await event(victim);
+    release();
+    await advance(5_000);
+    expect(bodyShown(hook, victim)).toBeNull();
+    expectComplete(hook);
+  });
+
+  it('a stretch on screen whose read was cancelled is still unchecked', async () => {
+    fill(10 * PAGE);
+    const hook = await open(10);
+    change(idAt(45), REMOVED);
+    change(idAt(135), REMOVED);
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    const { ready } = gate();
+    let older = 0;
+    instead = (request) => {
+      if (request.query['cursor'] === undefined) return null;
+      older += 1;
+      return older === 2 ? heldPage(request, ready) : null;
+    };
+    act(() => {
+      showMessages(queryClient.get(), ID, [idAt(45), idAt(135)]);
+    });
+    await advance(0);
+    // Pulled down, or back in front, while the second is read.
+    act(() => {
+      void queryClient.get().invalidateQueries();
+    });
+    await advance(5_000);
+    expectComplete(hook);
+  });
+
+  it('a gap under a message from a clock that runs fast is filled', async () => {
+    fill(3 * PAGE);
+    const hook = await open(1);
+    // Five minutes ahead of the time the server gave it.
+    const fast = message(90_300, { createdAt: message(90_000).createdAt });
+    store(fast);
+    await event(fast.id);
+    expect(counted().pages).toBe(1);
+    for (let at = 1; at <= 60; at += 1) store(message(90_000 + at));
+    act(() => {
+      dispatcher.resync();
+    });
+    await advance(0);
+    expect(shown(hook)).toHaveLength(PAGE + 61);
+    expectComplete(hook);
+  });
+
+  it.each([
+    ['one loaded page', 1, 60],
+    ['three loaded pages', 3, 35],
+    ['three loaded pages, in the last', 3, 80],
+  ])("one's own message that failed long ago is sent again: %s", async (_, pages, back) => {
+    fill(5 * PAGE);
+    const hook = await open(pages);
+    const late = message(5 * PAGE - back, {
+      id: idAt(5 * PAGE - back, '000000005aff'),
+      isOwn: true,
+    });
+    store(late);
+    act(() => {
+      insertConfirmedMessage(queryClient.get(), ID, late);
+    });
+    await advance(0);
+    expectComplete(hook);
+    tell(late.id);
+    await advance(1_000);
+    expectComplete(hook);
+    await loadOlder(hook, 4 - pages);
+    expectComplete(hook);
+    expect(shown(hook).filter(({ id }) => id === late.id)).toHaveLength(1);
+  });
+
+  it.each(Array.from({ length: 12 }, (_, at) => at))(
+    'any order at once, with slow answers and limits, ends as the server has it: %i',
+    async (first) => {
+      let seed = 20_261 + first * 7_919;
+      const random = (below: number): number => {
+        seed = (seed * 48_271) % 2_147_483_647;
+        return seed % below;
+      };
+      fill(400);
+      const hook = await open(1 + random(4));
+      let clock = 90_000;
+      let limitedUntil = 0;
+      let calm = false;
+      instead = (request) => {
+        if (request.path !== MESSAGES_PATH && request.path !== CONVERSATION_PATH) return null;
+        if (Date.now() < limitedUntil) {
+          const seconds = Math.ceil((limitedUntil - Date.now()) / 1_000);
+          return apiError(429, 'rate_limited', { retryAfterSeconds: seconds });
+        }
+        if (calm || request.path !== MESSAGES_PATH) return null;
+        const wait = random(700);
+        return heldPage(
+          request,
+          new Promise((resolve) => {
+            setTimeout(resolve, wait);
+          }),
+        );
+      };
+      for (let step = 0; step < 45; step += 1) {
+        const loaded = shown(hook);
+        const some = loaded[loaded.length - 1 - random(Math.min(loaded.length, 90))];
+        const kind = random(9);
+        const heard: string[] = [];
+        if (kind <= 2) {
+          for (let each = 1 + random(6); each > 0; each -= 1) {
+            clock += 1 + random(3);
+            store(message(clock));
+            heard.push(idAt(clock));
+          }
+        } else if (kind === 3 && some !== undefined) {
+          change(some.id, REMOVED);
+          heard.push(some.id);
+        } else if (kind === 4 && some !== undefined) {
+          const tail = (0x5b00 + step).toString(16).padStart(12, '0');
+          const late = { ...some, id: `${some.id.slice(0, 24)}${tail}`, body: 'late' };
+          store({ ...late, removed: false });
+          heard.push(late.id);
+        } else if (kind === 5) {
+          const { hasNextPage, isFetchingNextPage } = hook.result.current.messages;
+          if (hasNextPage && !isFetchingNextPage) {
+            act(() => {
+              void hook.result.current.messages.fetchNextPage();
+            });
+          }
+        } else if (kind === 6) {
+          for (let each = random(80); each > 0; each -= 1) {
+            clock += 1;
+            store(message(clock));
+          }
+          act(() => {
+            dispatcher.resync();
+          });
+        } else if (kind === 7) {
+          if (random(3) === 0) limitedUntil = Date.now() + random(20_000);
+        } else {
+          clock += 1;
+          const own = message(clock, { isOwn: true });
+          store(own);
+          if (random(2) === 0) tell(own.id);
+          else heard.push(own.id);
+          act(() => {
+            insertConfirmedMessage(queryClient.get(), ID, own);
+          });
+        }
+        tell(...heard);
+        await advance(random(4) === 0 ? random(6_000) : random(400));
+      }
+      calm = true;
+      limitedUntil = 0;
+      await advance(120_000);
+      expectComplete(hook);
+    },
+    30_000,
+  );
+
   it('any order of messages, removals, gaps and older pages ends as the server has it', async () => {
     let seed = 20_261;
     const random = (below: number): number => {
@@ -705,5 +1019,217 @@ describe('access and limits', () => {
     await advance(5_000);
     expectComplete(hook);
     expect(shown(hook).at(-1)?.id).toBe(idAt(90_039));
+  });
+
+  it('a Retry-After of years neither fires without end nor holds for years', async () => {
+    fill(PAGE);
+    const hook = await open(1);
+    instead = () => apiError(429, 'rate_limited', { retryAfterSeconds: 9_999_999 });
+    store(message(90_000));
+    await event(idAt(90_000));
+    const timers = vi.spyOn(globalThis, 'setTimeout');
+    await advance(1_000);
+    expect(timers.mock.calls.filter(([, ms]) => Number(ms) > 1_000)).toEqual([]);
+    expect(timers.mock.calls.length).toBeLessThan(20);
+    timers.mockRestore();
+    counted();
+    await advance(50_000);
+    expect(counted()).toEqual({ pages: 0, conversation: 0 });
+    instead = null;
+    await advance(10_000);
+    expectComplete(hook);
+  });
+
+  it('a Retry-After of nothing is not asked again without a pause', async () => {
+    fill(PAGE);
+    await open(1);
+    instead = () => apiError(429, 'rate_limited', { retryAfterSeconds: 0 });
+    store(message(90_000));
+    await event(idAt(90_000));
+    counted();
+    await advance(5_000);
+    const { pages, conversation: data } = counted();
+    expect(pages + data).toBeLessThanOrEqual(12);
+  });
+
+  it('the limit of one session does not hold in the next', async () => {
+    fill(3);
+    const before = await open(1);
+    instead = () => apiError(429, 'rate_limited', { retryAfterSeconds: 50 });
+    store(message(90_000));
+    await event(idAt(90_000));
+    before.unmount();
+    endLive();
+    queryClient.get().clear();
+    instead = null;
+    const next = await open(1);
+    store(message(90_001));
+    await event(idAt(90_001));
+    expect(shown(next).some(({ id }) => id === idAt(90_001))).toBe(true);
+  });
+
+  it('a lost thread stays quiet while the socket is down', async () => {
+    fill(3);
+    await open(1);
+    instead = () => apiError(404, 'not_found');
+    poller.start();
+    await advance(5_000);
+    const cache = queryClient.get().getQueryCache();
+    const states = new Set<string>();
+    const stop = cache.subscribe(({ query }) => {
+      states.add(query.state.status);
+    });
+    counted();
+    await advance(15_000);
+    stop();
+    expect([...states]).toEqual([]);
+    expect(counted()).toEqual({ pages: 0, conversation: 0 });
+  });
+
+  it('a page answered before the thread was lost does not come back after it', async () => {
+    fill(3 * PAGE);
+    await open(3);
+    store(message(90_000));
+    const { ready, release } = gate();
+    instead = (request) => {
+      if (request.path === MESSAGES_PATH) return heldPage(request, ready);
+      return request.path === CONVERSATION_PATH ? apiError(404, 'not_found') : null;
+    };
+    await event(idAt(90_000));
+    const held = (): unknown => queryClient.get().getQueryData(getListMessagesInfiniteQueryKey(ID));
+    expect(held()).toBeUndefined();
+    release();
+    await advance(1_000);
+    expect(held()).toBeUndefined();
+  });
+});
+
+describe('a block and the lists', () => {
+  const blocked = rowId(10);
+  const leave = (): void => {
+    inbox = inbox.filter(({ id }) => id !== blocked);
+  };
+
+  it.each([
+    ['a failed read of the first page', 500, 20_000],
+    ['a limit', 429, 0],
+  ])("a whole read after %s is whole: the blocked person's row goes", async (_, status, wait) => {
+    const hook = await openInbox();
+    instead = (request) => {
+      if (request.path !== LIST_PATH) return null;
+      return status === 500
+        ? apiError(500, 'internal')
+        : apiError(429, 'rate_limited', { retryAfterSeconds: 10 });
+    };
+    if (status === 500) {
+      act(() => {
+        dispatcher.dispatch({ type: 'message', conversationId: rowId(60), messageId: idAt(60) });
+      });
+      await advance(wait);
+      instead = null;
+    }
+    leave();
+    // What a block of one's own does (E-USR-07).
+    act(() => {
+      void queryClient.get().invalidateQueries();
+    });
+    await advance(2_000);
+    instead = null;
+    await advance(60_000);
+    act(() => {
+      dispatcher.dispatch({ type: 'message', conversationId: rowId(60), messageId: idAt(60) });
+    });
+    await advance(5_000);
+    expect(rowIds(hook)).not.toContain(blocked);
+    expect(rowIds(hook)).toHaveLength(59);
+  });
+
+  it('a whole read that gives way to an event stays asked for', async () => {
+    const hook = await openInbox();
+    leave();
+    const { ready } = gate();
+    instead = (request) =>
+      request.path === LIST_PATH && request.query['cursor'] === undefined
+        ? { kind: 'held', ready, reply: json(200, { items: [], nextCursor: null }) }
+        : null;
+    act(() => {
+      void queryClient.get().invalidateQueries();
+    });
+    await advance(0);
+    instead = null;
+    act(() => {
+      dispatcher.dispatch({ type: 'message', conversationId: rowId(60), messageId: idAt(60) });
+    });
+    await advance(20_000);
+    expect(rowIds(hook)).not.toContain(blocked);
+  });
+
+  it('blocked by the other member: the row goes, wherever it stands', async () => {
+    const hook = await openInbox();
+    leave();
+    act(() => {
+      dispatcher.dispatch({ type: 'unread', messages: 0, requests: 0 });
+    });
+    await advance(0);
+    expect(rowIds(hook)).not.toContain(blocked);
+    expect(rowIds(hook)).toHaveLength(59);
+  });
+
+  it.each([0, 1])('a block is noticed with %i unread before it', async (unread) => {
+    fill(3);
+    const hook = await open(1);
+    queryClient
+      .get()
+      .setQueryData(getGetUnreadMessageCountsQueryKey(), { messages: unread, requests: 0 });
+    instead = () => apiError(404, 'not_found');
+    act(() => {
+      dispatcher.dispatch({ type: 'unread', messages: 0, requests: 0 });
+    });
+    await advance(0);
+    expect(hook.result.current.messages.data).toBeUndefined();
+  });
+
+  it('a thread found gone by a poll takes its row along', async () => {
+    fill(3);
+    inbox = [conversation(ID, 2), conversation(rowId(1), 1)];
+    const hook = await open(1, 'inbox');
+    inbox = inbox.filter(({ id }) => id !== ID);
+    instead = (request) => (request.path === LIST_PATH ? null : apiError(404, 'not_found'));
+    poller.start();
+    await advance(5_000);
+    expect(rowIds(hook)).toEqual([rowId(1)]);
+  });
+
+  it('an answer from before the reading does not make the row unread again', async () => {
+    fill(3);
+    inbox = [conversation(ID, 2)];
+    const hook = await open(1, 'inbox');
+    const next = message(90_000);
+    store(next);
+    inbox = [{ ...conversation(ID, 90_000), unread: true }];
+    const { ready, release } = gate();
+    const early = [...inbox];
+    let held = 0;
+    instead = (request) => {
+      if (request.path === MESSAGES_PATH || held >= 2) return null;
+      held += 1;
+      const reply = request.path === LIST_PATH ? { items: early, nextCursor: null } : early[0];
+      return { kind: 'held', ready, reply: json(200, reply) };
+    };
+    await event(next.id);
+    expect(held).toBe(2);
+    inbox = [{ ...conversation(ID, 90_000), unread: false, lastReadId: next.id }];
+    stub.use([
+      { method: 'POST', path: `${CONVERSATION_PATH}/read`, reply: { kind: 'empty', status: 204 } },
+    ]);
+    const { actions } = renderHookWithClient(() => ({ actions: useConversationActions(ID) })).result
+      .current;
+    const marked = actions.markRead(next.id);
+    serve();
+    await act(() => marked);
+    release();
+    await advance(5_000);
+    expect(hook.result.current.list.data?.pages[0]?.items[0]?.unread).toBe(false);
+    expect(hook.result.current.conversation.data?.unread).toBe(false);
   });
 });

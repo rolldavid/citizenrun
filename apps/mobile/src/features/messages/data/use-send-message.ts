@@ -15,7 +15,8 @@ import { isAppOnline } from '@/lib/app-activity';
 import { liveSocket } from '@/lib/realtime/live-thread';
 import { liveKeys } from '@/lib/realtime/query-keys';
 import { refreshConversation, refreshConversationLists } from '@/lib/realtime/refresh';
-import { noteInserted } from '@/lib/realtime/thread-history';
+import { pageAt } from '@/lib/realtime/thread-history';
+import { noteInserted } from '@/lib/realtime/thread-pages';
 import { storage } from '@/platform/storage';
 
 import { releaseLocalPhoto } from './use-message-photo';
@@ -112,8 +113,9 @@ function isSendMutation(mutation: AnyMutation): boolean {
 }
 
 /**
- * Puts a confirmed message into the first loaded page of its thread, keeping the server's order (id
- * descending), unless a loaded page already holds it. A thread with nothing cached stays absent. A
+ * Puts a confirmed message into the loaded page it belongs to, keeping the server's order (id
+ * descending), unless a loaded page already holds it. One older than everything loaded, a failed one
+ * sent again much later, comes with its page. A thread with nothing cached stays absent. A
  * read of the thread that is under way may have begun before the message was stored, and would take
  * it out again: it is put back when that read is done.
  */
@@ -140,13 +142,14 @@ function putMessage(client: QueryClient, conversationId: string, message: Messag
     if (cached.pages.some((page) => page.items.some((item) => item.id === message.id))) {
       return cached;
     }
-    const [first, ...rest] = cached.pages;
-    if (first === undefined) return cached;
-    if (query !== undefined) noteInserted(query);
-    const items = [...first.items];
-    const at = items.findIndex((item) => item.id < message.id);
-    items.splice(at === -1 ? items.length : at, 0, message);
-    return { ...cached, pages: [{ ...first, items }, ...rest] };
+    const at = pageAt(cached, message.id);
+    if (at === 0 && query !== undefined) noteInserted(query);
+    const pages = cached.pages.map((page, index) => {
+      if (index !== at) return page;
+      const items = [...page.items, message].sort((a, b) => (a.id < b.id ? 1 : -1));
+      return { ...page, items };
+    });
+    return at === -1 ? cached : { ...cached, pages };
   });
 }
 

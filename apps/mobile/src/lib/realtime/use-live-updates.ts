@@ -1,4 +1,4 @@
-import { focusManager, onlineManager } from '@tanstack/react-query';
+import { focusManager, hashKey, onlineManager } from '@tanstack/react-query';
 import type { QueryClient } from '@tanstack/react-query';
 import { useEffect, useState, useSyncExternalStore } from 'react';
 
@@ -10,6 +10,7 @@ import { session } from '@/platform/session';
 import { createRealtimeConnection } from './connection';
 import type { RealtimeConnection } from './connection';
 import { createDispatcher } from './dispatch';
+import { endLive } from './live-session';
 import { liveSocket, liveThread, showWhileForeground } from './live-thread';
 import { createPoller } from './polling';
 import { liveKeys } from './query-keys';
@@ -97,6 +98,14 @@ export function useLiveUpdates(): void {
       push.setForegroundFilter(() => true);
     };
   }, [connection]);
+
+  // Me leaves the cache with its session, also when the next one begins in the same turn.
+  useEffect(() => {
+    const me = hashKey(liveKeys.me());
+    return runtime.queryClient.getQueryCache().subscribe(({ type, query }) => {
+      if (type === 'removed' && query.queryHash === me) endLive();
+    });
+  }, [runtime]);
 
   useEffect(() => {
     if (painted && signedIn) {

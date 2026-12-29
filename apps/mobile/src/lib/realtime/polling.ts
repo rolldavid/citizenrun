@@ -1,7 +1,7 @@
 import { THREAD_POLL_MS, UNREAD_POLL_MS } from '@citizenrun/shared';
 import type { QueryClient, QueryKey } from '@tanstack/react-query';
 
-import { limitedFor } from './live-reads';
+import { isGone, limitedFor } from './live-reads';
 import type { LiveThread } from './live-thread';
 import { liveKeys } from './query-keys';
 import { checkShown, noteGap, readOlderOnly } from './thread-history';
@@ -27,7 +27,10 @@ export function createPoller(deps: {
   // Mounted queries only. A read that takes longer than an interval is left to finish: started again
   // at each poll it never would.
   const refetch = (queryKey: QueryKey): void => {
-    void queryClient.refetchQueries({ queryKey, type: 'active' }, { cancelRefetch: false });
+    void queryClient.refetchQueries(
+      { queryKey, type: 'active', predicate: (query) => !isGone(query) },
+      { cancelRefetch: false },
+    );
   };
 
   const pollUnread = (): void => {

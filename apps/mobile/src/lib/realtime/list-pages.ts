@@ -30,23 +30,45 @@ export function listPageFn<Item extends { id: string }, Page extends ListPage<It
       .find<InfiniteData<Page, string | undefined>>({ queryKey, exact: true });
     if (query === undefined) return rules.read(pageParam, signal);
     const head = headOf(query as unknown as Query);
+    // A read of the whole list that comes to nothing stays asked for, whichever page it was at.
+    const stayWhole = (): void => {
+      head.want = 'full';
+    };
+    const readForWhole = async (read: () => Promise<Page>): Promise<Page> => {
+      try {
+        return await read();
+      } catch (error) {
+        // One that was cancelled has said so already, before the read in its place began.
+        if (!signal.aborted) stayWhole();
+        throw error;
+      }
+    };
 
     if (pageParam !== undefined) {
       const at = query.state.data?.pageParams.indexOf(pageParam) ?? -1;
       const page = query.state.data?.pages[at];
-      if (head.settle === null || page === undefined) return rules.read(pageParam, signal);
-      return { ...page, items: head.settle(page.items) as Item[] };
+      if (page === undefined) return rules.read(pageParam, signal);
+      if (head.settle !== null) return { ...page, items: head.settle(page.items) as Item[] };
+      return readForWhole(() => rules.read(pageParam, signal));
     }
 
-    const { want } = head;
+    // A try again of the same read reads the same part.
+    const isHead = head.want === 'head' || (head.want === null && head.signal === signal);
     head.want = null;
+    head.signal = null;
+    const named = [...head.named];
+    head.named.clear();
     const held = query.state.data?.pages ?? [];
-    if (want !== 'head' || held[0] === undefined) {
+    if (!isHead || held[0] === undefined) {
       head.settle = null;
-      head.named.clear();
-      return rules.read(undefined, signal);
+      signal.addEventListener('abort', stayWhole, { once: true });
+      return readForWhole(() => rules.read(undefined, signal));
     }
 
+    const nameAgain = (): void => {
+      for (const id of named) head.named.add(id);
+    };
+    signal.addEventListener('abort', nameAgain, { once: true });
     try {
       const known = held[0].items[0];
       const first = await rules.read(undefined, signal);
@@ -67,14 +89,13 @@ export function listPageFn<Item extends { id: string }, Page extends ListPage<It
       const rows = new Map<string, Item | null>();
       const { readRow } = rules;
       if (readRow !== undefined && cursor !== null) {
-        for (const id of head.named) {
+        for (const id of named) {
           const isHeld = held.some((page) => page.items.some((item) => item.id === id));
           if (isHeld && !fresh.some((item) => item.id === id)) {
             rows.set(id, await readRow(id, signal));
           }
         }
       }
-      head.named.clear();
 
       const keys = new Set(fresh.map(rules.keyOf));
       const last = fresh.at(-1);
@@ -97,7 +118,11 @@ export function listPageFn<Item extends { id: string }, Page extends ListPage<It
           : (now[0]?.nextCursor ?? null);
       return { ...first, items: [...fresh, ...kept], nextCursor };
     } catch (error) {
-      if (!signal.aborted) head.want ??= 'head';
+      // The next read is whole again, unless it is this one, tried once more, or an event's.
+      if (!signal.aborted) {
+        nameAgain();
+        head.signal = signal;
+      }
       throw error;
     }
   };

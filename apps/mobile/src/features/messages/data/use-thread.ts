@@ -9,6 +9,7 @@ import {
 import { skipToken, useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-query';
 import type {
   InfiniteData,
+  Query,
   QueryClient,
   UseInfiniteQueryResult,
   UseQueryResult,
@@ -16,6 +17,7 @@ import type {
 
 import { limitedFor, noteLimit } from '@/lib/realtime/live-reads';
 import { liveKeys } from '@/lib/realtime/query-keys';
+import { refreshConversationLists } from '@/lib/realtime/refresh';
 import type { ThreadPage } from '@/lib/realtime/thread-history';
 import { threadPageFn } from '@/lib/realtime/thread-pages';
 
@@ -33,15 +35,25 @@ function nextCursorOf(page: MessagePage): string | undefined {
   return page.nextCursor ?? undefined;
 }
 
+function threadQueries(client: QueryClient, conversationId: string): Query[] {
+  const keys = [liveKeys.conversation(conversationId), ...liveKeys.messages(conversationId)];
+  return keys.flatMap((queryKey) => client.getQueryCache().findAll({ queryKey, exact: true }));
+}
+
+/** The 404 a thread was last dropped for, by its queries. */
+const dropped = new WeakMap<Query, ApiError>();
+
 /** Drops what is held of a thread the viewer may not read any more; the screen then shows the 404. */
 function leaveThread(client: QueryClient, conversationId: string, error: ApiError): void {
-  const keys = [liveKeys.conversation(conversationId), ...liveKeys.messages(conversationId)];
-  for (const queryKey of keys) {
-    for (const query of client.getQueryCache().findAll({ queryKey, exact: true })) {
-      if (query.state.data === undefined) continue;
-      query.setState({ data: undefined, error, status: 'error', errorUpdatedAt: Date.now() });
-    }
+  let wasHeld = false;
+  for (const query of threadQueries(client, conversationId)) {
+    dropped.set(query, error);
+    if (query.state.data === undefined) continue;
+    wasHeld = true;
+    query.setState({ data: undefined, error, status: 'error', errorUpdatedAt: Date.now() });
   }
+  // Its row goes too, wherever it stands.
+  if (wasHeld) refreshConversationLists(client, conversationId);
 }
 
 /** One read of a thread: keeps a 429's Retry-After, and drops the thread at a 404. */
@@ -50,8 +62,17 @@ async function readThread<T>(
   conversationId: string,
   read: () => Promise<T>,
 ): Promise<T> {
+  const droppedFor = (): ApiError | undefined => {
+    const query = threadQueries(client, conversationId).find((each) => dropped.has(each));
+    return query === undefined ? undefined : dropped.get(query);
+  };
+  const before = droppedFor();
   try {
-    return await read();
+    const answer = await read();
+    // Answered before the thread was lost: it does not come back.
+    const now = droppedFor();
+    if (now !== undefined && now !== before) throw now;
+    return answer;
   } catch (error) {
     noteLimit(client, error);
     if (error instanceof ApiError && error.status === 404) {
