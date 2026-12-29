@@ -12,7 +12,7 @@ import {
   stripZeroWidth,
   type SouthParseContext,
 } from './south-local-shared.ts';
-import type { DirectoryRow, DirectoryUnitKind } from './types.ts';
+import { isTermEndBeyondReaderFloor, type DirectoryRow, type DirectoryUnitKind } from './types.ts';
 
 const TN_SKIP_SECTION_RE =
   /^(?:federal|state(?:\s+officials|\s+senate|\s+house|\s+executive|\s+party)?|u\.?s\.?\s+|congress|misc\.?\s+elected|party\s+(?:executive|headquarters)|election\s+commission|welcome!|pastor\s+wright|our\s+team|chambers?\s+of\s+commerce)/iu;
@@ -1896,6 +1896,282 @@ export function parseTnScottSchoolBoard(
       readOn: ctx.readOn,
     });
   });
+
+  return rows;
+}
+
+const SCOTT_TOWN_STOP_RE =
+  /^(?:town\s+(?:recorder|clerk|attorney|hall|administrator|manager)|city\s+(?:recorder|clerk|attorney|manager)|recorder|clerk|police\s+chief|fire\s+chief|public\s+works|utilities|meeting\s+schedule|contact|office\s+hours|municipal\s+court|judge|director\s+of\s+schools|superintendent)/iu;
+
+const SCOTT_CONTACT_LINE_RE =
+  /(?:\(\d{3}\)\s*\d{3}|\d{3}[-.]\d{3}[-.]\d{4}|\bTN\s+\d{5}\b|@|https?:\/\/|www\.|\bP\.?\s*O\.?\s*Box\b|\b(?:Highway|Hwy|Street|St\.|Road|Rd\.|Drive|Dr\.|Avenue|Ave\.|Courthouse|Plaza|Main\s+St)\b)/iu;
+
+/**
+ * Parses Scott County TN municipal official pages on `votescotttn.gov`
+ * (`town-of-huntsville`, `town-of-oneida`, `town-of-winfield`).
+ * Town pages carry no publication or term date, so undated Mayor and Alderman rows are emitted
+ * cleanly with `termEnd: null`; any optional explicit next-election date is retained unless more
+ * than one year past the reader floor.
+ */
+export function parseTnScottTownDirectory(
+  html: string,
+  ctx: SouthParseContext,
+  townName: string,
+): readonly DirectoryRow[] {
+  const $ = load(html);
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+
+  const blocks: string[] = [];
+  $('p, h2, h3, h4, li, div').each((_i, el) => {
+    if ($(el).children('p, div, h2, h3, h4, ul, ol').length > 0) return;
+    const rawHtml = $(el).html() ?? '';
+    const pieces = rawHtml.includes('<br')
+      ? rawHtml
+          .replace(/<br\s*\/?>/giu, '\n')
+          .replace(/<[^>]+>/gu, ' ')
+          .split('\n')
+      : [$(el).text()];
+    for (const piece of pieces) {
+      const cleaned = stripZeroWidth(load(`<span>${piece}</span>`).text());
+      if (cleaned !== '') blocks.push(cleaned);
+    }
+  });
+
+  let section: 'mayor' | 'aldermen' | 'skip' | '' = '';
+  let currentTermEnd: string | null = null;
+  let beyondFloor = false;
+
+  const pushTownRow = (
+    officeTitle: 'Mayor' | 'Board of Aldermen',
+    rawName: string,
+    role: string | null,
+    seat: string | null,
+  ): void => {
+    if (beyondFloor) return;
+    const holder = parseSouthPerson(rawName);
+    if (holder === null) return;
+    pushCleanRow(rows, seen, ctx, {
+      unit: { state: 'TN', kind: 'town', name: townName, county: 'Scott' },
+      officeTitle,
+      bodyName: officeTitle === 'Board of Aldermen' ? 'Board of Mayor and Aldermen' : null,
+      seat,
+      holder,
+      role,
+      termEnd: currentTermEnd,
+      sourceUrl: ctx.sourceUrl,
+      readOn: ctx.readOn,
+    });
+  };
+
+  for (const line of blocks) {
+    if (/^(?:Town\s+of\s+(?:Huntsville|Oneida|Winfield)|Elected\s+Officials)$/iu.test(line)) {
+      continue;
+    }
+
+    const nextElec = /next\s+election:\s*([A-Za-z]+)\s+(20\d{2})/iu.exec(line);
+    if (nextElec) {
+      const yr = Number(nextElec[2]);
+      const mon = SOUTH_MONTH_INDEX[(nextElec[1] ?? '').toLowerCase()] ?? 8;
+      currentTermEnd = lastDayOfMonth(yr, mon);
+      beyondFloor = isTermEndBeyondReaderFloor(currentTermEnd, ctx.readOn);
+      if (/^Mayor\b/iu.test(line)) {
+        section = 'mayor';
+      } else if (/^(?:Board\s+of\s+(?:Mayor\s+and\s+)?)?Alderm[ae]n\b/iu.test(line)) {
+        section = 'aldermen';
+      }
+      continue;
+    }
+
+    if (SCOTT_TOWN_STOP_RE.test(line)) {
+      section = 'skip';
+      continue;
+    }
+
+    if (/^(?:Town\s+)?Mayor:?$/iu.test(line)) {
+      section = 'mayor';
+      continue;
+    }
+    if (/^(?:Board\s+of\s+(?:Mayor\s+and\s+)?)?Alderm[ae]n:?$/iu.test(line)) {
+      section = 'aldermen';
+      continue;
+    }
+
+    // Inline labeled forms: "Mayor: Name" / "Mayor - Name" / "Alderman: Name" / "Vice Mayor: Name"
+    const inlineMayor = /^(?:Town\s+)?Mayor\s*[:–—-]\s*(.+)$/iu.exec(line);
+    if (inlineMayor?.[1]) {
+      pushTownRow('Mayor', inlineMayor[1], 'Mayor', null);
+      continue;
+    }
+    const inlineAlderman =
+      /^(Vice\s+Mayor|Alderman|Alderwoman|Board\s+Member)\s*[:–—-]\s*(.+)$/iu.exec(line);
+    if (inlineAlderman?.[2]) {
+      const rawRole = stripZeroWidth(inlineAlderman[1] ?? '');
+      pushTownRow(
+        'Board of Aldermen',
+        inlineAlderman[2],
+        /^Vice\s+Mayor$/iu.test(rawRole) ? 'Vice Mayor' : null,
+        null,
+      );
+      continue;
+    }
+
+    if (section === '' || section === 'skip') continue;
+    if (SCOTT_CONTACT_LINE_RE.test(line)) continue;
+    if (/\b(?:recorder|clerk|attorney|superintendent|chief|manager|treasurer)\b/iu.test(line)) {
+      continue;
+    }
+
+    // Trailing role forms: "Jane Sample - Vice Mayor" / "Jane Sample, Vice Mayor" / "Jane Sample (Vice Mayor)"
+    const roleSuffix =
+      /^(.+?)(?:\s*[-–—,]\s*|\s*\()(Vice\s+Mayor|Mayor|Alderman|Alderwoman|Ward\s+\d+)\)?$/iu.exec(
+        line,
+      );
+    if (roleSuffix?.[1] && roleSuffix[2]) {
+      const tag = stripZeroWidth(roleSuffix[2]);
+      if (/^Mayor$/iu.test(tag)) {
+        pushTownRow('Mayor', roleSuffix[1], 'Mayor', null);
+      } else if (/^Ward\s+(\d+)$/iu.test(tag)) {
+        pushTownRow('Board of Aldermen', roleSuffix[1], null, tag);
+      } else {
+        pushTownRow(
+          'Board of Aldermen',
+          roleSuffix[1],
+          /^Vice\s+Mayor$/iu.test(tag) ? 'Vice Mayor' : null,
+          null,
+        );
+      }
+      continue;
+    }
+
+    if (section === 'mayor') {
+      pushTownRow('Mayor', line, 'Mayor', null);
+      section = '';
+    } else {
+      pushTownRow('Board of Aldermen', line, null, null);
+    }
+  }
+
+  return rows;
+}
+
+/**
+ * Parses Scott County TN Oneida Special School District Board of Education page on `votescotttn.gov`.
+ * Strictly ignores the appointed Superintendent / Director of Schools standing above the school
+ * board section and reads only elected Board of Education members.
+ */
+export function parseTnScottOneidaSchoolBoard(
+  html: string,
+  ctx: SouthParseContext,
+): readonly DirectoryRow[] {
+  const $ = load(html);
+  const rows: DirectoryRow[] = [];
+  const seen = new Set<string>();
+
+  const blocks: string[] = [];
+  $('p, h2, h3, h4, li, div').each((_i, el) => {
+    if ($(el).children('p, div, h2, h3, h4, ul, ol').length > 0) return;
+    const rawHtml = $(el).html() ?? '';
+    const pieces = rawHtml.includes('<br')
+      ? rawHtml
+          .replace(/<br\s*\/?>/giu, '\n')
+          .replace(/<[^>]+>/gu, ' ')
+          .split('\n')
+      : [$(el).text()];
+    for (const piece of pieces) {
+      const cleaned = stripZeroWidth(load(`<span>${piece}</span>`).text());
+      if (cleaned !== '') blocks.push(cleaned);
+    }
+  });
+
+  let inBoard = false;
+  let currentTermEnd: string | null = null;
+  let beyondFloor = false;
+
+  for (const line of blocks) {
+    if (/^(?:Superintendent|Director\s+of\s+Schools)\b/iu.test(line)) {
+      inBoard = false;
+      continue;
+    }
+    if (
+      /^(?:Oneida\s+Special\s+School\s+District\s+)?(?:Board\s+of\s+Education|School\s+Board(?:\s+Members)?|Board\s+Members)(?:\s*\([^)]*\))?:?$/iu.test(
+        line,
+      )
+    ) {
+      inBoard = true;
+      const inlineElec = /next\s+election:\s*([A-Za-z]+)\s+(20\d{2})/iu.exec(line);
+      if (inlineElec) {
+        const yr = Number(inlineElec[2]);
+        const mon = SOUTH_MONTH_INDEX[(inlineElec[1] ?? '').toLowerCase()] ?? 8;
+        currentTermEnd = lastDayOfMonth(yr, mon);
+        beyondFloor = isTermEndBeyondReaderFloor(currentTermEnd, ctx.readOn);
+      }
+      continue;
+    }
+
+    if (!inBoard) continue;
+
+    const nextElec = /next\s+election:\s*([A-Za-z]+)\s+(20\d{2})/iu.exec(line);
+    if (nextElec) {
+      const yr = Number(nextElec[2]);
+      const mon = SOUTH_MONTH_INDEX[(nextElec[1] ?? '').toLowerCase()] ?? 8;
+      currentTermEnd = lastDayOfMonth(yr, mon);
+      beyondFloor = isTermEndBeyondReaderFloor(currentTermEnd, ctx.readOn);
+      continue;
+    }
+
+    if (beyondFloor) continue;
+    if (SCOTT_CONTACT_LINE_RE.test(line)) continue;
+    if (
+      /\b(?:superintendent|director\s+of\s+schools|principal|central\s+office|meeting|secretary)\b/iu.test(
+        line,
+      )
+    ) {
+      continue;
+    }
+
+    // Optional district or role suffix: "Name, Chairman" / "Name - Vice Chair" / "Name, 1st District"
+    let rawName = line;
+    let role: string | null = null;
+    let seat: string | null = null;
+
+    const distMatch = /^(.+?)(?:,|\s*[-–—]\s*)\s*(\d+)(?:st|nd|rd|th)?\s+Distr?i?ct\b/iu.exec(line);
+    if (distMatch?.[1] && distMatch[2]) {
+      rawName = distMatch[1];
+      seat = `District ${distMatch[2]}`;
+    } else {
+      const roleMatch =
+        /^(.+?)(?:\s*[-–—,]\s*|\s*\()(Chair(?:man|person|woman)?|Vice[- ]?Chair(?:man|person|woman)?|Board\s+Member|Member|Trustee)\)?$/iu.exec(
+          line,
+        );
+      if (roleMatch?.[1] && roleMatch[2]) {
+        rawName = roleMatch[1];
+        const r = stripZeroWidth(roleMatch[2]);
+        if (!/^(?:Board\s+)?(?:Member|Trustee)$/iu.test(r)) {
+          role = r;
+        }
+      }
+    }
+
+    const holder = parseSouthPerson(rawName);
+    if (holder === null) continue;
+    pushCleanRow(rows, seen, ctx, {
+      unit: {
+        state: 'TN',
+        kind: 'school_district',
+        name: 'Oneida Special School District',
+        county: 'Scott',
+      },
+      officeTitle: 'Board of Education',
+      bodyName: 'Board of Education',
+      seat,
+      holder,
+      role,
+      termEnd: currentTermEnd,
+      sourceUrl: ctx.sourceUrl,
+      readOn: ctx.readOn,
+    });
+  }
 
   return rows;
 }

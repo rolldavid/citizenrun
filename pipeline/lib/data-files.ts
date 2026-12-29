@@ -2952,6 +2952,8 @@ export const COUNTY_DIRECTORY_SHAPES = [
   'id_or_local_directory',
   'wy_budget_forms',
   'wy_county_directory',
+  'pa_county_directory',
+  'tx_county_tax_directory',
 ] as const;
 export type CountyDirectoryShape = (typeof COUNTY_DIRECTORY_SHAPES)[number];
 

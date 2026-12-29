@@ -138,6 +138,7 @@ import type { ReadExport } from './store.ts';
 import { countyTableSource } from './table-adapter.ts';
 import { SOURCE as tnSosResults } from './tn.ts';
 import { SOURCE as txSosResults } from './tx.ts';
+import { SOURCE as txMay2026DistrictResults } from './tx-may-2026-districts.ts';
 import { SOURCE as txSosUnopposedResults } from './tx-sos-unopposed.ts';
 import { SOURCE as txTlcResults } from './tx-tlc.ts';
 import { ResultsFetchError, ResultsFormatError } from './types.ts';
@@ -242,7 +243,7 @@ const STATEWIDE: Readonly<Partial<Record<StateCode, readonly StateResultsSource[
   SC: [scResults],
   SD: SD_SOURCES,
   TN: [tnSosResults],
-  TX: [txSosResults, txTlcResults, txSosUnopposedResults],
+  TX: [txSosResults, txTlcResults, txSosUnopposedResults, txMay2026DistrictResults],
   UT: [utLtgovResults],
   VA: [vaResults],
   VT: [vtSosResults, vtOpenResults],

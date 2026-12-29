@@ -11904,6 +11904,33 @@
       "https://www.bridgecitytex.com/150/City-Council"
     ],
     [
+      "TX",
+      "census:113831",
+      "special_district",
+      "El Paso County Water Improvement District 1",
+      "https://www.epcwid1.org/organization/board-of-directors",
+      "2026-12-29",
+      "el paso county water improvement district"
+    ],
+    [
+      "TX",
+      "census:135347",
+      "special_district",
+      "Laguna Madre Water District",
+      "https://www.lmwd.org/board-of-directors",
+      "2026-12-29",
+      "laguna madre water district"
+    ],
+    [
+      "TX",
+      "census:135759",
+      "special_district",
+      "Willacy County Navigation District",
+      "https://www.willacynavigation.gov/about-the-port/board-directory",
+      "2026-12-29",
+      "willacy county navigation district"
+    ],
+    [
       "UT",
       "census:187827",
       "school_district",

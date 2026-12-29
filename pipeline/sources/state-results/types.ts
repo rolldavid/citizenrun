@@ -139,6 +139,7 @@ export type ResultsSourceId =
   | 'sd-sos-results'
   | 'sd-sos-results-leg'
   | 'tn-sos-results'
+  | 'tx-may-2026-districts'
   | 'tx-sos-results'
   | 'tx-sos-unopposed'
   | 'tx-tlc-results'

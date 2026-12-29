@@ -588,6 +588,7 @@ describe('the registered sources', () => {
           s.id === 'nh-sos-results' ||
           s.id === 'nj-dos-results' ||
           s.id === 'ny-nyc-boe-results' ||
+          s.id === 'tx-may-2026-districts' ||
           s.id === 'tx-sos-results' ||
           s.id === 'wi-wec-results' ||
           s.id === 'clarity-enr' ||

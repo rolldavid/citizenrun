@@ -7,7 +7,14 @@ import { bodyOfficeOf } from '../../stages/local/bodies.ts';
 import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import { PA_DCED_OFFICIALS, readPennsylvaniaOfficials, type PaExportSession } from './pa.ts';
-import { PA_EXPORT, paSheet, paEvidence, parsePaWorkbook } from './pa-statewide.ts';
+import {
+  PA_EXPORT,
+  buildPaCountyCorroborationIndex,
+  paElectionDay,
+  paSheet,
+  paEvidence,
+  parsePaWorkbook,
+} from './pa-statewide.ts';
 
 const today = '2026-12-20',
   checkedAt = today + 'T04:00:00.000Z';
@@ -262,7 +269,7 @@ it('preserves valid board rows alongside vacant or odd entries while rejecting o
     [mayor.map((v) => (v === 'Boroughs' ? 'Cities' : v))],
     [tax.map((v) => (v === 2030 ? 2026 : v))],
     [tax.map((v) => (v === 2030 ? 2027 : v))],
-    [tax.map((v) => (v === date + 0.5 ? 46024 : v))],
+    [tax.map((v) => (v === date + 0.5 ? Date.parse('2025-11-04') / 86400000 + 25569 : v))],
     [tax.map((v) => (v === date + 0.5 ? 46800 : v))],
   ]) {
     expect(paSheet(report(rows), today)).toBeNull();
@@ -289,11 +296,22 @@ it('preserves valid board rows alongside vacant or odd entries while rejecting o
     ),
   ).toEqual(['Robin Fixture', 'Taylor Example']);
   expect(paSheet(report([tax]), '2028-01-02')).toBeNull();
-  const turnover = Date.parse('2026-01-05') / 86400000 + 25569;
+  expect(paElectionDay(2026)).toBe('2025-11-04');
+  const electionDay = Date.parse('2025-11-04') / 86400000 + 25569;
+  const dayAfterElection = Date.parse('2025-11-05') / 86400000 + 25569;
+  const preMonday = Date.parse('2026-01-04') / 86400000 + 25569;
+  // Edits on or before election day are refused; edits from the day after election day onward pass once read on/after first Monday of January.
+  expect(paSheet(report([tax.map((v) => (v === date + 0.5 ? electionDay : v))]), today)).toBeNull();
   expect(
-    paSheet(report([tax.map((v) => (v === date + 0.5 ? turnover - 1 : v))]), today),
+    paSheet(report([tax.map((v) => (v === date + 0.5 ? electionDay - 1 : v))]), today),
   ).toBeNull();
-  expect(paSheet(report([tax.map((v) => (v === date + 0.5 ? turnover : v))]), today)).toHaveLength(
+  expect(
+    paSheet(report([tax.map((v) => (v === date + 0.5 ? dayAfterElection : v))]), '2026-01-04'),
+  ).toBeNull();
+  expect(
+    paSheet(report([tax.map((v) => (v === date + 0.5 ? dayAfterElection : v))]), '2026-01-05'),
+  ).toHaveLength(1);
+  expect(paSheet(report([tax.map((v) => (v === date + 0.5 ? preMonday : v))]), today)).toHaveLength(
     1,
   );
   expect(
@@ -388,12 +406,83 @@ it('does not reset the evidence clock when a failed refresh has an eligible earl
   ]);
 });
 
-it('withholds county office scopes where independent reports conflicted', () => {
+it('withholds Lycoming non-mayors and Indiana tax collectors without corroboration, and passes them with county term end years when both papers agree', () => {
   for (const county of ['INDIANA', 'LYCOMING']) {
     const table = report([tax, mayor]).map((line) => line.map((v) => (v === 'ALPHA' ? county : v)));
     const rows = paSheet(table, today);
     expect(rows?.map((r) => r.officeTitle)).toEqual(['Mayor / Executive']);
   }
+
+  // Two-paper corroboration: Lycoming board & collector pass when Lycoming county list also prints them,
+  // taking the county list's term end year even where DCED disagrees.
+  const lycomingTable = report([...board, tax, mayor]).map((line) =>
+    line.map((v) => (v === 'ALPHA' ? 'LYCOMING' : v)),
+  );
+  const lycomingCorroboration = buildPaCountyCorroborationIndex([
+    {
+      county: 'Lycoming',
+      unitName: 'Sample',
+      unitKind: 'township',
+      officeTitle: 'Board of Supervisors',
+      first: 'Robin',
+      last: 'Fixture',
+      termEnd: '2029',
+      sourceUrl:
+        'https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf',
+    },
+    {
+      county: 'Lycoming',
+      unitName: 'Sample',
+      unitKind: 'township',
+      officeTitle: 'Board of Supervisors',
+      first: 'Taylor',
+      last: 'Example',
+      termEnd: '2031',
+      sourceUrl:
+        'https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf',
+    },
+    {
+      county: 'Lycoming',
+      unitName: 'Sample',
+      unitKind: 'township',
+      officeTitle: 'Tax Collector',
+      first: 'Riley',
+      last: 'Sample',
+      termEnd: '2029',
+      sourceUrl:
+        'https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf',
+    },
+  ]);
+  const lycomingRows = paSheet(lycomingTable, today, lycomingCorroboration);
+  expect(lycomingRows?.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+    ['President / Chairperson', 'Robin Fixture', '2029'],
+    ['Supervisor', 'Taylor Example', '2031'],
+    ['Tax Collector', 'Riley Sample', '2029'],
+    ['Mayor / Executive', 'Alex Example', '2030'],
+  ]);
+
+  // Indiana tax collector passes when corroborated by Indiana County Tax Collectors list, taking 2029 termEnd.
+  const indianaTable = report([tax, mayor]).map((line) =>
+    line.map((v) => (v === 'ALPHA' ? 'INDIANA' : v)),
+  );
+  const indianaCorroboration = buildPaCountyCorroborationIndex([
+    {
+      county: 'Indiana',
+      unitName: 'Sample',
+      unitKind: 'township',
+      officeTitle: 'Tax Collector',
+      first: 'Riley',
+      last: 'Sample',
+      termEnd: '2029',
+      sourceUrl:
+        'https://www.indianacountypa.gov/wp-content/uploads/2026-Tax-Collectors-October.pdf',
+    },
+  ]);
+  const indianaRows = paSheet(indianaTable, today, indianaCorroboration);
+  expect(indianaRows?.map((r) => [r.officeTitle, r.holder?.full, r.termEnd])).toEqual([
+    ['Tax Collector', 'Riley Sample', '2029'],
+    ['Mayor / Executive', 'Alex Example', '2030'],
+  ]);
 });
 
 it('credits only the exact PA political affiliation on a current, partisan, successfully placed roster', () => {
@@ -471,15 +560,22 @@ it('uses the full staggered board as context and only places independently refre
   expect(
     placeDirectoryRows({ ...model(), rows: rows.slice(1) }).holdings.map((h) => h.name),
   ).toEqual(['Kelly Test']);
-  expect(paSheet(report([asOf(first, '2021-12-15'), second, third]), today)).toHaveLength(2);
-  expect(paSheet(report([first, second, asOf(third, '2026-01-04')]), today)).toHaveLength(2);
+  expect(paSheet(report([asOf(first, '2021-11-02'), second, third]), today)).toHaveLength(2);
+  expect(paSheet(report([first, second, asOf(third, '2025-11-04')]), today)).toHaveLength(2);
+  expect(
+    paSheet(
+      report([asOf(first, '2022-02-02'), asOf(second, '2024-07-01'), asOf(third, '2025-11-04')]),
+      today,
+    ),
+  ).toBeNull();
   expect(
     paSheet(
       report([asOf(first, '2022-02-02'), asOf(second, '2024-07-01'), asOf(third, '2025-12-22')]),
       today,
     ),
-  ).toBeNull();
-  expect(paSheet(report([asOf(tax, '2025-12-22')]), today)).toBeNull();
+  ).toHaveLength(3);
+  expect(paSheet(report([asOf(tax, '2025-11-04')]), today)).toBeNull();
+  expect(paSheet(report([asOf(tax, '2025-12-22')]), today)).toHaveLength(1);
 });
 
 const councilDay = '2026-12-21';
@@ -541,10 +637,10 @@ it('keeps valid borough council members while rejecting ward titles, duplicates,
       ],
     ]),
   ).toHaveLength(0);
-  // Row-level defects (stale update, invalid 6-year term, or Vacant) drop only the affected row.
+  // Row-level defects (edit on/before election day, invalid 6-year term, or Vacant) drop only the affected row.
   for (const [i, j, value] of [
-    [0, 9, Date.parse('2023-12-31') / 86400000 + 25569],
-    [5, 9, Date.parse('2025-12-30') / 86400000 + 25569],
+    [0, 9, Date.parse('2023-11-07') / 86400000 + 25569],
+    [5, 9, Date.parse('2025-11-04') / 86400000 + 25569],
     [3, 8, 2032],
     [2, 6, 'Vacant'],
   ] as const) {

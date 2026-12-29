@@ -16921,6 +16921,114 @@
   max_bytes: 5000000
   notes: 'Scott County TN Board of Education HTML page; excludes appointed Director of Schools.'
 
+- directory: tn-scott-town-of-huntsville
+  state: TN
+  county: Scott
+  county_geoid: '47151'
+  publisher: Scott County Election Commission
+  landing_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-huntsville
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-huntsville
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Scott County TN Election Commission Town of Huntsville Mayor and Board of Aldermen HTML page (undated).'
+
+- directory: tn-scott-town-of-oneida
+  state: TN
+  county: Scott
+  county_geoid: '47151'
+  publisher: Scott County Election Commission
+  landing_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-oneida
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-oneida
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Scott County TN Election Commission Town of Oneida Mayor and Board of Aldermen HTML page (undated).'
+
+- directory: tn-scott-town-of-winfield
+  state: TN
+  county: Scott
+  county_geoid: '47151'
+  publisher: Scott County Election Commission
+  landing_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-winfield
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/town-of-winfield
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - town
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Scott County TN Election Commission Town of Winfield Mayor and Board of Aldermen HTML page (undated).'
+
+- directory: tn-scott-oneida-special-school-district
+  state: TN
+  county: Scott
+  county_geoid: '47151'
+  publisher: Scott County Election Commission
+  landing_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/oneida-special-school-district
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.votescotttn.gov/elected-officials/county-and-constitutional/oneida-special-school-district
+    pick: direct
+  format: html
+  shape: south_local_directory
+  term_date_order: before_name
+  skip_words: []
+  expected_refresh_by: '2027-07-15'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: null
+  effective_from: null
+  expected_kinds:
+    - school_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 5000000
+  notes: 'Scott County TN Election Commission Oneida Special School District Board of Education HTML page; excludes appointed Superintendent standing above the board.'
+
 - directory: tn-van-buren-local-directory
   state: TN
   county: Van Buren
@@ -17147,3 +17255,360 @@
   name_order: first_last
   max_bytes: 10000000
   notes: 'Power County ID Taxing District Officers PDF; excludes county officers, hired city/district clerks, fire chiefs, and library directors, strips phone suffixes, and filters expired 2024/2025/2026 terms.'
+
+- directory: pa-dauphin-local-directory
+  state: PA
+  county: Dauphin
+  county_geoid: '42043'
+  publisher: Dauphin County Bureau of Registration and Elections
+  landing_url: https://www.dauphincounty.gov/government/support-services/registration-elections/municipal-officials
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.dauphincounty.gov/government/support-services/registration-elections/municipal-officials
+    pick: direct
+  format: html
+  shape: pa_county_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2028-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-02-17'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+    - city
+  column_split: false
+  name_order: first_last
+  max_bytes: 20000000
+  notes: 'Dauphin County PA Municipal Officials table (February 17, 2026); prints term end and next ballot per seat, excludes hired CPA/accounting firms under Auditors, strips contact fields, and emits explicit vacant seats.'
+
+- directory: pa-somerset-local-directory
+  state: PA
+  county: Somerset
+  county_geoid: '42111'
+  publisher: Somerset County Office of Voter Registration and Elections
+  landing_url: https://www.co.somerset.pa.us/files/voter_files/PagesInterest/2025Directory.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.somerset.pa.us/files/voter_files/PagesInterest/2025Directory.pdf
+    pick: direct
+  format: pdf
+  shape: pa_county_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2028-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-05-28'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 25000000
+  notes: 'Somerset County PA Directory (updated through May 28, 2026); covers municipal boards, councils, mayors, auditors, tax collectors, constables, and election-board judges/inspectors, interprets 2029-2027 as term end 2029 / voted 2027, emits nameless code-year rows as vacant seats, and strips all home addresses.'
+
+- directory: pa-huntingdon-local-directory
+  state: PA
+  county: Huntingdon
+  county_geoid: '42061'
+  publisher: Huntingdon County Office of Elections
+  landing_url: https://www.huntingdoncountypa.gov/getmedia/2476df22-fefc-450a-856d-6a9e39e06767/2026-Municipal-Officials_Contacts-9-18-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.huntingdoncountypa.gov/getmedia/2476df22-fefc-450a-856d-6a9e39e06767/2026-Municipal-Officials_Contacts-9-18-2026.pdf
+    pick: direct
+  format: pdf
+  shape: pa_county_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-09-18'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 20000000
+  notes: 'Huntingdon County PA Municipal Officials Directory (September 18, 2026); stops at Authority headings so water/sewer boards never mix with council seats, and strips all home addresses and contact details.'
+
+- directory: pa-lycoming-local-directory
+  state: PA
+  county: Lycoming
+  county_geoid: '42081'
+  publisher: Lycoming County Voter Services
+  landing_url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf
+    pick: direct
+  format: pdf
+  shape: pa_county_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2028-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-04-22'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 25000000
+  notes: 'Lycoming County PA Borough and Township Officials PDF (April 22, 2026); corroborates statewide DCED entries with county term end years, excludes Williamsport and County Treasurer tax-collector placeholders, strips home addresses, and emits explicit vacant seats.'
+
+- directory: pa-indiana-tax-collectors
+  state: PA
+  county: Indiana
+  county_geoid: '42063'
+  publisher: Indiana County Office of Elections
+  landing_url: https://www.indianacountypa.gov/wp-content/uploads/2026-Tax-Collectors-October.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.indianacountypa.gov/wp-content/uploads/2026-Tax-Collectors-October.pdf
+    pick: direct
+  format: pdf
+  shape: pa_county_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-10'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - borough
+    - township
+  column_split: true
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Indiana County PA October 2026 three-column Tax Collectors PDF (2026-2029 term); corroborates statewide DCED tax collector rows and strips all home addresses and phone numbers.'
+
+- directory: pa-centre-local-directory
+  state: PA
+  county: Centre
+  county_geoid: '42027'
+  publisher: Centre County Planning and Community Development Office
+  landing_url: https://www.centrecountypa.gov/DocumentCenter/View/23879/2026-Municipal-Directory-PDF?bidId=
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.centrecountypa.gov/DocumentCenter/View/23879/2026-Municipal-Directory-PDF?bidId=
+    pick: direct
+  format: pdf
+  shape: pa_county_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-02-15'
+  turnover_hold_on: null
+  edition_date: '2026'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 25000000
+  notes: 'Centre County PA 2026 Municipal Directory PDF; reads township elected auditor blocks only and excludes borough hired CPA firms and all contact data.'
+
+- directory: pa-lebanon-local-directory
+  state: PA
+  county: Lebanon
+  county_geoid: '42075'
+  publisher: Lebanon County Commissioners
+  landing_url: https://www.lebanoncountypa.gov/getmedia/ee7fdabf-5cf1-493f-934f-58c7636af4cb/2026-Public-Officials-Directory-updated-7-20-26.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.lebanoncountypa.gov/getmedia/ee7fdabf-5cf1-493f-934f-58c7636af4cb/2026-Public-Officials-Directory-updated-7-20-26.pdf
+    pick: direct
+  format: pdf
+  shape: pa_county_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2028-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-07-20'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 25000000
+  notes: 'Lebanon County PA 2026 Public Officials Directory PDF (updated July 20, 2026); reads township elected auditor blocks with leader dots and excludes hired firms and contact data.'
+
+- directory: pa-beaver-local-directory
+  state: PA
+  county: Beaver
+  county_geoid: '42007'
+  publisher: Beaver County Commissioners
+  landing_url: https://www.beavercountypa.gov/getmedia/504f87a9-f407-434e-88ce-0b120a23cca9/2026-Final-Beaver-County-Government-Directory-(Latest-Rev-3-31-26).pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.beavercountypa.gov/getmedia/504f87a9-f407-434e-88ce-0b120a23cca9/2026-Final-Beaver-County-Government-Directory-(Latest-Rev-3-31-26).pdf
+    pick: direct
+  format: pdf
+  shape: pa_county_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2028-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-03-31'
+  last_election_date: '2025-11-04'
+  effective_from: null
+  expected_kinds:
+    - township
+  column_split: false
+  name_order: first_last
+  max_bytes: 30000000
+  notes: 'Beaver County PA 2026 Government Directory PDF (revised March 31, 2026); reads township elected auditor blocks with term end years, excludes hired CPA firms, strips contact details, and emits explicit vacant auditor seats.'
+
+- directory: tx-galveston-cad-directory
+  state: TX
+  county: Galveston
+  county_geoid: '48167'
+  publisher: Galveston Central Appraisal District
+  landing_url: https://galvestoncad.org/wp-content/uploads/2026/01/2026-Online-Directory-file-updated-01-15-2026.pdf
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://galvestoncad.org/wp-content/uploads/2026/01/2026-Online-Directory-file-updated-01-15-2026.pdf
+    pick: direct
+  format: pdf
+  shape: tx_county_tax_directory
+  term_date_order: after_name
+  skip_words: []
+  expected_refresh_by: '2027-02-15'
+  turnover_hold_on: null
+  edition_date: '2026-01-15'
+  last_election_date: '2026-05-02'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 20000000
+  notes: 'Galveston Central Appraisal District Online Directory PDF (updated January 15, 2026); reads Galveston County Drainage District 1 while preserving the pre-May-2026 edition date.'
+
+- directory: tx-wharton-tax-districts
+  state: TX
+  county: Wharton
+  county_geoid: '48481'
+  publisher: Wharton County Tax Assessor-Collector
+  landing_url: https://www.co.wharton.tx.us/page/wharton.Tax.Rate
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.wharton.tx.us/page/wharton.Tax.Rate
+    pick: direct
+  format: html
+  shape: tx_county_tax_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-06-01'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-05-02'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Wharton County TX Tax Rate page governing-body PDFs for West Wharton County Hospital District, Wharton County WCID 1 (requiring canonical district confirmation), Hungerford MUD 1, and Isaacson MUD; stops for the day at first platform refusal.'
+
+- directory: tx-colorado-tax-districts
+  state: TX
+  county: Colorado
+  county_geoid: '48089'
+  publisher: Colorado County Tax Assessor-Collector
+  landing_url: https://www.co.colorado.tx.us/page/colorado.TaxRateInformation
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.colorado.tx.us/page/colorado.TaxRateInformation
+    pick: direct
+  format: html
+  shape: tx_county_tax_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-06-01'
+  turnover_hold_on: null
+  edition_date: null
+  last_election_date: '2026-05-02'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Colorado County TX Tax Rate Information page governing-body PDFs for Glidden Fresh Water Supply District 1 and Colorado County WCID 2; stops for the day at first platform refusal.'
+
+- directory: tx-lavaca-tax-districts
+  state: TX
+  county: Lavaca
+  county_geoid: '48285'
+  publisher: Lavaca County Tax Assessor-Collector
+  landing_url: https://www.co.lavaca.tx.us/page/County.Assessor-Collector
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.lavaca.tx.us/page/County.Assessor-Collector
+    pick: direct
+  format: html
+  shape: tx_county_tax_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-06-01'
+  turnover_hold_on: null
+  edition_date: '2025'
+  last_election_date: '2026-05-02'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Lavaca County TX Assessor-Collector tax-unit PDFs for Lavaca County Flood Control District 3 and Moulton Community Medical Clinic District (2025 edition); stops for the day at first platform refusal.'
+
+- directory: tx-coke-tax-districts
+  state: TX
+  county: Coke
+  county_geoid: '48081'
+  publisher: Coke County Tax Assessor-Collector
+  landing_url: https://www.co.coke.tx.us/page/Tax.Rate
+  edition_link:
+    href_pattern: null
+    text_pattern: null
+    direct_url: https://www.co.coke.tx.us/page/Tax.Rate
+    pick: direct
+  format: html
+  shape: tx_county_tax_directory
+  term_date_order: none
+  skip_words: []
+  expected_refresh_by: '2027-06-01'
+  turnover_hold_on: null
+  edition_date: '2025'
+  last_election_date: '2026-05-02'
+  effective_from: null
+  expected_kinds:
+    - special_district
+  column_split: false
+  name_order: first_last
+  max_bytes: 15000000
+  notes: 'Coke County TX Tax Rate page hearing notices (2025) naming East Coke County Hospital District and West Coke County Hospital District directors via FOR/AGAINST/ABSENT roll-call lines; stops for the day at first platform refusal.'

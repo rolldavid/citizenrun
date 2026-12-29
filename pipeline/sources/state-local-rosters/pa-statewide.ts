@@ -76,16 +76,126 @@ function roleOf(kind: string, code: string) {
   return null;
 }
 
-// Independent checks on 2026-12-20 turned up inconsistent names or
-// expiration cycles. Require review of the affected offices before using
-// DCED alone for them. No name aliases or office assignments are inferred.
+// Two-paper corroboration scopes: Lycoming (all non-mayors; Williamsport is absent from the
+// county list and 25 tax collectors are the County Treasurer) and Indiana (tax collectors).
+// A DCED row in these scopes passes only when the county's own published list prints the same
+// person for the same municipality and office, taking the term end year from the county list.
 // https://lycomingcountypa.gov/Documents/Government/Departments/Voter%20Services/BoroughTownshipOfficials.pdf
 // https://www.indianacountypa.gov/wp-content/uploads/2026-Tax-Collectors-October.pdf
-function needsCountyReview(county: string, role: string) {
+export function requiresCountyCorroboration(county: string, role: string): boolean {
   return (
     (county === 'LYCOMING' && role !== 'Mayor') ||
     (county === 'INDIANA' && role === 'Tax Collector')
   );
+}
+
+export type PaCountyCorroborationRecord = {
+  readonly county: string;
+  readonly unitName: string;
+  readonly unitKind: 'borough' | 'township';
+  readonly role: string;
+  readonly personKey: string;
+  readonly termEndYear: string | null;
+  readonly sourceUrl: string;
+};
+
+export type PaCountyCorroborationIndex = ReadonlyMap<string, PaCountyCorroborationRecord>;
+
+function normalizePaCorroborationUnit(name: string): string {
+  return name
+    .toUpperCase()
+    .replace(/['’]/gu, '')
+    .replace(/[.-]/gu, ' ')
+    .replace(/\b(?:BORO|BOROUGH|TWP|TOWNSHIP)\b$/gu, '')
+    .replace(/\s+/gu, ' ')
+    .trim()
+    .replace(/\bST\b/gu, 'SAINT')
+    .replace(/\bMT\b/gu, 'MOUNT');
+}
+
+function normalizePaCorroborationRole(title: string | null): string | null {
+  if (!title) return null;
+  const t = title.trim().toLowerCase();
+  if (t === 'mayor' || t === 'mayor / executive') return 'Mayor';
+  if (t === 'tax collector') return 'Tax Collector';
+  if (
+    t === 'auditor' ||
+    t === 'elected auditor' ||
+    t === 'chair, auditors' ||
+    t === 'secretary, auditors'
+  ) {
+    return 'Auditor';
+  }
+  if (t === 'board of supervisors' || t === 'supervisor' || t === 'president / chairperson') {
+    return 'Board of Supervisors';
+  }
+  if (t === 'council' || t === 'council member') return 'Council';
+  return null;
+}
+
+function corroborationKey(
+  county: string,
+  unitName: string,
+  unitKind: 'borough' | 'township',
+  role: string,
+  personKey: string,
+): string {
+  return `${county.toUpperCase()}|${normalizePaCorroborationUnit(unitName)}|${unitKind}|${role}|${personKey}`;
+}
+
+export type PaCountyCorroborationRowLike = {
+  readonly county: string | null;
+  readonly unitName: string;
+  readonly unitKind: string | null;
+  readonly officeTitle: string | null;
+  readonly first: string | null;
+  readonly last: string | null;
+  readonly termEnd: string | null;
+  readonly sourceUrl: string;
+};
+
+/**
+ * Builds a two-paper corroboration index from Lycoming and Indiana county directory rows so
+ * matching DCED state rows can pass and adopt the county list's term end year.
+ */
+export function buildPaCountyCorroborationIndex(
+  rows: readonly (DirectoryRow | PaCountyCorroborationRowLike)[],
+): PaCountyCorroborationIndex {
+  const index = new Map<string, PaCountyCorroborationRecord>();
+  for (const item of rows) {
+    const isDirRow = 'unit' in item;
+    const countyRaw = isDirRow ? item.unit.county : item.county;
+    const unitName = isDirRow ? item.unit.name : item.unitName;
+    const unitKindRaw = isDirRow ? item.unit.kind : item.unitKind;
+    const officeTitle = isDirRow ? item.officeTitle : item.officeTitle;
+    const first = isDirRow ? (item.holder?.first ?? null) : item.first;
+    const last = isDirRow ? (item.holder?.last ?? null) : item.last;
+    const termEnd = isDirRow ? item.termEnd : item.termEnd;
+    const sourceUrl = item.sourceUrl;
+
+    if (!countyRaw || (unitKindRaw !== 'borough' && unitKindRaw !== 'township')) continue;
+    const county = countyRaw.toUpperCase().replace(/\s+COUNTY$/u, '');
+    if (county !== 'LYCOMING' && county !== 'INDIANA') continue;
+    const role = normalizePaCorroborationRole(officeTitle);
+    if (!role || !requiresCountyCorroboration(county, role)) continue;
+    const personKey = nameKey(first, last);
+    if (!personKey) continue;
+    const yearMatch = termEnd ? /^(\d{4})/u.exec(termEnd) : null;
+    const termEndYear = yearMatch?.[1] ?? null;
+    const k = corroborationKey(county, unitName, unitKindRaw, role, personKey);
+    if (!index.has(k)) {
+      index.set(k, {
+        county,
+        unitName,
+        unitKind: unitKindRaw,
+        role,
+        personKey,
+        termEndYear,
+        sourceUrl,
+      });
+    }
+  }
+  return index;
 }
 
 function firstMonday(year: number) {
@@ -93,11 +203,27 @@ function firstMonday(year: number) {
   return String(year) + '-01-0' + String(1 + ((8 - first.getUTCDay()) % 7));
 }
 
+/**
+ * First Tuesday after the first Monday of November in the odd-year PA municipal general election
+ * preceding `evenYear` (for example `2026` -> `'2025-11-04'`).
+ */
+export function paElectionDay(evenYear: number): string {
+  const electionYear = evenYear - 1;
+  const novFirst = new Date(Date.UTC(electionYear, 10, 1));
+  const dayOfMonth = 2 + ((8 - novFirst.getUTCDay()) % 7);
+  return `${String(electionYear)}-11-${String(dayOfMonth).padStart(2, '0')}`;
+}
+
 // A nightly workbook has independent last-edit dates for staggered seats.
-// A continuing entry may establish the structure of a three-member group,
-// but cannot establish a holder or affiliation after this cycle's turnover.
-// The 6-year check only excludes impossible entries. It supplies no dates.
-export function paRosterEvidence(quote: string, day: string) {
+// Clerks often enter newly elected officers into DCED between election day and the first Monday of
+// January; once read on or after the first Monday of January (past the turnover week), accept rows
+// edited strictly after election day (`asOf > paElectionDay(year)`), while strictly refusing any
+// edit made on or before election day.
+export function paRosterEvidence(
+  quote: string,
+  day: string,
+  corroboration?: PaCountyCorroborationIndex,
+) {
   const parts = quote.split(divider);
   const [county, id, unit, kind, code, title, name, party, end, asOf] = parts;
   if (
@@ -118,12 +244,12 @@ export function paRosterEvidence(quote: string, day: string) {
   const base = unit.replace(suffix, '');
   const year = cycle(day),
     remaining = Number(end) - year;
-  const current = asOf >= firstMonday(year);
+  const electionDay = paElectionDay(year);
+  const current = day >= firstMonday(year) && asOf > electionDay;
   const council = role?.role === 'Council' ? paCouncil(county, id, base, day) : null;
   if (
     !role ||
     role.title !== title ||
-    needsCountyReview(county, role.role) ||
     !base ||
     base === unit ||
     !/^\d{5}$/.test(id.slice(0, -1)) ||
@@ -132,10 +258,10 @@ export function paRosterEvidence(quote: string, day: string) {
     !/^20\d\d$/.test(end) ||
     ![2, 4, ...(role.seats === 3 ? [6] : [])].includes(remaining) ||
     !IsoDateSchema.safeParse(asOf).success ||
-    day < String(year) + '-01-08' ||
+    day < firstMonday(year) ||
     (role.role === 'Council'
-      ? asOf < firstMonday(Number(end) - 4)
-      : !current && (role.seats !== 3 || asOf < firstMonday(Number(end) - 6))) ||
+      ? asOf <= paElectionDay(Number(end) - 4)
+      : !current && (role.seats !== 3 || asOf <= paElectionDay(Number(end) - 6))) ||
     asOf > day ||
     !/^[A-Za-z .'-]{0,42}$/.test(party)
   )
@@ -148,26 +274,45 @@ export function paRosterEvidence(quote: string, day: string) {
     (person.role !== null && /^acting\b/iu.test(person.role))
   )
     return null;
+
+  const unitKind = kind === township ? 'township' : 'borough';
+  let effectiveTermEnd = end;
+  let corroborated = false;
+  if (requiresCountyCorroboration(county, role.role)) {
+    const pKey = nameKey(person.holder.first, person.holder.last);
+    const match =
+      corroboration !== undefined && pKey !== null
+        ? corroboration.get(corroborationKey(county, base, unitKind, role.role, pKey))
+        : undefined;
+    if (match === undefined) return null;
+    if (match.termEndYear !== null && /^20\d\d$/u.test(match.termEndYear)) {
+      effectiveTermEnd = match.termEndYear;
+    }
+    corroborated = true;
+  }
+
   const row = directoryRow({
     directory: PA_DCED_OFFICIALS.key,
-    unit: { state: 'PA', name: base, kind: kind === township ? 'township' : 'borough', county },
+    unit: { state: 'PA', name: base, kind: unitKind, county },
     officeTitle: title,
     holder: person.holder,
     role: person.role,
     party: party || null,
-    termEnd: end,
+    termEnd: effectiveTermEnd,
     readOn: day,
     asOf,
     sourceUrl: PA_REPORT_PAGE,
     quote,
   });
-  return rowCarriesContact(row) ? null : { ...role, row, id, code, county, current, council };
+  return rowCarriesContact(row)
+    ? null
+    : { ...role, row, id, code, county, current, council, corroborated };
 }
 
 // Single-person uses (including the affiliation reader) always require
 // an update in the current cycle, irrespective of the rest of the board.
-export function paEvidence(quote: string, day: string) {
-  const evidence = paRosterEvidence(quote, day);
+export function paEvidence(quote: string, day: string, corroboration?: PaCountyCorroborationIndex) {
+  const evidence = paRosterEvidence(quote, day, corroboration);
   return evidence?.current ? evidence : null;
 }
 
@@ -214,7 +359,11 @@ function excelDay(value: BiffCell | undefined) {
     : '';
 }
 
-export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
+export function paSheet(
+  table: readonly (readonly BiffCell[])[],
+  day: string,
+  corroboration?: PaCountyCorroborationIndex,
+) {
   const header = table[0];
   if (
     !header ||
@@ -272,6 +421,7 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
     const evidence = paRosterEvidence(
       [county, id, unit, kind, code, title, name, party, end, excelDay(v[9])].join(divider),
       day,
+      corroboration,
     );
     if (evidence !== null) group.valid.push(evidence);
     groups.set(key, group);
@@ -293,13 +443,17 @@ export function paSheet(table: readonly (readonly BiffCell[])[], day: string) {
   }
   return rows.length ? rows : null;
 }
-export function parsePaWorkbook(bytes: Uint8Array, day: string): DirectoryRead | null {
+export function parsePaWorkbook(
+  bytes: Uint8Array,
+  day: string,
+  corroboration?: PaCountyCorroborationIndex,
+): DirectoryRead | null {
   if (bytes.length > PA_EXPORT.maxBytes) return null;
   try {
     const sheets = readBiffWorkbook(bytes),
       sheet = sheets[0];
     if (!sheet || sheets.length !== 1) return null;
-    const rows = paSheet(sheet.rows, day);
+    const rows = paSheet(sheet.rows, day, corroboration);
     return rows
       ? {
           kind: 'ok',

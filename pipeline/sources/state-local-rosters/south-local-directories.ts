@@ -63,7 +63,9 @@ import {
   parseTnMonroeLocalDirectoryPdf,
   parseTnMontgomeryLocalDirectoryPdf,
   parseTnScottLocalDirectory,
+  parseTnScottOneidaSchoolBoard,
   parseTnScottSchoolBoard,
+  parseTnScottTownDirectory,
   parseTnSullivanLocalDirectory,
   parseTnTiptonLocalDirectoryPdf,
   parseTnUnicoiLocalDirectoryPdf,
@@ -257,6 +259,18 @@ export async function readSouthLocalDirectory(
         break;
       case 'tn-scott-school-board':
         rows = parseTnScottSchoolBoard(html, parseCtx);
+        break;
+      case 'tn-scott-town-of-huntsville':
+        rows = parseTnScottTownDirectory(html, parseCtx, 'Huntsville');
+        break;
+      case 'tn-scott-town-of-oneida':
+        rows = parseTnScottTownDirectory(html, parseCtx, 'Oneida');
+        break;
+      case 'tn-scott-town-of-winfield':
+        rows = parseTnScottTownDirectory(html, parseCtx, 'Winfield');
+        break;
+      case 'tn-scott-oneida-special-school-district':
+        rows = parseTnScottOneidaSchoolBoard(html, parseCtx);
         break;
       case 'tn-van-buren-local-directory':
         rows = parseTnVanBurenLocalDirectory(html, parseCtx);

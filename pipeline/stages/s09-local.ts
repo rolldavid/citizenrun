@@ -1566,6 +1566,7 @@ import { ensurePageIndexSnapshot, readPriorPageIndex } from '../crawlers/page-in
 import { readTemplateOutput } from '../templates/output.ts';
 import type { TemplateOutput } from '../templates/output.ts';
 import {
+  findWantedResults,
   holdListsOlderThanVote,
   listDays,
   startedVotesByOffice,
@@ -1578,7 +1579,12 @@ import {
   REPLACED,
   TERM_OVER,
 } from './local/later-vote-rows.ts';
-import type { LaterVoteRow, ListDayRow, ListNamesRow } from './local/later-vote-rows.ts';
+import type {
+  LaterVoteRow,
+  ListDayRow,
+  ListNamesRow,
+  WantedResultRow,
+} from './local/later-vote-rows.ts';
 import { rowsBefore, shownBefore } from './local/crawled-winners.ts';
 import { nameParts, samePersonName } from './derive/moved-seats.ts';
 import { priorYearEndPeriod, readHolderBaseline } from './derive/baseline.ts';
@@ -1733,6 +1739,8 @@ export const S09_LOCAL_FILES = {
   listDays: 'list_days',
   /** Stage-internal: the offices whose list is older than their last certified vote, for stage 10. */
   laterVotes: 'later_votes',
+  /** Stage-internal: boards whose list predates a past election with no certified result on file. */
+  wantedResults: 'wanted_results',
 } as const;
 
 /** The process's requests to webapi.legistar.com on its UTC day (D-770). */
@@ -5556,6 +5564,9 @@ export function districtHoldings(
       sinceProof: since === null ? null : proof,
       termEndProof: termEnd === null ? null : proof,
       website: null,
+      ...(holder.as_of !== undefined && holder.as_of <= holder.read_on
+        ? { listedOn: holder.as_of }
+        : {}),
     });
   }
   return holdings;
@@ -8409,6 +8420,7 @@ type RosterOutputs = {
   readonly listNames: readonly ListNamesRow[];
   readonly listDays: readonly ListDayRow[];
   readonly laterVotes: readonly LaterVoteRow[];
+  readonly wantedResults: readonly WantedResultRow[];
   readonly listed: readonly ListedHolderRow[];
   readonly partyConflicts?: readonly ConflictRow[];
   readonly elections: readonly CoopElectionRow[];
@@ -11468,6 +11480,7 @@ async function runRosters(
     ...office,
     seats: seats.get(office.slug) ?? office.seats,
   }));
+  const stateElections = await loadStateElections(ctx, state);
   const votesOf = startedVotesByOffice({
     state,
     today: ctx.today,
@@ -11479,9 +11492,17 @@ async function runRosters(
       results: stateResults,
       holds: winnerHolds,
     }).results,
-    elections: stateResults.length === 0 ? [] : await loadStateElections(ctx, state),
+    elections: stateResults.length === 0 ? [] : stateElections,
     termStarts: resolveTermStarts(input.officeRows, input.refs, stateTemplate),
   });
+  const wantedResults = findWantedResults({
+    today: ctx.today,
+    offices: voteOffices,
+    elections: stateElections,
+    results: stateResults,
+    readings,
+  });
+  add('', wantedResults.counts);
   // Who held an office before the new term: by the year-end holders, and by every list of then.
   const yearEnd = priorYearEndPeriod(ctx.today);
   const yearEndNames =
@@ -11683,6 +11704,7 @@ async function runRosters(
     listNames,
     listDays: afterVote.listDays,
     laterVotes: afterVote.rows,
+    wantedResults: wantedResults.rows,
     attempts: [...merged.attempts, ...linkAttempts, ...zeroYieldAttempts],
     capacity: pages.capacity,
     facts,
@@ -12617,6 +12639,9 @@ async function runState(
         : []),
       ...(rosters.laterVotes.length > 0
         ? [await opts.out.writeRows(S09_LOCAL_FILES.laterVotes, [...rosters.laterVotes])]
+        : []),
+      ...(rosters.wantedResults.length > 0
+        ? [await opts.out.writeRows(S09_LOCAL_FILES.wantedResults, [...rosters.wantedResults])]
         : []),
       await opts.out.writeRows(ATTEMPTS_FILE, [...rosters.attempts]),
       await opts.out.writeRows(CAPACITY_FILE, [...rosters.capacity]),
