@@ -994,7 +994,8 @@ describe('the worker smoke', () => {
       ...fields,
     });
 
-  // These are stately but hold no schedule: score.offices sends the first, which sends the second.
+  // These are stately but hold no schedule: score.offices sends the first, which sends the second, and
+  // an admin starts the last.
   const UNSCHEDULED_STATELY = new Set(['tiles.prewarm', 'places.overlaps', 'rooms.fill']);
   const registryRows = (): QueueRow[] =>
     Object.entries(JOB_POLICIES).map(([name, policy]) => ({
