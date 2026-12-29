@@ -139,10 +139,10 @@ describe('non-spring-2027 local cycle next-vote verification against committed t
       if (office.key === 'clearwater-cemetery-district-trustee') {
         expect(resolved).toEqual({
           nextVoteDate: '2030-11-05',
-          dateStatus: 'exact',
+          dateStatus: 'scheduled',
           inSpring2027Queue: false,
           seatsUp: 1,
-          source: 'rules_engine',
+          source: 'regular_schedule',
         });
       } else {
         expect(resolved).toEqual({
