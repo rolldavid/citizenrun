@@ -403,13 +403,16 @@ function StickyFrame({ testID, children, sideRoom = 0 }: FrameProps): JSX.Elemen
 }
 
 /**
- * Whether the bar's third action is its sign alone: on a small phone, and on any phone with larger
- * text. Run and Follow keep their words.
+ * Whether the bar's third action is its sign alone: on a small phone, on any phone with larger text,
+ * and beside a first button that says why nobody can run, which would break into two lines. Run and
+ * Follow keep their words.
  */
-function useSignAlone(): boolean {
+function useSignAlone(run: RunSlot): boolean {
   const layout = useBreakpoint();
   const larger = useLargerText();
-  return layout.breakpoint === 'compact' && (layout.isNarrow || larger);
+  return (
+    layout.breakpoint === 'compact' && (layout.isNarrow || larger || run.state === 'unavailable')
+  );
 }
 
 /** The office's actions in the layout asked for. It draws its props and holds no state of theirs. */
@@ -428,7 +431,7 @@ function OfficeActions({
   testID,
 }: OfficeRowProps): JSX.Element {
   const { t } = useTranslation('common');
-  const signAlone = useSignAlone();
+  const signAlone = useSignAlone(run);
   const idOf = (part: 'run' | 'follow' | 'bookmark' | 'share'): string =>
     partTestIDs?.[part] ?? `${testID}-${part}`;
 

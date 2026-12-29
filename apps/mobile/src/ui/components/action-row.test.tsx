@@ -664,6 +664,13 @@ describe('ActionRow', () => {
       ]);
       expect(wordsOf(screen.getByTestId(`${stickyDiscuss.testID}-follow`)), where).toBe('Follow');
     }
+    // "Filing closed" would break into two lines beside three words: the sign gives it the room.
+    const closed = {
+      ...stickyDiscuss,
+      run: { state: 'unavailable', label: 'Filing closed' },
+    } as unknown as typeof stickyDiscuss;
+    expect(asked(closed, 390).forms).toEqual([sign]);
+    expect(asked(closed, 820).forms).toEqual([word]);
     // The card beside the page has room for every word.
     const card = asked(stackedDiscuss, 1440);
     expect(card.forms).toEqual([{ look: 'button', size: 'md', fullWidth: true }]);
