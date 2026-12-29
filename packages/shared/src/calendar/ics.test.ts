@@ -289,9 +289,8 @@ describe('L-ics', () => {
       expect(event).toContain(`UID:${OFFICE_ID}-election@example.test`);
       expect(event).toContain('DTSTART;VALUE=DATE:20270504');
       expect(event).toContain('SUMMARY:Election day: Fixture School Board\\, Fixture City');
-      expect(event).toContain(
-        `DESCRIPTION:${SOURCE}\\nElection days can change. Check the source before you plan on it.`,
-      );
+      // The page that gives the day, and no advice about it.
+      expect(event).toContain(`DESCRIPTION:${SOURCE}`);
       expect(event.some((line) => line.startsWith('URL') && line.endsWith(SOURCE))).toBe(true);
       expect(body.toLowerCase()).not.toContain('follow');
     });

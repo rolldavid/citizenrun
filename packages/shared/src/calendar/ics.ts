@@ -227,7 +227,7 @@ export function buildCalendar(input: BuildCalendarInput): string {
         office: office.officeTitle,
         place: office.placeName,
       }),
-      lines: [url, t('calendar:dayCanChange')],
+      lines: [url],
       url,
       changedMs: instantMs(office.changedAt),
     });
