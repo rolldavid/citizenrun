@@ -106,6 +106,7 @@ export const profile = {
     electedTo: 'Elected to {{office}}',
     electionDay: 'Election',
     nextElectionDay: 'Next election',
+    day: '{{date}}',
     electedOn: 'Elected {{date}}',
     reelectedOn: 'Re-elected {{date}}',
     website: 'Website',

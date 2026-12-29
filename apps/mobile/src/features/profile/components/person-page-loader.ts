@@ -17,8 +17,9 @@ let loaded: PersonPageParts | null = null;
 let loading: Promise<PersonPageParts> | null = null;
 
 /**
- * Loads what draws a loaded person, once. The screen asks for it as it mounts, beside the person's own request, so the person's route
- * carries its frame and its loading blocks on its first load and none of the page's parts (D-1058).
+ * Loads what draws a loaded person, once. The screen asks for it as it mounts, beside the person's own
+ * request, so the person's route carries its frame and its loading blocks on its first load and none
+ * of the page's parts (D-1058).
  * A try that fails is forgotten, so the next one asks again.
  */
 export function loadPersonPage(): Promise<PersonPageParts> {

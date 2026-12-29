@@ -260,7 +260,7 @@ export function presentPersonTop(data: PersonReadyData, t: TFunction, ctx: Prese
   ): PersonLine => ({ id, title, place, note, officeId, officeHref: `/office/${slug}` });
   const election = (race: PersonCandidacyView, before: string | null = null): PersonDate => ({
     label: t('profile:person.electionDay'),
-    value: electionDayOf(race.electionDate, ctx),
+    value: t('profile:person.day', { date: electionDayOf(race.electionDate, ctx) }),
     line:
       joinDots(
         [before, statusWord(race.status, t)].filter((each) => each !== null),
@@ -309,7 +309,7 @@ export function presentPersonTop(data: PersonReadyData, t: TFunction, ctx: Prese
             : election(incoming)
           : {
               label: t('profile:person.nextElectionDay'),
-              value: electionDayOf(next, ctx),
+              value: t('profile:person.day', { date: electionDayOf(next, ctx) }),
               line: last === null ? null : electedWords(person, last, t, ctx),
             },
     };
