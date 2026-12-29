@@ -582,7 +582,7 @@ export function applyVerifiedBoardSizes(
         const rest = { ...office };
         delete rest.seats_known;
         delete rest.seat_count_known;
-        const nextFieldMeta = {
+        const nextFieldMeta: Record<string, FieldMetaRow> = {
           ...office.field_meta,
           seats: meta,
           body_size: meta,

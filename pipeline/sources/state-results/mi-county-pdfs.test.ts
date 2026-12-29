@@ -975,6 +975,7 @@ describe('mi-county-pdfs catalog and readers', () => {
           {
             key: 'census:26165',
             name: 'Wexford County',
+            folded: 'wexford county',
             kind: 'county' as const,
             active: true,
             countyGeoids: ['26165'],
@@ -982,6 +983,7 @@ describe('mi-county-pdfs catalog and readers', () => {
           {
             key: 'census:26075',
             name: 'Jackson County',
+            folded: 'jackson county',
             kind: 'county' as const,
             active: true,
             countyGeoids: ['26075'],
@@ -989,6 +991,7 @@ describe('mi-county-pdfs catalog and readers', () => {
           {
             key: 'census:2647340',
             name: 'Liberty township',
+            folded: 'liberty township',
             kind: 'township' as const,
             active: true,
             countyGeoids: ['26165'],
@@ -996,6 +999,7 @@ describe('mi-county-pdfs catalog and readers', () => {
           {
             key: 'census:2647320',
             name: 'Liberty township',
+            folded: 'liberty township',
             kind: 'township' as const,
             active: true,
             countyGeoids: ['26075'],

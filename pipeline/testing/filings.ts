@@ -3,7 +3,7 @@ import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { ElectionKindSchema, looksPersonal } from '@citizenrun/shared';
-import type { AllowedFilingRow, BFiling, Logger } from '@citizenrun/shared';
+import type { AllowedFilingRow, Logger } from '@citizenrun/shared';
 import { expect } from 'vitest';
 import { z } from 'zod';
 import type { PipelineEnv } from '../env.ts';
@@ -46,7 +46,7 @@ function strings(value: unknown, path: string): { path: string; text: string }[]
 }
 
 /** Fails the test naming the row index and field (never the value) when any string matches `looksPersonal` (D-084). */
-export function expectNoPersonalData(rows: readonly (ParsedFiling | BFiling)[]): void {
+export function expectNoPersonalData(rows: readonly unknown[]): void {
   rows.forEach((row, index) => {
     const found = strings(row, '').find((item) => looksPersonal(item.text));
     if (found !== undefined) {

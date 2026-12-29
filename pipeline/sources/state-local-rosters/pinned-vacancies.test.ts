@@ -388,7 +388,6 @@ describe('pinned council readers with explicit vacancies', () => {
       },
     };
     const merged = mergeRosterHolders({
-      state: 'OK',
       people: [],
       officeholders: [],
       holdings: [...placed.holdings, carriedFormer],

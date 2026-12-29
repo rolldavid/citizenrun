@@ -890,8 +890,11 @@ function extractHtmlRows($: ReturnType<typeof load>, pageHeading: string): TownP
     });
   };
 
-  const root = $('body').length > 0 ? $('body') : $.root();
-  const elements = root.find('h1, h2, h3, h4, h5, h6, table, li, p').toArray();
+  const elements = (
+    $('body').length > 0
+      ? $('body').find('h1, h2, h3, h4, h5, h6, table, li, p')
+      : $.root().find('h1, h2, h3, h4, h5, h6, table, li, p')
+  ).toArray();
   const insideTable = (el: (typeof elements)[number]): boolean => $(el).closest('table').length > 0;
 
   for (const el of elements) {

@@ -114,7 +114,7 @@ export type WaFinanceOfficeTarget = {
   readonly jurisdictionName: string;
   readonly countyName: string | null;
   readonly districtKey: string | null;
-  readonly seats: number;
+  readonly seats: number | null;
   readonly placeholder: boolean;
   readonly nextElectionDate?: string | null | undefined;
   readonly termLengthYears?: number | null | undefined;

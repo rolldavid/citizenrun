@@ -48,8 +48,11 @@ function makeBody(unitKey: string, url: string): GoverningBodyRow {
     name: 'City Council',
     office_type_ids: ['city-council'],
     site: origin,
+    platform: 'other',
     found_via: 'unit_website',
     pages: [{ url, role: 'members', page_kind: 'roster' }],
+    read_on: TODAY,
+    terms: { url: null, read_on: TODAY, decision: 'no_terms_found' },
   };
 }
 

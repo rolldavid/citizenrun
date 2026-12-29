@@ -189,8 +189,8 @@ function makeSingleSeatRecord(
         recurrence: 'reader',
       },
     ],
-    transition: overrides.transition,
-    overdue: overrides.overdue,
+    ...(overrides.transition !== undefined ? { transition: overrides.transition } : {}),
+    ...(overrides.overdue !== undefined ? { overdue: overrides.overdue } : {}),
   });
 }
 

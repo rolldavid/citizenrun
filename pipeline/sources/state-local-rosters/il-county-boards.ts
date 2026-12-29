@@ -1986,7 +1986,7 @@ function holderMatchesWinner(
   if (parsedWinner.last === null) return false;
   const parsedRow =
     rowHolder.first !== null && rowHolder.last !== null
-      ? { first: rowHolder.first, last: rowHolder.last }
+      ? { first: rowHolder.first, middle: rowHolder.middle, last: rowHolder.last }
       : parseName(words(rowHolder.full), 'first_last');
   if (parsedRow.last === null) return false;
   if (parsedWinner.first !== null && parsedRow.first !== null) {

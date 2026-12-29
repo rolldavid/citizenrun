@@ -26,7 +26,7 @@ function refRow(
   kind: BJurisdiction['kind'],
   countyGeoid: string,
   officeTypeId: string,
-  templateKey: string,
+  templateKey: string | null,
   seats: number,
   staggerFirst?: number,
 ): OfficeRefRow {

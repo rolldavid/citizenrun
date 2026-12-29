@@ -250,22 +250,18 @@ describe('fanOutWatchedPageChanges', () => {
     const carlinvilleWatch = makeWatch({
       state: 'IL',
       slug: 'il-carlinville-cusd-1-board-of-education',
-      title: 'Board of Education',
       jurisdiction_key: 'census:179058',
       office_type_id: 'school-board-member',
       district_key: 'tiger:unsd:1708430',
       seats: 7,
-      seat_structure: 'at_large_pool',
     });
     const gillespieWatch = makeWatch({
       state: 'IL',
       slug: 'il-gillespie-cusd-7-board-of-education',
-      title: 'Board of Education',
       jurisdiction_key: 'census:179059',
       office_type_id: 'school-board-member',
       district_key: 'tiger:unsd:1708431',
       seats: 7,
-      seat_structure: 'at_large_pool',
     });
 
     const coverage = buildCoverageFixture({
@@ -372,22 +368,18 @@ describe('fanOutWatchedPageChanges', () => {
     const spokaneMayorWatch = makeWatch({
       state: 'WA',
       slug: 'wa-spokane-city-mayor',
-      title: 'Mayor',
       jurisdiction_key: 'census:5367000',
       office_type_id: 'mayor',
       district_key: 'census:5367000',
       seats: 1,
-      seat_structure: 'numbered_division',
     });
     const ncMayorWatch = makeWatch({
       state: 'NC',
       slug: 'nc-raleigh-city-mayor',
-      title: 'Mayor',
       jurisdiction_key: 'census:3755000',
       office_type_id: 'mayor',
       district_key: 'census:3755000',
       seats: 1,
-      seat_structure: 'numbered_division',
     });
 
     const coverage = buildCoverageFixture({
@@ -1200,12 +1192,10 @@ describe('reconcileCandidacyEdition and invariant verification', () => {
     const watch = makeWatch({
       state: 'VA',
       slug: 'va-albemarle-county-board-of-supervisors',
-      title: 'Board of Supervisors',
       jurisdiction_key: 'tiger:county:51003',
       office_type_id: 'county-supervisor',
       district_key: 'tiger:county:51003',
       seats: 1,
-      seat_structure: 'numbered_division',
     });
 
     const coverage = buildCoverageFixture({
