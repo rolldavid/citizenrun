@@ -468,6 +468,8 @@ export const SELECTORS = {
   profile: {
     screen: 'profile.screen',
     settings: 'profile.settings',
+    // The gear in the bar of a phone.
+    settingsBar: 'profile.settings-bar',
     // The office an account runs for, in its header.
     runningChip: 'profile.running-chip',
     header: 'profile.header',

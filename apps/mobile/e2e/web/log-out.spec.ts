@@ -138,8 +138,10 @@ test('the next person stands in no screen of the one before', async ({
 }, testInfo) => {
   test.setTimeout(JOURNEY_TIMEOUT_MS);
   const isWide = testInfo.project.name.startsWith('desktop');
-  const open = (item: string): Promise<void> =>
-    page.getByTestId((isWide ? shell.rail : shell.tab).id(item)).click();
+  const open = async (item: string, path: string): Promise<void> => {
+    await page.getByTestId((isWide ? shell.rail : shell.tab).id(item)).click();
+    await expect(page).toHaveURL((url) => url.pathname === path);
+  };
   const search = page.getByTestId(explore.searchField);
   const second = await signUp(context);
   await signUp(context);
@@ -147,19 +149,21 @@ test('the next person stands in no screen of the one before', async ({
   // The first person leaves words in Explore and opens more of the screens the app keeps. No page is
   // loaded again from here on, which would end them all by itself.
   await page.goto('/');
-  await open('explore');
+  await open('explore', '/explore');
   await search.fill(WORDS);
   if (!isWide) {
-    await open('post');
+    await open('post', '/create');
     await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
+    await page.goBack();
+    await expect(page).toHaveURL((url) => url.pathname === '/');
   }
-  await open('activity');
-  if (isWide) await open('messages');
-  await open('profile');
+  await open('activity', '/activity');
+  if (isWide) await open('messages', '/messages');
+  await open('profile', '/profile');
   if (isWide) {
     await page.getByTestId(shell.account).click();
   } else {
-    await page.getByTestId(profile.settings).click();
+    await page.getByTestId(profile.settingsBar).click();
     await expect(page.getByTestId(settings.logout)).toBeVisible();
   }
   await page.evaluate(
@@ -177,7 +181,11 @@ test('the next person stands in no screen of the one before', async ({
   else await page.getByTestId(settings.logout).click();
   expect((await told).status()).toBe(204);
   await expect(page).toHaveURL(/^https?:\/\/[^/]+\/$/);
-  await page.getByTestId(landing.logIn).click();
+  // On a phone nothing the first person opened stays under Home. A wide window opened its tabs twice,
+  // with Messages between, and keeps the lower ones out of sight.
+  const logIn = page.getByTestId(landing.logIn);
+  if (!isWide) await expect(logIn).toHaveCount(1);
+  await logIn.filter({ visible: true }).click();
   await expect(page.getByTestId(auth.signIn)).toBeVisible();
 
   const email = emailOf(second);
@@ -185,10 +193,14 @@ test('the next person stands in no screen of the one before', async ({
   await page.getByTestId(auth.emailContinue).click();
   await expect(page.getByTestId(auth.codeField)).toBeVisible();
   await page.getByTestId(auth.codeField).fill(await readCode(page.request, email));
-  await open('explore');
-  await expect(search).toHaveValue('');
+  await open('explore', '/explore');
+  await expect(search.filter({ visible: true })).toHaveValue('');
+  const words = await search.evaluateAll((fields) =>
+    fields.map((field) => (field as HTMLInputElement).value),
+  );
+  expect(words.filter((value) => value !== '')).toEqual([]);
   if (!isWide) {
-    await open('post');
+    await open('post', '/create');
     await expect(page.getByTestId(post.starter.id('1'))).toBeVisible();
   }
   expect(await handleOnServer(page)).toBe(second);
