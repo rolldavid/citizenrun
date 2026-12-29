@@ -32,6 +32,7 @@ const db = () => testApp.deps.db;
 beforeEach(async () => {
   testApp = await createTestApp();
   testApp.deps.chatsClientMin = { ios: '1.4.0', android: '1.4.0', web: '1.4.0' };
+  await turn(testApp, 'room_joins_open', true);
   await turn(testApp, 'room_sends_open', true);
   me = await personOf(testApp);
   other = await personOf(testApp);
