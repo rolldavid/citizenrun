@@ -221,7 +221,8 @@ function adaptiveBackgroundElement(): ReactElement {
 function iosDarkElement(): ReactElement {
   const markSide = markSizeOnTile(ICON_SIDE);
   const at = (ICON_SIDE - markSide) / 2;
-  const box = { x: at, y: at, width: markSide, height: markSide };
+  // In the outline's own units: the gradient is scaled and moved with the shape it fills.
+  const box = { x: 0, y: 0, width: MARK.size, height: MARK.size };
   return (
     <Frame width={ICON_SIDE} height={ICON_SIDE}>
       <LinearGradientDef
