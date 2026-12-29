@@ -161,20 +161,30 @@ export function planVote(office: VoteOffice, userIssueIds: readonly string[]): V
   };
 }
 
-type FollowerDbRow = { user_id: string; notification_settings: unknown; issue_ids: string[] };
+type FollowerDbRow = {
+  user_id: string;
+  notification_settings: unknown;
+  issue_ids: string[];
+  told: boolean;
+};
 
 /**
- * One batch of active followers, each with their chosen issues in `issues.sort` order.
+ * One batch of active followers, each with their chosen issues in `issues.sort` order, and whether they
+ * have a notice of one of `toldKeys`: such a follower keeps their place in the batch, so that a second
+ * run of a job reads the same pages.
  */
 export async function voteFollowerBatch(
   db: Db | Tx,
   batch: FollowerBatch,
-): Promise<VoteFollower[]> {
-  // index: user_issues_pkey; followerBatchSql
+  toldKeys: readonly string[] = [],
+): Promise<(VoteFollower & { told: boolean })[]> {
+  // index: user_issues_pkey; notifications_one_dedupe; followerBatchSql
   const rows = await db.execute<FollowerDbRow>(
     sql`select u.id as user_id, u.notification_settings,
                array(select ui.issue_id from user_issues ui join issues i on i.id = ui.issue_id
-                     where ui.user_id = u.id order by i.sort) as issue_ids
+                     where ui.user_id = u.id order by i.sort) as issue_ids,
+               exists (select 1 from notifications n where n.user_id = u.id
+                         and n.dedupe_key = any(${sql.param([...toldKeys])}::text[])) as told
         from ${followerBatchSql(batch)}
         order by u.id
         limit ${NOTIFY_BATCH_SIZE}`,
@@ -184,6 +194,7 @@ export async function voteFollowerBatch(
     userId: row.user_id,
     notificationSettings: row.notification_settings,
     issueIds: row.issue_ids,
+    told: row.told,
   }));
 }
 

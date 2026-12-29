@@ -119,7 +119,7 @@ async function newVotes(payload: Of<'new_votes'>, ctx: JobContext, leg: Leg): Pr
   const offices = await readVoteOffices(ctx.db, payload);
   for (const office of offices) {
     // A second run can name another holder first, by issues chosen since.
-    const notTold = [...new Set(office.votes.map((vote) => vote.personId))].map((personId) =>
+    const toldKeys = [...new Set(office.votes.map((vote) => vote.personId))].map((personId) =>
       newVoteKey({ officeId: office.officeId, personId, bundleId }),
     );
     await tell(
@@ -127,14 +127,13 @@ async function newVotes(payload: Of<'new_votes'>, ctx: JobContext, leg: Leg): Pr
       leg,
       { part: 'office', targetId: office.officeId, personId: null },
       (after) =>
-        voteFollowerBatch(ctx.db, {
-          targetType: 'office',
-          targetIds: [office.officeId],
-          after,
-          notTold,
-        }),
-      (follower: VoteFollower) => {
-        const plan = planVote(office, follower.issueIds);
+        voteFollowerBatch(
+          ctx.db,
+          { targetType: 'office', targetIds: [office.officeId], after, notTold: [] },
+          toldKeys,
+        ),
+      (follower: VoteFollower & { told: boolean }) => {
+        const plan = follower.told ? null : planVote(office, follower.issueIds);
         return plan === null ? null : newVoteRow({ officeId: office.officeId, bundleId, ...plan });
       },
     );
