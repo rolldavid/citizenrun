@@ -43,7 +43,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/setup
-      - run: pnpm build:web && pnpm build:api && pnpm build:worker
+      - run: pnpm build:web && pnpm build:services
       - name: Start the end-to-end stack (migrates and seeds citizenrun_e2e)
         run: |
           nohup pnpm exec tsx scripts/e2e-stack.ts > "$RUNNER_TEMP/stack.log" 2>&1 &

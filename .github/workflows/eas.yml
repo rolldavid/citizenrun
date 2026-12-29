@@ -19,58 +19,102 @@ on:
 permissions:
   contents: read
 
-concurrency:
-  group: 'eas-${{ github.ref }}'
-  cancel-in-progress: false
-
 jobs:
-  build:
+  # The one release plan of the run, from the event, the ref, the commit, the profile and the
+  # platform. It has no environment and reads no secret, and every other job needs it: a refused
+  # request ends here.
+  plan:
     runs-on: ubuntu-24.04
-    timeout-minutes: 20
-    environment: "${{ startsWith(github.ref, 'refs/tags/v') && 'production' || 'staging' }}"
+    timeout-minutes: 10
+    outputs:
+      profile: ${{ steps.plan.outputs.profile }}
+      platform: ${{ steps.plan.outputs.platform }}
+      environment: ${{ steps.plan.outputs.environment }}
+      commit: ${{ steps.plan.outputs.commit }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: ./.github/actions/setup
-      - name: Check the tag against the app version
-        if: startsWith(github.ref, 'refs/tags/v')
-        shell: bash
-        run: |
-          set -euo pipefail
-          app_version="$(pnpm --silent --filter @citizenrun/mobile exec expo config --type public --json | jq -r .version)"
-          if [ "${GITHUB_REF_NAME#v}" != "$app_version" ]; then
-            echo "tag $GITHUB_REF_NAME does not match app version $app_version"
-            exit 1
-          fi
-      - name: Closed-test builds are Android only
-        if: inputs.profile == 'closed-test'
+        with:
+          fetch-depth: 0
+          filter: blob:none
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version-file: .nvmrc
+      - id: plan
         env:
-          PLATFORM: ${{ inputs.platform }}
-        run: test "$PLATFORM" = android || { echo "closed-test builds Android only"; exit 1; }
+          EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
+          INPUT_PROFILE: ${{ inputs.profile }}
+          INPUT_PLATFORM: ${{ inputs.platform }}
+        run: node scripts/release/plan-build.ts
+      - if: steps.plan.outputs.certificate == 'true'
+        uses: ./.github/actions/setup
       - name: Production Android builds need the signing certificate on the API
-        if: "(github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')) || (inputs.profile == 'production' && inputs.platform != 'ios')"
+        if: steps.plan.outputs.certificate == 'true'
         run: pnpm exec tsx scripts/release/android-certificate.ts
+
+  # Asks the build service for the builds of the plan. Green means they were taken into its queue. A
+  # run that is repeated asks only for the builds it does not have yet.
+  build:
+    needs: plan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: ${{ needs.plan.outputs.environment }}
+    concurrency:
+      group: 'eas-${{ github.ref }}'
+      cancel-in-progress: false
+    outputs:
+      builds: ${{ steps.order.outputs.builds }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
       - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9.0.2
         with:
           eas-version: 27.11.0
-          token: ${{ secrets.EXPO_TOKEN }}
-      - name: Start the EAS build
-        working-directory: apps/mobile
-        shell: bash
+      # Once more, right before the service is called: a job that is run again keeps the plan of its
+      # first run, and the released commit may have moved since.
+      - name: Check that the plan still holds
         env:
           EVENT_NAME: ${{ github.event_name }}
+          REF: ${{ github.ref }}
           INPUT_PROFILE: ${{ inputs.profile }}
           INPUT_PLATFORM: ${{ inputs.platform }}
-        run: |
-          set -euo pipefail
-          if [ "$EVENT_NAME" = workflow_dispatch ]; then
-            PROFILE="$INPUT_PROFILE"
-            PLATFORM="$INPUT_PLATFORM"
-          else
-            case "$GITHUB_REF_NAME" in
-              v*) PROFILE=production ;;
-              preview-*) PROFILE=preview ;;
-              *) echo "eas runs on a v*.*.* or preview-* tag, or by dispatch"; exit 1 ;;
-            esac
-            PLATFORM=all
-          fi
-          eas build --profile "$PROFILE" --platform "$PLATFORM" --non-interactive --no-wait
+        run: node scripts/release/plan-build.ts
+      # The one step that may order builds. This log is public: the script prints no answer of the
+      # service, and of the tool's messages only the error lines, without links and @names.
+      - name: Ask for the builds
+        id: order
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PROFILE: ${{ needs.plan.outputs.profile }}
+          PLATFORM: ${{ needs.plan.outputs.platform }}
+          COMMIT: ${{ needs.plan.outputs.commit }}
+        run: node ../../scripts/release/build-status.ts order
+
+  # Green means that every build of the plan is finished. It also runs when only one of two builds was
+  # taken. A build that is still running after two hours reads "not known yet" and is asked after
+  # again by running this job again.
+  finished:
+    needs: [plan, build]
+    if: ${{ !cancelled() && needs.build.outputs.builds != '' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 135
+    environment: ${{ needs.plan.outputs.environment }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.plan.outputs.commit }}
+      - uses: ./.github/actions/setup
+      - uses: expo/expo-github-action@5273c2136bd09c2a341fe3340d3e767ce5a13015 # v9.0.2
+        with:
+          eas-version: 27.11.0
+      - name: Wait for the builds to end
+        working-directory: apps/mobile
+        env:
+          EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+          PLATFORM: ${{ needs.plan.outputs.platform }}
+          BUILDS: ${{ needs.build.outputs.builds }}
+        run: node ../../scripts/release/build-status.ts outcome
