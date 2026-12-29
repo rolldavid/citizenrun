@@ -1,6 +1,6 @@
 import type { Handler } from 'hono';
-import { ErrorEnvelopeSchema, LogoutBodySchema } from '@citizenrun/shared';
-import type { LogoutBody } from '@citizenrun/shared';
+import { ErrorEnvelopeSchema, LogoutBodySchema, LogoutResultSchema } from '@citizenrun/shared';
+import type { LogoutBody, LogoutResult } from '@citizenrun/shared';
 import type { Deps } from '../../deps.ts';
 import { clearSessionCookie } from '../../middleware/session-cookie.ts';
 import { publicSessionOptions } from '../../middleware/session.ts';
@@ -13,8 +13,9 @@ const ERROR_RESPONSE = { 'application/json': { schema: ErrorEnvelopeSchema } };
 /**
  * E-AUTH-09 `POST /v1/auth/logout`: ends this session and deletes this device's push token; on the
  * web the cookie is cleared. With `signedInAt` it ends only the session signed in at that moment:
- * another one belongs to whoever came since, and nothing of it changes. An answer to a later try
- * (`again`) sets no cookie, because the browser may have a new one by the time it arrives.
+ * nothing of another one changes, and the 200 says that nothing ended and whose session is here. An
+ * answer to a later try (`again`) sets no cookie, because the browser may have a new one by the time
+ * it arrives, and takes no push token away, because the person may be signed in again with it.
  */
 export const logoutRoute = defineRoute({
   method: 'post',
@@ -28,6 +29,10 @@ export const logoutRoute = defineRoute({
     },
   },
   responses: {
+    200: {
+      description: 'Nothing ended: the request came with another session than the one it names.',
+      content: { 'application/json': { schema: LogoutResultSchema } },
+    },
     204: { description: 'Signed out; on the web the session cookie is cleared.' },
     400: { description: 'The request is not valid.', content: ERROR_RESPONSE },
     401: { description: 'The bearer token does not resolve.', content: ERROR_RESPONSE },
@@ -54,25 +59,30 @@ export function logoutHandler(deps: Deps): Handler<RouterEnv, string, LogoutInpu
     const body = c.req.valid('json');
     const session = c.get('session');
     const viewer = c.get('viewer');
-    const isAnother =
-      viewer !== null &&
-      body.signedInAt !== undefined &&
-      viewer.authenticatedAt.getTime() !== Date.parse(body.signedInAt);
-    if (!isAnother) {
+    const isAgain = body.again === true;
+    let other: LogoutResult | null = null;
+    if (viewer !== null && body.signedInAt !== undefined) {
+      const isNamed = viewer.authenticatedAt.getTime() === Date.parse(body.signedInAt);
+      if (!isNamed) {
+        const signedInAt = viewer.authenticatedAt.toISOString();
+        other = { ended: false, personId: viewer.userId, signedInAt };
+      }
+    }
+    if (other === null) {
       await logout(
         deps.db,
         session === null || viewer === null
           ? null
           : { sessionId: session.id, userId: viewer.userId },
-        body.pushToken ?? null,
+        isAgain ? null : (body.pushToken ?? null),
       );
     }
-    if (body.again === true) {
+    if (isAgain) {
       // The session middleware may have set one: the cleared cookie of a session that is over.
       c.header('Set-Cookie', undefined);
-    } else if (!isAnother && c.get('client')?.value.platform === 'web') {
+    } else if (other === null && c.get('client')?.value.platform === 'web') {
       clearSessionCookie(c, publicSessionOptions(deps.env.PUBLIC_URL));
     }
-    return c.body(null, 204);
+    return other === null ? c.body(null, 204) : c.json(other, 200);
   };
 }

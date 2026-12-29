@@ -27,6 +27,7 @@ export type PendingActionRecord = {
   action: PendingAction;
   from: 'page' | 'explore'; // where the press was made, which is where the person returns
   savedAt: string; // ISO 8601 UTC instant of the press
+  person?: string; // the id of who signed in after it, from when it begins to be done
 };
 
 /** What a visitor was sharing as they went to sign in: the thing, the page that names it and their words. */

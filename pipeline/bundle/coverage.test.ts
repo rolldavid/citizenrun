@@ -1236,6 +1236,7 @@ describe('the daily crawl counts', () => {
       kind,
       previous_change_sha256: kind === 'new' ? null : 'a'.repeat(64),
       change_sha256: kind === 'gone' ? null : 'c'.repeat(64),
+      previous_text_sha256: kind === 'new' ? null : 'b'.repeat(64),
       text_sha256: kind === 'gone' ? null : 'd'.repeat(64),
       observed_at: observedAt,
       previous_checked_at: null,

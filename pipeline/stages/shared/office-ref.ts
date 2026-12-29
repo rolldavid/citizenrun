@@ -158,6 +158,7 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
   const passPlaceKeys = PLACE_KEYED_RULES_STATES.has(state);
   const passJurisdictionKey =
     passPlaceKeys ||
+    (state === 'VT' && row.schedule === 'vt_muni_village') ||
     (state === 'NY' && row.schedule === 'ny_muni_town' && row.jurisdiction_kind === 'township');
   return {
     state,
@@ -166,6 +167,9 @@ export function toRulesOfficeRef(row: OfficeRefRow, state: string): OfficeRef {
     jurisdictionKind: row.jurisdiction_kind,
     ...(passJurisdictionKey ? { jurisdictionKey: row.jurisdiction_key } : {}),
     ...(passPlaceKeys ||
+    (state === 'ID' && row.schedule === 'id_county_commission') ||
+    (state === 'SD' && row.office_type_id === 'county-commission') ||
+    (state === 'NE' && row.office_type_id === 'county-commission') ||
     (state === 'WI' &&
       (row.template_key === 'school-board' || row.template_key === 'wi-muni-city-alderpersons')) ||
     (state === 'NY' &&

@@ -179,7 +179,7 @@ describe('useSettingsAccountViewModel', () => {
     expect(dataOf(hook.result.current).logoutAll.status).toBe('sending');
 
     await waitFor(() => {
-      expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
+      expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
     });
     expect(requestsTo('POST', '/v1/auth/logout-all').map((request) => request.body)).toEqual([{}]);
     expect(sessionFake.calls.filter((call) => call.op === 'endLocal')).toEqual([

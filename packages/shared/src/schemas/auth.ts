@@ -236,6 +236,16 @@ export const LogoutBodySchema = z
 
 export type LogoutBody = z.infer<typeof LogoutBodySchema>;
 
+/**
+ * The 200 of `POST /v1/auth/logout` (E-AUTH-09): nothing ended, because the request came with another
+ * session than the one it names. Whose it is and when it was signed in, as its own Me says.
+ */
+export const LogoutResultSchema = z
+  .object({ ended: z.literal(false), personId: z.uuid(), signedInAt: InstantSchema })
+  .meta({ id: 'LogoutResult' });
+
+export type LogoutResult = z.infer<typeof LogoutResultSchema>;
+
 /** The body of `POST /v1/auth/logout-all` (E-AUTH-10): empty. */
 export const LogoutAllBodySchema = z.object({}).meta({ id: 'LogoutAllBody' });
 

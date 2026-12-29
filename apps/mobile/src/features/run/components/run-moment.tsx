@@ -1,4 +1,5 @@
 import { illustrationFor } from '@citizenrun/cards';
+import { officeFilingWindow } from '@citizenrun/shared';
 import type { TFunction } from '@citizenrun/shared';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -7,11 +8,12 @@ import type { RunMoment as Moment } from '@/lib/run-request';
 import { RunCelebration } from '@/ui/components/run-celebration';
 import { RunQuestion } from '@/ui/components/run-question';
 import type { RunQuestionProps } from '@/ui/components/run-question';
-import { deadlineDate, officeRowClosing, officeRowPlace } from '@/ui/present';
+import { closingAhead, deadlineDate, officeRowPlace } from '@/ui/present';
 
 import { useRunMomentActions } from '../view-models/use-run-moment-actions';
 
-import { errorSentence, useRunPresent } from './run-plan-parts';
+import { errorSentence } from './run-plan-parts';
+import { useFilingPresent } from './use-filing-present';
 import { keepNumber } from './keep-number';
 import { presentRunLimit } from './present-run-limit';
 import type { PresentCtx } from './present-run-plan';
@@ -19,11 +21,10 @@ import type { PresentCtx } from './present-run-plan';
 /** The day filing closes, while it is still to come; null where nobody knows one. */
 function closesOf(
   { office }: Moment['ask'],
-  t: TFunction,
   ctx: PresentCtx,
 ): RunQuestionProps['office']['closes'] {
   const deadline = office.filingDeadline;
-  if (deadline === null || officeRowClosing(office, t, ctx).state !== 'open') {
+  if (deadline === null || !closingAhead(office, ctx.now)) {
     return null;
   }
   return deadlineDate(deadline.date, deadline.timezone ?? office.jurisdiction.timezone, ctx);
@@ -52,7 +53,7 @@ function failureOf(
  * gives way to the other, and while the last one leaves, `open` says which still stands.
  */
 export function RunMoment({ moment, open }: { moment: Moment; open: boolean }): JSX.Element {
-  const { t, ctx } = useRunPresent();
+  const { t, ctx } = useFilingPresent([officeFilingWindow(moment.ask.office)]);
   // The place of an office is written by the cards' catalog.
   useTranslation('cards');
   const { ask, step, chosen } = moment;
@@ -66,7 +67,7 @@ export function RunMoment({ moment, open }: { moment: Moment; open: boolean }): 
     <>
       <RunQuestion
         open={open && !celebrates && step.at !== 'opening'}
-        office={{ title, place, closes: closesOf(ask, t, ctx), illustration }}
+        office={{ title, place, closes: closesOf(ask, ctx), illustration }}
         // It leaves as it stood when the answer came.
         busy={step.at === 'sending' || celebrates}
         slow={actions.slow}

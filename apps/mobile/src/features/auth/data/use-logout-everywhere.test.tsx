@@ -58,7 +58,7 @@ describe('useLogoutEverywhere', () => {
     await waitFor(() => {
       expect(hook.result.current.status).toBe('idle');
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
     expect(endLocalCalls()).toEqual([{ op: 'endLocal', reason: 'logout_all' }]);
     expect(hook.result.current.errorCode).toBeNull();
   });
@@ -122,7 +122,7 @@ describe('useLogoutEverywhere', () => {
     });
 
     expect(stub.requests).toHaveLength(1);
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
   });
 
   it('does nothing while offline', () => {

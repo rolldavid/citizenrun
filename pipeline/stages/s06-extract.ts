@@ -488,6 +488,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
               quote: item.quote,
               evidence_kind: item.kind === 'scanned' ? 'scanned' : 'page',
               checked_at: checkedAt,
+              model: a.model,
               ...detailCols,
             },
             nameKey: key,
@@ -599,6 +600,7 @@ export function buildExtractOutputs(input: ExtractInput): ExtractOutputs {
         quote: row.quote,
         evidence_kind: row.evidence_kind,
         checked_at: row.checked_at,
+        ...(row.model === undefined ? {} : { model: row.model }),
         ...(keepSeat ? { seat_label: row.seat_label, seat_quote: row.seat_quote } : {}),
         ...(keepTermEnd ? { term_end: row.term_end, term_end_quote: row.term_end_quote } : {}),
       };

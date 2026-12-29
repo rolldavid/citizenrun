@@ -108,6 +108,8 @@ describe('the session of a browser over its tabs', () => {
     const [end, ...rest] = await reloaded.session.unconfirmedEnds();
     expect(rest).toEqual([]);
     expect(end?.signedInAt).toBe(A_SIGNED_IN);
+    // Who it was stays in no store.
+    expect(end?.personId).toBeNull();
 
     await end?.settle();
     expect(reloaded.api.isCookieless?.('/v1/me')).toBe(false);
@@ -118,6 +120,7 @@ describe('the session of a browser over its tabs', () => {
     const tab = await openTab({ id: A, signedInAt: A_SIGNED_IN });
     await tab.session.endLocal('logout');
     const [old] = await tab.session.unconfirmedEnds();
+    expect(old?.personId).toBe(A);
     tab.person = null;
     await signIn(tab, { id: B, signedInAt: B_SIGNED_IN });
     expect(await tab.session.unconfirmedEnds()).toEqual([]);

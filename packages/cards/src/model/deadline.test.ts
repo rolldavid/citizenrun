@@ -18,6 +18,7 @@ const TRACK: FilingTrack = {
   id: 'fixture-track-1',
   track: 'party_primary',
   opensOn: '2026-10-01',
+  openingBasis: null,
   closesOn: '2026-11-20',
   closesTime: null,
   timezone: ZONE,
@@ -90,6 +91,8 @@ describe('buildDeadlineModel', () => {
     expect(buildDeadlineModel(data(), t, FIXTURE_CTX)).toEqual({
       kickerLabel: 'Filing deadline',
       days: 5,
+      today: null,
+      open: true,
       caption: 'days left to file',
       closes: 'Filing closes Fri, Nov 20',
       office: 'County Treasurer',
@@ -122,10 +125,20 @@ describe('buildDeadlineModel', () => {
     expect(altTextSentences(data({ filingDeadline: null }), t, FIXTURE_CTX)).toEqual([]);
   });
 
-  it('the last day is 0 days', () => {
-    const today = buildDeadlineModel(data(deadlineOn('2026-11-15')), t, FIXTURE_CTX);
-    expect(today?.days).toBe(0);
-    expect(today?.caption).toBe('days left to file');
+  it('the last day is said and not counted, with its hour or that nobody knows it', () => {
+    const last = data(deadlineOn('2026-11-15'));
+    expect(buildDeadlineModel(last, t, FIXTURE_CTX)).toMatchObject({
+      days: 0,
+      today: 'Today',
+      caption: 'last day to file',
+      closes: 'Filing closes Sun, Nov 15, hour not known',
+    });
+    const said = altText(last, t, FIXTURE_CTX);
+    expect(said).toMatch(/^Today is the last day to file for /u);
+    expect(said).toContain('Filing closes Sunday, November 15, 2026, hour not known.');
+    expect(said).not.toMatch(/\b0 days/u);
+    const timed = buildDeadlineModel(data(deadlineOn('2026-11-15', '17:00')), t, FIXTURE_CTX);
+    expect(timed?.closes).toBe('Filing closes Sun, Nov 15 at 5:00 pm Pacific');
     const one = buildDeadlineModel(data(deadlineOn('2026-11-16')), t, FIXTURE_CTX);
     expect(one?.caption).toBe('day left to file');
   });
@@ -152,9 +165,31 @@ describe('buildDeadlineModel', () => {
     expect(at('2026-11-16T08:00:00Z')).toBeNull();
   });
 
-  it('counts down to the deadline before the filing window opens', () => {
+  it('counts no days left to file before filing opens, and does once its day has come', () => {
     const item = data({ filingOpens: '2026-11-16', filingStatus: 'not_open_yet' });
-    expect(buildDeadlineModel(item, t, FIXTURE_CTX)?.days).toBe(5);
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)).toBeNull();
+    expect(altTextSentences(item, t, FIXTURE_CTX)).toEqual([]);
+    const opened = { ...FIXTURE_CTX, now: new Date('2026-11-16T08:00:00Z') };
+    expect(buildDeadlineModel(item, t, opened)).toMatchObject({
+      days: 4,
+      caption: 'days left to file',
+    });
+  });
+
+  it('counts to the closing day in neutral words where the opening is not known', () => {
+    const item = data({ filingOpens: null, filingStatus: 'opens_not_known' });
+    expect(buildDeadlineModel(item, t, FIXTURE_CTX)).toMatchObject({
+      days: 5,
+      caption: 'days to go',
+      open: false,
+      closes: 'Filing closes Fri, Nov 20',
+    });
+    expect(altTextSentences(item, t, FIXTURE_CTX)[0]).toBe(
+      'Filing for County Treasurer, Fixture Wren County, ZZ, closes in 5 days.',
+    );
+    // The law sets no opening: filing is open, and the days to file are counted.
+    const noOpening = data({ filingOpens: null, filingStatus: 'open' });
+    expect(buildDeadlineModel(noOpening, t, FIXTURE_CTX)?.caption).toBe('days left to file');
   });
 
   it('the kicker by trigger', () => {

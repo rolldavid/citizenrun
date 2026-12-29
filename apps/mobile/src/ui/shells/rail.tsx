@@ -476,7 +476,7 @@ export function Rail({
     >
       <View style={[EDGE, { backgroundColor: theme.color.ruleSoft }]} pointerEvents="none" />
       <View style={labeled ? MARK_LABELED : MARK_ICONS}>
-        <Lockup form={labeled ? 'full' : 'tile'} capHeight={size.wordmarkCap.rail} />
+        <Lockup form={labeled ? 'full' : 'mark'} capHeight={size.wordmarkCap.rail} />
       </View>
       <View style={labeled ? SEARCH_ROOM : SEARCH_ROOM_ICONS}>
         {search === null ? null : <SearchControl variant={variant} search={search} />}

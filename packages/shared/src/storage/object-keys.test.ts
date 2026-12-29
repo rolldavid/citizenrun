@@ -6,6 +6,8 @@ import {
   avatarUserPrefix,
   civicFormKey,
   civicPhotoKey,
+  exportAttemptKey,
+  exportIdOfKey,
   exportKey,
   exportUserPrefix,
   incomingUploadKey,
@@ -74,6 +76,7 @@ describe('L-object-keys', () => {
 
   it('export keys', () => {
     expect(exportKey(USER, EXPORT)).toBe(`exports/${USER}/${EXPORT}.json`);
+    expect(exportAttemptKey(USER, EXPORT, UPLOAD)).toBe(`exports/${USER}/${EXPORT}/${UPLOAD}.json`);
     expect(exportUserPrefix(USER)).toBe(`exports/${USER}/`);
     for (const prefix of [
       exportUserPrefix(USER),
@@ -82,6 +85,21 @@ describe('L-object-keys', () => {
       avatarUploadPrefix(USER, UPLOAD),
     ]) {
       expect(prefix.endsWith('/')).toBe(true);
+    }
+  });
+
+  it('the export of an export key', () => {
+    expect(exportIdOfKey(exportKey(USER, EXPORT))).toBe(EXPORT);
+    expect(exportIdOfKey(exportAttemptKey(USER, EXPORT, UPLOAD))).toBe(EXPORT);
+    for (const other of [
+      `exports/${USER}/`,
+      `exports/${USER}/${EXPORT}`,
+      `exports/${USER}/${EXPORT}/notes.json`,
+      `exports/${USER}/${EXPORT}/${UPLOAD}/${UPLOAD}.json`,
+      `trash/exports/${USER}/${EXPORT}.json`,
+      `exports/${USER.toUpperCase()}/${EXPORT}.json`,
+    ]) {
+      expect(exportIdOfKey(other)).toBeNull();
     }
   });
 
@@ -98,6 +116,9 @@ describe('L-object-keys', () => {
       expect(() => avatarUserPrefix(id)).toThrow(RangeError);
       expect(() => exportKey(id, EXPORT)).toThrow(RangeError);
       expect(() => exportKey(USER, id)).toThrow(RangeError);
+      expect(() => exportAttemptKey(id, EXPORT, UPLOAD)).toThrow(RangeError);
+      expect(() => exportAttemptKey(USER, id, UPLOAD)).toThrow(RangeError);
+      expect(() => exportAttemptKey(USER, EXPORT, id)).toThrow(RangeError);
       expect(() => exportUserPrefix(id)).toThrow(RangeError);
     }
     const heic = 'image/heic' as UploadContentType; // a caller outside the type, as untyped input would be

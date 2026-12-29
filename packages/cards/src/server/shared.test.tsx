@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs';
-import type { SharedThing, TFunction } from '@citizenrun/shared';
+import type { SharedThing, ShareStatement, TFunction } from '@citizenrun/shared';
 import type { ReactElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 import { beforeAll, describe, expect, it } from 'vitest';
@@ -206,10 +206,39 @@ describe('the words of a shared thing', () => {
     expect(linesOf('2027-04-15')).toEqual(['Filing closes in 90 days', 'Thu, Apr 15']);
     expect(linesOf('2027-04-16')).toEqual(['Filing closes Apr 16, 2027']);
     expect(linesOf('2028-01-14')).toEqual(['Filing closes Jan 14, 2028']);
+    // The last day is said, not counted, and in its words what nobody knows of it.
+    const last = buildSharedCard(officeClosingOn('2027-01-15'), tEn, SHARED_CTX, WITH_PHOTO);
+    expect(last).toMatchObject({
+      kicker: 'Filing closes today',
+      lines: [{ text: 'Fri, Jan 15, hour not known' }],
+      soon: true,
+    });
     // In a row the year is said where it is another one.
     const row = (date: string) => buildSharedRow(officeClosingOn(date), tEn, SHARED_CTX).lines[1];
     expect(row('2027-12-17')).toBe('Filing closes Dec 17');
     expect(row('2028-01-14')).toBe('Filing closes Jan 14, 2028');
+  });
+
+  it('counts no days while filing is not known to be open', () => {
+    const cardOf = (filing: Parameters<typeof officeClosingOn>[1]) => {
+      const model = buildSharedCard(
+        officeClosingOn('2027-01-20', filing),
+        tEn,
+        SHARED_CTX,
+        WITH_PHOTO,
+      );
+      if (model.kind !== 'poster') throw new Error('An office is drawn as a poster.');
+      return { soon: model.soon, lines: model.lines.map((line) => line.text) };
+    };
+    expect(cardOf({ filingStatus: 'open' }).soon).toBe(true);
+    expect(cardOf({ filingStatus: 'not_open_yet', filingOpens: '2027-01-18' })).toEqual({
+      soon: false,
+      lines: ['Filing opens Jan 18, 2027', 'Filing closes Jan 20, 2027'],
+    });
+    expect(cardOf({ filingStatus: 'opens_not_known' })).toEqual({
+      soon: false,
+      lines: ['Filing closes Jan 20, 2027'],
+    });
   });
 
   it('every row says what is shared, and who or where', () => {
@@ -557,6 +586,38 @@ describe('shared card checks', () => {
     );
     expect(held).not.toContain('SB 12');
     expect(held).toContain('We are checking this vote record.');
+  });
+
+  it('says that a race was uncontested only where the votes bear it out, on the card and in its text', () => {
+    const shared = sharedOf('resultWon');
+    if (shared.type !== 'result' || shared.statement?.template !== 'share.result_won') {
+      throw new Error('The fixture is a result with a winner.');
+    }
+    const { count: _count, winner, ...values } = shared.statement.values;
+    const said = (verdict: object, named = true): { title: string; sentence: string } => {
+      const statement = {
+        template: 'share.result_unopposed',
+        values: { ...values, winner: named ? winner : null, ...verdict },
+      } as ShareStatement;
+      const thing: SharedThing = { ...shared, statement };
+      return {
+        title: buildSharedRow(thing, tEn, SHARED_CTX).title,
+        sentence: shareSentence(statement, tEn, 'en'),
+      };
+    };
+    const borneOut = said({ nobodyElseRan: true });
+    expect(borneOut.title).toBe('The race was uncontested');
+    expect(borneOut.sentence).toContain('The race was uncontested.');
+    // The last is from before the verdict was sent.
+    for (const verdict of [{ nobodyElseRan: false }, {}]) {
+      const { title, sentence } = said(verdict);
+      expect(title).toBe('No other candidate listed');
+      expect(sentence).toContain('Fixture Holder won ');
+      expect(sentence).toContain('No other candidate was listed.');
+      expect(said(verdict, false).sentence).toMatch(
+        /: no other candidate was listed in the race on /u,
+      );
+    }
   });
 
   it('says that a result is not final, on the card and in a cell', () => {

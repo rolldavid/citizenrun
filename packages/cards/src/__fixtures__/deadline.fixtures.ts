@@ -13,6 +13,7 @@ const TRACK: FilingTrack = {
   id: 'fixture-track-1',
   track: 'nonpartisan',
   opensOn: '2026-10-01',
+  openingBasis: null,
   closesOn: '2026-11-27',
   closesTime: null,
   timezone: ZONE,
@@ -57,6 +58,7 @@ function closing(
     timezone?: string;
     track?: Partial<FilingTrack>;
     office?: Partial<OfficeSummary>;
+    election?: Partial<ElectionView>;
     trigger?: DeadlineData['trigger'];
   } = {},
 ): DeadlineData {
@@ -68,6 +70,7 @@ function closing(
       ...ELECTION,
       filingDeadline: { date, time, timezone },
       tracks: [{ ...TRACK, closesOn: date, closesTime: time, timezone, ...overrides.track }],
+      ...overrides.election,
     },
     trigger: overrides.trigger ?? 'closing',
     pinned: false,
@@ -77,7 +80,12 @@ function closing(
 /** The Deadline canvas: one fixture per state of the card. */
 export const DEADLINE_FIXTURES: Readonly<
   Record<
-    'twelveDays' | 'fiveDaysFeeUnknown' | 'closingTime' | 'twoLineOffice' | 'hundredDays',
+    | 'twelveDays'
+    | 'fiveDaysFeeUnknown'
+    | 'fiveDaysOpeningUnknown'
+    | 'closingTime'
+    | 'twoLineOffice'
+    | 'hundredDays',
     DeadlineData
   >
 > = {
@@ -87,6 +95,11 @@ export const DEADLINE_FIXTURES: Readonly<
   fiveDaysFeeUnknown: closing(FIXTURE_FIVE_DAYS, {
     track: { feeCents: null },
     office: { filingFeeCents: null },
+  }),
+  // Five days to a closing date whose opening is not known: neutral words, and no pill.
+  fiveDaysOpeningUnknown: closing(FIXTURE_FIVE_DAYS, {
+    election: { filingOpens: null, filingStatus: 'opens_not_known' },
+    track: { opensOn: null },
   }),
   // A sourced closing hour in the office's own zone, which is never converted.
   closingTime: closing('2026-11-27', {

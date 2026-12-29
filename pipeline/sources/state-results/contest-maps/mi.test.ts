@@ -397,4 +397,54 @@ describe('Michigan county result placement', () => {
     );
     expect(resolveOffice(row('Mayor City of Alpena'), parse)).toBe('mi-alpena-mayor');
   });
+
+  it('resolves abbreviated Twp. and reversed Michigan township titles', () => {
+    const parse: ParseContext = {
+      ...context(
+        {
+          slug: 'mi-canton-clerk',
+          title: 'Canton charter township Clerk',
+          districtKey: 'tiger:cousub:2616313120',
+          officeTypeId: 'city-officer',
+          jurisdictionKey: 'census:2613120',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'mi-canton-supervisor',
+          title: 'Canton charter township Supervisor',
+          districtKey: 'tiger:cousub:2616313120',
+          officeTypeId: 'town-executive',
+          jurisdictionKey: 'census:2613120',
+          placeholder: false,
+          seats: 1,
+        },
+        {
+          slug: 'mi-canton-trustee',
+          title: 'Canton charter township Trustee',
+          districtKey: 'tiger:cousub:2616313120',
+          officeTypeId: 'town-board',
+          jurisdictionKey: 'census:2613120',
+          placeholder: false,
+          seats: 4,
+        },
+      ),
+      jurisdictions: [
+        {
+          key: 'census:2613120',
+          kind: 'township',
+          name: 'Canton charter township',
+          parentKey: null,
+        },
+      ],
+    };
+
+    expect(resolveOffice(row('Township Clerk for Canton Twp'), parse)).toBe('mi-canton-clerk');
+    expect(resolveOffice(row('Canton Twp. Supervisor 4 Year Term'), parse)).toBe(
+      'mi-canton-supervisor',
+    );
+    expect(resolveOffice(row('Township Trustee for Canton Charter Twp.'), parse)).toBe(
+      'mi-canton-trustee',
+    );
+  });
 });

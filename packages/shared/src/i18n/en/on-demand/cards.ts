@@ -55,6 +55,10 @@ export const cards = {
     resultDecided_other: '{{office}}, {{place}}: decided by {{count, number}} votes on {{date}}.',
     resultUnopposed: '{{winner}} won {{office}}, {{place}}, on {{date}}. The race was uncontested.',
     resultUnopposedBy: '{{office}}, {{place}}: the race on {{date}} was uncontested.',
+    resultNoneListed:
+      '{{winner}} won {{office}}, {{place}}, on {{date}}. No other candidate was listed.',
+    resultNoneListedBy:
+      '{{office}}, {{place}}: no other candidate was listed in the race on {{date}}.',
     resultKept:
       '{{office}}, {{place}}: voters kept the holder in office on {{date}}, with {{share}} yes.',
     resultKeptNoShare: '{{office}}, {{place}}: voters kept the holder in office on {{date}}.',
@@ -141,6 +145,8 @@ export const cards = {
     officeEnded: 'This government ended {{date}}',
     officeRetired: 'Not in the newest data we hold',
     dateAt: '{{date}} at {{time}}',
+    dateNoHour: '{{date}}, hour not known',
+    closesToday: 'Filing closes today',
     dateAbout: 'About {{date}}',
     turnout: 'About {{share}} turnout',
     kept: 'Kept in office.',

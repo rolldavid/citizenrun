@@ -195,7 +195,12 @@ function pendingRecordOf(value: unknown): PendingActionRecord | null {
   if (action === null || (from !== 'page' && from !== 'explore') || !isIsoInstant(savedAt)) {
     return null;
   }
-  return { action, from, savedAt };
+  // The version before kept no person.
+  const person = 'person' in value ? value.person : undefined;
+  if (person === undefined) {
+    return { action, from, savedAt };
+  }
+  return isMatch(person, UUID) ? { action, from, savedAt, person } : null;
 }
 
 /** Past its hour, or saved after `now`: a clock that moved back gives no longer life. */

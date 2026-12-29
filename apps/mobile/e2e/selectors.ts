@@ -468,6 +468,8 @@ export const SELECTORS = {
   profile: {
     screen: 'profile.screen',
     settings: 'profile.settings',
+    // The gear in the bar of a phone.
+    settingsBar: 'profile.settings-bar',
     // The office an account runs for, in its header.
     runningChip: 'profile.running-chip',
     header: 'profile.header',
@@ -691,6 +693,8 @@ export const SELECTORS = {
     // A visitor's "Sign in": in the bar at the top of a phone, and in the rail of a wide window.
     visitorLogIn: 'shell.visitor-log-in',
     railLogIn: 'shell.rail-log-in',
+    // The person's own button at the rail's foot, which opens the menu with Log out.
+    account: 'shell.account',
     // "Open Create": the tab bar's Post item on a phone, the rail's on a wider window.
     createOpenPhone: derived<'post'>('shell.tab', () => 'shell.tab-post'),
     createOpenDesktop: derived<'post'>('shell.rail', () => 'shell.rail-post'),

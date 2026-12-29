@@ -1,0 +1,10 @@
+{
+  "url": "https://raw.githubusercontent.com/openelections/openelections-data-tx/56d11bf4093b6751770e14a94f2475aca53cbee4/2026/counties/20261103__tx__general__tom_green__precinct.csv",
+  "fetchedAt": "2026-12-27T10:12:34.028Z",
+  "sha256": "09f80f696593426f60f06935be400805e8ba9aa2af69c50755abd036253028f6",
+  "contentType": "text/csv; charset=utf-8",
+  "originalSha256": "94961eee3bed8b7d74bb39f6d3985a139374e01fce62c39fcc89cb1c615bed35",
+  "transformations": [
+    "retained header, up to 4 precincts per appraisal district contest, and up to 4 non-appraisal rows"
+  ]
+}

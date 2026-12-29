@@ -16,6 +16,7 @@ import {
   readChangeEvents,
 } from '../crawl/change-events.ts';
 import type { ChangeEvent } from '../crawl/change-events.ts';
+import { comparePageTextNames } from '../crawl/name-diff.ts';
 import type { GoverningBodyRole, GoverningBodyRow } from '../crawl/registry-schema.ts';
 import { readCrawlInputs } from '../crawlers/inputs.ts';
 import type { CrawlInputs } from '../crawlers/inputs.ts';
@@ -157,6 +158,10 @@ export type ChangeCounts = {
   text_missing: number;
   /** The stored text is empty: a PDF with no text layer, which the crawl sends as a document. */
   empty_text: number;
+  /** Changed roster pages whose extracted names and vacancy mentions did not change. */
+  names_unchanged: number;
+  /** Changed roster pages whose new text lost all names with no vacancy language (read fault). */
+  layout_loss: number;
   /** Units whose findings are current: no request. */
   rechecked: number;
   entries: number;
@@ -171,6 +176,8 @@ function emptyCounts(): ChangeCounts {
     no_refs: 0,
     text_missing: 0,
     empty_text: 0,
+    names_unchanged: 0,
+    layout_loss: 0,
     rechecked: 0,
     entries: 0,
   };
@@ -425,6 +432,24 @@ export async function changeEntries(
     if (text.trim() === '') {
       counts.empty_text += 1;
       continue;
+    }
+    if (
+      (kept.pageKind === 'roster' || event.page_kind === 'roster') &&
+      event.previous_text_sha256 !== null
+    ) {
+      const oldBytes = await ctx.bucket.getBytes(bucketKeys.textCache(event.previous_text_sha256));
+      if (oldBytes !== null) {
+        const oldText = gunzipSync(oldBytes).toString('utf8');
+        const diff = comparePageTextNames(oldText, text);
+        if (!diff.shouldExtract) {
+          if (diff.kind === 'layout_loss') {
+            counts.layout_loss += 1;
+          } else {
+            counts.names_unchanged += 1;
+          }
+          continue;
+        }
+      }
     }
     const page: KeptPage = {
       ...kept,

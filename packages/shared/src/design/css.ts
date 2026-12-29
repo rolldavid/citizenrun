@@ -238,6 +238,15 @@ function glowCss(token: GlowToken): string {
   return `radial-gradient(circle,${rgba(token.color, token.peak)} 0%,${rgba(token.color, 0)} ${percent(token.fadeAt)})`;
 }
 
+/** The two colors of the logo's mark, each by itself: a drawing's stops take a color, not a gradient. */
+function markColors(theme: ThemeName): string[] {
+  const { stops } = gradient[theme].mark;
+  return [
+    `--gradient-mark-start:${stops[0]?.[0] ?? ''}`,
+    `--gradient-mark-end:${stops[1]?.[0] ?? ''}`,
+  ];
+}
+
 /** The properties that change with the theme: colors, gradients and shadows. */
 function themeProperties(theme: ThemeName): string[] {
   return [
@@ -245,6 +254,7 @@ function themeProperties(theme: ThemeName): string[] {
     ...CSS_GRADIENTS.map(
       (name) => `--gradient-${kebabCase(name)}:${linearGradientCss(gradient[theme][name])}`,
     ),
+    ...markColors(theme),
     ...CSS_SHADOWS.map((name) => `--shadow-${name}:${shadowCss(shadow[theme][name])}`),
   ];
 }
@@ -308,6 +318,10 @@ function documentPageRules(): string[] {
     `header{display:flex;align-items:center;min-height:${px(size.appBar)};border-bottom:${hairline} solid var(--rule-soft)}`,
     `header a{font:${strong};color:var(--text);text-decoration:none;min-height:${px(size.target)};display:inline-flex;align-items:center;gap:${px(space.x2)}}`,
     'header svg{flex:none}',
+    // The logo's mark: its gradient in the theme, and the name's color where the palette is forced.
+    'header stop{stop-color:var(--gradient-mark-start)}',
+    'header stop+stop{stop-color:var(--gradient-mark-end)}',
+    '@media (forced-colors:active){header path{fill:currentColor}}',
     'header a:hover,header a:focus-visible{text-decoration-line:underline}',
     `main{padding-top:${px(space.x8)};padding-bottom:${px(space.x12)}}`,
     // What stands under a document: a form keeps this room itself, the answer to it has none.

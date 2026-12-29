@@ -35,7 +35,9 @@ afterEach(() => {
 });
 
 describe('useLogout', () => {
-  it('reports sending, then goes to /', async () => {
+  // At the press, not once the device is done: every kept screen starts new as the session ends, and
+  // the page of the person who left would show for a moment as nobody's.
+  it('goes to / at the press and reports sending until the device is done', async () => {
     const hook = renderHook(() => useLogout());
     expect(hook.result.current.status).toBe('idle');
 
@@ -43,12 +45,12 @@ describe('useLogout', () => {
       hook.result.current.run();
     });
     expect(hook.result.current.status).toBe('sending');
-    expect(routerCalls).toEqual([]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
 
     await waitFor(() => {
       expect(hook.result.current.status).toBe('idle');
     });
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
     expect(sessionFake.calls).toContainEqual({ op: 'endLocal', reason: 'logout' });
   });
 
@@ -70,6 +72,6 @@ describe('useLogout', () => {
       expect(stub.requests).toHaveLength(1);
     });
     expect(sessionFake.calls).toEqual([{ op: 'endLocal', reason: 'logout' }]);
-    expect(routerCalls).toEqual([{ op: 'replace', path: '/explore' }]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
   });
 });

@@ -51,7 +51,7 @@ export const notifications = pgTable(
     ),
     index('notifications_user').on(table.userId, table.id.desc().nullsFirst()),
     index('notifications_unread')
-      .on(table.userId)
+      .on(table.userId, table.id.desc().nullsFirst())
       .where(sql`${table.readAt} is null`),
     uniqueIndex('notifications_one_dedupe')
       .on(table.userId, table.dedupeKey)

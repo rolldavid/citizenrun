@@ -1,3 +1,4 @@
+import { usePathname } from 'expo-router';
 import { useEffect, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { useTranslation } from 'react-i18next';
@@ -76,14 +77,23 @@ export function AccountMenu({
 }: AccountMenuProps): JSX.Element {
   const theme = useTheme();
   const { t } = useTranslation(['common', 'settings', 'errors']);
-  const [wanted, setWanted] = useState(false);
+  const path = usePathname();
+  // The page the press was made on. The wish ends with it, so a menu that comes late opens over no other.
+  const [wantedOn, setWantedOn] = useState<string | null>(null);
+  if (wantedOn !== null && wantedOn !== path) setWantedOn(null);
+  const wanted = wantedOn === path;
   const button = useRef<ViewInstance>(null);
   menuCode.useAhead(true);
   const { parts, failed, retry } = menuCode.useParts(wanted);
   // Where the code did not come the button is as before the press, and a toast offers it again.
   const open = wanted && !failed;
-  const onOpen = (): void => {
-    setWanted(true);
+  const onPress = (): void => {
+    // A second press before the menu is here takes the first one back.
+    if (open && parts === null) {
+      setWantedOn(null);
+      return;
+    }
+    setWantedOn(path);
     if (failed) retry();
   };
   useEffect(() => {
@@ -134,7 +144,7 @@ export function AccountMenu({
       feedback="fill"
       hover="fill"
       radius={radius.control}
-      onPress={onOpen}
+      onPress={onPress}
     >
       {labeled ? (
         <View style={[ROW, held]}>
@@ -182,7 +192,7 @@ export function AccountMenu({
         <parts.Menu
           open={open}
           onClose={() => {
-            setWanted(false);
+            setWantedOn(null);
           }}
           anchor={button}
           placement="above-start"

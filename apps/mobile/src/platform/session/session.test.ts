@@ -4,6 +4,7 @@ import type { MockInstance } from 'vitest';
 
 import { auth } from '@/platform/auth';
 import { pdf } from '@/platform/pdf';
+import { push } from '@/platform/push';
 import { queryClient } from '@/platform/query-client';
 import { restoreKey } from '@/platform/restore-key';
 import { PlatformNotReadyError } from '@/platform/shared';
@@ -181,6 +182,7 @@ const TOKEN = 'fixtureToken-' + 'x'.repeat(30);
 const NEXT_TOKEN = 'fixtureToken_' + 'y'.repeat(30);
 const EXPIRES_AT = '2026-12-25T00:00:00.000Z';
 
+const ENDED = 'session-ended-v1';
 const CONSOLE_METHODS = ['log', 'info', 'warn', 'error', 'debug', 'trace'] as const;
 let consoleSpies: MockInstance[] = [];
 
@@ -634,7 +636,7 @@ describe('session tokens', () => {
     expect(await phone.session.hydrate()).toBe('absent');
     expect(secure.deleteItemAsync).toHaveBeenCalledWith(TOKEN_KEY, STORE_OPTIONS);
     expect(secure.values.has(TOKEN_KEY)).toBe(false);
-    expect(fs.created).toEqual([MARKER]);
+    expect(fs.created).toEqual([ENDED, MARKER]);
     expect(getAuthorization()).toBeNull();
 
     // the next start finds the marker and keeps a token adopted since
@@ -642,7 +644,25 @@ describe('session tokens', () => {
     secure.deleteItemAsync.mockClear();
     expect(await (await load('native')).session.hydrate()).toBe('present');
     expect(secure.deleteItemAsync).not.toHaveBeenCalled();
-    expect(fs.created).toEqual([MARKER]);
+    expect(fs.created).toEqual([ENDED, MARKER]);
+  });
+
+  it('a reinstalled app whose keychain refuses once opens for nobody, and gets rid of the token later', async () => {
+    fs.files = new Set();
+    secure.values.set(TOKEN_KEY, TOKEN);
+    secure.failures.delete = 1;
+    expect(await (await load('native')).session.hydrate()).toBe('absent');
+    expect(await (await load('native')).session.hydrate()).toBe('absent');
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
+
+    // The same where it refuses all through the first start.
+    fs.files = new Set();
+    secure.values.set(TOKEN_KEY, TOKEN);
+    secure.failures.delete = 9;
+    expect(await (await load('native')).session.hydrate()).toBe('absent');
+    secure.failures.delete = 0;
+    expect(await (await load('native')).session.hydrate()).toBe('absent');
+    expect(secure.values.has(TOKEN_KEY)).toBe(false);
   });
 
   it('marker present keeps the token', async () => {
@@ -658,16 +678,16 @@ describe('session tokens', () => {
     secure.values.set(TOKEN_KEY, TOKEN);
     const phone = await load('native');
     // what the device held when the details were forgotten
-    const seen: { tokenStored: boolean; markerCreated: number }[] = [];
+    const seen: { tokenStored: boolean; markerCreated: boolean }[] = [];
     const forgetRemembered = vi.spyOn(pdf, 'forgetRemembered').mockImplementation(() => {
-      seen.push({ tokenStored: secure.values.has(TOKEN_KEY), markerCreated: fs.created.length });
+      seen.push({ tokenStored: secure.values.has(TOKEN_KEY), markerCreated: fs.files.has(MARKER) });
       return Promise.resolve();
     });
 
     expect(await phone.session.hydrate()).toBe('absent');
     expect(forgetRemembered).toHaveBeenCalledTimes(1);
-    expect(seen).toEqual([{ tokenStored: false, markerCreated: 0 }]);
-    expect(fs.created).toEqual([MARKER]);
+    expect(seen).toEqual([{ tokenStored: false, markerCreated: false }]);
+    expect(fs.created).toEqual([ENDED, MARKER]);
     expect(secure.values.has(TOKEN_KEY)).toBe(false);
 
     // a forget that fails still creates the marker
@@ -677,7 +697,7 @@ describe('session tokens', () => {
     pdfFake.scriptForgetThrows(true);
     expect(await (await load('native')).session.hydrate()).toBe('absent');
     expect(pdfFake.calls).toEqual([{ op: 'forgetRemembered' }]);
-    expect(fs.created).toEqual([MARKER]);
+    expect(fs.created).toEqual([ENDED, MARKER]);
   });
 
   it('marker present forgets nothing', async () => {
@@ -706,11 +726,13 @@ describe('session tokens', () => {
     expect(pdfFake.calls).toEqual([{ op: 'forgetRemembered' }]);
     expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
     expect(authFake.calls).toEqual([{ op: 'clearProviderState' }]);
+    // What the screens read goes before the keychain is waited for: cleared after it, the cache could be
+    // the next person's already. The mark on disk holds the token back meanwhile.
+    expect(callOrder(clearUserData)).toBeLessThan(callOrder(clear));
     const deleteOrder = secure.deleteItemAsync.mock.invocationCallOrder;
-    expect(deleteOrder.every((order) => order < callOrder(clearUserData))).toBe(true);
-    expect(callOrder(clearUserData)).toBeLessThan(callOrder(forgetRemembered));
-    expect(callOrder(forgetRemembered)).toBeLessThan(callOrder(clear));
-    expect(callOrder(clear)).toBeLessThan(callOrder(clearProviderState));
+    expect(deleteOrder.every((order) => order > callOrder(clear))).toBe(true);
+    expect(deleteOrder.every((order) => order > callOrder(forgetRemembered))).toBe(true);
+    expect(deleteOrder.every((order) => order < callOrder(clearProviderState))).toBe(true);
 
     // a delete that works the first time is not repeated
     secure.deleteItemAsync.mockClear();
@@ -851,7 +873,6 @@ function constructions(): unknown[][] {
 }
 
 describe('the end of a session', () => {
-  const ENDED = 'session-ended-v1';
   const ENDING_KEY = 'session.ending';
 
   async function tokensLeft(session: Session): Promise<(string | null)[]> {
@@ -944,6 +965,44 @@ describe('the end of a session', () => {
     await Promise.all([ending, adopting]);
     expect(secure.values.get(TOKEN_KEY)).toBe(NEXT_TOKEN);
     expect(await (await load('native')).session.hydrate()).toBe('present');
+  });
+
+  it('a slow end takes nothing from the person who signs in meanwhile', async () => {
+    const phone = await load('native');
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    let release: () => void = () => undefined;
+    secure.setItemAsync.mockImplementationOnce(
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const ending = phone.session.endLocal('logout');
+    const adopting = phone.session.adopt({ token: NEXT_TOKEN, expiresAt: EXPIRES_AT });
+    expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
+    expect(storageFake.calls).toEqual([{ op: 'clearUserData' }]);
+    await vi.waitFor(() => {
+      expect(secure.setItemAsync).toHaveBeenCalledTimes(2);
+    });
+    release();
+    await Promise.all([ending, adopting]);
+    expect(queryClientFake.calls).toEqual([{ op: 'clear' }]);
+    expect(storageFake.calls).toEqual([{ op: 'clearUserData' }]);
+  });
+
+  it('a store that fails once still keeps the token to end its session after a restart', async () => {
+    const phone = await load('native');
+    await phone.session.adopt({ token: TOKEN, expiresAt: EXPIRES_AT });
+    secure.failures.set = 1;
+    await phone.session.endLocal('logout');
+    expect(await tokensLeft((await load('native')).session)).toEqual(['Bearer ' + TOKEN]);
+  });
+
+  it('takes the notifications of the person who left off the phone', async () => {
+    const phone = await load('native');
+    const clearDelivered = vi.spyOn(push, 'clearDelivered');
+    await phone.session.endLocal('logout');
+    expect(clearDelivered).toHaveBeenCalledTimes(1);
   });
 
   it('removes the filled forms too', async () => {

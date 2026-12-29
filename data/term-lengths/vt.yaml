@@ -1,0 +1,576 @@
+# Verified statutory two-year term lengths (4 V.S.A. § 491) for Vermont towns whose
+# Justice of the Peace office graduates from the under-1,000 placeholder template via
+# data/board-size-rules/vt-justices.yaml.
+schema_version: 1
+state: VT
+sources:
+  - url: https://legislature.vermont.gov/statutes/section/04/011/00491
+    year: 2026
+terms:
+  - unit_key: census:135956
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135969
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135966
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176659
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:114432
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176606
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:209679
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:140626
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:140640
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:209680
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176594
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:194166
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:140632
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176595
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176608
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135940
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:205561
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:205558
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176570
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:187834
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:140624
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176596
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176651
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135941
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176624
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135960
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:194167
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:202726
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176652
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135958
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:209674
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:209671
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135948
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176626
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:140628
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176633
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:140635
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:114426
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176586
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135951
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176597
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176575
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:202722
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:114408
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176634
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:209683
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176662
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:140641
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176581
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:140622
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:183937
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:191736
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:211471
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:209672
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176588
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:209677
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135945
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:114413
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135973
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:205562
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176637
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:114414
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176638
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176618
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135949
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:209675
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:205557
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:114431
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:114420
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176620
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176639
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:135959
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176628
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:191740
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176577
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:202723
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176578
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176658
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176648
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:176583
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false
+  - unit_key: census:114430
+    office_type_id: trial-judge
+    term_years: 2
+    source: 0
+    quote: 'The term of office of justices of the peace shall be two years, and shall commence on the first day of February next after their election.'
+    as_of: 2026
+    staggered: false

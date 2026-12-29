@@ -31,4 +31,5 @@ export type OfficeDetailFieldMeta = {
   partySelection?: FieldMeta;
   electorateCount?: FieldMeta;
   filingDeadline?: FieldMeta;
+  noDate?: FieldMeta;
 };

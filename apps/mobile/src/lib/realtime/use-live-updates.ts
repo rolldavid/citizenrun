@@ -10,7 +10,7 @@ import { session } from '@/platform/session';
 import { createRealtimeConnection } from './connection';
 import type { RealtimeConnection } from './connection';
 import { createDispatcher } from './dispatch';
-import { liveThread, showWhileForeground } from './live-thread';
+import { liveSocket, liveThread, showWhileForeground } from './live-thread';
 import { createPoller } from './polling';
 import { liveKeys } from './query-keys';
 import { systemTimers } from './timers';
@@ -49,6 +49,7 @@ function createRuntime(queryClient: QueryClient): Runtime {
     timers: systemTimers,
     poller,
   });
+  liveSocket.follow(() => connection.state() === 'open');
   return {
     queryClient,
     connection,

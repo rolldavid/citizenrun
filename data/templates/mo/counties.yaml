@@ -1835,3 +1835,241 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      # Missouri Constitutional Amendment 2 (approved Aug. 4, 2026, 1,045,763 to 313,950) eliminated
+      # the population exemption for charter counties, requiring an elected Jackson County Assessor
+      # alongside the November 4, 2025 county charter vote; first elected November 7, 2028.
+      - key: 'jackson-county-assessor'
+        office_type: 'county-assessor'
+        applies_to:
+          name_pattern: '^Jackson County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Assessor'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.mo.gov/petitions/2026BallotMeasures'
+            quote: 'Amendment 2 requires every charter county to elect a county assessor, removing the population-based exemption previously applied to Jackson County.'
+            citation: 'Mo. Const. Amendment 2 (Aug. 4, 2026); RSMo 53.010.1'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+          quote: 'and shall hold office for a term of four years, and until their successors are elected and qualified, unless sooner removed from office;'
+          citation: 'RSMo 53.010.1'
+        term_limit_terms: null
+        term_start:
+          value:
+            month: 1
+            day: 1
+            nth_weekday: null
+            year_offset: 1
+          source_url: 'https://www.jacksongov.org/files/sharedassets/public/v/1/our-county/2018-charter-updated-2023-single-pages.pdf'
+          quote: 'shall take office on January 1 following his or her election.'
+          citation: 'Jackson County Constitutional Home Rule Charter (as amended Nov. 4, 2025); Mo. Const. Amendment 2 (Aug. 4, 2026)'
+        schedule: 'mo_county_presidential'
+        track_set: 'mo_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.349'
+          quote: "Each declaration of candidacy for nomination in a primary election shall state the candidate's full name, residence address, office for which such candidate proposes to be a candidate, the party ticket on which he or she wishes to be a candidate and that if nominated and elected he or she will qualify."
+          citation: 'RSMo 115.349.3'
+        powers:
+          - power: 'property-assessment'
+            relevance: 3
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=137.115'
+            quote: 'The assessor shall annually assess all real property, including any new construction and improvements to real property, and possessory interests in real property at the percent of its true value in money set in subsection 5 of this section.'
+            citation: 'RSMo 137.115.1'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=53.010'
+            quote: 'The assessor shall be a resident of the county from which such person was elected.'
+            citation: 'RSMo 53.010.1'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+        effective_from:
+          value: '2029-01-01'
+          source_url: 'https://www.sos.mo.gov/petitions/2026BallotMeasures'
+          quote: 'Amendment 2 (approved Aug. 4, 2026, 1,045,763 to 313,950) requires an elected county assessor in Jackson County; first regular election November 7, 2028, term commencing January 1, 2029.'
+          citation: 'Mo. Const. Amendment 2 (Aug. 4, 2026); Jackson County Charter Amendment (Nov. 4, 2025)'
+      # Elected County Emergency Services (911) Boards (RSMo 190.335, 190.327, 190.329, 190.339).
+      # Statutory rule: seven-member nonpartisan board (three from each county commission district
+      # and one at-large chair) serving staggered four-year terms. Counties with statutory
+      # appointment clauses without countervailing county ballot proof — Greene and Stoddard
+      # (RSMo 190.335.11), Christian, Taney, and St. Francois (RSMo 190.335.12), and Scott
+      # (RSMo 190.328) — and active Missouri State Auditor Type 19 counties without verified county
+      # ballot, result, or filing proof remain excluded. Lawrence County elects its board on
+      # official April ballots despite the RSMo 190.335.11 continuation clause. Only counties with
+      # verified official election records are listed below, split by verified April municipal
+      # election parity (even vs. odd years).
+      - key: 'emergency-services-board-even'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:202054' # Chariton County
+            - 'census:168733' # Crawford County
+            - 'census:129428' # Daviess County
+            - 'census:190660' # Gasconade County
+            - 'census:107559' # Jefferson County
+            - 'census:129434' # Johnson County
+            - 'census:129435' # Lawrence County
+            - 'census:129439' # Nodaway County
+            - 'census:168765' # Ray County
+            - 'census:186218' # Saline County
+            - 'census:168775' # Washington County
+            - 'census:193626' # Webster County
+        title: '{jurisdiction} Emergency Services Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+            quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+            citation: 'RSMo 190.335.10'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+          citation: 'RSMo 190.335.10'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'In 1996, and thereafter, all terms of office shall be four years'
+          citation: 'RSMo 190.335.10'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'mo_county_april_even'
+        track_set: 'mo_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'the administrative control and management of the central dispatching of emergency services shall rest solely with the board, and the board shall employ all necessary personnel, affix their compensation and provide suitable quarters and equipment for the operation of the central dispatching of emergency services from the funds available for this purpose.'
+            citation: 'RSMo 190.339.3'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'The board shall have exclusive control of all gifts, property or money it may accept; of all interest of other proceeds which may accrue from the investment of such gifts or money or from the sale of such property; of all tax revenues collected by the county on behalf of the central dispatching of emergency services'
+            citation: 'RSMo 190.339.6'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'three members from each county commission district and one member at large'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+            quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+            citation: 'RSMo 190.335.10'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'ineligible for employment by the board within twelve months of termination of board service'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'Individual board members shall not be eligible for employment by the board within twelve months of termination of service as a member of the board.'
+            citation: 'RSMo 190.339.10'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'Of those first elected, four members from districts of the county commission shall be elected for terms of two years and two members from districts of the county commission and the member at large shall be elected for terms of four years. In 1996, and thereafter, all terms of office shall be four years'
+          citation: 'RSMo 190.335.10'
+      - key: 'emergency-services-board-odd'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: null
+          population_min: null
+          population_max: null
+          unit_keys:
+            - 'census:129423' # Audrain County
+            - 'census:129426' # Carroll County
+            - 'census:168729' # Cass County
+            - 'census:168760' # Phelps County
+        title: '{jurisdiction} Emergency Services Board'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 7
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+            quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+            citation: 'RSMo 190.335.10'
+          district_count: null
+          label_pattern: null
+        body_size:
+          value: 7
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+          citation: 'RSMo 190.335.10'
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'In 1996, and thereafter, all terms of office shall be four years'
+          citation: 'RSMo 190.335.10'
+        term_limit_terms: null
+        term_start: null
+        schedule: 'mo_county_april_odd'
+        track_set: 'mo_county_nonpartisan'
+        partisan:
+          value: false
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=115.124'
+          quote: 'Notwithstanding any other law to the contrary, in a nonpartisan election in any political subdivision or special district'
+          citation: 'RSMo 115.124.1'
+        powers:
+          - power: 'public-employee-bargaining'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'the administrative control and management of the central dispatching of emergency services shall rest solely with the board, and the board shall employ all necessary personnel, affix their compensation and provide suitable quarters and equipment for the operation of the central dispatching of emergency services from the funds available for this purpose.'
+            citation: 'RSMo 190.339.3'
+          - power: 'public-fund-investment'
+            relevance: 2
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'The board shall have exclusive control of all gifts, property or money it may accept; of all interest of other proceeds which may accrue from the investment of such gifts or money or from the sale of such property; of all tax revenues collected by the county on behalf of the central dispatching of emergency services'
+            citation: 'RSMo 190.339.6'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'three members from each county commission district and one member at large'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+            quote: 'three members shall be elected from each district of the county commission and one member shall be elected at large, such member to be the chairman of the board.'
+            citation: 'RSMo 190.335.10'
+        job_restrictions:
+          - kind: 'outside_employment_ban'
+            value: 'ineligible for employment by the board within twelve months of termination of board service'
+            source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.339'
+            quote: 'Individual board members shall not be eligible for employment by the board within twelve months of termination of service as a member of the board.'
+            citation: 'RSMo 190.339.10'
+        district: null
+        wikidata_position: null
+        roster_url: null
+        elected_in_part:
+          value: true
+          source_url: 'https://revisor.mo.gov/main/OneSection.aspx?section=190.335'
+          quote: 'Of those first elected, four members from districts of the county commission shall be elected for terms of two years and two members from districts of the county commission and the member at large shall be elected for terms of four years. In 1996, and thereafter, all terms of office shall be four years'
+          citation: 'RSMo 190.335.10'

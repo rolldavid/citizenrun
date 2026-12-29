@@ -213,7 +213,7 @@ export function layoutDeadlineThumb(
   model: Extract<ThumbModel, { kind: 'deadline' }>,
 ): DeadlineThumbLayout {
   const { panel } = DEADLINE;
-  const count = String(model.days);
+  const count = model.today ?? String(model.days);
   // The count is as large as its panel is wide, and no taller than the room over its baseline.
   const countSize = Math.min(
     fitNumber(count, panel.width - 2 * DEADLINE.countInset, CANVAS.type.thumb.deadlineCount),

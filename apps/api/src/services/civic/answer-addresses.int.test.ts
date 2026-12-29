@@ -16,6 +16,7 @@ import {
   insertCandidacy,
   insertElection,
   insertFilingTrack,
+  insertMoneySeatCycle,
   insertMoneySurfaceFixture,
   insertOffice,
   insertOfficeholder,
@@ -38,6 +39,7 @@ import { beforeEach, describe, expect, it, onTestFinished } from 'vitest';
 import type { z } from 'zod';
 import { createTestApp } from '../../testing/app.ts';
 import type { TestApp } from '../../testing/app.ts';
+import { addNoVoteColumn } from '../../testing/no-vote-column.ts';
 import { loadOfficeDetail } from '../offices/get-office.ts';
 import { loadPersonDetail } from '../people/get-person.ts';
 import { resetRecordContextCache } from '../records/context.ts';
@@ -87,6 +89,13 @@ type World = { officeIds: string[]; personIds: string[] };
 /** An office, its people and its race with an address in every place an answer reads one from. */
 async function world(): Promise<World> {
   const money = await insertMoneySurfaceFixture(db);
+  await insertMoneySeatCycle(db, {
+    officeId: money.officeId,
+    // A campaign is told of only by the name of a person on file.
+    personId: money.personIds[0] ?? null,
+    electionDate: '2024-11-05',
+    finish: 'winner',
+  });
   const record = await insertRecordFixture(db);
   await turnRecordSwitches(db, testApp.deps.clock, {
     records: true,
@@ -656,6 +665,7 @@ const NOT_FILLED: Readonly<Record<'office' | 'person', readonly string[]>> = {
   office: [
     // Made from a candidate id, or fixed: the national agency's own pages.
     '.raceOutside.sourceUrl',
+    '.raceCampaigns.campaigns[].sourceUrl',
     '.winLine.money.proof.sourceUrl',
     '.winPath.money.holders[].proof.sourceUrl',
     '.winPath.money.holders[].kinds.industries.proof.sourceUrl',
@@ -671,11 +681,7 @@ const SHAPES = { office: OfficeDetailSchema, person: PersonDetailSchema } as con
 
 describe('the addresses of an office answer and a person answer', () => {
   it('are sent where they are clean, and never where they hold personal data', async () => {
-    // The proof of a race without a vote, which the answers read and no migration has made yet.
-    await db.execute(sql`alter table results add column if not exists no_vote jsonb`);
-    onTestFinished(async () => {
-      await db.execute(sql`alter table results drop column no_vote`);
-    });
+    onTestFinished(await addNoVoteColumn(db));
     const made = await world();
     const clean = await answers(made);
     for (const kind of ['office', 'person'] as const) {

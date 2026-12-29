@@ -885,7 +885,7 @@ describe('buildConfig', () => {
       'expo-splash-screen',
       {
         image: './assets/images/splash-icon.png',
-        imageWidth: 177,
+        imageWidth: 175,
         resizeMode: 'contain',
         backgroundColor: color.light.bg,
         dark: { image: './assets/images/splash-icon-dark.png', backgroundColor: color.dark.bg },

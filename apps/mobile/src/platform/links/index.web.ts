@@ -178,19 +178,6 @@ function whenQuiet(work: () => void): Unsubscribe {
   };
 }
 
-/**
- * Whether this browser logged out of a session the server may still know: it then wrote the page for an
- * account nobody here is in. Asked before the first frame, so the store is read here if need be.
- */
-function isWrittenForSomeoneGone(): boolean {
-  void storage.hydrate();
-  try {
-    return storage.get('session.ending') !== null;
-  } catch {
-    return false; // not hydrated
-  }
-}
-
 /** What stands under `params`, `mode` and `data` for each route of L-public-page-data. */
 const PAGE_DATA_SHAPES = {
   office: { param: 'slug', list: null, mode: 'placeholder' },
@@ -224,6 +211,19 @@ function isPageData(value: unknown): value is PublicPageData {
   return shape.param === null
     ? Array.isArray(data[shape.list])
     : typeof params[shape.param] === 'string';
+}
+
+/**
+ * Whether this browser logged out of a session the server may still know: it then wrote the page for an
+ * account nobody here is in. Asked before the first frame, so the store is read here if need be.
+ */
+function isWrittenForSomeoneGone(): boolean {
+  void storage.hydrate();
+  try {
+    return storage.get('session.ending') !== null;
+  } catch {
+    return false; // not hydrated
+  }
 }
 
 let pageDataRead = false;

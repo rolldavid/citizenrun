@@ -1,4 +1,4 @@
-import { advanceSession } from '@/lib/session-generation';
+import { advanceSession, endSession } from '@/lib/session-generation';
 import type {
   ClientInfo,
   Session,
@@ -42,9 +42,14 @@ const state: {
   ends: [],
 };
 
-function endOf(signedInAt: string | null, init: RequestInit = {}): UnconfirmedEnd {
+function endOf(
+  signedInAt: string | null,
+  init: RequestInit = {},
+  personId: string | null = null,
+): UnconfirmedEnd {
   const end: UnconfirmedEnd = {
     signedInAt,
+    personId,
     init,
     settle: () => {
       state.ends = state.ends.filter((other) => other !== end);
@@ -77,7 +82,7 @@ export const session: Session = {
     return Promise.resolve();
   },
   endLocal: (reason) => {
-    advanceSession();
+    endSession();
     if (reason === 'logout') state.ends = [...state.ends, endOf(null)];
     calls.push({ op: 'endLocal', reason });
     return Promise.resolve();
@@ -120,8 +125,12 @@ export const sessionFake = {
     state.openThrows = error;
   },
   /** A session logged out of earlier that the server has not confirmed. */
-  scriptUnconfirmedEnd: (signedInAt: string | null, init?: RequestInit): void => {
-    state.ends = [...state.ends, endOf(signedInAt, init)];
+  scriptUnconfirmedEnd: (
+    signedInAt: string | null,
+    init?: RequestInit,
+    personId?: string | null,
+  ): void => {
+    state.ends = [...state.ends, endOf(signedInAt, init, personId)];
   },
   unconfirmedCount: (): number => state.ends.length,
   reset: (): void => {

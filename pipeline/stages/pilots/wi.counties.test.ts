@@ -373,15 +373,34 @@ describe('Wisconsin counties fragment', () => {
       expect(count(key), key).toBe(72);
     }
     expect(count('district-attorney')).toBe(70);
-    // The Blue Book's twelve county executives, its 26 elected coroners and one elected surveyor.
+    // The Blue Book's twelve county executives, 20 active elected coroners (excluding all 52
+    // appointed medical examiner counties, including the 6 abolished effective by January 4, 2027),
+    // and one elected surveyor.
     expect(count('county-executive')).toBe(12);
-    expect(count('coroner-ashland-to-kewaunee') + count('coroner-lafayette-to-wood')).toBe(26);
+    expect(count('coroner-ashland-to-kewaunee') + count('coroner-lafayette-to-wood')).toBe(20);
     expect(
       WISCONSIN_COUNTIES.filter(
         (name) =>
           covers('coroner-ashland-to-kewaunee', name) && covers('coroner-lafayette-to-wood', name),
       ),
     ).toEqual([]);
+    for (const appointedMeCounty of [
+      'Ashland',
+      'Bayfield',
+      'Dane',
+      'Florence',
+      'Jackson',
+      'Manitowoc',
+      'Milwaukee',
+      'Outagamie',
+      'Sawyer',
+      'Trempealeau',
+    ]) {
+      expect(covers('coroner-ashland-to-kewaunee', appointedMeCounty), appointedMeCounty).toBe(
+        false,
+      );
+      expect(covers('coroner-lafayette-to-wood', appointedMeCounty), appointedMeCounty).toBe(false);
+    }
     expect(count('surveyor')).toBe(1);
     expect(count('comptroller')).toBe(1);
   });

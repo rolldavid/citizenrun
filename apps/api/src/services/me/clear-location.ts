@@ -1,6 +1,7 @@
 import { users } from '@citizenrun/db';
 import type { Db } from '@citizenrun/db';
-import { eq, sql } from 'drizzle-orm';
+import { eq } from 'drizzle-orm';
+import { feedRevisionAfter, replaceDistricts } from './user-districts.ts';
 
 /**
  * E-ME-14: forgets the user's districts in one transaction: every `user_districts` row goes, and
@@ -9,11 +10,14 @@ import { eq, sql } from 'drizzle-orm';
  */
 export async function clearLocation(db: Db, input: { userId: string }): Promise<void> {
   await db.transaction(async (tx) => {
-    // index: user_districts_pkey
-    await tx.execute(sql`delete from user_districts where user_id = ${input.userId}`);
+    const changed = await replaceDistricts(tx, { userId: input.userId, districtIds: [] });
     await tx
       .update(users)
-      .set({ locationPrecision: null, districtsStaleAt: null })
+      .set({
+        locationPrecision: null,
+        districtsStaleAt: null,
+        feedRevision: feedRevisionAfter(changed),
+      })
       .where(eq(users.id, input.userId));
   });
 }

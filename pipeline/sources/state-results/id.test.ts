@@ -456,6 +456,42 @@ describe('id contest map', () => {
     expect(resolveOffice(row('Trustee Zone 2 - West Ada School District'), localContext)).toBe(
       'id-west-ada-zone-2',
     );
+    // Modeled per-district county commissioner seats match directly, including trailing spaces.
+    const districtContext = {
+      ...idParseContext,
+      offices: [
+        ...idParseContext.offices.filter(
+          (o) => o.slug !== 'id-ada-county-board-of-county-commissioners',
+        ),
+        {
+          slug: 'id-ada-county-commissioner-district-1',
+          title: 'Ada County Commissioner, District 1',
+          jurisdictionKey: 'census:162014',
+          districtKey: 'parent_fallback:census:162014:district-1',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+        {
+          slug: 'id-ada-county-commissioner-district-2',
+          title: 'Ada County Commissioner, District 2',
+          jurisdictionKey: 'census:162014',
+          districtKey: 'parent_fallback:census:162014:district-2',
+          officeTypeId: 'county-commission',
+          seats: 1,
+          placeholder: false,
+        },
+      ],
+    };
+    expect(
+      resolveOffice(
+        row('County Commissioner District 1 - 4 Year Term - Republican ', 'Ada County'),
+        districtContext,
+      ),
+    ).toBe('id-ada-county-commissioner-district-1');
+    expect(
+      resolveOffice(row('County Commissioner District 2 ', 'Ada County'), districtContext),
+    ).toBe('id-ada-county-commissioner-district-2');
   });
 
   it('places 2026 Ada County Highway District, four community colleges (including Bonneville College District), and Bellevue aldermen', () => {

@@ -9,6 +9,7 @@ import { parseBastropParty, readBastropParty } from './tx-bastrop-party.ts';
 import { comalChairPdfUrl, parseComalPartyPages } from './tx-comal-party.ts';
 import {
   TX_DENTON_CFG,
+  extractPrintedPartyVacancies,
   txCountyPartyFallback,
   txCountyPartyUnitKey,
   txCountyPartyUnitName,
@@ -46,7 +47,7 @@ describe('Denton County Republican precinct chairs', () => {
       <tbody>${rows.join('')}</tbody></table></body></html>`;
   }
 
-  it('parses sitting chairs and strips city, ZIP, vacancies, pending applications and duplicates', () => {
+  it('parses sitting chairs and explicit printed Vacant rows while stripping city, ZIP, pending applications and duplicates', () => {
     const read = parseDentonParty(
       dentonHtml([
         '<tr><td>1200</td><td>Morgan Duplicate</td><td>Sample City</td><td>76201</td></tr>',
@@ -57,9 +58,18 @@ describe('Denton County Republican precinct chairs', () => {
     );
     expect(read.kind).toBe('ok');
     if (read.kind !== 'ok') return;
-    expect(read.rows).toHaveLength(103);
+    expect(read.rows).toHaveLength(104);
+    expect(read.counts.holders).toBe(103);
     expect(read.counts.droppedContact).toBe(0);
-    expect(read.rows.map((r) => r.seat)).not.toContain('1002');
+    const vacantRow = read.rows.find((r) => r.seat === '1002');
+    expect(vacantRow).toMatchObject({
+      directory: 'tx-denton-republican-precinct-chairs',
+      party: 'republican',
+      seat: '1002',
+      holder: null,
+      role: 'Vacant',
+      quote: `Precinct Chairs - Denton County GOP … Precinct 1002 … Vacant … ${today}`,
+    });
     expect(read.rows.map((r) => r.seat)).not.toContain('1003');
     expect(read.rows.map((r) => r.seat)).not.toContain('1200');
     expect(read.rows.map((r) => r.seat)).not.toContain('1201');
@@ -73,6 +83,37 @@ describe('Denton County Republican precinct chairs', () => {
       holder: { middle: null },
       unit: { state: 'TX', kind: null, name: 'Denton County Republican Party', county: null },
     });
+
+    // Converts explicit printed Vacant rows into VacancyRow while holding offices with a current holder.
+    const storedVacant = vacantRow ? directoryHolderOf(vacantRow) : null;
+    expect(storedVacant).not.toBeNull();
+    if (storedVacant) {
+      const vacancies = extractPrintedPartyVacancies({
+        rows: [storedVacant],
+        officeByRow: (r) => (r.seat === '1002' ? 'tx-denton-rep-1002' : null),
+        currentHolderOffices: new Set(),
+        checkedAt: `${today}T12:00:00.000Z`,
+      });
+      expect(vacancies).toEqual([
+        {
+          office_key: 'tx-denton-rep-1002',
+          seat_label: '1002',
+          start: today,
+          end: null,
+          source_url: TX_DENTON_CFG.url,
+          checked_at: `${today}T12:00:00.000Z`,
+        },
+      ]);
+      // Held when another source (such as the state chair list) names a sitting chair.
+      expect(
+        extractPrintedPartyVacancies({
+          rows: [storedVacant],
+          officeByRow: () => 'tx-denton-rep-1002',
+          currentHolderOffices: new Set(['tx-denton-rep-1002']),
+          checkedAt: `${today}T12:00:00.000Z`,
+        }),
+      ).toEqual([]);
+    }
   });
 
   it('refuses when unexpected terms link appears and fails closed on layout drift', () => {

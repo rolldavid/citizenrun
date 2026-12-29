@@ -1507,6 +1507,7 @@ describe('stage 1: websites', () => {
       website_unchecked: 0,
       'website_discovered:civicpatch': 0,
       'website_discovered:dotgov': 1,
+      'website_discovered:ipeds': 0,
       'website_discovered:wikidata': 0,
       website_discovery_unconfirmed: 0,
     });

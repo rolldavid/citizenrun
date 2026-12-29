@@ -1,6 +1,7 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import {
+  leaveForStart,
   markNavigationReady,
   peekRememberedNext,
   rememberNext,
@@ -54,6 +55,7 @@ describe('handleUnauthorized', () => {
 
   it('a 401 on a public or sign-in route ends the session and stays', async () => {
     for (const path of ['/', '/sign-in']) {
+      setSessionPresence('present');
       trackCurrentPath(path);
       await handleUnauthorized();
     }
@@ -62,6 +64,15 @@ describe('handleUnauthorized', () => {
       { op: 'endLocal', reason: 'unauthorized' },
     ]);
     expect(routerCalls).toEqual([]);
+  });
+
+  it('a 401 after a log-out ends nothing more, and opens no sign-in for the page it leaves', async () => {
+    trackCurrentPath('/settings');
+    setSessionPresence('absent');
+    leaveForStart();
+    await handleUnauthorized();
+    expect(endLocalCalls()).toEqual([]);
+    expect(routerCalls).toEqual([{ op: 'dismissTo', path: '/explore' }]);
   });
 
   it('a 401 on an unknown address or on explore opens no sign-in', async () => {

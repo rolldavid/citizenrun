@@ -1,5 +1,5 @@
 import { civicId, newId, pairDoubt } from '@citizenrun/shared';
-import type { PairDoubt, PairProof, PairSeat } from '@citizenrun/shared';
+import type { BPersonMerge, PairDoubt, PairSeat } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { AUTOMATIC_ADMIN_ID, recordSystemAdminAction } from '../admin-actions.ts';
@@ -41,9 +41,17 @@ export type JoinRefusal =
   | 'no_page'
   | 'race';
 
+/**
+ * What an edition says of a pair: what shows the two to be one person, and where. For admins alone, never
+ * for a log line or an answer of the public service.
+ */
+type Shown = Pick<BPersonMerge, 'proof' | 'source_url' | 'quote'>;
+
+type Join = { readonly from: string; readonly to: string; readonly shown?: Shown };
+
 export type JoinPlan = {
-  /** The people to join, by id. */
-  readonly joins: readonly { readonly from: string; readonly to: string }[];
+  /** The people to join, by id, and what shows each two to be one. */
+  readonly joins: readonly Join[];
   /** How many pairs were refused, by reason. */
   readonly refused: Readonly<Record<string, number>>;
 };
@@ -51,12 +59,7 @@ export type JoinPlan = {
 const uuids = (ids: Iterable<string>): SQL => sql`${sql.param([...ids])}::uuid[]`;
 const texts = (keys: Iterable<string>): SQL => sql`${sql.param([...keys])}::text[]`;
 
-type Pair = {
-  old_key: string;
-  new_key: string;
-  proof: PairProof | null;
-  former_surname: string | null;
-};
+type Pair = Omit<BPersonMerge, 'source_key'>;
 
 /** One person of the pairs, as they will stand once the edition is written. */
 type Person = {
@@ -335,6 +338,7 @@ export async function planJoins(
   // index: bundle_rows pkey (bundle_id, file prefix)
   const pairs = await db.execute<Pair>(
     sql`select data ->> 'old_key' as old_key, data ->> 'new_key' as new_key, data ->> 'proof' as proof,
+               data ->> 'source_url' as source_url, data ->> 'quote' as quote,
                data ->> 'former_surname' as former_surname
         from staging.bundle_rows where bundle_id = ${bundleId}::uuid and file = 'person_merges'
         order by line`,
@@ -407,13 +411,14 @@ export async function planJoins(
     return doubt ?? 'join';
   };
 
-  const joins: { from: string; to: string }[] = [];
+  const joins: Join[] = [];
   const refused: Record<string, number> = {};
   for (const pair of pairs) {
     const [from, to] = [people.get(pair.old_key), people.get(pair.new_key)];
     const verdict = judge(pair, from, to);
     if (verdict === 'join' && from !== undefined && to !== undefined) {
-      joins.push({ from: from.id, to: to.id });
+      const { proof, source_url, quote } = pair;
+      joins.push({ from: from.id, to: to.id, shown: { proof, source_url, quote } });
     } else if (verdict !== 'join' && verdict !== 'joined') {
       refused[verdict] = (refused[verdict] ?? 0) + 1;
     }
@@ -463,6 +468,8 @@ type Parted = {
   readonly was_retired_at: string | null;
   readonly past_term_ids: string[];
   readonly later_past_term_ids: string[];
+  /** Not on the record of a join made before joins kept it. */
+  readonly shown?: Shown;
 };
 
 /** Records what joining changes in rows an edition writes, as of `rows`: (id, before). */
@@ -474,9 +481,9 @@ const recordedAs = (bundleId: string, table: string, op: 'update' | 'retire', ro
  * Joins the people of a plan: candidacies, seats, facts, campaign links, past terms, other names, follows
  * and tags move to the page that stands, a follower or a post of both keeps one, and the page that goes
  * forwards to it. The offices whose holder or candidate it touches are scored again. Each join gets its
- * record in `person_merges`, with what it moved. The seats, facts, links and past terms that move and
- * the page that goes are changes of the edition too, but for a join that stands `again`: its edition has
- * recorded them.
+ * record in `person_merges`, with what it moved and what shows the two to be one. The seats, facts, links
+ * and past terms that move and the page that goes are changes of the edition too, but for a join that
+ * stands `again`: its edition has recorded them.
  */
 export async function joinPeople(
   tx: Tx,
@@ -492,10 +499,11 @@ export async function joinPeople(
           merge_id uuid not null, moved jsonb not null default '{}') on commit drop`,
   );
   await tx.execute(
-    sql`insert into load_joins (from_id, to_id, merge_id)
+    sql`insert into load_joins (from_id, to_id, merge_id, moved)
         select * from unnest(${uuids(joins.map((join) => join.from))},
                              ${uuids(joins.map((join) => join.to))},
-                             ${uuids(joins.map(() => newId()))})`,
+                             ${uuids(joins.map(() => newId()))},
+                             ${texts(joins.map(({ shown }) => JSON.stringify({ shown })))}::jsonb[])`,
   );
   await tx.execute(sql`analyze load_joins`);
   /** Runs `moving`, whose rows are (from_id, value), and notes the values of each join under `name`. */
@@ -670,7 +678,7 @@ type Undone = {
   readonly toPersonId: string;
   readonly bundleId: string;
   readonly createdAt: string;
-  readonly moved: Readonly<Record<string, unknown>>;
+  readonly moved: Readonly<Record<string, unknown>> & { readonly shown?: Shown };
 };
 
 /**
@@ -962,6 +970,7 @@ async function part(
     was_retired_at: typeof wasRetiredAt === 'string' ? wasRetiredAt : null,
     past_term_ids: movedIds(undone.moved, 'past_term_ids'),
     later_past_term_ids: movedIds(undone.moved, LATER_TERMS),
+    ...(undone.moved.shown === undefined ? {} : { shown: undone.moved.shown }),
   };
   await tx.execute(
     sql`insert into person_merges (id, kind, from_person_id, to_person_id, moved, admin_id, bundle_id, created_at)
@@ -1008,12 +1017,15 @@ type Parting = {
   readonly from_id: string;
   readonly to_id: string;
   readonly parted_at: string;
+  /** An admin parted the two, not an edition. */
+  readonly by_admin: boolean;
   readonly join: Parted;
 };
 
 /** SQL: what a deleted record of a parting `m` answers. */
 const PARTING = sql`m.to_person_id as from_id, m.from_person_id as to_id,
-                    m.created_at::text as parted_at, m.moved -> 'join' as join`;
+                    m.created_at::text as parted_at, m.bundle_id is null as by_admin,
+                    m.moved -> 'join' as join`;
 
 /**
  * Joins two people again as they were before they were parted, unless something speaks against it since:
@@ -1048,7 +1060,8 @@ async function joinAgain(
   if (free === undefined) {
     return false;
   }
-  await joinPeople(tx, [{ from: from_id, to: to_id }], {
+  const shown = join.shown === undefined ? {} : { shown: join.shown };
+  await joinPeople(tx, [{ from: from_id, to: to_id, ...shown }], {
     bundleId: join.bundle_id,
     now: input.now,
     again: true,
@@ -1074,9 +1087,10 @@ async function joinAgain(
 
 /**
  * An admin's word that two records which were joined and parted again are one person after all. An edition
- * may join them from now on. Where the page that went has nothing of its own left, no edition could show
- * who it was, so the join it had stands again at once, if nothing speaks against it since. Answers the
- * two, or null when no parted join of them is on record: people an admin split by hand stay two.
+ * may join them from now on. Where an admin had parted them, which this takes back, or where the page that
+ * went has nothing of its own left, so that no edition could show who it was, the join they had stands
+ * again at once, if nothing speaks against it since. Answers the two, or null when no parted join of them
+ * is on record: people an admin split by hand stay two.
  */
 export async function allowPersonPair(
   tx: Tx,
@@ -1108,7 +1122,8 @@ export async function allowPersonPair(
     'objects',
   );
   const joined =
-    gone !== undefined && (await joinAgain(tx, last, { now: input.now, undoing: uuids([]) }));
+    (last.by_admin || gone !== undefined) &&
+    (await joinAgain(tx, last, { now: input.now, undoing: uuids([]) }));
   await recordSystemAdminAction(tx, {
     adminId: input.adminId,
     action: 'person.pair_allowed',

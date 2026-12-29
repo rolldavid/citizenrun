@@ -8,8 +8,8 @@ import {
   apiResponseStatus,
   asSession,
   configureApiClient,
-  SessionOverError,
   envelopeParts,
+  SessionOverError,
 } from './mutator.ts';
 import type { ApiClientConfig } from './mutator.ts';
 

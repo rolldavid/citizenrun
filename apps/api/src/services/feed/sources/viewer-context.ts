@@ -23,6 +23,8 @@ export type ViewerContext = {
   userId: string;
   /** users.personalize */
   personalize: boolean;
+  /** users.feed_revision, read before anything else of the viewer. */
+  feedRevision: number;
   /** Any user_districts row, retired districts included: FeedUser.hasDistricts. */
   hasDistrictRows: boolean;
   /** users.districts_stale_at */
@@ -98,10 +100,11 @@ export async function loadViewerContext(
   // index: users_pkey; user_districts_pkey (user_id prefix)
   const [user] = await tx.execute<{
     personalize: boolean;
+    feed_revision: number;
     stale_ms: number | string | null;
     has_district_rows: boolean;
   }>(
-    sql`select u.personalize,
+    sql`select u.personalize, u.feed_revision,
                (extract(epoch from u.districts_stale_at) * 1000)::float8 as stale_ms,
                exists (select 1 from user_districts ud where ud.user_id = ${viewerId}::uuid) as has_district_rows
         from users u
@@ -172,6 +175,7 @@ export async function loadViewerContext(
   return {
     userId: viewerId,
     personalize: user.personalize,
+    feedRevision: user.feed_revision,
     hasDistrictRows: user.has_district_rows,
     districtsStaleAt: user.stale_ms === null ? null : new Date(Number(user.stale_ms)),
     districts: viewerDistricts,

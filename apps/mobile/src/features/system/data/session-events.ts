@@ -3,6 +3,7 @@ import { routeClassOf } from '@citizenrun/shared';
 import {
   clearRememberedNext,
   currentPath,
+  isLeaving,
   replaceWith,
   signInHref,
   visitorMayStay,
@@ -17,9 +18,11 @@ import { setUpgradeBlocked } from './system-state';
 let running: { done: Promise<void>; isSameSession: () => boolean } | null = null;
 
 async function endSession(): Promise<void> {
-  // 'unknown' means no session was seen in this page load (the web before E-ME-01 answers): there is
-  // nothing on this device to end, and emptying the cache would strand the public queries in flight.
-  const sessionSeen = getSessionPresence() !== 'unknown';
+  // Only a session that is here ends. 'unknown' means none was seen in this page load (the web before
+  // E-ME-01 answers), and emptying the cache would strand the public queries in flight. After an end
+  // the screens start new, and what they ask as nobody is refused: that is no end of its own, or they
+  // would start new for ever.
+  const sessionSeen = getSessionPresence() === 'present';
   // Absent first, so the Me query stops before the session end empties the cache.
   setSessionPresence('absent');
   clearRememberedNext();
@@ -31,6 +34,7 @@ async function endSession(): Promise<void> {
     if (!isSameSession()) return;
   }
   const path = currentPath();
+  if (isLeaving(path)) return;
   const cls = routeClassOf(path);
   // Rule N4; a dev route stays whatever the session (SCR-root-layout guard row D).
   if (!visitorMayStay(cls) && cls !== 'dev') {

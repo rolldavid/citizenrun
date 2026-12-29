@@ -313,6 +313,21 @@
         "size": 1,
         "on": "onHero"
       },
+      "mark": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#2747F5",
+            0
+          ],
+          [
+            "#7A3FF2",
+            1
+          ]
+        ],
+        "size": 1
+      },
       "ring": {
         "kind": "linear",
         "angle": 135,
@@ -456,6 +471,21 @@
         ],
         "size": 1,
         "on": "onHero"
+      },
+      "mark": {
+        "kind": "linear",
+        "angle": 135,
+        "stops": [
+          [
+            "#6F86FF",
+            0
+          ],
+          [
+            "#A48BFF",
+            1
+          ]
+        ],
+        "size": 1
       },
       "ring": {
         "kind": "linear",

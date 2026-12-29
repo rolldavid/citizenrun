@@ -88,12 +88,13 @@ const DELETION = {
 
 let stub: ApiStub;
 
-// What carries a kept press out and what logs out load with the press. Built here once, no wait below
-// measures the build.
+// What carries a kept press out and what logs out load with the press. Loaded here once: the first load
+// can take longer than a case waits.
 beforeAll(async () => {
   await import('@/features/auth');
   await import('../data/pending-action-perform');
   await import('../data/end-session');
+  await import('@/features/auth');
 }, 60_000);
 
 beforeEach(() => {
@@ -891,7 +892,7 @@ describe('useRootViewModel', () => {
       expect(result.current.shell.viewer).toBe('visitor');
     });
     await waitFor(() => {
-      expect(routerCalls).toContainEqual({ op: 'replace', path: '/explore' });
+      expect(routerCalls).toContainEqual({ op: 'dismissTo', path: '/explore' });
     });
     expect(requestsTo('POST', '/v1/auth/logout')).toHaveLength(1);
   });

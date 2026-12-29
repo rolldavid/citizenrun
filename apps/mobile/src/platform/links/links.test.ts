@@ -787,21 +787,6 @@ describe('app hand-over', () => {
     expect(browser.getElementById).toHaveBeenLastCalledWith('os-page-data');
   });
 
-  it("a page written for an account this browser has logged out of is read as a visitor's", async () => {
-    storage.set('session.ending', { signedInAt: null });
-    pageWith('os-viewer', { getAttribute: () => 'account' });
-    expect(web.pageViewer()).toBe('visitor');
-    const el = element(JSON.stringify(LANDING_DATA));
-    pageWith('os-page-data', el);
-    const fresh = await freshWeb();
-    (await import('@/platform/storage')).storage.set('session.ending', { signedInAt: null });
-    expect(fresh.readPublicPageData()).toBeNull();
-    expect(el.remove).toHaveBeenCalledTimes(1);
-    storage.remove('session.ending');
-    pageWith('os-viewer', { getAttribute: () => 'account' });
-    expect(web.pageViewer()).toBe('account');
-  });
-
   it('page data of a route this version does not know, or not in its shape, answers null', async () => {
     const office = {
       v: 1,
@@ -831,6 +816,21 @@ describe('app hand-over', () => {
     ]) {
       expect(await read(wrong), JSON.stringify(wrong)).toBeNull();
     }
+  });
+
+  it("a page written for an account this browser has logged out of is read as a visitor's", async () => {
+    storage.set('session.ending', { signedInAt: null });
+    pageWith('os-viewer', { getAttribute: () => 'account' });
+    expect(web.pageViewer()).toBe('visitor');
+    const el = element(JSON.stringify(LANDING_DATA));
+    pageWith('os-page-data', el);
+    const fresh = await freshWeb();
+    (await import('@/platform/storage')).storage.set('session.ending', { signedInAt: null });
+    expect(fresh.readPublicPageData()).toBeNull();
+    expect(el.remove).toHaveBeenCalledTimes(1);
+    storage.remove('session.ending');
+    pageWith('os-viewer', { getAttribute: () => 'account' });
+    expect(web.pageViewer()).toBe('account');
   });
 
   it('the page says who asked for it, and a word it does not know is none', () => {

@@ -2,7 +2,7 @@ import { RETIRED_CREATE_PATH, routeClassOf } from '@citizenrun/shared';
 import type { RouteClass } from '@citizenrun/shared';
 import { useEffect } from 'react';
 
-import { dismissTo, isAtLocation, replaceWith } from '@/lib/navigation';
+import { dismissTo, isAtLocation, isLeaving, replaceWith } from '@/lib/navigation';
 import { noteRetiredPage } from '@/lib/retired-page';
 import { openStartLink } from '@/lib/start-link';
 
@@ -33,6 +33,7 @@ export function useNavigationGuard(): void {
   const target = result.kind === 'redirect' ? result.to : null;
   useEffect(() => {
     if (boot !== 'ready' || !navigatorReady || upgradeBlocked || minorEnded) return;
+    if (isLeaving(path)) return;
     if (target === null || isAtLocation(target, path, next)) {
       openStartLink();
       return;

@@ -388,29 +388,29 @@ describe('Nebraska statute pass, statewide', () => {
     expect(chamberEligibility(merged.template, 'state-house', 'state:NE|state-house')).toBeNull();
   });
 
-  it('governor term start follows art. XVII sec. 5 and other unstated entries stay unset', () => {
+  it('statewide executive and PSC term starts follow art. XVII sec. 5 while legislature stays unset', () => {
     const { template } = merged.template;
     expect(template.legislature.map((c) => c.term_start?.citation)).toEqual([
       'Neb. Const. art. III, sec. 10',
     ]);
+    const firstThuAfterFirstTue = {
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 3,
+      weekday: 'thu',
+      year_offset: 1,
+    } as const;
     for (const [title] of EXECUTIVES) {
       const entry = template.statewide.find((e) => e.title === title);
+      expect(entry?.term_start?.value, title).toEqual(firstThuAfterFirstTue);
       if (entry?.key === 'governor') {
-        expect(entry.term_start?.value, title).toEqual({
-          kind: 'on_or_after',
-          month: 1,
-          from_day: 3,
-          weekday: 'thu',
-          year_offset: 1,
-        });
         expect(entry.roster_url).toBe('https://governor.nebraska.gov/');
-      } else {
-        expect(entry?.term_start, title).toBeNull();
       }
     }
     for (const n of [1, 2, 3, 4, 5]) {
       const entry = template.statewide.find((e) => e.title === commissioner(n));
-      expect(entry?.term_start, commissioner(n)).toBeNull();
+      expect(entry?.term_start?.value, commissioner(n)).toEqual(firstThuAfterFirstTue);
+      expect(entry?.term_start?.citation, commissioner(n)).toBe('Neb. Const. art. XVII, sec. 5');
     }
   });
 });

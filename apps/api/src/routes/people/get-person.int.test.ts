@@ -3,6 +3,7 @@ import {
   insertBlock,
   insertCandidacy,
   insertClaim,
+  insertDataBundle,
   insertElection,
   insertFollow,
   insertHelpOffer,
@@ -10,6 +11,7 @@ import {
   insertOffice,
   insertOfficeholder,
   insertPerson,
+  insertPersonMerge,
   insertRateCounter,
   insertResult,
   insertUser,
@@ -250,6 +252,32 @@ describe('GET /v1/people/:idOrSlug', () => {
     expect(detail.id).toBe(survivor.id);
     expect(detail.slug).toBe(survivor.slug);
     expect(detail).toEqual(await detailOf(survivor.slug));
+  });
+
+  it('two records joined by an edition say nothing of what showed them to be one', async () => {
+    const { db } = testApp.deps;
+    const { person: survivor } = await holder();
+    const gone = await insertPerson(db, { mergedInto: survivor.id });
+    const shown = {
+      proof: 'official_page',
+      source_url: 'https://example.test/joined',
+      quote: 'Fixture words of the source',
+    };
+    await insertPersonMerge(db, {
+      kind: 'merge',
+      fromPersonId: gone.id,
+      toPersonId: survivor.id,
+      bundleId: (await insertDataBundle(db)).id,
+      moved: { shown },
+    });
+    for (const key of [gone.id, gone.slug, survivor.id, survivor.slug]) {
+      const response = await get(key);
+      expect(response.status).toBe(200);
+      const body = await response.text();
+      expect(body).not.toContain(shown.quote);
+      expect(body).not.toContain(shown.source_url);
+      expect(body).not.toContain(shown.proof);
+    }
   });
 
   it('a chain of six merges answers 404', async () => {

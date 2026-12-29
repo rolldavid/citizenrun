@@ -5,7 +5,7 @@ import type { JSX, ReactElement } from 'react';
 import { View } from 'react-native';
 import type { ViewStyle } from 'react-native';
 
-import { useNow } from '@/lib/now';
+import { useFilingNow } from '@/lib/filing-clock';
 import { NudgeSlot } from '@/features/nudges';
 import { EmptyState } from '@/ui/components/empty-state';
 import { FollowButton } from '@/ui/components/follow-button';
@@ -20,7 +20,7 @@ import type { ActivityRow, ActivityViewModel } from '../view-models/activity.typ
 import { ActivityPushNotice } from './activity-push-notice';
 import { ClaimActionButton } from './claim-action-button';
 import { dayLabel } from './day-label';
-import { presentActivityRow } from './present-activity-row';
+import { activityWindows, presentActivityRow } from './present-activity-row';
 import type { ActivityRowCtx } from './present-activity-row';
 import { useActivityT } from './use-activity-t';
 
@@ -111,7 +111,9 @@ export function ActivityList({
 }): JSX.Element {
   const { t, locale } = useActivityT();
   const layout = useBreakpoint();
-  const now = useNow();
+  const now = useFilingNow(
+    activityWindows([...vm.data.pinned, ...vm.data.days.flatMap(({ rows }) => rows)]),
+  );
   const { data } = vm;
   const { zone } = data;
 

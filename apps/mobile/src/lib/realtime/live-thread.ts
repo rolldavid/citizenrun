@@ -16,6 +16,16 @@ export const liveThread: LiveThread = {
   get: () => open,
 };
 
+let socketOpen = (): boolean => false;
+
+/** True while the socket is open: a write's own event then reads what the write changed. */
+export const liveSocket: { follow(isOpen: () => boolean): void; isOpen(): boolean } = {
+  follow: (isOpen) => {
+    socketOpen = isOpen;
+  },
+  isOpen: () => socketOpen(),
+};
+
 /** The foreground push filter of PM-push-open-thread: false only for a push whose data.url opens the conversation on screen. */
 export function showWhileForeground(data: Readonly<Record<string, unknown>>): boolean {
   const current = liveThread.get();

@@ -29,6 +29,11 @@ export const MUNICIPALITIES_PATH = /^[^/]+\/data\/([a-z]{2})\/municipalities\/[^
 export const MUNICIPALITIES_INDEX_PATH = /^[^/]+\/data\/([a-z]{2})\/municipalities\.yml$/;
 /** The files of people who no longer hold an office, of the same tarball (`data/<st>/retired/*.yml`). */
 export const RETIRED_PATH = /^[^/]+\/data\/([a-z]{2})\/retired\/[^/]+\.yml$/;
+/** The archive root settings file (`settings.yml`) holding per-state and congressional vacancies. */
+export const SETTINGS_PATH = /^[^/]+\/settings\.yml$/;
+/** Canonical source URL for the `settings.yml` vacancy register inside the `openstates/people` archive. */
+export const OPENSTATES_SETTINGS_URL =
+  'https://github.com/openstates/people/blob/main/settings.yml';
 
 /** The floor of the past legislative roles kept: historical terms since 1900 are read. */
 export const PAST_ROLES_FROM = '1900-01-01';

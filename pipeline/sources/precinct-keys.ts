@@ -52,6 +52,58 @@ export const IN_MAP = {
   counties: 92,
 } as const;
 
+/** Idaho has 44 counties with odd 3-digit county FIPS codes `001` through `087`. */
+export const ID_MAP = {
+  state: 'ID',
+  stateFips: '16',
+  prefix: 'precinct:ID:',
+  dataset: 'id-nyt-2024-precincts',
+  edition: '2024-11-05',
+  mapYear: 2024,
+  count: 971,
+  counties: 44,
+  parties: ['constitution', 'democratic', 'libertarian', 'republican'] as const,
+} as const;
+
+/** Ohio has 88 counties with odd 3-digit county FIPS codes `001` through `175`. */
+export const OH_MAP = {
+  state: 'OH',
+  stateFips: '39',
+  prefix: 'precinct:OH:',
+  dataset: 'oh-nyt-2024-precincts',
+  edition: '2024-11-05',
+  mapYear: 2024,
+  count: 8876,
+  counties: 88,
+  excludePerPrecinctCounties: ['39049'] as const,
+} as const;
+
+/** Montana has 56 counties with odd 3-digit county FIPS codes `001` through `111`. */
+export const MT_MAP = {
+  state: 'MT',
+  stateFips: '30',
+  prefix: 'precinct:MT:',
+  dataset: 'mt-msl-precincts',
+  edition: '2026-10-20',
+  mapYear: 2026,
+  count: 728,
+  counties: 56,
+  officesPerPrecinct: 2,
+} as const;
+
+/** Kansas Sedgwick County (`20173`) official 2026 ArcGIS precinct layer (541 precincts). */
+export const KS_SEDGWICK_MAP = {
+  state: 'KS',
+  stateFips: '20',
+  prefix: 'precinct:KS:',
+  dataset: 'ks-sedgwick-precincts',
+  edition: '2026-12-18',
+  mapYear: 2026,
+  count: 541,
+  expectedCounties: 1,
+  counties: ['20173'] as const,
+} as const;
+
 export type ParsedStatePrecinctKey = {
   readonly state: string;
   readonly county: string;
@@ -84,6 +136,63 @@ export function indianaPrecinct(key: string): ParsedStatePrecinctKey | null {
   return { state: 'IN', county, code };
 }
 
+/** Validates an Idaho 2024 precinct key `precinct:ID:16<county3>:<safeCode>`. */
+export function idahoPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:ID:(16(\d{3})):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
+  if (!match) return null;
+  const [, county, county3, code] = match;
+  if (!county || !county3 || !code) return null;
+  const num = Number(county3);
+  if (!Number.isInteger(num) || num < 1 || num > 87 || num % 2 !== 1) return null;
+  return { state: 'ID', county, code };
+}
+
+/** Validates an Ohio 2024 precinct key `precinct:OH:39<county3>:<safeCode>`. */
+export function ohioPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:OH:(39(\d{3})):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
+  if (!match) return null;
+  const [, county, county3, code] = match;
+  if (!county || !county3 || !code) return null;
+  const num = Number(county3);
+  if (!Number.isInteger(num) || num < 1 || num > 175 || num % 2 !== 1) return null;
+  return { state: 'OH', county, code };
+}
+
+/** Validates a Montana 2026 precinct key `precinct:MT:30<county3>:<safeCode>`. */
+export function montanaPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:MT:(30(\d{3})):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
+  if (!match) return null;
+  const [, county, county3, code] = match;
+  if (!county || !county3 || !code) return null;
+  const num = Number(county3);
+  if (!Number.isInteger(num) || num < 1 || num > 111 || num % 2 !== 1) return null;
+  return { state: 'MT', county, code };
+}
+
+/** Validates a Kansas precinct key `precinct:KS:20<county3>:<safeCode>` (105 counties, odd FIPS `001`–`209`). */
+export function kansasPrecinct(key: string): ParsedStatePrecinctKey | null {
+  const match = /^precinct:KS:(20(\d{3})):([A-Za-z0-9][A-Za-z0-9._-]{0,63})$/u.exec(key);
+  if (!match) return null;
+  const [, county, county3, code] = match;
+  if (!county || !county3 || !code) return null;
+  const num = Number(county3);
+  if (!Number.isInteger(num) || num < 1 || num > 209 || num % 2 !== 1) return null;
+  return { state: 'KS', county, code };
+}
+
+/**
+ * Normalizes a raw precinct label or identifier into a safe key code segment matching
+ * `SAFE_PRECINCT_CODE` (replacing whitespace and punctuation with `_`), returning null if empty.
+ */
+export function encodePrecinctCode(raw: string): string | null {
+  const encoded = raw
+    .trim()
+    .replace(/[^A-Za-z0-9._-]+/gu, '_')
+    .replace(/^_+|_+$/gu, '')
+    .slice(0, 64);
+  return SAFE_PRECINCT_CODE.test(encoded) ? encoded : null;
+}
+
 /**
  * Builds a canonical `precinct:<STATE>:<COUNTY_GEOID>:<CODE>` district key after validating the
  * state code, five-digit county GEOID prefix, and safe code segment. Returns null when invalid.
@@ -100,6 +209,18 @@ export function statePrecinctKey(state: string, countyGeoid: string, code: strin
   }
   if (state === 'IN') {
     return indianaPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'ID') {
+    return idahoPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'OH') {
+    return ohioPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'MT') {
+    return montanaPrecinct(key) !== null ? key : null;
+  }
+  if (state === 'KS') {
+    return kansasPrecinct(key) !== null ? key : null;
   }
   return key;
 }
@@ -138,6 +259,18 @@ export function parseStatePrecinctKey(key: string): ParsedStatePrecinctKey | nul
   }
   if (state === 'IN') {
     return indianaPrecinct(key);
+  }
+  if (state === 'ID') {
+    return idahoPrecinct(key);
+  }
+  if (state === 'OH') {
+    return ohioPrecinct(key);
+  }
+  if (state === 'MT') {
+    return montanaPrecinct(key);
+  }
+  if (state === 'KS') {
+    return kansasPrecinct(key);
   }
   const stateFips = STATE_FIPS_BY_CODE.get(state);
   if (stateFips === undefined) return null;

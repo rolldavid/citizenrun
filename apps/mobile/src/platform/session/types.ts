@@ -28,6 +28,8 @@ export type UnconfirmedEnd = {
   /** Its sign-in, for LogoutBody: the server ends no session of another moment. Null on phones, whose
    *  request names the session itself, and on the web when the person was not known. */
   readonly signedInAt: string | null;
+  /** Who logged out, in memory alone, for the answer that nothing ended. Null when it is not known. */
+  readonly personId: string | null;
   /** What the request that ends it carries. On phones it holds the session's token: never logged. */
   readonly init: RequestInit;
   /** Forgets it for good: the server has said that it is over. Never rejects. */

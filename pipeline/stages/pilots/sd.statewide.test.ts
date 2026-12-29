@@ -562,10 +562,15 @@ describe('South Dakota statute pass, statewide', () => {
     expect(
       rule === undefined ? null : [termStartDate(rule, 2026), termStartDate(rule, 2030)],
     ).toEqual(['2027-01-04', '2031-01-06']);
-    // Not written: the commissioners' "first Tuesday after the first Monday in January" (SDCL
-    // 49-1-2), which the rule's shape cannot state; the trustees' (3-12C-204 fixes only the day a
-    // term expires); and the chambers' (no section read fixes when a legislator's term begins).
-    expect(entry('public-utilities-commissioner').term_start).toBeNull();
+    // SDCL 49-1-2: Public Utilities Commissioner starts first Tuesday after first Monday in January (2027-01-05).
+    expect(entry('public-utilities-commissioner').term_start?.value).toEqual({
+      kind: 'on_or_after',
+      month: 1,
+      from_day: 2,
+      weekday: 'tue',
+      year_offset: 1,
+    });
+    expect(entry('public-utilities-commissioner').term_start?.citation).toBe('SDCL 49-1-2');
     expect(entry('sdrs-elected-trustees').term_start).toBeNull();
     for (const chamber of merged.template.template.legislature) {
       expect(

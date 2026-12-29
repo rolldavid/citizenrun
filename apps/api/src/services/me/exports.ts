@@ -1,8 +1,8 @@
-import type { S3Client } from '@aws-sdk/client-s3';
 import { dataExports, users } from '@citizenrun/db';
 import type { DataExportRow, Db, Tx } from '@citizenrun/db';
 import { ApiError, EXPORT_LINK_TTL_S, EXPORTS_PER_DAY, newId, uuidFloor } from '@citizenrun/shared';
 import type { DataExportStatus, DataExportView, ExportDownload } from '@citizenrun/shared';
+import type { BucketHandle } from '@citizenrun/shared/storage';
 import { and, desc, eq, gte, sql } from 'drizzle-orm';
 import type { Deps } from '../../deps.ts';
 import { enqueueOf } from '../../deps.ts';
@@ -119,14 +119,15 @@ export async function getExportStatus(
 }
 
 /**
- * E-ME-06: a 300-second link to the newest export's file when it is ready and unexpired. No
- * request, or a failed or expired one: 404 `not_found`; a queued one: 409 `export_not_ready`. The
- * link is never logged.
+ * E-ME-06: a link to the newest export's file when it is ready and unexpired, valid 300 seconds or
+ * for what is left of the file's time when that is less, in whole seconds. No request, a failed or
+ * expired one, or a file with under a second left: 404 `not_found`; a queued one: 409
+ * `export_not_ready`. The link is never logged.
  */
 export async function getExportDownload(
   db: Db | Tx,
   input: { userId: string; now: Date },
-  media: { client: S3Client; bucket: string },
+  media: BucketHandle,
 ): Promise<ExportDownload> {
   const { userId, now } = input;
   const row = await newestExport(db, userId);
@@ -137,11 +138,20 @@ export async function getExportDownload(
   if (status === 'queued') {
     throw new ApiError('export_not_ready');
   }
-  if (status !== 'ready' || row.objectKey === null || row.readyAt === null) {
+  const { objectKey, readyAt, expiresAt } = row;
+  // A ready row that names no end is not one the job wrote: no end is guessed for it.
+  if (status !== 'ready' || objectKey === null || readyAt === null || expiresAt === null) {
     throw new ApiError('not_found');
   }
+  const left = Math.floor((expiresAt.getTime() - now.getTime()) / SECOND_MS);
+  const seconds = Math.min(EXPORT_LINK_TTL_S, left);
+  if (seconds < 1) {
+    throw new ApiError('not_found');
+  }
+  // A signature is dated in whole seconds, so the link counts from the start of this one.
+  const signedAt = Math.floor(now.getTime() / SECOND_MS) * SECOND_MS;
   return {
-    url: await exportDownloadUrl(media.client, media.bucket, row.objectKey, row.readyAt, now),
-    expiresAt: new Date(now.getTime() + EXPORT_LINK_TTL_S * SECOND_MS).toISOString(),
+    url: await exportDownloadUrl(media, { key: objectKey, readyAt }, { now, seconds }),
+    expiresAt: new Date(signedAt + seconds * SECOND_MS).toISOString(),
   };
 }

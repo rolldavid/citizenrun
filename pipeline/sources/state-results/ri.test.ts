@@ -9,6 +9,8 @@ import {
   RI_JURISDICTION_URL,
   SOURCE,
   SOURCE_IDS,
+  classifyRiEnhancedElection,
+  detectRiJurisdictionChanges,
   normalizeRiContestTitle,
   parseRiEnhancedData,
   parseRiJurisdiction,
@@ -17,6 +19,7 @@ import {
   riElectionDate,
   riElectionPageUrl,
   riElectionPaths,
+  riInterveningSpecialMunicipalities,
   riLongZip,
   riResults,
   selectRiEnhancedElection,
@@ -761,5 +764,75 @@ describe('ri-boe-results Enhanced Voting portal', () => {
     // Legacy zip bytes return false from certifiedStored so certifiedLabelUrl handles them.
     const zip = await sample('rigen2024l.zip');
     expect(await riResults.certifiedStored?.(stored, zip.bytes)).toBe(false);
+  });
+
+  it('classifies daily jurisdiction elections, detects new election IDs, and identifies intervening council special municipalities', () => {
+    const prior = [
+      {
+        id: 'decspec25',
+        date: '2025-12-02',
+        name: 'Special Elections Charlestown Town Council, North Providence Town Council District 2, Providence City Council Ward 2',
+      },
+      {
+        id: 'westwarwickspec25',
+        date: '2025-10-08',
+        name: 'Special Election West Warwick Referendum',
+      },
+      {
+        id: 'spec25',
+        date: '2025-07-08',
+        name: 'Special Election Central Falls City Council Ward 4 & Referendum and Special Election Senate District 4 Primary',
+      },
+      {
+        id: 'febspec26',
+        date: '2026-02-03',
+        name: 'Special Election Coventry Town Council Districts 4 and 5 Special Referenda North Smithfield Special Referendum Warwick',
+      },
+    ];
+    const current = [
+      ...prior,
+      {
+        id: '2026StatewideGeneralElection',
+        date: '2026-11-03',
+        name: 'Statewide General Election',
+      },
+      {
+        id: 'jan27spec',
+        date: '2027-02-02',
+        name: 'Special Election West Warwick School Committee Ward 5',
+      },
+    ];
+
+    const decSpec = prior[0];
+    const wwRef = prior[1];
+    if (!decSpec || !wwRef) throw new Error('missing test election');
+    expect(classifyRiEnhancedElection(decSpec)).toMatchObject({
+      kind: 'special',
+      hasCandidateSeat: true,
+      municipalities: ['Charlestown', 'North Providence', 'Providence'],
+      candidateSeatMunicipalities: ['Charlestown', 'North Providence', 'Providence'],
+    });
+    expect(classifyRiEnhancedElection(wwRef)).toMatchObject({
+      kind: 'referendum_only',
+      hasCandidateSeat: false,
+      municipalities: ['West Warwick'],
+      candidateSeatMunicipalities: [],
+    });
+
+    const diff = detectRiJurisdictionChanges(prior, current);
+    expect(diff.added.map((e) => e.id)).toEqual(['2026StatewideGeneralElection', 'jan27spec']);
+    expect(diff.removed).toEqual([]);
+    expect(diff.total).toBe(6);
+
+    const intervening = riInterveningSpecialMunicipalities(current, '2024-11-05', '2026-11-03');
+    expect(intervening.has('central falls')).toBe(true);
+    expect(intervening.has('coventry')).toBe(true);
+    expect(intervening.has('north providence')).toBe(true);
+    expect(intervening.has('providence')).toBe(true);
+    expect(intervening.has('charlestown')).toBe(true);
+    // Referendum-only West Warwick, North Smithfield, and Warwick clauses are NOT candidate-seat replacements.
+    expect(intervening.has('west warwick')).toBe(false);
+    expect(intervening.has('north smithfield')).toBe(false);
+    expect(intervening.has('warwick')).toBe(false);
   });
 });

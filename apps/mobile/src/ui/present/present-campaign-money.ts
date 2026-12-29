@@ -27,6 +27,8 @@ export type CampaignMoneyShape = {
     through: string | null;
     links: readonly { label: RenderedLine; url: string; host: string }[];
   } | null;
+  /** The person has several campaigns: an amount not sent is one that may be of any of them. */
+  severalCampaigns?: boolean | null | undefined;
   /** What the person gave and lent the campaign; null or absent when neither is known. */
   ownMoney?:
     | {
@@ -185,7 +187,7 @@ export function presentCampaignMoney(
               : [
                   ownFigure('given', t('funding:ui.campaign.given'), own.givenCents),
                   ownFigure('lent', t('funding:ui.campaign.lent'), own.lentCents),
-                ],
+                ].filter(({ value }) => value !== null || period.severalCampaigns !== true),
           line: ownLine,
         };
   return {

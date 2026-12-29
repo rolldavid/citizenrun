@@ -472,6 +472,33 @@ describe('around the limit', () => {
     expect(sent('POST', RUN_PATH).map((request) => request.body)).toEqual([{ insteadOf: OVER.id }]);
   });
 
+  it.each([
+    ['a swap', THREE],
+    ['a drop alone', [...THREE, runOf(4, 'County Assessor')]],
+  ])('the dates of %s go although the session ended meanwhile', async (_name, open) => {
+    mine = open;
+    const leave = (reply: StubReply): StubReply => {
+      setSessionPresence('absent');
+      return reply;
+    };
+    runReply = () => leave(json(201, DETAIL));
+    more = [
+      {
+        method: 'DELETE',
+        path: `/v1/declarations/${LATER.id}`,
+        reply: () => leave({ kind: 'empty', status: 204 }),
+      },
+    ];
+    useRoutes();
+    mount();
+    await pressRun();
+    await press(rowOf(LATER));
+    await press('run.question-yes');
+    expect(calendarFake.calls).toEqual([
+      { op: 'removeDeclarationEvents', declarationId: LATER.id },
+    ]);
+  });
+
   it('reads the runs once for presses close together, and again after they changed', async () => {
     mount();
     await pressRun();

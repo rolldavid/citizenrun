@@ -11,6 +11,8 @@ export {
   avatarUserPrefix,
   civicFormKey,
   civicPhotoKey,
+  exportAttemptKey,
+  exportIdOfKey,
   exportKey,
   exportUserPrefix,
   incomingUploadKey,

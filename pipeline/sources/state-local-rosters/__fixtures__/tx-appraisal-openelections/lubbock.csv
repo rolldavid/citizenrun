@@ -1,0 +1,53 @@
+county,precinct,office,district,party,candidate,votes,absentee,early_voting,election_day
+Lubbock,1,Registered Voters,,,,3130,,,
+Lubbock,1,Ballots Cast,,,,1252,,,
+Lubbock,1,U.S. Senate,,REP,Ken Paxton,408,13,313,82
+Lubbock,1,U.S. Senate,,DEM,James Talarico,801,16,651,134
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Scott M. Dinger,364,12,276,76
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Micah O'Hair,421,5,343,73
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Under Votes,467,12,378,77
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Over Votes,0,0,0,0
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Jacky Howard,458,14,357,87
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Garret Carmouche,295,4,229,62
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Under Votes,499,11,411,77
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Over Votes,0,0,0,0
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Jon Bruegel,288,9,211,68
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Tom Keisling,459,13,364,82
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Under Votes,505,7,422,76
+Lubbock,1,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Over Votes,0,0,0,0
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Scott M. Dinger,344,8,271,65
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Micah O'Hair,348,6,275,67
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Under Votes,286,7,231,48
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Over Votes,0,0,0,0
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Jacky Howard,437,11,348,78
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Garret Carmouche,235,2,182,51
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Under Votes,306,8,247,51
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Over Votes,0,0,0,0
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Jon Bruegel,286,8,230,48
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Tom Keisling,374,8,291,75
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Under Votes,318,5,256,57
+Lubbock,2,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Over Votes,0,0,0,0
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Scott M. Dinger,181,3,138,40
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Micah O'Hair,354,11,258,85
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Under Votes,375,13,303,59
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Over Votes,0,0,0,0
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Jacky Howard,288,6,209,73
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Garret Carmouche,222,8,163,51
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Under Votes,400,13,327,60
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Over Votes,0,0,0,0
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Jon Bruegel,202,5,144,53
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Tom Keisling,293,9,219,65
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Under Votes,415,13,336,66
+Lubbock,3,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Over Votes,0,0,0,0
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Scott M. Dinger,87,3,61,23
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Micah O'Hair,155,3,120,32
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Under Votes,134,4,109,21
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 1",,,Over Votes,0,0,0,0
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Jacky Howard,130,5,98,27
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Garret Carmouche,104,1,79,24
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Under Votes,142,4,113,25
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 2",,,Over Votes,0,0,0,0
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Jon Bruegel,77,2,57,18
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Tom Keisling,154,5,115,34
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Under Votes,145,3,118,24
+Lubbock,4,"Lubbock Central Appraisal District Director At-Large, Place 3",,,Over Votes,0,0,0,0

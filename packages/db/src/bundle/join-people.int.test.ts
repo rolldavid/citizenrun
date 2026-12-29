@@ -8,7 +8,7 @@ import {
   personFactKey,
   personPairKey,
 } from '@citizenrun/shared';
-import type { BPersonMerge } from '@citizenrun/shared';
+import type { BPersonMerge, Logger } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -1384,6 +1384,63 @@ describe('an admin says that a parted pair is one person after all', () => {
     await expectJoined();
   });
 
+  /** The two after an admin took the join back, with a filing and a follower at the first page. */
+  const takenBack = async () => {
+    await load(0, BOTH);
+    const user = await insertUser(getTestDb());
+    await follow(user.id, OLD);
+    const filing = await run(OLD, OTHER_SEAT);
+    const { bundleId } = await load(1, SECOND);
+    await takeBack(2);
+    await expectApart(false);
+    expect(await runnerOf(filing)).toBe(OLD);
+    return { bundleId, filing, follower: user.id };
+  };
+
+  it('and is one again at once where an admin had parted the two, also with a filing at the first page', async () => {
+    const { filing, follower } = await takenBack();
+    // What an admin's parting holds counts from the parting, and is no decision after it.
+    for (const key of [OLD, NEW]) {
+      await hold({ type: 'claim', key: `${key}|*`, person: key });
+    }
+    await getTestDb().execute(
+      sql`update record_holds set placed_by = 'split', created_at = ${at(2).toISOString()}::timestamptz`,
+    );
+    expect((await allow(3)).answer).toEqual({ ...people, joined: true });
+    await expectJoined();
+    expect(await runnerOf(filing)).toBe(NEW);
+    expect(await followersOf(NEW)).toEqual([follower]);
+    expect(await followersOf(OLD)).toEqual([]);
+
+    const { result } = await load(4, SECOND);
+    expect(result.stats.refused_rows?.person_merges).toEqual({});
+    await expectJoined();
+    expect(await runnerOf(filing)).toBe(NEW);
+    expect(await recorded()).toEqual({ joins: 1, splits: 0 });
+  });
+
+  it('and gives everything back when the edition of the join is undone after that', async () => {
+    const { bundleId, filing, follower } = await takenBack();
+    expect((await allow(3)).answer?.joined).toBe(true);
+    await revertBundle(getTestDb(), bundleId, at(4));
+    await expectApart(false);
+    expect(await holders()).toContain(OLD);
+    expect(await runnerOf(filing)).toBe(OLD);
+    expect(await followersOf(OLD)).toEqual([follower]);
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
+  });
+
+  it('but stays two where one page was taken down since the admin parted them', async () => {
+    const { filing } = await takenBack();
+    await suppress('people', NEW, 'website');
+    await getTestDb().execute(
+      sql`update suppressions set created_at = ${at(3).toISOString()}::timestamptz`,
+    );
+    expect((await allow(4)).answer).toEqual({ ...people, joined: false });
+    await expectApart(false);
+    expect(await runnerOf(filing)).toBe(OLD);
+  });
+
   it('and the next edition with the pair joins two that both stand', async () => {
     await load(0, BOTH);
     await load(1, SECOND);
@@ -1692,5 +1749,124 @@ describe('what was taken down while two were one stays down for both', () => {
     await join();
     await takeBack(3);
     expect(await lines()).toEqual([]);
+  });
+});
+
+describe('what shows two records to be one person', () => {
+  const QUOTE = 'Fixture register: <b>Alex Example</b>, id 77';
+  const shown = { proof: 'official_page', source_url: 'https://example.test/alex', quote: QUOTE };
+  const EDITION: Edition = {
+    who: SECOND.who,
+    pairs: [
+      pair(OLD, NEW, {
+        proof: 'official_page',
+        source_url: 'https://example.test/alex',
+        quote: QUOTE,
+      }),
+    ],
+  };
+  /** The one record there is: what it keeps of the pair, for a join and for a parted one. */
+  const kept = (): Promise<{ kind: string; join: unknown; parted: unknown }> =>
+    one(
+      sql`select kind, moved -> 'shown' as join, moved -> 'join' -> 'shown' as parted from person_merges`,
+    );
+  const allow = async (minute: number): Promise<boolean | undefined> => {
+    const admin = await insertUser(getTestDb(), { role: 'admin' });
+    const answer = await getTestDb().transaction((tx) =>
+      allowPersonPair(tx, {
+        personIds: [civicId('people', OLD), civicId('people', NEW)],
+        adminId: admin.id,
+        now: at(minute),
+      }),
+    );
+    return answer?.joined;
+  };
+
+  it('is on the record of the join, on that of a parting, and on that of the join after it', async () => {
+    await load(0, FIRST);
+    await load(1, EDITION);
+    expect(await kept()).toEqual({ kind: 'merge', join: shown, parted: null });
+    await takeBack(2);
+    expect(await kept()).toEqual({ kind: 'split', join: null, parted: shown });
+    expect(await allow(3)).toBe(true);
+    expect(await kept()).toEqual({ kind: 'merge', join: shown, parted: null });
+    await takeBack(4);
+    expect(await kept()).toEqual({ kind: 'split', join: null, parted: shown });
+  });
+
+  it('comes back with the join when the edition that parted the two is undone', async () => {
+    await load(0, FIRST);
+    await load(1, EDITION);
+    const { bundleId } = await load(2, BOTH);
+    expect(await kept()).toEqual({ kind: 'split', join: null, parted: shown });
+    await revertBundle(getTestDb(), bundleId, at(3));
+    expect(await kept()).toEqual({ kind: 'merge', join: shown, parted: null });
+  });
+
+  it('is the seat alone where the pair has no source', async () => {
+    const seated = { office: { seats: 1, seats_known: true, body_size: 1, placeholder: false } };
+    await load(0, { ...BOTH, ...seated });
+    await load(1, {
+      ...seated,
+      who: SECOND.who,
+      pairs: [pair(OLD, NEW, { ...BARE, proof: 'one_seat' })],
+    });
+    expect((await kept()).join).toEqual({ proof: 'one_seat', source_url: null, quote: null });
+  });
+
+  it('is missing from the record of an earlier release, which is parted and joined all the same', async () => {
+    await load(0, FIRST);
+    await load(1, EDITION);
+    await getTestDb().execute(sql`update person_merges set moved = moved - 'shown'`);
+    await takeBack(2);
+    expect(await kept()).toEqual({ kind: 'split', join: null, parted: null });
+    expect(
+      await one(sql`select jsonb_exists(moved -> 'join', 'shown') as listed from person_merges`),
+    ).toEqual({ listed: false });
+    expect(await allow(3)).toBe(true);
+    expect(await kept()).toEqual({ kind: 'merge', join: null, parted: null });
+    await expectJoined();
+  });
+
+  it('never reaches a line of the log, the figures of an edition or the list of actions', async () => {
+    const lines: unknown[] = [];
+    const write = (...line: unknown[]): void => void lines.push(line);
+    const log = {
+      debug: write,
+      info: write,
+      warn: write,
+      error: write,
+      child: () => log,
+    } as Logger;
+    await load(0, FIRST, { log });
+    await load(1, EDITION, { log });
+    await suppress('people', NEW, 'website');
+    await takeBack(2);
+    await allow(3);
+    await load(4, EDITION, { log });
+    expect(lines.length).toBeGreaterThan(0);
+    const elsewhere = await getTestDb().execute(
+      sql`select to_jsonb(b) as row from data_bundles b
+          union all select to_jsonb(c) from bundle_changes c
+          union all select to_jsonb(a) from admin_actions a`,
+      'objects',
+    );
+    expect(elsewhere.length).toBeGreaterThan(0);
+    const written = JSON.stringify([lines, elsewhere]);
+    expect(written).not.toContain('Fixture register');
+    expect(written).not.toContain('example.test/alex');
+  });
+
+  it.each<[string, Partial<BPersonMerge>]>([
+    ['an address without https', { source_url: 'http://example.test/alex' }],
+    ['an address that is code', { source_url: 'javascript:alert(1)' }],
+    ['more words than a quote may have', { quote: 'x'.repeat(2001) }],
+  ])('is not taken from a pair with %s, which joins nobody', async (_, over) => {
+    await load(0, FIRST);
+    const { result } = await load(1, { who: SECOND.who, pairs: [pair(OLD, NEW, over)] });
+    const [said] = Object.values(over);
+    expect(JSON.stringify(result)).not.toContain(said);
+    await expectApart();
+    expect(await recorded()).toEqual({ joins: 0, splits: 0 });
   });
 });

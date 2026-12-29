@@ -29,7 +29,7 @@ describe('the system fixtures', () => {
     });
     expect(rootFixtures.rootSuspendedBanner).toMatchObject({
       system: null,
-      shell: { mode: 'app', active: 'home', suspended: { reason: 'content_policy' } },
+      shell: { mode: 'app', active: 'explore', suspended: { reason: 'content_policy' } },
       suspendedScreen: { reason: 'content_policy' },
     });
     for (const fixture of [rootFixtures.rootSignedIn, rootFixtures.rootAgreements]) {

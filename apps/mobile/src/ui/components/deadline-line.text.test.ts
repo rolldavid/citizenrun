@@ -15,7 +15,8 @@ const t = createI18n().getFixedT('en') as unknown as TFunction;
 
 const OPEN: ClosingInput = { state: 'open', date: 'Fri, Nov 27', time: null };
 const OPEN_AT: ClosingInput = { state: 'open', date: 'Fri, Nov 27', time: '5:00 pm Pacific' };
-const NOT_OPEN: ClosingInput = { state: 'not_open', date: 'Mon, Nov 23', time: null };
+const NOT_OPEN: ClosingInput = { state: 'opens', date: 'Mon, Nov 23', time: null };
+const CLOSES: ClosingInput = { ...OPEN_AT, state: 'closes' };
 const CLOSED: ClosingInput = { state: 'closed', date: 'Fri, Nov 6', time: null };
 const UNKNOWN: ClosingInput = { state: 'unknown', date: null, time: null };
 const NONE: ClosingInput = { state: 'none', date: null, time: null };
@@ -36,13 +37,19 @@ describe('the closing texts', () => {
       'Filing deadline not known yet. Confirm with your election office.',
     );
     expect(closingLineText(NONE, t)).toBe('Next election not known yet.');
-    // A time is said only for an open window: the other states never take one from their input.
+    // A time is said only with the closing day to come: the other states never take one from their input.
     expect(closingLineText({ ...NOT_OPEN, time: '5:00 pm Pacific' }, t)).toBe(
       'Filing opens Mon, Nov 23. Confirm with your election office.',
     );
     expect(closingLineText({ ...CLOSED, time: '5:00 pm Pacific' }, t)).toBe(
       'Filing closed Fri, Nov 6.',
     );
+  });
+
+  it('a closing day has the same words where filing is not known to be open', () => {
+    for (const text of [closingLineText, closingRowText, closingPartText]) {
+      expect(text(CLOSES, t)).toBe(text(OPEN_AT, t));
+    }
   });
 
   it('row texts', () => {
@@ -79,7 +86,7 @@ describe('the closing texts', () => {
   });
 
   it('a dated state needs its date', () => {
-    for (const state of ['open', 'not_open', 'closed'] as const) {
+    for (const state of ['open', 'opens', 'closes', 'closed'] as const) {
       for (const time of [null, '5:00 pm Pacific']) {
         const input: ClosingInput = { state, date: null, time };
         expect(() => closingLineText(input, t), state).toThrow(RangeError);

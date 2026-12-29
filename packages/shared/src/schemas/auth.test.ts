@@ -9,6 +9,7 @@ import {
   EmailAddressSchema,
   LogoutAllBodySchema,
   LogoutBodySchema,
+  LogoutResultSchema,
   RestoreSessionBodySchema,
   SessionInfoSchema,
   SignInWithAppleBodySchema,
@@ -321,7 +322,7 @@ describe('component ids', () => {
         ? [{ name, schema: value }]
         : [],
     );
-    expect(named.length).toBe(17);
+    expect(named.length).toBe(18);
     for (const { name, schema } of named) {
       expect(schema.meta()?.id).toBe(name.slice(0, -'Schema'.length));
     }
@@ -475,6 +476,13 @@ describe('logout bodies', () => {
     expect(LogoutBodySchema.parse(later)).toEqual(later);
     expect(LogoutBodySchema.safeParse({ signedInAt: 'yesterday' }).success).toBe(false);
     expect(LogoutBodySchema.safeParse({ again: 'yes' }).success).toBe(false);
+    const other = {
+      ended: false,
+      personId: '0190a1b2-0000-7000-8000-0000000000b2',
+      signedInAt: '2027-03-10T12:30:00.000Z',
+    };
+    expect(LogoutResultSchema.parse(other)).toEqual(other);
+    expect(LogoutResultSchema.safeParse({ ...other, ended: true }).success).toBe(false);
   });
 
   it('logout-all body is empty', () => {

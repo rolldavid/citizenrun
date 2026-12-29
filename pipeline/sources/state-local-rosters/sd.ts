@@ -1,8 +1,16 @@
 // The biennial Blue Book lists serving officers (SDCL 2-7-3). Read only the
-// labeled office lines. Street addresses and unnumbered boards share each column.
+// labeled office lines by heading. Street addresses and unnumbered boards share each column.
 import { createHash } from 'node:crypto';
 import type { RunContext } from '../../lib/runner.ts';
-import { cleanRows, countsOf, directoryRow, fetchBody, holderName, readFailure } from './types.ts';
+import {
+  acceptEdition,
+  cleanRows,
+  countsOf,
+  directoryRow,
+  fetchBody,
+  holderName,
+  readFailure,
+} from './types.ts';
 import type { DirectoryRead, DirectoryRow, DirectorySource } from './types.ts';
 import { pdfItems } from './va.ts';
 import type { PdfItem } from './va.ts';
@@ -24,10 +32,12 @@ export const SD_MANUAL: DirectorySource = {
   },
   fields: ['officeTitle', 'holder'],
   notes:
-    'County officer roster for the biennial manual. Omit contracted counties, ambiguous combinations and conflicting entries. Stop before the first regular turnover following the 2026 election.',
+    'County officer roster for the biennial manual, read by County Officials headings rather than fixed page numbers.',
 };
 
 const EDITION = '03308809051609f272a11a56f30a193278f18eb03663e4ee7e0a26f3532c881d';
+export const SD_MANUAL_BASELINE_YEAR = 2025;
+export const SD_MANUAL_BASELINE_DATE = '2025-12-02';
 
 // Statutory four-year cycles and term starts matching data/templates/sd/counties.yaml (SDCL 7-7-1, 7-7-1.1):
 // - Sheriff and Register of Deeds (2022/2026 cycle): terms start first Monday in January (through 2027-01-03).
@@ -48,14 +58,14 @@ export function southDakotaRoleStop(role?: string): string {
 }
 
 export function inSouthDakotaManualPeriod(day: string, role?: string): boolean {
-  if (day < '2025-12-02') return false;
+  if (day < SD_MANUAL_BASELINE_DATE) return false;
   return day <= (role === undefined ? SD_MANUAL_MAX_STOP : southDakotaRoleStop(role));
 }
 
 /** Active term window plus the 60-day post-term-end hold window for saved or re-read rows. */
 export function inSouthDakotaManualHoldPeriod(day: string, role?: string, holdDays = 60): boolean {
   if (inSouthDakotaManualPeriod(day, role)) return true;
-  if (day < '2025-12-02') return false;
+  if (day < SD_MANUAL_BASELINE_DATE) return false;
   const stop = role === undefined ? SD_MANUAL_MAX_STOP : southDakotaRoleStop(role);
   const elapsed =
     (Date.parse(`${day}T00:00:00.000Z`) - Date.parse(`${stop}T00:00:00.000Z`)) / 86_400_000;
@@ -72,7 +82,7 @@ const titles = new Map([
 ]);
 
 // Hold disagreements with the state auditor directory, the state's attorneys
-// association directory and more recent county records for separate verification.
+// association directory and more recent county records for the 2025 edition only.
 const held = new Map([
   [
     'Auditor',
@@ -99,12 +109,38 @@ const held = new Map([
   ['Sheriff', new Set(['Grant', 'Kingsbury', 'Mellette', 'Minnehaha', 'Moody'])],
 ]);
 
-export function southDakotaOfficeTitle(county: string, role: string): string | null {
+export function southDakotaOfficeTitle(
+  county: string,
+  role: string,
+  opts?: { readonly lapseHeld?: boolean } | string | null,
+): string | null {
   if (!county.endsWith(' County') || county === 'Todd County' || county === 'Oglala Lakota County')
     return null;
   const title = titles.get(role);
-  if (!title || held.get(role)?.has(county.slice(0, -7))) return null;
+  if (!title) return null;
+  const lapseHeld = typeof opts === 'object' && opts !== null && opts.lapseHeld === true;
+  if (!lapseHeld && held.get(role)?.has(county.slice(0, -7))) return null;
   return county + ' ' + title;
+}
+
+/** Extracts the printed Blue Book / Legislative Manual edition year when present in the PDF text. */
+export function extractSouthDakotaEditionYear(
+  pages: readonly (readonly PdfItem[])[],
+): number | null {
+  for (const page of pages) {
+    for (const item of page) {
+      const m =
+        /\b(20\d{2})(?:\s*[-–]\s*20\d{2})?\s+(?:South Dakota\s+)?(?:Legislative Manual|Blue Book)\b/iu.exec(
+          item.str,
+        ) ??
+        /\b(?:South Dakota\s+)?(?:Legislative Manual|Blue Book)\s+(20\d{2})\b/iu.exec(item.str);
+      if (m?.[1]) {
+        const year = Number(m[1]);
+        if (Number.isSafeInteger(year)) return year;
+      }
+    }
+  }
+  return null;
 }
 
 function column(page: readonly PdfItem[], left: number): PdfItem[] {
@@ -113,23 +149,54 @@ function column(page: readonly PdfItem[], left: number): PdfItem[] {
     .sort((a, b) => b.y - a.y || a.x - b.x);
 }
 
+function pageHasCountyOfficialsContent(page: readonly PdfItem[]): boolean {
+  return (
+    page.some((t) => /^[A-Z][A-Za-z ]+ County$/u.test(t.str)) ||
+    page.some((t) => t.str.endsWith(':') && titles.has(t.str.slice(0, -1)))
+  );
+}
+
 export function readSouthDakotaPages(
   pages: readonly (readonly PdfItem[])[],
   today: string,
 ): DirectoryRead {
   const { key: directory, url } = SD_MANUAL;
   const invalid = { kind: 'format', directory, url } as const;
-  if (
-    !inSouthDakotaManualPeriod(today) ||
-    pages.length !== 388 ||
-    !pages[324]?.some((t) => t.str === 'County Officials')
-  )
-    return invalid;
+  if (!inSouthDakotaManualPeriod(today)) return invalid;
+
+  const editionYear = extractSouthDakotaEditionYear(pages);
+  const editionDate =
+    editionYear === null
+      ? null
+      : editionYear === SD_MANUAL_BASELINE_YEAR
+        ? SD_MANUAL_BASELINE_DATE
+        : `${String(editionYear)}-01-01`;
+  if (editionDate !== null) {
+    const dateCheck = acceptEdition({
+      today,
+      editionDate,
+      minEditionDate: SD_MANUAL_BASELINE_DATE,
+      requireEditionDate: true,
+    });
+    if (!dateCheck.ok) return invalid;
+  }
+
+  // Locate the County Officials section by its heading and content rather than fixed page numbers.
+  const start = pages.findIndex(
+    (p) =>
+      p.some((t) => t.str === 'County Officials') &&
+      p.some((t) => /^[A-Z][A-Za-z ]+ County$/u.test(t.str)) &&
+      p.some((t) => t.str.endsWith(':') && titles.has(t.str.slice(0, -1))),
+  );
+  if (start < 0) return invalid;
+
   const counties = new Map<string, Map<string, DirectoryRow>>();
   let unread = 0;
-  for (let n = 324; n <= 332; n++) {
+  for (let n = start; n < pages.length && n <= start + 14; n++) {
+    const page = pages[n] ?? [];
+    if (n > start && !pageHasCountyOfficialsContent(page)) break;
     for (const left of [36, 234]) {
-      const items = column(pages[n] ?? [], left);
+      const items = column(page, left);
       let county: string | null = null;
       for (const item of items) {
         if (item.x > left + 25 && /^[A-Z][A-Za-z ]+ County$/u.test(item.str)) {
@@ -155,8 +222,10 @@ export function readSouthDakotaPages(
             raw,
           ) ||
           /,(?! (?:Jr\.|Sr\.|II|III|IV)$)|[@;:]/u.test(raw)
-        )
-          return invalid;
+        ) {
+          unread++;
+          continue;
+        }
         offices.set(
           officeTitle,
           directoryRow({
@@ -172,8 +241,7 @@ export function readSouthDakotaPages(
       }
     }
   }
-  if (counties.size !== 66 || !counties.has('Aurora County') || !counties.has('Ziebach County'))
-    return invalid;
+  const lapseHeld = editionYear !== null && editionYear > SD_MANUAL_BASELINE_YEAR;
   const accepted: DirectoryRow[] = [];
   for (const [county, offices] of counties) {
     if (!offices.size) return invalid;
@@ -183,7 +251,7 @@ export function readSouthDakotaPages(
     for (const [role, row] of offices) {
       if (
         !inSouthDakotaManualHoldPeriod(today, role) ||
-        !southDakotaOfficeTitle(county, role) ||
+        !southDakotaOfficeTitle(county, role, { lapseHeld }) ||
         rows.some((other) => other !== row && other.holder?.full === row.holder?.full)
       ) {
         unread++;
@@ -193,7 +261,18 @@ export function readSouthDakotaPages(
     }
   }
   const { rows, droppedContact } = cleanRows(accepted);
-  if (!rows.length) return invalid;
+  const check = acceptEdition({
+    today,
+    editionDate,
+    minEditionDate: SD_MANUAL_BASELINE_DATE,
+    rows,
+    minRowCount: 1,
+    units: [...counties.keys()],
+    expectedUnitCount: 66,
+    requiredUnits: ['Aurora County', 'Ziebach County'],
+    knownOfficeTitles: new Set(titles.keys()),
+  });
+  if (!check.ok) return invalid;
   return {
     kind: 'ok',
     directory,

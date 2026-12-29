@@ -1,6 +1,8 @@
 import { createElement } from 'react';
 import type { JSX } from 'react';
 import { G, Path, Svg, svgRootProps } from '@citizenrun/cards/primitives';
+import { LinearGradientDef, gradientLine, paintOf } from '../primitives/gradients.tsx';
+import type { GradientStop } from '../primitives/gradients.tsx';
 
 // CARD-mark (D-1094): the mark, three circles inside each other on one ground. Each drawing is one
 // shape in a box of 64 units, filled by the even-odd rule: a disc, and in it two rings that part
@@ -26,15 +28,14 @@ export const MARK_SMALL = {
 export const MARK_SMALL_UNDER = 32;
 
 /**
- * The tile the mark stands on, in the tile's own units: a rounded square with the mark's box
- * centred in it. The drawing's own corner radius is a third of its side; a tile in the app or on a
- * page takes its radius from the tokens.
+ * The tile the mark stands on in an app icon, in the tile's own units: a rounded square with the
+ * mark's box centred in it. The drawing's own corner radius is a third of its side.
  */
 export const MARK_TILE = { size: 90, radius: 30, inset: 13 } as const;
 
 /**
- * The mark beside the name where it has no tile, for each unit of the name's cap height: the side
- * of its box, and the room between it and the name. Both are centred on the same line.
+ * The mark beside the name, for each unit of the name's cap height: the side of its box, and the
+ * room between it and the name. Both are centred on the same line.
  */
 export const MARK_BESIDE_NAME = { side: 1.5, gap: 0.4 } as const;
 
@@ -50,15 +51,21 @@ export function markSizeOnTile(tileSize: number): number {
   return (tileSize * MARK.size) / MARK_TILE.size;
 }
 
+/** A linear gradient across the mark's box, under an id no other drawing on the page has. */
+export type MarkGradient = { id: string; angle: number; stops: readonly GradientStop[] };
+
 export type MarkSvgProps = {
   /** The side of the mark's box, in points. It also chooses the drawing. */
   size: number;
-  fill: string;
+  /** One color, or a gradient across the mark. */
+  fill: string | MarkGradient;
 };
 
-/** The mark as a drawing of its own, `size` wide and high, in one color. */
+/** The mark as a drawing of its own, `size` wide and high, in one color or one gradient. */
 export function MarkSvg(props: MarkSvgProps): JSX.Element {
   const outline = markFor(props.size);
+  const { fill } = props;
+  const box = { x: 0, y: 0, width: outline.size, height: outline.size };
   return createElement(
     Svg,
     {
@@ -67,7 +74,18 @@ export function MarkSvg(props: MarkSvgProps): JSX.Element {
       viewBox: `0 0 ${String(outline.size)} ${String(outline.size)}`,
       ...svgRootProps(),
     },
-    createElement(Path, { d: outline.d, fill: props.fill, fillRule: 'evenodd' }),
+    typeof fill === 'string'
+      ? null
+      : createElement(LinearGradientDef, {
+          id: fill.id,
+          line: gradientLine(fill.angle, box),
+          stops: fill.stops,
+        }),
+    createElement(Path, {
+      d: outline.d,
+      fill: typeof fill === 'string' ? fill : paintOf(fill.id),
+      fillRule: 'evenodd',
+    }),
   );
 }
 

@@ -2,6 +2,7 @@ import type { ErrorCode, Me } from '@citizenrun/shared';
 import { useEffect, useRef, useState } from 'react';
 
 import { useMe, writeMeToCache } from '@/features/system';
+import { restartFeed } from '@/lib/feed-restart';
 import { failureCode, useIsOnline, viewStateOf } from '@/lib/view-models/query';
 import type { Outcome } from '@/lib/view-models/query';
 import { queryClient } from '@/platform/query-client';
@@ -50,7 +51,11 @@ export function useSettingsPrivacyViewModel(): SettingsPrivacyViewModel {
     setErrorCode(null);
     void request().then((outcome) => {
       busy.current = false;
-      if (outcome.ok) writeMeToCache(queryClient.get(), outcome.value);
+      if (outcome.ok) {
+        writeMeToCache(queryClient.get(), outcome.value);
+        // The order on the screen was made with the old choice (INV-20).
+        if (control === 'personalize') restartFeed(queryClient.get());
+      }
       if (!mounted.current) return;
       setSaving(null);
       if (!outcome.ok) setErrorCode(failureCode(outcome.failure));

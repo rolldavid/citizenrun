@@ -796,13 +796,71 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
+      - key: 'tax-collector'
+        office_type: 'county-treasurer'
+        applies_to:
+          name_pattern: '^(Adams|Alcorn|Copiah|DeSoto|Forrest|Harrison|Hinds|Itawamba|Jackson|Lauderdale|Lee|Leflore|Lowndes|Madison|Marshall|Monroe|Pike|Prentiss|Rankin|Tishomingo|Warren|Washington|Yazoo) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Tax Collector'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 1
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+            quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+            citation: 'Miss. Const. art. 5, § 135'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://www.sos.ms.gov/sites/default/files/publications/Mississippi_Constitution.pdf'
+          quote: 'Effective January 1, 1964, there shall be a sheriff, coroner, assessor, tax collector and surveyor for each county to be selected as elsewhere provided herein, who shall hold their office for four years and who shall be eligible to immediately succeed themselves in office,'
+          citation: 'Miss. Const. art. 5, § 135'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers: []
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility:
+          - kind: 'residency'
+            value: 'resident of the county for two years on the day before the election'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+          - kind: 'registered_voter'
+            value: 'qualified elector of the county'
+            source_url: 'https://www.sos.ms.gov/content/documents/elections/2023/2023%20Candidate%20Qualifying%20Guide.pdf'
+            quote: 'A qualified elector of the county in which he/she seeks election. Must be a resident of the county they seek election in for two (2) years on the day before the election.'
+            citation: 'Miss. Const. art. 5, §§ 135, 138; art. 12, § 250; Miss. Code Ann. § 23-15-300'
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
       - key: 'constables'
         office_type: 'county-row-other'
-        applies_to: null
+        applies_to:
+          name_pattern: '^(Adams|Alcorn|Amite|Attala|Benton|Calhoun|Carroll|Chickasaw|Choctaw|Claiborne|Clarke|Clay|Coahoma|Copiah|Covington|Franklin|George|Greene|Grenada|Holmes|Humphreys|Issaquena|Itawamba|Jasper|Jefferson|Jefferson Davis|Kemper|Lawrence|Leake|Lincoln) County$'
+          population_min: null
+          population_max: null
         title: '{jurisdiction} Constable'
         seats:
           arrangement: 'at_large'
-          count: null
+          count:
+            value: 2
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf'
+            quote: '2026 Mississippi State and County Directory lists two constable districts for each of these sixty counties.'
+            citation: 'Miss. Code Ann. § 19-19-1; 2026 Mississippi State and County Directory'
           district_count: null
           label_pattern: null
         body_size: null
@@ -835,4 +893,187 @@ government_types:
         district: null
         wikidata_position: null
         roster_url: null
-        placeholder: true
+      - key: 'constables-2b'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Marion|Marshall|Montgomery|Neshoba|Newton|Noxubee|Panola|Perry|Pontotoc|Prentiss|Quitman|Scott|Sharkey|Simpson|Smith|Stone|Sunflower|Tallahatchie|Tate|Tippah|Tishomingo|Tunica|Union|Walthall|Wayne|Webster|Wilkinson|Winston|Yalobusha|Yazoo) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 2
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf'
+            quote: '2026 Mississippi State and County Directory lists two constable districts for each of these sixty counties.'
+            citation: 'Miss. Code Ann. § 19-19-1; 2026 Mississippi State and County Directory'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'justice court judges and constables, and all other officers to be elected by the people at the general state election. All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+          citation: 'Miss. Code Ann. § 23-15-193(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "Assessments made pursuant to subsection (1)(e) and (f) of Section 23-15-297, shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers:
+          - power: jail-and-patrol
+            relevance: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/1200-1299/HB1270IN.htm'
+            quote: 'It shall be the duty of every constable to keep and preserve the peace within his county, by faithfully aiding and assisting in executing the criminal laws of the state; to give information, without delay, to some justice court judge or other proper officer, of all riots, routs and unlawful assemblies, and of every violation of the penal laws which may come to his knowledge in any manner whatsoever; to execute and return all process, civil and criminal, lawfully directed to him, according to the command thereof'
+            citation: 'Miss. Code Ann. § 19-19-5(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables-3'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Bolivar|Hancock|Jones|Lafayette|Lamar|Leflore|Lowndes|Monroe|Oktibbeha|Pearl River|Pike|Warren|Washington) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 3
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf'
+            quote: '2026 Mississippi State and County Directory lists three constable districts for each of these thirteen counties.'
+            citation: 'Miss. Code Ann. § 19-19-1; 2026 Mississippi State and County Directory'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'justice court judges and constables, and all other officers to be elected by the people at the general state election. All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+          citation: 'Miss. Code Ann. § 23-15-193(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "Assessments made pursuant to subsection (1)(e) and (f) of Section 23-15-297, shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers:
+          - power: jail-and-patrol
+            relevance: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/1200-1299/HB1270IN.htm'
+            quote: 'It shall be the duty of every constable to keep and preserve the peace within his county, by faithfully aiding and assisting in executing the criminal laws of the state; to give information, without delay, to some justice court judge or other proper officer, of all riots, routs and unlawful assemblies, and of every violation of the penal laws which may come to his knowledge in any manner whatsoever; to execute and return all process, civil and criminal, lawfully directed to him, according to the command thereof'
+            citation: 'Miss. Code Ann. § 19-19-5(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables-4'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(Forrest|Jackson|Lauderdale|Lee|Madison|Rankin) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 4
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf'
+            quote: '2026 Mississippi State and County Directory lists four constable districts for each of these six counties.'
+            citation: 'Miss. Code Ann. § 19-19-1; 2026 Mississippi State and County Directory'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'justice court judges and constables, and all other officers to be elected by the people at the general state election. All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+          citation: 'Miss. Code Ann. § 23-15-193(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "Assessments made pursuant to subsection (1)(e) and (f) of Section 23-15-297, shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers:
+          - power: jail-and-patrol
+            relevance: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/1200-1299/HB1270IN.htm'
+            quote: 'It shall be the duty of every constable to keep and preserve the peace within his county, by faithfully aiding and assisting in executing the criminal laws of the state; to give information, without delay, to some justice court judge or other proper officer, of all riots, routs and unlawful assemblies, and of every violation of the penal laws which may come to his knowledge in any manner whatsoever; to execute and return all process, civil and criminal, lawfully directed to him, according to the command thereof'
+            citation: 'Miss. Code Ann. § 19-19-5(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null
+      - key: 'constables-5'
+        office_type: 'county-row-other'
+        applies_to:
+          name_pattern: '^(DeSoto|Harrison|Hinds) County$'
+          population_min: null
+          population_max: null
+        title: '{jurisdiction} Constable'
+        seats:
+          arrangement: 'at_large'
+          count:
+            value: 5
+            source_url: 'https://www.sos.ms.gov/sites/default/files/publications/State%20%26%20County%20Officials_2026.pdf'
+            quote: '2026 Mississippi State and County Directory lists five constable districts for each of these three counties.'
+            citation: 'Miss. Code Ann. § 19-19-1; 2026 Mississippi State and County Directory'
+          district_count: null
+          label_pattern: null
+        body_size: null
+        stagger: []
+        term_years:
+          value: 4
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2024/html/SB/2100-2199/SB2144SG.htm'
+          quote: 'justice court judges and constables, and all other officers to be elected by the people at the general state election. All such officers shall hold their offices for a term of four (4) years, and until their successors are elected and qualified.'
+          citation: 'Miss. Code Ann. § 23-15-193(1)'
+        term_limit_terms: null
+        schedule: 'ms_county_general'
+        track_set: 'ms_county_partisan'
+        partisan:
+          value: true
+          source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/0200-0299/HB0293SG.htm'
+          quote: "Assessments made pursuant to subsection (1)(e) and (f) of Section 23-15-297, shall be paid by each candidate who seeks a nomination in the political party election to the circuit clerk of that candidate's county of residence"
+          citation: 'Miss. Code Ann. § 23-15-299(2)(a)'
+        powers:
+          - power: jail-and-patrol
+            relevance: 1
+            source_url: 'https://billstatus.ls.state.ms.us/documents/2025/html/HB/1200-1299/HB1270IN.htm'
+            quote: 'It shall be the duty of every constable to keep and preserve the peace within his county, by faithfully aiding and assisting in executing the criminal laws of the state; to give information, without delay, to some justice court judge or other proper officer, of all riots, routs and unlawful assemblies, and of every violation of the penal laws which may come to his knowledge in any manner whatsoever; to execute and return all process, civil and criminal, lawfully directed to him, according to the command thereof'
+            citation: 'Miss. Code Ann. § 19-19-5(1)'
+        pay:
+          local: true
+        pay_range: null
+        benefits: null
+        eligibility: []
+        job_restrictions: []
+        district: null
+        wikidata_position: null
+        roster_url: null

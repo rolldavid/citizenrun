@@ -16,7 +16,6 @@ import {
   openDestination,
   rememberTabItem,
   requestSearchFocus,
-  replaceWith,
   signInHref,
   tabItemOf,
   tabRootFor,
@@ -47,7 +46,7 @@ import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 
 import { runColdStartAgeCheck } from '../data/age-signal';
 import { writeUnreadNotificationsToCache } from '../data/me-unread';
-import { runPendingAction } from '../data/pending-action-runner';
+import { prepareKeptAction, runPendingAction } from '../data/pending-action-runner';
 import { handleUnauthorized, handleUpgradeRequired } from '../data/session-events';
 import { ensureRestoreKey, restoreSession } from '../data/session-restore';
 import {
@@ -136,6 +135,11 @@ export function useRootViewModel(): RootViewModel {
   useEffect(() => {
     if (isReady && me !== null) void runColdStartAgeCheck(me, client);
   }, [isReady, me, client]);
+
+  // Its code comes while they sign in, so that a release that goes out meanwhile does not take it away.
+  useEffect(() => {
+    if (routeClass === 'auth' || routeClass === 'onboarding') prepareKeptAction();
+  }, [routeClass]);
 
   // What the person pressed before they had an account runs once, now that they have one (D-1088).
   useEffect(() => {
@@ -286,7 +290,6 @@ async function logOut(): Promise<void> {
   try {
     const { endSession } = await import('../data/end-session');
     await endSession();
-    replaceWith(START_PATH);
   } catch (error) {
     // Its file did not arrive: the person is still logged in, and hears it.
     reportOptimisticFailure({ action: 'logOut', code: 'internal' });

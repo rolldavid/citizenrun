@@ -1,8 +1,18 @@
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import {
+  OK_FILINGS_EXTRACT_URL,
+  OK_FILINGS_SOURCE_ID,
+  OK_FILINGS_STATE,
+} from '../../../filings/adapters/ok-filings/adapter.ts';
+import { putRawSnapshot } from '../../../filings/raw-snapshot.ts';
+import { createMemoryBucket } from '../../../testing/memory-bucket.ts';
 import { readSavedSample } from '../../../testing/saved-sample.ts';
 import {
   JAN_2027_SESSION_SOURCES,
+  OK_HOUSE_MEMBERS_URL,
+  OK_HOUSE_SEATS,
+  OK_TERM_START_2026,
   WI_ASSEMBLY_MEMBERS_URL_2027,
   WI_SENATE_JOURNAL_URL_2027,
   WI_SENATE_MEMBERS_URL_2027,
@@ -12,10 +22,14 @@ import {
   foldVtDistrictName,
   isWiNewTermDistrict,
   loadIncomingSessionMembers,
+  loadOkIncomingMembers,
   loadWiIncomingMembers,
   parseMoHouseIncomingMembers,
   parseMtIncomingMembers,
   parseNhIncomingLegislators,
+  parseNvIncomingMembers,
+  parseOkHouseIncomingMembers,
+  parseOkSenateSoleFilers,
   parseSdIncomingMembers,
   parseVaIncomingMembers,
   parseVtIncomingMembers,
@@ -436,10 +450,95 @@ describe('incoming legislative members for NameIndex', () => {
     expect(JSON.stringify(wy)).not.toContain('Private Ave');
   });
 
-  it('registers all six January 2027 session states and fails closed when a fetch fails', async () => {
+  it('parses Nevada 84th (2027) Assembly and Senate member pages with Term Ends while stripping PII', () => {
+    const assemblyHtml = `
+      <div class="list-group">
+        <div class="row">
+          <a href="/App/Legislator/A/Assembly/84th2027/401">Rivera, Elena</a>
+          <div>Democrat | District No. 1 | Term Ends: 11/7/2028</div>
+          <div>Email: elena@example.test | Phone: 775-555-0101 | 100 Capitol Way</div>
+        </div>
+        <div class="row">
+          <a href="/App/Legislator/A/Assembly/84th2027/402">Brooks, Marcus</a>
+          <div>Republican | District 42 | Term Ends: Nov 2028</div>
+        </div>
+        <div class="row">
+          <a href="/App/Legislator/A/Assembly/84th2027/403">Vacant</a>
+          <div>District 3 | Term Ends: 11/7/2028</div>
+        </div>
+      </div>
+    `;
+    const assembly = parseNvIncomingMembers(assemblyHtml, 'lower');
+    expect(assembly).toEqual([
+      {
+        chamber: 'lower',
+        sourceId: '401',
+        name: 'Elena Rivera',
+        givenName: 'Elena',
+        familyName: 'Rivera',
+        district: '1',
+        party: 'Democratic',
+        start: '2026-11-04',
+        end: '2028-11-07',
+      },
+      {
+        chamber: 'lower',
+        sourceId: '402',
+        name: 'Marcus Brooks',
+        givenName: 'Marcus',
+        familyName: 'Brooks',
+        district: '42',
+        party: 'Republican',
+        start: '2026-11-04',
+        end: '2028-11-07',
+      },
+    ]);
+    const serialized = JSON.stringify(assembly);
+    expect(serialized).not.toContain('elena@example.test');
+    expect(serialized).not.toContain('775-555-0101');
+    expect(serialized).not.toContain('Capitol Way');
+
+    const senateHtml = `
+      <table>
+        <tr><th>Name</th><th>District</th><th>Party</th><th>Term Ends</th><th>Email</th></tr>
+        <tr><td><a href="/App/Legislator/A/Senate/84th2027/501">Chen, Dana</a></td><td>2</td><td>Democrat</td><td>November 5, 2030</td><td>dana@example.test</td></tr>
+        <tr><td><a href="/App/Legislator/A/Senate/84th2027/502">Ward, Ellis</a></td><td>6</td><td>Republican</td><td>2028</td><td>ellis@example.test</td></tr>
+      </table>
+    `;
+    const senate = parseNvIncomingMembers(senateHtml, 'upper');
+    expect(senate).toEqual([
+      {
+        chamber: 'upper',
+        sourceId: '501',
+        name: 'Dana Chen',
+        givenName: 'Dana',
+        familyName: 'Chen',
+        district: '2',
+        party: 'Democratic',
+        start: '2026-11-04',
+        end: '2030-11-05',
+      },
+      {
+        chamber: 'upper',
+        sourceId: '502',
+        name: 'Ellis Ward',
+        givenName: 'Ellis',
+        familyName: 'Ward',
+        district: '6',
+        party: 'Republican',
+        start: '2026-11-04',
+        end: '2028-11-07',
+      },
+    ]);
+    expect(JSON.stringify(senate)).not.toContain('@example.test');
+  });
+
+  it('registers all configured incoming session states and fails closed when a fetch fails', async () => {
     expect(Object.keys(JAN_2027_SESSION_SOURCES).sort()).toEqual([
       'MO',
       'MT',
+      'NV',
+      'OK',
       'SD',
       'VT',
       'WA',
@@ -963,5 +1062,194 @@ describe('Wisconsin Legislature incoming members (January 4, 2027)', () => {
     });
     expect(await loadWiIncomingMembers(failed.ctx)).toBeNull();
     expect(failed.warnings).toContain('records.wi_incoming_incomplete');
+  });
+});
+
+describe('Oklahoma Legislature incoming members (House 101 roster + Senate sole filers)', () => {
+  it('parses all 101 House districts from the real okhouse.gov __NEXT_DATA__ fixture with valid sidecar', async () => {
+    const fixturePath = join(
+      import.meta.dirname,
+      '__fixtures__',
+      'ok-house-representatives-2026-12-27.html',
+    );
+    const sample = await readSavedSample(fixturePath);
+    const html = new TextDecoder('utf-8').decode(sample.bytes);
+
+    const members = parseOkHouseIncomingMembers(html, OK_TERM_START_2026);
+    expect(members).toHaveLength(OK_HOUSE_SEATS);
+    expect(members.map((m) => Number(m.district))).toEqual(
+      Array.from({ length: OK_HOUSE_SEATS }, (_, i) => i + 1),
+    );
+    expect(members.every((m) => m.chamber === 'lower')).toBe(true);
+    expect(members.every((m) => m.start === '2026-11-18')).toBe(true);
+    expect(members.every((m) => m.party === 'Republican' || m.party === 'Democratic')).toBe(true);
+    expect(
+      members.filter((m) => m.portraitUrl !== null && m.portraitUrl.startsWith('https://')).length,
+    ).toBeGreaterThanOrEqual(99);
+    // Zero personal contact data appears anywhere in parsed output.
+    expect(JSON.stringify(members)).not.toMatch(/@|\b\d{3}-\d{3}-\d{4}\b/u);
+  });
+
+  it('parses Oklahoma Senate sole filers (including unexpired District 17) and loads House + Senate without touching oksenate.gov', async () => {
+    const header = [
+      'filing_county',
+      'office_code',
+      'filing_date',
+      'type_description',
+      'office_type',
+      'office_description',
+      'entity_name',
+      'removal_date',
+      'removal_reason',
+      'first_name',
+      'middle_name',
+      'last_name',
+      'suffix',
+    ];
+    const row = (cells: readonly string[]) => cells.map((c) => `"${c}"`).join(',');
+    const senateCsv = new TextEncoder().encode(
+      [
+        row(header),
+        row([
+          'STATE',
+          '17',
+          '04/08/2026',
+          'Special',
+          'SEN',
+          'State Senator, District 17 (Unexpired)',
+          '',
+          '',
+          '',
+          'Rachel',
+          '',
+          'Dawson',
+          '',
+        ]),
+        row([
+          'STATE',
+          '38',
+          '04/08/2026',
+          'Regular',
+          'SEN',
+          'State Senator, District 38',
+          '',
+          '',
+          '',
+          'Brent',
+          '',
+          'Howard',
+          '',
+        ]),
+        // Contested Senate district -> must NOT be emitted as sole filer
+        row([
+          'STATE',
+          '40',
+          '04/08/2026',
+          'Regular',
+          'SEN',
+          'State Senator, District 40',
+          '',
+          '',
+          '',
+          'First',
+          '',
+          'Contender',
+          '',
+        ]),
+        row([
+          'STATE',
+          '40',
+          '04/09/2026',
+          'Regular',
+          'SEN',
+          'State Senator, District 40',
+          '',
+          '',
+          '',
+          'Second',
+          '',
+          'Contender',
+          '',
+        ]),
+      ].join('\r\n') + '\r\n',
+    );
+
+    const senators = parseOkSenateSoleFilers(senateCsv, { asOf: '2027-01-07' });
+    expect(senators).toEqual([
+      {
+        chamber: 'upper',
+        sourceId: 'ok-sen-17',
+        name: 'Rachel Dawson',
+        givenName: 'Rachel',
+        familyName: 'Dawson',
+        district: '17',
+        party: null,
+        start: '2026-11-18',
+        end: null,
+      },
+      {
+        chamber: 'upper',
+        sourceId: 'ok-sen-38',
+        name: 'Brent Howard',
+        givenName: 'Brent',
+        familyName: 'Howard',
+        district: '38',
+        party: null,
+        start: '2026-11-18',
+        end: null,
+      },
+    ]);
+
+    const fixturePath = join(
+      import.meta.dirname,
+      '__fixtures__',
+      'ok-house-representatives-2026-12-27.html',
+    );
+    const houseSample = await readSavedSample(fixturePath);
+    const bucket = createMemoryBucket();
+    await bucket.putBytes('cache/ok-house.html', houseSample.bytes, 'text/html');
+    await putRawSnapshot(bucket, {
+      state: OK_FILINGS_STATE,
+      source: OK_FILINGS_SOURCE_ID,
+      now: new Date('2027-01-07T12:00:00.000Z'),
+      ext: 'csv',
+      body: senateCsv,
+      url: OK_FILINGS_EXTRACT_URL,
+      status: 200,
+    });
+
+    const requestedUrls: string[] = [];
+    const ctx = {
+      today: '2027-01-07',
+      bucket,
+      fetcher: {
+        fetch: (req: { readonly url: string }) => {
+          requestedUrls.push(req.url);
+          if (req.url === OK_HOUSE_MEMBERS_URL) {
+            return Promise.resolve({ kind: 'ok' as const, cacheKey: 'cache/ok-house.html' });
+          }
+          return Promise.resolve({ kind: 'failed' as const });
+        },
+      },
+      log: { warn: () => undefined },
+    } as unknown as Parameters<typeof loadOkIncomingMembers>[0];
+
+    const loaded = await loadIncomingSessionMembers(ctx, 'OK');
+    expect(loaded).not.toBeNull();
+    expect(loaded?.filter((m) => m.chamber === 'lower')).toHaveLength(101);
+    expect(loaded?.filter((m) => m.chamber === 'upper')).toHaveLength(2);
+    expect(requestedUrls).toEqual([OK_HOUSE_MEMBERS_URL]);
+    expect(requestedUrls.some((u) => u.includes('oksenate.gov'))).toBe(false);
+
+    // Fails closed when House fetch returns truncated/error response.
+    const badCtx = {
+      today: '2027-01-07',
+      bucket,
+      fetcher: {
+        fetch: () => Promise.resolve({ kind: 'challenge' as const }),
+      },
+      log: { warn: () => undefined },
+    } as unknown as Parameters<typeof loadOkIncomingMembers>[0];
+    expect(await loadOkIncomingMembers(badCtx)).toBeNull();
   });
 });

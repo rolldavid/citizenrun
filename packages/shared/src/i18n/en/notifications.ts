@@ -77,6 +77,7 @@ export const notifications = {
   },
   newMoney: {
     row: '{{person}} has raised {{amount}} in {{cycle, cycle}}, as of {{date}}.',
+    rowBefore: 'It was {{amount}} as of {{date}}.',
     // Where the reports state no last day.
     rowNoDay: '{{person}} has raised {{amount}} in {{cycle, cycle}}.',
     rowMore_one: '{{count}} more person with a new report for this office.',

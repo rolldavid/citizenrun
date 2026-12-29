@@ -33,6 +33,11 @@ import {
   phraseProblem,
 } from './data-files-phrases.ts';
 import {
+  IA_APPOINTED_TOWNSHIPS_FILE,
+  IowaAppointedTownshipsFileSchema,
+} from './ia-appointed-townships.ts';
+import type { IowaAppointedTownshipsFile } from './ia-appointed-townships.ts';
+import {
   loadFecMappingSource,
   loadMotionRules,
   loadRubricFiles,
@@ -84,6 +89,7 @@ import type { ApiKeyVariable, SourceHostRules } from './fetch/hosts.ts';
 import { HTTP_GAP_REASONS, MODE_REASONS, SOURCE_MODES, compileModeRules } from './fetch/modes.ts';
 import type { ModeRule, ModeRules } from './fetch/modes.ts';
 import type { FetchClass } from './fetch/types.ts';
+import { validateIpedsCollegeBoardsFile } from './ipeds-college-boards.ts';
 import { normaliseParty } from './party.ts';
 import { dataDir } from './paths.ts';
 import { PIPELINE_STATES } from './states.ts';
@@ -2430,6 +2436,7 @@ export const SpecialElectionEntrySchema = z
     primary_date: CalendarDateSchema.nullable().default(null),
     party: PartySchema.nullable().default(null),
     elects_outright: z.boolean().default(true),
+    vacant: z.boolean().optional(),
     term_end: CalendarDateSchema.nullable().default(null),
     seats: z.int().min(1).max(100).nullable().default(null),
     target: SpecialElectionTargetSchema,
@@ -3390,6 +3397,18 @@ export async function loadSpecialWatchList(
   return deepFreeze(rows);
 }
 
+/** Loads `<dir>/ia-appointed-townships.yaml`, or null when absent; throws DataFileError on invalid entries. */
+export async function loadIowaAppointedTownships(
+  dir: string = dataDir(),
+): Promise<IowaAppointedTownshipsFile | null> {
+  const path = join(dir, IA_APPOINTED_TOWNSHIPS_FILE);
+  if (!existsSync(path)) {
+    return null;
+  }
+  const file = await readYamlFile(path, IowaAppointedTownshipsFileSchema);
+  return deepFreeze(file);
+}
+
 // --- the start of every command ---
 
 /** Every data file a pipeline command may read, with its loader; validated at the start of every command. */
@@ -3447,6 +3466,8 @@ export const DATA_FILE_LOADERS: Readonly<Record<string, (dir: string) => Promise
     voteDesk: loadVoteDesk,
     seasonFilings: loadSeasonFilings,
     specialWatchList: loadSpecialWatchList,
+    iaAppointedTownships: loadIowaAppointedTownships,
+    ipedsCollegeBoards: validateIpedsCollegeBoardsFile,
   });
 
 export {

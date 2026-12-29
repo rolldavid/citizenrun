@@ -100,12 +100,17 @@ async function token(userId: string, timezone: string | null = 'America/Chicago'
   return insertPushToken(getTestDb(), { userId, timezone });
 }
 
-function changedTarget(officeId: string) {
+/** A public run of the user's for the office, which a push about a run needs to be open. */
+async function runOf(userId: string, officeId: string): Promise<string> {
+  return (await insertDeclaration(getTestDb(), { userId, officeId, public: true })).id;
+}
+
+function changedTarget(officeId: string, declarationId: string) {
   return {
     type: 'office',
     id: officeId,
     office_id: officeId,
-    declaration_id: newId(),
+    declaration_id: declarationId,
     bundle_id: null,
     fields: ['fee_cents'],
     old: [5000],
@@ -193,8 +198,14 @@ async function changedScene(timezone = 'America/Chicago') {
   const target = await office();
   const user = await recipient();
   const device = await token(user.id, timezone);
-  const notification = await row(user.id, 'deadline_changed', changedTarget(target.id), DAY);
-  return { office: target, user, device, notification };
+  const ownRun = await runOf(user.id, target.id);
+  const notification = await row(
+    user.id,
+    'deadline_changed',
+    changedTarget(target.id, ownRun),
+    DAY,
+  );
+  return { office: target, user, device, ownRun, notification };
 }
 
 describe('J-notify.push', () => {
@@ -250,8 +261,14 @@ describe('J-notify.push', () => {
     const target = await office();
     const user = await recipient();
     const device = await token(user.id);
+    const ownRun = await runOf(user.id, target.id);
     for (const code of ['InvalidCredentials', 'InvalidCredentials', 'MismatchSenderId'] as const) {
-      const notification = await row(user.id, 'deadline_changed', changedTarget(target.id), DAY);
+      const notification = await row(
+        user.id,
+        'deadline_changed',
+        changedTarget(target.id, ownRun),
+        DAY,
+      );
       const push = new FakePush();
       push.setTicket(device.token, code);
       const result = await run(single(notification.id), DAY, push);
@@ -278,14 +295,14 @@ describe('J-notify.push', () => {
   });
 
   it('changed deadlines ignore quiet hours', async () => {
-    const { office: target, notification } = await changedScene('America/Chicago');
+    const { ownRun, notification } = await changedScene('America/Chicago');
     const push = new FakePush();
     await run(single(notification.id), '2027-03-02T03:30:00.000Z', push);
     expect(push.messages).toHaveLength(1);
     expect(push.messages[0]).toMatchObject({
       priority: 'high',
       ttl: 604_800,
-      collapseId: `n:deadline_changed:${target.id}`,
+      collapseId: `n:deadline_changed:${ownRun}`,
       channelId: 'deadlines',
     });
     expect(await peekQueue('notify.push')).toEqual([]);
@@ -369,7 +386,13 @@ describe('J-notify.push', () => {
   it('no token, no push', async () => {
     const target = await office();
     const user = await recipient();
-    const notification = await row(user.id, 'deadline_changed', changedTarget(target.id), DAY);
+    const ownRun = await runOf(user.id, target.id);
+    const notification = await row(
+      user.id,
+      'deadline_changed',
+      changedTarget(target.id, ownRun),
+      DAY,
+    );
     const push = new FakePush();
     await run(single(notification.id), DAY, push);
     expect(push.messages).toEqual([]);
@@ -380,9 +403,16 @@ describe('J-notify.push', () => {
     const target = await office();
     const user = await recipient();
     await token(user.id);
-    const notification = await row(user.id, 'deadline_changed', changedTarget(target.id), DAY, {
-      pushedAt: new Date('2027-03-02T14:00:00Z'),
-    });
+    const ownRun = await runOf(user.id, target.id);
+    const notification = await row(
+      user.id,
+      'deadline_changed',
+      changedTarget(target.id, ownRun),
+      DAY,
+      {
+        pushedAt: new Date('2027-03-02T14:00:00Z'),
+      },
+    );
     const push = new FakePush();
     await run(single(notification.id), DAY, push);
     expect(push.messages).toEqual([]);
@@ -394,7 +424,8 @@ describe('J-notify.push', () => {
 
     const suspended = await recipient(SUSPENDED);
     await token(suspended.id);
-    const own = await row(suspended.id, 'deadline_changed', changedTarget(target.id), DAY);
+    const ownRun = await runOf(suspended.id, target.id);
+    const own = await row(suspended.id, 'deadline_changed', changedTarget(target.id, ownRun), DAY);
     const first = new FakePush();
     await run(single(own.id), DAY, first);
     expect(first.messages).toEqual([]);
@@ -426,7 +457,11 @@ describe('J-notify.push', () => {
       const target = await office();
       const actor = await recipient({ handle: `fixture_${String(nameInAlerts)}` });
       const user = await recipient();
-      await insertDeclaration(db, { userId: user.id, officeId: target.id, nameInAlerts });
+      const own = await insertDeclaration(db, {
+        userId: user.id,
+        officeId: target.id,
+        nameInAlerts,
+      });
       await token(user.id, 'America/Los_Angeles');
       const push = new FakePush();
 
@@ -436,7 +471,7 @@ describe('J-notify.push', () => {
       await run(group(user.id), GROUP_NIGHT, push);
       const reminder = await row(user.id, 'deadline_reminder', reminderTarget(target.id), DAY);
       await run(single(reminder.id), DAY, push);
-      const changed = await row(user.id, 'deadline_changed', changedTarget(target.id), DAY);
+      const changed = await row(user.id, 'deadline_changed', changedTarget(target.id, own.id), DAY);
       await run(single(changed.id), DAY, push);
 
       const [declaration, remind, change] = push.messages;
@@ -543,7 +578,11 @@ describe('J-notify.push', () => {
       opensOn: null,
       closesOn: '2027-03-08',
     });
-    await insertDeclaration(db, { userId: user.id, officeId: target.id, nameInAlerts: true });
+    const own = await insertDeclaration(db, {
+      userId: user.id,
+      officeId: target.id,
+      nameInAlerts: true,
+    });
     const reminder = await row(
       user.id,
       'deadline_reminder',
@@ -553,7 +592,7 @@ describe('J-notify.push', () => {
     const push = new FakePush();
     await run(single(reminder.id), DAY, push);
     expect(push.messages.map((message) => [message.body, message.collapseId])).toEqual([
-      [`Filing for ${target.title} closes in 6 days.`, `n:deadline:${election.id}:2027-03-08`],
+      [`Filing for ${target.title} closes in 6 days.`, `n:deadline:${own.id}:2027-03-08`],
     ]);
   });
 
@@ -575,7 +614,8 @@ describe('J-notify.push', () => {
     await run(group(user.id), GROUP_NIGHT, push);
     const reminder = await row(user.id, 'deadline_reminder', reminderTarget(target.id), DAY);
     await run(single(reminder.id), DAY, push);
-    const changed = await row(user.id, 'deadline_changed', changedTarget(target.id), DAY);
+    const ownRun = await runOf(user.id, target.id);
+    const changed = await row(user.id, 'deadline_changed', changedTarget(target.id, ownRun), DAY);
     await run(single(changed.id), DAY, push);
     expect(push.messages.map((message) => message.data)).toEqual([
       { url: `/office/${target.slug}`, nid: declared.id, t: 'public_declaration' },

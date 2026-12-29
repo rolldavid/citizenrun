@@ -1,4 +1,4 @@
-import { electionStandsSql } from '@citizenrun/db';
+import { electionStandsSql, officeZoneSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import {
   ApiError,
@@ -111,7 +111,7 @@ export async function loadBallotContexts(
   const earliestToday = localDateTimeIn(PREFILTER_ZONE, now).date;
   // index: offices primary key; elections_contest_key (office_id prefix); filing_tracks_track_key
   const rows = await db.execute<BallotRow>(
-    sql`select o.id as office_id, o.partisan, o.next_election_id, j.timezone,
+    sql`select o.id as office_id, o.partisan, o.next_election_id, ${officeZoneSql('j')} as timezone,
                e.id as election_id, e.kind, e.party, e.election_date::text as election_date,
                coalesce((select array_agg(ft.track order by ft.track) from filing_tracks ft
                          where ft.election_id = e.id), '{}') as track_kinds

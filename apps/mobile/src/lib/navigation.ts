@@ -344,6 +344,25 @@ export function dismissTo(path: string): void {
   request('dismissTo', path);
 }
 
+// The page a session ended on, until the router has left it.
+let leftPath: string | null = null;
+
+/**
+ * Opens Explore for a person whose session ends here and dismisses the pages over it: Back would lead the
+ * next person to their addresses. Tabs opened twice, as a wide window can, keep the lower ones. Nobody is
+ * asked to sign in for the page they leave.
+ */
+export function leaveForStart(): void {
+  leftPath = currentPath();
+  dismissTo(START_PATH);
+}
+
+/** Whether the app still shows the page `leaveForStart` is leaving: the router goes a moment later. */
+export function isLeaving(path: string): boolean {
+  if (path === START_PATH || path !== leftPath) leftPath = null;
+  return leftPath !== null;
+}
+
 // SCR-office-slug-run: the office path under the plan while the plan is a sheet. Memory only.
 let sheetOver: string | null = null;
 
@@ -644,6 +663,7 @@ export function useFeedOriginReporter(path: string): {
  */
 export function resetNavigationState(): void {
   sheetOver = null;
+  leftPath = null;
   pendingOrigin = null;
   revealShowing = false;
   searchFocusRequested = false;

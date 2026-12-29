@@ -147,4 +147,52 @@ describe('OH and MI local contest term and position extraction', () => {
       'Mayor - City of Toledo',
     );
   });
+
+  it('handles Ohio bare dates, UNEX, UT, UTE without space, broken date spaces, and misspellings', () => {
+    expect(
+      extractOhMiContestTerm('WATERVILLE TOWNSHIP TRUSTEE (01/01/26)', {
+        electionDate: '2025-11-04',
+      }),
+    ).toMatchObject({
+      kind: 'full',
+      startDate: '2026-01-01',
+      endDate: null,
+    });
+    expect(extractOhMiContestTerm('SYLVANIA CITY COUNCIL UNEX (12-31-2027)')).toMatchObject({
+      kind: 'short',
+      endDate: '2027-12-31',
+    });
+    expect(
+      extractOhMiContestTerm('For Member of Board of Education - Elida (UT 12-31-25)'),
+    ).toMatchObject({
+      kind: 'short',
+      endDate: '2025-12-31',
+    });
+    expect(
+      extractOhMiContestTerm(
+        'Member of Council - City of Powell (Unexpired term ending 12-31- 2025)',
+      ),
+    ).toMatchObject({
+      kind: 'short',
+      endDate: '2025-12-31',
+    });
+    expect(
+      extractOhMiContestTerm('Member of Board of Edu.,(Unepired Term 12-31-25), Anthony Wayne LSD'),
+    ).toMatchObject({
+      kind: 'short',
+      endDate: '2025-12-31',
+    });
+    expect(extractOhMiContestTerm('Township Fiscal Officer UTE03/31/2028')).toMatchObject({
+      kind: 'short',
+      endDate: '2028-03-31',
+    });
+    expect(
+      extractOhMiContestTerm('President of Council 12-31-25 Salem City', {
+        electionDate: '2023-11-07',
+      }),
+    ).toMatchObject({
+      kind: 'short',
+      endDate: '2025-12-31',
+    });
+  });
 });
