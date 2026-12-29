@@ -1,4 +1,4 @@
-import { deflateSync } from 'node:zlib';
+import { deflateRawSync, deflateSync } from 'node:zlib';
 import { describe, expect, it } from 'vitest';
 import {
   OFFICE_TYPES,
@@ -529,6 +529,83 @@ describe('what a file in a chat is', () => {
     }
   });
 
+  it('reads a part that nothing calls XML when it begins like it', () => {
+    const dde = field(run('DDEAUTO a b'));
+    const sheet = "<c><f>cmd|'a'!A0</f></c>";
+    const bytes = (text: string, encoding: BufferEncoding, mark: string) =>
+      Buffer.concat([Buffer.from(mark, 'hex'), Buffer.from(text, encoding)]);
+    for (const stored of [false, true]) {
+      for (const [name, content] of [
+        ['word/h.png', dde],
+        ['word/h', ` \n\t${dde}`],
+        ['word/h.unknown', `\uFEFF${dde}`],
+        ['word/h.jpeg', `${' '.repeat(3_000_000)}${dde}`],
+      ] as const) {
+        const file = officeFile('docx', [{ name, text: content, stored }]);
+        expect(refusalOfChatFile(file, docx), name).toBe('macros');
+      }
+      const table = officeFile('xlsx', [{ name: 'xl/s.png', text: sheet, stored }]);
+      expect(refusalOfChatFile(table, xlsx)).toBe('macros');
+      for (const [encoding, mark] of [
+        ['utf16le', 'fffe'],
+        ['utf16le', ''],
+      ] as const) {
+        const part = { name: 'word/h.png', bytes: bytes(dde, encoding, mark), stored };
+        expect(refusalOfChatFile(officeFile('docx', [part]), docx), mark).toBe('broken');
+      }
+    }
+    // Described under another writing of its name.
+    const other = typesPart(
+      'docx',
+      '<Override PartName="/word/f%6Fo.bin" ContentType="application/xml"/>',
+    );
+    const main = { name: 'word/document.xml', text: '<x/>' };
+    const file = zipOf([other, main, { name: 'word/foo.bin', text: dde }]);
+    expect(refusalOfChatFile(file, docx)).toBe('macros');
+    // Behind blocks that hold nothing, the first bytes say nothing.
+    const empty = Buffer.concat(
+      Array.from({ length: 400 }, () => Buffer.from('000000ffff', 'hex')),
+    );
+    const late = zipOf([
+      typesPart('docx'),
+      main,
+      { name: 'word/h.png', packed: Buffer.concat([empty, deflateRawSync(dde)]), text: dde },
+    ]);
+    expect(refusalOfChatFile(late, docx)).toBe('macros');
+    const pictures = ['89504e470d0a1a0a3c3c', 'ffd8ffe03c', '', '2020', '00000018667479703c'];
+    const fine = pictures.flatMap((hex, n) =>
+      [false, true].map((stored) => ({
+        name: `word/media/${String(n)}-${String(stored)}.png`,
+        bytes: Buffer.from(hex, 'hex'),
+        stored,
+      })),
+    );
+    const drawing = '<svg><image xlink:href="data:image/png;base64,AA"/><a xlink:href="#b"/></svg>';
+    const all = [...fine, { name: 'word/media/a.svg', text: drawing }];
+    expect(refusalOfChatFile(officeFile('docx', all), docx)).toBeNull();
+  });
+
+  it('refuses a relation that leads outside and does not say so', () => {
+    const image = (target: string, mode?: string) =>
+      refusalOfChatFile(
+        officeFile('docx', [relationsPart(RELS, relation('image', target, mode))]),
+        docx,
+      );
+    for (const target of [
+      'http://example.test/a.png',
+      '//example.test/a.png',
+      '\\\\192.0.2.1\\a.png',
+      '/\\192.0.2.1/a.png',
+      ' file:///a.png',
+    ]) {
+      expect(image(target), target).toBe('outside_link');
+      expect(image(target, 'Internal'), target).toBe('outside_link');
+    }
+    for (const target of ['media/a.png', '/word/media/a.png', '../a.xml', '#a', 'NULL']) {
+      expect(image(target), target).toBeNull();
+    }
+  });
+
   it('refuses a document of which any part is in another encoding than UTF-8', () => {
     const part = (head: string) => ({ name: 'word/header1.xml', text: `${head}<x/>` });
     for (const head of [
@@ -699,6 +776,64 @@ describe('what a file in a chat is', () => {
     }
     const fine = `${start}/Filter/FlateDecode/DecodeParms null>>`;
     expect(refusalOfChatFile(pdfFile({ packed, dictionary: fine }), PDF)).toBeNull();
+  });
+
+  it('refuses a PDF with a name that only some viewers read as one of these', () => {
+    const next = '(\xfe\xff\x00a)';
+    for (const [object, reason] of [
+      [`<</S/JavaScri#7zt/JS${next}>>`, 'macros'],
+      [`<</Names<</JavaScri#7zt<</Names[(a)<</S/JavaScri#7zt/JS${next}>>]>>>>>>`, 'macros'],
+      ['<</S/JavaScript#/A 1>>', 'macros'],
+      ['<</S/JavaScript#0/A 1>>', 'macros'],
+      ['<</S/JavaScript#00/A 1>>', 'macros'],
+      [`<</S/JavaScript#00${'a'.repeat(60)}/A 1>>`, 'macros'],
+      ['<</S/Java#00Script/A 1>>', 'macros'],
+      ['<</S/#zzaunch/F(a)>>', 'macros'],
+      ['<</S/L#aunch/F(a)>>', 'macros'],
+      ['<</S/#4c#6#75nch/F(a)>>', 'macros'],
+      ['<</Embedded#4zile 9 0 R>>', 'embedded'],
+      ['<</E#4z<</F 9 0 R>>>>', 'embedded'],
+      ['<</F<</F#5z/UR#4z/F(https://example.test/a)>>>>', 'outside_link'],
+    ] as const) {
+      expect(refusalOfChatFile(pdfFile({ objects: [object] }), PDF), object).toBe(reason);
+      expect(refusalOfChatFile(pdfFile({ packed: [object] }), PDF), object).toBe(reason);
+    }
+    const uri = '<</S/URI/URI(https://example.test/)>>';
+    for (const object of [
+      `<</O#7zenAction${uri}>>`,
+      `<</Type/Page/AA<</#4z${uri}/O<</S/GoTo/D[3 0 R/Fit]>>>>>>`,
+      `<</Type/Page/A#4z<</O${uri}>>>>`,
+      '<</OpenAction<</S/UR#4z/URI(https://example.test/)>>>>',
+      `<</OpenAction<</S/GoTo/N#6zxt${uri}>>>>`,
+    ]) {
+      expect(refusalOfChatFile(pdfFile({ objects: [object] }), PDF), object).toBe('outside_link');
+      expect(refusalOfChatFile(pdfFile({ packed: [object] }), PDF), object).toBe('outside_link');
+    }
+    const packed = ['<</Type/Font>>'];
+    for (const rest of [
+      '/Filter/FlateDecode/DecodeParms<</#5zredictor 12/Columns 4>>',
+      '/Filter/FlateDecode/Decode#5zarms<</Predictor 12/Columns 4>>',
+      '/Filter/FlateDecode/D#5z<</Predictor 12/Columns 4>>',
+      '/Filter/FlateDecod#6z',
+      '/Filt#6zr/LZWDecode/Filter/FlateDecode',
+      '/Filter/FlateDecode/#zz 1',
+    ]) {
+      for (const start of [
+        '/Type/ObjStm/First 6',
+        '/Type/Obj#5ztm/First 6',
+        '/Type/ObjStm/Fi#7zst 6',
+      ]) {
+        const dictionary = `<<${start}/N 1${rest}>>`;
+        expect(refusalOfChatFile(pdfFile({ packed, dictionary }), PDF), dictionary).toBe('broken');
+      }
+    }
+    const fine = [
+      '<</Type/Font/BaseFont/C#/Name/Item#1/X/#>>',
+      '<</ColorSpace<</Spot#z1 5 0 R>>/S/Java#zzScripting>>',
+      '<</OpenAction[3 0 R/Fit]/Title/A#00>>',
+      '<</S/Launch#20Pad>>',
+    ];
+    expect(refusalOfChatFile(pdfFile({ objects: fine, packed: fine }), PDF)).toBeNull();
   });
 
   it('refuses a PDF whose first action can be read in two ways', () => {

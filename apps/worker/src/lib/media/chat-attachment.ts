@@ -22,7 +22,7 @@ import type { JobContext } from '../../context.ts';
 import { RetryableJobError } from '../../jobs/types.ts';
 import { putObject } from '../bucket-ops.ts';
 import { deleteMediaObjects } from '../media-delete.ts';
-import { checkChatFile } from './chat-file-check.ts';
+import { ChatFileCheckError, checkChatFile } from './chat-file-check.ts';
 import { readChatOriginal } from './chat-original.ts';
 import { readPhotoOriginal, screenChatPhoto, showDirectMessage } from './message-photo.ts';
 import { noteOutsideMedia } from './outside-media.ts';
@@ -319,11 +319,19 @@ async function screenFile(
     return 'blocked';
   }
   const bytes = await readChatOriginal(ctx, originalOf(upload), async (read) => {
-    const { refusal, slow } = await checkChatFile(read, contentType, ctx.signal);
-    if (slow) {
-      await countSlowFile(ctx.db, upload.userId, ctx.now());
+    try {
+      const { refusal, slow } = await checkChatFile(read, contentType, ctx.signal);
+      if (slow) {
+        await countSlowFile(ctx.db, upload.userId, ctx.now());
+      }
+      return refusal === null;
+    } catch (error) {
+      // One that ends the check each time costs as much as a slow one.
+      if (error instanceof ChatFileCheckError && ctx.job.isFinalAttempt) {
+        await countSlowFile(ctx.db, upload.userId, ctx.now());
+      }
+      throw error;
     }
-    return refusal === null;
   });
   if (bytes === null) {
     return 'blocked';

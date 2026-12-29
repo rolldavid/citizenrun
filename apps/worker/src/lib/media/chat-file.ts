@@ -1,4 +1,4 @@
-import { inflateRawSync } from 'node:zlib';
+import { constants, inflateRawSync } from 'node:zlib';
 import { refusalOfFormula, refusalOfLines } from './chat-formula.ts';
 import type { FormulaRefusal } from './chat-formula.ts';
 import { refusalOfPdf } from './chat-pdf.ts';
@@ -171,10 +171,54 @@ function localAgrees(file: Buffer, entry: Entry, limit: number): boolean {
   );
 }
 
-/** One part, unpacked within its limit. */
-function readPart(file: Buffer, entry: Entry, limit: number): Buffer {
+function packedOf(file: Buffer, entry: Entry): Buffer {
   const from = dataAt(file, entry);
-  const packed = file.subarray(from, from + entry.packed);
+  return file.subarray(from, from + entry.packed);
+}
+
+/** So much of a part that nothing calls XML is unpacked to see how it begins. */
+const LOOK_BYTES = 1024;
+/** `<?xm` as the letters of old mainframes. */
+const OTHER_LETTERS = Buffer.from('4c6fa794', 'hex');
+
+/** Whether bytes begin like XML, in any encoding a program may take; null while they say nothing. */
+function beginsLikeXml(bytes: Buffer): boolean | null {
+  if (bytes.subarray(0, 4).equals(OTHER_LETTERS)) {
+    return true;
+  }
+  const mark = [
+    Buffer.from([0xef, 0xbb, 0xbf]),
+    Buffer.from([0xff, 0xfe]),
+    Buffer.from([0xfe, 0xff]),
+  ];
+  let at = 0;
+  for (const sign of mark) {
+    at = at === 0 && bytes.subarray(0, sign.length).equals(sign) ? sign.length : at;
+  }
+  // The zeros of an encoding with two or four bytes for a letter.
+  while (at < bytes.length && [0x20, 0x09, 0x0a, 0x0d, 0].includes(bytes[at] ?? 0)) {
+    at += 1;
+  }
+  return at < bytes.length ? bytes[at] === 0x3c : null;
+}
+
+/** The same of a part, from its first bytes; null too when they cannot be unpacked by themselves. */
+function startsLikeXml(file: Buffer, entry: Entry): boolean | null {
+  const start = packedOf(file, entry).subarray(0, LOOK_BYTES);
+  if (entry.method === 0) {
+    return beginsLikeXml(start);
+  }
+  try {
+    const options = { finishFlush: constants.Z_SYNC_FLUSH, maxOutputLength: PART_MAX };
+    return beginsLikeXml(inflateRawSync(start, options));
+  } catch {
+    return null;
+  }
+}
+
+/** One part, unpacked within its limit. */
+function unpackPart(file: Buffer, entry: Entry, limit: number): Buffer {
+  const packed = packedOf(file, entry);
   let bytes: Buffer;
   try {
     bytes = entry.method === 0 ? packed : inflateRawSync(packed, { maxOutputLength: limit });
@@ -185,6 +229,12 @@ function readPart(file: Buffer, entry: Entry, limit: number): Buffer {
   if (bytes.byteLength > limit) {
     throw new Refused('too_large');
   }
+  return bytes;
+}
+
+/** One part of XML. */
+function readPart(file: Buffer, entry: Entry, limit: number): Buffer {
+  const bytes = unpackPart(file, entry, limit);
   if (!isPlainXml(bytes)) {
     throw new Refused('broken');
   }
@@ -236,8 +286,8 @@ const STARTS_DDE = /^[\s"\\]*DDE(?:AUTO)?(?![\p{L}\p{N}_])/iu;
 /** Fields that put something from elsewhere into the text, by their names of today and of before. */
 const LOADS =
   /^[\s"\\]*(?:INCLUDETEXT|INCLUDEPICTURE|INCLUDE|IMPORT|LINK|DATABASE|RD)(?![\p{L}\p{N}_])/iu;
-/** The name of another computer, or an address but that of a picture in the same mail. */
-const ELSEWHERE = /\/\/|(?:^|[\s"])\\{2}|(?<![\p{L}\p{N}])(?!cid:)[a-z][a-z0-9+.-]{1,20}:/iu;
+/** The name of another computer, or an address but that of a picture in the same mail or in itself. */
+const ELSEWHERE = /\/\/|(?:^|[\s"])\\{2}|(?<![\p{L}\p{N}])(?!cid:|data:)[a-z][a-z0-9+.-]{1,20}:/iu;
 const FIELD_TEXT = new Set(['instrText']);
 const FIELD_PARTS = new Set(['fldChar', 'fldSimple', 'instrText']);
 /** So many fields in one another no real text has. */
@@ -516,8 +566,13 @@ function checkOffice(file: Buffer, main: { part: string; type: string }): void {
       ) {
         throw new Refused('outside_link');
       }
+      const target = link.get('Target') ?? '';
+      if (inside && (ELSEWHERE.test(target) || /^\s*[\\/]{2}/u.test(target))) {
+        // Some programs go by the address and not by what is said of it.
+        throw new Refused('outside_link');
+      }
       if (!inside) {
-        if (startsProgram(link.get('Target') ?? '')) {
+        if (startsProgram(target)) {
           throw new Refused('outside_link');
         }
         outside.add(link.get('Id') ?? '');
@@ -531,7 +586,7 @@ function isRelations({ name }: Entry): boolean {
   return name.toLowerCase().endsWith('.rels');
 }
 
-/** Every other part of XML, by its ending or by what the description calls it. */
+/** Every other part of XML, by its ending, by what the description calls it or by how it begins. */
 function checkWords(
   file: Buffer,
   main: { part: string },
@@ -557,11 +612,23 @@ function checkWords(
     const name = entry.name.toLowerCase();
     const ending = name.slice(name.lastIndexOf('.') + 1);
     const isXml = ending === 'xml' || ending === 'vml' || endings.has(ending);
-    if (isRelations(entry) || !(isXml || parts.has(`/${name}`))) {
+    if (isRelations(entry)) {
       continue;
     }
-    const bytes = readPart(file, entry, Math.min(WORDS_MAX, left));
+    // Some programs go by how a part begins, so one that nothing calls XML is looked at too.
+    const isCalled = isXml || parts.has(`/${name}`);
+    const starts = isCalled || startsLikeXml(file, entry);
+    if (starts === false) {
+      continue;
+    }
+    const bytes = unpackPart(file, entry, Math.min(WORDS_MAX, left));
     left -= bytes.length;
+    if (starts === null && beginsLikeXml(bytes) !== true) {
+      continue;
+    }
+    if (!isPlainXml(bytes)) {
+      throw new Refused('broken');
+    }
     const refusal =
       refusalOfParts(bytes, links.get(name) ?? new Set()) ??
       refusalOfWords(bytes, main.part.startsWith('xl/'));

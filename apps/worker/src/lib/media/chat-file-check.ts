@@ -35,6 +35,11 @@ export const CLOSED = ['--permission', `--allow-fs-read=${dirname(PROGRAM)}${sep
 /** `refusal` is null when nothing speaks against the file. */
 export type ChatFileCheck = { refusal: ChatFileRefusal | null; slow: boolean };
 
+/** The check ended without an answer: somebody killed it, or it failed. */
+export class ChatFileCheckError extends Error {
+  override readonly name = 'ChatFileCheckError';
+}
+
 let last: Promise<unknown> = Promise.resolve();
 
 /**
@@ -82,5 +87,5 @@ async function inProcess(
     return { refusal: 'too_large', slow: true };
   }
   // Without its words, which could be those of the file.
-  throw new Error('The check of a file failed.');
+  throw new ChatFileCheckError('The check of a file failed.');
 }

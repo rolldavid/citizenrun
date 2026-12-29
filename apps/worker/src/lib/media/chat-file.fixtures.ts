@@ -7,6 +7,8 @@ export type ZipPart = {
   text?: string;
   bytes?: Buffer;
   stored?: boolean;
+  /** Its packed bytes, where a test packs them itself. */
+  packed?: Buffer;
   /** What the zip says the part unpacks to, when that is not true. */
   claimedSize?: number;
   flags?: number;
@@ -19,7 +21,7 @@ export function zipOf(parts: readonly ZipPart[]): Buffer {
   let at = 0;
   for (const part of parts) {
     const content = part.bytes ?? Buffer.from(part.text ?? '', 'utf8');
-    const packed = part.stored === true ? content : deflateRawSync(content);
+    const packed = part.packed ?? (part.stored === true ? content : deflateRawSync(content));
     const name = Buffer.from(part.name, 'utf8');
     const localName = Buffer.from(part.localName ?? part.name, 'utf8');
     const common = Buffer.alloc(26);

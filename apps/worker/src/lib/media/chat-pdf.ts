@@ -61,6 +61,8 @@ const ITEMS_MAX = 64;
 const OBJECTS_MAX = 100_000;
 /** A name read here is shorter, each of its characters written with three. */
 const NAME_MAX = 16 * 3;
+/** Far more odd names than the bytes of pictures spell. */
+const ODD_NAMES_MAX = 200_000;
 const BEFORE = 16;
 /** So much of a number or a word is kept; a longer one is none. */
 const WORD_MAX = 64;
@@ -118,28 +120,95 @@ function isDoubtful(byte: number): boolean {
 }
 
 /**
- * The name that begins after the slash at `at`, up to the first byte that ends it for any viewer; null
- * for one longer than any that matters.
+ * A name as it is written, up to the first byte that ends it for any viewer. It is odd when viewers do
+ * not agree what it says: a `#` without two digits of base 16 behind it, or one that makes a zero.
  */
-function nameAt(bytes: Buffer, at: number): string | null {
-  let name = '';
-  for (let i = at + 1; i < bytes.length; i += 1) {
+type Name = { text: string; odd: boolean; end: number };
+
+/** The name after the slash at `at`; null for one longer than any that matters. */
+function nameAt(bytes: Buffer, at: number): Name | null {
+  let text = '';
+  let odd = false;
+  for (let i = at + 1; i <= bytes.length; i += 1) {
     const byte = bytes[i] ?? 0;
     if (!isRegular(byte) || isDoubtful(byte)) {
-      return name;
+      return { text, odd, end: i };
     }
     if (i - at > NAME_MAX) {
-      return null;
+      return odd ? { text, odd, end: i } : null;
     }
-    const [high, low] = byte === HASH ? [hex(bytes[i + 1]), hex(bytes[i + 2])] : [-1, -1];
-    if (high >= 0 && low >= 0) {
-      name += String.fromCharCode(high * 16 + low);
-      i += 2;
-    } else {
-      name += String.fromCharCode(byte);
+    if (byte !== HASH) {
+      text += String.fromCharCode(byte);
+      continue;
     }
+    const code = codeAt(bytes, i);
+    odd ||= code <= 0;
+    text += code < 0 ? '#' : String.fromCharCode(code);
+    i += code < 0 ? 0 : 2;
   }
-  return name;
+  return null;
+}
+
+/** What the two digits behind the `#` at `at` say; -1 without them. */
+function codeAt(bytes: Buffer, at: number): number {
+  const [high, low] = [hex(bytes[at + 1]), hex(bytes[at + 2])];
+  return high < 0 || low < 0 ? -1 : high * 16 + low;
+}
+
+/** The names an odd one is compared with, each with the places of its characters as bits. */
+const LISTED = [
+  ...REFUSED.keys(),
+  ...OPENS,
+  ...[SCRIPT, CARRIED, FILE_SYSTEM, ADDRESS, RENDITION, OBJECT_STREAM, FIRST],
+].map((name) => {
+  const places = new Map<number, number>();
+  for (let n = 0; n < name.length; n += 1) {
+    places.set(name.charCodeAt(n), (places.get(name.charCodeAt(n)) ?? 0) | (1 << n));
+  }
+  return { name, places, all: (1 << name.length) - 1, whole: 1 << name.length };
+});
+
+/**
+ * The names of the lists that some viewer may read in an odd one. A `#` without its digits stands for any
+ * character or for none, and takes up to two bytes behind it with it. A zero is passed over, or ends the
+ * name.
+ */
+function readingsOf(bytes: Buffer, at: number, { end }: Name): string[] {
+  const from = at + 1;
+  // For each byte, how much of the name may have been read before it: bit n for n characters.
+  const read = new Int32Array(end - from + 4);
+  return LISTED.filter(({ places, all, whole }) => {
+    read.fill(0);
+    read[0] = 1;
+    for (let i = 0; from + i < end; i += 1) {
+      const before = read[i] ?? 0;
+      if (before === 0) {
+        continue;
+      }
+      const byte = bytes[from + i] ?? 0;
+      const code = byte === HASH ? codeAt(bytes, from + i) : byte;
+      if (code > 0) {
+        const next = i + (byte === HASH ? 3 : 1);
+        read[next] = (read[next] ?? 0) | ((before & (places.get(code) ?? 0)) << 1);
+      } else if (code === 0) {
+        if ((before & whole) !== 0) {
+          return true;
+        }
+        read[i + 3] = (read[i + 3] ?? 0) | before;
+      } else {
+        for (const next of [i + 1, i + 2, i + 3]) {
+          read[next] = (read[next] ?? 0) | before | ((before & all) << 1);
+        }
+      }
+    }
+    return ((read[end - from] ?? 0) & whole) !== 0;
+  }).map(({ name }) => name);
+}
+
+/** What the name at `at` says, or may say to some viewer. */
+function wordsAt(bytes: Buffer, at: number): string[] {
+  const name = nameAt(bytes, at);
+  return name === null ? [] : name.odd ? readingsOf(bytes, at, name) : [name.text];
 }
 
 function isText(bytes: Buffer, at: number): boolean {
@@ -249,10 +318,51 @@ for (const name of [
   BEGINS[name.charCodeAt(0)] = 1;
 }
 
+/** One name of some bytes: refuses them for it, or notes it. */
+function noteName(
+  name: string,
+  at: number,
+  { bytes, seen, marks, ahead }: { bytes: Buffer; seen: Seen; marks: Marks; ahead: Ahead },
+): void {
+  const reason = REFUSED.get(name);
+  if (reason !== undefined) {
+    // Wherever it stands: an object can begin in the middle of a text or of an address.
+    throw new Refused(reason);
+  }
+  if (name === SCRIPT) {
+    if (isText(bytes, at)) {
+      throw new Refused('macros');
+    }
+    seen.doubtful = true;
+  } else if (name === CARRIED) {
+    if (isText(bytes, at) || ahead.leadsOn(ahead.behindName(at))) {
+      throw new Refused('embedded');
+    }
+  } else if (name === FILE_SYSTEM) {
+    const next = ahead.behindName(at);
+    const isAddress = bytes[next] === SLASH && wordsAt(bytes, next).includes(ADDRESS);
+    if (isAddress || (bytes[next] !== 0x3c && ahead.leadsOn(next))) {
+      throw new Refused('outside_link');
+    }
+  } else if (name === RENDITION) {
+    seen.rendition = true;
+  } else if (name === OBJECT_STREAM) {
+    marks.objectStreams.push(at);
+  } else if (name === FIRST) {
+    marks.firsts.push(at);
+  } else if (OPENS.has(name)) {
+    marks.mayOpen = true;
+    if (ahead.leadsOn(ahead.behindName(at))) {
+      marks.opens.push(at);
+    }
+  }
+}
+
 /** Refuses these bytes for a name in them, and notes where those stand that alone do not say enough. */
 function readNames(bytes: Buffer, seen: Seen): Marks {
   const marks: Marks = { objectStreams: [], firsts: [], mayOpen: false, opens: [] };
   const ahead = new Ahead(bytes);
+  let odd = 0;
   // Byte by byte: a search from each slash to the next costs far more where there is nothing else.
   for (let at = 0; at < bytes.length; at += 1) {
     if (bytes[at] !== SLASH || BEGINS[bytes[at + 1] ?? 0] !== 1) {
@@ -262,37 +372,16 @@ function readNames(bytes: Buffer, seen: Seen): Marks {
     if (name === null) {
       continue;
     }
-    const reason = REFUSED.get(name);
-    if (reason !== undefined) {
-      // Wherever it stands: an object can begin in the middle of a text or of an address.
-      throw new Refused(reason);
+    if (!name.odd) {
+      noteName(name.text, at, { bytes, seen, marks, ahead });
+      continue;
     }
-    if (name === SCRIPT) {
-      if (isText(bytes, at)) {
-        throw new Refused('macros');
-      }
-      seen.doubtful = true;
-    } else if (name === CARRIED) {
-      if (isText(bytes, at) || ahead.leadsOn(ahead.behindName(at))) {
-        throw new Refused('embedded');
-      }
-    } else if (name === FILE_SYSTEM) {
-      const next = ahead.behindName(at);
-      const isAddress = bytes[next] === SLASH && nameAt(bytes, next) === ADDRESS;
-      if (isAddress || (bytes[next] !== 0x3c && ahead.leadsOn(next))) {
-        throw new Refused('outside_link');
-      }
-    } else if (name === RENDITION) {
-      seen.rendition = true;
-    } else if (name === OBJECT_STREAM) {
-      marks.objectStreams.push(at);
-    } else if (name === FIRST) {
-      marks.firsts.push(at);
-    } else if (OPENS.has(name)) {
-      marks.mayOpen = true;
-      if (ahead.leadsOn(ahead.behindName(at))) {
-        marks.opens.push(at);
-      }
+    odd += 1;
+    if (odd > ODD_NAMES_MAX) {
+      throw new Refused('too_large');
+    }
+    for (const reading of readingsOf(bytes, at, name)) {
+      noteName(reading, at, { bytes, seen, marks, ahead });
     }
   }
   return marks;
@@ -308,7 +397,7 @@ type Dictionary = {
   odd: boolean;
 };
 type Value =
-  | { is: 'name'; name: string }
+  | { is: 'name'; name: string; odd: boolean }
   | { is: 'word'; text: string }
   | { is: 'reference'; number: number }
   | { is: 'string' }
@@ -421,6 +510,7 @@ class Reader {
         this.at += 2;
         return { is: 'dictionary', entries: entries ?? NOTHING, ...found };
       }
+      const from = this.at;
       const key = this.value(depth);
       if (key === null) {
         return null;
@@ -438,9 +528,11 @@ class Reader {
       if (value === null) {
         return null;
       }
-      found.odd ||= isOdd(value);
-      if (OPENS.has(key.name)) {
-        this.source.opens.push({ key: key.name, value });
+      found.odd ||= key.odd || isOdd(value);
+      for (const name of key.odd ? wordsAt(this.bytes, from) : [key.name]) {
+        if (OPENS.has(name)) {
+          this.source.opens.push({ key: name, value });
+        }
       }
       if (KEPT.has(key.name)) {
         entries ??= new Map();
@@ -459,10 +551,10 @@ class Reader {
       return null;
     }
     if (byte === SLASH) {
-      const name = nameAt(this.bytes, this.at) ?? '';
+      const { text = '', odd = false } = nameAt(this.bytes, this.at) ?? {};
       this.at += 1;
       this.word();
-      return { is: 'name', name };
+      return { is: 'name', name: text, odd };
     }
     if (byte === 0x28) {
       return this.string();

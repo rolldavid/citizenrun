@@ -1,5 +1,6 @@
 import { HeadObjectCommand } from '@aws-sdk/client-s3';
 import {
+  areFilesStopped,
   chatAttachments,
   legalHolds,
   messages,
@@ -57,13 +58,16 @@ const pdf = Buffer.from('%PDF-1.7\nfixture words of a file\n%%EOF');
 const FINAL_RETRY = QUEUE_OPTIONS['media.process.image'].queue.retryLimit;
 
 // The check as it is, which a test can call slow.
-const check = vi.hoisted(() => ({ slow: false, asked: 0 }));
+const check = vi.hoisted(() => ({ slow: false, fails: false, asked: 0 }));
 vi.mock(import('../../lib/media/chat-file-check.ts'), async (original) => {
   const actual = await original();
   return {
     ...actual,
     checkChatFile: async (...given) => {
       check.asked += 1;
+      if (check.fails) {
+        throw new actual.ChatFileCheckError('The check of a file failed.');
+      }
       const found = await actual.checkChatFile(...given);
       return { ...found, slow: found.slow || check.slow };
     },
@@ -267,6 +271,23 @@ describe('J-media.process for the attachment of a chat', () => {
     expect(await send(ben)).toBe('sent');
     clock.advance(24 * 60 * 60 * 1000);
     expect(await send(ann)).toBe('sent');
+  });
+
+  it('counts a file that ends its own check as one that took long, once', async () => {
+    const db = getTestDb();
+    const ann = await insertUser(db);
+    const more = { ...inDiscussion, sender: ann };
+    for (let n = 0; n < 3; n += 1) {
+      const fixture = await chatAttachment(clock, pdf, more);
+      check.fails = true;
+      for (let retryCount = 0; retryCount <= FINAL_RETRY; retryCount += 1) {
+        expect(await areFilesStopped(db, ann.id, clock.now())).toBe(false);
+        expect((await run(fixture, { retryCount })).outcome).not.toBe('completed');
+      }
+      check.fails = false;
+      await expectRefused(fixture);
+    }
+    expect(await areFilesStopped(db, ann.id, clock.now())).toBe(true);
   });
 
   it('refuses a file and a photo that are on the list of refused ones', async () => {
