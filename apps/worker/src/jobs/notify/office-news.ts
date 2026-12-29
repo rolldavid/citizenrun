@@ -1,4 +1,4 @@
-import { loadNicknamePairs, officeTodaySql, personTakenDown } from '@citizenrun/db';
+import { loadNicknamePairs, officeTodaySql, personTakenDown, seatsKnownSql } from '@citizenrun/db';
 import type { Db, Tx } from '@citizenrun/db';
 import { FALLBACK_TIME_ZONE, localDateTimeIn } from '@citizenrun/shared';
 import type { NicknamePairs } from '@citizenrun/shared';
@@ -204,7 +204,7 @@ async function readHolderOffices(db: Db | Tx, input: HolderNews): Promise<Holder
   // index: officeholders_office, offices_pkey, jurisdictions_pkey, bundle_changes_bundle,
   // follows_target, users_pkey
   const rows = await db.execute<Omit<HolderOffice, 'timezone'> & { timezone: string | null }>(
-    sql`select o.id, j.timezone, case when o.seats_known then o.seats end as seats,
+    sql`select o.id, j.timezone, case when ${seatsKnownSql('o')} then o.seats end as seats,
                o.vacant_seats_up_next as vacant
         from offices o
         join jurisdictions j on j.id = o.jurisdiction_id and j.retired_at is null

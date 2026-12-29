@@ -1,4 +1,4 @@
-import { saysWhyUnnamed, seatsNotKnown, sentOrNull } from '@citizenrun/shared';
+import { saysWhyUnnamed, sentOrNull } from '@citizenrun/shared';
 import type { OfficeSectionAddress } from '@citizenrun/shared';
 import { useCallback, useMemo, useRef, useState } from 'react';
 import type { JSX, ReactNode, RefObject } from 'react';
@@ -25,6 +25,7 @@ import { StillCollecting, hasGaps } from '@/features/office/components/office-mi
 import { OfficeNotices } from '@/features/office/components/office-notices';
 import { NO_PANEL_OPEN } from '@/features/office/components/office-panels';
 import type { OfficePanel, OfficePanels } from '@/features/office/components/office-panels';
+import { OfficePastHolders } from '@/features/office/components/office-past-holders';
 import { OfficePay } from '@/features/office/components/office-pay';
 import { OfficePosts } from '@/features/office/components/office-posts';
 import { OfficeResults } from '@/features/office/components/office-results';
@@ -34,10 +35,18 @@ import { OfficeSources } from '@/features/office/components/office-sources';
 import { OfficeWin } from '@/features/office/components/office-win';
 import { OFFICE_TEST_IDS } from '@/features/office/components/office-test-ids';
 import { OfficeWhere } from '@/features/office/components/office-where';
-import { presentActions, presentPageSources } from '@/features/office/components/present-office';
+import {
+  presentActions,
+  presentOfficialLinks,
+  presentPageSources,
+} from '@/features/office/components/present-office';
 import type { OfficeBlockId } from '@/features/office/components/present-office';
 import { presentContact } from '@/features/office/components/present-office-contact';
-import { hasDeal, presentLean } from '@/features/office/components/present-office-scores';
+import {
+  hasDeal,
+  presentLean,
+  saysSeatsNotKnown,
+} from '@/features/office/components/present-office-scores';
 import { PAGE_TOP, useOfficeFrame } from '@/features/office/components/use-office-frame';
 import { useOfficeT } from '@/features/office/components/use-office-t';
 import { useSectionLanding } from '@/features/office/components/use-section-landing';
@@ -74,6 +83,8 @@ type AnsweredOffice = Extract<OfficeAnswer, { status: 'ready' }>;
 const FILL: ViewStyle = { flex: 1 };
 const CONTENT: ViewStyle = { paddingBottom: space.x12 };
 const SECTION: ViewStyle = { paddingTop: space.x6 };
+// Who held it before belongs to who holds it now: a step under them and no section of its own.
+const UNDER_HOLDERS: ViewStyle = { paddingTop: space.x3 };
 // A section that takes focus from code is no control, so it draws no ring of its own; what is in it does.
 const FOCUS_TARGET: ViewStyle = { outlineStyle: 'solid', outlineWidth: 0 };
 // The map of the place stands under the card and travels with it. The nudge that follows a follow
@@ -311,6 +322,12 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
   // Nobody filed is a fact only once the filing window is known.
   const hasRunning = data.candidates.total > 0 || data.declaredRunners.total > 0 || filingSaid;
   const ended = sentOrNull(office.endedOn) !== null;
+  // Who holds it is said where anybody is named, or why nobody is.
+  const hasHolders =
+    data.officeholders.length > 0 ||
+    sentOrNull(office.incomingWinners) !== null ||
+    saysWhyUnnamed(office) ||
+    (!ended && ((sentOrNull(office.holdersNotKnown) ?? 0) > 0 || saysSeatsNotKnown(office)));
   const hasElectoral = data.depth.electoral !== null && !ended;
   // What the votes tile opens: how electoral votes are won, what winning takes, or how hard it is.
   const onOpenVotes = hasElectoral
@@ -422,16 +439,21 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
             <Block id="notices" enter={2} onPlace={place}>
               <OfficeNotices {...block} />
             </Block>
-            {data.officeholders.length === 0 &&
-            sentOrNull(office.incomingWinners) === null &&
-            !saysWhyUnnamed(office) &&
-            (ended ||
-              ((sentOrNull(office.holdersNotKnown) ?? 0) === 0 &&
-                !seatsNotKnown(office))) ? null : (
+            {hasHolders ? (
               <Block id="holders" enter={3} style={SECTION} onPlace={place}>
                 <OfficeHolders {...block} />
               </Block>
-            )}
+            ) : null}
+            {data.pastHolders.total > 0 ? (
+              <Block
+                id="past"
+                enter={3}
+                style={hasHolders ? UNDER_HOLDERS : SECTION}
+                onPlace={place}
+              >
+                <OfficePastHolders {...block} />
+              </Block>
+            ) : null}
             {hasDeal(data, t) ? (
               <Block id="deal" enter={4} style={SECTION} onPlace={place}>
                 <OfficeDeal {...block} onOpenPanel={openPanel} onOpenVotes={onOpenVotes} />
@@ -529,8 +551,7 @@ function WholeOffice({ vm, heroKey, section, onBack }: OfficePageProps): JSX.Ele
                 <OfficeContactPoints {...block} contact={data.contact} />
               </Block>
             )}
-            {sentOrNull(office.bodyPageUrl) === null &&
-            (data.contact !== null || sentOrNull(office.contactUrl) === null) ? null : (
+            {presentOfficialLinks(office, t, ctx, data.contact !== null).length === 0 ? null : (
               <Block id="links" style={SECTION} onPlace={place}>
                 <OfficeLinks {...block} />
               </Block>

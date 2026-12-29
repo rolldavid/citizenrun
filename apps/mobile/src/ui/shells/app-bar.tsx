@@ -7,6 +7,7 @@ import type { HostInstance, TextInstance, ViewStyle } from 'react-native';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { IconButton } from '@/ui/components/icon-button';
+import type { IconButtonProps } from '@/ui/components/icon-button';
 import { Lockup } from '@/ui/components/lockup';
 import { useOnGradientSurface } from '@/ui/components/pressable';
 import { ShareIconButton } from '@/ui/components/share-icon-button';
@@ -20,8 +21,18 @@ import { useBreakpoint } from './use-breakpoint';
 
 type BarAction = { icon: IconName; label: string; onPress: () => void; testID: string };
 
+type BarLook = Pick<IconButtonProps, 'variant' | 'ringInside'>;
+
+/**
+ * How the controls of the bar are drawn: on a hero as glass discs with room all round. Everywhere
+ * else they stand closer to the window's edges than a focus ring is wide, so the ring is inside them.
+ */
+function barLook(onHero: boolean): BarLook {
+  return onHero ? { variant: 'glass' } : { ringInside: true };
+}
+
 /** An action of the bar. The share icon says that it waits while its window is on the way. */
-function BarButton({ icon, ...button }: BarAction & { variant?: 'glass' }): JSX.Element {
+function BarButton({ icon, ...button }: BarAction & BarLook): JSX.Element {
   return icon === 'share' ? (
     <ShareIconButton {...button} />
   ) : (
@@ -149,7 +160,7 @@ function HomeBar({
       ) : (
         <IconButton
           icon="messages"
-          {...(onHero ? { variant: 'glass' as const } : {})}
+          {...barLook(onHero)}
           badge={unreadMessages}
           label={
             unreadMessages > 0
@@ -212,7 +223,7 @@ function ScreenBar({
         {onBack === null ? null : (
           <IconButton
             icon="back"
-            {...(onHero ? { variant: 'glass' as const } : {})}
+            {...barLook(onHero)}
             label={backLabel ?? t('ui.nav.back')}
             testID="shell.app-bar-back"
             onPress={onBack}
@@ -237,7 +248,7 @@ function ScreenBar({
             <BarButton
               key={each.testID}
               icon={each.icon}
-              {...(onHero ? { variant: 'glass' as const } : {})}
+              {...barLook(onHero)}
               label={each.label}
               testID={each.testID}
               onPress={each.onPress}

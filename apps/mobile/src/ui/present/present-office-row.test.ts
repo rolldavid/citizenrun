@@ -232,9 +232,9 @@ describe('presentOfficeRow', () => {
     expect(row.line.endsWith('· pay not known yet')).toBe(true);
     expect(row.deadline).toBe('filing deadline not known yet');
     expect(row.flag).toBeNull();
-    // No election scheduled is said in words too, and a closed window keeps its date.
+    // That the next election is not known is said in words too, and a closed window keeps its date.
     expect(presentOfficeRow(OFFICE_FIXTURES.noElection, t, ctx).deadline).toBe(
-      'no election scheduled yet',
+      'next election not known yet',
     );
     expect(presentOfficeRow(OFFICE_FIXTURES.noDeadline, t, ctx).deadline).toBe(
       'filing deadline not known yet',

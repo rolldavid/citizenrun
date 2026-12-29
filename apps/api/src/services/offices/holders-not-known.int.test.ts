@@ -101,15 +101,31 @@ describe('the count of holders not known by kind of office', () => {
       ...board,
       unnamedSeats: [{ ...answer, seats: 5, reason: 'body_inactive' }],
     });
+    // A placeholder counts nothing, until an admin states its number.
+    const placeholder = await office({ ...board, seats: 1, bodySize: null, placeholder: true });
+    const stated = await office({
+      ...board,
+      bodySize: null,
+      placeholder: true,
+      overrides: { seats: { value: 5 } },
+    });
+    await holds(stated.id, ['Ira Nine', 'Jo Ten']);
+    // A mayor is one seat, until more people are on file than one.
+    const seat = { officeTypeId: 'mayor', seats: 1, bodySize: null, placeholder: true };
+    const mayors = [await office(seat), await office(seat), await office(seat)];
+    await holds(mayors[1]?.id ?? '', ['Kit Eleven']);
+    await holds(mayors[2]?.id ?? '', ['Lou Twelve', 'Max Thirteen']);
     const retired = await office({ ...board, retiredAt: new Date('2026-01-01T00:00:00.000Z') });
     expect(retired.id).not.toBe('');
 
     const said = await Promise.all(
-      [some, none, tooMany, longOver, split, pair, twin, ward, emptyWard, answered, inactive].map(
-        ({ id }) => onThePage(id),
-      ),
+      [
+        ...[some, none, tooMany, longOver, split, pair, twin, ward, emptyWard, answered, inactive],
+        ...[placeholder, stated],
+      ].map(({ id }) => onThePage(id)),
     );
-    expect(said).toEqual([3, 4, 0, 1, 0, 0, 0, 1, 0, 1, 0]);
+    expect(said).toEqual([3, 4, 0, 1, 0, 0, 0, 1, 0, 1, 0, 0, 3]);
+    expect(await Promise.all(mayors.map(({ id }) => onThePage(id)))).toEqual([1, 0, 0]);
 
     const rows = await holdersNotKnownByKind(db);
     const all = rows.find((row) => row.kind === 'school-board' && row.state === 'all');
@@ -120,17 +136,21 @@ describe('the count of holders not known by kind of office', () => {
           .map(([key, value]) => [key, Number(value)]),
       ),
     ).toEqual({
-      offices: 11,
-      with_line: 5,
-      with_line_pct: 45.5,
+      offices: 13,
+      with_line: 6,
+      with_line_pct: 46.2,
       seats_not_known: said.reduce((sum, each) => sum + each, 0),
       nobody_on_file: 2,
-      some_on_file: 2,
+      some_on_file: 3,
       more_holders_than_seats: 1,
-      size_without_source: 3,
+      size_without_source: 4,
       term_long_over_only: 1,
-      size_not_known: 1,
+      size_not_known: 2,
       board_of_several_offices: 3,
     });
+    const ofMayors = rows.find((row) => row.kind === 'mayor' && row.state === 'all');
+    expect([ofMayors?.offices, ofMayors?.with_line, ofMayors?.size_not_known].map(Number)).toEqual([
+      3, 1, 1,
+    ]);
   });
 });

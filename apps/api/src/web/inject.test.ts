@@ -12,6 +12,7 @@ import {
   renderDataBlock,
   renderHeadTags,
   renderNotFoundHead,
+  withViewer,
 } from './inject.ts';
 import { officeDetailFixture, personDetailFixture } from './public-pages/__fixtures__/details.ts';
 import { pageTranslator } from './public-pages/context.ts';
@@ -78,6 +79,18 @@ describe('the head and the data block', () => {
     expect(plain).not.toContain('apple-itunes-app');
     expect(plain).not.toContain('preload');
     expect(plainLines).toContain('<meta name="twitter:card" content="summary">');
+  });
+
+  it('says in the head whether the request came with a session, once and nothing else', () => {
+    const html = '<html><head><title>A</title></head><body>a page</body></html>';
+    for (const viewer of ['account', 'visitor'] as const) {
+      expect(withViewer(html, viewer)).toBe(
+        html.replace(
+          '</head>',
+          `<meta id="os-viewer" name="os-viewer" content="${viewer}"></head>`,
+        ),
+      );
+    }
   });
 
   it('an unsafe preload is left out', () => {

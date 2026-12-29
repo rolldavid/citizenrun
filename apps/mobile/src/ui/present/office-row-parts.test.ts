@@ -336,7 +336,7 @@ describe('officeRowClosing', () => {
     });
     expect(
       officeRowClosing(office({ filingStatus: 'no_election', filingDeadline: null }), t, now),
-    ).toEqual({ state: 'none', text: 'no election scheduled yet', flagLabel: null });
+    ).toEqual({ state: 'none', text: 'next election not known yet', flagLabel: null });
     expect(
       officeRowClosing(
         office({
@@ -385,7 +385,7 @@ describe('officeRowClosing', () => {
     });
     expect(closing(OFFICE_FIXTURES.noElection)).toEqual({
       state: 'none',
-      text: 'no election scheduled yet',
+      text: 'next election not known yet',
       flagLabel: null,
     });
     expect(closing(OFFICE_FIXTURES.closed)).toEqual({
@@ -403,6 +403,19 @@ describe('officeRowClosing', () => {
       text: 'government ended Jun 30, 2026',
       flagLabel: null,
     });
+  });
+
+  it('an office that is no longer listed has no next election looked for', () => {
+    const retiredAt = '2026-10-01T00:00:00.000Z';
+    expect(officeRowClosing({ ...OFFICE_FIXTURES.noElection, retiredAt }, t, ctx)).toEqual({
+      state: 'none',
+      text: 'No longer listed',
+      flagLabel: null,
+    });
+    // A date on file is said as before.
+    expect(officeRowClosing({ ...OFFICE_FIXTURES.closed, retiredAt }, t, ctx).text).toBe(
+      'closed Fri, Nov 6',
+    );
   });
 
   it('an answer without the last day of the government reads as an office that stands', () => {

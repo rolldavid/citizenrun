@@ -46,7 +46,7 @@ const inPlace = (office: Office, line: string, text: string | null = null): Offi
   line,
   deadline: text === null ? null : { flagLabel: null, text, inline: true },
 });
-// No election is scheduled: the row has no closing line.
+// No next election is known: the row has no closing line.
 const CLERK: Office = {
   id: 'fixture-office-5',
   illustration: 'county-clerk',

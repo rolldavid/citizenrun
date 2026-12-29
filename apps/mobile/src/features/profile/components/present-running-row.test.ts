@@ -120,6 +120,24 @@ describe('presentRunningRow', () => {
     expect(unknown.deadline).toBe('filing deadline not known yet');
   });
 
+  it('gives the filing deadline once, and keeps the rest of the way onto the ballot', () => {
+    const ballot = {
+      deadline: { date: '2027-03-05', time: null, timezone: 'America/New_York' },
+      feeCents: 2500,
+      signatures: null,
+    };
+    const winLine = { ...TREASURER.winLine, ballot };
+    const at = { locale: 'en', now: TWENTY_DAYS_BEFORE };
+    const rowOf = (office: Partial<OfficeSummary>) =>
+      presentRunningRow(runningEntry(declarationOf(PRIVATE, { ...TREASURER, ...office })), t, at);
+    const row = rowOf({ winLine });
+    expect(row.deadline).toBe('closes Fri, Mar 5');
+    expect(row.win).toContain('$25 fee');
+    expect(row.win).not.toContain('File by');
+    // Where the closing line has no date, the win line keeps the one it was sent.
+    expect(rowOf({ winLine, filingDeadline: null }).win).toContain('File by');
+  });
+
   it('opens the run plan', () => {
     const entry = runningEntry(
       declarationOf({ isPublic: true, publicListed: true, candidacyId: null }),

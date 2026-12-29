@@ -9,6 +9,7 @@ import { sql } from 'drizzle-orm';
 import type { SQL } from 'drizzle-orm';
 import { electionStandsSql, governmentEndedOnSql } from './ended-government.ts';
 import { endedTermSql, officeTodaySql } from './ended-term.ts';
+import { seatsKnownSql } from './seats-known.ts';
 import { personTakenDown } from './taken-down.ts';
 
 // The one rule for a seat that is known to be open (L-office-summary step 8): the seat up next is
@@ -134,7 +135,7 @@ export function vacancyAwaitsChoiceSql(now: Date): SQL {
 function holderUpNext(now: Date): SQL {
   // A single-seat office: seats = 1 and body_size null or 1 (L-holders-up-next), never one whose
   // number of seats is not known (D-1111).
-  const singleSeat = sql`(o.seats_known and o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
+  const singleSeat = sql`(${seatsKnownSql('o')} and o.seats = 1 and (o.body_size is null or o.body_size = 1))`;
   // What a holder whose term ended said of the race for the next term no longer opens the seat.
   const { inTerm } = endedTermSql('oh', officeTodaySql(sql`j.timezone`, now));
   return sql`oh.office_id = o.id and oh.until is null and ${inTerm}

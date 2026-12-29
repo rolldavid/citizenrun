@@ -131,7 +131,7 @@ describe('presentMapSheetOffice', () => {
       expect(presentMapSheetOffice(office, t, ctx).win, office.id).toBeNull();
     }
     expect({ ...wonBy, win: null }).toEqual(presentMapSheetOffice(OFFICE_FIXTURES.known, t, ctx));
-    // An office with no election scheduled still says how its last one went.
+    // An office with no next election known still says how its last one went.
     const noElection = presentMapSheetOffice(
       { ...OFFICE_FIXTURES.noElection, lastResult: LAST_RESULT_FIXTURES.unopposed.lastResult },
       t,

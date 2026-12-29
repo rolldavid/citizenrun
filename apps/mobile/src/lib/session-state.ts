@@ -1,5 +1,6 @@
 import { useSyncExternalStore } from 'react';
 
+import { links } from '@/platform/links';
 import type { SessionPresence } from '@/platform/session';
 
 const DEFAULT_PRESENCE: SessionPresence = 'unknown';
@@ -60,6 +61,23 @@ export function getAssumedPresence(): SessionPresence {
 
 export function useAssumedPresence(): SessionPresence {
   return useSyncExternalStore(subscribeSessionPresence, getAssumedPresence, getAssumedPresence);
+}
+
+const SAID_BY_THE_PAGE = { account: 'present', visitor: 'absent' } as const;
+
+export function getFramePresence(): SessionPresence {
+  const assumed = getAssumedPresence();
+  const viewer = assumed === 'unknown' ? links.pageViewer() : null;
+  return viewer === null ? assumed : SAID_BY_THE_PAGE[viewer];
+}
+
+/**
+ * The presence to draw the shell by: before the app knows who is here, what the server read as it
+ * wrote the page, so the rail, the tabs and a visitor's bar stand from the first frame and nothing
+ * moves for them. Only for what stands where: no request, redirect or action goes by it.
+ */
+export function useFramePresence(): SessionPresence {
+  return useSyncExternalStore(subscribeSessionPresence, getFramePresence, getFramePresence);
 }
 
 export function subscribeSessionPresence(listener: () => void): () => void {

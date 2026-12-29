@@ -1,5 +1,5 @@
 import type { CardContext } from '@citizenrun/cards';
-import type { DeclarationView, TFunction } from '@citizenrun/shared';
+import type { DeclarationView, OfficeSummary, TFunction } from '@citizenrun/shared';
 
 import type { OfficeRowProps } from '@/ui/components/office-row';
 import { presentOfficeRow } from '@/ui/present/present-office-row';
@@ -22,6 +22,14 @@ export function runningLine(declaration: DeclarationView, t: TFunction): string 
   return t('profile:running.private');
 }
 
+/** The office without its deadline in the win line, where the row's closing line gives the date. */
+function withoutSaidDeadline(office: OfficeSummary): OfficeSummary {
+  const { ballot } = office.winLine;
+  return ballot === null || office.filingDeadline === null
+    ? office
+    : { ...office, winLine: { ...office.winLine, ballot: { ...ballot, deadline: null } } };
+}
+
 /**
  * A run as a row of the Running tab (SCR-profile): the office as every list words it, with who can
  * see the run in the place of the pay line, and the run plan as where it leads. It carries no tag
@@ -33,7 +41,7 @@ export function presentRunningRow(
   ctx: CardContext,
 ): Omit<OfficeRowProps, 'testID'> {
   return {
-    ...presentOfficeRow(entry.declaration.office, t, ctx),
+    ...presentOfficeRow(withoutSaidDeadline(entry.declaration.office), t, ctx),
     line: runningLine(entry.declaration, t),
     tag: null,
     action: null,

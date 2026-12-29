@@ -1000,12 +1000,14 @@ export const personDetailWithPartyFixture: PersonDetail = {
       governmentEndedOn: null,
       fieldMeta: {},
       nameProof: null,
+      roles: [],
       current: true,
       partyLabel: partyLabelNonpartisanFixture,
     },
   ],
   candidacies: [{ ...candidacyViewFusionFixture, resultOnFile: false }],
   campaignLinks: [],
+  facts: [],
   record: null,
   funding: null,
   positions: null,
@@ -1033,6 +1035,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
   slug: 'fixture-county-clerk',
   title: 'Clerk',
   payYears: [],
+  pastHolders: { items: [], count: 0, nextCursor: null },
   featuredOfficeholder: personSummaryFixture,
   featuredHolderSince: '2023-01-02',
   featuredHolderTermEnd: '2027-01-04',
@@ -1104,6 +1107,7 @@ export const officeDetailWithTermEnd: OfficeDetail = {
       cashOnHandCents: null,
       cashAsOf: null,
       cashSourceUrl: null,
+      roles: [],
       recordPointer: null,
       fundingPointer: null,
       positions: null,
@@ -1227,7 +1231,7 @@ function step(id: string, order: number): RunPlanStep {
   };
 }
 
-/** A plan with seven steps, an incumbent track, no election scheduled and no training links. */
+/** A plan with seven steps, an incumbent track, no next election known and no training links. */
 export const runPlanFixture: RunPlan = {
   declarationId: DECLARATION_ID,
   generatedAt: '2027-01-21T10:00:00.000Z',

@@ -55,3 +55,10 @@ export { presentWinLine, presentWinPath } from './present-win';
 export type { WinContext, WinPathBind } from './present-win';
 export { presentPosition } from './present-position';
 export type { PositionBind, PositionContext } from './present-position';
+export {
+  presentRoleLine,
+  presentRoleProof,
+  roleLineSource,
+  rolesLeftOut,
+  withRoleSources,
+} from './present-over-time';

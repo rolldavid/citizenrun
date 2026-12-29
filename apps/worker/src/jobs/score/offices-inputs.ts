@@ -5,6 +5,7 @@ import {
   termLimitStandsSql,
   officeTodaySql,
   personTakenDown,
+  seatsKnownSql,
   vacancyAwaitsChoiceSql,
 } from '@citizenrun/db';
 import type { Tx } from '@citizenrun/db';
@@ -60,7 +61,7 @@ const OfficeRowSchema = z.strictObject({
   partisan: z.boolean().nullable(),
   placeholder: z.boolean(),
   seats: Count,
-  seats_known: z.boolean(),
+  has_known_seats: z.boolean(),
   body_size: Count.nullable(),
   seats_up_next: Count.nullable(),
   vacant_seats_up_next: Count.nullable(),
@@ -454,7 +455,8 @@ async function readOffices(tx: Tx, choice: OfficeChoice, now: Date): Promise<Off
   // A vacancy the last vote filled opens no seat, and is not known to be one still.
   // index: offices_pkey; district_registrations_district
   const rows = await tx.execute(
-    sql`select o.id, o.office_type_id, o.partisan, o.placeholder, o.seats, o.seats_known, o.body_size,
+    sql`select o.id, o.office_type_id, o.partisan, o.placeholder, o.seats,
+               ${seatsKnownSql('o')} as has_known_seats, o.body_size,
                o.seats_up_next,
                case when o.vacant_seats_up_next >= 1 and not ${vacancyAwaitsChoiceSql(now)} then null
                     else o.vacant_seats_up_next end as vacant_seats_up_next,
@@ -694,7 +696,7 @@ export async function loadScoringBatch(
       partisan: office.partisan,
       placeholder: office.placeholder,
       seats: office.seats,
-      seatsKnown: office.seats_known,
+      seatsKnown: office.has_known_seats,
       bodySize: office.body_size,
       seatsUpNext: office.seats_up_next,
       termYears: office.term_years,

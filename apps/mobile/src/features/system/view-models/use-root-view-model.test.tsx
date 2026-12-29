@@ -796,6 +796,34 @@ describe('useRootViewModel', () => {
     ]);
   });
 
+  it('stands in the frame of whom the page was written for before it knows who is here', async () => {
+    const me: StubRoute = { method: 'GET', path: '/v1/me', reply: { kind: 'hang' } };
+    sessionFake.scriptPresence('unknown');
+    setViewport(1440, 900);
+    setRoute('/');
+    stub.use([me]);
+    linksFake.scriptPageViewer('account');
+    const account = await readyHook();
+    expect(getSessionPresence()).toBe('unknown');
+    expect(account.result.current.shell).toMatchObject({
+      mode: 'app',
+      viewer: 'account',
+      active: 'home',
+      signedIn: false,
+    });
+    // Its rows lead where an account's do, and not to sign-in.
+    act(() => {
+      account.result.current.onNavigate('messages');
+    });
+    expect(routerCalls.at(-1)?.path).toBe('/messages');
+    account.unmount();
+
+    setRoute('/');
+    linksFake.scriptPageViewer('visitor');
+    const visitor = await readyHook();
+    expect(visitor.result.current.shell).toMatchObject({ mode: 'bare', viewer: 'visitor' });
+  });
+
   it('offers a visitor no way to pages that are not open, and asks once and only where it draws one', async () => {
     sessionFake.scriptPresence('absent');
     setViewport(1440, 900);
