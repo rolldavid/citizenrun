@@ -38,6 +38,13 @@ function declinedAt(now: SQL): SQL {
   return sql`greatest(${now}, created_at + interval '1 microsecond')`;
 }
 
+/** SQL: the assignments that take an invitation back; one that was declined stays declined. */
+function takenBack(now: Date): SQL {
+  return sql`status = case when status = 'pending' then 'revoked' else status end,
+             decided_at = coalesce(decided_at, ${at(now)}),
+             expires_at = least(expires_at, ${at(now)})`;
+}
+
 /** SQL: the platform keeps this person out of the room. */
 function bannedFrom(roomId: string, userId: SQL): SQL {
   // index: room_sanctions_one
@@ -159,7 +166,29 @@ export async function endMembership(
         update room_seats s set active_count = s.active_count - 1
         from ended where s.room_id = ended.room_id`,
   );
+  await endInvitationsBy(tx, { roomId: input.roomId, inviterId: input.userId, now: input.now });
   await emitEvent(tx, { u: input.userId, t: 'room_out', r: input.roomId });
+}
+
+/**
+ * Takes back what somebody asked who no longer runs the group. Those that were declined go from the
+ * list of the group with the open ones, so it does not tell which they were. The room is held.
+ */
+async function endInvitationsBy(
+  tx: Tx,
+  input: { roomId: string; inviterId: string; now: Date },
+): Promise<void> {
+  // index: room_invitations_room
+  const ended = await tx.execute<{ inviteeId: string }>(
+    sql`update room_invitations i set ${takenBack(input.now)}
+        where i.room_id = ${input.roomId}::uuid and i.inviter_id = ${input.inviterId}::uuid
+          and ${shownAsOpen(input.now)}
+        returning i.invitee_id as "inviteeId"`,
+    'objects',
+  );
+  for (const { inviteeId } of ended) {
+    await emitEvent(tx, { u: inviteeId, t: 'unread' });
+  }
 }
 
 /** Closes a group nobody runs any more. */
@@ -249,6 +278,9 @@ export async function setGroupRole(
     sql`update room_members set role = ${role}, role_since = ${at(now)}
         where ref = ${ref}::uuid and role <> ${role}`,
   );
+  if (role === 'member') {
+    await endInvitationsBy(tx, { roomId, inviterId: target.userId, now });
+  }
   return true;
 }
 
@@ -534,9 +566,7 @@ export async function revokeInvitation(
   if (row.status === 'pending' || row.status === 'declined') {
     await tx.execute<never>(
       sql`update room_invitations
-          set status = case when status = 'pending' then 'revoked' else status end,
-              decided_at = coalesce(decided_at, ${at(input.now)}),
-              expires_at = least(expires_at, ${at(input.now)})
+          set ${takenBack(input.now)}
           where id = ${input.invitationId}::uuid`,
     );
     await emitEvent(tx, { u: row.inviteeId, t: 'unread' });
@@ -596,7 +626,7 @@ export async function acceptInvitation(
   }
   const { roomId } = asked;
   await lockGroup(tx, roomId);
-  // index: room_invitations_pkey, users_pkey, blocks_pkey
+  // index: room_invitations_pkey, users_pkey, blocks_pkey, room_members_pkey
   const [row] = await tx.execute<{
     status: string;
     reached: boolean;
@@ -608,7 +638,10 @@ export async function acceptInvitation(
                i.status = 'pending' and i.expires_at > ${at(now)} and r.state in ('open', 'read_only')
                  and inviter.status = 'active' and own.status = 'active'
                  and ${visibleTo(userId, sql`i.inviter_id`)}
-                 and not ${bannedFrom(roomId, sql`i.invitee_id`)} as open,
+                 and not ${bannedFrom(roomId, sql`i.invitee_id`)}
+                 and exists (select 1 from room_members runs
+                             where runs.room_id = r.id and runs.user_id = i.inviter_id
+                               and runs.status = 'active' and runs.role in ('owner', 'admin')) as open,
                m.status as member, s.active_count < s.member_limit as free
         from room_invitations i
         join rooms r on r.id = i.room_id

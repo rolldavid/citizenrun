@@ -1,6 +1,17 @@
-import { roomMembers, roomMessages, roomSanctions, rooms, users } from '@citizenrun/db';
+import {
+  lockRoom,
+  roomMembers,
+  roomMessages,
+  roomSanctions,
+  rooms,
+  suppressions,
+  users,
+} from '@citizenrun/db';
+import type { Tx } from '@citizenrun/db';
+import { insertPerson, makeSuppression } from '@citizenrun/db/testing';
 import {
   DISCUSSION_MESSAGES_PER_DAY_NEW_ACCOUNT,
+  DiscussionDoorSchema,
   RoomAccessSchema,
   RoomViewSchema,
   newId,
@@ -153,6 +164,91 @@ describe('sending into a discussion', () => {
       }
     }
     expect(errorOf(await trySend(testApp, a, newId(), { body: 'No' }))).toEqual([404, 'not_found']);
+  });
+
+  describe('that waits for the room', () => {
+    /** Sends while `change` holds the room, and answers once it has been done. */
+    async function sendBehind(
+      from: Person,
+      roomId: string,
+      change: (tx: Tx) => Promise<unknown>,
+    ): Promise<[number, string]> {
+      const { sent } = await db().transaction(async (tx) => {
+        await lockRoom(tx, roomId);
+        const sending = trySend(testApp, from, roomId, { body: 'Too late' });
+        await expect
+          .poll(async () => {
+            const [row] = await db().execute<{ waiters: number }>(
+              sql`select count(*)::int as waiters from pg_stat_activity
+                  where datname = current_database() and wait_event_type = 'Lock'`,
+              'objects',
+            );
+            return row?.waiters;
+          })
+          .toBe(1);
+        await change(tx);
+        return { sent: sending };
+      });
+      const answer = errorOf(await sent);
+      expect(await db().select().from(roomMessages)).toEqual([]);
+      return answer;
+    }
+
+    it('is judged by the membership it finds then', async () => {
+      const [a, b] = people();
+      const { roomId } = await discussionOf(testApp, [a, b]);
+      expect(
+        await sendBehind(b, roomId, (tx) =>
+          tx
+            .update(roomMembers)
+            .set({ status: 'removed', endedAt: testApp.deps.clock.now() })
+            .where(eq(roomMembers.userId, b.id)),
+        ),
+      ).toEqual([404, 'not_found']);
+      expect(
+        await sendBehind(a, roomId, (tx) =>
+          tx.insert(roomSanctions).values({
+            id: newId(),
+            roomId,
+            userId: a.id,
+            kind: 'read_only',
+            reason: 'abuse',
+            until: null,
+          }),
+        ),
+      ).toEqual([403, 'room_restricted']);
+    });
+
+    it('is refused when sending was closed meanwhile', async () => {
+      const [a] = people();
+      const { roomId } = await discussionOf(testApp, [a]);
+      expect(
+        await sendBehind(a, roomId, (tx) =>
+          tx.execute(sql`update app_flags set enabled = false where key = 'room_sends_open'`),
+        ),
+      ).toEqual([503, 'room_paused']);
+    });
+
+    it('is refused when the record has ended meanwhile, or the person was taken down', async () => {
+      const [a] = people();
+      const { roomId, officeId } = await discussionOf(testApp, [a]);
+      expect(
+        await sendBehind(a, roomId, (tx) =>
+          tx.execute(sql`update offices set retired_at = now() where id = ${officeId}::uuid`),
+        ),
+      ).toEqual([403, 'room_read_only']);
+
+      const person = await insertPerson(db());
+      const joined = await ask(
+        testApp.request.post(`/v1/discussions/person/${person.id}/join`, { auth: a.auth }),
+      );
+      const about = DiscussionDoorSchema.parse(joined.json).roomId ?? '';
+      expect(
+        await sendBehind(a, about, (tx) =>
+          tx.insert(suppressions).values(makeSuppression({ targetKey: person.sourceKey })),
+        ),
+      ).toEqual([404, 'not_found']);
+    });
   });
 
   it('is refused under an older membership', async () => {

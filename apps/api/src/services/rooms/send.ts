@@ -27,7 +27,7 @@ import {
 import type { RoomMessageInput, RoomMessageView, SendState } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import { alias } from 'drizzle-orm/pg-core';
-import { enqueueOf, flagsOf } from '../../deps.ts';
+import { enqueueOf } from '../../deps.ts';
 import type { Deps } from '../../deps.ts';
 import { countInTurn } from '../limits/daily-limits.ts';
 import { matchKeywordLists } from '../moderation/text-gate.ts';
@@ -36,7 +36,7 @@ import { attachUpload, attachmentKindsNow, takeUpload } from './attachments.ts';
 import { roomIdOf } from './doors.ts';
 import { atRoom, roomTransaction } from './enter.ts';
 import { readerLine, roomGateOf } from './gate.ts';
-import { openAsMember, refusalOf, slowModeEnd } from './member.ts';
+import { openAsMember, readStanding, refusalOf, slowModeEnd } from './member.ts';
 import type { OpenedRoom, RoomStanding } from './member.ts';
 import { buildRoomMessageViews } from './views.ts';
 
@@ -72,7 +72,6 @@ function waitSeconds(until: Date, now: Date): number {
 function requireMayWrite(
   facts: WriteFacts | null,
   standing: RoomStanding,
-  sendsOpen: boolean,
   epoch: number,
   now: Date,
 ): asserts facts is WriteFacts {
@@ -82,7 +81,7 @@ function requireMayWrite(
   if (facts.epoch !== epoch) {
     throw new ApiError('membership_changed');
   }
-  const refusal = refusalOf(facts, standing, sendsOpen);
+  const refusal = refusalOf(facts, standing);
   if (refusal !== null) {
     throw refusalError(refusal);
   }
@@ -190,7 +189,6 @@ type Stored = { id: string; same: boolean };
 /** What was looked at before the room is locked. */
 type Prepared = {
   opened: OpenedRoom;
-  sendsOpen: boolean;
   heldBy: KeywordListName | null;
   kinds: readonly AttachmentKind[];
 };
@@ -237,11 +235,10 @@ export async function sendRoomMessage(
     if (stored !== null) {
       return { answer: await viewed(opened, stored) };
     }
-    const sendsOpen = await flagsOf(deps).isOn('room_sends_open');
-    requireMayWrite(opened.facts, opened.standing, sendsOpen, message.epoch, now);
+    requireMayWrite(opened.facts, opened.standing, message.epoch, now);
     const heldBy = await judge(deps, opened, sender, { body, replyToId, shared, uploadId }, now);
     const kinds = uploadId === undefined ? [] : await attachmentKindsNow(deps);
-    return { ready: { opened, sendsOpen, heldBy, kinds } };
+    return { ready: { opened, heldBy, kinds } };
   });
   if (before.answer !== undefined) {
     return before.answer;
@@ -264,7 +261,7 @@ type Content = Parameters<typeof findSentRoomMessage>[1];
 async function storeMessage(
   deps: Deps,
   input: { id: string; sender: Sender; content: Content; message: RoomMessageInput; now: Date },
-  { opened, sendsOpen, heldBy, kinds }: Prepared,
+  { opened, heldBy, kinds }: Prepared,
 ): Promise<Stored | null> {
   const { id, sender, content, message, now } = input;
   const { roomId, senderId, replyToId } = content;
@@ -284,7 +281,7 @@ async function storeMessage(
         return twin;
       }
       const facts = await readWriteFacts(tx, { roomId, userId: senderId, now });
-      requireMayWrite(facts, opened.standing, sendsOpen, epoch, now);
+      requireMayWrite(facts, await readStanding(tx, opened.door, now), epoch, now);
       if (counted) {
         await requireWordsLeft(tx, sender, now);
       }

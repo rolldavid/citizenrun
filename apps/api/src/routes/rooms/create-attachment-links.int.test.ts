@@ -14,12 +14,15 @@ import type { NewUploadRow } from '@citizenrun/db';
 import {
   fetchPresignedGet,
   insertConversation,
+  insertPerson,
+  insertSuppression,
   insertUpload,
   putTestObject,
 } from '@citizenrun/db/testing';
 import {
   AttachmentLinksResponseSchema,
   ConversationViewSchema,
+  DiscussionDoorSchema,
   FILE_MAX_BYTES,
   RoomMessageViewSchema,
   RoomViewSchema,
@@ -28,7 +31,7 @@ import {
   newId,
 } from '@citizenrun/shared';
 import type { AttachmentLinksBody, RoomMessageView } from '@citizenrun/shared';
-import { eq } from 'drizzle-orm';
+import { eq, sql } from 'drizzle-orm';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { FIXTURE_SLUR } from '../../services/moderation/__fixtures__/keyword-lists.fixtures.ts';
 import {
@@ -450,6 +453,23 @@ describe('the links of attachments', () => {
     expect(await linksFor(a, items)).toEqual([]);
   });
 
+  it('are given for a person’s discussion until the person is taken down', async () => {
+    const [a, b] = people();
+    const person = await insertPerson(db());
+    let roomId = '';
+    for (const { auth } of [a, b]) {
+      const joined = await ask(
+        testApp.request.post(`/v1/discussions/person/${person.id}/join`, { auth }),
+      );
+      roomId = DiscussionDoorSchema.parse(joined.json).roomId ?? '';
+    }
+    const items = full((await shownFile(a, roomId)).attachmentId);
+    expect(await linksFor(b, items)).toHaveLength(1);
+    await insertSuppression(db(), { targetKey: person.sourceKey });
+    expect(await linksFor(b, items)).toEqual([]);
+    expect(await linksFor(a, items)).toEqual([]);
+  });
+
   it('are asked for by at most 20 at once', async () => {
     const [a] = people();
     const items = Array.from({ length: 21 }, () => ({ attachmentId: newId(), variant: 'full' }));
@@ -551,6 +571,27 @@ describe('a file between two people', () => {
     expect(view.lastMessage).toMatchObject({ kind: 'text', attachment: 'file' });
     await block(testApp, a, b);
     expect(await linksFor(b, items)).toEqual([]);
+  });
+
+  it('has no link for who has cleared the chat since, and one for the other', async () => {
+    const [a, b] = people();
+    const id = await conversationOf(a, b);
+    const ofUpload = async (): Promise<string> => {
+      const sent = await send(a, id, { attachmentUploadId: await upload(a) });
+      const { attachment } = sent.json as { attachment: { id: string } };
+      await settle(attachment.id);
+      return attachment.id;
+    };
+    const before = await ofUpload();
+    await db().execute(
+      sql`update conversation_members
+          set cleared_at = (select max(created_at) from messages where conversation_id = ${id}::uuid)
+          where conversation_id = ${id}::uuid and user_id = ${b.id}::uuid`,
+    );
+    const after = await ofUpload();
+    expect(await linksFor(b, full(before))).toEqual([]);
+    expect(await linksFor(b, full(after))).toHaveLength(1);
+    expect(await linksFor(a, full(before))).toHaveLength(1);
   });
 
   it('reads as one sentence in a build from before Chats, and not over words of its own', async () => {
