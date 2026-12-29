@@ -105,6 +105,24 @@ async function waiting(s: Scene, closesOn = DAY, closesTime: string | null = '17
   return row.id;
 }
 
+/** The one reminder of a day that is not settled, still waiting. */
+async function waitingUnsettled(s: Scene, first: string) {
+  const row = await insertNotification(getTestDb(), {
+    userId: s.user.id,
+    ...deadlineReminderRow({
+      electionId: s.election.id,
+      officeId: s.office.id,
+      declarationId: s.run.id,
+      days: 1,
+      threshold: 1,
+      closesOn: first,
+      closesTime: null,
+      unsettled: true,
+    }),
+  });
+  return row.id;
+}
+
 async function pushes(id: string, at: string, client = new FakePush()): Promise<string[]> {
   const payload = { kind: 'notification', notificationId: id, sessionIds: null } as const;
   await runJob(notifyPush, payload, { clock: new FakeClock(at), push: client });
@@ -169,6 +187,34 @@ const CASES: ReadonlyArray<[string, Case]> = [
     { at: '2027-11-07T22:00:00.000Z', day: '2027-11-07', open: false },
   ],
 ];
+
+describe('a day that is not settled', () => {
+  const NOON = '2027-01-02T17:00:00.000Z';
+  const conflict = (s: Scene, scraped: string | null) =>
+    getTestDb().execute(
+      scraped === null
+        ? sql`update elections set deadline_conflict = null where id = ${s.election.id}::uuid`
+        : sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+                'track', 'nonpartisan', 'field', 'closes_on',
+                'computed', jsonb_build_object('value', ${DAY}::text),
+                'scraped', jsonb_build_object('value', ${scraped}::text)))
+              where id = ${s.election.id}::uuid`,
+    );
+
+  it('is pushed and mailed without a day while it is not, and not once it is', async () => {
+    const s = await scene();
+    const id = await waitingUnsettled(s, '2027-01-03');
+    await conflict(s, '2027-01-03');
+    const [body] = await pushes(id, NOON);
+    expect(body).toMatch(/^The filing day for .+ is not settled\. Ask the election office/u);
+    expect(body).not.toMatch(/2027|Jan|\bdays?\b \w+ left|today/u);
+    expect((await mails(id, NOON))[0]).toMatch(/^The filing day for .+ is not settled$/u);
+    const later = await scene();
+    const settled = await waitingUnsettled(later, '2027-01-03');
+    expect(await pushes(settled, NOON)).toEqual([]);
+    expect(await mails(settled, NOON)).toEqual([]);
+  });
+});
 
 describe.each(CASES)('a deadline at 17:00, read at %s', (_, input) => {
   const { at, zone = NEW_YORK, day = DAY, time = '17:00', open } = input;

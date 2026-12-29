@@ -34,6 +34,7 @@ function groupOf(row: NotificationView): string | null {
     case 'claim_prompt':
     case 'deadline_changed':
     case 'deadline_reminder':
+    case 'deadline_unsettled':
     case 'government_ends':
     case 'holder_changed':
     case 'new_filing':

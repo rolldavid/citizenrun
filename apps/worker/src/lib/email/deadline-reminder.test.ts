@@ -26,7 +26,11 @@ const NAMED: Named = {
   track: { confidence: 'high', sourceUrl: SOURCE_URL },
 };
 
-function reminder(named: Named | null, days = 14): ReturnType<typeof renderEmail> {
+function reminder(
+  named: Named | null,
+  days = 14,
+  unsettled = false,
+): ReturnType<typeof renderEmail> {
   return renderEmail(
     'deadline_reminder',
     {
@@ -35,6 +39,7 @@ function reminder(named: Named | null, days = 14): ReturnType<typeof renderEmail
       publicUrl: PUBLIC_URL,
       unsubscribeUrl: UNSUBSCRIBE_URL,
       days,
+      unsettled,
       named,
     },
     t,
@@ -42,6 +47,22 @@ function reminder(named: Named | null, days = 14): ReturnType<typeof renderEmail
 }
 
 describe('the deadline reminder email', () => {
+  it('a day that is not settled is said so, with no day, hour, count or source', () => {
+    const email = reminder(NAMED, 14, true);
+    expect(email.subject).toBe('The filing day for Fixture Board of Education is not settled');
+    expect(email.text).toContain(
+      'The filing day for this office is not settled. Ask the election office before you plan.',
+    );
+    expect(email.text).toContain('/office/fixture-board-of-education/run');
+    expect(`${email.subject} ${email.text}`).not.toMatch(
+      /April|2027|5:00|\b14\b|days?:? left|Confidence|Source:/u,
+    );
+    // A private run: the office is not named either.
+    const generic = reminder(null, 14, true);
+    expect(generic.subject).toBe("The filing day for an office you're running for is not settled");
+    expect(`${generic.subject} ${generic.text}`).not.toMatch(/Board of Education/u);
+  });
+
   it('the reminder states the date, time, confidence, source and caution', () => {
     const email = reminder(NAMED);
     const sentences = [

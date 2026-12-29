@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { currentDeadline } from './reminder-deadline.ts';
+import { currentDeadline, reminderUnsettled } from './reminder-deadline.ts';
 import type { ReminderElection, ReminderTrack } from './reminder-deadline.ts';
 
 const STORED = { closesOn: '2027-03-01', closesTime: '17:00' };
@@ -12,6 +12,7 @@ function track(kind: string, closesOn: string | null, sourceUrl: string | null =
     closesTime: null,
     confidence: 'high',
     sourceUrl,
+    unsettled: null,
   } satisfies ReminderTrack;
 }
 
@@ -22,10 +23,41 @@ function election(tracks: ReminderTrack[], over: Partial<ReminderElection> = {})
     partisan: true,
     filingDeadline: '2027-03-01',
     filingDeadlineTime: null,
+    unsettled: null,
     tracks,
     ...over,
   };
 }
+
+describe('reminderUnsettled', () => {
+  const DAYS = { first: '2027-03-01', last: '2027-03-05' };
+  const disputed = (kind: string): ReminderTrack => ({ ...track(kind, null), unsettled: DAYS });
+  const own = { ballotLine: 'independent' };
+
+  it('is so while the days sources give for the own track hold the stored one', () => {
+    const now = election([disputed('independent'), track('write_in', '2027-04-01')]);
+    expect(reminderUnsettled(now, '2027-03-01', own)).toBe(true);
+    expect(reminderUnsettled(now, '2027-02-20', own)).toBe(false);
+    // No day is named then, not even that of another track.
+    expect(currentDeadline(now, STORED, own, TODAY)).toBeNull();
+  });
+
+  it('is not so where another track is disputed, or an own one is sure of the day', () => {
+    const now = election([track('independent', '2027-03-01'), disputed('write_in')]);
+    expect(reminderUnsettled(now, '2027-03-01', own)).toBe(false);
+    expect(currentDeadline(now, STORED, own, TODAY)?.closesOn).toBe('2027-03-01');
+    expect(reminderUnsettled(now, '2027-03-01', { ballotLine: 'write_in' })).toBe(true);
+    // A follower counts to the headline, which another track is sure of.
+    expect(reminderUnsettled(now, '2027-03-01', null)).toBe(false);
+    expect(currentDeadline(now, STORED, null, TODAY)?.closesOn).toBe('2027-03-01');
+  });
+
+  it('is never so of an election that is gone', () => {
+    const now = election([disputed('independent')], { retired: true });
+    expect(reminderUnsettled(now, '2027-03-01', own)).toBe(false);
+    expect(reminderUnsettled(undefined, '2027-03-01', own)).toBe(false);
+  });
+});
 
 describe('currentDeadline', () => {
   it("follows the declarer's own track when its date moved", () => {

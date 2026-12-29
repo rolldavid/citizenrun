@@ -631,38 +631,99 @@ describe('J-notify.deadlines', () => {
     ]);
   });
 
-  it('a closing day two sources give differently is announced to nobody', async () => {
+  const dispute = (
+    electionId: string | undefined,
+    values: { track?: string; field?: string; computed: string; scraped: string },
+  ) =>
+    getTestDb().execute(
+      sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
+            'track', ${values.track ?? 'nonpartisan'}::text,
+            'field', ${values.field ?? 'closes_on'}::text,
+            'computed', jsonb_build_object('value', ${values.computed}::text),
+            'scraped', jsonb_build_object('value', ${values.scraped}::text)))
+          where id = ${electionId ?? null}::uuid`,
+    );
+
+  it('a day two sources give differently is told once, to runners only, and no day with it', async () => {
     const fixture = await fixtureOffice();
+    const [electionId] = fixture.electionIds;
     const { userId } = await declarer(fixture);
     const followerId = await follower(fixture);
-    const rows = [userId, followerId];
-    const dispute = (field: string, computed: string, scraped: string) =>
-      getTestDb().execute(
-        sql`update elections set deadline_conflict = jsonb_build_array(jsonb_build_object(
-              'track', 'nonpartisan', 'field', ${field}::text,
-              'computed', jsonb_build_object('value', ${computed}::text),
-              'scraped', jsonb_build_object('value', ${scraped}::text)))
-            where id = ${fixture.electionIds[0] ?? null}::uuid`,
-      );
-    await dispute('closes_on', CLOSES_ON, addDays(CLOSES_ON, 2));
-    await run(at(7));
-    for (const id of rows) {
-      expect(await remindersOf(id)).toEqual([]);
+    // The first of the days is ten days before the stored one.
+    const first = addDays(CLOSES_ON, -10);
+    await dispute(electionId, { computed: CLOSES_ON, scraped: first });
+    await run(at(31, first));
+    expect(await remindersOf(userId)).toEqual([]);
+    for (const d of [30, 14, 7, 3, 1, 0, -1]) {
+      await run(at(d, first));
     }
+    const rows = await remindersOf(userId);
+    expect(rows.map((row) => row.target)).toEqual([
+      expect.objectContaining({ closes_on: first, closes_time: null, unsettled: true }),
+    ]);
+    const ids = rows.map((row) => row.id);
+    expect(await queuedFor('notify.push', ids)).toHaveLength(1);
+    expect(await queuedFor('notify.email', ids)).toHaveLength(1);
+    expect(await remindersOf(followerId)).toEqual([]);
     // A reminder written before the sources differed is not sent either.
     const now = (await loadReminderElections(getTestDb(), fixture.electionIds)).get(
-      fixture.electionIds[0] ?? '',
+      electionId ?? '',
     );
     const stored = { closesOn: CLOSES_ON, closesTime: '17:00' };
     expect(now).toMatchObject({ filingDeadline: null, tracks: [{ closesOn: null }] });
     expect(currentDeadline(now, stored, null, addDays(CLOSES_ON, -7))).toBeNull();
-    // Only the hour is in dispute: the day is announced, without it.
-    await dispute('closes_time', '17:00', '12:00');
+  });
+
+  it('is told while the first day is near, though the stored one is months away', async () => {
+    const fixture = await fixtureOffice();
+    const { userId } = await declarer(fixture);
+    const first = addDays(CLOSES_ON, -60);
+    await dispute(fixture.electionIds[0], { computed: CLOSES_ON, scraped: first });
+    await run(at(20, first));
+    expect((await remindersOf(userId)).map((row) => row.target.closes_on)).toEqual([first]);
+  });
+
+  it('a disputed hour leaves the day, without it', async () => {
+    const fixture = await fixtureOffice();
+    const { userId } = await declarer(fixture);
+    const followerId = await follower(fixture);
+    await dispute(fixture.electionIds[0], {
+      field: 'closes_time',
+      computed: '17:00',
+      scraped: '12:00',
+    });
     await run(at(7));
-    for (const id of rows) {
+    for (const id of [userId, followerId]) {
       expect((await remindersOf(id)).map((row) => row.target)).toMatchObject([
         { closes_on: CLOSES_ON, closes_time: null },
       ]);
+    }
+  });
+
+  it('a dispute about the write-in deadline leaves the reminders of the normal day', async () => {
+    const fixture = await fixtureOffice({
+      elections: [
+        {
+          tracks: [
+            { track: 'nonpartisan', closesOn: CLOSES_ON, closesTime: '17:00' },
+            { track: 'write_in', closesOn: CLOSES_ON, closesTime: '17:00' },
+          ],
+        },
+      ],
+    });
+    const { userId } = await declarer(fixture);
+    const followerId = await follower(fixture);
+    await dispute(fixture.electionIds[0], {
+      track: 'write_in',
+      computed: CLOSES_ON,
+      scraped: addDays(CLOSES_ON, 5),
+    });
+    await run(at(7));
+    for (const id of [userId, followerId]) {
+      const [target, ...more] = (await remindersOf(id)).map((row) => row.target);
+      expect(target).toMatchObject({ closes_on: CLOSES_ON, closes_time: '17:00', threshold: 7 });
+      expect(target).not.toHaveProperty('unsettled');
+      expect(more).toEqual([]);
     }
   });
 

@@ -85,6 +85,7 @@ export {
   currentDeadline,
   loadReminderElections,
   reminderClosed,
+  reminderUnsettled,
   secondsUntilClosed,
 } from './reminder-deadline.ts';
 export type {

@@ -1,6 +1,13 @@
 // The deadline a stored reminder names when it is sent or listed, read from current rows.
-import { filingWindowState, isTrackKind, sureWindow, trackSelected } from '@citizenrun/shared';
-import type { WindowConflicts } from '@citizenrun/shared';
+import {
+  filingWindowState,
+  headlineDispute,
+  isTrackKind,
+  sureWindow,
+  trackDispute,
+  trackSelected,
+} from '@citizenrun/shared';
+import type { WindowConflicts, WindowDispute } from '@citizenrun/shared';
 import { sql } from 'drizzle-orm';
 import type { Db, Tx } from '../client.ts';
 
@@ -14,7 +21,11 @@ export type ReminderTrack = {
   closesTime: string | null;
   confidence: string;
   sourceUrl: string | null;
+  /** The first and the last closing day its sources give; null while they agree. */
+  unsettled: UnsettledDays;
 };
+
+type UnsettledDays = WindowDispute['closes'];
 
 /** A reminder's election as it stands now, with every one of its tracks, by kind. */
 export type ReminderElection = {
@@ -23,6 +34,8 @@ export type ReminderElection = {
   partisan: boolean | null;
   filingDeadline: string | null;
   filingDeadlineTime: string | null;
+  /** The same of the headline deadline. */
+  unsettled: UnsettledDays;
   tracks: ReminderTrack[];
 };
 
@@ -40,7 +53,8 @@ function isConfidence(value: string): value is Confidence {
 
 /**
  * The elections of the reminders, by id, in one statement. A closing day or hour the election's
- * sources differ on is left out of it and of its tracks, so no reminder is sent for that day.
+ * sources differ on is left out of the track it is of, and of the election where every track closing
+ * that day is disputed, so no reminder names that day.
  */
 export async function loadReminderElections(
   db: Db | Tx,
@@ -68,18 +82,25 @@ export async function loadReminderElections(
   );
   return new Map(
     rows.map(({ conflict, ...row }) => {
-      const sure = (closesOn: string | null, closesTime: string | null) =>
-        sureWindow({ opensOn: null, closesOn, closesTime }, conflict);
-      const headline = sure(row.filingDeadline, row.filingDeadlineTime);
+      const tracks = row.tracks.map((track) => ({ ...track, opensOn: null }));
+      const main = {
+        opensOn: null,
+        closesOn: row.filingDeadline,
+        closesTime: row.filingDeadlineTime,
+      };
+      const dispute = headlineDispute(main, tracks, conflict);
+      const headline = sureWindow(main, dispute);
       return [
         row.id,
         {
           ...row,
           filingDeadline: headline.closesOn,
           filingDeadlineTime: headline.closesTime,
-          tracks: row.tracks.map((track) => {
-            const { closesOn, closesTime } = sure(track.closesOn, track.closesTime);
-            return { ...track, closesOn, closesTime };
+          unsettled: dispute.closes,
+          tracks: tracks.map(({ opensOn, ...track }) => {
+            const of = trackDispute({ ...track, opensOn }, conflict);
+            const { closesOn, closesTime } = sureWindow({ ...track, opensOn }, of);
+            return { ...track, closesOn, closesTime, unsettled: of.closes };
           }),
         },
       ];
@@ -149,6 +170,46 @@ function daysApart(a: string, b: string): number {
   return Math.abs(Date.parse(`${a}T00:00:00Z`) - Date.parse(`${b}T00:00:00Z`)) / DAY_MS;
 }
 
+type Declared = { ballotLine: string | null } | null;
+
+// The tracks a declaration's ballot line selects; none without a declaration.
+function selectedTracks(election: ReminderElection, declaration: Declared): ReminderTrack[] {
+  if (declaration === null) {
+    return [];
+  }
+  const { tracks } = election;
+  const kinds = tracks.map((row) => row.track);
+  return tracks.filter(
+    (row) =>
+      isTrackKind(row.track) &&
+      trackSelected(declaration.ballotLine, election.partisan, row.track, kinds),
+  );
+}
+
+/**
+ * Whether the sources differ now on the day a reminder counted to: it lies among the days they give
+ * for a track the declaration selects, or with none for the election, and no such track is sure of it.
+ */
+export function reminderUnsettled(
+  election: ReminderElection | undefined,
+  storedDay: string,
+  declaration: Declared,
+): boolean {
+  if (election === undefined || election.retired) {
+    return false;
+  }
+  const selected = selectedTracks(election, declaration);
+  const asked = selected.length > 0 ? selected : [election, ...election.tracks];
+  const own = selected.length > 0 ? selected : election.tracks;
+  return (
+    !own.some((row) => row.closesOn === storedDay) &&
+    asked.some(
+      ({ unsettled }) =>
+        unsettled !== null && unsettled.first <= storedDay && storedDay <= unsettled.last,
+    )
+  );
+}
+
 /**
  * The deadline a reminder names now (D-1115); `today` is the calendar date in the office's zone.
  * For an open declaration, the track its ballot line selects: the one still closing on the stored
@@ -157,29 +218,25 @@ function daysApart(a: string, b: string): number {
  * the stored date. A closed track is taken only when every one has closed, and the caller then
  * skips the reminder. With no declaration, or no such track, the election's headline deadline; for
  * a follower a track still closing on the stored date goes before a headline that moved off it.
- * Null when the election is retired or states no date any more: a date no row holds is not sent.
+ * Null when the election is retired, states no date any more or its sources differ on the stored day:
+ * a date no row holds is not sent.
  * An election that is not held keeps the stored values.
  */
 export function currentDeadline(
   election: ReminderElection | undefined,
   stored: StoredDeadline,
-  declaration: { ballotLine: string | null } | null,
+  declaration: Declared,
   today: string,
 ): CurrentDeadline | null {
   if (election === undefined) {
     return deadlineOf(stored, undefined);
   }
-  if (election.retired) {
+  if (election.retired || reminderUnsettled(election, stored.closesOn, declaration)) {
     return null;
   }
   const { tracks } = election;
   if (declaration !== null) {
-    const kinds = tracks.map((row) => row.track);
-    const selected = tracks.filter(
-      (row) =>
-        isTrackKind(row.track) &&
-        trackSelected(declaration.ballotLine, election.partisan, row.track, kinds),
-    );
+    const selected = selectedTracks(election, declaration);
     if (selected.length > 0) {
       const byKind = (a: DatedTrack, b: DatedTrack): number =>
         Number(a.track === 'incumbent') - Number(b.track === 'incumbent');

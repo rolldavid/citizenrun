@@ -10,6 +10,7 @@ import {
   jurisdictions,
   notifications,
   officeZoneSql,
+  reminderUnsettled,
   offices,
   users,
 } from '@citizenrun/db';
@@ -32,7 +33,13 @@ export type DeadlineEmailFacts = {
   /** The recipient's declaration the notification was written for, open or ended; null for a follower's. */
   declaration: { isOpen: boolean; isPublic: boolean; nameInAlerts: boolean } | null;
   /** `deadline_reminder` only: the deadline as current rows state it; null when none does. */
-  reminder: { electionId: string; closesOn: string; closesTime: string | null } | null;
+  reminder: {
+    electionId: string;
+    closesOn: string;
+    closesTime: string | null;
+    /** Sources differ on the day: the email says so and names none. */
+    unsettled: boolean;
+  } | null;
   /** `government_ends` only: the last day of the government as a source states it now; null when none does. */
   governmentEnd: { endsOn: string; ended: boolean; sourceUrl: string } | null;
   /** The selected track, `deadline_reminder` only. */
@@ -120,15 +127,25 @@ export async function loadDeadlineEmailFacts(
           );
 
   // The deadline as it stands now: the stored one may have moved since the row was written.
-  const deadline =
+  const election =
+    reminderTarget === null
+      ? undefined
+      : (await loadReminderElections(db, [reminderTarget.id])).get(reminderTarget.id);
+  const run = declaration === undefined ? null : { ballotLine: declaration.ballotLine };
+  const unsettled = reminderTarget?.unsettled === true;
+  const stored =
     reminderTarget === null
       ? null
-      : currentDeadline(
-          (await loadReminderElections(db, [reminderTarget.id])).get(reminderTarget.id),
-          { closesOn: reminderTarget.closes_on, closesTime: reminderTarget.closes_time },
-          declaration === undefined ? null : { ballotLine: declaration.ballotLine },
-          localDateTimeIn(office.timezone, now).date,
-        );
+      : { closesOn: reminderTarget.closes_on, closesTime: reminderTarget.closes_time };
+  // The email of an unsettled day is sent only while it is not settled.
+  const deadline =
+    stored === null
+      ? null
+      : !unsettled
+        ? currentDeadline(election, stored, run, localDateTimeIn(office.timezone, now).date)
+        : reminderUnsettled(election, stored.closesOn, run)
+          ? { ...stored, track: null }
+          : null;
   const reminder: DeadlineEmailFacts['reminder'] =
     reminderTarget === null || deadline === null
       ? null
@@ -136,6 +153,7 @@ export async function loadDeadlineEmailFacts(
           electionId: reminderTarget.id,
           closesOn: deadline.closesOn,
           closesTime: deadline.closesTime,
+          unsettled,
         };
 
   return {
