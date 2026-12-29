@@ -6,7 +6,7 @@ import { dataDir } from '../../lib/paths.ts';
 import { writeOwnerSavesIndex } from '../../owner-saves/index-file.ts';
 import { matchSave, saveIdOf } from '../../owner-saves/match.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import {
   currentKsWatershed,
   groupOtherColumnEntries,
@@ -207,7 +207,7 @@ describe('Kansas watershed directory contact-free projection', () => {
     const saveId = saveIdOf(saveSha);
     const key = bucketKeys.ownerSave(ksWatershed.folder, saveId, 'json');
     await bucket.putBytes(key, projected.body, 'application/json');
-    const ctx = fixtureContext({ bucket, now: NOW });
+    const ctx = fixtureContext({ bucket, fetcher: fakeFetcher(bucket, {}), now: NOW });
     await writeOwnerSavesIndex(ctx, {
       version: 1,
       generated_at: NOW.toISOString(),

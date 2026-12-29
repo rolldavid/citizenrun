@@ -7,7 +7,7 @@ import { dataDir } from '../../lib/paths.ts';
 import { writeOwnerSavesIndex } from '../../owner-saves/index-file.ts';
 import { matchSave, saveIdOf } from '../../owner-saves/match.ts';
 import { createMemoryBucket } from '../../testing/memory-bucket.ts';
-import { fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
+import { fakeFetcher, fixtureContext } from '../../templates/__fixtures__/zz-fake-fetcher.ts';
 import {
   PLAINS_OWNER_SAVED_TOWNSHIPS,
   PLAINS_TOWNSHIP_CONFIG_BY_ID,
@@ -308,7 +308,7 @@ describe('Plains owner-saved township officers reader', () => {
       projected.body,
       'application/json',
     );
-    const ctxActive = fixtureContext({ bucket, now: NOW });
+    const ctxActive = fixtureContext({ bucket, fetcher: fakeFetcher(bucket, {}), now: NOW });
     await writeOwnerSavesIndex(ctxActive, {
       version: 1,
       generated_at: NOW.toISOString(),
@@ -336,6 +336,7 @@ describe('Plains owner-saved township officers reader', () => {
     expect(await savedPlainsTownships(ctxActive, 'SD')).toHaveLength(1);
     const ctxStopped = fixtureContext({
       bucket,
+      fetcher: fakeFetcher(bucket, {}),
       now: new Date('2027-03-02T12:00:00Z'),
     });
     expect(await savedPlainsTownships(ctxStopped, 'SD')).toEqual([]);

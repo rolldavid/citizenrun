@@ -209,6 +209,9 @@ describe('nc-enrs listing', () => {
     const parse: ParseContext = {
       state: 'NC',
       today: '2026-12-28',
+      checkedAt: '2026-12-28T00:00:00.000Z',
+      tracks: [],
+      officeholders: [],
       jurisdictions: [
         { key: 'census:171149', kind: 'city', name: 'Asheville city', parentKey: 'state:NC' },
         { key: 'census:193819', kind: 'city', name: 'Forest City town', parentKey: 'state:NC' },

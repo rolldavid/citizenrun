@@ -6704,10 +6704,7 @@ describe('placeDirectoryRows end-to-end integration and zero-PII telemetry', () 
       });
       const rec: DirectoryOfficeRecord = {
         title: officeTitle,
-        office_type_id: 'township-officer',
         district_key: rawOffice.district_key,
-        seats: 1,
-        body_size: 1,
         placeholder: false,
         partisan: false,
       };
