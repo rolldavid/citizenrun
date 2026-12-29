@@ -1,6 +1,14 @@
+import type { BJurisdiction } from '@citizenrun/shared';
 import { describe, expect, it } from 'vitest';
+import { putRawSnapshot } from '../../filings/raw-snapshot.ts';
+import {
+  OK_FILINGS_EXTRACT_URL,
+  OK_FILINGS_SOURCE_ID,
+  OK_FILINGS_STATE,
+} from '../../filings/adapters/ok-filings/adapter.ts';
 import type { FetchRequest, StreamResult } from '../../lib/fetch/types.ts';
 import type { RunContext } from '../../lib/runner.ts';
+import { createMemoryBucket } from '../../testing/memory-bucket.ts';
 import {
   OK_SCHOOL_BOARDS,
   SOURCE_IDS,
@@ -11,8 +19,11 @@ import {
   joinOkSchoolBoardWithFilings,
   okBoardPersonMatches,
   okDistrictCountyKey,
+  okSchoolBoardTargetsFromUnits,
   readOkSchoolBoards,
+  readOkSchoolBoardsForState,
   trimSmartSitesMenu,
+  verifyOkSoleFilersWithBoardRoster,
 } from './ok-school-boards.ts';
 import { rowCarriesContact } from './types.ts';
 
@@ -776,7 +787,160 @@ describe('ok-school-boards', () => {
         seatLabel: 'Office No. 2',
         candidateName: 'Shaw, Victor',
         reason: 'missing_from_full_board_page',
+        note: 'elected in 2026, no longer on the board page',
       }),
     ]);
+  });
+
+  it('handles a replaced member filing again under a new surname, emits Feb 9 / Apr 6 notes, and runs live via readOkSchoolBoardsForState', async () => {
+    const filings = makeCsvBytes([
+      // Member originally filed as Jane Smith, then filed for unexpired remainder as Jane Johnson.
+      [
+        'Carter',
+        '01',
+        '12/01/2025',
+        'Regular',
+        'SBI',
+        'REP',
+        'Office No. 1',
+        'Lone Grove Public Schools',
+        '',
+        '',
+        'Jane',
+        '',
+        'Smith',
+        '',
+        '',
+        '',
+        '',
+      ],
+      [
+        'Carter',
+        '01',
+        '12/07/2026',
+        'Regular',
+        'SBI',
+        'REP',
+        'Office No. 1 (Unexpired)',
+        'Lone Grove Public Schools',
+        '',
+        '',
+        'Jane',
+        '',
+        'Johnson',
+        '',
+        '',
+        '',
+        '',
+      ],
+    ]);
+
+    // Case A: Board page prints hyphenated new surname "Jane Smith-Johnson" -> old filer held, new surname seated!
+    const hyphenPage = `
+      <html><head><title>Lone Grove Public Schools Board of Education</title></head><body><main>
+        <h1>2026-27 Board of Education</h1>
+        <p>Jane Smith-Johnson</p><p>Board President</p>
+        <p>Elena Vargas</p><p>Board Vice President</p>
+        <p>Marcus Patel</p><p>Board Clerk</p>
+        <p>Clara Foster</p><p>Board Member</p>
+        <p>Owen Dawson</p><p>Board Member</p>
+      </main></body></html>
+    `;
+    const joinedHyphen = joinOkSchoolBoardWithFilings(
+      {
+        districtName: 'Lone Grove Public Schools',
+        county: 'Carter',
+        expectedSeats: 5,
+        html: hyphenPage,
+        sourceUrl: 'https://www.lonegrove.k12.ok.us/board-of-education',
+        readOn: '2027-01-07',
+      },
+      filings,
+      { asOf: '2027-01-07' },
+    );
+    expect(joinedHyphen.heldSoleFilers).toEqual([
+      expect.objectContaining({
+        candidateName: 'Smith, Jane',
+        reason: 'unexpired_term_replacement_filed',
+        primaryElectionDate: '2027-02-09',
+        note: 'filled by appointment, on the ballot 6 April 2027',
+      }),
+    ]);
+    expect(joinedHyphen.confirmedUnexpiredReplacements).toEqual([
+      expect.objectContaining({
+        candidateName: 'Johnson, Jane',
+        matchedBoardName: 'Jane Smith-Johnson',
+        unexpiredElectionDate: '2027-04-06',
+      }),
+    ]);
+
+    // Case B: Board roster verification without page printing new name -> neither old nor new seated!
+    const rosterCheck = verifyOkSoleFilersWithBoardRoster(
+      filings,
+      new Map([
+        [
+          okDistrictCountyKey('Carter', 'Lone Grove Public Schools'),
+          {
+            members: ['Elena Vargas', 'Marcus Patel', 'Clara Foster', 'Owen Dawson', 'Paul Grant'],
+            isFullBoard: true,
+          },
+        ],
+      ]),
+      { asOf: '2027-01-07' },
+    );
+    expect(rosterCheck.retainedOfficials).toEqual([]);
+    expect(rosterCheck.confirmedUnexpiredReplacements).toEqual([]);
+    expect(rosterCheck.heldSoleFilers[0]?.note).toBe(
+      'filled by appointment, on the ballot 6 April 2027',
+    );
+
+    // Live reader wiring: derives targets from Stage 1 OK school units and reads snapshot from bucket.
+    const boardUrl = 'https://www.lonegrove.k12.ok.us/board-of-education';
+    const units: readonly BJurisdiction[] = [
+      {
+        source_key: 'county:40019',
+        state: 'OK',
+        name: 'Carter County',
+        kind: 'county',
+        parent_key: 'state:OK',
+        website: null,
+        population: null,
+        census_active: true,
+      } as unknown as BJurisdiction,
+      {
+        source_key: 'school:4018000',
+        state: 'OK',
+        name: 'Lone Grove Public Schools',
+        kind: 'school_district',
+        parent_key: 'county:40019',
+        website: boardUrl,
+        population: null,
+        census_active: true,
+      } as unknown as BJurisdiction,
+    ];
+    expect(okSchoolBoardTargetsFromUnits(units)).toEqual([
+      { districtName: 'Lone Grove Public Schools', county: 'Carter County', url: boardUrl },
+    ]);
+
+    const bucket = createMemoryBucket();
+    await putRawSnapshot(bucket, {
+      state: OK_FILINGS_STATE,
+      source: OK_FILINGS_SOURCE_ID,
+      now: new Date('2027-01-07T12:00:00.000Z'),
+      ext: 'csv',
+      body: filings,
+      url: OK_FILINGS_EXTRACT_URL,
+      status: 200,
+    });
+    const baseCtx = makeFakeRunContext(
+      new Map([[boardUrl, { status: 200, body: hyphenPage }]]),
+      '2027-01-07',
+    );
+    const liveCtx = { ...baseCtx, bucket } as unknown as RunContext;
+    const liveRead = await readOkSchoolBoardsForState(liveCtx, units);
+    expect(liveRead.kind).toBe('ok');
+    if (liveRead.kind !== 'ok') throw new Error('expected ok');
+    expect(liveRead.rows.some((r) => r.holder?.full === 'Jane Smith-Johnson')).toBe(true);
+    expect(liveRead.rows.some((r) => r.holder?.full === 'Jane Smith')).toBe(false);
   });
 });

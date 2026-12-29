@@ -1,0 +1,11 @@
+{
+  "url": "https://prod-container.trueprodigyapi.com/public/meetingboardmembers",
+  "fetchedAt": "2026-12-27T10:12:33.343Z",
+  "sha256": "1b298672d3e2db7d9e5d18e776a2fe9a8d3e2ec113e9836f882e11ca1a9151d1",
+  "contentType": "application/json",
+  "originalSha256": "6121c51202e43b04540e1ff7773b32f8f3ad89e8388c2c224107e4a772b4e098",
+  "transformations": [
+    "redacted email, createdBy, and updatedBy fields from TrueProdigy Webb meetingboardmembers response",
+    "formatted JSON with LF line endings"
+  ]
+}

@@ -1,6 +1,10 @@
 import type { DirectoryReader } from './types.ts';
 import { okCounties, readOklahoma } from '../../../sources/state-local-rosters/ok.ts';
 import {
+  OK_SCHOOL_BOARDS,
+  readOkSchoolBoardsForState,
+} from '../../../sources/state-local-rosters/ok-school-boards.ts';
+import {
   OK_SCHOOL_WEBSITES,
   readOkSchoolWebsites,
 } from '../../../sources/state-local-rosters/ok-school-websites.ts';
@@ -43,6 +47,7 @@ export const READERS: readonly DirectoryReader[] = [
   ...okCounties.map((s): DirectoryReader => [s.key, (ctx) => readOklahoma(ctx, s)]),
   [OK_TULSA_COUNCIL.key, readTulsaCouncil],
   [OK_SCHOOL_WEBSITES.key, (ctx) => readOkSchoolWebsites(ctx)],
+  [OK_SCHOOL_BOARDS.key, (ctx, _browser, units) => readOkSchoolBoardsForState(ctx, units)],
   [OK_OSDE_BOARD_PRESIDENTS.key, readOkOsdeBoardPresidents],
   [OK_CAAOK_ASSESSORS.key, readOkCaaokAssessors],
   [OK_CTAO_TREASURERS.key, readOkCtaoTreasurers],

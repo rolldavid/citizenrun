@@ -1,6 +1,12 @@
 import { eachZone } from '@citizenrun/shared/testing';
 import { describe, expect, it } from 'vitest';
-import { cycleOf, inCycle } from './cycles.ts';
+import {
+  cycleFromRegularYears,
+  cycleOf,
+  earliestCycleYear,
+  inCycle,
+  nextCycleYear,
+} from './cycles.ts';
 import type { KeyCycleLike } from './cycles.ts';
 import { fixtureDerivedCycle } from './testing/derived-cycle.ts';
 import type { OfficeRef } from './types.ts';
@@ -79,5 +85,41 @@ describe('inCycle', () => {
       expect(inCycle(fixtureDerivedCycle(2024, -4), 2028)).toBe(false);
       expect(inCycle(fixtureDerivedCycle(2024, 2.5), 2029)).toBe(false);
     });
+  });
+});
+
+describe('cycleFromRegularYears and earliestCycleYear', () => {
+  it('derives 2-, 3-, and 4-year cycles from two or more regular years and projects next years', () => {
+    const twoYear = cycleFromRegularYears({ years: [2025, 2023, 2023], citation: CITED.citation });
+    expect(twoYear).toEqual({ first: 2023, every: 2, citation: CITED.citation });
+    expect(twoYear && nextCycleYear(twoYear, 2027)).toBe(2027);
+
+    const threeYear = cycleFromRegularYears({ years: [2022, 2025], citation: CITED.citation });
+    expect(threeYear).toEqual({ first: 2022, every: 3, citation: CITED.citation });
+    expect(threeYear && nextCycleYear(threeYear, 2027)).toBe(2028);
+
+    const fourYear = cycleFromRegularYears({ years: [2022, 2026], citation: CITED.citation });
+    expect(fourYear).toEqual({ first: 2022, every: 4, citation: CITED.citation });
+    expect(fourYear && nextCycleYear(fourYear, 2027)).toBe(2030);
+
+    if (twoYear === null || threeYear === null || fourYear === null) {
+      throw new Error('expected derived cycles');
+    }
+    // An unsized board takes the earliest upcoming seat year across its dated seats.
+    expect(earliestCycleYear([threeYear, fourYear, twoYear], 2027)).toBe(2027);
+    expect(earliestCycleYear([threeYear, fourYear], 2027)).toBe(2028);
+    expect(earliestCycleYear([], 2027)).toBeNull();
+  });
+
+  it('rejects single-window seats, 1-year gaps (unmarked unexpired seats), and conflicting gaps', () => {
+    expect(cycleFromRegularYears({ years: [2025], citation: CITED.citation })).toBeNull();
+    expect(cycleFromRegularYears({ years: [2024, 2025], citation: CITED.citation })).toBeNull();
+    expect(
+      cycleFromRegularYears({ years: [2022, 2024, 2025], citation: CITED.citation }),
+    ).toBeNull();
+    expect(
+      cycleFromRegularYears({ years: [2022, 2024, 2027], citation: CITED.citation }),
+    ).toBeNull();
+    expect(cycleFromRegularYears({ years: [2020, 2026], citation: CITED.citation })).toBeNull();
   });
 });

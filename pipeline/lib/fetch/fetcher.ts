@@ -126,13 +126,15 @@ export const ELECTION_NIGHT_DIR = 'election-night';
 export const DEFAULT_KEY_HEADER = 'x-api-key';
 /**
  * The only hosts an Authorization header may go to: those of the api.data.gov key, Corpus Law,
- * whose key travels as a bearer token (PIPE-fetch, D-1005), and GitHub's, which take the job's
- * GITHUB_TOKEN as one.
+ * whose key travels as a bearer token (PIPE-fetch, D-1005), GitHub's, which take the job's
+ * GITHUB_TOKEN as one, and TrueProdigy's public CAD portal API, which requires its own anonymous
+ * office session token from `/trueprodigy/cadpublic/auth/token` (zero credentials).
  */
 export const AUTHORIZATION_HOSTS: readonly string[] = [
   'api.data.gov',
   'api.congress.gov',
   'corpuslaw.us',
+  'prod-container.trueprodigyapi.com',
   ...GITHUB_TOKEN_HOSTS,
 ];
 
