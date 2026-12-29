@@ -1,10 +1,11 @@
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import type { JSX } from 'react';
 import { View } from 'react-native';
 import type { ViewInstance, ViewStyle } from 'react-native';
 
 import { Button, QUIET_EDGE } from '@/ui/components/button';
 import { Text } from '@/ui/components/text';
+import { motion } from '@/ui/motion';
 import { useBreakpoint } from '@/ui/shells/use-breakpoint';
 import { size, space } from '@/ui/tokens';
 
@@ -29,6 +30,35 @@ const LINE: ViewStyle = { flexDirection: 'row', alignItems: 'center', gap: space
 const TOPICS: ViewStyle = { flex: 1, minWidth: 0 };
 const UNDER: ViewStyle = { paddingTop: space.x2 };
 const NO_IDS: readonly string[] = [];
+/** How long after a heart has moved a topic a press on another one is taken for a second press of the first. */
+const MOVE_MS = motion.duration.heartHold;
+
+/**
+ * Keeps a quick second press from the topic that has come to stand where the pressed one was. `press`
+ * does nothing for another topic while the row has only just moved.
+ */
+function useStillRow(topics: readonly Topic[]) {
+  const order = topics.map((topic) => topic.id).join(' ');
+  const last = useRef<{ order: string; pressed: string | null; movedAt: number | null }>({
+    order,
+    pressed: null,
+    movedAt: null,
+  });
+  useLayoutEffect(() => {
+    const { current } = last;
+    if (current.order === order) return;
+    current.order = order;
+    current.movedAt = current.pressed === null ? null : Date.now();
+  }, [order]);
+  return useCallback((topic: Topic, isHeart: boolean, action: () => void): void => {
+    const { current } = last;
+    const { movedAt, pressed } = current;
+    if (movedAt !== null && Date.now() - movedAt < MOVE_MS && topic.id !== pressed) return;
+    current.pressed = isHeart ? topic.id : null;
+    current.movedAt = null;
+    action();
+  }, []);
+}
 
 /** What the last hearts came to, or that the topics are not there; null where there is nothing to say. */
 function noticeOf(
@@ -107,11 +137,16 @@ export function ExploreTopics({
       : [...topics.slice(0, 1), topic, ...topics.slice(1).filter((each) => each !== topic)];
   }, [topics, pinned]);
 
+  const press = useStillRow(inLine);
   const onFilter = (topic: Topic): void => {
-    onSelectIssue(topic.issueId);
+    press(topic, false, () => {
+      onSelectIssue(topic.issueId);
+    });
   };
   const onHeart = (topic: Topic): void => {
-    if (topic.issueId !== null) hearts.onToggle(topic.issueId);
+    press(topic, true, () => {
+      if (topic.issueId !== null) hearts.onToggle(topic.issueId);
+    });
   };
   const row = { topics: inLine, selectedId, onFilter, onHeart, label: t('explore:topics.label') };
   const notice = {
@@ -127,8 +162,10 @@ export function ExploreTopics({
         topics={topics}
         selectedId={selectedId}
         onFilter={(topic) => {
-          onFilter(topic);
-          close();
+          press(topic, false, () => {
+            onSelectIssue(topic.issueId);
+            close();
+          });
         }}
         onHeart={onHeart}
         notice={{ ...notice, testID: EXPLORE_TEST_IDS.topicsPanelNotice }}

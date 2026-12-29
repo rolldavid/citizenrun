@@ -264,6 +264,35 @@ describe('the topics', () => {
     }
   });
 
+  it('takes no quick second press for the topic that has come to stand where the pressed one was', () => {
+    vi.useFakeTimers({ toFake: ['Date'] });
+    try {
+      const onFilter = vi.fn();
+      renderWithProviders(<Live data={DATA} onFilter={onFilter} />);
+      const row = screen.getByTestId(EXPLORE_TEST_IDS.chips);
+      const place = topicsIn(row).indexOf('transit');
+      const liked = nameOf(heart('transit'));
+      fireEvent.click(heart('transit'));
+      const now = topicsIn(row)[place] ?? '';
+      expect(now).not.toBe('transit');
+      const before = nameOf(heart(now));
+      fireEvent.click(heart(now));
+      fireEvent.click(label(now));
+      expect(nameOf(heart(now))).toBe(before);
+      expect(onFilter).not.toHaveBeenCalled();
+      // The topic itself takes a second press at once, wherever it is.
+      fireEvent.click(heart('transit'));
+      expect(nameOf(heart('transit'))).toBe(liked);
+      vi.setSystemTime(Date.now() + 500);
+      const other = topicsIn(row)[place + 1] ?? '';
+      const otherBefore = nameOf(heart(other));
+      fireEvent.click(heart(other));
+      expect(nameOf(heart(other))).not.toBe(otherBefore);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
   it('says what the two controls do until a heart has been pressed', () => {
     draw(exploreTopicsHint.data);
     expect(screen.getByText('Tap a topic to filter. Use its heart to save it.')).toBeTruthy();
